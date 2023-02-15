@@ -41,9 +41,7 @@ class CONFIG {
           searchUserByPhoneNumber: "prism/users/search",
           getUserByUhid: "users/prism/user/get",
           pushToPrism: "prism/users/push",
-          createUserByMedexUID: "orders/createUserByMedexUID",
-          family:"users/family/tags/add",
-          getFamilyMember:"users/family/tags/"
+          createUserByMedexUID:"orders/createUserByMedexUID"
         },
         employers: {
           getEmployers: "employers",
@@ -84,13 +82,9 @@ class CONFIG {
         salutations: {
           salutation_titles: "salutations"
         },
-        approvingAuthorities: {
+        approvingAuthorities:{
           approvingAuthorityList: "approval/hierarchy/list"
-        },
-        // family: {
-        //   tagsAdd: "tags/add",
-        //   tags:"tags"
-        // }
+        }
 
       },
     };
@@ -98,7 +92,7 @@ class CONFIG {
 
   orders() {
     return {
-      url: process.env.NEXT_PUBLIC_ORDERS_URI,
+       url: process.env.NEXT_PUBLIC_ORDERS_URI,
       //  url: "http://localhost:3002",
       path: {
         fulfillments: {
@@ -141,14 +135,14 @@ class CONFIG {
           getordersbypatient: "orders/getOrdersByPatientId",
           patientnewvisit: "orders/visits",
           createOrderForValueTransfer: "orders/createOrderForValueTransfer",
-          cashRestrictByPatientId: 'orders/cashRestrictByPatientId'
+          cashRestrictByPatientId:'orders/cashRestrictByPatientId'
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
           approvalLog: "approval-hierarchy/pendingApprovalListBySourceId",
           pendingApprovalsList: "approval-hierarchy/pendingApprovalList",
           updateApprovals: "approval-hierarchy/updateHierarchyByHierarchyId",
-          isApproverAllowedToApprove:"approval-hierarchy/approverMailsCountForDiscretionaryDiscount"
+          isApproverAllowedToApprove:"approval-hierarchy/approverMailsCountForDiscretionaryDiscount",
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",
@@ -171,14 +165,14 @@ class CONFIG {
           allDeposits: "deposits/allDeposits",
           depositsByDepositId: "deposits/depositId",
           depositsByPhoneNumber: "deposits/getDepositByPhoneNumber",
-          getDepositList: "deposits/getDepositList",
+          getDepositList:"deposits/getDepositList",
           updateTransactionInfoByDepositId: "deposits/updateTransactionInfoByDepositId",
           depositToOrder: "deposits/depositToOrder",
           depositHistoryByDepositId: "deposits/depositHistoryByDepositId",
           update: "deposits/update",
           getDepositsByStatus: "deposits/getDepositByStatus",
           successCallBackByCheckoutId: "deposit-webhook/successCallBackByCheckoutId",
-          cashRestrictByDepositId: 'deposits/cashRestrictByDepositId',
+          cashRestrictByDepositId:'deposits/cashRestrictByDepositId',
         },
         walletApi: {
           createWallet: "wallet/create",
@@ -194,6 +188,26 @@ class CONFIG {
           walletCreditWebhook: "webhook/wallet-credit/create",
           successCallBackWebHook: "webhook/wallet-credit/successCallBackByCheckoutId",
         },
+        
+        patientDeposit: {
+          createPatientDeposit: "patientDeposit/create",
+          getPatientDepositByAppUserId: "patientDeposit/getPatientDepositByAppUserId",
+
+          getAllPatientDeposits: "patientDeposit/allPatientDeposits",
+          getPatientDepositByOrderId: "patientDeposit",
+          getPatientDepositByPatientDepositId: "patientDeposit",
+          updatePatientDepositByOrderId: "patientDeposit",
+
+          createPatientDepositHistory: "patientDeposit-history",
+          getAllPatientDepositHistory: "patientDeposit-history/history",
+          
+          getPatientDepositHistoryByAppUserId: "patientDeposit/getPatientDepositHistoryByAppUserId",
+
+          // refundPatientDeposit: "refundPatientDeposit/refundPatientDepositnew",
+          PatientDepositCreditWebhook: "webhook/patientDeposit-credit/create",
+          successCallBackWebHook: "webhook/patientDeposit-credit/successCallBackByCheckoutId",
+
+        },
         reports: {
           getAllReports: 'reports/allReports',
           filterReports: 'reports/filterReports'
@@ -204,7 +218,7 @@ class CONFIG {
         emails: {
           triggerApprovalEmail: "novu/mail/send"
         },
-        labSamples: {
+        labSamples:{
           labSampleCollection: "lab-Sample-Collection/list",
           labSampleId: "lab-sample-collection/sample",
           collectSample: "lab-sample-collection/collect-sample",
@@ -259,7 +273,7 @@ class CONFIG {
   }
 
 
-
+  
 
 
 

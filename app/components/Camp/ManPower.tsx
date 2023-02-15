@@ -32,7 +32,7 @@ function ManPower({setGetManPowerData,getManPowerData}:any) {
   return (
     <div>
       <div>
-        <div className="bg-shadow-md bg-blue-400 text-white p-2  text-center font-bold">
+        <div className="bg-shadow-md bg-green-900 text-white p-2  text-center font-bold">
           Manpower
         </div>
         <div className="mt-4">
