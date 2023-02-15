@@ -233,7 +233,7 @@ function LabSampleCollection() {
     // });
 
     await phleboservice
-      .update(body, consentSample?.fulfillmentId)
+      .update(body, consentSample?.sampleCollectionItemId)
       .then((response: any) => {})
       .catch((err) => {
         const message = `Error Updating fulfillment status`;
@@ -619,7 +619,13 @@ function LabSampleCollection() {
                                 </td>
                               )}
 
-                              {contest?.isConsentRequired ? (
+                              { contest?.isConsentRequired  ? 
+                              contest?.consentDocumentUrl ? 
+                              <button>
+view
+                              </button>
+                              :
+                              (
                                 <td
                                   className="whitespace-nowrap text-center px-3 pl-16 py-4 text-sm text-gray-500"
                                   onClick={() => consentForm(contest)}

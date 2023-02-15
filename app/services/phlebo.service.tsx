@@ -37,10 +37,10 @@ class PhleboService {
         });
       }
 
-      update(data: any, fulfillmentId:any) {
+      update(data: any, id:any) {
         return axios({
           method: HTTP_METHODS.PUT,
-          url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.update}/${fulfillmentId}/update`,
+          url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.update}/${id}/update`,
           data
         });
       }
