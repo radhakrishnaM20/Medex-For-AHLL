@@ -14,9 +14,7 @@ const PatientConsentFormModal = ({
   children,
   setSubmitButtonHide,
   setIsConsentGiven,
-  valueTransferItem,
   title,
-  
 }: any) => {
   const [isBrowser, setIsBrowser] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
