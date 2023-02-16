@@ -2156,7 +2156,7 @@ const BillActionCenter = ({
                   {{/each}}
               </tbody>
           </table>
-          <h5 style="font-size:16px">Value Transfer to Package: </h5>
+          <h5 style="font-size:16px">Value Transfer To Package: </h5>
           <table style="width: 100%;">
               <thead>
               <tr>

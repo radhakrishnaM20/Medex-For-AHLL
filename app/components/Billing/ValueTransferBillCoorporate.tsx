@@ -277,8 +277,13 @@ const ValueTransferBillInfo = ({
       },
       targetFacilityInfo: targetFacilityInfo,
       taxAmount:0,
+      netValue: skuInclusion?.package?.skuPrice * (skuInclusion?.package?.quantity
+        ? skuInclusion?.package?.quantity
+        : 1),
       sponsorshipAmount:skuInclusion?.sponsorshipPercent==100? skuInclusion?.package?.skuPrice : skuInclusion?.package?.skuPrice - (skuInclusion?.package?.skuPrice * skuInclusion?.sponsorshipPercent /100),
-      totalAfterDiscount:skuInclusion?.sponsorshipPercent==100? 0 : skuInclusion?.package?.skuPrice - sponsorShipAmount
+      totalAfterDiscount:skuInclusion?.sponsorshipPercent==100?skuInclusion?.package?.skuPrice * (skuInclusion?.package?.quantity
+        ? skuInclusion?.package?.quantity
+        : 1) : skuInclusion?.package?.skuPrice - sponsorShipAmount
 
       
     }
