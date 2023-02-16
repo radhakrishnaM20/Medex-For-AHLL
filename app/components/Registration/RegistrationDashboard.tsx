@@ -2436,8 +2436,16 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     {
       setAgeDay(e.target.value)
     calculateDOBByDay(e)
-    e.target.value ? !ageDay ? '' : ((ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31) || (ageYear <= 124 && ageMonth <= 12 && e.target.value <= 0)) ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
-    setOpen(true), e.target.value = '',setAgeDay(0)) : ''
+    if(ageMonth <= 11)
+      {
+        e.target.value ? !ageDay ? '' : (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31)  ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+        setOpen(true), e.target.value = '',setAgeDay(0)) : ''
+      }else{
+        e.target.value ? !ageDay ? '' :  (ageYear <= 124 && ageMonth <= 12 && e.target.value <= 0) ? ageDay : (setTitleDatavalue("All Combination of Year month and days more than 125"),
+        setOpen(true), e.target.value = '',setAgeDay(0)) : ''
+      }
+   
+   
      } else{
       setTitleDatavalue("Days should not be more then 31"),
       setOpen(true)
@@ -3198,7 +3206,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     {...field}
                                     type="text"
                                     name="age"
-                                    // maxLength={2}
+                                
                                     placeholder="Age is years"
                                     disabled={ageMonth > 36 ? true : disabled}
                                     id="age"
@@ -3335,7 +3343,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     {...field}
                                     type="text"
                                     name="age"
-                                    // maxLength={3}
+                                
                                     disabled={disabled}
                                     placeholder="Age is years"
                                     //disabled={disabled ? disabled : true}
@@ -3479,7 +3487,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     {...field}
                                     type="text"
                                     name="age"
-                                    // maxLength={3}
+                                
                                     placeholder="Age in years"
                                     disabled={disabled}
                                     id="age"
@@ -3523,7 +3531,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       type="text"
                                       name="age"
                                       disabled={disabled}
-                                      // maxLength={2}
+                                    
                                       placeholder="Age in Months"
                                      
                                       onChange={(e)=>{AgeValidationFunForMonth(e)}}
