@@ -2740,7 +2740,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               type="text"
                               name="firstName"
                               pattern="[a-zA-Z0-9\s]+"
-                              maxLength="12"
+                              maxLength="50"
                               onChangeCapture={(e) => getPatientName(e)}
                               id="firstName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -2769,7 +2769,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 type="text"
                                 name="firstName"
                                 pattern="[a-zA-Z0-9\s]+"
-                                maxLength="12"
+                                maxLength="50"
                                 onChangeCapture={(e) => getPatientName(e)}
                                 disabled={disabled}
                                 id="firstName"
@@ -2878,7 +2878,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               type="text"
                               pattern="[a-zA-Z0-9\s]+"
                               name="lastName"
-                              maxLength="12"
+                              maxLength="50"
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Last Name"
@@ -2905,7 +2905,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               type="text"
                               pattern="[a-zA-Z0-9\s]+"
                               name="lastName"
-                              maxLength="12"
+                              maxLength="50"
                               disabled={disabled}
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3837,15 +3837,12 @@ console.log("consentFormBloburl", consentFormBloburl)
                       >
                         Pin code<span className="text-red-700">*</span>
                       </label>
-
-
                       <Combobox
                         onChange={(item: any) => {
                           onSelectedPincode(item);
                         }}
                         value={selectedAddress?.pincode?.toString()}
                       >
-
                         <Combobox.Input
                           id="pincode"
                           name="pincode"
@@ -3864,7 +3861,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white hover:bg-indigo-500 rounded-md z-50",
                                   active
                                     ? "bg-indigo-600 text-white"
                                     : "text-gray-900"
@@ -6555,6 +6552,9 @@ console.log("consentFormBloburl", consentFormBloburl)
                       />
                     </p>
                   </div>
+
+                  {router?.query?.prismUHId ? (
+
                   <div className="float-right">
                     {/* <div className="flex mt-4">
                       <PaperClipIcon
@@ -6579,6 +6579,10 @@ console.log("consentFormBloburl", consentFormBloburl)
                     <a className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
                     
                   </div>
+                  ) : ""}
+
+
+
                 </div>
                 :
                 <div className="flow-root ">
