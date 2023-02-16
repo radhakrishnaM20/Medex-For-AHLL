@@ -205,42 +205,10 @@ const CreditNotePdf = ({
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
           "only "
-        : "";
+        : "only";
     return str;
   }
 
-  // useEffect(() => {
-  //   getAgeFromEpoch();
-  // }, [creditNote]);
-
-  // const getAgeFromEpoch = () => {
-  //   let ageInEpoch;
-
-  //   //invoiceData?.customerInfo?.dobInEpoch
-  //   if (creditNote?.customerInfo?.dobInEpoch) {
-  //     const birthYear =
-  //       // dateNew(invoiceData?.customerInfo?.dobInEpoch)
-  //       new Date(dateNew(creditNote?.customerInfo?.dobInEpoch)).getFullYear();
-
-  //     const birtyMonth = new Date(
-  //       dateNew(creditNote?.customerInfo?.dobInEpoch)
-  //     ).getMonth();
-  //     const birtydate = new Date(
-  //       dateNew(creditNote?.customerInfo?.dobInEpoch)
-  //     ).getDate();
-  //     const today = new Date();
-  //     console.log(birthYear, today, "dates details", birthYear);
-  //     ageInEpoch = today.getFullYear() - birthYear;
-  //     const m = today.getMonth() - birtyMonth;
-  //     if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
-  //       ageInEpoch--;
-  //     }
-  //     ageInEpoch = Number(ageInEpoch);
-  //     setEpochAge(ageInEpoch);
-  //     console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
-  //     return ageInEpoch;
-  //   }
-  // };
 
   const getAgeFromEpoch = (dob: any) => {
     let monthAge: any;

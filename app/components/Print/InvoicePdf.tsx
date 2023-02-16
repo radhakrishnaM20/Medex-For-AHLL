@@ -184,7 +184,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
           "only "
-        : "";
+        : "only";
     return str;
   }
 
@@ -403,16 +403,21 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         <div className="font-semibold text-s font-serif">
                           Rate Plan
                         </div>): null} */}
+                {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                 <div className="font-semibold text-s font-serif">
                   Emp No/Auth Code
                 </div>
+                      ) : null}
               </div>
               <div>
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
-                <div>:</div>
+                {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                <div>:</div>) : null }
               </div>
               <div>
                 <div className="text-s font-serif">
@@ -443,12 +448,14 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                 MedexOrderType.CORPORATE_AGREEMENT ? (
                   <div></div>
                 ) : null}
+                {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                 <div className="text-s font-serif">
                   {" "}
                   {ordersData?.employerInfo?.employeeId
                     ? ordersData?.employerInfo?.employeeId
                     : "--"}
-                </div>
+                </div> ) : null }
               </div>
             </div>
           </div>
