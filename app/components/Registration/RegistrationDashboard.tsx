@@ -2405,13 +2405,13 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
   const AgeValidationFun = (e: any) => {
     setOpen(false)
-    e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 125 && ageMonth <= 12 && ageDay <= 364) ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
+    e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 124 && ageMonth <= 12 && ageDay <= 364) ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
       setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
 
-    if (ageYear <= 125) {
-      setTitleDatavalue("Year should not be more than 125"),
-        setOpen(true)
-    }
+    // if (ageYear <= 125) {
+    //   setTitleDatavalue("Year should not be more than 125"),
+    //     setOpen(true)
+    // }
   }
 
 
