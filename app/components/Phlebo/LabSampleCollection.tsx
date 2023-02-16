@@ -602,10 +602,10 @@ function LabSampleCollection() {
                                 )}
                               </td> */}
                               {contest?.sampleId !== null ? (
-                                <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                                <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                                   <button
                                     type="button"
-                                    className="bg-gray-200 text-gray-900 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
+                                    className="bg-gray-200 text-gray-900 text-sm font-small px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
                                     onClick={() => printOne(contest?.sampleId)}
                                   >
                                     {" "}
@@ -620,7 +620,21 @@ function LabSampleCollection() {
 
                               {contest?.isConsentRequired ? (
                                 contest?.consentDocumentUrl ? (
-                                  <button>view</button>
+                                  <td
+                                  className="whitespace-nowrap text-center px-3 pl-16 py-4 text-sm text-gray-500"
+                                >
+                                  <button
+                                 
+                                  >
+                                    <a
+                                      className="underline pt-2"
+                                      href={contest?.consentDocumentUrl}
+                                      target="_blank"
+                                    >
+                                      View consent form
+                                    </a>
+                                  </button>
+                                  </td>
                                 ) : (
                                   <td
                                     className="whitespace-nowrap text-center px-3 pl-16 py-4 text-sm text-gray-500"

@@ -54,7 +54,7 @@ export const SampleTransfer = () => {
         let unique = true
         singleSample.map((sample:any)=>{
           if(sample.sampleId === sampleIdData){
-            alert("sample already added")
+            
             unique = false
             return 
           }
