@@ -4,7 +4,7 @@ import { useForm, Controller } from "react-hook-form";
 
 import { Dialog, Transition } from "@headlessui/react";
 
-export default function AlertMesseages({ open, setOpen,setSingleRegistrationData }: any) {
+export default function AlertMesseages({ open, setOpen,setSingleRegistrationData,tableData,setTableData }: any) {
   const cancelButtonRef = useRef(null);
   const {
     handleSubmit,
@@ -16,7 +16,11 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
 
   const onSubmit = (e: any) => {
     console.log(e, "on submit");
+    let tempTableData=[...tableData]
+    tempTableData.push(e)
+    setTableData(tempTableData)
     setSingleRegistrationData(e)
+    setOpen(false)
   };
 
   console.log(open, "oopen value");

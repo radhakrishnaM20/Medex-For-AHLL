@@ -193,6 +193,8 @@ function BulkRegistration() {
             open={showModal}
             setOpen={setShowModal}
             setSingleRegistrationData={setSingleRegistrationData}
+            tableData={tableData}
+            setTableData={setTableData}
           />
 
         </button>
