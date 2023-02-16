@@ -326,6 +326,7 @@ function LabSampleCollection() {
     setBlobUrl(result.data.data.blobUrl);
     console.log(result.data.data.blobUrl, "result.data.data.blobUrl");
     setConsentFormBloburl(result.data.data.blobUrl);
+    AllTestSamples();
     updateSamples();
   };
   console.log(consentFormBloburl, "ConsentFormBloburl");
@@ -620,20 +621,16 @@ function LabSampleCollection() {
 
                               {contest?.isConsentRequired ? (
                                 contest?.consentDocumentUrl ? (
-                                  <td
-                                  className="whitespace-nowrap text-center px-3 pl-16 py-4 text-sm text-gray-500"
-                                >
-                                  <button
-                                 
-                                  >
-                                    <a
-                                      className="underline pt-2"
-                                      href={contest?.consentDocumentUrl}
-                                      target="_blank"
-                                    >
-                                      View consent form
-                                    </a>
-                                  </button>
+                                  <td className="whitespace-nowrap text-center px-3 pl-16 py-4 text-sm text-gray-500">
+                                    <button>
+                                      <a
+                                        className="underline pt-2"
+                                        href={contest?.consentDocumentUrl}
+                                        target="_blank"
+                                      >
+                                        View consent form
+                                      </a>
+                                    </button>
                                   </td>
                                 ) : (
                                   <td
