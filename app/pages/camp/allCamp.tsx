@@ -1,5 +1,5 @@
 import React from 'react'
-import AllCamps from '../../components/Camp/allCamps'
+import AllCamps from '../../components/Camp/AllCamps'
 
 function allCamp() {
   return (
