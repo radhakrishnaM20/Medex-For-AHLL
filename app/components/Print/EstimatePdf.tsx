@@ -174,14 +174,11 @@ console.log(estimateData,`estimateData`)
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
           "only "
-        : "";
+        : "only";
     return str;
   }
   console.log(estimateData, "thisistheestimatedta");
 
-  // useEffect(() => {
-  //   getAgeFromEpoch();
-  // }, [estimateData]);
 
   const getAgeFromEpoch = (dob: any) => {
     let monthAge: any;

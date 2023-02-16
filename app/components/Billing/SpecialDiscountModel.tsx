@@ -339,7 +339,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       customerUhid: tempApiSchemaData?.customerInfo?.appUserDisplayId,
       customerMobile: tempApiSchemaData?.customerInfo?.phone,
       customerEmail: tempApiSchemaData?.customerInfo?.email,
-      customerAdress: tempApiSchemaData?.customerInfo?.address,
+      customerAddress: tempApiSchemaData?.customerInfo?.address,
       email: approverEmailId,
       baseUrlRoute: "",
 
