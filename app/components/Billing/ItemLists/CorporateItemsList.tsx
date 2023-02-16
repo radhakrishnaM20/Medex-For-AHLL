@@ -1144,7 +1144,7 @@ const CorporateItemsList = ({
                                 type="radio"
                                 value=""
                                 name="default-radio"
-                                className=" w-4 h-4 ml-10 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                className="-mt-1 w-4 h-4 ml-10 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                                 defaultChecked={
                                   contest.valueTransfer ===
                                   ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED

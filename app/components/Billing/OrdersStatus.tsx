@@ -1458,7 +1458,7 @@ const OrderStatus = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-10 -mt-20">
+            <div className="grid grid-cols-2 gap-10 -mt-24 mb-6">
               <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-3/4">
                 <div className="flex justify-between">
                   <div className="flex flex-col">
@@ -1726,7 +1726,7 @@ const OrderStatus = () => {
                                 Name
                               </th>
                               {intialDenominations?.map((context: any, idx: number) => (
-                                <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+                                <th key={idx} scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
                                   {context?.varient}
                                 </th>
                               ))}
@@ -1741,8 +1741,8 @@ const OrderStatus = () => {
                                 <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                                   {context?.acknowledgedBy?.name}
                                 </td>
-                                {context?.denominations?.map((den: any) => (
-                                  <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                {context?.denominations?.map((den: any, idx:any) => (
+                                  <td key={idx} className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                                     {den?.count}
                                   </td>
                                 ))}
