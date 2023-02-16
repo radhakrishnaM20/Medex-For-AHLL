@@ -514,7 +514,7 @@ const CreditNotePdf = ({
                 </td>
                 </tr>
                 <tr>
-                <td className="ml-8 text-s font-serif ">
+                <td className="ml-8 pl-12 text-s font-serif ">
                   {creditNote?.totalAmount ? creditNote?.totalAmount : "--"}
                 </td>
                 </tr>
