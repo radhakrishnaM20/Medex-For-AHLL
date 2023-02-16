@@ -1100,7 +1100,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       employerNameId.name = "";
       employerNameId.id = "";
     }
-    else if(e.employerId == "none" && e.employerName == "none"){
+     if(e.employerId == "none" && e.employerName == "none"){
       //setEmpCodeValidation(false);
       schemaEmployerInfo = {
         employerName: '',
@@ -1117,6 +1117,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       tempSchemaData.employerInfo.employerName = e?.employerName;
       tempSchemaData.employerInfo.employerId = e.employerId;
       setSchemaData(tempSchemaData);
+      console.log(tempSchemaData,'api schema data in sponsor select')
     }
   };
 
@@ -4019,7 +4020,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white hover:bg-indigo-500 rounded-md z-50",
                                   active
                                     ? "bg-indigo-600 text-white"
                                     : "text-gray-900"
@@ -4378,7 +4379,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 value={item}
                                 className={({ active }) =>
                                   classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white hover:bg-indigo-500 rounded-md z-50",
                                     active
                                       ? "bg-indigo-600 text-white"
                                       : "text-gray-900"
@@ -4539,7 +4540,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 value={item}
                                 className={({ active }) =>
                                   classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white hover:bg-indigo-500 rounded-md z-50",
                                     active
                                       ? "bg-indigo-600 text-white"
                                       : "text-gray-900"
@@ -4861,7 +4862,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 value={item}
                                 className={({ active }) =>
                                   classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white hover:bg-indigo-500 rounded-md z-50",
                                     active
                                       ? "bg-indigo-600 text-white"
                                       : "text-gray-900"
@@ -6350,7 +6351,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white hover:bg-indigo-500 rounded-md z-50",
                                   active
                                     ? "bg-indigo-600 text-white"
                                     : "text-gray-900"
