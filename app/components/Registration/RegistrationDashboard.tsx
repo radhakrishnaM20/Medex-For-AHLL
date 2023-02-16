@@ -108,6 +108,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   ] = useState(false);
   const [route, setRoute] = useState("");
   const [selectedSponsor, setSelectedSponsor] = useState("");
+  // const [empCodeValidation, setEmpCodeValidation] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [isDateAuthentic, setIsDateAuthentic] = useState(false);
@@ -150,9 +151,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [ageDay, setAgeDay] = useState<any>();
   const [ageMonth, setAgeMonth] = useState<any>();
   const [ageYear, setAgeYear] = useState<any>();
-  const [yearDob, setYearDob] = useState();
-  const [monthDob, setMonthDob] = useState();
-  const [dateDob, setDateDob] = useState();
   const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
   const [newDateSelected, setNewDateSelected] = useState(false);
   const [authenticatedDOB, setAuthenticatedDOB] = useState(false)
@@ -365,7 +363,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       }
     }
-
 
     let smsSchema: any = {
       userReferenceId: addUser?.medexUID ? addUser?.medexUID : "MEDEX",
@@ -1060,8 +1057,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       sponsors?.data?.employers.push(...noneSchema);
       setSponsorsList(sponsors?.data?.employers);
 
-      console.log(sponsorsList, "qwertyuio")
+      console.log(noneSchema, "qwertyuio")
 
+      // setEmpCodeValidation(false)
       // const salutaions = await iamService.getSalutations();
       // setSalutionsTitles(salutaions?.data?.salutations);
       // console.log(salutaions?.data?.salutations, "dhcbtewgbbdj");
@@ -1098,18 +1096,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log(e, "thdfdvvvvbdg")
     setSelectedSponsor(e.employerName);
     setDeleteDocStatus(false);
+    console.log(selectedSponsor, "selectedSponsor")
     if (selectedSponsor) {
       employerNameId.name = "";
       employerNameId.id = "";
     }
     else if (e.employerId == "none" && e.employerName == "none") {
+      //setEmpCodeValidation(false);
       schemaEmployerInfo = {
         employerName: '',
         employeeId: '',
         employerId: '',
         documents: '',
         insurance: '',
-
       };
     }
     else {
@@ -1514,35 +1513,27 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
 
       let yearAge = currentYear - diffYears;
-      var monthAge = 0;
-      var dateAge = 0;
 
 
       if (currentMonth >= diffMonths)
 
-        monthAge = currentMonth - diffMonths;
+        var monthAge = currentMonth - diffMonths;
       else {
         yearAge--;
-        monthAge = 12 + currentMonth - diffMonths;
+        var monthAge = 12 + currentMonth - diffMonths;
       }
 
 
       if (currentDay >= diffDays)
-        dateAge = currentDay - diffDays;
+        var dateAge = currentDay - diffDays;
       else {
         monthAge--;
-        dateAge = 31 + currentDay - diffDays;
+        var dateAge = 31 + currentDay - diffDays;
 
         if (monthAge < 0) {
           yearAge--;
         }
       }
-
-      if (yearAge === 125) {
-        monthAge === 0
-        monthAge === 0
-      }
-
       //group the age in a single variable  
       let age: any = {
         years: yearAge,
@@ -1622,9 +1613,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   function validateAadharNumber(e: any) {
     setAadharProofValidation(`${e.target.value.length}/12`);
     if (
-      e.target.value.length != 12 ||
+
       e.target.value.startsWith("0") ||
       e.target.value.startsWith("1")
+      && e.target.value.length != 12
     ) {
       //isValidAadhar=false;
     } else {
@@ -1861,6 +1853,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .search(e.target.value)
       .map((search: any) => search.item);
     setSponsorsList(result.length ? result : storeSponsorList);
+    //setEmpCodeValidation(true);
+
     // setStoreSponsorList(result.length ? result : sponsorsList);
   };
 
@@ -2352,7 +2346,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     var agemonth: any = todayDate.getMonth() - e.target.value;
     console.log("ageMonth", agemonth)
 
-
   }
 
   const calculateDOBByDay = async (e: any) => {
@@ -2411,74 +2404,84 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
   }
 
   const AgeValidationFun = (e: any) => {
-    e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 124 && ageMonth <= 12 && ageDay <= 364) ? ageYear : (setTitleDatavalue("Please enter valid Date of Birth"),
+    setOpen(false)
+    e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 125 && ageMonth <= 12 && ageDay <= 364) ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
       setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
+
+    if (ageYear <= 125) {
+      setTitleDatavalue("Year should not be more than 125"),
+        setOpen(true)
+    }
   }
 
+
   const AgeValidationFunForMonth = (e: any) => {
-   if(e.target.value <= 36){
-    setAgeMonth(e.target.value);
-    calculateDOBByMonth(e);
-    e.target.value ? !ageMonth ? '' : (ageYear <= 124 && e.target.value <= 12) ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
-    setOpen(true), e.target.value = '',  setAgeMonth(0)) : ''
-   } 
-   else{
-    setTitleDatavalue("Months should not be more then 36"),
-    setOpen(true)
-   }
-   
-  
+    setOpen(false)
+    if (e.target.value <= 12) {
+      setAgeMonth(e.target.value);
+      calculateDOBByMonth(e);
+
+
+      if (ageYear <= 124 && e.target.value <= 12) {
+        e.target.value ? !ageMonth ? '' : (ageYear <= 124 && e.target.value <= 12) ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+          setOpen(true), e.target.value = '', setAgeMonth(0)) : ''
+      } else {
+        if (ageYear <= 125 && e.target.value > 0) {
+          setTitleDatavalue("You cannot enter month value")
+          setOpen(true)
+          setAgeDay(0)
+          return
+        }
+      }
+    }
+    else {
+      setTitleDatavalue("Months should not be more then 12"),
+        setOpen(true)
+    }
+
+
   }
 
 
   const AgeValidationFunForDay = (e: any) => {
-    if(e.target.value <= 90)  
-    {
-      setAgeDay(e.target.value)
-    calculateDOBByDay(e)
-    if(ageMonth <= 11)
-      {
-        e.target.value ? !ageDay ? '' : (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31)  ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
-        setOpen(true), e.target.value = '',setAgeDay(0)) : ''
-      }else{
-        e.target.value ? !ageDay ? '' :  (ageYear <= 124 && ageMonth <= 12 && e.target.value <= 0) ? ageDay : (setTitleDatavalue("All Combination of Year month and days more than 125"),
-        setOpen(true), e.target.value = '',setAgeDay(0)) : ''
-      }
-   
-   
-     } else{
-      setTitleDatavalue("Days should not be more then 31"),
-      setOpen(true)
-     }
-       
-   
-  }
-
-  const DayRange = (e: any) => {
+    setOpen(false)
 
     if (e.target.value <= 31) {
-      console.log("e.target.value", e.target.value)
-      // setAgeDay(e.target.value),
+      console.log(e.target.value, 'value of day')
+      console.log(ageYear, ageMonth, e.target.value, 'month year value')
+      setAgeDay(e.target.value)
       calculateDOBByDay(e)
-      setAgeDay(e.target.value);
-      if (ageDay <= 31 && ageYear <= 125) {
-        console.log("inside nested if")
-      }
-      else {
-        setTitleDatavalue("You cannot enter day");
+      if (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31) {
+        e.target.value ? !ageDay ? '' : (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31) ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+          setOpen(true), e.target.value = '', setAgeDay(0)) : ''
+      } else {
+        if (ageYear <= 125 && ageMonth > 0 && e.target.value > 0) {
+          setTitleDatavalue("You cannot enter day value")
+          setOpen(true)
+          setAgeDay(0)
+          return
+        }
+        if (ageYear <= 124 && ageMonth <= 12 && e.target.value > 0) {
+          setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
+          setOpen(true)
+          setAgeDay(0)
+          return
+        }
       }
     } else {
-      setTitleDatavalue("Day more then 31 ")
+      setTitleDatavalue("Days should not be more then 31"),
+        setOpen(true)
     }
   }
 
+
   const dateAuthentic = () => {
     setIsDateAuthentic(!isDateAuthentic);
-    setAgeYear(0), setAgeMonth(0), setAgeDay(0)
+    setAgeYear(0), setAgeMonth(0), setAgeDay(0);
   }
+
   console.log(isDateAuthentic, "hbdtdthshtd")
-
-
+  
   return (
     <>
 
@@ -3013,10 +3016,11 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     type="date"
                                     name="dobInEpoch"
                                     disabled={disabled}
-                                    id="dateEnd"
+                                    id="dob"
                                     max={new Date().toISOString().split("T")[0]}
-                                    onChangeCapture={(e) => {
+                                    onChange={(e) => {
                                       getAge(e.target.value),
+                                        // AgeValidationFun(e),
                                         setIsDateAuthentic(true),
                                         setGeneralDetails({
                                           ...generalDetails,
@@ -3050,7 +3054,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 )}
                             </div>
                             <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
-                              <input className="ml-4" checked={isDateAuthentic} type="checkbox" />
+                              <input className="ml-4" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
                             </div>
                           </div>
                         </div>
@@ -3077,12 +3081,13 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       name="dobInEpoch"
                                       value={dateValue}
                                       disabled={disabled}
-                                      //id="dobInEpoch"
+                                      id="dob"
                                       id="dateEnd"
                                       max={new Date().toISOString().split("T")[0]}
-                                      onChangeCapture={(e) => {
+                                      onChange={(e) => {
                                         // CalculateDOB(e.target.value),
                                         getAge(e.target.value),
+                                          // AgeValidationFun(e),
                                           setIsDateAuthentic(true),
                                           setGeneralDetails({
                                             ...generalDetails,
@@ -3112,7 +3117,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   )}
                               </div>
                               <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
-                                <input className="ml-4" checked={isDateAuthentic} type="checkbox" />
+                                <input className="ml-4" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
                               </div>
                             </div>
                           </div>
@@ -3140,13 +3145,14 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       type="date"
                                       name="dobInEpoch"
                                       //value={dateValue}
-                                      //id="dobInEpoch"
+                                      id="dob"
                                       required
                                       id="dateEnd"
                                       disabled={disabled}
                                       max={new Date().toISOString().split("T")[0]}
-                                      onChangeCapture={(e) => {
+                                      onChange={(e) => {
                                         getAge(e.target.value),
+                                          // AgeValidationFun(e),
                                           setIsDateAuthentic(true)
                                         setGeneralDetails({
                                           ...generalDetails,
@@ -3156,11 +3162,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                           ).unix(),
 
                                         });
-
                                         //  field.value = { dateValue }
                                       }}
                                       onBlur={(e) => AgeValidationFun(e)}
-                                      //  
                                       className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     />
                                   )}
@@ -3178,7 +3182,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     </p>
                                   )}
                               </div>
-                              <div className="flex justify-end lg:ml-44 pt-1">
+                              <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
                                 <input className="" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
                               </div>
                             </div>
@@ -3206,20 +3210,24 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     {...field}
                                     type="text"
                                     name="age"
-                                
+                                    maxLength={3}
                                     placeholder="Age is years"
-                                    disabled={ageMonth > 36 ? true : disabled}
+                                    disabled={disabled || isDateAuthentic ? true : false}
                                     id="age"
-                                    onChangeCapture={(e: any) => {
+                                    onChange={(e: any) => {
                                       (e.target.value) <= 14 ? (setAgeYear(e.target.value),
                                         calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 14"),
                                           setOpen(true))
                                     }}
 
                                     className="block w-24	 placeholder:text-xs border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                 
+                                    // value={
+                                    //   ageYear >= 3 ? ageYear : 0
+                                    // }
                                     value={!ageYear ? '' : ageYear}
-                                
+                                  // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
+                                  //   setOpen(true))}
+                                  // value={!ageYear ? '' : ageYear}
                                   />
                                 )}
                                 name="age"
@@ -3250,13 +3258,18 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={disabled}
-                                   
+                                      disabled={disabled || isDateAuthentic ? true : false}
+
                                       onChange={(e) => AgeValidationFunForMonth(e)}
-                                      
                                       id="age"
                                       className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                     
+                                      // value={
+                                      //   ageYear > 3
+                                      //     ? ageMonth
+                                      //     : ageMonth >= 3 && ageYear < 3
+                                      //       ? ageMonth 
+                                      //       : 0
+                                      // }
                                       value={!ageMonth ? '' : ageMonth}
                                     />
                                   </div>
@@ -3287,13 +3300,11 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     <input
                                       {...field}
                                       type="text"
-                                      disabled={disabled}
+                                      disabled={disabled || isDateAuthentic ? true : false}
                                       name="age"
-                                   
-                                      placeholder="Age in Days"
-      
-                                      onChange={(e) => AgeValidationFunForDay(e)}
 
+                                      placeholder="Age in Days"
+                                      onChange={(e) => AgeValidationFunForDay(e)}
                                       id="age"
                                       className="block w-24	 placeholder:text-xs ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3343,12 +3354,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     {...field}
                                     type="text"
                                     name="age"
-                                
-                                    disabled={disabled}
+                                    maxLength={3}
+                                    disabled={disabled || isDateAuthentic ? true : false}
                                     placeholder="Age is years"
                                     //disabled={disabled ? disabled : true}
                                     id="age"
-                                    onChangeCapture={(e: any) => {
+                                    onChange={(e: any) => {
                                       (e.target.value) <= 125 ? (setAgeYear(e.target.value),
                                         calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
                                           setOpen(true))
@@ -3359,7 +3370,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     //   ageYear >= 3 ? ageYear : 0
                                     // }
                                     value={!ageYear ? '' : ageYear}
-                                  
+                                  // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
+                                  //   setOpen(true))}
+                                  // value={!ageYear ? '' : ageYear}
                                   />
                                 )}
                                 name="age"
@@ -3390,10 +3403,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={disabled}
-                                     
+                                      disabled={disabled || isDateAuthentic ? true : false}
                                       onChange={(e) => AgeValidationFunForMonth(e)}
-                                     
                                       id="age"
                                       className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3435,10 +3446,11 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       type="text"
                                       //disabled={disabled ? disabled : true}
                                       name="age"
-                                      disabled={disabled}
-                                     
+                                      disabled={disabled || isDateAuthentic ? true : false}
+
                                       placeholder="Age in Days"
-                                    onChange={(e)=>{AgeValidationFunForDay(e)}}
+
+                                      onChange={(e) => AgeValidationFunForDay(e)}
                                       id="age"
                                       className="block w-24	 placeholder:text-xs ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3487,20 +3499,25 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     {...field}
                                     type="text"
                                     name="age"
-                                
+                                    maxLength={3}
                                     placeholder="Age in years"
-                                    disabled={disabled}
+                                    disabled={disabled || isDateAuthentic ? true : false}
                                     id="age"
-                                    onChangeCapture={(e: any) => {
+                                    onChange={(e: any) => {
                                       e.target.value <= 125 ? (setAgeYear(e.target.value),
                                         calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
                                           setOpen(true))
                                     }}
-                                    
                                     className="block mb-6 w-24	 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder:text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    
+                                    // value={
+                                    //   ageYear >= 3 ? ageYear + " years" : 0
+                                    // }
+                                    // value={!ageYear ?'':ageYear <= 125?ageYear:(setTitleDatavalue("Years should not be more then 125"),
+                                    // setOpen(true))}
+                                    // value={!ageYear ? '' : ageYear}
                                     value={!ageYear ? '' : ageYear}
-                                 
+                                  // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
+                                  //   setOpen(true))}
                                   />
                                 )}
                                 name="age"
@@ -3530,11 +3547,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled}
-                                    
+                                      disabled={disabled || isDateAuthentic ? true : false}
                                       placeholder="Age in Months"
-                                     
-                                      onChange={(e)=>{AgeValidationFunForMonth(e)}}
+                                      onChange={(e) => AgeValidationFunForMonth(e)}
                                       id="age"
                                       className="block w-24	 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder:text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3575,10 +3590,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled}
+                                      disabled={disabled || isDateAuthentic ? true : false}
                                       placeholder="Age in Days"
-                                      
-                                      onChange = {(e)=>AgeValidationFunForDay(e)}
+                                      onChange={(e) => AgeValidationFunForDay(e)}
                                       id="age"
                                       className="block w-24	 ml-2 h-10 placeholder:text-xs border-gray-300 rounded-md p-0 text-gray-900 placeholder-text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -5234,7 +5248,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       />
                       {addressValue == "Aadhar Number" ? (
                         <div>
-                          <div className="text-slate-400 text-sm text-right">
+                          <div className="text-slate-400 text-sm pt-3 text-right">
                             {aadharProofValidation}
                           </div>
                           <div
@@ -6424,6 +6438,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         rules={{ required: false }}
                       />
                     </div>
+
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="EmployeeId"
@@ -6448,6 +6463,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         rules={{ required: false }}
                       />
                     </div>
+
                     <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
                       <label
                         htmlFor="documentName"
@@ -6579,7 +6595,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       </button>
                     </div> */}
 
-                    <a rel="noreferrer" className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
+                    <a className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
 
                   </div>
                 </div>
