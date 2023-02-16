@@ -63,6 +63,8 @@ const Mainbody = () => {
   const [status,setStatus]=useState("")
   const count = useRef(1);
 
+  let filters: any = {};
+
   function getRequiredPageNumber(action: string) {
     if (action === Constants.FIRSTPAGE) {
       count.current = 1;
@@ -92,7 +94,7 @@ const Mainbody = () => {
   const showSlider = (e: any) => {
     setShow(true);
   };
-  
+
   const addStatusFilter = (e: any) => {
     let status = e.target.value;
     setStatus(status)
@@ -106,7 +108,6 @@ const Mainbody = () => {
   const searchByUHIDHandler = (e: any) => {
     if (e.target.value.length > 5) {
       console.log(e.target.value, "Search by UHID");
-      let filters: any = {};
       filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
       filters["limit"] = Constants.ITEMS_PER_PAGE;
       filters["appUserDisplayId"] = e.target.value;
@@ -303,6 +304,15 @@ const Mainbody = () => {
     setStatusFilter(null)
     setStatus("")
     setDateFilters({});
+    filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
+    filters["limit"] = Constants.ITEMS_PER_PAGE;
+    filters["appUserDisplayId"] = "";
+    fulfillmentService.getFulfillments(filters).then((res: any) => {
+      console.log(res, `fulfillmentService123`);
+      setFulfillments(res?.data?.fulfillments ?? []);
+      setTotalFulfillments(res?.data?.totalDocs);
+      setStatusCounts(res?.data?.statusCounts);
+    });
   }
 
   return (
