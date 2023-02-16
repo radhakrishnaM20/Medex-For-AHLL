@@ -286,7 +286,6 @@ const CreateLeads = () => {
         //     careProviderInfo: careProviderInfo,
         //     unitPrice: items?.sku?.skuPrice,
         //     targetFacilityInfo: targetFacilityInfo
-
         // };
 
         let lineItemsSchema = {
@@ -295,6 +294,7 @@ const CreateLeads = () => {
             skuCode: items?.sku?.skuCode,
             skuType: items?.sku?.skuType,
         }
+
         tableItemData.push(lineItemsSchema)
         setTableItemData([...tableItemData]);
         apiSchemaData.lineItems = tableItemData
@@ -323,7 +323,7 @@ const CreateLeads = () => {
                             onClick={createLead}
                             className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                         >
-                            Create Lead
+                            Submit Lead
                         </button>
                     </div>
                 </div> : null}
