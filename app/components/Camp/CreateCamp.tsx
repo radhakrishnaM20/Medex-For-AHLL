@@ -102,8 +102,8 @@ function CreateCamp() {
   };
 
   const handleAhllSpoc = (selectedAhllSpoc) => {
-    setSelectedAhllSpoc(selectedAhllSpoc || [])
-  }
+    setSelectedAhllSpoc(selectedAhllSpoc || []);
+  };
 
   const handleFacilityList = (selectFacilityList) => {
     console.log(selectFacilityList, "region");
@@ -262,21 +262,35 @@ function CreateCamp() {
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Region
               </label>
-              <Select
-                options={regionArray}
-                onChange={handleChange}
-                value={region}
-                placeholder="Region"
-                styles={{
-                  control: (baseStyles, state) => ({
-                    ...baseStyles,
-                    backgroundColor: state.isFocused ? "white" : "#e5e7eb",
-                    height: state.isFocused ? "44px" : "44px",
-                    cursor: state.isFocused ? "pointer" : "pointer",
-                  }),
-                }}
-                className="w-full "
+              <Controller
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    options={regionArray}
+                    onChange={handleChange}
+                    value={region}
+                    placeholder="Region"
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
+                )}
+                name="region"
+                control={control}
+                rules={{ required: false }}
               />
+              {errors.campLocation &&
+                errors.campLocation.type === "required" && (
+                  <p role="alert" className="text-red-500 text-xs italic">
+                    Region is required
+                  </p>
+                )}
             </div>
           </div>
 
@@ -285,25 +299,38 @@ function CreateCamp() {
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Performing Centers
               </label>
-              {console.log(facilityList, "facilityList")}
-              <Select
-                options={facilityList}
-                onChange={handleFacilityList}
-                getOptionLabel={(option) => option.facilityName}
-                getOptionValue={(option) => option.facilityId}
-                value={selectFacilityList}
-                placeholder="Performing Centers"
-                isMulti
-                styles={{
-                  control: (baseStyles, state) => ({
-                    ...baseStyles,
-                    backgroundColor: state.isFocused ? "white" : "#e5e7eb",
-                    height: state.isFocused ? "44px" : "44px",
-                    cursor: state.isFocused ? "pointer" : "pointer",
-                  }),
-                }}
-                className="w-full "
+              <Controller
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    options={facilityList}
+                    onChange={handleFacilityList}
+                    getOptionLabel={(option) => option.facilityName}
+                    getOptionValue={(option) => option.facilityId}
+                    value={selectFacilityList}
+                    placeholder="Performing Centers"
+                    isMulti
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
+                )}
+                name="performingCenters"
+                control={control}
+                rules={{ required: false }}
               />
+              {errors.performingCenters &&
+                errors.performingCenters.type === "required" && (
+                  <p role="alert" className="text-red-500 text-xs italic">
+                    Performing Centers is required
+                  </p>
+                )}
             </div>
           </div>
 
@@ -312,23 +339,37 @@ function CreateCamp() {
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Corporate Name
               </label>
-              <Select
-                options={corporateList}
-                onChange={handleCorporateList}
-                getOptionLabel={(option) => option.employerName}
-                getOptionValue={(option) => option.employerId}
-                value={selectedCorporateName}
-                placeholder="Corporate Name"
-                styles={{
-                  control: (baseStyles, state) => ({
-                    ...baseStyles,
-                    backgroundColor: state.isFocused ? "white" : "#e5e7eb",
-                    height: state.isFocused ? "44px" : "44px",
-                    cursor: state.isFocused ? "pointer" : "pointer",
-                  }),
-                }}
-                className="w-full "
+              <Controller
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    options={corporateList}
+                    onChange={handleCorporateList}
+                    getOptionLabel={(option) => option.employerName}
+                    getOptionValue={(option) => option.employerId}
+                    value={selectedCorporateName}
+                    placeholder="Corporate Name"
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
+                )}
+                name="corporateName"
+                control={control}
+                rules={{ required: false }}
               />
+              {errors.corporateName &&
+                errors.corporateName.type === "required" && (
+                  <p role="alert" className="text-red-500 text-xs italic">
+                    Corporate Name is required
+                  </p>
+                )}
             </div>
           </div>
           <div className="flex flex-wrap -mx-3 mb-2 mt-4">
@@ -336,257 +377,138 @@ function CreateCamp() {
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Agreement Name
               </label>
-              {/* <Controller
+              <Controller
                 render={({ field }) => (
-                  <div className="relative">
-                    <select
-                      {...field}
-                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                      id="agreementName"
-                      onChangeCapture={(e: any) =>
-                        packagesByAgreementId(e.target.value)
-                      }
-                    >
-                      {agreementList.length ? (
-                        agreementList?.map((agreement: any) => (
-                          <option value={agreement?.agreementId}>
-                            {agreement?.agreementName}
-                          </option>
-                        ))
-                      ) : (
-                        <option>No Agreements</option>
-                      )}
-                    </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                      <svg
-                        className="fill-current h-4 w-4"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                      </svg>
-                    </div>
-                  </div>
+                  <Select
+                    {...field}
+                    options={agreementList}
+                    onChange={handleAgreementName}
+                    value={selectedAgreementName}
+                    getOptionLabel={(option) => option.agreementName}
+                    getOptionValue={(option) => option.agreementId}
+                    isMulti
+                    placeholder="Agreement Name"
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
                 )}
                 name="agreementName"
                 control={control}
-                rules={{ required: true }}
+                rules={{ required: false }}
               />
               {errors.agreementName &&
                 errors.agreementName.type === "required" && (
                   <p role="alert" className="text-red-500 text-xs italic">
                     Camp Location is required
                   </p>
-                )} */}
-
-              <Select
-                options={agreementList}
-                onChange={handleAgreementName}
-                value={selectedAgreementName}
-                getOptionLabel={(option) => option.agreementName}
-                getOptionValue={(option) => option.agreementId}
-                isMulti
-                placeholder="Agreement Name"
-                styles={{
-                  control: (baseStyles, state) => ({
-                    ...baseStyles,
-                    backgroundColor: state.isFocused ? "white" : "#e5e7eb",
-                    height: state.isFocused ? "44px" : "44px",
-                    cursor: state.isFocused ? "pointer" : "pointer",
-                  }),
-                }}
-                className="w-full "
-              />
+                )}
             </div>
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Package Name
               </label>
-              {/* <Controller
+              <Controller
                 render={({ field }) => (
-                  <div className="relative">
-                    <select
-                      {...field}
-                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                      id="packageName"
-                    >
-                      {packageList?.length ? (
-                        packageList?.map((packages: any) => (
-                          <option value={packages?.packageId}>
-                            {packages?.package?.skuName}
-                          </option>
-                        ))
-                      ) : (
-                        <option>No Package</option>
-                      )}
-                    </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                      <svg
-                        className="fill-current h-4 w-4"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                      </svg>
-                    </div>
-                  </div>
+                  <Select
+                    {...field}
+                    options={packageList}
+                    onChange={handlePackageName}
+                    value={selectedPackageList}
+                    getOptionLabel={(option) => option.package?.skuName}
+                    getOptionValue={(option) => option.package?.skuId}
+                    isMulti
+                    placeholder="Package Name"
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
                 )}
                 name="packageName"
                 control={control}
-                rules={{ required: true }}
+                rules={{ required: false }}
               />
               {errors.packageName && errors.packageName.type === "required" && (
                 <p role="alert" className="text-red-500 text-xs italic">
                   Camp Location is required
                 </p>
-              )} */}
-
-              <Select
-                options={packageList}
-                onChange={handlePackageName}
-                value={selectedPackageList}
-                getOptionLabel={(option) => option.package?.skuName}
-                getOptionValue={(option) => option.package?.skuId}
-                isMulti
-                placeholder="Package Name"
-                styles={{
-                  control: (baseStyles, state) => ({
-                    ...baseStyles,
-                    backgroundColor: state.isFocused ? "white" : "#e5e7eb",
-                    height: state.isFocused ? "44px" : "44px",
-                    cursor: state.isFocused ? "pointer" : "pointer",
-                  }),
-                }}
-                className="w-full "
-              />
+              )}
             </div>
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Corporate SPOC
               </label>
-              {/* <Controller
+              <Controller
                 render={({ field }) => (
-                  <div className="relative">
-                    <select
-                      {...field}
-                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                      id="corporateSpoc"
-                    >
-                      <option>New Mexico</option>
-                      <option>Missouri</option>
-                      <option>Texas</option>
-                    </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                      <svg
-                        className="fill-current h-4 w-4"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                      </svg>
-                    </div>
-                  </div>
+                  <Select
+                    {...field}
+                    options={regionArray}
+                    onChange={handleCorporateSpoc}
+                    value={selectedCorporateSpoc}
+                    placeholder="Corporate SPOC"
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
                 )}
                 name="corporateSpoc"
                 control={control}
-                rules={{ required: true }}
+                rules={{ required: false }}
               />
-              {errors.corporateSpoc &&
+              {errors.corporateSpoc?.length &&
                 errors.corporateSpoc.type === "required" && (
                   <p role="alert" className="text-red-500 text-xs italic">
-                    Camp Location is required
+                    Corporate Spoc is required
                   </p>
-                )} */}
-              <Controller
-                render={({ field }) => (
-              <Select
-              {...field}
-                options={regionArray}
-                onChange={handleCorporateSpoc}
-                value={selectedCorporateSpoc}
-                placeholder="Corporate SPOC"
-                styles={{
-                  control: (baseStyles, state) => ({
-                    ...baseStyles,
-                    backgroundColor: state.isFocused ? "white" : "#e5e7eb",
-                    height: state.isFocused ? "44px" : "44px",
-                    cursor: state.isFocused ? "pointer" : "pointer",
-                  }),
-                }}
-                className="w-full "
-              />
-              )}
-              name="corporateSpoc"
-              control={control}
-              rules={{ required: true }}
-              />
-              {errors.selectedCorporateSpoc?.length && errors.selectedCorporateSpoc .type === "required" && (
-              <p role="alert" className="text-red-500 text-xs italic">
-                Corporate Spoc is required
-              </p>
-            )}
+                )}
             </div>
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 AHLL SPOC
               </label>
-              {/* <Controller
-                render={({ field }) => (
-                  <div className="relative">
-                    <select
-                      {...field}
-                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                      id="ahllSpoc"
-                    >
-                      <option>New Mexico</option>
-                      <option>Missouri</option>
-                      <option>Texas</option>
-                    </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                      <svg
-                        className="fill-current h-4 w-4"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                      </svg>
-                    </div>
-                  </div>
-                )}
-                name="ahllSpoc"
-                control={control}
-                rules={{ required: true }}
-              />
-              {errors.ahllSpoc && errors.ahllSpoc.type === "required" && (
-                <p role="alert" className="text-red-500 text-xs italic">
-                  Camp Location is required
-                </p>
-              )} */}
               <Controller
                 render={({ field }) => (
-              <Select
-                {...field}
-                options={regionArray}
-                onChange={handleAhllSpoc}
-                id="ahllSpoc"
-                value={selectedAhllSpoc}
-                placeholder="Ahll SPOC"
-                styles={{
-                  control: (baseStyles, state) => ({
-                    ...baseStyles,
-                    backgroundColor: state.isFocused ? "white" : "#e5e7eb",
-                    height: state.isFocused ? "44px" : "44px",
-                    cursor: state.isFocused ? "pointer" : "pointer",
-                  }),
-                }}
-                className="w-full "
-              />
+                  <Select
+                    {...field}
+                    options={regionArray}
+                    onChange={handleAhllSpoc}
+                    id="ahllSpoc"
+                    value={selectedAhllSpoc}
+                    placeholder="Ahll SPOC"
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
                 )}
                 name="ahllSpoc"
                 control={control}
-                rules={{ required: true }}
-                />
-                {errors.ahllSpoc && errors.ahllSpoc.type === "required" && (
+                rules={{ required: false }}
+              />
+              {errors.ahllSpoc && errors.ahllSpoc.type === "required" && (
                 <p role="alert" className="text-red-500 text-xs italic">
                   AHLL Spoc is required
                 </p>
