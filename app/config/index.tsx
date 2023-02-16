@@ -222,7 +222,8 @@ class CONFIG {
           labSampleCollection: "lab-Sample-Collection/list",
           labSampleId: "lab-sample-collection/sample",
           collectSample: "lab-sample-collection/collect-sample",
-          transferSample: "lab-sample-collection/transfer-sample"
+          transferSample: "lab-sample-collection/transfer-sample",
+          update:"lab-sample-collection",
         },
         discretionaryDiscount:{
           getTotalDiscountGiverForThisMonth:'discretionaryDiscount/getDiscretionaryDiscountForThisMonth'

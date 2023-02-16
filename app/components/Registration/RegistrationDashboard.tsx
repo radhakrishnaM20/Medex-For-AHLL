@@ -6554,6 +6554,9 @@ console.log("consentFormBloburl", consentFormBloburl)
                       />
                     </p>
                   </div>
+
+                  {router?.query?.prismUHId ? (
+
                   <div className="float-right">
                     {/* <div className="flex mt-4">
                       <PaperClipIcon
@@ -6578,6 +6581,10 @@ console.log("consentFormBloburl", consentFormBloburl)
                     <a className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
                     
                   </div>
+                  ) : ""}
+
+
+
                 </div>
                 :
                 <div className="flow-root ">
