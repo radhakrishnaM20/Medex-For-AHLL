@@ -230,35 +230,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     setHeadingName(invoiceTitle);
   }, [invoiceData]);
 
-  // const getAgeFromEpoch = () => {
-  //   let ageInEpoch;
-
-  //   //invoiceData?.customerInfo?.dobInEpoch
-  //   if (invoiceData?.customerInfo?.dobInEpoch) {
-  //     const birthYear =
-  //       // dateNew(invoiceData?.customerInfo?.dobInEpoch)
-  //       new Date(dateNew(invoiceData?.customerInfo?.dobInEpoch)).getFullYear();
-
-  //     const birtyMonth = new Date(
-  //       dateNew(invoiceData?.customerInfo?.dobInEpoch)
-  //     ).getMonth();
-  //     const birtydate = new Date(
-  //       dateNew(invoiceData?.customerInfo?.dobInEpoch)
-  //     ).getDate();
-  //     const today = new Date();
-  //     console.log(birthYear, today, "dates details", birthYear);
-  //     ageInEpoch = today.getFullYear() - birthYear;
-  //     const m = today.getMonth() - birtyMonth;
-  //     if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
-  //       ageInEpoch--;
-  //     }
-  //     ageInEpoch = Number(ageInEpoch);
-  //     setEpochAge(ageInEpoch);
-  //     console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
-  //     return ageInEpoch;
-  //   }
-  // };
-
   const getAgeFromEpoch = (dob: any) => {
     let monthAge: any;
 
@@ -293,8 +264,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         }
       }
       let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      } Mths ${dateAge > 0 ? dateAge + "Days" : ""} `;
+        monthAge == -1 ? 11 : monthAge 
+      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
       return age;
     }
   };
