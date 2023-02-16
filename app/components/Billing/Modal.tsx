@@ -7,14 +7,10 @@ import AllCashPdfPopup from '../Utility/AllCashPdfPopup';
 const Modal = ({ show, onClose, children, title }: any) => {
   const [isBrowser, setIsBrowser] = useState(false);
 
-
-
   const handleCloseClick = (e: any) => {
     e.preventDefault();
     onClose();
   };
-
- 
 
   return (
     <>
@@ -25,7 +21,8 @@ const Modal = ({ show, onClose, children, title }: any) => {
             <Transition.Child
               as={Fragment}
               enter="ease-out duration-300"
-              enterFrom="opacity-0"
+              enterFrom="o
+              city-0"
               enterTo="opacity-100"
               leave="ease-in duration-200"
               leaveFrom="opacity-100"
