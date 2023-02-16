@@ -382,6 +382,7 @@ function CreateCamp() {
                   <Select
                     {...field}
                     options={agreementList}
+                    id="agreementName"
                     onChange={handleAgreementName}
                     value={selectedAgreementName}
                     getOptionLabel={(option) => option.agreementName}
@@ -420,6 +421,7 @@ function CreateCamp() {
                     {...field}
                     options={packageList}
                     onChange={handlePackageName}
+                    id="packageName"
                     value={selectedPackageList}
                     getOptionLabel={(option) => option.package?.skuName}
                     getOptionValue={(option) => option.package?.skuId}
@@ -455,6 +457,7 @@ function CreateCamp() {
                   <Select
                     {...field}
                     options={regionArray}
+                    id="corporateSpoc"
                     onChange={handleCorporateSpoc}
                     value={selectedCorporateSpoc}
                     placeholder="Corporate SPOC"
