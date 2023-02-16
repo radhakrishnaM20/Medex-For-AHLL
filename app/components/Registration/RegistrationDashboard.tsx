@@ -1100,7 +1100,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       employerNameId.name = "";
       employerNameId.id = "";
     }
-    else if(e.employerId == "none" && e.employerName == "none"){
+     if(e.employerId == "none" && e.employerName == "none"){
       //setEmpCodeValidation(false);
       schemaEmployerInfo = {
         employerName: '',
@@ -1117,6 +1117,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       tempSchemaData.employerInfo.employerName = e?.employerName;
       tempSchemaData.employerInfo.employerId = e.employerId;
       setSchemaData(tempSchemaData);
+      console.log(tempSchemaData,'api schema data in sponsor select')
     }
   };
 
