@@ -60,8 +60,10 @@ const Mainbody = () => {
   const [selectedTrackingItem, setSelectedTrackingItem] = useState<any>();
   const [showTrackingModal, setShowTrackingModal] = useState(false);
   const [userSearch, setUserSearch] = useState("");
-
+  const [status,setStatus]=useState("")
   const count = useRef(1);
+
+  let filters: any = {};
 
   function getRequiredPageNumber(action: string) {
     if (action === Constants.FIRSTPAGE) {
@@ -92,8 +94,10 @@ const Mainbody = () => {
   const showSlider = (e: any) => {
     setShow(true);
   };
+
   const addStatusFilter = (e: any) => {
     let status = e.target.value;
+    setStatus(status)
     if (status != Status.DEFAULT) {
       setStatusFilter(status);
     } else {
@@ -104,8 +108,6 @@ const Mainbody = () => {
   const searchByUHIDHandler = (e: any) => {
     if (e.target.value.length > 5) {
       console.log(e.target.value, "Search by UHID");
-
-      let filters: any = {};
       filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
       filters["limit"] = Constants.ITEMS_PER_PAGE;
       filters["appUserDisplayId"] = e.target.value;
@@ -119,18 +121,14 @@ const Mainbody = () => {
   };
 
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log("onDatechange.........");
     console.log({ dates });
     setSelectedDateRanges(dates);
-    // remove filter and close calendar if there were no dates selected
     if (!dates) {
-      console.log("Daterange filter removed");
       setOpenCalendar(false);
       setDateFilters({});
     }
   };
   const onDaterangeCancel = () => {
-    console.log("Api last used date ranges:", dateFilters);
     setOpenCalendar(false);
     // setting api last used date ranges in calendar UI accordingly
     if (!dateFilters.from || !dateFilters.to) {
@@ -301,6 +299,22 @@ const Mainbody = () => {
     //     : storeAllData
     // );
   };
+
+  const clearFilter = () => {
+    setStatusFilter(null)
+    setStatus("")
+    setDateFilters({});
+    filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
+    filters["limit"] = Constants.ITEMS_PER_PAGE;
+    filters["appUserDisplayId"] = "";
+    fulfillmentService.getFulfillments(filters).then((res: any) => {
+      console.log(res, `fulfillmentService123`);
+      setFulfillments(res?.data?.fulfillments ?? []);
+      setTotalFulfillments(res?.data?.totalDocs);
+      setStatusCounts(res?.data?.statusCounts);
+    });
+  }
+
   return (
     <div className="-mt-6 h-screen">
       <div className="p-4 pt-8 bg-surface">
@@ -360,6 +374,7 @@ const Mainbody = () => {
             <select
               onChange={addStatusFilter}
               className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              value={status}
             >
               {" "}
               <option value={Status.DEFAULT}>Filter By Status</option>
@@ -382,7 +397,9 @@ const Mainbody = () => {
             </Combobox>
           </div>
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
-            <button className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7">
+            <button 
+            onClick={clearFilter}
+            className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7">
               Reset Filters
             </button>
           </div>
