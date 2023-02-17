@@ -9,14 +9,19 @@ function AllCamps() {
   const router = useRouter();
   const [allCamps, setAllCamps] = useState([]);
 
+
+
   useEffect(() => {
     getAllCamps();
   }, []);
 
   const getAllCamps = async () => {
-    const tempAllCamps = await campService.getCampCollection();
-    setAllCamps(tempAllCamps?.data?.campCollection);
+    const callingCamps = await campService.getCampCollection();
+    console.log(callingCamps?.data?.campCollection,'calling camps')
+    setAllCamps(callingCamps?.data?.campCollection);
   };
+
+  console.log(allCamps,'all camps')
 
   const timeStampToDateFormat = (timeStamp: any) => {
     return moment.unix(timeStamp).format("MM/DD/YYYY");
@@ -28,10 +33,10 @@ function AllCamps() {
     getAllCamps();
   };
 
-  const routeToPage = (campId: any) => {
+  const routeToPage = (campId: any,isEditable:boolean) => {
     Router.push({
       pathname: "./createCamp",
-      query: { campId: campId },
+      query: { campId: campId ,isEditable:isEditable},
     });
   };
 
@@ -49,24 +54,26 @@ function AllCamps() {
         {allCamps?.map((camp: any) => (
           <div className=" border  s shadow-md hover:shadow-xl mb-2 cursor-pointer mx-2 rounded-lg col-span-2 ">
             <div className="px-6 py-4  ">
-              <div className="font-bold text-xl  ">{camp.campName}</div>
-              <div className="flex justify-between mb-2">
-                <p>{timeStampToDateFormat(camp.fromDate)}</p>
+              <div className="font-bold text-xl  text-center ">{camp.campName}</div>
+              <div className="flex justify-between mb-2 mt-2 text-gray-500">
+                <p >{timeStampToDateFormat(camp.fromDate)}</p>
                 <p>{timeStampToDateFormat(camp.toDate)}</p>
               </div>
 
               <div>
                 <div className="flex">
-                  <p>Camp Location : </p>
-                  <p>{camp.campLocation}</p>
+                  <p className="">Camp Location : </p>
+                  <p className="font-bold text-md "> {camp.campLocation}</p>
+                </div>
+                {console.log(camp,'camp rendering')}
+              
+                <div className="flex">
+                  <p>Camp Size : </p>
+                  <p className="font-bold text-md ">{camp.campSize}</p>
                 </div>
                 <div className="flex">
                   <p>Performing Centre : </p>
-                  <p>{camp.performingCentre}</p>
-                </div>
-                <div className="flex">
-                  <p>Camp Size : </p>
-                  <p>{camp.campSize}</p>
+                  <p className="font-bold text-md ">{camp.performingCentre?.map((facility:any)=>`${facility.facilityName},`)}</p>
                 </div>
               </div>
             </div>
@@ -75,11 +82,12 @@ function AllCamps() {
                 <EyeIcon
                   className=" mr-1.5 h-8 w-6 mt-3  text-sky-500"
                   aria-hidden="true"
-                  onClick={() => routeToPage(camp?.campId)}
+                  onClick={() => routeToPage(camp?.campId,false)}
                 />
                 <PencilAltIcon
                   className=" mr-1.5 h-8 w-6 mt-3  text-sky-500"
                   aria-hidden="true"
+                  onClick={() => routeToPage(camp?.campId,true)}
                 />
               </div>
               <div>
