@@ -5,6 +5,7 @@ import Model from "../Billing/Modal";
 import { useForm, Controller } from "react-hook-form";
 import SingleRegistration from './SingleRegistration'
 import campService from "../../services/camp.service";
+import Select from 'react-select'
 
 // import resume from '../assets/data/resume.pdf';
 
@@ -70,10 +71,8 @@ function BulkRegistration() {
   const getCamps = async () => {
     const getCampList = await campService.getCampCollection()
     setCampList(getCampList?.data?.campCollection)
-    console.log(getCampList?.data?.campCollection, 'get camp list ')
-
   }
-
+console.log("campList",campList)
 
 
   const handleFileUpload = (e: any) => {
@@ -149,25 +148,22 @@ function BulkRegistration() {
         </div>
         <Controller
           render={({ field }) => (
-            <select
+            <Select
               {...field}
-              id="agreementName"
+              id="campName"
+               options={campList}
+               getOptionLabel={(option:any) => option.campName}
+               getOptionValue={(option) => option._id}
               className=" md:w-2/4 block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-            >
-              <option hidden>Select</option>
-              {campList?.map((title: any, idx: any) => (
-                <option key={idx} value={title.campName}>
-                  {title.campName}
-                </option>
-              ))}
-            </select>
+            />
+
           )}
-          name="agreementName"
+          name="campName"
           control={control}
           rules={{ required: true }}
         />
-        {errors.agreementName &&
-          errors.agreementName.type === "required" && (
+        {errors.campName &&
+          errors.campName.type === "required" && (
             <p
               role="alert"
               className="text-red-500 text-sm pt-3"

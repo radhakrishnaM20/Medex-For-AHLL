@@ -156,6 +156,7 @@ function CreateCamp() {
   console.log(corporateSpocList,'corporateSpocList')
 
   const handleAgreementName = (selectedAgreement: any) => {
+    console.log("test")
     console.log(selectedAgreement, "selectedAgreement");
     const tempAgreementDetails:any=[]
     selectedAgreement?.map((agreement:any)=>{
@@ -241,19 +242,32 @@ function CreateCamp() {
                 Camp Name
               </label>
               <Controller
-                render={({ field }) => (
-                  <input
-                    {...field}
-                    className="appearance-none block w-full bg-gray-200 text-gray-700 border border-none rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white"
-                    id="campName"
-                    type="text"
-                    placeholder="Jane"
-                  />
-                )}
-                name="campName"
-                control={control}
-                rules={{ required: true }}
-              />
+                            render={({ field }) => (
+                              <Select
+                                {...field}
+                                options={agreementList}
+                                id="agreementName"
+                                onChange={handleAgreementName}
+                                value={selectedAgreementName}
+                                getOptionLabel={(option: any) => option.agreementName}
+                                getOptionValue={(option) => option.agreementId}
+                                isMulti
+                                placeholder="Agreement Name"
+                                styles={{
+                                  control: (baseStyles, state) => ({
+                                    ...baseStyles,
+                                    backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                                    height: state.isFocused ? "44px" : "44px",
+                                    cursor: state.isFocused ? "pointer" : "pointer",
+                                  }),
+                                }}
+                                className="w-full "
+                              />
+                            )}
+                            name="agreementName"
+                            control={control}
+                            rules={{ required: false }}
+                          />
               {errors.campName && errors.campName.type === "required" && (
                 <p role="alert" className="text-red-500 text-xs italic">
                   Camp Name is required
