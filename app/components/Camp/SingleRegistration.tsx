@@ -1,8 +1,11 @@
 /* This example requires Tailwind CSS v2.0+ */
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
+import { PREFERENCE_TYPES } from "../../constants";
+import iamService from "../../services/iam.service";
 
 import { Dialog, Transition } from "@headlessui/react";
+import campService from "../../services/camp.service";
 
 export default function AlertMesseages({ open, setOpen,setSingleRegistrationData,tableData,setTableData }: any) {
   const cancelButtonRef = useRef(null);
@@ -13,14 +16,37 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
     reset,
     formState: { errors },
   } = useForm();
+  const [salutionsTitles, setSalutionsTitles] = useState([]);
 
-  const onSubmit = (e: any) => {
+  const resetFormFields = () => {
+    setTableData([]);
+}
+
+useEffect(()=>{
+  getSalutationsFromPreference();
+},[])
+
+const getSalutationsFromPreference = async () => {
+  const getScopes = await iamService.getPreferenceByPreferenceType(
+    PREFERENCE_TYPES.SALUTATIONS
+  );
+  // const salutationsPreference = getScopes?.preferenceInfo.salutations;
+  setSalutionsTitles(getScopes?.preferenceInfo.salutations)
+  console.log(getScopes?.preferenceInfo.salutations, `getSalutation`)
+
+};
+
+
+  const onSubmit = (e:any) => {
+    e.preventDefault();
     console.log(e, "on submit");
-    let tempTableData=[...tableData]
-    tempTableData.push(e)
-    setTableData(tempTableData)
+    tableData.push(e)
+    setTableData(tableData)
+
     setSingleRegistrationData(e)
     setOpen(false)
+  
+    // resetFormFields()
   };
 
   console.log(open, "oopen value");
@@ -76,7 +102,7 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                             render={({ field }) => (
                               <select
                                 {...field}
-                                id="agreementName"
+                                id="AgreementName"
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                               >
                                 <option hidden>Select</option>
@@ -85,12 +111,12 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                                 <option>Texas</option>
                               </select>
                             )}
-                            name="agreementName"
+                            name="AgreementName"
                             control={control}
                             rules={{ required: true }}
                           />
-                          {errors.agreementName &&
-                            errors.agreementName.type === "required" && (
+                          {errors.AgreementName &&
+                            errors.AgreementName.type === "required" && (
                               <p
                                 role="alert"
                                 className="text-red-500 text-sm pt-3"
@@ -107,7 +133,7 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                             render={({ field }) => (
                               <select
                                 {...field}
-                                id="packageName"
+                                id="PackageName"
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                               >
                                 <option hidden>Select</option>
@@ -116,12 +142,12 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                                 <option>Texas</option>
                               </select>
                             )}
-                            name="packageName"
+                            name="PackageName"
                             control={control}
                             rules={{ required: true }}
                           />
-                          {errors.packageName &&
-                            errors.packageName.type === "required" && (
+                          {errors.PackageName &&
+                            errors.PackageName.type === "required" && (
                               <p
                                 role="alert"
                                 className="text-red-500 text-sm pt-3"
@@ -139,7 +165,7 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                             render={({ field }) => (
                               <select
                                 {...field}
-                                id="centerName"
+                                id="CenterName"
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                               >
                                 <option hidden>Select</option>
@@ -148,12 +174,12 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                                 <option>Texas</option>
                               </select>
                             )}
-                            name="centerName"
+                            name="CenterName"
                             control={control}
                             rules={{ required: true }}
                           />
-                          {errors.centerName &&
-                            errors.centerName.type === "required" && (
+                          {errors.CenterName &&
+                            errors.CenterName.type === "required" && (
                               <p
                                 role="alert"
                                 className="text-red-500 text-sm pt-3"
@@ -176,21 +202,22 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                             render={({ field }) => (
                               <select
                                 {...field}
-                                id="salutation"
+                                id="Salutation"
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                               >
-                                <option hidden>Select</option>
-                                <option>Mr.</option>
-                                <option>Miss</option>
-                                <option>Others</option>
+                                {salutionsTitles?.map((title: any, idx: any) => (
+                                <option key={idx} value={title}>
+                                  {title}
+                                </option>
+                              ))}
                               </select>
                             )}
-                            name="salutation"
+                            name="Salutation"
                             control={control}
                             rules={{ required: true }}
                           />
-                          {errors.salutation &&
-                            errors.salutation.type === "required" && (
+                          {errors.Salutation &&
+                            errors.Salutation.type === "required" && (
                               <p
                                 role="alert"
                                 className="text-red-500 text-sm pt-3"
@@ -209,19 +236,19 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                               <input
                                 {...field}
                                 type="text"
-                                name="firstName"
+                                name="FirstName"
                                 pattern="^[a-zA-Z]+$"
-                                id="firstName"
+                                id="FirstName"
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                                 placeholder="First Name"
                               />
                             )}
-                            name="firstName"
+                            name="FirstName"
                             control={control}
                             rules={{ required: true }}
                           />
-                          {errors.firstName &&
-                            errors.firstName.type === "required" && (
+                          {errors.FirstName &&
+                            errors.FirstName.type === "required" && (
                               <p
                                 role="alert"
                                 className="text-red-500 text-sm pt-3"
@@ -239,19 +266,19 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                               <input
                                 {...field}
                                 type="text"
-                                name="middleName"
+                                name="MiddleName"
                                 pattern="^[a-zA-Z]+$"
-                                id="middleName"
+                                id="MiddleName"
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                                 placeholder="Middle Name"
                               />
                             )}
-                            name="middleName"
+                            name="MiddleName"
                             control={control}
                             rules={{ required: false }}
                           />
-                          {errors.middleName &&
-                            errors.middleName.type === "required" && (
+                          {errors.MiddleName &&
+                            errors.MiddleName.type === "required" && (
                               <p
                                 role="alert"
                                 className="text-red-500 text-sm pt-3"
@@ -269,19 +296,19 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                               <input
                                 {...field}
                                 type="text"
-                                name="lastName"
+                                name="LastName"
                                 pattern="^[a-zA-Z]+$"
-                                id="lastName"
+                                id="LastName"
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                                 placeholder="Last Name"
                               />
                             )}
-                            name="lastName"
+                            name="LastName"
                             control={control}
                             rules={{ required: true }}
                           />
-                          {errors.lastName &&
-                            errors.lastName.type === "required" && (
+                          {errors.LastName &&
+                            errors.LastName.type === "required" && (
                               <p
                                 role="alert"
                                 className="text-red-500 text-sm pt-3"
@@ -299,18 +326,18 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                               <input
                                 {...field}
                                 type="date"
-                                name="dobInEpoch"
-                                id="dateEnd"
+                                name="DateOfBirth"
+                                id="DateOfBirth"
                                 max={new Date().toISOString().split("T")[0]}
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                               />
                             )}
-                            name="datOfBirth"
+                            name="DateOfBirth"
                             control={control}
                             rules={{ required: true }}
                           />
-                          {errors.datOfBirth &&
-                            errors.datOfBirth.type === "required" && (
+                          {errors.DateOfBirth &&
+                            errors.DateOfBirth.type === "required" && (
                               <p
                                 role="alert"
                                 className="text-red-500 text-sm pt-3"
@@ -327,7 +354,7 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                             render={({ field }) => (
                               <select
                                 {...field}
-                                id="gender"
+                                id="Gender"
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                               >
                                 <option>Select</option>
@@ -336,12 +363,12 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                                 <option>Others</option>
                               </select>
                             )}
-                            name="gender"
+                            name="Gender"
                             control={control}
                             rules={{ required: true }}
                           />
-                          {errors.gender &&
-                            errors.gender.type === "required" && (
+                          {errors.Gender &&
+                            errors.Gender.type === "required" && (
                               <p
                                 role="alert"
                                 className="text-red-500 text-sm pt-3"
@@ -359,19 +386,19 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                               <input
                                 {...field}
                                 type="number"
-                                name="phoneno"
+                                name="PhoneNo"
                                 maxLength={10}
-                                id="phoneno"
+                                id="PhoneNo"
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                                 placeholder="Phone Number"
                               />
                             )}
-                            name="phoneno"
+                            name="PhoneNo"
                             control={control}
                             rules={{ required: true }}
                           />
-                          {errors.phoneno &&
-                            errors.phoneno.type === "required" && (
+                          {errors.PhoneNo &&
+                            errors.PhoneNo.type === "required" && (
                               <p
                                 role="alert"
                                 className="text-red-500 text-sm pt-3"
@@ -389,19 +416,19 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                               <input
                                 {...field}
                                 type="text"
-                                name="address"
+                                name="Address"
                                 maxLength={10}
-                                id="address"
+                                id="Address"
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                                 placeholder="Address"
                               />
                             )}
-                            name="address"
+                            name="Address"
                             control={control}
                             rules={{ required: true }}
                           />
-                          {errors.address &&
-                            errors.address.type === "required" && (
+                          {errors.Address &&
+                            errors.Address.type === "required" && (
                               <p
                                 role="alert"
                                 className="text-red-500 text-sm pt-3"
@@ -419,18 +446,18 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                               <input
                                 {...field}
                                 type="text"
-                                name="area"
-                                maxLength={10}
-                                id="area"
+                                name="Area"
+                                
+                                id="Area"
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                                 placeholder="Area"
                               />
                             )}
-                            name="area"
+                            name="Area"
                             control={control}
                             rules={{ required: true }}
                           />
-                          {errors.area && errors.area.type === "required" && (
+                          {errors.Area && errors.Area.type === "required" && (
                             <p
                               role="alert"
                               className="text-red-500 text-sm pt-3"
@@ -447,7 +474,7 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                             render={({ field }) => (
                               <select
                                 {...field}
-                                id="city"
+                                id="City"
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                               >
                                 <option>Select</option>
@@ -456,11 +483,11 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                                 <option>Pune</option>
                               </select>
                             )}
-                            name="city"
+                            name="City"
                             control={control}
                             rules={{ required: true }}
                           />
-                          {errors.city && errors.city.type === "required" && (
+                          {errors.City && errors.City.type === "required" && (
                             <p
                               role="alert"
                               className="text-red-500 text-sm pt-3"
@@ -477,7 +504,7 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                             render={({ field }) => (
                               <select
                                 {...field}
-                                id="state"
+                                id="State"
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                               >
                                 <option>Select</option>
@@ -486,11 +513,11 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                                 <option>Maharastra</option>
                               </select>
                             )}
-                            name="state"
+                            name="State"
                             control={control}
                             rules={{ required: true }}
                           />
-                          {errors.state && errors.state.type === "required" && (
+                          {errors.State && errors.State.type === "required" && (
                             <p
                               role="alert"
                               className="text-red-500 text-sm pt-3"
@@ -507,18 +534,18 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                             render={({ field }) => (
                               <input
                                 {...field}
-                                type="email"
-                                name="email"
-                                id="email"
+                                type="Email"
+                                name="Email"
+                                id="Email"
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                                 placeholder="example@gmail.com"
                               />
                             )}
-                            name="email"
+                            name="Email"
                             control={control}
                             rules={{ required: true }}
                           />
-                          {errors.email && errors.email.type === "required" && (
+                          {errors.Email && errors.Email.type === "required" && (
                             <p
                               role="alert"
                               className="text-red-500 text-sm pt-3"
@@ -536,19 +563,19 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                               <input
                                 {...field}
                                 type="text"
-                                name="empcode"
+                                name="EmpCode"
                                 maxLength={10}
-                                id="empcode"
+                                id="EmpCode"
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                                placeholder="empcode"
+                                placeholder="EmpCode"
                               />
                             )}
-                            name="empcode"
+                            name="EmpCode"
                             control={control}
                             rules={{ required: true }}
                           />
-                          {errors.empcode &&
-                            errors.empcode.type === "required" && (
+                          {errors.EmpCode &&
+                            errors.EmpCode.type === "required" && (
                               <p
                                 role="alert"
                                 className="text-red-500 text-sm pt-3"
@@ -566,18 +593,18 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                               <input
                                 {...field}
                                 type="text"
-                                name="dept"
+                                name="Department"
                                 maxLength={10}
-                                id="dept"
+                                id="Department"
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                                placeholder="dept"
+                                placeholder="Department"
                               />
                             )}
-                            name="dept"
+                            name="Department"
                             control={control}
                             rules={{ required: true }}
                           />
-                          {errors.dept && errors.dept.type === "required" && (
+                          {errors.Department && errors.Department.type === "required" && (
                             <p
                               role="alert"
                               className="text-red-500 text-sm pt-3"
@@ -600,19 +627,19 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                               <input
                                 {...field}
                                 type="number"
-                                name="height"
+                                name="Height"
                                 maxLength={10}
-                                id="height"
+                                id="Height"
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                                placeholder="height"
+                                placeholder="Height"
                               />
                             )}
-                            name="height"
+                            name="Height"
                             control={control}
                             rules={{ required: true }}
                           />
-                          {errors.height &&
-                            errors.height.type === "required" && (
+                          {errors.Height &&
+                            errors.Height.type === "required" && (
                               <p
                                 role="alert"
                                 className="text-red-500 text-sm pt-3"
@@ -630,19 +657,19 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                               <input
                                 {...field}
                                 type="number"
-                                name="weight"
+                                name="Weight"
                                 maxLength={10}
-                                id="weight"
+                                id="Weight"
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                                placeholder="weight"
+                                placeholder="Weight"
                               />
                             )}
-                            name="weight"
+                            name="Weight"
                             control={control}
                             rules={{ required: true }}
                           />
-                          {errors.weight &&
-                            errors.weight.type === "required" && (
+                          {errors.Weight &&
+                            errors.Weight.type === "required" && (
                               <p
                                 role="alert"
                                 className="text-red-500 text-sm pt-3"
@@ -660,18 +687,18 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
                               <input
                                 {...field}
                                 type="number"
-                                name="BP"
+                                name="BloodPressure"
                                 maxLength={10}
-                                id="BP"
+                                id="BloodPressure"
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                                 placeholder="Blood Presure"
                               />
                             )}
-                            name="BP"
+                            name="BloodPressure"
                             control={control}
                             rules={{ required: true }}
                           />
-                          {errors.BP && errors.BP.type === "required" && (
+                          {errors.BloodPressure && errors.BloodPressure.type === "required" && (
                             <p
                               role="alert"
                               className="text-red-500 text-sm pt-3"
