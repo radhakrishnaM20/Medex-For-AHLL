@@ -13,6 +13,7 @@ import { Combobox } from "@headlessui/react";
 import Select from "react-select";
 import { Item } from "rc-menu";
 import campService from "../../services/camp.service";
+import AlertMesseages from "../Billing/AlertMesseages";
 
 function CreateCamp() {
   const router = useRouter();
@@ -40,6 +41,8 @@ function CreateCamp() {
   const [selectedCorporateSpoc, setSelectedCorporateSpoc] = useState([]);
   const [selectedAhllSpoc, setSelectedAhllSpoc] = useState([]);
   const [corporateSpocList,setCorporateSpocList]=useState({})
+  const [alertMessage,setAlertMessage]=useState('')
+  const [alertMessateStatus,setAlertMessageStatus]=useState(false)
   const [existingCampData, setExistingCampData] = useState({});
 
   const {
@@ -231,7 +234,11 @@ function CreateCamp() {
   };
 
   const createCamp = async (campBody: any) => {
-    await campService.createCAmp(campBody);
+    await campService.createCAmp(campBody).then(()=>{
+      setAlertMessage("Camp Created Successfully")
+      setAlertMessageStatus(true)
+      router.push('./allCamp')
+    })
   };
 
   return (
@@ -659,6 +666,11 @@ function CreateCamp() {
           </button>
         </div>
       </form>
+      <AlertMesseages 
+        open={alertMessateStatus}
+        setOpen={setAlertMessageStatus}
+        message={alertMessage}
+      />
     </div>
   );
 }
