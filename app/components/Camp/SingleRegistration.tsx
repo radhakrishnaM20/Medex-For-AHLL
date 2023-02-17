@@ -49,6 +49,15 @@ const getSalutationsFromPreference = async () => {
     // resetFormFields()
   };
 
+  useEffect(()=>{
+    getAgreements()
+  },[])
+
+  const getAgreements=async()=>{
+    const agreements=await campService.getAgreementsByCampId('z0nbHgv3ClthclYGnecyE')
+    console.log(agreements?.data?.agreements,'agreements')
+  }
+
   console.log(open, "oopen value");
 
   return (
