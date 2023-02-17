@@ -7,11 +7,16 @@ import ClientRequirement from "./ClientRequirement";
 import { useForm, Controller } from "react-hook-form";
 import iamService from "../../services/iam.service";
 import sponsorsService from "../../services/sponsors.service";
+import { useRouter } from "next/router";
+import moment from 'moment'
+// import {campCreationSchema} from "../../schemaFiles/campSchema"
 import { Combobox } from "@headlessui/react";
 import Select from "react-select";
 import { Item } from "rc-menu";
 
 function CreateCamp() {
+  const router=useRouter()
+  // const createSchemaFormat=campCreationSchema
   const [getManPowerData, setGetManPowerData] = useState([]);
   const [getEquipmentData, setGetEquipmentData] = useState([]);
   const [getMaterialData, setGetMaterialData] = useState([]);
@@ -89,9 +94,62 @@ function CreateCamp() {
   console.log(agreementList, "agreement list");
 
   const onSubmit = (e: any) => {
-    console.log("on submit");
-    console.log(e, "on submit");
+
+    const fromDateInUnix=moment (e.fromDate).unix()
+    const toDateInUnix=moment (e.toDate).unix()
+
+    console.log(fromDateInUnix,toDateInUnix,'unix date formats')
+
+    const tempCreateCampSchema={
+      campName:e.campName,
+      fromDate:fromDateInUnix,
+      toDate:toDateInUnix,
+      campLocation:e.campLocation,
+      campSize:e.campSize,
+      performingCentre:e.performingCentre,
+      region:e.region,
+      corporateName:e.corporateName,
+      agreementName:e.agreementName,
+      packageName:e.packageName,
+      corporateSpoc:e.corporateSpoc,
+      ahllSpoc:e.ahllSpoc,
+      manPower:getManPowerData,
+      equipment:getEquipmentData,
+      material:getMaterialData,
+      clientRequirement:getClientRequirement
+    }
+
+
+    createCamp(tempCreateCampSchema)
+    console.log(tempCreateCampSchema,'tempCreateCampSchema')
+
   };
+
+  const createCamp=async(campBody:any)=>{
+    await campService.createCAmp(campBody)
+  }
+
+
+  if(router?.query?.campId){
+    useEffect(()=>{
+      getCampDataByCampId(router?.query?.campId)
+    },[])
+  }
+  
+    const getCampDataByCampId=async(campId:any)=>{
+      const getCampData=await campService.getCampDetailsByCampId(campId)
+      console.log(getCampData?.data?.camp,'camp data by camp id')
+      setExistingCampData(getCampData?.data?.camp)
+      setDataByCampId(getCampData?.data?.camp)
+    }
+  
+    const setDataByCampId=(data:any)=>{
+      setGetManPowerData(data.mapPower)
+      setGetMaterialData(data.material)
+      setGetEquipmentData(data.equipment)
+      setGetClientRequirement(data.clientRequirement)
+    }
+  
 
   const handleChange = (region) => {
     SetRegion(region || []);
