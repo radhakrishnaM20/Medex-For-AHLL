@@ -24,42 +24,54 @@ function ViewDepositTransactions({ depositId }: any) {
             <tr>
               <th
                 scope="col"
-                className="font-bold px-3 py-3 text-left text-[12px] text-gray-500 uppercase tracking-wider"
+                className="font-bold px-3 py-3 text-center text-[12px] text-gray-500 uppercase tracking-wider"
               >
                 S.No
               </th>
               <th
                 scope="col"
-                className="font-bold px-3 py-3 text-left text-[12px] text-gray-500 uppercase tracking-wider"
+                className="font-bold px-3 py-3 text-center text-[12px] text-gray-500 uppercase tracking-wider"
               >
-                Transaction Id
+                Payment Method
               </th>
+             
               <th
                 scope="col"
-                className="font-bold px-6 py-3 text-left text-[12px] text-gray-500 uppercase tracking-wider"
+                className="font-bold px-6 py-3 text-center text-[12px] text-gray-500 uppercase tracking-wider"
               >
                 Transaction Type
               </th>
               <th
                 scope="col"
-                className="font-bold px-6 py-3 text-left text-[12px] text-gray-500 uppercase tracking-wider"
+                className="font-bold px-6 py-3 text-center text-[12px] text-gray-500 uppercase tracking-wider"
               >
                 Transaction Amount
               </th>
+              <th
+                scope="col"
+                className="font-bold px-6 py-3 text-center text-[12px] text-gray-500 uppercase tracking-wider"
+              >
+                Order Id
+              </th>
+             
 
 
             </tr>
           </thead>
-          <tbody className="bg-white divide-y text-left divide-gray-200">
+          <tbody className="bg-white divide-y text-center divide-gray-200">
             {transactions ? transactions.map((contest: any, idx: any) => {
               return (
                 <tr key={idx}>
-                  <td className="px-3 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                  <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                     {idx + 1}
                   </td>
-                  <td className="px-3 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                    {contest?.depositHistoryId}
-                  </td>
+                  {contest?.payments?.[0]?.paymentMethod ?  <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                    {contest?.payments?.[0]?.paymentMethod}
+                 
+                  </td> : <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                  -
+                  </td>}
+                 
 
                   <td className={contest?.transactionType === "credit"
                                   ? "m-4 inline-flex items-center px-6 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:green-indigo-500"
@@ -71,10 +83,15 @@ function ViewDepositTransactions({ depositId }: any) {
                   </td>
 
 
-                  <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                  <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                     {contest?.depositBalanceAfter - (contest?.depositBalanceBefore)}
                  
                   </td>
+                  <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                    {contest?.orderId}
+                  </td>
+                
+                 
                 </tr>
               )
             })
