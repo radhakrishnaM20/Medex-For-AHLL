@@ -13,7 +13,6 @@ import { Combobox } from "@headlessui/react";
 import Select from "react-select";
 import { Item } from "rc-menu";
 import campService from "../../services/camp.service";
-import AlertMesseages from "../Billing/AlertMesseages";
 
 function CreateCamp() {
   const router = useRouter();
@@ -41,8 +40,6 @@ function CreateCamp() {
   const [selectedCorporateSpoc, setSelectedCorporateSpoc] = useState([]);
   const [selectedAhllSpoc, setSelectedAhllSpoc] = useState([]);
   const [corporateSpocList,setCorporateSpocList]=useState({})
-  const [alertMessage,setAlertMessage]=useState('')
-  const [alertMessateStatus,setAlertMessageStatus]=useState(false)
   const [existingCampData, setExistingCampData] = useState({});
 
   const {
@@ -138,12 +135,7 @@ function CreateCamp() {
 
   const handleFacilityList = (selectFacilityList: any) => {
     console.log(selectFacilityList, "region");
-    let tempFacilityList:any=[]
-    selectFacilityList?.map((facility:any)=>{
-      let tempFacility={facilityId:facility.facilityId,facilityName:facility.facilityName}
-      tempFacilityList.push(tempFacility)
-    })
-    setSelectedFacilities(tempFacilityList || []);
+    setSelectedFacilities(selectFacilityList || []);
   };
 
   console.log(selectedFacilities,'selected facility')
@@ -160,12 +152,10 @@ function CreateCamp() {
     
 
   };
-  console.log(selectedCorporateInfo,'selectedCorporateInfo  ')
 
   console.log(corporateSpocList,'corporateSpocList')
 
   const handleAgreementName = (selectedAgreement: any) => {
-    console.log("test")
     console.log(selectedAgreement, "selectedAgreement");
     const tempAgreementDetails:any=[]
     selectedAgreement?.map((agreement:any)=>{
@@ -235,11 +225,7 @@ function CreateCamp() {
   };
 
   const createCamp = async (campBody: any) => {
-    await campService.createCAmp(campBody).then(()=>{
-      setAlertMessage("Camp Created Successfully")
-      setAlertMessageStatus(true)
-      router.push('./allCamp')
-    })
+    await campService.createCAmp(campBody);
   };
 
   return (
@@ -255,32 +241,19 @@ function CreateCamp() {
                 Camp Name
               </label>
               <Controller
-                            render={({ field }) => (
-                              <Select
-                                {...field}
-                                options={agreementList}
-                                id="agreementName"
-                                onChange={handleAgreementName}
-                                value={selectedAgreementName}
-                                getOptionLabel={(option: any) => option.agreementName}
-                                getOptionValue={(option) => option.agreementId}
-                                isMulti
-                                placeholder="Agreement Name"
-                                styles={{
-                                  control: (baseStyles, state) => ({
-                                    ...baseStyles,
-                                    backgroundColor: state.isFocused ? "white" : "#e5e7eb",
-                                    height: state.isFocused ? "44px" : "44px",
-                                    cursor: state.isFocused ? "pointer" : "pointer",
-                                  }),
-                                }}
-                                className="w-full "
-                              />
-                            )}
-                            name="agreementName"
-                            control={control}
-                            rules={{ required: false }}
-                          />
+                render={({ field }) => (
+                  <input
+                    {...field}
+                    className="appearance-none block w-full bg-gray-200 text-gray-700 border border-none rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white"
+                    id="campName"
+                    type="text"
+                    placeholder="Jane"
+                  />
+                )}
+                name="campName"
+                control={control}
+                rules={{ required: true }}
+              />
               {errors.campName && errors.campName.type === "required" && (
                 <p role="alert" className="text-red-500 text-xs italic">
                   Camp Name is required
@@ -680,11 +653,6 @@ function CreateCamp() {
           </button>
         </div>
       </form>
-      <AlertMesseages 
-        open={alertMessateStatus}
-        setOpen={setAlertMessageStatus}
-        message={alertMessage}
-      />
     </div>
   );
 }
