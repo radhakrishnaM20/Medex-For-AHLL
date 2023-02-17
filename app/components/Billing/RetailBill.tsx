@@ -268,11 +268,13 @@ const RetailBill = () => {
         );
       }
       if (router?.query?.leadId) {
-        const getLead = await leadsService.getlead(leadId);
+        console.log(router?.query?.leadId, "lead id")
+        const getLead = await leadsService.getlead(router?.query?.leadId);
         const medexOrder = await usersService.getMedexUser(
           getLead?.data?.lead?.customerInfo?.medexUID
         );
-        console.log(medexOrder, "user while billing")
+        console.log(getLead,medexOrder, "user while billing")
+        //getLead?.data?.lead?.lineItems
 
         if (
           medexOrder?.data?.ahllVisit?.registrationInfo &&
@@ -350,7 +352,6 @@ const RetailBill = () => {
           tableItemData.push(lineItemsSchema);
           setTableItemData([...tableItemData]);
         }
-        console.log(medexOrder, `getLead`);
         apiSchemaFormat.orderDisplayId = "";
         // apiSchemaData.changelog = [];
         apiSchemaFormat.customerInfo.medexUID =
@@ -462,9 +463,10 @@ const RetailBill = () => {
         });
         newSkuSchema.filter((items: any) =>
           getLead?.data?.lead?.lineItems.forEach((res: any) => {
+            console.log("line items from leads", res)
             if (
-              items?.rateCardId === res?.rateCardInfo?.rateCardId &&
-              items?.sku?.skuId === res?.skuId
+              // items?.rateCardId === res?.rateCardInfo?.rateCardId &&
+              items?.sku?.skuId === res?.skuId || items?.sku?.skuId === res?.itemId
             ) {
               console.log(items, `itemsitemsitems`);
               onItemSelected(items);
@@ -716,6 +718,8 @@ const RetailBill = () => {
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         setEstimateOrderId(res?.data?.orderId);
 
+
+
         if (apiSchemaData?.discountInfo?.planId && apiSchemaData?.discountInfo?.isApprovalRequired) {
           getApprovalAuthorityForDiscount(res?.data?.orderId)
         }
@@ -789,7 +793,7 @@ const RetailBill = () => {
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}},
                             {{customerEmail}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAddress}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAdress}}</td>
                     </tr>
                 </tbody>
             </table>
@@ -805,7 +809,7 @@ const RetailBill = () => {
                 </thead>
                 <tbody>
                     <tr>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderID}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderDisplayID}}</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">
                             {{orderInfo.discountPlanCategory}}</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.discountName}}</td>
@@ -917,7 +921,7 @@ const RetailBill = () => {
       customerUhid: apiSchemaData?.customerInfo?.appUserDisplayId,
       customerMobile: apiSchemaData?.customerInfo?.phone,
       customerEmail: apiSchemaData?.customerInfo?.email,
-      customerAdress: apiSchemaData?.customerInfo?.address,
+      customerAddress: apiSchemaData?.customerInfo?.address,
       email: approverEmailId,
       approvalHierarchyId: approvalHierarchyId,
       approvalLog: approvalLogList?.hierarchyList,
@@ -1921,7 +1925,6 @@ const RetailBill = () => {
       items?.skuType,
       `consultationData?.sku?.skuType`
     );
-    
 
     // localStorage.setItem("items", items);
     // if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
@@ -1937,10 +1940,10 @@ const RetailBill = () => {
       `consultationData?.sku?.skuType`
     );
 
-    let indx = 0;
     let itemStatus: boolean = false;
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
+        console.log("res tableitem data onselected item", res)
         compareId = res?.itemId;
         if (
           res?.itemId === items?.sku?.skuId &&
@@ -2709,7 +2712,6 @@ const RetailBill = () => {
             setAmountPaidForEmail={setAmountPaidForEmail}
             setTotalAmountForEmail={setTotalAmountForEmail}
             getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
-
           />
 
 

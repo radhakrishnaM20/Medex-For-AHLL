@@ -1,24 +1,28 @@
 import ReactEcharts from "echarts-for-react";
 import "react-date-range/dist/styles.css"; // main style file
 import "react-date-range/dist/theme/default.css"; // theme css file
-import { DateRangePicker } from "react-date-range";
 import ordersService from "../../services/orders.service";
 import { addDays } from "date-fns";
 import { useAppSelector } from "../../redux/hooks";
 import { useEffect, useState } from "react";
-import { MedexOrderStatus, MedexOrdertransactionType, MedexOrderType } from "../../models/MedexOrder";
+import {
+  MedexOrderStatus,
+  MedexOrdertransactionType,
+  MedexOrderType,
+} from "../../models/MedexOrder";
 import ahllCashAcknowledgmentService from "../../services/cashAknowledgement.service";
 import AlertMesseages from "./AlertMesseages";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 const moment = require("moment");
+
 const { RangePicker } = DatePicker;
 class TabNames {
   static ORDERS_STATISTICS = "Orders Statistics";
   static CASH_ACKNOWLEDGE = "Cash Acknowledge";
 }
 const DEFAULT_DATE_RANGE: any = [
-  moment().subtract(6, "d").startOf("day"),
+  moment().subtract(0, "d").startOf("day"),
   moment().endOf("day"),
 ];
 const OrderStatus = () => {
@@ -60,9 +64,7 @@ const OrderStatus = () => {
     perDayOrdersAmountInCash: 0,
   });
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
-  // const [denominations, setDenominations] = useState<any>({
-  //   twoThousand: 0, fiveHundreds: 0, twoHundreds: 0, hundreds: 0, fiftyNotes: 0, twentyNotes: 0, tenNotes: 0
-  // });
+
   function classNames(...classes: any) {
     return classes.filter(Boolean).join(" ");
   }
@@ -82,6 +84,15 @@ const OrderStatus = () => {
       })
     );
   }
+  const people = [
+    {
+      name: "Lindsay Walton",
+      title: "Front-end Developer",
+      email: "lindsay.walton@example.com",
+      role: "Member",
+    },
+    // More people...
+  ];
   const [tabs, setTabs] = useState<any>([
     { name: TabNames.ORDERS_STATISTICS, href: "#", current: true },
     { name: TabNames.CASH_ACKNOWLEDGE, href: "#", current: false },
@@ -120,9 +131,8 @@ const OrderStatus = () => {
   );
   const [fmFlag, setFmFlag] = useState(false);
   const [fmCollectedCash, setFmCollectedCash] = useState<any>();
-
+  const [roleCount, setRoleCount] = useState(Number);
   const [open, setOpen] = useState(false);
-  // const [orderStatus, setOrdersStatus] = useState<any>();
   let orderStatus: any;
   let orderStatusCountData: any;
   let OrderCash = 0;
@@ -130,6 +140,7 @@ const OrderStatus = () => {
   let paidOrdersAmount = 0;
   let phonePayAmount = 0;
   let gPayAmount = 0;
+  let roleWise: any;
   let razoPayAmount = 0;
   let retailOrdersAllAmountTotal = 0;
   let customOrdersAllAmountTotal = 0;
@@ -154,8 +165,6 @@ const OrderStatus = () => {
   );
   console.log(loggedInUser, "loggedInUser");
 
-  const epochDate = Math.floor(Date.now() / 1000);
-
   const getData = async (
     fromDateFilter: any,
     toDateFilter: any,
@@ -165,49 +174,89 @@ const OrderStatus = () => {
       let fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
       let passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
       let toUnix = passingToDate + 86399;
-
       let toDayDate = new Date(date.getTime());
       toDayDate.setDate(date.getDate());
-      let toDateUnix = moment(toDayDate, "DD/MM/YYYY").startOf("day").unix();
-
-      const ordersByDate = await ordersService.getOrdersByDateAndFacility(
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        toDateUnix
-      );
       loggedInUser?.roles?.filter(async (role: any) => {
         if (role === "fm") {
           orderStatus = await ordersService.getOrderList(
             loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            fromUnix,
-            toUnix
+            fromDateFilter,
+            toDateFilter
           );
+          setFmFlag(true);
           setOrdersFilter(orderStatus);
           const params = {
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            fromDate: fromDateFilter,//?.startOf("day").unix(),
-            toDate: toDateFilter,//?.endOf("day").unix(),
+            fromDate: fromDateFilter, //?.startOf("day").unix(),
+            toDate: toDateFilter, //?.endOf("day").unix(),
           };
+          console.log(getAcknowledgementsState, "fmOrdersFilter");
           orderStatusCountData =
             await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
+          let filteredCashOrders = orderStatusCountData?.data?.orders
+            ?.map((order: any) => {
+              console.log(order, "allOrders");
+              let pays = order?.payments?.filter(
+                (pay: any) => pay?.paymentGateway === "Cash"
+              );
+              return pays;
+            })
+            .filter((pay: any) => pay !== undefined);
+
+          filteredCashOrders = Array.prototype.concat.apply(
+            [],
+            filteredCashOrders
+          );
+          if (orderStatusCountData?.data?.orders?.length > 0) {
+            OrderCash = filteredCashOrders?.reduce(
+              (accumulator: any, item: any) => {
+                return (
+                  Number(accumulator) +
+                  Math.round(Number(item?.paymentAmount / 100))
+                );
+              },
+              0
+            );
+            orderCashPerDay.perDayOrdersAmountInCash = OrderCash;
+            setOrderCashPerDay(orderCashPerDay);
+          }
+          const roleWisetotalCash = getAcknowledgementsState
+            ?.map((res: any) => res?.availableCash)
+            .reduce(
+              (accumulator: any, item: any) =>
+                Number(accumulator) + Number(item),
+              0
+            );
+          setRoleCount(roleWisetotalCash);
         } else {
+          const roleWisetotalCash = getAcknowledgementsState
+            ?.map((res: any) => res?.availableCash)
+            .reduce(
+              (accumulator: any, item: any) =>
+                Number(accumulator) + Number(item),
+              0
+            );
+          setRoleCount(roleWisetotalCash);
+
+          console.log(roleWisetotalCash, "RoleCounte");
           orderStatus =
             await ahllCashAcknowledgmentService.getOrdersByResourceId({
               facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
               resourceId: loggedInUser?.resourceId,
               fromDate: fromDateFilter,
-              toDate: toDateFilter//toDateFilter?.endOf("day").unix(),
+              toDate: toDateFilter, //toDateFilter?.e ndOf("day").unix(),
             });
           setOrdersFilter(orderStatus);
-         
+
           let params = {
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
             paymentReceivedById: loggedInUser?.resourceId,
-            fromDate: fromDateFilter,//fromDateFilter?.startOf("day").unix(),
-            toDate: toDateFilter //toDateFilter?.endOf("day").unix(),
+            fromDate: fromDateFilter, //fromDateFilter?.startOf("day").unix(),
+            toDate: toDateFilter, //toDateFilter?.endOf("day").unix(),
           };
+
           const responseData =
             await ahllCashAcknowledgmentService.getOrdersByResourceId(params);
-
           let filteredCashOrders = responseData?.data?.orders
             ?.map((order: any) => {
               let pays = order?.payments?.filter(
@@ -221,7 +270,6 @@ const OrderStatus = () => {
             [],
             filteredCashOrders
           );
-
           if (responseData?.data?.orders?.length > 0) {
             OrderCash = filteredCashOrders?.reduce(
               (accumulator: any, item: any) => {
@@ -235,6 +283,12 @@ const OrderStatus = () => {
             orderCashPerDay.perDayOrdersAmountInCash = OrderCash;
             setOrderCashPerDay(orderCashPerDay);
           }
+          console.log(
+            roleWise,
+            loggedInUser,
+            orderCashPerDay.perDayOrdersAmountInCash,
+            "roleWiseroleWise"
+          );
         }
 
         //=============Toatl Orders Paid Amount Starts=============//
@@ -285,6 +339,10 @@ const OrderStatus = () => {
         ordersTransationMode.razoPay = razoPayAmount;
         ordersTransationMode.pineLabs = pinelabsAmount;
         setOrdersTransationMode(ordersTransationMode);
+        console.log(
+          orderCashPerDay?.perDayOrdersAmountInCash,
+          "paidOrdersAmountpaidOrdersAmount"
+        );
 
         //=============Orders Payment Modes  StarEndsts=============//
 
@@ -349,6 +407,20 @@ const OrderStatus = () => {
             rejectedOrders?.status === MedexOrderStatus?.REJECTED
         );
 
+        console.log(
+          getAcknowledgementsState,
+          "getAcknowledgementsStategetAcknowledgementsState"
+        );
+        // let cas: any;
+        // if (getAcknowledgementsState?.length > 0) {
+        //   let objCash = getAcknowledgementsState?.reduce(
+        //     (accumulator: any, items: any) => {
+        //       return accumulator?.totalCash
+        //     },
+        //     0
+        //   );
+        //   console.log(objCash, "asdadasdasd")
+        // }
         //This State Returns The Every Type Of Orders Count like ex: Retail:200 , custome : 199 , corporate : 23
         setOrderTypeCount({
           ...orderTypeCount,
@@ -575,7 +647,7 @@ const OrderStatus = () => {
       },
     ],
   };
-
+  console.log(orderCashPerDay, "ordersCashPerDay");
   const orderStatusByCash = {
     tooltip: {
       trigger: "axis",
@@ -819,10 +891,10 @@ const OrderStatus = () => {
     setToDateFilter(toDate);
     setDisplayDatePicker(false);
   }
+  const [dinm, setDinm] = useState<any>([]);
 
   const gettingTodayAknowledgementHandler = async () => {
     let currentfmDenominationCount = [...intialDenominations];
-    // setFmDenominationCount(intialDenominations);
     let params = {};
     params = {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -839,7 +911,9 @@ const OrderStatus = () => {
         };
         setFmFlag(true);
       }
+      console.log(params, "flagBool");
     });
+
     await ahllCashAcknowledgmentService
       .getCashAcknowledgeFilters(params)
       .then((res: any) => {
@@ -857,27 +931,31 @@ const OrderStatus = () => {
           );
 
           fdeTableData.forEach((report: any) => {
+            dinm.push(report?.denominations);
             report.denominations.map((denominationC: any, idx: any) => {
               currentfmDenominationCount?.[idx]?.varient ===
-                denominationC.varient
+              denominationC.varient
                 ? (currentfmDenominationCount[idx].count =
-                  currentfmDenominationCount[idx].count + denominationC.count)
+                    currentfmDenominationCount[idx].count + denominationC.count)
                 : currentfmDenominationCount[idx].count;
             });
           });
+
           setgetAcknowledgementsState(fdeTableData);
           setTableFlag(true);
           setOrderCashPerDay(orderCashPerDay);
           setFmDenominationCount(currentfmDenominationCount);
+          setDinm([...dinm]);
         }
       });
+    console.log(getAcknowledgementsState, "currentfmDenominationCount");
   };
-  console.log(fmDenominationCount, "currentfmDenominationCount");
+
+  // console.log(fmDenominationCount, "cashResponseFM")
 
   const convertTimeStampToDate = (unix: any) => {
     return moment.unix(unix).format("lll");
   };
-
 
   const onChangeDenomination = (count: string, varient: number) => {
     let currentDenominations = [...denominations];
@@ -887,7 +965,10 @@ const OrderStatus = () => {
     currentDenominations[index].count = Number(count);
     setDenominations(currentDenominations);
     calculateDenominations();
-    console.log(currentDenominations[index].count * varient, "denominationsdenominations");
+    console.log(
+      currentDenominations[index].count * varient,
+      "denominationsdenominations"
+    );
   };
   const calculateDenominations = () => {
     let totalCount = denominations.reduce(
@@ -902,7 +983,6 @@ const OrderStatus = () => {
   const fdeAcknowledgeHandler = async (content: any, idx: any) => {
     fmAcknowledgedCash.push(content?.availableCash);
     setFmAcknowledgedCash(fmAcknowledgedCash);
-
     let acknowledgeDateAndTime = moment().unix();
     const fmAcknowledgedSchema = {
       clientId: loggedInUser?.clientId,
@@ -945,70 +1025,154 @@ const OrderStatus = () => {
         }
       });
   };
-  console.log(fmDenominationCount, "fmDenominationCountfmDenominationCount");
+  const [resetCash, setResetCash] = useState(false);
+
   const acknowledgeHandler = async () => {
     let acknowledgeDateAndTime = moment().unix();
+    console.log(
+      Number(availableCash),
+      orderCashPerDay?.perDayOrdersAmountInCash - roleCount,
+      "fmDenominationCountfmDenominationCount"
+    );
 
-    if (
-      Number(availableCash) ===
-      Number(orderCashPerDay?.perDayOrdersAmountInCash) ||
-      Number(availableCash) !==
-      Number(orderCashPerDay?.perDayOrdersAmountInCash)
-    ) {
-      const acknowledgementSchema: any = {
-        acknowledge: {
-          clientId: loggedInUser?.clientId,
-          facilityInfo: {
-            facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            facilityName:
-              loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-            facilityType:
-              loggedInUser?.decodedTokenInfo?.facility?.facilityType,
+    // if ((Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) !== 0 ? Number(availableCash) === Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) : Number(availableCash) === Number(orderCashPerDay?.perDayOrdersAmountInCash)) || ((Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) !== 0 ? (Number(availableCash)! > Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount) && Number(availableCash)! < Number(orderCashPerDay?.perDayOrdersAmountInCash - roleCount)) : Number(availableCash) === Number(orderCashPerDay?.perDayOrdersAmountInCash)))) {
+    //   alert(true)
+    // } else {
+    //   alert("Acknowledgeble Amount Is Not Same");
+    // }
+
+    if (Number(availableCash)) {
+      if (
+        orderCashPerDay?.perDayOrdersAmountInCash - roleCount === 0
+          ? (Number(availableCash) !==
+              orderCashPerDay?.perDayOrdersAmountInCash ||
+              Number(availableCash) >
+                orderCashPerDay?.perDayOrdersAmountInCash ||
+              Number(availableCash) <
+                orderCashPerDay?.perDayOrdersAmountInCash) &&
+            reamrks === ""
+          : (Number(availableCash) !==
+              orderCashPerDay?.perDayOrdersAmountInCash - roleCount ||
+              Number(availableCash) >
+                orderCashPerDay?.perDayOrdersAmountInCash - roleCount ||
+              Number(availableCash) <
+                orderCashPerDay?.perDayOrdersAmountInCash - roleCount) &&
+            reamrks === ""
+      ) {
+        setOpen(true);
+        setMessage("pealse Enter Remarks");
+        return;
+      } else {
+        const acknowledgementSchema: any = {
+          acknowledge: {
+            clientId: loggedInUser?.clientId,
+            facilityInfo: {
+              facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+              facilityName:
+                loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+              facilityType:
+                loggedInUser?.decodedTokenInfo?.facility?.facilityType,
+            },
+            expectedCash: orderCashPerDay?.perDayOrdersAmountInCash,
+            availableCash: Number(availableCash),
+            totalCash: orderCashPerDay?.perDayOrdersAmountInCash,
+            cashAcknowledgeTimeStamp: Number(acknowledgeDateAndTime),
+            acknowledgeStatus: "acknowledged",
+            remarks: reamrks,
+            totalCashReset: 0,
+            acknowledgedBy: {
+              resourceId: loggedInUser?.decodedTokenInfo?.sub,
+              name: `${loggedInUser?.user_metadata?.fullName}`,
+              email: `${loggedInUser?.decodedTokenInfo?.email}`,
+            },
+            denominations: denominations ? denominations : [],
+            denominationCount: denominationCount ? denominationCount : "",
           },
-          expectedCash: orderCashPerDay?.perDayOrdersAmountInCash,
-          availableCash: Number(availableCash),
-          totalCash: orderCashPerDay?.perDayOrdersAmountInCash,
-          cashAcknowledgeTimeStamp: Number(acknowledgeDateAndTime),
-          acknowledgeStatus: "acknowledged",
-          remarks: reamrks,
-          acknowledgedBy: {
-            resourceId: loggedInUser?.decodedTokenInfo?.sub,
-            name: `${loggedInUser?.user_metadata?.fullName}`,
-            email: `${loggedInUser?.user_metadata?.emailId}`,
-          },
-          denominations: denominations ? denominations : [],
-          denominationCount: denominationCount ? denominationCount : "",
-        },
-      };
-      console.log(
-        acknowledgementSchema,
-        "acknowledgementSchemaacknowledgementSchemaFDE"
-      );
-      await ahllCashAcknowledgmentService
-        .createCashAknowledgeDetails(acknowledgementSchema)
-        .then(async (res: any) => {
-          if (res?.data?.status === "Success") {
-            setFlag(false);
-            setMessage("Submited Success !");
-            setOpen(true);
-            gettingTodayAknowledgementHandler();
-          }
-        });
-    } else if (reamrks === "") {
-      setMessage("Amount is Not Same. please Enter Remarks.!");
+        };
+        console.log(
+          acknowledgementSchema,
+          "acknowledgementSchemaacknowledgementSchema"
+        );
+
+        await ahllCashAcknowledgmentService
+          .createCashAknowledgeDetails(acknowledgementSchema)
+          .then(async (res: any) => {
+            if (res?.data?.status === "Success") {
+              setFlag(false);
+              setMessage("Submited Success !");
+              setOpen(true);
+              gettingTodayAknowledgementHandler();
+            }
+          });
+      }
+    } else {
       setOpen(true);
+      setMessage("Available Cash Filed cant't be Empty");
       return;
     }
+
+    // if (
+    //   Number(availableCash) ===
+    //   Number(orderCashPerDay?.perDayOrdersAmountInCash) ||
+    //   Number(availableCash) !==
+    //   Number(orderCashPerDay?.perDayOrdersAmountInCash)
+    // ) {
+    //   const acknowledgementSchema: any = {
+    //     acknowledge: {
+    //       clientId: loggedInUser?.clientId,
+    //       facilityInfo: {
+    //         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    //         facilityName:
+    //           loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+    //         facilityType:
+    //           loggedInUser?.decodedTokenInfo?.facility?.facilityType,
+    //       },
+    //       expectedCash: orderCashPerDay?.perDayOrdersAmountInCash,
+    //       availableCash: Number(availableCash),
+    //       totalCash: orderCashPerDay?.perDayOrdersAmountInCash,
+    //       cashAcknowledgeTimeStamp: Number(acknowledgeDateAndTime),
+    //       acknowledgeStatus: "acknowledged",
+    //       remarks: reamrks,
+    //       totalCashReset: 0,
+    //       acknowledgedBy: {
+    //         resourceId: loggedInUser?.decodedTokenInfo?.sub,
+    //         name: `${ loggedInUser?.user_metadata?.fullName }`,
+    //         email: `${ loggedInUser?.user_metadata?.emailId } `,
+    //       },
+    //       denominations: denominations ? denominations : [],
+    //       denominationCount: denominationCount ? denominationCount : "",
+    //     },
+    //   };
+    //   console.log(
+    //     acknowledgementSchema,
+    //     "acknowledgementSchemaacknowledgementSchemaFDE"
+    //   );
+    //   // await ahllCashAcknowledgmentService
+    //   //   .createCashAknowledgeDetails(acknowledgementSchema)
+    //   //   .then(async (res: any) => {
+    //   //     if (res?.data?.status === "Success") {
+    //   //       setFlag(false);
+    //   //       setMessage("Submited Success !");
+    //   //       setOpen(true);
+    //   //       gettingTodayAknowledgementHandler();
+
+    //   //     }
+    //   //   });
+    // } else if (reamrks === "") {
+    //   setMessage("Amount is Not Same. please Enter Remarks.!");
+    //   setOpen(true);
+    //   return;
+    // }
   };
 
   useEffect(() => {
     setOrdersFilter([]);
-    if(dateFilters?.from===undefined || dateFilters?.to===undefined){
-    }
-    else{
+    if (dateFilters?.from === undefined || dateFilters?.to === undefined) {
+    } else {
+      console.log(dateFilters, "dateFilters");
       getData(dateFilters?.from, dateFilters?.to);
     }
-    
+
     gettingTodayAknowledgementHandler();
   }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -1016,6 +1180,7 @@ const OrderStatus = () => {
       : null,
     dateFilters,
     tableFalg,
+    resetCash,
   ]);
 
   // dates -> [Moment, Moment],  dateStrings: [string, string]
@@ -1221,7 +1386,6 @@ const OrderStatus = () => {
                     </div>
                     <div className="grid grid-cols-6 gap-4 pb-2">
                       <div className="text-xs text-gray-700 font-normal -mt-9">
-
                         <span className="text-6xl font-extrabold text-blue-500">
                           .
                         </span>
@@ -1233,7 +1397,6 @@ const OrderStatus = () => {
                       <div className="text-xs font-normal pt-1">
                         {" "}
                         {orderTypeCount?.retail}
-
                       </div>
                       <div className="text-gray-400 text-xs pl-1 pt-1">
                         Amount
@@ -1241,7 +1404,6 @@ const OrderStatus = () => {
                       <div className="text-xs font-normal pl-0 pt-1">
                         {" "}
                         Rs. {orderTypeCountTotalAmount?.retail}
-
                       </div>
                     </div>
                   </div>
@@ -1330,7 +1492,7 @@ const OrderStatus = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-10 -mt-20">
+            <div className="grid grid-cols-2 gap-10 -mt-24 mb-6">
               <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-3/4">
                 <div className="flex justify-between">
                   <div className="flex flex-col">
@@ -1367,56 +1529,70 @@ const OrderStatus = () => {
         );
       case TabNames.CASH_ACKNOWLEDGE:
         return (
-          <div className="bg-white overflow-auto overflow-y-auto">
-            <div className="p-5 shadow-md border mx-1 mt-6">
-              <div>Cash Denominations </div>
-              <div className="grid grid-cols-4 my-6 gap-2 ">
+          <div className="bg-white overflow-y-scroll max-h-[50rem]">
+            <div className="p-3 shadow-md border mx-1 mt-1">
+              <div className="font-semibold text-md text-gray-800">Cash Denominations </div>
+              <div className="grid grid-cols-2 my-6 gap-2 ">
                 {denominations.map((denomination, idx: any) => (
                   <div className="items-center" key={idx}>
-                    <div className="w-21 mr-1 ">
-                      <label
-                        htmlFor="last-name"
-                        className="block text-sm font-medium text-gray-700"
-                      >
-                        <span className="font-semibold">
-                          {" "}
-                          {`${denomination.varient > 1 ? denomination.varient : ""
-                            } ${denomination.varient === 1 ? "Coins" : "Notes"
-                            }`}{" "}
-                        </span>
-                      </label>
-                    </div>
-                    <div className="flex items-center">
-                      <input
-                        type="text"
-                        name={denomination.varient.toString()}
-                        id="last-name"
-                        autoComplete="family-name"
-                        value={denomination.count !== 0 ? denomination.count : ""}
-                        onChange={(event) => {
-                          onChangeDenomination(
-                            event?.target.value,
-                            denomination.varient
-                          );
-                        }}
-                        className="mt-1 block w-28 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                      />
-                      {denomination?.count !== 0 &&
-                        <span className="ml-4 text-gray-600"> X {denomination?.varient} = {denomination?.count * denomination?.varient}</span>
-                      }
+                    <div className="flex flex-row justify-between">
+                      <div className="mr-1">
+                        <label
+                          htmlFor="last-name"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          <span className="font-semibold">
+                            {" "}
+                            {`${
+                              denomination.varient > 1
+                                ? denomination.varient
+                                : ""
+                            } ${
+                              denomination.varient === 1 ? "Coins" : "Notes"
+                            } `}{" "}
+                          </span>
+                        </label>
+                      </div>
+                      <div className="flex items-start">
+                        <input
+                          type="text"
+                          name={denomination.varient.toString()}
+                          id="last-name"
+                          autoComplete="family-name"
+                          value={
+                            denomination.count !== 0 ? denomination.count : ""
+                          }
+                          onChange={(event) => {
+                            onChangeDenomination(
+                              event?.target.value,
+                              denomination.varient
+                            );
+                          }}
+                          className="lg:-ml-[34rem] block w-28 h-8 -mt-1 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                        />
+                        {denomination?.count !== 0 && (
+                          <span className="ml-4 text-gray-600">
+                            {" "}
+                            X {denomination?.varient} ={" "}
+                            {denomination?.count * denomination?.varient}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
-
                 ))}
               </div>
-              <div className="text-gray-600">Toatl Denominations Count : {denominationCount}</div>
+              <div className="text-gray-600 -mt-3">
+                Total Denominations Count : {denominationCount}
+              </div>
               {flag && (
                 <div
-                  className={`${denominationCount ===
-                      orderCashPerDay?.perDayOrdersAmountInCash
+                  className={`${
+                    denominationCount ===
+                    orderCashPerDay?.perDayOrdersAmountInCash
                       ? "bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative"
                       : "bg-red-100 border border-red-400 text-red-800 px-4 py-3 rounded relative"
-                    }`}
+                  } `}
                   role="alert"
                 >
                   <h1 className="font-bold">
@@ -1425,39 +1601,49 @@ const OrderStatus = () => {
                   </h1>
                   {denominationCount !==
                     orderCashPerDay?.perDayOrdersAmountInCash && (
-                      <h1 className="block sm:inline ">
-                        <span>Note :</span> Denominations Count Not Matched to the
-                        Collected Total Cash{" "}
-                      </h1>
-                    )}
+                    <h1 className="block sm:inline ">
+                      <span>Note :</span> Denominations Count Not Matched to the
+                      Collected Total Cash{" "}
+                    </h1>
+                  )}
                   <span className="absolute top-0 bottom-0 right-0 px-4 py-3"></span>
                 </div>
               )}
             </div>
             {/* "bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" */}
             {/*================== Cash Denomination Ends===============*/}
-            <div className="grid grid-cols-3 gap-2 mx-1  pt-4">
-              <div className=" border shadow-md h-56 p-10 rounded text-center mb-5">
+            <div className="grid grid-cols-3 gap-2 mx-1 pt-2">
+              <div className=" border shadow-md h-48 p-6 rounded text-center mb-5">
                 <div>
-                  <h1 className=" text-gray-600 text-base leading-tight font-medium mb-2">
+                  <h1 className=" text-gray-600 text-base leading-tight font-medium mb-2 -mt-4">
                     Collected Cash
                   </h1>
-                  <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹  ${orderCashPerDay?.perDayOrdersAmountInCash}`}</p>
+                  {/* <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹  ${ orderCashPerDay.perDayOrdersAmountInCash } `}</p> */}
+                  <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹  ${orderCashPerDay.perDayOrdersAmountInCash} `}</p>
                 </div>
                 <div>
                   <button
                     type="button"
                     onClick={() => setFlag(true)}
-                    className={`${flag
-                      ? "pointer-events-none w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-200 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                      : " w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                      }`}
+                    className={`${
+                      flag
+                        ? "pointer-events-none w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-200 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                        : " w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                    } `}
                   >
                     Acknowledge
                   </button>
                   {/* <button className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm">
                    Acknowledge
                   </button> */}
+                </div>
+                <div className="my-2">
+                  <p className="text-gray-600 text-base leading-tight font-medium mb-2">
+                    Acknowledgeble Amount :{" "}
+                    <span className="text-gray-700 font-bold">
+                      ₹ {orderCashPerDay?.perDayOrdersAmountInCash - roleCount}{" "}
+                    </span>
+                  </p>
                 </div>
               </div>
               {flag && (
@@ -1493,7 +1679,7 @@ const OrderStatus = () => {
                       onChange={(e: any) => setRemarks(e.target.value)}
                       id="message"
                       rows={2}
-                      className=" resize-none block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                      className="resize-none block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                       placeholder="Remarks..."
                     />
                   </div>
@@ -1503,21 +1689,27 @@ const OrderStatus = () => {
             </div>
 
             {tableFalg && fmFlag ? (
-              <div className=" mx-2 shadow-md rounded p-6">
-                <div className="mb-4">Cash Denominations By All Resources</div>
+              <div className="mx-2 shadow-md rounded">
+                <div className="ml-2">
+                  Total FDE Acknowledged Amount :
+                  <span className="font-semibold">₹ {roleCount} </span>
+                </div>
+                <div className="mb-4 mt-2 ml-2">
+                  Cash Denominations Count By All Resources
+                </div>
                 <div className="grid grid-cols-8 mb-2  ">
                   {fmDenominationCount?.map((res: any, idx: any) => (
                     <div className="flex" key={idx}>
-                      <div className="w-21 mr-1 ">
+                      <div className="w-21 mr-1 ml-2">
                         <label
                           htmlFor="last-name"
                           className="block text-sm font-medium text-gray-700"
                         >
                           <span className="font-semibold">
-                            {" "}
-                            {`${res.varient > 1 ? res.varient : ""} ${res.varient === 1 ? "Coins" : "Notes"
-                              }`}{" "}
-                          </span>{" "}
+                            {`${res.varient > 1 ? res.varient : ""} ${
+                              res.varient === 1 ? "Coins" : "Notes"
+                            } `}
+                          </span>
                           :
                         </label>
                       </div>
@@ -1533,13 +1725,127 @@ const OrderStatus = () => {
             ) : (
               ""
             )}
+            {/* {tableFalg && fmFlag ? (
+              <div className=" mx-2 shadow-md rounded p-6">
+                <div className="mb-4">Cash Denominations Count By All Resources</div>
+                <div className="grid grid-cols-8 mb-2  ">
+                  {dinm?.map((res: any, idx: any) => {
+                    console.log(res, "asdasdaasdasd")
+                    return (
+                      <div className="flex" key={idx}>
+                        <div className="w-21 mr-1 ">
+                          <label
+                            htmlFor="last-name"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            <span className="font-semibold">
+                              {" "}
+                              {`${ res.varient > 1 ? res.varient : "" } ${
+          res.varient === 1 ? "Coins" : "Notes"
+        } `}{" "}
+                            </span>{" "}
+                            :
+                          </label>
+                        </div>
+                        <div>
+                          <p className="block text-sm font-medium text-gray-700">
+                            {res?.count}
+                          </p>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+
+            ) : (
+              ""
+            )} */}
+
+            {fmFlag && getAcknowledgementsState?.length > 0 ? (
+              <div className=" sm:px-1 mb-4">
+                <div className="mt-8 flex flex-col">
+                  <div className="-my-6 -mt-6 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
+                    <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+                      <div className="m-2">
+                        <p className="text-xl font-bold font-bold text-gray-600">
+                          FDE Denominations Count table :
+                        </p>
+                      </div>
+                      <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                        <table className="min-w-full divide-y divide-gray-300">
+                          <thead className="bg-gray-50">
+                            <tr>
+                              <th
+                                scope="col"
+                                className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                              >
+                                S.NO
+                              </th>
+                              <th
+                                scope="col"
+                                className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                              >
+                                Name
+                              </th>
+                              {intialDenominations?.map(
+                                (context: any, idx: number) => (
+                                  <th
+                                    key={idx}
+                                    scope="col"
+                                    className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                                  >
+                                    {context?.varient}
+                                  </th>
+                                )
+                              )}
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-gray-200 bg-white">
+                            {getAcknowledgementsState.map(
+                              (context: any, idx: number) => (
+                                <tr key={idx}>
+                                  <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                    {idx + 1}
+                                  </td>
+                                  <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                    {context?.acknowledgedBy?.name}
+                                  </td>
+                                  {context?.denominations?.map(
+                                    (den: any, idx: any) => (
+                                      <td
+                                        key={idx}
+                                        className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6"
+                                      >
+                                        {den?.count}
+                                      </td>
+                                    )
+                                  )}
+                                </tr>
+                              )
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              ""
+            )}
 
             {tableFalg && getAcknowledgementsState?.length > 0 ? (
               <div className="col-span-2 min-h-full">
                 <div className="my-0 mx-4">
                   <div className="flex flex-col">
-                    <div className=" overflow-x-auto sm:-mx-6 lg:-mx-11">
+                    <div className="overflow-y-scroll overflow-x-auto sm:-mx-6 lg:-mx-11 mb-6">
                       <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+                        <div className="m-2">
+                          <p className="text-xl font-bold text-gray-600">
+                            FDE Acknowledgement table :
+                          </p>
+                        </div>
                         <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-md">
                           <table className="min-w-full divide-y divide-gray-300">
                             <thead className="bg-gray-50">
@@ -1634,31 +1940,34 @@ const OrderStatus = () => {
                                               setFmCollectedCash(e.target.value)
                                             }
                                             type="text"
-                                            className={`${content?.acknowledgeStatus ===
+                                            className={`${
+                                              content?.acknowledgeStatus ===
                                               "Collected"
-                                              ? "pointer-events-none form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border-none border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
-                                              : "form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
-                                              }`}
+                                                ? "pointer-events-none form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border-none border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
+                                                : "form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
+                                            } `}
                                           />
                                         </td>
                                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                           <button
-                                            className={`${content?.acknowledgeStatus ===
+                                            className={`${
+                                              content?.acknowledgeStatus ===
                                               "Collected"
-                                              ? "pointer-events-none"
-                                              : "w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                                              }`}
+                                                ? "pointer-events-none"
+                                                : "w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                                            } `}
                                             onClick={() =>
                                               fdeAcknowledgeHandler(
                                                 content,
                                                 idx
                                               )
                                             }
-                                          >{`${content?.acknowledgeStatus ===
+                                          >{`${
+                                            content?.acknowledgeStatus ===
                                             "Collected"
-                                            ? "Received"
-                                            : "Collect"
-                                            }`}</button>
+                                              ? "Received"
+                                              : "Collect"
+                                          } `}</button>
                                         </td>
                                       </>
                                     ) : (

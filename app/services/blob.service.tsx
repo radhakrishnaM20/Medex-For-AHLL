@@ -1,6 +1,8 @@
 import axios from "axios";
 import configService from "../config";
 import { HTTP_METHODS } from "../constants";
+import * as fs from 'fs';
+
 class BLOB {
     blobConfig = configService.blob();
     constructor(){}
@@ -24,6 +26,17 @@ class BLOB {
           responseType: "blob",
         });
     }
+
+    uploadDocStringToBlob(docString: string){
+        console.log('uploading doc string to blob .....')
+        console.log('docString',docString)
+        const formData = new FormData();
+        const blob = new Blob([docString], {type: "text/html"})
+        // console.log('blob',blob);
+        formData.append('file', blob, `consentform${Date.now()}.pdf`);
+        const url = `${this.blobConfig.url}/${this.blobConfig.path.uploadBlob}`;
+        return axios.post(url, formData);
+    } 
 }
 
 const blobService = new BLOB();

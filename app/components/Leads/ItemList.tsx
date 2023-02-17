@@ -8,9 +8,9 @@ const ItemsList = ({
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
     const [alertMessage, setAlertMessage] = useState("");
 
-  
+    console.log("leads lineitems", tableItemData)
 
-    const deleteItems = async (itemId: any, e: any) => {
+  const deleteItems = async (itemId: any, e: any) => {
         e.preventDefault();
 
         if (tableItemData?.length > 1) {
@@ -63,7 +63,7 @@ const ItemsList = ({
                                         </th>
 
 
-                                        <th
+                                        {/* <th
                                             scope="col"
                                             className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                                         >
@@ -74,7 +74,7 @@ const ItemsList = ({
                                             className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                                         >
                                             ACTIONS
-                                        </th>
+                                        </th> */}
 
 
                                     </tr>
@@ -90,21 +90,21 @@ const ItemsList = ({
                                                 </td>
                                                 <td className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                                                 >
-                                                    {item?.itemName}
+                                                    {item?.itemName ? item?.itemName : item?.skuName }
                                                 </td>
                                                 <td className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                                                 >
-                                                    {item?.itemCode}
+                                                    {item?.itemCode ? item?.itemCode : item?.skuCode }
                                                 </td>
                                                 <td className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                                                 >
-                                                    {item?.itemType}
+                                                    {item?.itemType ? item?.itemType: item?.skuType}
                                                 </td>
-                                                <td className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                                                {/* <td className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                                                 >
                                                     {isNaN(item?.price)?0:item?.price}
-                                                </td>
-                                                <td>
+                                                </td> */}
+                                                {/* <td>
                                                     <button
                                                         onClick={(e) =>
                                                             deleteItems(item?.itemId, e)
@@ -127,7 +127,7 @@ const ItemsList = ({
                                                             </svg>
                                                         </a>
                                                     </button>
-                                                </td>
+                                                </td> */}
 
                                             </tr>))
                                         :
@@ -139,8 +139,6 @@ const ItemsList = ({
                                             </td>
                                         </tr>
                                     }
-
-
 
                                 </tbody>
                             </table>

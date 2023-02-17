@@ -184,7 +184,7 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
           "only "
-        : "";
+        : "only";
     return str;
   }
 
@@ -264,8 +264,8 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
         }
       }
       let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      } Mths ${dateAge > 0 ? dateAge + "Days" : ""} `;
+        monthAge == -1 ? 11 : monthAge 
+      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
       return age;
     }
   };
@@ -700,27 +700,27 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
               <div className="flex m-2">
                 <div className="flex justify-between">
                   <div className="ml-4">
-                    <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
+                    <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                       Bill Amount
                     </div>
                     {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">Sponsored Amount</div> 
+                        <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">Sponsored Amount</div> 
                       ): null
                       }
                       {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                    <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
+                    <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                       Total Discount
                     </div>
                       )}
                        {ApiData?.payments || invoiceData?.payments  ? (
-                    <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
+                    <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                       Amount Paid
                     </div>
                       ): null}
                       {ApiData?.payments || invoiceData?.payments ?  (
-                    <div className="text-s text-left  font-serif font-bold  text-gray-800 font-serif">
+                    <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
                       Patient Payment
                     </div>
                       ): null}

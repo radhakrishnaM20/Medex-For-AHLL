@@ -10,6 +10,10 @@ import phleboservice from "../../services/phlebo.service";
 import { nanoid, customAlphabet } from "nanoid";
 import ConsentFormModel from "./ConsentFormModel";
 import Barcode from "react-barcode";
+import Handlebars from "handlebars";
+import blobService from "../../services/blob.service";
+import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
+import iamService from "../../services/iam.service";
 // import {ReactToPrint} from 'react-to-print';
 
 function LabSampleCollection() {
@@ -22,6 +26,9 @@ function LabSampleCollection() {
   const [currentPage, setCurrentPage] = useState(1);
   const postPerPage = 150;
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
+  const [patientConsentModal, setPatientConsentModal] = useState(false);
+  const [blobUrl, setBlobUrl] = useState({});
+  const [consentFormBloburl, setConsentFormBloburl] = useState("");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -215,8 +222,34 @@ function LabSampleCollection() {
     AllTestSamples();
   };
 
+  const updateSamples = async () => {
+    let body: any = [];
+
+    // consentSample.map((contest: any) => {
+    body = {
+      consentDocumentUrl: consentFormBloburl,
+    };
+
+    // });
+
+    await phleboservice
+      .update(body, consentSample?.sampleCollectionItemId)
+      .then((response: any) => {})
+      .catch((err) => {
+        const message = `Error Updating fulfillment status`;
+
+        // toast.error(message);
+      });
+    console.log(body, "bodyyy");
+    await AllTestSamples();
+    console.log(getOrders, "getOrders");
+  };
+
+  console.log(consentSample, "AllTestSamples after bloburl");
+
   const consentForm = (sampleInConsent: any) => {
     setConsentForms(true);
+    setPatientConsentModal(true);
 
     setConsentSample(sampleInConsent);
   };
@@ -229,9 +262,89 @@ function LabSampleCollection() {
   //   window.print();
   //  document.body.innerHTML = originalContents;
 
-  // }
+  // }let signatureURL=''
+
+  const [consentTemplate, setConsentTemplate] = useState("");
+  const templateFunc = async () => {
+    const res = await iamService.getPreferenceByPreferenceType(
+      "PHLEBO_CONCENT_FORM"
+    );
+    setConsentTemplate(res?.preferenceInfo?.template);
+  };
+
+  // let signurl=consentTemplate.document.getElementById('sig-dataUrl').innerHTML;
+
+  // console.log(schemaData?.appUserInfo,signatureURL, "schema data ")
+  console.log(consentSample, "sampledata in consent");
+
+  const data: any = {
+    customerName: consentSample?.customerInfo?.fullName,
+    UHID: consentSample?.customerInfo?.appUserDisplayId,
+    gender: consentSample?.customerInfo?.gender,
+    DOB: dateNew(consentSample?.customerInfo?.dobInEpoch),
+    testName: consentSample?.testName,
+    departmentName: consentSample?.department,
+    sampleType: consentSample?.sampleType,
+    testDescription: consentSample?.testDescription,
+    // customerEmail: schemaData?.appUserInfo?.communication?.emailId
+    customerSignature: "",
+  };
+
+  console.log(data, "data");
+  const template: any = Handlebars.compile(consentTemplate);
+
+  let finalConsentTemplate: any = template(data);
+  console.log(finalConsentTemplate, "consentTemplate");
+
+  const acceptConsent = async () => {
+    // console.log("signatureURL",signatureURL);
+    let consentFormFrame = document.getElementById("consentFormFrame");
+    let frameContent =
+      "<!DOCTYPE html>" +
+      consentFormFrame.contentWindow.document.documentElement.innerHTML +
+      "</html>";
+    console.log("frameContent", frameContent);
+
+    // let objreplace=finalConsentTemplate.replace(new RegExp('<img id="sig-image"  />'),match=>{return `' <img id="sig-image" src=${signatureURL} />'`})
+    // const data = {
+    //   photoid: "123",
+    //   thumbnailWidth: 65,
+    //   thumbnailHeight: 65,
+    //   file: objreplace,
+    // };
+    // console.log(objreplace,"objreplace");
+
+    const data = {
+      photoid: "123",
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: frameContent,
+    };
+    const uploadResult = await blobService.uploadDocStringToBlob(frameContent);
+    console.log("uploadResult", uploadResult);
+    const result = JSON.parse(JSON.stringify(uploadResult));
+    setBlobUrl(result.data.data.blobUrl);
+    console.log(result.data.data.blobUrl, "result.data.data.blobUrl");
+    setConsentFormBloburl(result.data.data.blobUrl);
+    AllTestSamples();
+    updateSamples();
+  };
+  console.log(consentFormBloburl, "ConsentFormBloburl");
+  const onClosed = (e: any) => {
+    // SetConsentAcceptCheck(true);
+    setPatientConsentModal(false);
+    setConsentForms(false);
+
+    acceptConsent();
+  };
+  const CloseModel = (e: any) => {
+    // SetConsentAcceptCheck(true);
+    setPatientConsentModal(false);
+    setConsentForms(false);
+  };
 
   useEffect(() => {
+    templateFunc();
     AllTestSamples();
   }, [orderDisplayId]);
 
@@ -243,8 +356,10 @@ function LabSampleCollection() {
 
         <ConsentFormModel
           title="ConsentForms"
-          onClose={() => setConsentForms(false)}
-          show={consentForms}
+          onClose={onClosed}
+          CloseModel={CloseModel}
+          // show={consentForms}
+          show={patientConsentModal}
           // consentItem={consentForms}
           consentSample={consentSample}
         >
@@ -256,6 +371,16 @@ function LabSampleCollection() {
           </div>
 
         </div> */}
+          <div className="bg-background shadow sm:rounded-lg">
+            <iframe
+              id="consentFormFrame"
+              frameBorder="0"
+              className="h-screen w-full"
+              allowFullScreen
+              srcDoc={finalConsentTemplate}
+              src=""
+            ></iframe>
+          </div>
         </ConsentFormModel>
 
         <div className="bg-surface">
@@ -375,7 +500,7 @@ function LabSampleCollection() {
                           scope="col"
                           className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
-                          Barcode Id
+                          Sample Id
                         </th>
                         {/* <th
                           scope="col"
@@ -444,20 +569,22 @@ function LabSampleCollection() {
                               <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                                 {contest?.department}
                               </td>
-                              <td
-                                className={
-                                  contest?.status === "sample collected"
-                                    ? " text-green-900 text-center text-sm font-medium p-2 m-2 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                                    : contest?.status === "pending"
-                                    ? " text-yellow-900 text-sm text-center font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                                    : contest?.status === "sampled transferred"
-                                    ? " text-blue-900 text-sm text-center font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-900 capitalize"
-                                    : contest?.status === "cancelled"
-                                    ? " text-red-900 text-sm text-center font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                    : " text-purple-900 text-sm text-center font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                                }
-                              >
-                                {contest?.status}
+                              <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
+                                <span
+                                  className={
+                                    contest?.status === "sample collected"
+                                      ? "bg-green-100 text-green-800 text-sm font-small mr-2 px-2.5 py-1.5 rounded-full   capitalize"
+                                      : contest?.status === "pending"
+                                      ? "bg-yellow-100 text-yellow-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                      : contest?.status === "sample transferred"
+                                      ? "bg-blue-100 text-blue-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                      : contest?.status === "cancelled"
+                                      ? "bg-red-100 text-red-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                      : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                  }
+                                >
+                                  {contest?.status}
+                                </span>
                               </td>
                               <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleId}
@@ -476,9 +603,10 @@ function LabSampleCollection() {
                                 )}
                               </td> */}
                               {contest?.sampleId !== null ? (
-                                <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                                <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                                   <button
                                     type="button"
+                                    className="bg-gray-200 text-gray-900 text-sm font-small px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
                                     onClick={() => printOne(contest?.sampleId)}
                                   >
                                     {" "}
@@ -492,24 +620,38 @@ function LabSampleCollection() {
                               )}
 
                               {contest?.isConsentRequired ? (
-                                <td
-                                  className="whitespace-nowrap text-center px-3 pl-16 py-4 text-sm text-gray-500"
-                                  onClick={() => consentForm(contest)}
-                                >
-                                  <a
-                                    href="#"
-                                    className="text-center text-primary-600 hover:text-primary-900"
+                                contest?.consentDocumentUrl ? (
+                                  <td className="whitespace-nowrap text-center px-3 pl-16 py-4 text-sm text-gray-500">
+                                    <button>
+                                      <a
+                                        className="underline pt-2"
+                                        href={contest?.consentDocumentUrl}
+                                        target="_blank"
+                                      >
+                                        View consent form
+                                      </a>
+                                    </button>
+                                  </td>
+                                ) : (
+                                  <td
+                                    className="whitespace-nowrap text-center px-3 pl-16 py-4 text-sm text-gray-500"
+                                    onClick={() => consentForm(contest)}
                                   >
-                                    <svg
-                                      className="h-6 w-6"
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      fill="currentColor"
-                                      viewBox="0 0 24 24"
+                                    <a
+                                      href="#"
+                                      className="text-center text-primary-600 hover:text-primary-900"
                                     >
-                                      <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
-                                    </svg>
-                                  </a>
-                                </td>
+                                      <svg
+                                        className="h-6 w-6"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        fill="currentColor"
+                                        viewBox="0 0 24 24"
+                                      >
+                                        <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
+                                      </svg>
+                                    </a>
+                                  </td>
+                                )
                               ) : (
                                 <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                                   N/A
