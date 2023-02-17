@@ -33,10 +33,10 @@ function AllCamps() {
     getAllCamps();
   };
 
-  const routeToPage = (campId: any) => {
+  const routeToPage = (campId: any,isEditable:boolean) => {
     Router.push({
       pathname: "./createCamp",
-      query: { campId: campId },
+      query: { campId: campId ,isEditable:isEditable},
     });
   };
 
@@ -60,7 +60,7 @@ function AllCamps() {
                 <p>{timeStampToDateFormat(camp.toDate)}</p>
               </div>
 
-              <div >
+              <div>
                 <div className="flex">
                   <p className="">Camp Location : </p>
                   <p className="font-bold text-md "> {camp.campLocation}</p>
@@ -82,11 +82,12 @@ function AllCamps() {
                 <EyeIcon
                   className=" mr-1.5 h-8 w-6 mt-3  text-sky-500"
                   aria-hidden="true"
-                  onClick={() => routeToPage(camp?.campId)}
+                  onClick={() => routeToPage(camp?.campId,false)}
                 />
                 <PencilAltIcon
                   className=" mr-1.5 h-8 w-6 mt-3  text-sky-500"
                   aria-hidden="true"
+                  onClick={() => routeToPage(camp?.campId,true)}
                 />
               </div>
               <div>
