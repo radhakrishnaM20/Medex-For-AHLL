@@ -38,7 +38,6 @@ const getSalutationsFromPreference = async () => {
 
 
   const onSubmit = (e:any) => {
-    e.preventDefault();
     console.log(e, "on submit");
     tableData.push(e)
     setTableData(tableData)
@@ -49,14 +48,14 @@ const getSalutationsFromPreference = async () => {
     // resetFormFields()
   };
 
-  useEffect(()=>{
-    getAgreements()
-  },[])
+  // useEffect(()=>{
+  //   getAgreements()
+  // },[])
 
-  const getAgreements=async()=>{
-    const agreements=await campService.getAgreementsByCampId('z0nbHgv3ClthclYGnecyE')
-    console.log(agreements?.data?.agreements,'agreements')
-  }
+  // const getAgreements=async()=>{
+  //   const agreements=await campService.getAgreementsByCampId('z0nbHgv3ClthclYGnecyE')
+  //   console.log(agreements?.data?.agreements,'agreements')
+  // }
 
   console.log(open, "oopen value");
 
