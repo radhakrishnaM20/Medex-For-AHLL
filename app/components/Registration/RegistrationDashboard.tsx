@@ -97,6 +97,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [patientAge, setPatientAge] = useState(0);
   const [medexUID, setMedexUID] = useState();
   const [scrollY, setScrollY] = useState(0);
+  const [searchPermanentArea, setSearchPermanentArea] = useState<any>();
   const [disableGenderRadioButtons, setDisableGenderRadioButtons] =
     useState(false);
   const [
@@ -130,7 +131,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [searchCountry, setSearchCountry] = useState<any>();
   const [searchPincode, setSearchPincode] = useState<any>();
   const [searchPermanentLocation, setSearchPermanentLocation] = useState<any>();
-  const [searchPermanentArea, setSearchPermanentArea] = useState<any>();
   const [searchPermanentCity, setSearchPermanentCity] = useState<any>();
   const [searchPermanentState, setSearchPermanentState] = useState<any>();
   const [searchPermanentCountry, setSearchPermanentCountry] = useState<any>();
@@ -153,7 +153,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [clearSponsorDetails, setClearSponsorDetails] = useState(false);
   const [isConsentGiven, setIsConsentGiven] = useState(false);
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
-
+  let parentMedexID = null;
   let personalInfo;
   let identificationDetails : any;
   let schemaEmployerInfo;
@@ -290,9 +290,72 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //   await usersService.pushPatientToPrism(schemaPassing);
     // }
     console.log(schemaPassing,`schemaPassing`)
-
     const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
+
+    if(router?.query?.medexUID)
+    {
+
+    
+    const patient = await usersService.getMedexUser(router?.query?.medexUID);
+    parentMedexID = patient?.medexUID;
+    console.log("parent medexID", parentMedexID)
+    console.log("patiemt Details", patient)
+    // const memberExist = iamService.getFamilyTags(medexUID);
+    // console.log("Member Exist", memberExist);
+
+    if (patient?.medexUID != medexUID) {
+      const memberExist = await iamService.getFamilyTags(patient?.medexUID);
+      console.log("Member Exist", memberExist.data.familyTag);
+      if (memberExist?.data?.familyTag === null) {
+        console.log(memberExist?.data?.familyTag?.family, 'memberExist.family')
+        const familyTag = []
+        const addFamilyMember = {
+          medexUID: medexUID,
+          appUserDisplayId: schemaPassing?.appUserDisplayId,
+          fullName: (schemaPassing?.appUserInfo?.title === undefined ? " ":schemaPassing?.appUserInfo?.title)+" "+(schemaPassing?.appUserInfo?.firstName === undefined ? " ":schemaPassing?.appUserInfo?.firstName)+" "+(schemaPassing?.appUserInfo?.middleName === undefined ? " ": schemaPassing?.appUserInfo?.middleName)+" "+(schemaPassing?.appUserInfo?.lastName === undefined ? " ":schemaPassing?.appUserInfo?.lastName),
+          relation: router?.query?.relation
+        }
+        familyTag.push(addFamilyMember)
+        let familySchema = {
+          medexUID: patient?.medexUID,
+          appUserDisplayId: patient?.appUserDisplayId,
+          fullName: (patient?.appUserInfo?.title === undefined ? " ":patient?.appUserInfo?.title)+" "+(patient?.appUserInfo?.firstName === undefined ? " ":patient?.appUserInfo?.firstName)+" "+(patient?.appUserInfo?.middleName === undefined ? " ": patient?.appUserInfo?.middleName)+" "+(patient?.appUserInfo?.lastName === undefined ? " ":patient?.appUserInfo?.lastName),
+          family: familyTag
+        }
+        const objfamily = await iamService.postFamilyTags({ ...familySchema });
+        console.log("family tagging", objfamily)
+      } else {
+        console.log(memberExist?.data?.familyTag, 'memberExist.family')
+        const familyTag = [...memberExist?.data?.familyTag?.family]
+        const addFamilyMember = {
+          medexUID: medexUID,
+          appUserDisplayId: schemaPassing?.appUserDisplayId,
+          fullName: (schemaPassing?.appUserInfo?.title === undefined ? " ":schemaPassing?.appUserInfo?.title)+" "+(schemaPassing?.appUserInfo?.firstName === undefined ? " ":schemaPassing?.appUserInfo?.firstName)+" "+(schemaPassing?.appUserInfo?.middleName === undefined ? " ": schemaPassing?.appUserInfo?.middleName)+" "+(schemaPassing?.appUserInfo?.lastName === undefined ? " ":schemaPassing?.appUserInfo?.lastName),
+          relation: router?.query?.relation
+        }
+        familyTag.push(addFamilyMember)
+        let familySchema = {
+          medexUID: patient?.medexUID,
+          appUserDisplayId: patient?.appUserDisplayId,
+          fullName: (patient?.appUserInfo?.title === undefined ? " ":patient?.appUserInfo?.title)+" "+(patient?.appUserInfo?.firstName === undefined ? " ":patient?.appUserInfo?.firstName)+" "+(patient?.appUserInfo?.middleName === undefined ? " ": patient?.appUserInfo?.middleName)+" "+(patient?.appUserInfo?.lastName === undefined ? " ":patient?.appUserInfo?.lastName),
+          family: familyTag
+        }
+        console.log("family tagging-1", familySchema)
+        const objfamily = await iamService.postFamilyTags({ ...familySchema });
+        console.log("family tagging", objfamily)
+      }
+    }else {
+
+      // setTitleDatavalue("You cannot map primary user to secondary user")
+
+      setAlertMessage("You cannot tag yourself")
+      setAlertMessageStatus(true);
+
+    }
+    }
+    
+
     let smsSchema: any = {
       userReferenceId: addUser?.medexUID ? addUser?.medexUID : "MEDEX",
       phone: schemaPassing?.appUserInfo?.mobileNumber,

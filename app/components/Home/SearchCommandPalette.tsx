@@ -1,11 +1,14 @@
 //@ts-nocheck
 
-import { Fragment, useState } from "react";
+import { Fragment, useState, useEffect } from "react";
 import Router, { useRouter } from "next/router";
 import { Combobox, Dialog, Transition } from "@headlessui/react";
 import { SearchIcon } from "@heroicons/react/solid";
 import { ChevronRightIcon } from "@heroicons/react/solid";
 import usersService from "../../services/users.service";
+import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
+
 
 // const router = useRouter();
 
@@ -19,8 +22,10 @@ export const SearchCommandPalette = ({
   show,
   setShow,
   setSearchField,
-  familyTagging,
-  setFamilyTagging,
+  familyTag,
+  setFamilyTag,
+  primaryUser,
+  displayuserDetails
 }: any) => {
   const [query, setQuery] = useState("");
 
@@ -35,8 +40,11 @@ export const SearchCommandPalette = ({
   const [phnNumber, setPhnNumber] = useState();
   const [relation, setRelation] = useState('')
   const [relationData, setRelationData] = useState('');
-
-
+  const [relationship, setRelationship] = useState([]);
+  const [familyMemberData, setFamilyMemberData] = useState('');
+  const [alertMessage, setAlertMessage] = useState("");
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+const [familyDataMapped, setFamilyDataMapped] = useState("")
   const searchingHandler = async (event) => {
 
     setQuery(event.target.value);
@@ -91,23 +99,127 @@ export const SearchCommandPalette = ({
     setRelation(true)
   };
 
+  const setRelationshipValue = (e: any) => {
+    setRelation(e.target.value);
+    console.log("rrrrrrrrrrrrr", e.target.value)
+  }
 
-  const setPatientJSONData = async (uhid: any) => {
-    setOpen(false);
-    console.log(uhid, `uhid`);
-    const medexUser = await usersService.getUserByUHID(uhid);
-    console.log({ medexUser });
-    if (medexUser) {
-      Router.push(`/customer/${medexUser.medexUID}`);
-    } else {
-      setSelectedUhid(uhid);
-      setNoUserDialog(true);
+  console.log("primaryUser",primaryUser);
+
+  const goBackToDashboard = async (familyMember: any) => {
+    //  setShow(false)
+
+    console.log("familyDataMapped",familyDataMapped)
+      if (primaryUser?.medexUID !== familyMember?.medexUID) {
+        const memberExist = await iamService.getFamilyTags(primaryUser?.medexUID);
+        console.log("Member Exist", memberExist.data.familyTag);
+         if (memberExist.data.familyTag === null) {
+        console.log(memberExist.data.familyTag, 'memberExist.family')
+        const familyTag = []
+        const addFamilyMember = {
+          medexUID: familyMember?.medexUID,
+          appUserDisplayId: familyMember?.appUserDisplayId,
+          fullName: (familyMember?.appUserInfo?.title === undefined ? ' ':familyMember?.appUserInfo?.title)+" "+(familyMember?.appUserInfo?.firstName === undefined ? ' ':familyMember?.appUserInfo?.firstName)+" "+(familyMember?.appUserInfo?.middleName === undefined ? ' ':familyMember?.appUserInfo?.middleName)+" "+(familyMember?.appUserInfo?.lastName === undefined ? ' ':familyMember?.appUserInfo?.lastName),
+          relation: relation
+        }
+        familyTag.push(addFamilyMember)
+        let familySchema = {
+          medexUID: primaryUser?.medexUID,
+          appUserDisplayId: primaryUser?.uhId,
+          fullName: primaryUser?.fullName,
+          family: familyTag
+        }
+        const objfamily = await iamService.postFamilyTags({ ...familySchema }).then((res)=>
+        console.log(res,"family tagging-res"),
+        displayuserDetails())
+        // Router.push(`/customer/${primaryUser?.medexUID}`);
+        setShow(false)
+
+        console.log("family tagging", objfamily)
+      }else{
+        console.log(memberExist.data.familyTag.family, 'memberExist.family')
+        const familyTag = [...memberExist.data.familyTag.family]
+      
+        const addFamilyMember = {
+          medexUID: familyMember?.medexUID,
+          appUserDisplayId: familyMember?.appUserDisplayId,
+          fullName: (familyMember?.appUserInfo?.title === undefined ? ' ':familyMember?.appUserInfo?.title)+" "+(familyMember?.appUserInfo?.firstName === undefined ? ' ':familyMember?.appUserInfo?.firstName)+" "+(familyMember?.appUserInfo?.middleName === undefined ? ' ':familyMember?.appUserInfo?.middleName)+" "+(familyMember?.appUserInfo?.lastName === undefined ? ' ':familyMember?.appUserInfo?.lastName),
+          relation: relation
+        }
+        familyTag.push(addFamilyMember)
+        let familySchema = {
+          medexUID: primaryUser?.medexUID,
+          appUserDisplayId: primaryUser?.uhId,
+          fullName: primaryUser?.fullName,
+          family: familyTag
+        }
+        const objfamily = await iamService.postFamilyTags({ ...familySchema }).then((res)=>
+        console.log(res,"family tagging-res"),
+        displayuserDetails())
+        console.log("family tagging", objfamily)
+        setShow(false)
+        // Router.push(`/customer/${primaryUser?.medexUID}`);
+      }
+  
+      setAlertMessage("You Added Family Member Successfully"),
+      setAlertMessageStatus(true)
+      
     }
-  };
+
+    
+    else {
+        setAlertMessage("You cannot tag yourself")
+        setAlertMessageStatus(true);
+      }
+      
+    }
+
+
+
+
+    const setPatientJSONData = async (uhid: any) => {
+      // setOpen(true);
+      console.log(uhid, 'uhid1');
+      const medexUser = await usersService.getUserByUHID(uhid);
+      setFamilyDataMapped(medexUser?.medexUID)
+      console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmmm", medexUser);
+      if (!familyTag) {
+        if (medexUser) {
+          Router.push(`/customer/${medexUser?.medexUID}`);
+        } else {
+          setSelectedUhid(uhid);
+          setNoUserDialog(true);
+          console.log("setNoUserDialog",setNoUserDialog)
+        }
+      }else{
+        goBackToDashboard(medexUser)
+      } 
+      
+        
+  
+
+  
+    };
 
   const close = () => {
+    console.log("close------------", false)
     setShow(false);
   };
+
+  useEffect(() => {
+    relationMapping();
+  }, [])
+
+  const relationMapping = async () => {
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.RELATIONS
+    );
+    // const salutationsPreference = getScopes?.preferenceInfo.salutations;
+    setRelationship(getScopes?.preferenceInfo?.relations)
+
+  };
+
+
   const addnewpatient = async (e: any) => {
     setShow(false);
     setUsersData([]);
@@ -118,6 +230,7 @@ export const SearchCommandPalette = ({
     });
   };
 
+  
   const addnewpatientforrelation = async (e: any) => {
 
     console.log("relationData", relationData)
@@ -127,10 +240,7 @@ export const SearchCommandPalette = ({
     setUsersData([]);
     // setRelation(true)
     //Router.push(configService.getUsersRegisterAppUrl());
-    Router.push({
-      pathname: "/Registrations/registrationDashboard",
-      query: { userPhoneNumber: phnNumber },
-    });
+    Router.push(`/customer/${primaryUser.medexUID}`);
   };
 
 
@@ -296,44 +406,68 @@ export const SearchCommandPalette = ({
                               usersData.length == 0 &&
                               searchedValue.length == 10 ? (
                               <div>
-                                <div className="h-80 bg-white px-2 rounded-lg mb-5 ">
-                                  {
-                                    familyTag?(
-                                      <div className="text-center">
+                                <div className="bg-white px-2 rounded-lg mb-5 ">
+                                  <div className="text-center">
                                     No Details Found With Given Search Criteria
-                                    <div className="max-w-sm mt-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
-                                      {/* <label
-                                        htmlFor="relation"
-                                        className="absolute -top-2 left-2 -mt-px mt-3 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                      >
-                                        Select Relation
-                                      </label> */}
-                                      <select
-                                        id="relation"
-                                        name="relation"
-                                        autoComplete="relation"
-                                        placeholder="Select Relation"
-                                        onChange={(e) => {
-                                          // addnewpatientforrelation(e.target.value),
-                                          setRelationData(e.target.value)
-                                        }}
-                                        className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                      >
-                                        <option disabled>Select Relation</option>
-                                        <option value="Father">Father</option>
-                                        <option value="Mother">Mother</option>
-                                        <option value="Son">Son</option>
-                                        <option value="Daughter">Daughter</option>
-                                        <option value="Spouse">Spouse</option>
-                                        <option value="Father in Law">Father in Law</option>
-                                        <option value="Mother in Law">Mother in Law</option>
-                                      </select>
-                                      <button
-                                        type="button"
-                                        // onChange={(event) => addnewpatientforrelation(event)}
-                                        onClick={(event) => addnewpatientforrelation(event)}
+                                    <div className="mt-6">
+                                      {
+                                        familyTag ?
+                                          <select
+                                            onChange={setRelationshipValue}
+                                            className="max-w-sm mb-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                          >
+                                            {console.log("relations", relationship)}
+                                            <option >Relation</option>
+                                            {
+                                              relationship?.sort()?.map((relation: any, index: any) => (
 
-                                        className="inline-flex items-center mt-6 px-4 py-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                                <option key={index} value={relation}>{relation}</option>
+                                              ))
+                                            }
+                                          </select> : null
+                                      }
+                                     { familyTag ? 
+                                        <button
+                                          type="button"
+                                           onClick={(e) => {
+                                            //  addnewpatient,
+                                            //  addnewpatientforrelation,
+                                              Router.push({
+                                                pathname: "/Registrations/registrationDashboard",
+                                                query: { userPhoneNumber: phnNumber, relation: relation, medexUID: primaryUser.medexUID },
+                                              }),
+                                              primaryUser.medexUID
+                                              setShow(false);
+                                              // Router.push(`/customer/${primaryUser.medexUID}`);
+                                          }}
+                                          onClickCapture={(e) => {
+                                            
+                                             Router.push(`/customer/${familyDataMapped}`);
+                                          }}
+
+                                          className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                        >
+                                          <svg
+                                            className="-ml-1 mr-2 h-5 w-5"
+                                            x-description="Heroicon name: solid/plus"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            viewBox="0 0 20 20"
+                                            fill="currentColor"
+                                            aria-hidden="true"
+                                          >
+                                            <path
+                                              fillRule="evenodd"
+                                              d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                              clipRule="evenodd"
+                                            ></path>
+                                          </svg>
+                                          Register New Customer
+                                        </button>:
+                                        <button
+                                        type="button"
+                                         onClick={addnewpatient}
+
+                                        className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                       >
                                         <svg
                                           className="-ml-1 mr-2 h-5 w-5"
@@ -343,95 +477,22 @@ export const SearchCommandPalette = ({
                                           fill="currentColor"
                                           aria-hidden="true"
                                         >
+                                          <path
+                                            fillRule="evenodd"
+                                            d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                            clipRule="evenodd"
+                                          ></path>
                                         </svg>
-                                        Map to Primary Number
+                                        Register New Customer
                                       </button>
-
-
+                                        }
                                     </div>
                                   </div>
-                                    ):(
-                                      <div className="bg-white px-2 rounded-lg mb-5 ">
-                                        <div className="text-center">
-                                           No Details Found With Given Search Criteria
-                                          <div className="mt-6">
-        
-                                            <button
-                                              type="button"
-                                              onClick={(event) => addnewpatientforrelation(event)}
-                                              className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                            >
-                                
-                                              <svg
-                                                className="-ml-1 mr-2 h-5 w-5"
-                                                x-description="Heroicon name: solid/plus"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                viewBox="0 0 20 20"
-                                                fill="currentColor"
-                                                aria-hidden="true"
-                                              >
-                                                <path
-                                                  fillRule="evenodd"
-                                                  d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                                                  clipRule="evenodd"
-                                                ></path>
-                                              </svg>
-                                              Register New Customer
-                                            </button>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    )
-                                  }
-                                  
-
                                 </div>
                               </div>
-                            ) : null
-                              // <div className="bg-white px-2 rounded-lg mb-5 ">
-                              //   <div className="text-center">
-                              //     No Details Found With Given Search Data
-                              //     <div className="mt-6">
-
-                              //       <button
-                              //         type="button"
-                              //         // onChange={(event) => addnewpatientforrelation(event)}
-                              //         onChangeCapture={(e) => {
-                              //           addnewpatientforrelation(e.target.value),
-                              //             setRelationData(e.target.value)
-                              //         }}
-
-                              //         className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                              //       >
-                              //         {/* <SearchCommandPalette
-                              //             show={show}
-                              //             setShow={setShow}
-                              //             setSearchField={setSearchField}
-                              //             relation={setRelation}
-                              //             familyTag={setFamilyTag}
-                              //             relation={setRelation}
-                              //           /> */}
-                              //         <svg
-                              //           className="-ml-1 mr-2 h-5 w-5"
-                              //           x-description="Heroicon name: solid/plus"
-                              //           xmlns="http://www.w3.org/2000/svg"
-                              //           viewBox="0 0 20 20"
-                              //           fill="currentColor"
-                              //           aria-hidden="true"
-                              //         >
-                              //           <path
-                              //             fillRule="evenodd"
-                              //             d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                              //             clipRule="evenodd"
-                              //           ></path>
-                              //         </svg>
-                              //         Enter Relation
-                              //       </button>
-                              //     </div>
-                              //   </div>
-                              // </div>
-                              // )
-                            }
+                            ) : (
+                              ""
+                            )}
                           </div>
 
                           {activeOption && (
@@ -500,19 +561,20 @@ export const SearchCommandPalette = ({
                                         </dt>
                                         <dd>
                                           <select
+                                            required
                                             id="incomeGroup"
                                             name="incomeGroup"
                                             autoComplete="incomeGroup"
+                                            onClick={(e) => setRelation(e.target.value)}
                                             className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                           >
-                                            <option >Related as</option>
-                                            <option value="Father">Father</option>
-                                            <option value="Mother">Mother</option>
-                                            <option value="Brother">Brother</option>
-                                            <option value="Son">Son</option>
-                                            <option value="Daughter">Daughter</option>
-                                            <option value="Sister">Sister</option>
-                                            <option value="Spouse">Spouse</option>
+                                            <option >Relation</option>
+                                            {
+                                              relationship?.sort()?.map((relation: any, index: any) => (
+
+                                                <option key={index} value={relation}>{relation}</option>
+                                              ))
+                                            }
                                           </select>
                                         </dd>
                                       </> : null}
@@ -528,26 +590,20 @@ export const SearchCommandPalette = ({
                                     }}
                                   >
                                     View Profile
+                                  </button> : null}
+                                {familyTag ?
+                                  <button
+                                    type="button"
+                                    className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                    onClick={
+                                      (e) => setPatientJSONData(activeOption?.uhid)}
+                                  
+                                  >
+                                    Tag Family
                                   </button> : null
                                 }
 
-                                {
-                                  familyTag ?
-                                    <button
-                                      type="button"
-                                      className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                      onClick={(e) => {
-                                        setPatientJSONData(activeOption?.uhid);
-                                        setShow(false);
-                                        setUsersData([]);
-                                      }}
-                                    >
-                                      Tag Family
-                                    </button>
-                                    : null
-                                }
-
-                                <button
+                                {/* <button
                                   type="button"
                                   className="mt-2 ml-10 w-64 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                   onClick={(e) => {
@@ -557,20 +613,7 @@ export const SearchCommandPalette = ({
                                   }}
                                 >
                                   View Profile
-                                </button>
-                                {
-                                  familyTagging ? 
-                                  <button
-                                  type="button"
-                                  className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                  onClick={(e) => {
-                                    setShow(false);
-                                  }}
-                                >
-                                  Tag Family
-                                </button> 
-                                : null
-                                }
+                                </button> */}
                               </div>
                             </div>
                           )}

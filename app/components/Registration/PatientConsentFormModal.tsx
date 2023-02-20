@@ -22,7 +22,7 @@ const PatientConsentFormModal = ({
   const [open, setOpen] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
-
+const [chekdedForm, setCheckedForm] = useState("")
   // console.log(children,"children for view logs")
 
   const handleCloseClick = (e: any) => {

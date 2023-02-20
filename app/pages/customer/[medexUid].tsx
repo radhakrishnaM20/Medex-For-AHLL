@@ -19,6 +19,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import Reports from "../../components/Billing/Reports";
 import AppointmentPanel from "../../components/Appointments/appointementsPanel";
 import CustomerFeedbackSlider from "../../components/CustomerDashboard/CustomerFeedbackSlider";
+import { SearchCommandPalette } from "../../components/Home/SearchCommandPalette";
 import { darkButtonStyle } from "@novu/shared";
 class TabNames {
   static CUSTOMER_DETAILS = "Customer Details";
@@ -29,7 +30,7 @@ class TabNames {
   static Reports = "Reports";
 }
 
-export default function MedexUid() {
+export default function MedexUid({}) {
   const [Otype, SetOtype] = useState("");
   const [AppUserId, SetAppUserId] = useState<string>();
   const [medexUID, SetMedexUID] = useState<string>();
@@ -68,6 +69,7 @@ export default function MedexUid() {
   const [customerType, setCustomerType] = useState<any>()
   const [Prisamuhid, SetPrisamuhid] = useState("");
   const [getFlowType, setGetFlowType] = useState("");
+  const [primaryUser,setPrimaryUser] = useState("")
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -109,12 +111,12 @@ export default function MedexUid() {
   const [searchField, setSearchField] = useState(false);
   const [familyTag, setFamilyTag] = useState(false);
   const [ relation, setRelation] = useState(false)
-
+  const [displayFamilyMember,setDsiplayMember] = useState([])
   const [show, setShow] = useState(false);
 
 
   const [showSearch, setShowSearch] = useState(false)
-  const [familyTagging, setFamilyTagging] = useState(false)
+  // const [familyTag, setFamilyTag] = useState(false)
   //******Get Corporate Data API**********//
 
   const getCorporateInfo = async () => {
@@ -132,10 +134,13 @@ export default function MedexUid() {
 
   const displayuserDetails = async () => {
     const medexUID = router?.query?.medexUid;
+   
     // alert(medexUID);
     const medexUserData = await usersService.getMedexUser(medexUID);
     console.log(medexUserData, "mdexUserData");
     setMedexUser(medexUserData);
+    
+     setPrimaryUser(medexUserData)
 
     if (medexUserData?.employerInfo?.employerId) {
       SetOtype(MedexOrderType.CORPORATE_AGREEMENT);
@@ -197,6 +202,7 @@ export default function MedexUid() {
     getScopesFromPreference();
     getPatientActionsFromPreference();
     getTabsFromPreference();
+    FamilyRelationData();
     // getPatientDeathButtonsFromPreference();
   }, [router]);
 
@@ -278,11 +284,6 @@ export default function MedexUid() {
 
   };
 
-  function SearchModalViewHandler() {
-    // setSearchField(!searchField);
-    setShowSearch(true);
-    setFamilyTagging(true);
-  }
 
   function classNames(...classes: any) {
     return classes.filter(Boolean).join(" ");
@@ -377,6 +378,24 @@ export default function MedexUid() {
 
   }
 
+  const FamilyRelationData = async ()=>{
+    const memberExist = await iamService.getFamilyTags(medexUser?.medexUID);
+      console.log("memberExistfordisplay",memberExist?.data[1]?.familyTags)
+      var arrayOfRelation:any = [];
+      for(let i=0;i<memberExist?.data.length;i++)
+      {
+        for(let ele of memberExist?.data)
+        {
+          arrayOfRelation.push(ele?.familyTag.family)
+          // console.log("setDisplayMEmber",ele)
+        }
+        setDsiplayMember(arrayOfRelation);
+        console.log("setDisplayMEmber",arrayOfRelation)
+      }
+     
+  }
+
+
   const renderSelectedTab = () => {
     const selectedTab = tabs.find((t: any) => t.current && t.isActive === true);
     switch (selectedTab?.name) {
@@ -422,6 +441,24 @@ export default function MedexUid() {
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
                       {Address}
+                    </dd>
+                  </div>
+                  <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
+                    <dt className="text-sm font-medium text-gray-500">
+                      Family Relation
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+                      {  <select
+                    id="tabs"
+                    name="tabs"
+                    className="block w-full rounded-md border-gray-300 focus:border-primary-500 focus:ring-primary-500"
+                  >
+                    {/* {displayFamilyMember.map((idx: any, key:any) => (
+                      <option
+
+                      >{displayFamilyMember}</option>
+                    ))} */}
+                  </select>}
                     </dd>
                   </div>
                 </dl>
@@ -729,34 +766,37 @@ export default function MedexUid() {
                     }
                     {
                       patientActionButtonTypes?.add_member === butons ?
-                        <button
-                          type="button"
-                          onClick={() =>
-                            router.push({
-                              pathname: `/Registrations/patientDeath`,
-                              query: {
-                                medexUid: medexUID,
-                              },
-                            })
-                          }
-                          className="ml-4 w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-4 w-4 ml-2"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth={2}
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                            />
-                          </svg>
-                          <span className="ml-1 mr-1">{patientActionButtonTitles(butons)}</span>
-                        </button> : ""
+                      <button
+                      type="button"
+                      onClick={() => SearchModalViewHandler()}
+                      className="ml-4 w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                    >
+  
+                      <SearchCommandPalette
+                        show={show}
+                        setShow={setShow}
+                        setSearchField={setSearchField}
+                        familyTag={setFamilyTag}
+                        relation={setRelation}
+                        primaryUser={primaryUser}
+                        displayuserDetails={displayuserDetails}
+                      />
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-4 w-4 ml-2"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                        />
+                      </svg>
+                      <span className="px-3">Add Member</span>
+                    </button> : ""
                     }
 
                   </div>
@@ -987,13 +1027,13 @@ export default function MedexUid() {
       // medexUser = {medexUser}
       // setMedexUser = {setMedexUser}
       />
-      <SearchCommandPalette
+      {/* <SearchCommandPalette
         show={showSearch}
         setShow={setShowSearch}
-        familyTagging={familyTagging}
-        setFamilyTagging = {setFamilyTagging}
+        familyTag={familyTag}
+        setFamilyTag = {setFamilyTag}
         // setSearchField={setSearchField}
-      />
+      /> */}
     </div>
   );
 }
