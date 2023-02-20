@@ -42,6 +42,7 @@ function BulkRegistration() {
         const obj: any = {};
         for (let j = 0; j < headers.length; j++) {
           let d: any = row[j];
+          console.log("dddddddddddd",d)
           if (d.length > 0) {
             if (d[0] == '"') d = d.substring(1, d.length - 1);
             if (d[d.length - 1] == '"') d = d.substring(d.length - 2, 1);
@@ -57,6 +58,7 @@ function BulkRegistration() {
 
       }
       setTableData(list)
+
       console.log("list of data", list)
     }
 
@@ -200,9 +202,9 @@ console.log("campList",campList)
       {/* <div className="flex justify-center"> */}
 
       <div className="md:flex md:items-center mb-6">
-        <button className="md:w-2/4 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={showTable}>
+        {/* <button className="md:w-2/4 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={showTable}>
           View Uploaded Data
-        </button>
+        </button> */}
         <button className=" md:w-2/4 ml-10 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => setShowModal(true)} >
           Spot Registration
           {console.log(singleRegistrationData, 'setSingleRegistrationData')}
@@ -218,7 +220,7 @@ console.log("campList",campList)
       </div>
 
       {/* </div> */}
-      {showTableData ? (
+      {/* {showTableData ? ( */}
         <div >
           <div className="flex flex-wrap -mx-3 mb-6 ">
             <div className="overflow-y-auto sm:-mx-6 lg:-mx-8">
@@ -462,7 +464,8 @@ console.log("campList",campList)
               </div>
             </div>
           </div>
-        </div>) : null}
+        </div>
+        {/* ) : null} */}
 
 
     </div>
