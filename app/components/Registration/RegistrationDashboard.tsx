@@ -32,6 +32,7 @@ import Handlebars from "handlebars";
 import PatientConsentFormModal from "./PatientConsentFormModal"
 import { Result } from "antd";
 import { CookieStore } from "@auth0/nextjs-auth0/dist/auth0-session";
+import ordersService from "../../services/orders.service";
 import * as fs from 'fs';
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
@@ -108,7 +109,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   ] = useState(false);
   const [route, setRoute] = useState("");
   const [selectedSponsor, setSelectedSponsor] = useState("");
-  const [empCodeValidation, setEmpCodeValidation] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [isDateAuthentic, setIsDateAuthentic] = useState(false);
@@ -148,9 +148,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [isCustomerDomestic, setIsCustomerDomestic] = useState(true);
   const [isCustomerVip, setIsCustomerVip] = useState(false);
   const [isThreeYearsOlder, setIsThreeYearsOlder] = useState(false)
-  const [ageDay, setAgeDay] = useState<any>(0);
-  const [ageMonth, setAgeMonth] = useState<any>(0);
-  const [ageYear, setAgeYear] = useState<any>(0);
+  const [ageDay, setAgeDay] = useState<any>();
+  const [ageMonth, setAgeMonth] = useState<any>();
+  const [ageYear, setAgeYear] = useState<any>();
+  const [yearDob, setYearDob] = useState();
+  const [monthDob, setMonthDob] = useState();
+  const [dateDob, setDateDob] = useState();
   const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
   const [newDateSelected, setNewDateSelected] = useState(false);
   const [authenticatedDOB, setAuthenticatedDOB] = useState(false)
@@ -252,6 +255,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       isDateAuthentic: isDateAuthentic,
       communication: {
         emailId: "",
+        isEmailVerified: ""
       },
       dp: url,
     };
@@ -279,8 +283,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     setSchemaData(tempSchemaData);
   };
-
+  console.log(schemaData, `emailSchema`)
   useEffect(() => {
+    templateFunc()
     declaringSchema();
   }, []);
   const loggedInUser: any = useAppSelector(
@@ -355,14 +360,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           console.log("family tagging", objfamily)
         }
       } else {
-
-        // setTitleDatavalue("You cannot map primary user to secondary user")
-
         setAlertMessage("You cannot tag yourself")
         setAlertMessageStatus(true);
 
       }
     }
+
 
     let smsSchema: any = {
       userReferenceId: addUser?.medexUID ? addUser?.medexUID : "MEDEX",
@@ -376,17 +379,71 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         centerName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       },
     };
-
+    sendEmail(schemaPassing?.appUserInfo?.communication.emailId, medexUID)
     communicationService.sendSMS(smsSchema);
     setMedexUID(medexUID);
     settingRoutesAfterRegistration(medexUID);
   };
+  const sendEmail = async (emailId: any, medexUID: any) => {
+    var emailTemplate = `<!DOCTYPE html>
+    <html>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <body>
+  
+    
+  <div style="float: right; margin-right:10px; margin-top:20px">
+  <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//emailVerification/emailVerification.html?medexUID={{medexUID}}" style="background-color: #4caf50;
+  border: none;
+   color: white;
+   padding: 10px 25px;
+   text-align: center;
+   text-decoration: none;
+   display: inline-block;
+   font-size: 16px;
+   border-radius: 10px;
+   margin: 4px 2px;
+   cursor: pointer;">Take Action</a>
+      </div>
+    <p style="font-size: 20px";>Dear Authoriser, please  Kindly validate your EmailId. </p>
+    <br />
+    <div>
+    <hr>
+    <div>
+  </body>
+  
+    </html>`;
 
+
+    var data: any = {
+      medexUID: medexUID ? medexUID : schemaData?.medexUID
+    }
+    let template = Handlebars.compile(emailTemplate);
+
+    let finalTemplateData: any = template(data);
+    console.log(finalTemplateData, data, `finalTemplateData`)
+    let emailBody = {
+      emails: [
+        {
+          templateId: "email_trigger",
+          email: emailId,
+          subject: "Validate Email",
+          templateData: String(finalTemplateData),
+        },
+      ],
+    };
+
+    await ordersService
+      .approvalEmailTriggering(emailBody.emails)
+      .then((res: any) => {
+        console.log(finalTemplateData, res, "ResponseMail");
+      });
+  }
   const cancelButtonFun = () => {
     if (router?.query?.prismUHId) {
-      router.push(`/customer/${schemaData.medexUID}`);
+      router.push(`/ customer / ${schemaData.medexUID}`);
     } else {
-      router.push(`/home`);
+      router.push(`/ home`);
     }
   };
 
@@ -394,11 +451,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (router?.query?.prismUHId) {
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
-      setRoute(`/customer/${medexUID}`);
+      setRoute(`/customer/${medexUID} `);
     } else {
       setTitleDatavalue("Created Successfully");
       setOpen(true);
-      setRoute(`/customer/${medexUID}`);
+      setRoute(`/customer/${medexUID} `);
     }
   };
 
@@ -653,10 +710,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       incomeGroup: e.incomeGroup,
       isCurrentAddressPermanent: true,
       isConsentGiven: isConsentGiven,
-      isDateAuthentic: isDateAuthentic,
+      isDateAuthentic:isDateAuthentic,
       consentFormUrl: consentFormBloburl,
       communication: {
         emailId: e.emailId,
+        isEmailVerified: false
       },
       dp: url,
       preferredLanguage: e.preferredLanguage,
@@ -710,7 +768,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (schemaData.appUserInfo.fdeFeedback) {
       fdeFeedback = schemaData.appUserInfo.fdeFeedback
     }
-    if (schemaData.appUserInfo.consentFormUrl) {
+    if(schemaData.appUserInfo.consentFormUrl){
       consentFormUrl = schemaData.appUserInfo.consentFormUrl
     }
 
@@ -1027,7 +1085,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     );
     // const salutationsPreference = getScopes?.preferenceInfo.salutations;
     setSalutionsTitles(getScopes?.preferenceInfo.salutations)
-    console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes?`)
+    console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
 
   };
 
@@ -1057,16 +1115,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       sponsors?.data?.employers.push(...noneSchema);
       setSponsorsList(sponsors?.data?.employers);
 
-      console.log(noneSchema, "qwertyuio")
+      console.log(sponsorsList, "qwertyuio")
 
-      // setEmpCodeValidation(false)
       // const salutaions = await iamService.getSalutations();
       // setSalutionsTitles(salutaions?.data?.salutations);
       // console.log(salutaions?.data?.salutations, "dhcbtewgbbdj");
 
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
-        setRoute(`/customer/${medexUID}`);
+        setRoute(`/ customer / ${medexUID} `);
       } else {
         generateUHID(prismPreference);
         if (schemaData?.appUserInfo?.firstName?.length) {
@@ -1096,30 +1153,27 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log(e, "thdfdvvvvbdg")
     setSelectedSponsor(e.employerName);
     setDeleteDocStatus(false);
-    console.log(selectedSponsor, "selectedSponsor")
     if (selectedSponsor) {
       employerNameId.name = "";
       employerNameId.id = "";
     }
-     if(e.employerId == "none" && e.employerName == "none"){
-      setEmpCodeValidation(false);
+    else if (e.employerId == "none" && e.employerName == "none") {
       schemaEmployerInfo = {
         employerName: '',
         employeeId: '',
         employerId: '',
         documents: '',
         insurance: '',
+
       };
     }
     else {
-      setEmpCodeValidation(true);
       employerNameId.name = e?.employerName;
       employerNameId.id = e.employerId;
       let tempSchemaData = { ...schemaData };
       tempSchemaData.employerInfo.employerName = e?.employerName;
       tempSchemaData.employerInfo.employerId = e.employerId;
       setSchemaData(tempSchemaData);
-      console.log(tempSchemaData, 'api schema data in sponsor select')
     }
   };
 
@@ -1266,6 +1320,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         emailId:
           editStatus === "true"
             ? schemaData?.appUserInfo?.communication?.emailId
+            : null,
+        isEmailVerified:
+          editStatus === "true"
+            ? schemaData?.appUserInfo?.communication?.isEmailVerified
             : null,
         bloodGroup:
           editStatus === "true" ? schemaData?.appUserInfo?.bloodGroup : null,
@@ -1445,7 +1503,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             : null,
         documents:
           editStatus === "true" ? schemaData?.employerInfo?.documents : null,
-        consentFormUrl:
+          consentFormUrl:
           editStatus === "true" ? schemaData?.appUserInfo?.consentFormUrl : null,
       });
       if (schemaData?.appUserInfo?.title == "Baby") {
@@ -1613,12 +1671,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let aadharArray: any;
 
   function validateAadharNumber(e: any) {
-    setAadharProofValidation(`${e.target.value.length}/12`);
+    setAadharProofValidation(`${e.target.value.length} /12`);
     if (
-
+      e.target.value.length != 12 ||
       e.target.value.startsWith("0") ||
       e.target.value.startsWith("1")
-      && e.target.value.length != 12
     ) {
       //isValidAadhar=false;
     } else {
@@ -1855,391 +1912,23 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .search(e.target.value)
       .map((search: any) => search.item);
     setSponsorsList(result.length ? result : storeSponsorList);
-    //setEmpCodeValidation(true);
-
     // setStoreSponsorList(result.length ? result : sponsorsList);
   };
 
   const SponsorClear = () => {
     setClearSponsorDetails(true);
   }
+ const [consentTemplate,setConsentTemplate] = useState("")
+  const templateFunc = async () => {
+    const res = await iamService.getPreferenceByPreferenceType("REGISTRATION_CONCENT_FORM")
+    setConsentTemplate(res?.preferenceInfo?.template)
+  }
 
-  let signatureURL = ''
-
-
-
-  const consentTemplate = `
-
-  <html>
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <head>
-        <style>
-       .body{
-width:100%
-       }
-        .sub-headings{
-            font-weight:bold;
-        }
-        .paragraph{
-            padding-left: 16px;
-        }
-        .grid-container {
-  display: grid;
-  grid-template-columns: auto auto auto;
+let signatureURL=''
 
 
-}
-.grid-item1 {
-  
 
-  padding: 16px;
- 
-  text-align: justify;
-}
-.grid-item2 {
-  
-
-  padding: 16px;
- 
-  text-align: end;
-}
-#sig-canvas {
-  border: 2px dotted #CCCCCC;
-  border-radius: 15px;
-  cursor: crosshair;
-}
-.display{
-  display: none;
-}
-.submit-buttons{
-  padding: 2%;
-}
-.sig-text{
-  text-align: center;
-}
-       
-    </style> 
-    </head>
-   
-   <body class="body" style="width:100%;" >
-    <p style="font-size: 20px; text-align:center;  font-weight:bold;">Patient Information Consent Form</p>
-    <br />
-    <div style="padding: 8px">
-    
-   <span class="sub-headings">1. Data Collection by AHLL: </span>Apollo Clinics, a unit of Apollo Health & Lifestyle Limited (“AHLL”) shall collect and process the following information from me: 
-      <br>
-      <p class="paragraph">
-a. Contact information: Name, Address, Contact detail Email ID, Phone Number;<br>
-b. Demographic information: Gender, Age, Date of Birth, Marital Status, Nationality;<br>
-c. Other information that I provide to AHLL or is generated while availing services or interacting with AHLL employees, doctors, technicians, consultants, etc.;<br>
-d. Health information such as my medical records and history provided by me or generated by AHLL in the course of my availing of any services from AHLL;<br>
-e. Information about my insurance coverage provided by me or generated on availing any services from AHLL; <br>
-f. Information regarding my physical, physiological and mental health provided by me or generated on availing any services from AHLL, etc.;<br>
-g. Financial information (payment/billing information) that I provide for availing services from AHLL; and<br>
-h. Any other information relating to the above which I may have shared with AHLL prior to the date of this consent form for availing any services.<br>  
-      </p>
-    
-
-
-      </div>
-      <div style="padding: 8px">
-    
-      <span class="sub-headings"> 2. Purpose of Collection:  </span>I understand that AHLL may use the information mentioned above to provide me with services, or use it for other purposes, some of which are below:
-      <br>
-      <p class="paragraph">
-a. Registration to receive services, maintenance of my unified health profile/records, identification, communication, information on new services and offers, taking feedback, help and complaint resolution, other customer care related activities or issues relating to the use of my services; <br>
-b. Creation and maintenance of electronic health records for use by AHLL, Apollo group companies and affiliates, to provide relevant services;
-<br>
-c. Receiving personalised announcements/offers of various Apollo group companies;
-<br>
-d. Customising suggestions for appropriate medical products and services offered by AHLL and affiliates; 
-<br>
-e. Research for the development and improvement of our products and services including our diagnostics and  treatment protocols;
- <br>
-f. Disclosure as required to government authorities in compliance with applicable law;
-<br>
-g. Investigating, and resolving any disputes or grievances; and
-<br>
-h. Any purpose(s) required by applicable law. 
-<br>  
-      </p>
-    
-      </div>
- <div style="padding: 8px">
-    
-      <span class="sub-headings"> Disclosure and Transfer of Personal Information </span>
-      <br>
-      <p class="">
-3. For the above mentioned purposes, and to the extent permitted by applicable law, AHLL may share, disclose and in some cases transfer all or any information referred to above, to such entities as required to provide services to me, or for compliance with applicable laws. I understand that these entities include but are not restricted to Apollo group companies, affiliate companies, AHLL doctors, hospitals, diagnostic centres, chemists, third party service providers to AHLL, and law enforcement agencies. For these purposes, I consent to AHLL transferring my personal information to entities that may be located outside India. <br>
-4. I understand that in the event of a merger, reorganisation, acquisition, joint venture, assignment, spin-off, transfer, asset sale, or sale or disposition of all or any portion of the AHLL business, including in connection with any bankruptcy or similar proceedings, AHLL may transfer any and all personal information to the relevant third party with the same rights of access and use. 
-<br>
-
-      </p>
-
-      </div>
- <div style="padding: 8px">
-    
-      <span class="sub-headings"> Retention of Personal Information
- </span>
-      <br>
-      <p class="">
-5. AHLL will keep any information collected from me for as long as necessary to provide me with services or as may be required under any law. 
-<br>
-6. AHLL may retain information related to me if needed to prevent fraud or abuse or for other legitimate purposes. AHLL may store my personal information in de-identified form for the purposes indicated in Section 2 above. 
-
-<br>
-
-      </p>
-
-      </div>
-  <div style="padding: 8px">
-    
-      <span class="sub-headings">My Rights </span>
-      <br>
-      <p class="">
-7. I understand that I have the right to access my personal information, and request updation, correction and deletion of such information, but not information processed in de-identified form, or any information which is retained by AHLL to comply with applicable law. <br>
-8. I understand that I am free to not share any health, financial or other information that I deem confidential. I understand that I may withdraw consent for AHLL to use data that I have already provided to it. I understand that if I exercise these rights, AHLL can limit or deny the provision of services for which it considers such information necessary.
-
-<br>
-9. I understand that I may contact cs@apollohl.com for any questions or for exercise of these rights and for any other grievances related to my personal information. 
-<br>
-
-      </p>
-
-      </div>
-
-      <div style="padding: 8px">
-
-      <p class="">
-I hereby give my consent to AHLL to collect, use, store, share, and / or otherwise process my personal information in accordance with this consent form.
-
-<br>
-
-      </p>
-    
-      </div>
-      
-      <div style="padding: 0px 0px 0px 0px">
-
-<div class="grid-container">
-
-  <div class="grid-item1">
-    
-  <p for="Name">Customer Name:<span >{{customerFirstName}}  {{customerLastName}}</span></p><br>
-  <p for="Mobile">mobile:<span >{{customerMobile}}</span></p><br><br>
-
-  
-  </div>
-
-  <div class="grid-item2 ">
-
-  <div class="container">
-  <div class="row sig-text" id="sig-text">
-    <div class="col-md-12">
-    
-      <p>Customer Signature: <span ></span></p>
-      <!--//-----------------------SIGNATURE CAPTURE CODE(USE THIS IS NEEDED)------------------------>
-  <div class="row">
-  <div class="col-md-12">
-            <canvas id="sig-canvas" width="400" height="250">
-        Get a better browser, bro.
-      </canvas>
-    </div>
- </div>
- <div class="row submit-buttons">
-   <div class="col-md-12">
-     <button class="btn btn-primary" id="sig-submitBtn">Submit Signature</button>
-     <button class="btn btn-default" id="sig-clearBtn">Clear Signature</button>
-   </div>
- </div>
- <br/>
-
- <div class="row display">
-  <div class="col-md-12">
-     <textarea id="sig-dataUrl" class="form-control" rows="5">Signature Url!</textarea>
-  </div>
- </div>
-
- <br/>
- <div class="row">
-  <div class="col-md-12">
-     <img id="sig-image" />
-   </div>
- </div>
- </div>
-    </div>
-  </div>
-
-  </p><br>
-  </div>
-  
-
-  
-</div>
-
-<br>
-
-      </p>
-      </div>
-
-    <script>
-  
-    (function() {
-      window.requestAnimFrame = (function(callback) {
-        return window.requestAnimationFrame ||
-          window.webkitRequestAnimationFrame ||
-          window.mozRequestAnimationFrame ||
-          window.oRequestAnimationFrame ||
-          window.msRequestAnimaitonFrame ||
-          function(callback) {
-            window.setTimeout(callback, 1000 / 60);
-          };
-      })();
-    
-      var canvas = document.getElementById("sig-canvas");
-      var ctx = canvas.getContext("2d");
-      ctx.strokeStyle = "#222222";
-      ctx.lineWidth = 4;
-    
-      var drawing = false;
-      var mousePos = {
-        x: 0,
-        y: 0
-      };
-      var lastPos = mousePos;
-    
-      canvas.addEventListener("mousedown", function(e) {
-        drawing = true;
-        lastPos = getMousePos(canvas, e);
-      }, false);
-    
-      canvas.addEventListener("mouseup", function(e) {
-        drawing = false;
-      }, false);
-    
-      canvas.addEventListener("mousemove", function(e) {
-        mousePos = getMousePos(canvas, e);
-      }, false);
-    
-      // Add touch event support for mobile
-      canvas.addEventListener("touchstart", function(e) {
-    
-      }, false);
-    
-      canvas.addEventListener("touchmove", function(e) {
-        var touch = e.touches[0];
-        var me = new MouseEvent("mousemove", {
-          clientX: touch.clientX,
-          clientY: touch.clientY
-        });
-        canvas.dispatchEvent(me);
-      }, false);
-    
-      canvas.addEventListener("touchstart", function(e) {
-        mousePos = getTouchPos(canvas, e);
-        var touch = e.touches[0];
-        var me = new MouseEvent("mousedown", {
-          clientX: touch.clientX,
-          clientY: touch.clientY
-        });
-        canvas.dispatchEvent(me);
-      }, false);
-    
-      canvas.addEventListener("touchend", function(e) {
-        var me = new MouseEvent("mouseup", {});
-        canvas.dispatchEvent(me);
-      }, false);
-    
-      function getMousePos(canvasDom, mouseEvent) {
-        var rect = canvasDom.getBoundingClientRect();
-        return {
-          x: mouseEvent.clientX - rect.left,
-          y: mouseEvent.clientY - rect.top
-        }
-      }
-    
-      function getTouchPos(canvasDom, touchEvent) {
-        var rect = canvasDom.getBoundingClientRect();
-        return {
-          x: touchEvent.touches[0].clientX - rect.left,
-          y: touchEvent.touches[0].clientY - rect.top
-        }
-      }
-    
-      function renderCanvas() {
-        if (drawing) {
-          ctx.moveTo(lastPos.x, lastPos.y);
-          ctx.lineTo(mousePos.x, mousePos.y);
-          ctx.stroke();
-          lastPos = mousePos;
-        }
-      }
-    
-      // Prevent scrolling when touching the canvas
-      document.body.addEventListener("touchstart", function(e) {
-        if (e.target == canvas) {
-          e.preventDefault();
-        }
-      }, false);
-      document.body.addEventListener("touchend", function(e) {
-        if (e.target == canvas) {
-          e.preventDefault();
-        }
-      }, false);
-      document.body.addEventListener("touchmove", function(e) {
-        if (e.target == canvas) {
-          e.preventDefault();
-        }
-      }, false);
-    
-      (function drawLoop() {
-        requestAnimFrame(drawLoop);
-        renderCanvas();
-      })();
-    
-      function clearCanvas() {
-        canvas.width = canvas.width;
-      }
-    
-      // Set up the UI
-      var sigText = document.getElementById("sig-dataUrl");
-      var sigImage = document.getElementById("sig-image");
-      var clearBtn = document.getElementById("sig-clearBtn");
-      var submitBtn = document.getElementById("sig-submitBtn");
-
-      const finalSignUrl = document.getElementById("sig-image");
-      
-
-      clearBtn.addEventListener("click", function(e) {
-        clearCanvas();
-        sigText.innerHTML = "Data URL for your signature will go here!";
-        sigImage.setAttribute("src", "");
-      }, false);
-      submitBtn.addEventListener("click", function(e) {
-        var dataUrl = canvas.toDataURL();
-        sigText.innerHTML = dataUrl;
-       
-        finalSignUrl.setAttribute("src",dataUrl);
-        sigImage.setAttribute("src", dataUrl);
-        document.getElementById("sig-canvas").style.display="none";
-        submitBtn.style.display="none";
-        clearBtn.style.display="none";
-        bs64=dataUrl;
-       
-        console.log(dataUrl, "url of sign")
-        // console.log(finalSignUrl,"finalSignUrl")
-      }, false);
-    
-    })();
-    </script>
-   </body>
-
-  </html>
-  `;
-  // let signurl=consentTemplate.document.getElementById('sig-dataUrl').innerHTML;
-
-  console.log(schemaData?.appUserInfo, signatureURL, "schema data ")
+  console.log(consentTemplate, "consentTemplate12 ")
 
   const data: any = {
     customerFirstName: schemaData?.appUserInfo?.firstName,
@@ -2249,9 +1938,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     customerSignature: schemaData?.appUserInfo?.firstName
 
   };
-
-
-
+  
+  
+  
   console.log(data, "data")
   const template: any = Handlebars.compile(consentTemplate);
 
@@ -2260,11 +1949,11 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
   const acceptConsent = async () => {
 
-    console.log("signatureURL", signatureURL);
+    console.log("signatureURL",signatureURL);
     let consentFormFrame = document.getElementById("consentFormFrame");
-    let frameContent = "<!DOCTYPE html>" + consentFormFrame.contentWindow.document.documentElement.innerHTML + "</html>";
-    console.log("frameContent", frameContent);
-
+    let frameContent = "<!DOCTYPE html>"+consentFormFrame.contentWindow.document.documentElement.innerHTML+"</html>";
+    console.log("frameContent",frameContent);
+    
     // let objreplace=finalConsentTemplate.replace(new RegExp('<img id="sig-image"  />'),match=>{return `' <img id="sig-image" src=${signatureURL} />'`})
     // const data = {
     //   photoid: "123",
@@ -2281,13 +1970,13 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
       file: frameContent,
     };
     const uploadResult = await blobService.uploadDocStringToBlob(frameContent);
-    console.log('uploadResult', uploadResult)
+    console.log('uploadResult',uploadResult)
     const result = JSON.parse(JSON.stringify(uploadResult));
     setBlobUrl(result.data.data.blobUrl);
     console.log(result.data.data.blobUrl, "result.data.data.blobUrl")
     setConsentFormBloburl(result.data.data.blobUrl);
   }
-  console.log("consentFormBloburl", consentFormBloburl)
+console.log("consentFormBloburl", consentFormBloburl)
   const submitHide = (e: any) => {
     console.log(e.target.checked, "sxdcfg");
     if (e.target.checked) {
@@ -2386,12 +2075,11 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
     } else {
       setAuthenticatedDOB(true)
     }
-
+    
     //}
 
   }, [ageYear, ageMonth, ageDay])
   console.log(ageMonth, 'month age from edit')
-  console.log("ageDay", ageDay)
 
   const RemoveSponsorDetails = () => {
     setClearSponsorDetails(true);
@@ -2408,88 +2096,13 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
   const AgeValidationFun = (e: any) => {
     e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 124 && ageMonth <= 12 && ageDay <= 364) ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
-      setOpen(true), setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
+      setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
   }
-
-  const AgeValidationFunForMonth = (e: any) => {
-    setOpen(false)
-    if (e.target.value <= 12) {
-      setAgeMonth(e.target.value);
-      calculateDOBByMonth(e);
-
-
-      if (ageYear <= 124 && e.target.value <= 12) {
-        ageYear <= 124 && e.target.value <= 12 ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
-          setOpen(true), setAgeDay(0))
-      } else {
-        if (ageYear <= 125 && e.target.value >= 0) {
-          setAgeMonth(0)
-          setAgeDay(0)
-          setTitleDatavalue("You cannot enter month value")
-          setOpen(true)
-          
-        } else if (ageYear <= 125 && ageDay >= 0) {
-          setAgeMonth(0)
-          setAgeDay(0)
-          setTitleDatavalue("You cannot enter day value")
-          setOpen(true)
-          
-        }
-      }
-    }
-    else {
-      setTitleDatavalue("Months should not be more then 12"),
-        setOpen(true)
-    }
-
-
-  }
-
-
-  const AgeValidationFunForDay = (e: any) => {
-    setOpen(false)
-
-    if (e.target.value <= 31) {
-      console.log(e.target.value, 'value of day')
-      console.log(ageYear, ageMonth, e.target.value, 'month year value')
-      setAgeDay(e.target.value)
-      calculateDOBByDay(e)
-      if (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31) {
-        ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31 ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
-          setOpen(true), setAgeDay(0))
-      } else if (ageYear <= 125 && ageMonth >= 0 && e.target.value >= 0) {
-        setAgeMonth(0)
-        setAgeDay(0)
-        setTitleDatavalue("You cannot enter day value")
-        setOpen(true)    
-      } else if (ageYear <= 125 && e.target.value >= 0) {
-        setAgeMonth(0)
-        setAgeDay(0)
-        setTitleDatavalue("You cannot enter day value")
-        setOpen(true)
-    
-      
-      } else if (ageYear <= 124 && ageMonth <= 12 && e.target.value >= 0) {
-        setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
-        setOpen(true)
-        setAgeDay(0)
-        
-      }
-      
-
-    } else {
-      setTitleDatavalue("Days should not be more then 31"),
-        setOpen(true)
-    }
-  }
-
-  console.log("ageMonth,ageDay", ageMonth, ageDay)
 
   const dateAuthentic = () => {
     setIsDateAuthentic(!isDateAuthentic);
-    setAgeYear(0), setAgeMonth(0), setAgeDay(0);
+    setAgeYear(0),setAgeMonth(0),setAgeDay(0)
   }
-
   console.log(isDateAuthentic, "hbdtdthshtd")
 
 
@@ -2533,8 +2146,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
           onSubmit={handleSubmit(onSubmit)}
           className="space-y-6 pb-8 container mt-4"
         >
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid mt-8 md:grid-cols-3 md:gap-2">
+          <div className="bg-white px-4 mb-6  shadow sm:rounded-lg sm:p-6">
+            <div className="md:grid mt-8 pb-6 md:grid-cols-3 md:gap-2">
               <div className="md:col-span-1 lg:-mt-6">
                 <h3 className="text-lg pb-2 font-medium leading-6 text-gray-900">
                   GENERAL DETAILS
@@ -2957,7 +2570,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               type="text"
                               pattern="[A-Za-z\\s]*"
                               name="lastName"
-                              maxLength="50"
+                              maxLength="12"
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Last Name"
@@ -2984,7 +2597,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               type="text"
                               pattern="[A-Za-z\\s]*"
                               name="lastName"
-                              maxLength="50"
+                              maxLength="12"
                               disabled={disabled}
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3008,186 +2621,197 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       </div>
                     )}
 
-                    {router?.query?.prismUHId ? (
+{router?.query?.prismUHId ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                          <div className="flex justify-between">
-                            <div className="">
-                              <label
-                                htmlFor="date-of-birth"
-                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                              >
-                                Date of Birth
-                                <span className="text-red-700">*</span>
-                              </label>
-                              <Controller
-                                render={({ field }) => (
-                                  <input
-                                    {...field}
-                                    type="date"
-                                    name="dobInEpoch"
-                                    disabled={disabled}
-                                    id="dob"
-                                    max={new Date().toISOString().split("T")[0]}
-                                    onChange={(e) => {
-                                      getAge(e.target.value),
-                                        setIsDateAuthentic(true),
-                                        setGeneralDetails({
-                                          ...generalDetails,
-                                          dob: e.target.value,
-                                          dobInEpoch: moment(
-                                            e.target.value
-                                          ).unix(),
-                                        });
-                                      field.onChange(
-                                        moment(e.target.value).unix()
-                                      );
-                                    }}
-
-                                    value={dateValue}
-                                    onBlur={(e) => AgeValidationFun(e)}
-                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  />
-                                )}
-                                name="dobInEpoch"
-                                control={control}
-                                rules={{ required: true }}
-                              />
-                              {errors.dobInEpoch &&
-                                errors.dobInEpoch.type === "required" && (
-                                  <p
-                                    role="alert"
-                                    className="text-red-500 text-sm pt-3"
-                                  >
-                                    Date of Birth is required
-                                  </p>
-                                )}
-                            </div>
-                            <div className="">
-                              <input className="" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
-                            </div>
-                          </div>
-                        </div>
-                    ) : (newDateSelected ? (
-                      <>
-                        <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <div className="flex justify-between">
-                              <div className="">
-                                <label
-                                  htmlFor="date-of-birth"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Date of Birth
-                                  <span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="date"
-                                      name="dobInEpoch"
-                                      value={dateValue}
-                                      disabled={disabled}
-                                      id="dob"
-                                      id="dateEnd"
-                                      max={new Date().toISOString().split("T")[0]}
-                                      onChange={(e) => {
-                                        // CalculateDOB(e.target.value),
-                                        getAge(e.target.value),
-                                          setIsDateAuthentic(true),
-                                          setGeneralDetails({
-                                            ...generalDetails,
-                                            dob: e.target.value,
-                                            dobInEpoch: moment(
-                                              e.target.value
-                                            ).unix(),
-                                          }),
-                                          setNewDateSelected(false)
-                                      }}
-                                      onBlur={(e) => AgeValidationFun(e)}
-                                      className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    />
-                                  )}
+                        <div className="grid grid-cols-6 gap-6">
+                        <div className="flex"> 
+                          <div className="col-span-6 sm:col-span-6">
+                            <label
+                              htmlFor="date-of-birth"
+                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            >
+                              Date of Birth
+                              <span className="text-red-700">*</span>
+                            </label>
+                            <Controller
+                              render={({ field }) => (
+                                <input
+                                  {...field}
+                                  type="date"
                                   name="dobInEpoch"
-                                  control={control}
-                                  rules={{ required: dateValue ? false : true }}
+                                  disabled={disabled}
+                                  id="dateEnd"
+                                  max={new Date().toISOString().split("T")[0]}
+                                  onChange={(e) => {
+                                    getAge(e.target.value),
+                                    setIsDateAuthentic(true),
+                                      setGeneralDetails({
+                                        ...generalDetails,
+                                        dob: e.target.value,
+                                        dobInEpoch: moment(
+                                          e.target.value
+                                        ).unix(),
+                                      });
+                                    field.onChange(
+                                      moment(e.target.value).unix()
+                                    );
+                                  }}
+
+                                  value={dateValue}
+                                  onBlur={(e)=>AgeValidationFun(e)}
+                                  className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
-                                {errors.dateValue &&
-                                  errors.dateValue.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-sm pt-3"
-                                    >
-                                      Date of Birth is required
-                                    </p>
-                                  )}
-                              </div>
-                              <div className="">
-                                <input className="" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
-                              </div>
-                            </div>
+                              )}
+                              name="dobInEpoch"
+                              control={control}
+                              rules={{ required: true }}
+                            />
+                            {errors.dobInEpoch &&
+                              errors.dobInEpoch.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Date of Birth is required
+                                </p>
+                              )}
                           </div>
+                          <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+                              <input className="ml-4" checked={isDateAuthentic} type="checkbox"/>
+                            </div>
+                            </div>
+                        </div>
+                      </div>
+                    ) : (newDateSelected ? (
+                        <>
+                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <div className="grid grid-cols-6 gap-6">
+                          <div className="flex">
+                          <div className="col-span-6 sm:col-span-6"  >
+                            <label
+                              htmlFor="date-of-birth"
+                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            >
+                              Date of Birth
+                              <span className="text-red-700">*</span>
+                            </label>
+
+                            <Controller
+                              render={({ field }) => (
+                                <input
+                                  {...field}
+                                  type="date"
+                                  name="dobInEpoch"
+                                  value={dateValue}
+                                  disabled={disabled}
+                                  //id="dobInEpoch"
+                                  id="dateEnd"
+                                  max={new Date().toISOString().split("T")[0]}
+                                  onChange={(e) => {
+                                    // CalculateDOB(e.target.value),
+                                    getAge(e.target.value),
+                                    setIsDateAuthentic(true),
+                                      setGeneralDetails({
+                                        ...generalDetails,
+                                        dob: e.target.value,
+                                        dobInEpoch: moment(
+                                          e.target.value
+                                        ).unix(),
+                                      }),
+                                      setNewDateSelected(false)
+                                  }}
+                                  onBlur={(e) => AgeValidationFun(e)}
+                                  className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                />
+                              )}
+                              name="dobInEpoch"
+                              control={control}
+                              rules={{ required: dateValue ? false : true }}
+                            />
+                            {errors.dateValue &&
+                              errors.dateValue.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Date of Birth is required
+                                </p>
+                              )}
+                          </div>
+                          <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+                              <input className="ml-4" checked={isDateAuthentic}  type="checkbox"/>
+                            </div>
+                            </div>
+                        </div>
+                      
+                      </div>
                       </>
                     ) : (
                       <>
-                        <div className="relative  col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <div className="flex justify-between">
-                              <div className="">
-                                <label
-                                  htmlFor="date-of-birth"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Date of Birth
-                                  <span className="text-red-700">*</span>
-                                </label>
+                      <div className="relative  col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <div className="grid grid-cols-6 gap-6 ">
+                        <div className="flex">
+                          <div className="col-span-6 sm:col-span-6"  >
+                            <label
+                              htmlFor="date-of-birth"
+                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            >
+                              Date of Birth
+                              <span className="text-red-700">*</span>
+                            </label>
 
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="date"
-                                      name="dobInEpoch"
-                                      //value={dateValue}
-                                      id="dob"
-                                      required
-                                      id="dateEnd"
-                                      disabled={disabled}
-                                      max={new Date().toISOString().split("T")[0]}
-                                      onChange={(e) => {
-                                        getAge(e.target.value),
-                                          setIsDateAuthentic(true)
-                                        setGeneralDetails({
-                                          ...generalDetails,
-                                          dob: e.target.value,
-                                          dobInEpoch: moment(
-                                            e.target.value
-                                          ).unix(),
-
-                                        });
-                                        //  field.value = { dateValue }
-                                      }}
-                                      onBlur={(e) => AgeValidationFun(e)}
-                                      className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    />
-                                  )}
+                            <Controller
+                              render={({ field }) => (
+                                <input
+                                  {...field}
+                                  type="date"
                                   name="dobInEpoch"
-                                  control={control}
-                                  rules={{ required: dateValue ? false : true }}
+                                  //value={dateValue}
+                                  //id="dobInEpoch"
+                                  required
+                                  id="dateEnd"
+                                  disabled={disabled}
+                                  max={new Date().toISOString().split("T")[0]}
+                                  onChange={(e) => {
+                                    getAge(e.target.value),
+                                    setIsDateAuthentic(true)
+                                      setGeneralDetails({
+                                        ...generalDetails,
+                                        dob: e.target.value,
+                                        dobInEpoch: moment(
+                                          e.target.value
+                                        ).unix(),
+
+                                      });
+
+                                    //  field.value = { dateValue }
+                                  }}
+                                  onBlur={(e)=>AgeValidationFun(e)}
+                                  //  
+                                  className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
-                                {errors.dateValue &&
-                                  errors.dateValue.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-sm pt-3"
-                                    >
-                                      Date of Birth is required
-                                    </p>
-                                  )}
-                              </div>
-                              <div className="">
-                                <input className="" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
-                              </div>
-                            </div>
+                              )}
+                              name="dobInEpoch"
+                              control={control}
+                              rules={{ required: dateValue ? false : true }}
+                            />
+                            {errors.dateValue &&
+                              errors.dateValue.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Date of Birth is required
+                                </p>
+                              )}
                           </div>
+                          <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+                              <input className="" onClick={()=>{dateAuthentic()}} checked={isDateAuthentic} type="checkbox"/>
+                            </div>
+                        </div>
+                        </div>
+                       
+                      </div>
                       </>
                     )
                     )}
@@ -3211,7 +2835,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age is years"
-                                    disabled={disabled || isDateAuthentic ? true : false}
+                                    disabled={disabled}
                                     id="age"
                                     onChange={(e: any) => {
                                       (e.target.value) <= 125 ? (setAgeYear(e.target.value),
@@ -3257,7 +2881,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic ? true : false}
+                                      disabled={disabled}
                                       maxLength={2}
                                       // onChange={(e: any) => {
                                       //   setAgeMonth(e.target.value),
@@ -3307,7 +2931,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     <input
                                       {...field}
                                       type="text"
-                                      disabled={disabled || isDateAuthentic ? true : false}
+                                      disabled={disabled}
                                       name="age"
                                       maxLength={2}
                                       placeholder="Age in Days"
@@ -3370,7 +2994,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     type="text"
                                     name="age"
                                     maxLength={3}
-                                    disabled={disabled || isDateAuthentic ? true : false}
+                                    disabled={disabled}
                                     placeholder="Age is years"
                                     //disabled={disabled ? disabled : true}
                                     id="age"
@@ -3418,8 +3042,18 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic ? true : false}
-                                      onChange={(e) => AgeValidationFunForMonth(e)}
+                                      disabled={disabled}
+                                      //disabled={disabled ? disabled : true}
+                                      maxLength={2}
+                                      // onChange={(e: any) => {
+                                      //   setAgeMonth(e.target.value),
+                                      //     calculateDOBByMonth(e);
+                                      // }}
+                                      onChange={(e: any) => {
+                                        e.target.value <= 36 ? (setAgeMonth(e.target.value),
+                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Months should not be more then 36"),
+                                            setOpen(true))
+                                      }}
                                       id="age"
                                       className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3461,10 +3095,18 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       type="text"
                                       //disabled={disabled ? disabled : true}
                                       name="age"
-                                      disabled={disabled || isDateAuthentic ? true : false}
-                                      onChange={(e) => AgeValidationFunForDay(e)}
+                                      disabled={disabled}
+                                      maxLength={2}
                                       placeholder="Age in Days"
-
+                                      // onChange={(e: any) => {
+                                      //   setAgeDay(e.target.value),
+                                      //     calculateDOBByDay(e);
+                                      // }}
+                                      onChange={(e: any) => {
+                                        e.target.value <= 90 ? (setAgeDay(e.target.value),
+                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Days should not be more then 90"),
+                                            setOpen(true))
+                                      }}
                                       id="age"
                                       className="block w-24	 placeholder:text-xs ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3515,7 +3157,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age in years"
-                                    disabled={disabled || isDateAuthentic ? true : false}
+                                    disabled={disabled}
                                     id="age"
                                     onChange={(e: any) => {
                                       e.target.value <= 125 ? (setAgeYear(e.target.value),
@@ -3561,10 +3203,19 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic ? true : false}
-
+                                      disabled={disabled}
+                                      maxLength={2}
                                       placeholder="Age in Months"
-                                      onChange={(e) => AgeValidationFunForMonth(e)}
+                                      // onChange={(e: any) => {
+                                      //   setAgeMonth(e.target.value),
+                                      //     calculateDOBByMonth(e);
+                                      // }}
+
+                                      onChange={(e: any) => {
+                                        e.target.value <= 36 ? (setAgeMonth(e.target.value),
+                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Months should not be more then 36"),
+                                            setOpen(true))
+                                      }}
                                       id="age"
                                       className="block w-24	 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder:text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3605,9 +3256,18 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic ? true : false}
+                                      disabled={disabled}
+                                      maxLength={2}
                                       placeholder="Age in Days"
-                                      onChange={(e) => AgeValidationFunForDay(e)}
+                                      // onChange={(e: any) => {
+                                      //   setAgeDay(e.target.value),
+                                      //     calculateDOBByDay(e);
+                                      // }}
+                                      onChange={(e: any) => {
+                                        e.target.value <= 90 ? (setAgeDay(e.target.value),
+                                          calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 90"),
+                                            setOpen(true))
+                                      }}
                                       id="age"
                                       className="block w-24	 ml-2 h-10 placeholder:text-xs border-gray-300 rounded-md p-0 text-gray-900 placeholder-text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3801,11 +3461,26 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 field.onChange(e.target.value);
                               }}
                             />
+
                           )}
+
                           name="emailId"
                           control={control}
                           rules={{ required: true }}
                         />
+                        {
+                          schemaData?.appUserInfo?.communication.isEmailVerified === false ?
+                            <div className="relative  h-10   px-3 py-2 shadow-sm ">
+                              <button
+                                type="button"
+                                onClick={() => sendEmail(schemaData?.appUserInfo?.communication.emailId)}
+                                className="inline-flex mt-2 items-center rounded-md border border-transparent bg-indigo-600 px-3 py-2 text-sm font-medium leading-4 text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                              >
+                                Resend
+                              </button>
+                            </div>
+                            : null
+                        }
                         {errors.emailId &&
                           errors.emailId.type === "required" && (
                             <p
@@ -3815,8 +3490,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               Email Address is required
                             </p>
                           )}
+
                       </div>
                     )}
+
                   </div>
                 </div>
               </div>
@@ -3871,12 +3548,15 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       >
                         Pin code<span className="text-red-700">*</span>
                       </label>
+
+
                       <Combobox
                         onChange={(item: any) => {
                           onSelectedPincode(item);
                         }}
                         value={selectedAddress?.pincode?.toString()}
-                       >
+                      >
+
                         <Combobox.Input
                           id="pincode"
                           name="pincode"
@@ -3897,7 +3577,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 classNames(
                                   "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                   active
-                                    ? "hover:bg-indigo-600 important hover:text-white bg-indigo-600 text-white"
+                                    ? "bg-indigo-600 text-white"
                                     : "text-gray-900"
                                 )
                               }
@@ -4030,12 +3710,14 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       >
                         Area<span className="text-red-700">*</span>
                       </label>
+
+
                       <Combobox
                         onChange={(item: any) => {
                           onSelectedArea(item);
                         }}
                         value={selectedAddress?.localityName?.toString()}
-                       >
+                      >
                         <Combobox.Input
                           id="area"
                           name="area"
@@ -4054,7 +3736,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 classNames(
                                   "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                   active
-                                    ? "hover:bg-indigo-600 important hover:text-white bg-indigo-600 text-white"
+                                    ? "bg-indigo-600 text-white"
                                     : "text-gray-900"
                                 )
                               }
@@ -4364,6 +4046,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 {...setSearchPermanentLocation(field?.value)}
                                 id="location"
                                 type="text"
+
                                 name="location"
                                 autoComplete="location"
                                 placeholder="Location"
@@ -4412,7 +4095,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   classNames(
                                     "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
-                                      ? "hover:bg-indigo-600 important hover:text-white bg-indigo-600 text-white"
+                                      ? "bg-indigo-600 text-white"
                                       : "text-gray-900"
                                   )
                                 }
@@ -4573,7 +4256,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   classNames(
                                     "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
-                                      ? "hover:bg-indigo-600 important hover:text-white bg-indigo-600 text-white"
+                                      ? "bg-indigo-600 text-white"
                                       : "text-gray-900"
                                   )
                                 }
@@ -4897,7 +4580,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   classNames(
                                     "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
-                                      ? "hover:bg-indigo-600 important hover:text-white bg-indigo-600 text-white"
+                                      ? "bg-indigo-600 text-white"
                                       : "text-gray-900"
                                   )
                                 }
@@ -5259,7 +4942,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       />
                       {addressValue == "Aadhar Number" ? (
                         <div>
-                          <div className="text-slate-400 text-sm pt-3 text-right">
+                          <div className="text-slate-400 text-sm text-right">
                             {aadharProofValidation}
                           </div>
                           <div
@@ -6384,7 +6067,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white hover:bg-indigo-500 rounded-md z-50",
+                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                   active
                                     ? "bg-indigo-600 text-white"
                                     : "text-gray-900"
@@ -6449,61 +6132,30 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         rules={{ required: false }}
                       />
                     </div>
-                    {console.log(empCodeValidation, "empCodeValidation")}
-                    {empCodeValidation ?  <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                    <label
-                      htmlFor="EmployeeId"
-                      className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                    >
-                      Employee Id/Reference Id<span className="text-red-700">*</span>
-                    </label>
-                    <Controller
-                      render={({ field }) => (
-                        <input
-                          {...field}
-                          type="text"
-                          name="EmployeeId"
-                          id="EmployeeId"
-                          placeholder="EmployeeId"
-                          autoComplete="EmployeeId"
-                          className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                        />
-                      )}
-                      name="EmployeeId"
-                      control={control}
-                      rules={{ required: true }}
-                    />
-                          {errors.EmployeeId && errors.EmployeeId.type === "required" && (
-                        <p role="alert" className="text-red-500 text-sm pt-3">
-                          Emp code is required
-                        </p>
-                      )}
-                    </div> :  <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                    <label
-                      htmlFor="EmployeeId"
-                      className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                    >
-                      Employee Id/Reference Id
-                    </label>
-                    <Controller
-                      render={({ field }) => (
-                        <input
-                          {...field}
-                          type="text"
-                          name="EmployeeId"
-                          id="EmployeeId"
-                          placeholder="EmployeeId"
-                          autoComplete="EmployeeId"
-                          className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                        />
-                      )}
-                      name="EmployeeId"
-                      control={control}
-                      rules={{ required: false }}
-                    />
-                    </div>}
-                   
-                  
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="EmployeeId"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Employee Id/Reference Id
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            name="EmployeeId"
+                            id="EmployeeId"
+                            placeholder="EmployeeId"
+                            autoComplete="EmployeeId"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                        )}
+                        name="EmployeeId"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>
                     <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
                       <label
                         htmlFor="documentName"
@@ -6614,11 +6266,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       />
                     </p>
                   </div>
-
-                  {router?.query?.prismUHId ? (
-
-                    <div className="float-right">
-                      {/* <div className="flex mt-4">
+                  <div className="float-right">
+                    {/* <div className="flex mt-4">
                       <PaperClipIcon
                         className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
                         aria-hidden="true"
@@ -6637,14 +6286,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         Consent Form
                       </button>
                     </div> */}
-
-                      <a className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
-
-                    </div>
-                  ) : ""}
-
-
-
+                    
+                    <a className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
+                    
+                  </div>
                 </div>
                 :
                 <div className="flow-root ">
@@ -6683,29 +6328,29 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
                   <div className="float-right">
                     {schemaData?.appUserInfo?.consentFormUrl ? "bgfhd" :
-                      <div className="flex mt-4">
-                        <DocumentTextIcon
-                          className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                          aria-hidden="true"
-                        />
-                        <a
-                          // href={
-                          //   schemaData?.employerInfo.documents?.[0]?.url
-                          // }
-                          target="_blank"
-                          rel="noreferrer"
-                        >
+                     <div className="flex mt-4">
+                     <DocumentTextIcon
+                       className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                       aria-hidden="true"
+                     />
+                     <a
+                       // href={
+                       //   schemaData?.employerInfo.documents?.[0]?.url
+                       // }
+                       target="_blank"
+                       rel="noreferrer"
+                     >
 
-                        </a>
-                        <button
-                          onClick={() => setPatientConsentModal(true)}
-                          type="button"
-                        >
-                          Consent Form
-                        </button>
-                      </div>
+                     </a>
+                     <button
+                       onClick={() => setPatientConsentModal(true)}
+                       type="button"
+                     >
+                       Consent Form
+                     </button>
+                   </div>
                     }
-
+                   
                   </div>
                 </div>
               }

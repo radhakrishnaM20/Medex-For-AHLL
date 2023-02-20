@@ -15,7 +15,7 @@ let medexUID = params.get("medexUID");
     function myFunction(status) {
         const token = localStorage.getItem('exchangeToken');
         document.getElementById('buttonsInfo').style.display = 'none'
-      let  body= {
+      let body= {
                 isEmailVerified: true
             }
         $.ajax({
