@@ -13,7 +13,7 @@ import { Combobox } from "@headlessui/react";
 import Select from "react-select";
 import { Item } from "rc-menu";
 import campService from "../../services/camp.service";
-
+import XLSX from 'xlsx'
 function CreateCamp() {
   const router = useRouter();
   const createSchemaFormat=campCreationSchema
@@ -41,7 +41,7 @@ function CreateCamp() {
   const [selectedAhllSpoc, setSelectedAhllSpoc] = useState([]);
   const [corporateSpocList,setCorporateSpocList]=useState({})
   const [existingCampData, setExistingCampData] = useState({});
-
+  const [JSONTOExcel, setJSONTOExcel] = useState<any>([]);
   const {
     handleSubmit,
     control,
@@ -219,14 +219,35 @@ function CreateCamp() {
       clientRequirement: getClientRequirement,
     };
 
-    createCamp(tempCreateCampSchema);
+    // createCamp(tempCreateCampSchema);
+    
+  
+    // let JSONToExcel = [];
+    JSONTOExcel.push(tempCreateCampSchema)
+    var workbook = XLSX.utils.book_new();
+    var worksheet = XLSX.utils.json_to_sheet(JSONToExcel)
+    XLSX.utils.book_append_sheet(workbook, worksheet)
+    XLSX.writeFile(workbook,"convertedJSONTOExcel");
+
     console.log(e,'value from form')
     console.log(tempCreateCampSchema, "tempCreateCampSchema");
   };
 
   const createCamp = async (campBody: any) => {
     await campService.createCAmp(campBody);
+    console.log("")
+    // var workbook = XLSX.utils.book_new();
+    // var worksheet = XLSX.utils.json_to_sheet(campBody)
+    // XLSX.utils.book_append_sheet(workbook, worksheet)
+    // XLSX.writeFile(workbook,"convertedJSONTOExcel");
   };
+
+  // const convertJSONToExcel = ()=>{
+  //   var workbook = XLSX.utils.book_new();
+  //   var worksheet = XLSX.utils.json_to_sheet(jsonObject)
+  //   XLSX.utils.book_append_sheet(workbook, worksheet)
+  //   XLSX.writeFile(workbook,"convertedJSONTOExcel");
+  // }
 
   return (
     <div className="p-4 h-screen">

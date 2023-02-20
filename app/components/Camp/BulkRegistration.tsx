@@ -123,6 +123,7 @@ console.log("campList",campList)
   }
 
 
+
   const exportToCSV = () => {
     var table = [['Sr No', 'AgreementName', 'PackageName', 'CenterName', 'Salutation', 'FirstName', 'MiddleName', 'LastName', 'DateOfBirth', 'Gender', 'PhoneNo', 'Address', 'Area', 'City', 'State', 'Email', 'EmpCode', 'Department', 'Height', 'Weight', 'BloodPressure']]
     const ws = XLSX.utils.aoa_to_sheet(table);
@@ -135,10 +136,10 @@ console.log("campList",campList)
     <div className="m-10 w-auto h-auto">
       <h1 className="bg-shadow-md bg-green-900 text-white p-6  h-20 text-center text-2xl  font-bold mb-20">Camp Activity</h1>
       <div className="md:flex md:items-center mb-6 ml-10">
-        <button className="md:w-1/3 ml-40 mr-20  bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => exportToCSV()}>
+        <button className=" ml-40 mr-20  bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => exportToCSV()}>
           Download Format
         </button>
-        <button className=" md:w-1/3  bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => exportToCSV()} >
+        <button className="  bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => exportToCSV()} >
           Agreement Format
         </button>
       </div>
@@ -205,7 +206,7 @@ console.log("campList",campList)
         {/* <button className="md:w-2/4 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={showTable}>
           View Uploaded Data
         </button> */}
-        <button className=" md:w-2/4 ml-10 bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => setShowModal(true)} >
+        <button className=" flex items-center ml-10 bg-shadow-md  bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => setShowModal(true)} >
           Spot Registration
           {console.log(singleRegistrationData, 'setSingleRegistrationData')}
           <SingleRegistration
