@@ -2109,7 +2109,6 @@ console.log("consentFormBloburl", consentFormBloburl)
 
   return (
     <>
-
       <PatientConsentFormModal
         title="ValueTransfer"
         onClose={onClosed}
