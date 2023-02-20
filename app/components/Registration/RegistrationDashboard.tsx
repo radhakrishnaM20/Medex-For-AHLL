@@ -2109,7 +2109,6 @@ console.log("consentFormBloburl", consentFormBloburl)
 
   return (
     <>
-
       <PatientConsentFormModal
         title="ValueTransfer"
         onClose={onClosed}
@@ -3576,7 +3575,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  "important relative cursor-default select-none py-2 pl-3 pr-9 bg-white text-gray-900 rounded-md z-50",
                                   active
                                     ? "bg-indigo-600 text-white"
                                     : "text-gray-900"
@@ -3735,7 +3734,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  "important relative cursor-default select-none py-2 pl-3 pr-9 bg-white text-gray-900 rounded-md z-50",
                                   active
                                     ? "bg-indigo-600 text-white"
                                     : "text-gray-900"
@@ -4094,7 +4093,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 value={item}
                                 className={({ active }) =>
                                   classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    "important relative cursor-default select-none py-2 pl-3 pr-9 bg-white text-gray-900 rounded-md z-50",
                                     active
                                       ? "bg-indigo-600 text-white"
                                       : "text-gray-900"
@@ -4255,7 +4254,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 value={item}
                                 className={({ active }) =>
                                   classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    "important relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md text-gray-900 z-50",
                                     active
                                       ? "bg-indigo-600 text-white"
                                       : "text-gray-900"
@@ -4579,7 +4578,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 value={item}
                                 className={({ active }) =>
                                   classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    "important relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md text-gray-900 z-50",
                                     active
                                       ? "bg-indigo-600 text-white"
                                       : "text-gray-900"
