@@ -526,7 +526,7 @@ function ApplyDiscount({
 
                   <div className="flex mt-2">
                     {apiSchemaData?.discountInfo?.discountStatus ===
-                    DiscountStatus?.rejected ? (
+                    DiscountStatus?.rejected && apiSchemaData?.discountInfo?.discountRejectReason?.length ? (
                       <div
                         className="mr-24 flex cursor-pointer "
                         onClick={() => viewRejectReason()}

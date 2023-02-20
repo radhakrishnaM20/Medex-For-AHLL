@@ -108,7 +108,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   ] = useState(false);
   const [route, setRoute] = useState("");
   const [selectedSponsor, setSelectedSponsor] = useState("");
-  // const [empCodeValidation, setEmpCodeValidation] = useState(false);
+  const [empCodeValidation, setEmpCodeValidation] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [isDateAuthentic, setIsDateAuthentic] = useState(false);
@@ -1101,8 +1101,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       employerNameId.name = "";
       employerNameId.id = "";
     }
-    if (e.employerId == "none" && e.employerName == "none") {
-      //setEmpCodeValidation(false);
+     if(e.employerId == "none" && e.employerName == "none"){
+      setEmpCodeValidation(false);
       schemaEmployerInfo = {
         employerName: '',
         employeeId: '',
@@ -1112,6 +1112,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       };
     }
     else {
+      setEmpCodeValidation(true);
       employerNameId.name = e?.employerName;
       employerNameId.id = e.employerId;
       let tempSchemaData = { ...schemaData };
@@ -6458,32 +6459,61 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                         rules={{ required: false }}
                       />
                     </div>
-
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="EmployeeId"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Employee Id/Reference Id
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="text"
-                            name="EmployeeId"
-                            id="EmployeeId"
-                            placeholder="EmployeeId"
-                            autoComplete="EmployeeId"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="EmployeeId"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div>
-
+                    {console.log(empCodeValidation, "empCodeValidation")}
+                    {empCodeValidation ?  <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                    <label
+                      htmlFor="EmployeeId"
+                      className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                    >
+                      Employee Id/Reference Id<span className="text-red-700">*</span>
+                    </label>
+                    <Controller
+                      render={({ field }) => (
+                        <input
+                          {...field}
+                          type="text"
+                          name="EmployeeId"
+                          id="EmployeeId"
+                          placeholder="EmployeeId"
+                          autoComplete="EmployeeId"
+                          className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                        />
+                      )}
+                      name="EmployeeId"
+                      control={control}
+                      rules={{ required: true }}
+                    />
+                          {errors.EmployeeId && errors.EmployeeId.type === "required" && (
+                        <p role="alert" className="text-red-500 text-sm pt-3">
+                          Emp code is required
+                        </p>
+                      )}
+                    </div> :  <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                    <label
+                      htmlFor="EmployeeId"
+                      className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                    >
+                      Employee Id/Reference Id
+                    </label>
+                    <Controller
+                      render={({ field }) => (
+                        <input
+                          {...field}
+                          type="text"
+                          name="EmployeeId"
+                          id="EmployeeId"
+                          placeholder="EmployeeId"
+                          autoComplete="EmployeeId"
+                          className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                        />
+                      )}
+                      name="EmployeeId"
+                      control={control}
+                      rules={{ required: false }}
+                    />
+                    </div>}
+                   
+                  
                     <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
                       <label
                         htmlFor="documentName"

@@ -1,14 +1,14 @@
 import React, { useEffect } from "react";
-import { useState } from "react"
+import { useState } from "react";
 import * as XLSX from "xlsx";
 import Model from "../Billing/Modal";
 import { useForm, Controller } from "react-hook-form";
-import SingleRegistration from './SingleRegistration'
+import SingleRegistration from "./SingleRegistration";
 import campService from "../../services/camp.service";
-import Select from 'react-select'
+import Select from "react-select";
+import AlertMesseages from "./SingleRegistration";
 
 // import resume from '../assets/data/resume.pdf';
-
 
 function BulkRegistration() {
   const {
@@ -19,13 +19,14 @@ function BulkRegistration() {
     formState: { errors },
   } = useForm();
   const [tableData, setTableData] = useState([]);
-  const [selectedFile, setSelectedFile] = useState()
-  const [showTableData, setShowTableData] = useState(false)
+  const [selectedFile, setSelectedFile] = useState();
+  const [showTableData, setShowTableData] = useState(false);
   const [showModal, setShowModal] = useState(false);
-  const [singleRegistrationData, setSingleRegistrationData] = useState({})
-  const [campList, setCampList] = useState([])
-
-
+  const [singleRegistrationData, setSingleRegistrationData] = useState({});
+  const [campList, setCampList] = useState([]);
+  const [invalidEmployeeDataList, setInvalidEmployeeDataList] = useState([]);
+  const [alertMessage, setAlertMessage] = useState("");
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
 
   const processData = (dataString: any) => {
     const dataStringLines = dataString.split(/\r\n|\n/);
@@ -55,34 +56,51 @@ function BulkRegistration() {
         if (Object.values(obj).filter((x) => x).length > 0) {
           list.push(obj);
         }
-
       }
-      setTableData(list)
 
-      console.log("list of data", list)
+      const invalidDataList: any = [];
+      const validDataList: any = [];
+
+      for (let i = 0; i < list?.length; i++) {
+        if (
+          !list[i]?.PhoneNo?.length ||
+          !list[i]?.AgreementName.length ||
+          !list[i]?.DateOfBirth?.length ||
+          !list[i]?.Email?.length ||
+          !list[i]?.FirstName?.length ||
+          !list[i]?.EmpCode?.length
+        ) {
+          invalidDataList.push(list[i]);
+        } else {
+          validDataList.push(list[i]);
+        }
+      }
+
+      console.log(validDataList, invalidDataList, "valid and invalid");
+
+      console.log(list, "excel data list");
+      setInvalidEmployeeDataList(invalidDataList);
+      setTableData(validDataList);
+      console.log("list of data", list);
     }
-
   };
 
-
-
   useEffect(() => {
-    getCamps()
-  }, [])
+    getCamps();
+  }, []);
 
   const getCamps = async () => {
-    const getCampList = await campService.getCampCollection()
-    setCampList(getCampList?.data?.campCollection)
-  }
-console.log("campList",campList)
-
+    const getCampList = await campService.getCampCollection();
+    setCampList(getCampList?.data?.campCollection);
+  };
+  console.log("campList", campList);
 
   const handleFileUpload = (e: any) => {
     setSelectedFile(e.target.files[0]);
 
     const files = e.target.files[0];
 
-    console.log("fileName", e.target.files[0])
+    console.log("fileName", e.target.files[0]);
     const reader = new FileReader();
     reader.onload = (evt: any) => {
       /* Parse data */
@@ -94,7 +112,7 @@ console.log("campList",campList)
       /* Convert array of arrays */
       const data = XLSX.utils.sheet_to_csv(ws);
       processData(data);
-      console.log("DDDDDDDDDDDDDDDDDDDDDDDDD", data)
+      console.log("DDDDDDDDDDDDDDDDDDDDDDDDD", data);
     };
     reader.readAsBinaryString(files);
   };
@@ -109,37 +127,66 @@ console.log("campList",campList)
   //   return rows
   // }
 
-
   const modelOpen = (e: any) => {
-    setShowModal(true)
-  }
+    setShowModal(true);
+  };
 
   const modelClose = (e: any) => {
-    setShowModal(false)
-  }
+    setShowModal(false);
+  };
 
   const showTable = (e: any) => {
     setShowTableData(true);
-  }
-
+  };
 
 
   const exportToCSV = () => {
-    var table = [['Sr No', 'AgreementName', 'PackageName', 'CenterName', 'Salutation', 'FirstName', 'MiddleName', 'LastName', 'DateOfBirth', 'Gender', 'PhoneNo', 'Address', 'Area', 'City', 'State', 'Email', 'EmpCode', 'Department', 'Height', 'Weight', 'BloodPressure']]
+    var table = [
+      [
+        "Sr No",
+        "AgreementName",
+        "PackageName",
+        "CenterName",
+        "Salutation",
+        "FirstName",
+        "MiddleName",
+        "LastName",
+        "DateOfBirth",
+        "Gender",
+        "PhoneNo",
+        "Address",
+        "Area",
+        "City",
+        "State",
+        "Email",
+        "EmpCode",
+        "Department",
+        "Height",
+        "Weight",
+        "BloodPressure",
+      ],
+    ];
     const ws = XLSX.utils.aoa_to_sheet(table);
     const wb = XLSX.utils.book_new();
     const sheet1 = XLSX.utils.book_append_sheet(wb, ws, "Name of Sheet1");
     XLSX.writeFile(wb, "sampleExcelSheet.xlsx");
   };
   return (
-
     <div className="m-10 w-auto h-auto">
-      <h1 className="bg-shadow-md bg-green-900 text-white p-6  h-20 text-center text-2xl  font-bold mb-20">Camp Activity</h1>
+      <h1 className="bg-shadow-md bg-green-900 text-white p-6  h-20 text-center text-2xl  font-bold mb-20">
+        Camp Activity
+      </h1>
       <div className="md:flex md:items-center mb-6 ml-10">
-        <button className=" ml-40 mr-20  bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => exportToCSV()}>
+        <button
+          className="md:w-1/3 ml-40 mr-20  bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5"
+          onClick={() => exportToCSV()}
+        >
           Download Format
         </button>
-        <button className="  bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => exportToCSV()} >
+        <button
+          className=" md:w-1/3  bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5"
+          onClick={() => exportToCSV()}
+        >
           Agreement Format
         </button>
       </div>
@@ -154,26 +201,21 @@ console.log("campList",campList)
             <Select
               {...field}
               id="campName"
-               options={campList}
-               getOptionLabel={(option:any) => option.campName}
-               getOptionValue={(option) => option._id}
+              options={campList}
+              getOptionLabel={(option: any) => option.campName}
+              getOptionValue={(option) => option._id}
               className=" md:w-2/4 block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
             />
-
           )}
           name="campName"
           control={control}
           rules={{ required: true }}
         />
-        {errors.campName &&
-          errors.campName.type === "required" && (
-            <p
-              role="alert"
-              className="text-red-500 text-sm pt-3"
-            >
-              Camp is required
-            </p>
-          )}
+        {errors.campName && errors.campName.type === "required" && (
+          <p role="alert" className="text-red-500 text-sm pt-3">
+            Camp is required
+          </p>
+        )}
       </div>
       <div className="md:flex md:items-center mb-6">
         <div className="md:w-1/4">
@@ -198,7 +240,10 @@ console.log("campList",campList)
     transition
     ease-in-out
     m-0
-    focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none" type="file" id="formFile" />
+    focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none"
+          type="file"
+          id="formFile"
+        />
       </div>
       {/* <div className="flex justify-center"> */}
 
@@ -208,7 +253,7 @@ console.log("campList",campList)
         </button> */}
         <button className=" flex items-center ml-10 bg-shadow-md  bg-green-900 text-white p-2  text-center font-bold mb-5" onClick={() => setShowModal(true)} >
           Spot Registration
-          {console.log(singleRegistrationData, 'setSingleRegistrationData')}
+          {console.log(singleRegistrationData, "setSingleRegistrationData")}
           <SingleRegistration
             open={showModal}
             setOpen={setShowModal}
@@ -216,7 +261,6 @@ console.log("campList",campList)
             tableData={tableData}
             setTableData={setTableData}
           />
-
         </button>
       </div>
 
@@ -241,7 +285,6 @@ console.log("campList",campList)
                           className="text-sm font-medium text-white px-6 py-4"
                         >
                           {/* 'Sr No','Agreement Name', 'Package Name', 'Center Name', 'Salutation', 'FirstName', 'MiddleName', 'LastName', 'Date Of Birth', 'Gender', 'PhoneNo', 'Address', 'Area', 'City', 'State', 'Email', 'EmpCode', 'Department', 'Height', 'Weight', 'Blood Pressure */}
-
                           Agreement Name
                         </th>
                         <th
@@ -440,7 +483,7 @@ console.log("campList",campList)
                               className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                               data-tip="Delete"
                             >
-                              <button >
+                              <button>
                                 <a href="#">
                                   <svg
                                     xmlns="http://www.w3.org/2000/svg"
@@ -469,9 +512,13 @@ console.log("campList",campList)
         {/* ) : null} */}
 
 
+      <AlertMesseages
+        open={alertMessageStatus}
+        setOpen={setAlertMessageStatus}
+        message={alertMessage}
+      />
     </div>
-
   );
 }
 
-export default BulkRegistration
+export default BulkRegistration;
