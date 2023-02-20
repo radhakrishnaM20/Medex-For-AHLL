@@ -5,7 +5,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import iamService from "../../services/iam.service";
 
 import { Dialog, Transition } from "@headlessui/react";
-import campService from "../../services/camp.service";
+
 
 export default function AlertMesseages({ open, setOpen,setSingleRegistrationData,tableData,setTableData }: any) {
   const cancelButtonRef = useRef(null);
@@ -18,9 +18,7 @@ export default function AlertMesseages({ open, setOpen,setSingleRegistrationData
   } = useForm();
   const [salutionsTitles, setSalutionsTitles] = useState([]);
 
-  const resetFormFields = () => {
-    setTableData([]);
-}
+  
 
 useEffect(()=>{
   getSalutationsFromPreference();
@@ -44,7 +42,7 @@ const getSalutationsFromPreference = async () => {
 
     setSingleRegistrationData(e)
     setOpen(false)
-  
+    resetForm();
     // resetFormFields()
   };
 
@@ -56,6 +54,30 @@ const getSalutationsFromPreference = async () => {
   //   const agreements=await campService.getAgreementsByCampId('z0nbHgv3ClthclYGnecyE')
   //   console.log(agreements?.data?.agreements,'agreements')
   // }
+  const resetForm=()=>{
+    reset({
+      AgreementName:"",
+      PackageName:"",
+      CenterName:"",
+      Salutation:"",
+      FirstName:"",
+      MiddleName:"",
+      LastName:"",
+      DateOfBirth:"",
+      Gender:"",
+      PhoneNo:"",
+      City:"",
+      State:"",
+      Area:"",
+      Address:"",
+      Email:"",
+      EmpCode:"",
+      Department:"",
+      Height:"",
+      Weight:"",
+      BloodPressure:""
+})
+  }
 
   console.log(open, "oopen value");
 
@@ -213,7 +235,9 @@ const getSalutationsFromPreference = async () => {
                                 id="Salutation"
                                 className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                               >
+                                <option>Select</option>
                                 {salutionsTitles?.map((title: any, idx: any) => (
+                                  
                                 <option key={idx} value={title}>
                                   {title}
                                 </option>
