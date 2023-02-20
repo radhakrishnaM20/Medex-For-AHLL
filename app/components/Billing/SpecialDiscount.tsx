@@ -4,7 +4,7 @@ function SpecialDiscount({discountFromOrder, setDiscountForOrder,updateHandler,g
     const [open,setOpen]=useState(false)
   return (
     <div className="">
-      <div className="shadow-sm  cursor-pointer" onClick={() => setOpen(true)}>
+      <div className="shadow-sm cursor-pointer" onClick={() => setOpen(true)}>
         Post Billing Discount
       </div>
       <div>
