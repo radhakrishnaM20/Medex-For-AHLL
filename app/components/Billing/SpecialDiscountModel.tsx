@@ -1,7 +1,7 @@
 
 
 /* This example requires Tailwind CSS v2.0+ */
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { useRouter } from "next/router";
 import { ApprovalStatus, ApprovalType, DiscountType } from "../../models/MedexOrder";
@@ -18,7 +18,10 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
   const [applyingDiscountInfo,setApplyingDiscountInfo]=useState({discountType:'',discountValue:0})
   const [alertMessage,setAlertMessage]=useState('')
   const [alertMessageStatus,setAlertMessageStatus]=useState(false)
+  const [invoiceData,setInvoiceData]=useState<any>()
   const router = useRouter();
+  const { authToken }: any = useRouter().query;
+
 
  
   const getDiscountType=(e:any)=>{
@@ -91,6 +94,23 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       } 
     });
   };
+
+  useEffect(()=>{
+    getInvoiceData()
+  },[])
+
+  const getInvoiceData = () => {
+    ordersService
+      .getInvoiceByOrderIdwithToken(ApischemaData?.orderId, authToken)
+      .then((response: any) => {
+        console.log(response?.data?.invoice, "invoice data1");
+        setInvoiceData({ ...response?.data?.invoice });
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  };
+
 
 
   const getApprovalAuthorityForDiscount=async(orderId:any,tempApiSchemaData:any)=>{
@@ -218,6 +238,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                 <thead>
                     <tr>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Order ID</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Bill No.:</th>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount Plan Category </th>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount </th>
                     </tr>
@@ -225,6 +246,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                 <tbody>
                     <tr>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderID}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.billNo}}</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">
                             Post Bill Discount</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.discount}}</td>
@@ -349,6 +371,8 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       orderInfo: {
         orderDisplayID: tempApiSchemaData?.orderDisplayId,
         orderID: tempApiSchemaData?.orderDisplayId,
+        billNo: invoiceData?.invoiceDisplayId,
+
 
         emiSponsor: "",
         remarks: "",
