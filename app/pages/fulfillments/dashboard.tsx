@@ -61,6 +61,7 @@ const Mainbody = () => {
   const [showTrackingModal, setShowTrackingModal] = useState(false);
   const [userSearch, setUserSearch] = useState("");
   const [status,setStatus]=useState("")
+  const [uhid, setUhid] = useState("")
   const count = useRef(1);
 
   let filters: any = {};
@@ -111,6 +112,7 @@ const Mainbody = () => {
       filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
       filters["limit"] = Constants.ITEMS_PER_PAGE;
       filters["appUserDisplayId"] = e.target.value;
+      setUhid(e.target.value)
       fulfillmentService.getFulfillments(filters).then((res: any) => {
         console.log(res, `fulfillmentService123`);
         setFulfillments(res?.data?.fulfillments ?? []);
@@ -169,9 +171,15 @@ const Mainbody = () => {
     filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
     filters["limit"] = Constants.ITEMS_PER_PAGE;
     // filters["appUserDisplayId"] = "APJ1.Y0VCS2UHQ7HT";
-    if (dateFilters.from) Object.assign(filters, dateFilters);
+    
     if (statusFilter) filters["status"] = statusFilter;
     if (userSearch) filters["userSearch"] = userSearch;
+    if(uhid) {
+      filters["appUserDisplayId"] = uhid;
+    }
+    else if (dateFilters.from) {
+        Object.assign(filters, dateFilters);
+    }
 
     const statusCountFilters: any = { ...filters };
     ["status", "skip", "limit"].forEach(
