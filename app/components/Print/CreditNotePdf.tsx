@@ -205,42 +205,10 @@ const CreditNotePdf = ({
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
           "only "
-        : "";
+        : "only";
     return str;
   }
 
-  // useEffect(() => {
-  //   getAgeFromEpoch();
-  // }, [creditNote]);
-
-  // const getAgeFromEpoch = () => {
-  //   let ageInEpoch;
-
-  //   //invoiceData?.customerInfo?.dobInEpoch
-  //   if (creditNote?.customerInfo?.dobInEpoch) {
-  //     const birthYear =
-  //       // dateNew(invoiceData?.customerInfo?.dobInEpoch)
-  //       new Date(dateNew(creditNote?.customerInfo?.dobInEpoch)).getFullYear();
-
-  //     const birtyMonth = new Date(
-  //       dateNew(creditNote?.customerInfo?.dobInEpoch)
-  //     ).getMonth();
-  //     const birtydate = new Date(
-  //       dateNew(creditNote?.customerInfo?.dobInEpoch)
-  //     ).getDate();
-  //     const today = new Date();
-  //     console.log(birthYear, today, "dates details", birthYear);
-  //     ageInEpoch = today.getFullYear() - birthYear;
-  //     const m = today.getMonth() - birtyMonth;
-  //     if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
-  //       ageInEpoch--;
-  //     }
-  //     ageInEpoch = Number(ageInEpoch);
-  //     setEpochAge(ageInEpoch);
-  //     console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
-  //     return ageInEpoch;
-  //   }
-  // };
 
   const getAgeFromEpoch = (dob: any) => {
     let monthAge: any;
@@ -276,8 +244,8 @@ const CreditNotePdf = ({
         }
       }
       let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      } Mths ${dateAge > 0 ? dateAge +"Days" : ""} `;
+        monthAge == -1 ? 11 : monthAge 
+      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
       return age;
     }
   }
@@ -350,7 +318,7 @@ const CreditNotePdf = ({
                     : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {getAgeFromEpoch(dateNew(creditNote?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(creditNote?.customerInfo?.dobInEpoch)) : "0"} /{" "}
+                  {getAgeFromEpoch(dateNew(ordersData?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(ordersData?.customerInfo?.dobInEpoch)) : "0"} /{" "}
                   {creditNote?.customerInfo?.gender
                     ? creditNote?.customerInfo?.gender
                     : "--"}{" "}
@@ -383,16 +351,18 @@ const CreditNotePdf = ({
                   Referred by
                 </div>
                 <div className="font-semibold text-s font-serif">Center</div>
+                {ordersData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
                 <div className="font-semibold text-s font-serif">
                   Emp No/Auth Code
-                </div>
+                </div>): null}
               </div>
               <div>
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
-                <div>:</div>
+                {ordersData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
+                <div>:</div>): null}
               </div>
               <div>
                 <div className="text-s font-serif">
@@ -418,12 +388,13 @@ const CreditNotePdf = ({
                     ? creditNote?.facilityInfo?.facilityName
                     : "--"}
                 </div>
+                {ordersData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
                 <div className="text-s font-serif">
                   {" "}
                   {creditNote?.employerInfo?.employeeId
                     ? creditNote?.employerInfo?.employeeId
                     : "--"}
-                </div>
+                </div> ) : null }
               </div>
             </div>
           </div>
@@ -546,7 +517,7 @@ const CreditNotePdf = ({
                 </td>
                 </tr>
                 <tr>
-                <td className="ml-8 text-s font-serif ">
+                <td className="ml-8 pl-12 text-s font-serif ">
                   {creditNote?.totalAmount ? creditNote?.totalAmount : "--"}
                 </td>
                 </tr>
@@ -554,10 +525,10 @@ const CreditNotePdf = ({
             </table>
             <div className="flex mt-6">
               <div className="">
-                <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                   Total Amount
                 </div>
-                <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
                   Credit Amount
                 </div>
               </div>
