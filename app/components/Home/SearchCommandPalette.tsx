@@ -9,6 +9,8 @@ import usersService from "../../services/users.service";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import AlertMesseages from "../Billing/AlertMesseages";
+import moment from "moment";
+import { dateNewr, dateNewc, dateNew } from "../Billing/ReUsableFunctions";
 
 import MedexUid from "../../pages/customer/[medexUid]";
 
@@ -455,7 +457,7 @@ export const SearchCommandPalette = ({
                                 ""
                               )}
                             </div>
-
+                            {console.log(activeOption, "activeOption")}
                             {activeOption && (
                               <div className="hidden text-secondary-700  hover:text-black h-full w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
                                 <div className="flex-none p-6 text-center">
@@ -481,18 +483,8 @@ export const SearchCommandPalette = ({
                                     <dt className="col-end-1 font-semibold text-gray-900">
                                       D.O.B
                                     </dt>
-                                    <dd className="truncate">
-                                      {/* {activeOption.appUserInfo?.age} */}
-                                      {/* {moment
-                                      .unix(
-                                        moment(activeOption?.dob).format("X")
-                                      )
-                                      .format("ll")} */}
-                                      {activeOption?.dob.split(" ")[5] + "-" + activeOption?.dob.split(" ")[1] + "-" + activeOption?.dob.split(" ")[2]}
-                                      {console.log(activeOption, "activeOption?.dob")}
-                                      {console.log((activeOption?.dob),
-                                        "momoent.dob"
-                                      )}
+                                    <dd className="truncate"> 
+                                    { dateNew(moment(activeOption?.dob).unix())}                                    
                                     </dd>
                                     <dt className="col-end-1 font-semibold text-gray-900">
                                       Phone

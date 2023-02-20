@@ -1673,11 +1673,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   function validateAadharNumber(e: any) {
     setAadharProofValidation(`${e.target.value.length} /12`);
     if (
-      e.target.value.length != 12 ||
-      e.target.value.startsWith("0") ||
-      e.target.value.startsWith("1")
+     (e.target.value.length != 12) || e.target.value.startsWith("0") ||
+     e.target.value.startsWith("1")
     ) {
       //isValidAadhar=false;
+      // setValidateIdentificationNumber(false)
+      // setAadharValidationMessage("Invalid Aadhar Number")
     } else {
       // return this.validate(aadharNumber);
       let myFunc = (num: any) => Number(num);
@@ -2138,7 +2139,7 @@ console.log("consentFormBloburl", consentFormBloburl)
       </div>
       {/* } */}
 
-      <div className="flex flex-col h-screen">
+      <div className="max-h-[49rem] overflow-y-scroll">
         <div>
 
         </div>
@@ -2397,7 +2398,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               {...field}
                               type="text"
                               name="babyOf"
-                              //pattern="^[a-zA-Z]+$"
+                              pattern="[A-Za-z\\s]*"
                               disabled={disabled}
                               id="babyOf"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -2431,8 +2432,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                               {...field}
                               type="text"
                               name="firstName"
-                              pattern="[a-zA-Z0-9\s]+"
-                              maxLength="12"
+                              pattern="[A-Za-z\\s]*"
+                              maxLength="50"
                               onChangeCapture={(e) => getPatientName(e)}
                               id="firstName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -2460,8 +2461,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 {...field}
                                 type="text"
                                 name="firstName"
-                                pattern="[a-zA-Z0-9\s]+"
-                                maxLength="12"
+                                pattern="[A-Za-z\\s]*"
+                                maxLength="50"
                                 onChangeCapture={(e) => getPatientName(e)}
                                 disabled={disabled}
                                 id="firstName"
@@ -2499,7 +2500,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               {...field}
                               type="text"
                               name="middleName"
-                              pattern="[a-zA-Z0-9\s]+"
+                              pattern="[A-Za-z\\s]*"
                               id="middleName"
                               onChangeCapture={(e) => getMiddlename(e)}
                               // onChange={(e) => {
@@ -2533,7 +2534,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               {...field}
                               type="text"
                               name="middleName"
-                              pattern="[a-zA-Z0-9\s]+"
+                              pattern="[A-Za-z\\s]*"
                               id="middleName"
                               disabled={disabled}
                               onChangeCapture={(e) => getMiddlename(e)}
@@ -2568,7 +2569,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                             <input
                               {...field}
                               type="text"
-                              pattern="[a-zA-Z0-9\s]+"
+                              pattern="[A-Za-z\\s]*"
                               name="lastName"
                               maxLength="12"
                               id="lastName"
@@ -2595,7 +2596,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                             <input
                               {...field}
                               type="text"
-                              pattern="[a-zA-Z0-9\s]+"
+                              pattern="[A-Za-z\\s]*"
                               name="lastName"
                               maxLength="12"
                               disabled={disabled}
