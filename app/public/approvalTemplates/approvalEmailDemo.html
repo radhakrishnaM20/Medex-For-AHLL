@@ -16,7 +16,7 @@
     document.getElementById('buttonsInfo').style.display = 'none'
 
     $.ajax({
-      url: `https://ahll.demo.hng.one/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,
+      url: `https://ahll.demo.hng.one/api/orders/approval-hierarchy/updateHierarchyByHierarchyId?approvalHierarchyId=${approvalHierarchyId}&email=${emailid}&status=${status}`,
       type: "PATCH",
       success: function (data) {
         if (data?.message === "ok") {
