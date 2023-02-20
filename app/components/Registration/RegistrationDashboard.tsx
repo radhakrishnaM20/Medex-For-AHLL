@@ -3010,9 +3010,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
                     {router?.query?.prismUHId ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-6 gap-6">
-                          <div className="flex">
-                            <div className="col-span-6 sm:col-span-6">
+                          <div className="flex justify-between">
+                            <div className="">
                               <label
                                 htmlFor="date-of-birth"
                                 className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -3063,18 +3062,16 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   </p>
                                 )}
                             </div>
-                            <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
-                              <input className="ml-4" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
+                            <div className="">
+                              <input className="" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
                             </div>
                           </div>
                         </div>
-                      </div>
                     ) : (newDateSelected ? (
                       <>
                         <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                          <div className="grid grid-cols-6 gap-6">
-                            <div className="flex">
-                              <div className="col-span-6 sm:col-span-6"  >
+                            <div className="flex justify-between">
+                              <div className="">
                                 <label
                                   htmlFor="date-of-birth"
                                   className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -3082,7 +3079,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                   Date of Birth
                                   <span className="text-red-700">*</span>
                                 </label>
-
                                 <Controller
                                   render={({ field }) => (
                                     <input
@@ -3125,20 +3121,17 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     </p>
                                   )}
                               </div>
-                              <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
-                                <input className="ml-4" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
+                              <div className="">
+                                <input className="" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
                               </div>
                             </div>
                           </div>
-
-                        </div>
                       </>
                     ) : (
                       <>
                         <div className="relative  col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                          <div className="grid grid-cols-6 gap-6 ">
-                            <div className="flex">
-                              <div className="col-span-6 sm:col-span-6"  >
+                            <div className="flex justify-between">
+                              <div className="">
                                 <label
                                   htmlFor="date-of-birth"
                                   className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -3190,13 +3183,11 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                     </p>
                                   )}
                               </div>
-                              <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+                              <div className="">
                                 <input className="" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
                               </div>
                             </div>
                           </div>
-
-                        </div>
                       </>
                     )
                     )}
@@ -3885,7 +3876,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                           onSelectedPincode(item);
                         }}
                         value={selectedAddress?.pincode?.toString()}
-                      >
+                       >
                         <Combobox.Input
                           id="pincode"
                           name="pincode"
@@ -3904,9 +3895,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white hover:bg-indigo-500 rounded-md z-50",
+                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                   active
-                                    ? "bg-indigo-600 text-white"
+                                    ? "hover:bg-indigo-600 important hover:text-white bg-indigo-600 text-white"
                                     : "text-gray-900"
                                 )
                               }
@@ -4039,14 +4030,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       >
                         Area<span className="text-red-700">*</span>
                       </label>
-
-
                       <Combobox
                         onChange={(item: any) => {
                           onSelectedArea(item);
                         }}
                         value={selectedAddress?.localityName?.toString()}
-                      >
+                       >
                         <Combobox.Input
                           id="area"
                           name="area"
@@ -4063,9 +4052,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white hover:bg-indigo-500 rounded-md z-50",
+                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                   active
-                                    ? "bg-indigo-600 text-white"
+                                    ? "hover:bg-indigo-600 important hover:text-white bg-indigo-600 text-white"
                                     : "text-gray-900"
                                 )
                               }
@@ -4375,7 +4364,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 {...setSearchPermanentLocation(field?.value)}
                                 id="location"
                                 type="text"
-
                                 name="location"
                                 autoComplete="location"
                                 placeholder="Location"
@@ -4422,9 +4410,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 value={item}
                                 className={({ active }) =>
                                   classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white hover:bg-indigo-500 rounded-md z-50",
+                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
-                                      ? "bg-indigo-600 text-white"
+                                      ? "hover:bg-indigo-600 important hover:text-white bg-indigo-600 text-white"
                                       : "text-gray-900"
                                   )
                                 }
@@ -4583,9 +4571,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 value={item}
                                 className={({ active }) =>
                                   classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white hover:bg-indigo-500 rounded-md z-50",
+                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
-                                      ? "bg-indigo-600 text-white"
+                                      ? "hover:bg-indigo-600 important hover:text-white bg-indigo-600 text-white"
                                       : "text-gray-900"
                                   )
                                 }
@@ -4905,9 +4893,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 value={item}
                                 className={({ active }) =>
                                   classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white hover:bg-indigo-500 rounded-md z-50",
+                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
-                                      ? "bg-indigo-600 text-white"
+                                      ? "hover:bg-indigo-600 important hover:text-white bg-indigo-600 text-white"
                                       : "text-gray-900"
                                   )
                                 }
