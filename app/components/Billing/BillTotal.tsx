@@ -601,7 +601,7 @@ const BillTotal = ({
         console.log(locatTotalPaidAfterPostBillDiscount,'locatTotalPaidAfterPostBillDiscount')
       }
       if(apiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE){
-
+        console.log('cpomin gin s sdofi')
         let tempPassLocalPaidAmount=localTotalPaidAmount
         let isAnyItemCancelled=false
 
@@ -897,7 +897,7 @@ const BillTotal = ({
           apiSchemaData?.status ===
             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? ( */}
           <div className="flex justify-between">
-            {  apiSchemaData?.postBillDiscount?.discountInfo  ? 
+            {  apiSchemaData?.postBillDiscount?.discountInfo && refundAfterPostBill>0 ? 
             
           <div className="px-4 py-5 sm:p-6">
             <dt className="text-base font-normal text-gray-900">{apiSchemaData?.postBillDiscount?.discountStatus===DiscountStatus.pending ?'Refundable Amount' : 'Refunded Amount'} </dt>
@@ -909,7 +909,7 @@ const BillTotal = ({
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {console.log(locatTotalPaidAfterPostBillDiscount,'locatTotalPaidAfterPostBillDiscount')}
+                {console.log(locatTotalPaidAfterPostBillDiscount,refundAfterPostBill,'locatTotalPaidAfterPostBillDiscount')}
                 {apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.rejected ? 0 : Math.round(refundAfterPostBill)}
               </div>
             </dd>
