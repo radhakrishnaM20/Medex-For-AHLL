@@ -6616,7 +6616,9 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                     </p>
                   </div>
 
-                  {router?.query?.prismUHId ? (
+                  {consentFormBloburl ? (
+
+                    
 
                     <div className="float-right">
                       {/* <div className="flex mt-4">
@@ -6639,7 +6641,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       </button>
                     </div> */}
 
-                      <a className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
+                    {router?.query?.prismUHId ?  
+                    <a className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
+                    :  
+                    <a className="underline" href={consentFormBloburl} target="_blank">View consent form</a> }
+
+                     
 
                     </div>
                   ) : ""}
@@ -6682,6 +6689,8 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                     </p>
                   </div>
 
+                  
+
                   <div className="float-right">
                     {schemaData?.appUserInfo?.consentFormUrl ? "bgfhd" :
                       <div className="flex mt-4">
@@ -6707,11 +6716,28 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       </div>
                     }
 
+     
+
                   </div>
+
+
+                  
                 </div>
               }
-
+               {/* {submitButtonHide && consentFormBloburl ? 
+                         <div className="float-right">
+                          <a
+                          href={
+                            consentFormBloburl
+                          }
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                        view consent form
+                        </a>
+                        </div> : null   } */}
             </div>
+           
           </div>
 
 
