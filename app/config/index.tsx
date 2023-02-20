@@ -232,7 +232,8 @@ class CONFIG {
           createCamp:'camp/createCamp',
           getCampCollection:'camp/getCampCollection',
           deleteCamp:"camp/deleteCamp",
-          campByCampId:"camp/campDetailsByCampId"
+          campByCampId:"camp/campDetailsByCampId",
+          getAgreementsByCampId:"camp/agreementsByCampId"
         },
 
 
