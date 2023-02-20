@@ -1532,11 +1532,12 @@ const OrderStatus = () => {
           <div className="bg-white overflow-y-scroll max-h-[50rem]">
             <div className="p-3 shadow-md border mx-1 mt-1">
               <div className="font-semibold text-md text-gray-800">Cash Denominations </div>
-              <div className="grid grid-cols-2 my-6 gap-2 ">
+              <div className="grid grid-cols-2">
+               <div className="grid grid-cols-2 my-6 gap-2 ml-4">
                 {denominations.map((denomination, idx: any) => (
                   <div className="items-center" key={idx}>
                     <div className="flex flex-row justify-between">
-                      <div className="mr-1">
+                      <div className="mr-1 ml-10">
                         <label
                           htmlFor="last-name"
                           className="block text-sm font-medium text-gray-700"
@@ -1568,7 +1569,7 @@ const OrderStatus = () => {
                               denomination.varient
                             );
                           }}
-                          className="lg:-ml-[34rem] block w-28 h-8 -mt-1 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                          className="block w-28 h-8 -mt-1 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                         />
                         {denomination?.count !== 0 && (
                           <span className="ml-4 text-gray-600">
@@ -1581,7 +1582,9 @@ const OrderStatus = () => {
                     </div>
                   </div>
                 ))}
-              </div>
+               </div>
+               <div></div>
+               </div>
               <div className="text-gray-600 -mt-3">
                 Total Denominations Count : {denominationCount}
               </div>

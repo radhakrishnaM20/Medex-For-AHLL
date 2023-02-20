@@ -148,12 +148,7 @@ function CreateCamp() {
 
   const handleFacilityList = (selectFacilityList: any) => {
     console.log(selectFacilityList, "region");
-    let tempFacilityList:any=[]
-    selectFacilityList?.map((facility:any)=>{
-      let tempFacility={facilityId:facility.facilityId,facilityName:facility.facilityName}
-      tempFacilityList.push(tempFacility)
-    })
-    setSelectedFacilities(tempFacilityList || []);
+    setSelectedFacilities(selectFacilityList || []);
   };
 
   console.log(selectedFacilities,'selected facility')
@@ -170,7 +165,6 @@ function CreateCamp() {
     
 
   };
-  console.log(selectedCorporateInfo,'selectedCorporateInfo  ')
 
   console.log(corporateSpocList,'corporateSpocList')
 

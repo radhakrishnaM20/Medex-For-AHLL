@@ -2407,6 +2407,67 @@ console.log("consentFormBloburl", consentFormBloburl)
     setOpen(true),e.target.value='',setAgeYear(0),setAgeMonth(0),setAgeDay(0)) : ''
   }
 
+  const AgeValidationFunForMonth = (e: any) => {
+    setOpen(false)
+    if (e.target.value <= 12) {
+      setAgeMonth(e.target.value);
+      calculateDOBByMonth(e);
+
+
+      if (ageYear <= 124 && e.target.value <= 12) {
+        e.target.value ? !ageMonth ? '' : (ageYear <= 124 && e.target.value <= 12) ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+          setOpen(true), e.target.value = '', setAgeMonth(0)) : ''
+      } else {
+        if (ageYear <= 125 && e.target.value > 0) {
+          setTitleDatavalue("You cannot enter month value")
+          setOpen(true)
+          setAgeDay(0)
+          return
+        }
+      }
+    }
+    else {
+      setTitleDatavalue("Months should not be more then 12"),
+        setOpen(true)
+    }
+
+
+  }
+
+
+  const AgeValidationFunForDay = (e: any) => {
+    setOpen(false)
+
+    if (e.target.value <= 31) {
+      console.log(e.target.value, 'value of day')
+      console.log(ageYear, ageMonth, e.target.value, 'month year value')
+      setAgeDay(e.target.value)
+      calculateDOBByDay(e)
+      if (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31) {
+        e.target.value ? !ageDay ? '' : (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31) ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+          setOpen(true), e.target.value = '', setAgeDay(0)) : ''
+      } else {
+        if (ageYear <= 125 && ageMonth > 0 && e.target.value > 0) {
+          setTitleDatavalue("You cannot enter day value")
+          setOpen(true)
+          setAgeDay(0)
+          return
+        }
+        if (ageYear <= 124 && ageMonth <= 12 && e.target.value > 0) {
+          setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
+          setOpen(true)
+          setAgeDay(0)
+          return
+        }
+      }
+    } else {
+      setTitleDatavalue("Days should not be more then 31"),
+        setOpen(true)
+    }
+  }
+
+
+  
   const dateAuthentic = () => {
     setIsDateAuthentic(!isDateAuthentic);
     setAgeYear(0),setAgeMonth(0),setAgeDay(0);
@@ -3350,17 +3411,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                       placeholder="Age in Months"
                                       name="age"
                                       disabled={disabled || isDateAuthentic ? true : false}
-                                      //disabled={disabled ? disabled : true}
-                                      maxLength={2}
-                                      // onChange={(e: any) => {
-                                      //   setAgeMonth(e.target.value),
-                                      //     calculateDOBByMonth(e);
-                                      // }}
-                                      onChange={(e: any) => {
-                                        e.target.value <= 36 ? (setAgeMonth(e.target.value),
-                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Months should not be more then 36"),
-                                            setOpen(true))
-                                      }}
+                                      onChange={(e) => AgeValidationFunForMonth(e)}
                                       id="age"
                                       className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3403,17 +3454,9 @@ console.log("consentFormBloburl", consentFormBloburl)
                                       //disabled={disabled ? disabled : true}
                                       name="age"
                                       disabled={disabled || isDateAuthentic ? true : false}
-                                      maxLength={2}
+                                      onChange={(e) => AgeValidationFunForDay(e)}
                                       placeholder="Age in Days"
-                                      // onChange={(e: any) => {
-                                      //   setAgeDay(e.target.value),
-                                      //     calculateDOBByDay(e);
-                                      // }}
-                                      onChange={(e: any) => {
-                                        e.target.value <= 90 ? (setAgeDay(e.target.value),
-                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Days should not be more then 90"),
-                                            setOpen(true))
-                                      }}
+                                      
                                       id="age"
                                       className="block w-24	 placeholder:text-xs ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3511,18 +3554,9 @@ console.log("consentFormBloburl", consentFormBloburl)
                                       type="text"
                                       name="age"
                                       disabled={disabled || isDateAuthentic ? true : false}
-                                      maxLength={2}
+                                     
                                       placeholder="Age in Months"
-                                      // onChange={(e: any) => {
-                                      //   setAgeMonth(e.target.value),
-                                      //     calculateDOBByMonth(e);
-                                      // }}
-
-                                      onChange={(e: any) => {
-                                        e.target.value <= 36 ? (setAgeMonth(e.target.value),
-                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Months should not be more then 36"),
-                                            setOpen(true))
-                                      }}
+                                      onChange={(e) => AgeValidationFunForMonth(e)}
                                       id="age"
                                       className="block w-24	 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder:text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3564,17 +3598,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                                       type="text"
                                       name="age"
                                       disabled={disabled || isDateAuthentic ? true : false}
-                                      maxLength={2}
                                       placeholder="Age in Days"
-                                      // onChange={(e: any) => {
-                                      //   setAgeDay(e.target.value),
-                                      //     calculateDOBByDay(e);
-                                      // }}
-                                      onChange={(e: any) => {
-                                        e.target.value <= 90 ? (setAgeDay(e.target.value),
-                                          calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 90"),
-                                            setOpen(true))
-                                      }}
+                                      onChange={(e) => AgeValidationFunForDay(e)}
                                       id="age"
                                       className="block w-24	 ml-2 h-10 placeholder:text-xs border-gray-300 rounded-md p-0 text-gray-900 placeholder-text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
