@@ -2525,7 +2525,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
       </div>
       {/* } */}
 
-      <div className="flex flex-col h-screen">
+      <div className="max-h-[49rem] overflow-y-scroll">
         <div>
 
         </div>
