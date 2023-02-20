@@ -2784,7 +2784,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               {...field}
                               type="text"
                               name="babyOf"
-                              //pattern="^[a-zA-Z]+$"
+                              pattern="[A-Za-z\\s]*"
                               disabled={disabled}
                               id="babyOf"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -2818,7 +2818,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               {...field}
                               type="text"
                               name="firstName"
-                              pattern="[a-zA-Z0-9\s]+"
+                              pattern="[A-Za-z\\s]*"
                               maxLength="50"
                               onChangeCapture={(e) => getPatientName(e)}
                               id="firstName"
@@ -2847,7 +2847,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 {...field}
                                 type="text"
                                 name="firstName"
-                                pattern="[a-zA-Z0-9\s]+"
+                                pattern="[A-Za-z\\s]*"
                                 maxLength="50"
                                 onChangeCapture={(e) => getPatientName(e)}
                                 disabled={disabled}
@@ -2886,7 +2886,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               {...field}
                               type="text"
                               name="middleName"
-                              pattern="[a-zA-Z0-9\s]+"
+                              pattern="[A-Za-z\\s]*"
                               id="middleName"
                               onChangeCapture={(e) => getMiddlename(e)}
                               // onChange={(e) => {
@@ -2920,7 +2920,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               {...field}
                               type="text"
                               name="middleName"
-                              pattern="[a-zA-Z0-9\s]+"
+                              pattern="[A-Za-z\\s]*"
                               id="middleName"
                               disabled={disabled}
                               onChangeCapture={(e) => getMiddlename(e)}
@@ -2955,7 +2955,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             <input
                               {...field}
                               type="text"
-                              pattern="[a-zA-Z0-9\s]+"
+                              pattern="[A-Za-z\\s]*"
                               name="lastName"
                               maxLength="50"
                               id="lastName"
@@ -2982,7 +2982,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                             <input
                               {...field}
                               type="text"
-                              pattern="[a-zA-Z0-9\s]+"
+                              pattern="[A-Za-z\\s]*"
                               name="lastName"
                               maxLength="50"
                               disabled={disabled}
