@@ -1,21 +1,21 @@
 import { useEffect, useState } from "react";
 import depositservice from "../../services/deposit.service";
 
-
 function ViewDepositTransactions({ depositId }: any) {
-  const [transactions, setTransactions] = useState([])
+  const [transactions, setTransactions] = useState([]);
 
   const deposit = async () => {
-    const obj = await depositservice.depositHistoryByDepositId(depositId).then((res) => { setTransactions(res?.data?.depositData); console.log(res?.data?.depositData,`ViewDepositTransactions`) })
-
-
-  }
+    const obj = await depositservice
+      .depositHistoryByDepositId(depositId)
+      .then((res) => {
+        setTransactions(res?.data?.depositData);
+        console.log(res?.data?.depositData, `ViewDepositTransactions`);
+      });
+  };
   useEffect(() => {
-    deposit()
-  }, [depositId])
+    deposit();
+  }, [depositId]);
 
-
- 
   return (
     <div>
       <div className="-m-6 max-w-full">
@@ -46,68 +46,63 @@ function ViewDepositTransactions({ depositId }: any) {
               >
                 Payment Method
               </th>
-             
+
               <th
                 scope="col"
                 className="font-bold px-6 py-3 text-center text-[12px] text-gray-500 uppercase tracking-wider"
               >
                 Transaction Type
               </th>
-             
-             
-             
-
-
             </tr>
           </thead>
           <tbody className="bg-white divide-y text-center divide-gray-200">
-            {transactions ? transactions.map((contest: any, idx: any) => {
-              return (
-                <tr key={idx}>
-                  <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                    {idx + 1}
-                  </td>
-                  {contest?.orderId ? 
-                  <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                  {contest?.orderId}
-                </td> : 
-                 <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                 -
-               </td> 
-                }
+            {transactions
+              ? transactions.map((contest: any, idx: any) => {
+                  return (
+                    <tr key={idx}>
+                      <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                        {idx + 1}
+                      </td>
+                      {contest?.orderId ? (
+                        <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          {contest?.orderId}
+                        </td>
+                      ) : (
+                        <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          -
+                        </td>
+                      )}
 
-<td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                    {contest?.depositBalanceAfter - (contest?.depositBalanceBefore)}
-                 
-                  </td>
-                 
-                  {contest?.payments?.[0]?.paymentMethod ?  <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                    {contest?.payments?.[0]?.paymentMethod}
-                 
-                  </td> : <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                  -
-                  </td>}
-                 
+                      <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                        {contest?.depositBalanceAfter -
+                          contest?.depositBalanceBefore}
+                      </td>
 
-                  <td className={contest?.transactionType === "credit"
-                                  ? "m-4 inline-flex items-center px-6 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:green-indigo-500"
-                                  : contest?.transactionType === "debit"
-                                  ? "m-4 inline-flex items-center px-6 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:red-indigo-500"
-                                  :"m-4 inline-flex items-center px-6 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:yellow-indigo-500"
-                              }>
-                  {contest?.transactionType}
-                  </td>
+                      {contest?.payments?.[0]?.paymentMethod ? (
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                          {contest?.payments?.[0]?.paymentMethod}
+                        </td>
+                      ) : (
+                        <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          -
+                        </td>
+                      )}
 
-
-                
-                
-                
-                 
-                </tr>
-              )
-            })
+                      <td
+                        className={
+                          contest?.transactionType === "credit"
+                            ? "m-4 inline-flex items-center px-6 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:green-indigo-500"
+                            : contest?.transactionType === "debit"
+                            ? "m-4 inline-flex items-center px-6 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:red-indigo-500"
+                            : "m-4 inline-flex items-center px-6 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:yellow-indigo-500"
+                        }
+                      >
+                        {contest?.transactionType}
+                      </td>
+                    </tr>
+                  );
+                })
               : null}
-
           </tbody>
         </table>
       </div>
