@@ -318,7 +318,7 @@ const CreditNotePdf = ({
                     : "--"}
                 </div>
                 <div className="text-s font-serif">
-                  {getAgeFromEpoch(dateNew(creditNote?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(creditNote?.customerInfo?.dobInEpoch)) : "0"} /{" "}
+                  {getAgeFromEpoch(dateNew(ordersData?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(ordersData?.customerInfo?.dobInEpoch)) : "0"} /{" "}
                   {creditNote?.customerInfo?.gender
                     ? creditNote?.customerInfo?.gender
                     : "--"}{" "}
@@ -351,16 +351,18 @@ const CreditNotePdf = ({
                   Referred by
                 </div>
                 <div className="font-semibold text-s font-serif">Center</div>
+                {ordersData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
                 <div className="font-semibold text-s font-serif">
                   Emp No/Auth Code
-                </div>
+                </div>): null}
               </div>
               <div>
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
-                <div>:</div>
+                {ordersData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
+                <div>:</div>): null}
               </div>
               <div>
                 <div className="text-s font-serif">
@@ -386,12 +388,13 @@ const CreditNotePdf = ({
                     ? creditNote?.facilityInfo?.facilityName
                     : "--"}
                 </div>
+                {ordersData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
                 <div className="text-s font-serif">
                   {" "}
                   {creditNote?.employerInfo?.employeeId
                     ? creditNote?.employerInfo?.employeeId
                     : "--"}
-                </div>
+                </div> ) : null }
               </div>
             </div>
           </div>
