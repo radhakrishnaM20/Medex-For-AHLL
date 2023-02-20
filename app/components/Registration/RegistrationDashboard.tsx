@@ -1673,12 +1673,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   function validateAadharNumber(e: any) {
     setAadharProofValidation(`${e.target.value.length} /12`);
     if (
-     (e.target.value.length != 12) || e.target.value.startsWith("0") ||
+     e.target.value.length != 12 || e.target.value.startsWith("0") ||
      e.target.value.startsWith("1")
     ) {
       //isValidAadhar=false;
-      // setValidateIdentificationNumber(false)
-      // setAadharValidationMessage("Invalid Aadhar Number")
+      setValidateIdentificationNumber(false)
+      setAadharValidationMessage("Invalid Aadhar Number")
     } else {
       // return this.validate(aadharNumber);
       let myFunc = (num: any) => Number(num);
@@ -4943,7 +4943,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                       />
                       {addressValue == "Aadhar Number" ? (
                         <div>
-                          <div className="text-slate-400 text-sm text-right">
+                          <div className="text-slate-400 pt-3 text-sm text-right">
                             {aadharProofValidation}
                           </div>
                           <div
