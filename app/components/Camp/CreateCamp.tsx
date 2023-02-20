@@ -8,7 +8,7 @@ import iamService from "../../services/iam.service";
 import sponsorsService from "../../services/sponsors.service";
 import { useRouter } from "next/router";
 import moment from "moment";
-import {campCreationSchema} from "../../schemaFiles/campSchema"
+import { campCreationSchema } from "../../schemaFiles/campSchema";
 import { Combobox } from "@headlessui/react";
 import Select from "react-select";
 import { Item } from "rc-menu";
@@ -16,7 +16,7 @@ import campService from "../../services/camp.service";
 
 function CreateCamp() {
   const router = useRouter();
-  const createSchemaFormat=campCreationSchema
+  const createSchemaFormat = campCreationSchema;
   const [getManPowerData, setGetManPowerData] = useState([]);
   const [getEquipmentData, setGetEquipmentData] = useState([]);
   const [getMaterialData, setGetMaterialData] = useState([]);
@@ -24,27 +24,32 @@ function CreateCamp() {
   const [facilityList, setFacilityList] = useState([]);
   const [corporateList, setCorporateList] = useState([]);
   const [agreementList, setAgreementList] = useState([]);
-  const [isEditable] = useState(router.query?.editStatus);
+  const [isEditable] = useState<any>(router.query?.editStatus);
   const [packageList, setPackageList] = useState([]);
   const [corporateSpoc, setCorporateSpoc] = useState<any>({});
   const [ahllSpoc, setAhllSpoc] = useState({});
   const [selectedRegion, setSelectedRegion] = useState<any>();
   const [selectedCorporateName, setSelectedCorporateName] = useState();
-  const [selectedCorporateInfo,setSelectedCorporateInfo]=useState({employerId:"",employerName:""})
+  const [fromDate, setFromDate] = useState<any>();
+  const [toDate, setToDate] = useState<any>();
+  const [selectedCorporateInfo, setSelectedCorporateInfo] = useState({
+    employerId: "",
+    employerName: "",
+  });
   const [regionValue, setRegionValue] = useState("");
   const [region, SetRegion] = useState({});
   const [selectedAgreementName, setSelectedAgreementName] = useState();
-  const [agreementDetails,setAgreementDetails]=useState([])
+  const [agreementDetails, setAgreementDetails] = useState([]);
   const [selectedFacilities, setSelectedFacilities] = useState([]);
   const [selectedPackageList, setSelectedPackageList] = useState([]);
-  const [selectedPackageInfo,setSelectedPackageInfo]=useState([])
+  const [selectedPackageInfo, setSelectedPackageInfo] = useState([]);
   const [selectedCorporateSpoc, setSelectedCorporateSpoc] = useState([]);
   const [selectedAhllSpoc, setSelectedAhllSpoc] = useState([]);
-  const [corporateSpocList,setCorporateSpocList]=useState({})
+  const [corporateSpocList, setCorporateSpocList] = useState({});
   const [existingCampData, setExistingCampData] = useState<any>({});
   const [schemaDataForCamp, setSchemaDataForCamp] = useState<any>();
   const [editFeature, setEditFeature] = useState<any>(false);
- 
+
   const {
     handleSubmit,
     control,
@@ -58,11 +63,14 @@ function CreateCamp() {
     getCorporateList();
   }, []);
 
-  const regionArray:any = [
+  const regionArray: any = [
     { value: "New Mexico", label: "New Mexico" },
     { value: "Missouri", label: "Missouri" },
     { value: "Texas", label: "Texas" },
   ];
+
+  let toDateInUnix: any
+  let fromDateInUnix: any
 
   const getFacilityList = async () => {
     const callingFacilityList = await iamService.getFacilities();
@@ -101,8 +109,7 @@ function CreateCamp() {
   console.log(packageList, "package list");
   console.log(agreementList, "agreement list");
 
-  console.log(region,'region selected')
-
+  console.log(region, "region selected");
 
   if (router?.query?.campId) {
     useEffect(() => {
@@ -118,18 +125,27 @@ function CreateCamp() {
   };
 
   const setDataByCampId = (data: any) => {
+    console.log(data?.packageInfo, "naiomi campbell");
     setSchemaDataForCamp(data);
     setGetManPowerData(data.mapPower);
     setGetMaterialData(data.material);
     setGetEquipmentData(data.equipment);
     setGetClientRequirement(data.clientRequirement);
     getCampCreationData(data);
-    console.log(data, "data to reset this one")
-    if(router?.query?.isEditable){
+    resetData(data);
+    setSelectedFacilities(data?.performingCentre);
+    setSelectedAgreementName(data?.agreementInfo);
+    setSelectedPackageList(data?.packageInfo);
+    setSelectedCorporateName(data?.corporateInfo);
+    setSelectedAhllSpoc(data?.ahllSpoc)
+    setSelectedCorporateSpoc(data?.corporateSpoc)
+    SetRegion(data?.region);
+    console.log(toDate,fromDate, "data to reset this one");
+    if (router?.query?.isEditable) {
       setEditFeature(true);
-      resetData(data)
+      resetData(data);
     }
-    if(router?.query?.isEditable === "false"){
+    if (router?.query?.isEditable === "false") {
       setEditFeature(false);
     }
   };
@@ -148,76 +164,81 @@ function CreateCamp() {
 
   const handleFacilityList = (selectFacilityList: any) => {
     console.log(selectFacilityList, "region");
-    let tempFacilityList:any=[]
-    selectFacilityList?.map((facility:any)=>{
-      let tempFacility={facilityId:facility.facilityId,facilityName:facility.facilityName}
-      tempFacilityList.push(tempFacility)
-    })
+    let tempFacilityList: any = [];
+    selectFacilityList?.map((facility: any) => {
+      let tempFacility = {
+        facilityId: facility.facilityId,
+        facilityName: facility.facilityName,
+      };
+      tempFacilityList.push(tempFacility);
+    });
     setSelectedFacilities(tempFacilityList || []);
   };
 
-  console.log(selectedFacilities,'selected facility')
+  console.log(selectedFacilities, "selected facility");
 
   const handleCorporateList = (selectedCorporate: any) => {
     setSelectedCorporateName(selectedCorporate || []);
     console.log(selectedCorporate, "selectedCorporate");
     agreementListBySponsorId(selectedCorporate?.employerId);
 
-    selectedCorporateInfo.employerId=selectedCorporate.employerId
-    selectedCorporateInfo.employerName=selectedCorporate.employerName
-    setSelectedCorporateInfo(selectedCorporateInfo)
-    setCorporateSpocList(selectedCorporate.contactInfo)
-    
-
+    selectedCorporateInfo.employerId = selectedCorporate.employerId;
+    selectedCorporateInfo.employerName = selectedCorporate.employerName;
+    setSelectedCorporateInfo(selectedCorporateInfo);
+    setCorporateSpocList(selectedCorporate.contactInfo);
   };
-  console.log(selectedCorporateInfo,'selectedCorporateInfo  ')
+  console.log(selectedCorporateInfo, "selectedCorporateInfo  ");
 
-  console.log(corporateSpocList,'corporateSpocList')
+  console.log(corporateSpocList, "corporateSpocList");
 
   const handleAgreementName = (selectedAgreement: any) => {
     console.log(selectedAgreement, "selectedAgreement");
-    const tempAgreementDetails:any=[]
-    selectedAgreement?.map((agreement:any)=>{
-      const agreementDetails={agreementName:agreement?.agreementName,agreementId:agreement?.agreementId}
-      tempAgreementDetails.push(agreementDetails)
-    })
+    const tempAgreementDetails: any = [];
+    selectedAgreement?.map((agreement: any) => {
+      const agreementDetails = {
+        agreementName: agreement?.agreementName,
+        agreementId: agreement?.agreementId,
+      };
+      tempAgreementDetails.push(agreementDetails);
+    });
 
-    setAgreementDetails(tempAgreementDetails)
+    setAgreementDetails(tempAgreementDetails);
     setSelectedAgreementName(selectedAgreement || []);
     packagesByAgreementId(selectedAgreement?.[0]?.agreementId);
   };
 
-  console.log(agreementDetails,'agreement details')
+  console.log(agreementDetails, "agreement details");
 
   const handlePackageName = (selectedPackageList: any) => {
-    let packageInfo={
-      agreementInfo:{},
-      package:{},
-      packageId:"",
-      sponsorshipPercent:0
-    }
-    let tempSelectedPacakge:any=[]
+    let packageInfo = {
+      agreementInfo: {},
+      package: {},
+      packageId: "",
+      sponsorshipPercent: 0,
+    };
+    let tempSelectedPacakge: any = [];
 
-    selectedPackageList?.map((packageDetails:any)=>{
-      packageInfo.agreementInfo=packageDetails.agreementInfo
-      packageInfo.package=packageDetails.package
-      packageInfo.packageId=packageDetails.packageId
-      packageInfo.sponsorshipPercent=packageDetails.sponsorshipPercent
-      tempSelectedPacakge.push(packageInfo)
-    })
+    selectedPackageList?.map((packageDetails: any) => {
+      packageInfo.agreementInfo = packageDetails.agreementInfo;
+      packageInfo.package = packageDetails.package;
+      packageInfo.packageId = packageDetails.packageId;
+      packageInfo.sponsorshipPercent = packageDetails.sponsorshipPercent;
+      tempSelectedPacakge.push(packageInfo);
+    });
 
-    setSelectedPackageInfo(tempSelectedPacakge)
+    setSelectedPackageInfo(tempSelectedPacakge);
 
     console.log(selectedPackageList, "selectedPackageList");
     setSelectedPackageList(selectedPackageList || []);
   };
 
-
   const onSubmit = (e: any) => {
-    const fromDateInUnix = moment(e.fromDate).unix();
-    const toDateInUnix = moment(e.toDate).unix();
-
+     fromDateInUnix = moment(e.fromDate).unix();
+    setFromDate(fromDateInUnix);
+     toDateInUnix = moment(e.toDate).unix();
+    setToDate(toDateInUnix);
     console.log(fromDateInUnix, toDateInUnix, "unix date formats");
+    console.log(fromDate, toDate, "clientRequirement");
 
     const tempCreateCampSchema = {
       campName: e.campName,
@@ -230,8 +251,8 @@ function CreateCamp() {
       corporateInfo: selectedCorporateInfo,
       agreementInfo: agreementDetails,
       packageInfo: selectedPackageInfo,
-      corporateSpoc: corporateSpocList,
-      ahllSpoc: e.ahllSpoc,
+      corporateSpoc: selectedCorporateSpoc,
+      ahllSpoc: selectedAhllSpoc,
       manPower: getManPowerData,
       equipment: getEquipmentData,
       material: getMaterialData,
@@ -239,7 +260,7 @@ function CreateCamp() {
     };
 
     createCamp(tempCreateCampSchema);
-    console.log(e,'value from form')
+    console.log(e, "value from form");
     console.log(tempCreateCampSchema, "tempCreateCampSchema");
   };
 
@@ -247,70 +268,55 @@ function CreateCamp() {
     await campService.createCAmp(campBody);
   };
 
-  const getCampCreationData = async (existingCampData : any) => {
+  const getCampCreationData = async (existingCampData: any) => {
     const schemaDataForCamp = existingCampData;
-    console.log(schemaDataForCamp, "schemaDataForCamp")
-    console.log(schemaDataForCamp?.campName, "schemaDataForCamp")
+    console.log(schemaDataForCamp, "schemaDataForCamp");
+    console.log(schemaDataForCamp?.campName, "schemaDataForCamp");
 
-    console.log(router.query.isEditable,'is editable from router',typeof(router.query.isEditable))
-      reset({
-        campName:
-        isEditable == "true" ? schemaDataForCamp?.campName : null,
-        fromDate: 
-        isEditable === "true" ? schemaDataForCamp?.fromDate : null,
-        toDate:
-        isEditable === "true" ? schemaDataForCamp?.toDate : null,
-        campSize: 
-        isEditable === "true" ? schemaDataForCamp?.campSize : null,
-        campLocation:
+    console.log(
+      router.query.isEditable,
+      "is editable from router",
+      typeof router.query.isEditable
+    );
+    reset({
+      campName: isEditable == "true" ? schemaDataForCamp?.campName : null,
+      fromDate: isEditable === "true" ? schemaDataForCamp?.fromDate : null,
+      toDate: isEditable === "true" ? schemaDataForCamp?.toDate : null,
+      campSize: isEditable === "true" ? schemaDataForCamp?.campSize : null,
+      campLocation:
         isEditable === "true" ? schemaDataForCamp?.campLocation : null,
-        region:
-        isEditable === "true" ? schemaDataForCamp?.region: null,
-        performingCentre:
+      region: isEditable === "true" ? schemaDataForCamp?.region : null,
+      performingCentre:
         isEditable === "true" ? schemaDataForCamp?.performingCentre : null,
-        corporateInfo:
+      corporateInfo:
         isEditable === "true" ? schemaDataForCamp?.corporateInfo : null,
-        agreementInfo:
+      agreementInfo:
         isEditable === "true" ? schemaDataForCamp?.agreementInfo : null,
-        packageInfo:
+      packageInfo:
         isEditable === "true" ? schemaDataForCamp?.packageInfo : null,
-        corporateSpoc:
+      corporateSpoc:
         isEditable === "true" ? schemaDataForCamp?.corporateSpocInfo : null,
-        ahllSpoc:
-        isEditable === "true" ? schemaDataForCamp?.ahllSpoc : null
-       });
+      ahllSpoc: isEditable === "true" ? schemaDataForCamp?.ahllSpoc : null,
+    });
   };
 
-  
-
-  const resetData=(data:any)=>{
-    console.log(data,'data to reset')
+  const resetData = (data: any) => {
+    console.log(data, "data to reset");
     reset({
-      campName:data?.campName,
-      fromDate: 
-       data?.fromDate ,
-      toDate:
-       data?.toDate ,
-      campSize: 
-       data?.campSize ,
-      campLocation:
-       data?.campLocation ,
-      region:
-       data?.region,
-      performingCentre:
-       data?.performingCentre ,
-      corporateInfo:
-       data?.corporateInfo ,
-      agreementInfo:
-       data?.agreementInfo ,
-      packageInfo:
-       data?.packageInfo ,
-      corporateSpoc:
-       data?.corporateSpocInfo ,
-      ahllSpoc:
-       data?.ahllSpoc 
-    })
-  }
+      campName: data?.campName,
+      fromDate: data?.fromDate,
+      toDate: data?.toDate,
+      campSize: data?.campSize,
+      campLocation: data?.campLocation,
+      region: data?.region,
+      performingCentre: data?.performingCentre,
+      corporateInfo: data?.corporateInfo,
+      agreementInfo: data?.agreementInfo,
+      packageInfo: data?.packageInfo,
+      corporateSpoc: data?.corporateSpocInfo,
+      ahllSpoc: data?.ahllSpoc,
+    });
+  };
 
   return (
     <div className="p-4 h-screen">
@@ -330,7 +336,6 @@ function CreateCamp() {
                     {...field}
                     className="appearance-none block w-full bg-gray-200 text-gray-700 border border-none rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white"
                     id="campName"
-                    disabled={editFeature}
                     name="campName"
                     type="text"
                     placeholder="Jane"
@@ -356,7 +361,6 @@ function CreateCamp() {
                     {...field}
                     className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                     id="fromDate"
-                    disabled={editFeature}
                     name="fromDate"
                     type="date"
                   />
@@ -381,7 +385,6 @@ function CreateCamp() {
                     {...field}
                     className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                     id="toDate"
-                    disabled={editFeature}
                     name="toDate"
                     type="date"
                     placeholder="Doe"
@@ -410,7 +413,6 @@ function CreateCamp() {
                     {...field}
                     className="appearance-none block w-full bg-gray-200 text-gray-700 rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white"
                     id="campSize"
-                    disabled={editFeature}
                     name="campSize"
                     type="text"
                     placeholder="Jane"
@@ -436,7 +438,6 @@ function CreateCamp() {
                     {...field}
                     className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                     id="campLocation"
-                    disabled={editFeature}
                     name="campLocation"
                     type="text"
                     placeholder="Doe"
@@ -481,6 +482,7 @@ function CreateCamp() {
                 control={control}
                 rules={{ required: false }}
               />
+              {console.log(region, "regionregion")}
               {errors.campLocation &&
                 errors.campLocation.type === "required" && (
                   <p role="alert" className="text-red-500 text-xs italic">
@@ -495,13 +497,14 @@ function CreateCamp() {
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Performing Centers
               </label>
+              {console.log(facilityList, "selectedFacilities")}
               <Controller
                 render={({ field }) => (
                   <Select
                     {...field}
                     options={facilityList}
                     onChange={handleFacilityList}
-                    getOptionLabel={(option:any) => option.facilityName}
+                    getOptionLabel={(option: any) => option.facilityName}
                     getOptionValue={(option) => option.facilityId}
                     value={selectedFacilities}
                     name="performingCenters"
@@ -542,7 +545,7 @@ function CreateCamp() {
                     {...field}
                     options={corporateList}
                     onChange={handleCorporateList}
-                    getOptionLabel={(option:any) => option.employerName}
+                    getOptionLabel={(option: any) => option.employerName}
                     getOptionValue={(option) => option.employerId}
                     value={selectedCorporateName}
                     name="corporateName"
@@ -583,8 +586,9 @@ function CreateCamp() {
                     id="agreementName"
                     onChange={handleAgreementName}
                     name="agreementName"
+                    isDisabled={isEditable}
                     value={selectedAgreementName}
-                    getOptionLabel={(option:any) => option.agreementName}
+                    getOptionLabel={(option: any) => option.agreementName}
                     getOptionValue={(option) => option.agreementId}
                     isMulti
                     placeholder="Agreement Name"
@@ -623,7 +627,7 @@ function CreateCamp() {
                     id="packageName"
                     name="packageName"
                     value={selectedPackageList}
-                    getOptionLabel={(option:any) => option.package?.skuName}
+                    getOptionLabel={(option: any) => option.package?.skuName}
                     getOptionValue={(option) => option.package?.skuId}
                     isMulti
                     placeholder="Package Name"
@@ -660,7 +664,7 @@ function CreateCamp() {
                     options={regionArray}
                     id="corporateSpoc"
                     onChange={handleCorporateSpoc}
-                    value={corporateSpoc}
+                    value={selectedCorporateSpoc}
                     name="corporateSpoc"
                     placeholder="Corporate SPOC"
                     styles={{
