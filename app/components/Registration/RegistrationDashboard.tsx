@@ -2495,7 +2495,6 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
 
   return (
     <>
-
       <PatientConsentFormModal
         title="ValueTransfer"
         onClose={onClosed}
@@ -2525,7 +2524,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
       </div>
       {/* } */}
 
-      <div className="flex flex-col h-screen">
+      <div className="flex flex-col h-screen overflow-y-scroll">
         <div>
 
         </div>
@@ -3895,7 +3894,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  "important relative cursor-default select-none py-2 pl-3 pr-9 bg-white text-gray-900 rounded-md z-50",
                                   active
                                     ? "hover:bg-indigo-600 important hover:text-white bg-indigo-600 text-white"
                                     : "text-gray-900"
@@ -4052,7 +4051,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  "important relative cursor-default select-none py-2 pl-3 pr-9 bg-white text-gray-900 rounded-md z-50",
                                   active
                                     ? "hover:bg-indigo-600 important hover:text-white bg-indigo-600 text-white"
                                     : "text-gray-900"
@@ -4410,7 +4409,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 value={item}
                                 className={({ active }) =>
                                   classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    "important relative cursor-default select-none py-2 pl-3 pr-9 bg-white text-gray-900 rounded-md z-50",
                                     active
                                       ? "hover:bg-indigo-600 important hover:text-white bg-indigo-600 text-white"
                                       : "text-gray-900"
@@ -4571,7 +4570,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 value={item}
                                 className={({ active }) =>
                                   classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    "important relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md text-gray-900 z-50",
                                     active
                                       ? "hover:bg-indigo-600 important hover:text-white bg-indigo-600 text-white"
                                       : "text-gray-900"
@@ -4893,7 +4892,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 value={item}
                                 className={({ active }) =>
                                   classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    "important relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md text-gray-900 z-50",
                                     active
                                       ? "hover:bg-indigo-600 important hover:text-white bg-indigo-600 text-white"
                                       : "text-gray-900"
