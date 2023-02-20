@@ -1617,7 +1617,7 @@ const CorporateItemsList = ({
                                   </svg>
                                 </div>
                               </td>
-                              {/* {ApiData?.orderType ===
+                              {ApiData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                                 <td
                                   scope="col"
@@ -1629,9 +1629,9 @@ const CorporateItemsList = ({
                                     ({contest?.sponsorshipInfo?.sponsorship}%)
                                   </span>
                                 </td>
-                              ) : null} */}
+                              ) : null}
 
-                              {/* {ApiData?.orderType ===
+                              {ApiData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {contest?.netValue
@@ -1646,7 +1646,7 @@ const CorporateItemsList = ({
                                     ? Math.round(contest?.netValue)
                                     : "---"}
                                 </td>
-                              )} */}
+                              )}
 
                               {/* {(ApiData?.orderType ===
                                 MedexOrderType.CORPORATE_AGREEMENT &&

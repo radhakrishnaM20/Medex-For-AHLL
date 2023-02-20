@@ -6,16 +6,17 @@ import ClientRequirement from "./ClientRequirement";
 import { useForm, Controller } from "react-hook-form";
 import iamService from "../../services/iam.service";
 import sponsorsService from "../../services/sponsors.service";
-import {campCreationSchema} from "../../schemaFiles/campSchema"
-import moment from "moment";
 import { useRouter } from "next/router";
-import ordersService from "../../services/orders.service";
+import moment from "moment";
+import {campCreationSchema} from "../../schemaFiles/campSchema"
+import { Combobox } from "@headlessui/react";
+import Select from "react-select";
+import { Item } from "rc-menu";
 import campService from "../../services/camp.service";
 
 function CreateCamp() {
-  const router=useRouter()
+  const router = useRouter();
   const createSchemaFormat=campCreationSchema
-
   const [getManPowerData, setGetManPowerData] = useState([]);
   const [getEquipmentData, setGetEquipmentData] = useState([]);
   const [getMaterialData, setGetMaterialData] = useState([]);
@@ -24,10 +25,22 @@ function CreateCamp() {
   const [corporateList, setCorporateList] = useState([]);
   const [agreementList, setAgreementList] = useState([]);
   const [packageList, setPackageList] = useState([]);
-  const [existingCampData,setExistingCampData]=useState({})
-  const [createCampSchema,setCreateCampSchema]=useState(createSchemaFormat)
-  const [corporateSpoc, setCorporateSpoc] = useState({});
+  const [corporateSpoc, setCorporateSpoc] = useState<any>({});
   const [ahllSpoc, setAhllSpoc] = useState({});
+  const [selectedRegion, setSelectedRegion] = useState<any>();
+  const [selectedCorporateName, setSelectedCorporateName] = useState();
+  const [selectedCorporateInfo,setSelectedCorporateInfo]=useState({employerId:"",employerName:""})
+  const [regionValue, setRegionValue] = useState("");
+  const [region, SetRegion] = useState({});
+  const [selectedAgreementName, setSelectedAgreementName] = useState();
+  const [agreementDetails,setAgreementDetails]=useState([])
+  const [selectedFacilities, setSelectedFacilities] = useState([]);
+  const [selectedPackageList, setSelectedPackageList] = useState([]);
+  const [selectedPackageInfo,setSelectedPackageInfo]=useState([])
+  const [selectedCorporateSpoc, setSelectedCorporateSpoc] = useState([]);
+  const [selectedAhllSpoc, setSelectedAhllSpoc] = useState([]);
+  const [corporateSpocList,setCorporateSpocList]=useState({})
+  const [existingCampData, setExistingCampData] = useState({});
 
   const {
     handleSubmit,
@@ -42,20 +55,33 @@ function CreateCamp() {
     getCorporateList();
   }, []);
 
+  const regionArray:any = [
+    { value: "New Mexico", label: "New Mexico" },
+    { value: "Missouri", label: "Missouri" },
+    { value: "Texas", label: "Texas" },
+  ];
 
   const getFacilityList = async () => {
     const callingFacilityList = await iamService.getFacilities();
-    setFacilityList(callingFacilityList?.data?.facilities);
+    const tempFacilities = callingFacilityList?.data?.facilities;
+    setFacilityList(tempFacilities);
+    console.log(tempFacilities, "tempFacilities");
   };
 
   const getCorporateList = async () => {
     const callingCorporateList = await sponsorsService.getEmployers();
-    setCorporateList(callingCorporateList?.data?.employers);
+    const tempCorporateList = callingCorporateList?.data?.employers;
+    console.log(tempCorporateList, "tempCorporateList");
+    setCorporateList(tempCorporateList);
   };
 
-  const agreementListBySponsorId = async (sponsorId: any) => {
+  const agreementListBySponsorId = async (employerId: any) => {
     const callingAgreementList = await sponsorsService.getAgreementBySponsorId(
-      sponsorId
+      employerId
+    );
+    console.log(
+      callingAgreementList?.data?.agreements,
+      "callingAgreementList?.data?.agreements"
     );
     setAgreementList(callingAgreementList?.data?.agreements);
   };
@@ -68,75 +94,139 @@ function CreateCamp() {
     setPackageList(callingPackageList?.data?.agreement);
   };
 
-  console.log(getClientRequirement,getManPowerData,getMaterialData,getEquipmentData, "corporate list");
+  console.log(corporateList, "corporate list");
   console.log(packageList, "package list");
   console.log(agreementList, "agreement list");
 
-  const onSubmit = (e: any) => {
-
-    const fromDateInUnix=moment (e.fromDate).unix()
-    const toDateInUnix=moment (e.toDate).unix()
-
-    console.log(fromDateInUnix,toDateInUnix,'unix date formats')
-
-    const tempCreateCampSchema={
-      campName:e.campName,
-      fromDate:fromDateInUnix,
-      toDate:toDateInUnix,
-      campLocation:e.campLocation,
-      campSize:e.campSize,
-      performingCentre:e.performingCentre,
-      region:e.region,
-      corporateName:e.corporateName,
-      agreementName:e.agreementName,
-      packageName:e.packageName,
-      corporateSpoc:e.corporateSpoc,
-      ahllSpoc:e.ahllSpoc,
-      manPower:getManPowerData,
-      equipment:getEquipmentData,
-      material:getMaterialData,
-      clientRequirement:getClientRequirement
-    }
+  console.log(region,'region selected')
 
 
-    createCamp(tempCreateCampSchema)
-    console.log(tempCreateCampSchema,'tempCreateCampSchema')
+  if (router?.query?.campId) {
+    useEffect(() => {
+      getCampDataByCampId(router?.query?.campId);
+    }, []);
+  }
+
+  const getCampDataByCampId = async (campId: any) => {
+    const getCampData = await campService.getCampDetailsByCampId(campId);
+    console.log(getCampData?.data?.camp, "camp data by camp id");
+    setExistingCampData(getCampData?.data?.camp);
+    setDataByCampId(getCampData?.data?.camp);
+  };
+
+  const setDataByCampId = (data: any) => {
+    setGetManPowerData(data.mapPower);
+    setGetMaterialData(data.material);
+    setGetEquipmentData(data.equipment);
+    setGetClientRequirement(data.clientRequirement);
+  };
+
+  const selectRegion = (region: any) => {
+    SetRegion(region);
+  };
+
+  const handleCorporateSpoc = (selectedCorporateSpoc: any) => {
+    setSelectedCorporateSpoc(selectedCorporateSpoc || []);
+  };
+
+  const handleAhllSpoc = (selectedAhllSpoc: any) => {
+    setSelectedAhllSpoc(selectedAhllSpoc || []);
+  };
+
+  const handleFacilityList = (selectFacilityList: any) => {
+    console.log(selectFacilityList, "region");
+    setSelectedFacilities(selectFacilityList || []);
+  };
+
+  console.log(selectedFacilities,'selected facility')
+
+  const handleCorporateList = (selectedCorporate: any) => {
+    setSelectedCorporateName(selectedCorporate || []);
+    console.log(selectedCorporate, "selectedCorporate");
+    agreementListBySponsorId(selectedCorporate?.employerId);
+
+    selectedCorporateInfo.employerId=selectedCorporate.employerId
+    selectedCorporateInfo.employerName=selectedCorporate.employerName
+    setSelectedCorporateInfo(selectedCorporateInfo)
+    setCorporateSpocList(selectedCorporate.contactInfo)
+    
 
   };
 
-  const createCamp=async(campBody:any)=>{
-    await campService.createCAmp(campBody)
-  }
+  console.log(corporateSpocList,'corporateSpocList')
 
-console.log(router?.query?.campId,'router data')
+  const handleAgreementName = (selectedAgreement: any) => {
+    console.log(selectedAgreement, "selectedAgreement");
+    const tempAgreementDetails:any=[]
+    selectedAgreement?.map((agreement:any)=>{
+      const agreementDetails={agreementName:agreement?.agreementName,agreementId:agreement?.agreementId}
+      tempAgreementDetails.push(agreementDetails)
+    })
 
-if(router?.query?.campId){
-  useEffect(()=>{
-    getCampDataByCampId(router?.query?.campId)
-  },[])
-}
+    setAgreementDetails(tempAgreementDetails)
+    setSelectedAgreementName(selectedAgreement || []);
+    packagesByAgreementId(selectedAgreement?.[0]?.agreementId);
+  };
 
-  const getCampDataByCampId=async(campId:any)=>{
-    const getCampData=await campService.getCampDetailsByCampId(campId)
-    console.log(getCampData?.data?.camp,'camp data by camp id')
-    setExistingCampData(getCampData?.data?.camp)
-    setDataByCampId(getCampData?.data?.camp)
-  }
+  console.log(agreementDetails,'agreement details')
 
-  const setDataByCampId=(data:any)=>{
-    setGetManPowerData(data.mapPower)
-    setGetMaterialData(data.material)
-    setGetEquipmentData(data.equipment)
-    setGetClientRequirement(data.clientRequirement)
-  }
+  const handlePackageName = (selectedPackageList: any) => {
+    let packageInfo={
+      agreementInfo:{},
+      package:{},
+      packageId:"",
+      sponsorshipPercent:0
+    }
+    let tempSelectedPacakge:any=[]
+
+    selectedPackageList?.map((packageDetails:any)=>{
+      packageInfo.agreementInfo=packageDetails.agreementInfo
+      packageInfo.package=packageDetails.package
+      packageInfo.packageId=packageDetails.packageId
+      packageInfo.sponsorshipPercent=packageDetails.sponsorshipPercent
+      tempSelectedPacakge.push(packageInfo)
+    })
+
+    setSelectedPackageInfo(tempSelectedPacakge)
+
+    console.log(selectedPackageList, "selectedPackageList");
+    setSelectedPackageList(selectedPackageList || []);
+  };
 
 
+  const onSubmit = (e: any) => {
+    const fromDateInUnix = moment(e.fromDate).unix();
+    const toDateInUnix = moment(e.toDate).unix();
 
+    console.log(fromDateInUnix, toDateInUnix, "unix date formats");
 
+    const tempCreateCampSchema = {
+      campName: e.campName,
+      fromDate: fromDateInUnix,
+      toDate: toDateInUnix,
+      campLocation: e.campLocation,
+      campSize: e.campSize,
+      performingCentre: selectedFacilities,
+      region: region,
+      corporateInfo: selectedCorporateInfo,
+      agreementInfo: agreementDetails,
+      packageInfo: selectedPackageInfo,
+      corporateSpoc: corporateSpocList,
+      ahllSpoc: e.ahllSpoc,
+      manPower: getManPowerData,
+      equipment: getEquipmentData,
+      material: getMaterialData,
+      clientRequirement: getClientRequirement,
+    };
 
+    createCamp(tempCreateCampSchema);
+    console.log(e,'value from form')
+    console.log(tempCreateCampSchema, "tempCreateCampSchema");
+  };
 
-
-
+  const createCamp = async (campBody: any) => {
+    await campService.createCAmp(campBody);
+  };
 
   return (
     <div className="p-4 h-screen">
@@ -273,39 +363,35 @@ if(router?.query?.campId){
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                 Region
               </label>
-
               <Controller
                 render={({ field }) => (
-                  <div className="relative">
-                    <select
-                      {...field}
-                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                      id="region"
-                    >
-                      <option>New Mexico</option>
-                      <option>Missouri</option>
-                      <option>Texas</option>
-                    </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                      <svg
-                        className="fill-current h-4 w-4"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                      </svg>
-                    </div>
-                  </div>
+                  <Select
+                    {...field}
+                    options={regionArray}
+                    onChange={selectRegion}
+                    value={region}
+                    placeholder="Region"
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
                 )}
                 name="region"
                 control={control}
-                rules={{ required: true }}
+                rules={{ required: false }}
               />
-              {errors.region && errors.region.type === "required" && (
-                <p role="alert" className="text-red-500 text-xs italic">
-                  Camp Location is required
-                </p>
-              )}
+              {errors.campLocation &&
+                errors.campLocation.type === "required" && (
+                  <p role="alert" className="text-red-500 text-xs italic">
+                    Region is required
+                  </p>
+                )}
             </div>
           </div>
 
@@ -316,41 +402,34 @@ if(router?.query?.campId){
               </label>
               <Controller
                 render={({ field }) => (
-                  <div className="relative">
-                    <select
-                      {...field}
-                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                      id="performingCentre"
-                    >
-                      {facilityList?.length ? (
-                        facilityList?.map((facility: any) => (
-                          <option value={facility?.facilityId}>
-                            {facility?.facilityName}
-                          </option>
-                        ))
-                      ) : (
-                        <option>No centre available</option>
-                      )}
-                    </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                      <svg
-                        className="fill-current h-4 w-4"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                      </svg>
-                    </div>
-                  </div>
+                  <Select
+                    {...field}
+                    options={facilityList}
+                    onChange={handleFacilityList}
+                    getOptionLabel={(option:any) => option.facilityName}
+                    getOptionValue={(option) => option.facilityId}
+                    value={selectedFacilities}
+                    placeholder="Performing Centers"
+                    isMulti
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
                 )}
-                name="performingCentre"
+                name="performingCenters"
                 control={control}
-                rules={{ required: true }}
+                rules={{ required: false }}
               />
-              {errors.performingCentre &&
-                errors.performingCentre.type === "required" && (
+              {errors.performingCenters &&
+                errors.performingCenters.type === "required" && (
                   <p role="alert" className="text-red-500 text-xs italic">
-                    Camp Location is required
+                    Performing Centers is required
                   </p>
                 )}
             </div>
@@ -363,46 +442,37 @@ if(router?.query?.campId){
               </label>
               <Controller
                 render={({ field }) => (
-                  <div className="relative">
-                    <select
-                      {...field}
-                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                      id="corporateName"
-                      onChangeCapture={(e: any) =>
-                        agreementListBySponsorId(e.target.value)
-                      }
-                    >
-                      <option hidden>Select</option>
-                      {corporateList?.map((employer: any) => (
-                        <option value={employer?.employerId}>
-                          {employer?.employerName}
-                        </option>
-                      ))}
-                    </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                      <svg
-                        className="fill-current h-4 w-4"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                      </svg>
-                    </div>
-                  </div>
+                  <Select
+                    {...field}
+                    options={corporateList}
+                    onChange={handleCorporateList}
+                    getOptionLabel={(option:any) => option.employerName}
+                    getOptionValue={(option) => option.employerId}
+                    value={selectedCorporateName}
+                    placeholder="Corporate Name"
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
                 )}
                 name="corporateName"
                 control={control}
-                rules={{ required: true }}
+                rules={{ required: false }}
               />
               {errors.corporateName &&
                 errors.corporateName.type === "required" && (
                   <p role="alert" className="text-red-500 text-xs italic">
-                    Camp Location is required
+                    Corporate Name is required
                   </p>
                 )}
             </div>
           </div>
-
           <div className="flex flex-wrap -mx-3 mb-2 mt-4">
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
@@ -410,39 +480,30 @@ if(router?.query?.campId){
               </label>
               <Controller
                 render={({ field }) => (
-                  <div className="relative">
-                    <select
-                      {...field}
-                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                      id="agreementName"
-                      onChangeCapture={(e: any) =>
-                        packagesByAgreementId(e.target.value)
-                      }
-                    >
-                      {agreementList.length ? (
-                        agreementList?.map((agreement: any) => (
-                          <option value={agreement?.agreementId}>
-                            {agreement?.agreementName}
-                          </option>
-                        ))
-                      ) : (
-                        <option>No Agreements</option>
-                      )}
-                    </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                      <svg
-                        className="fill-current h-4 w-4"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                      </svg>
-                    </div>
-                  </div>
+                  <Select
+                    {...field}
+                    options={agreementList}
+                    id="agreementName"
+                    onChange={handleAgreementName}
+                    value={selectedAgreementName}
+                    getOptionLabel={(option:any) => option.agreementName}
+                    getOptionValue={(option) => option.agreementId}
+                    isMulti
+                    placeholder="Agreement Name"
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
                 )}
                 name="agreementName"
                 control={control}
-                rules={{ required: true }}
+                rules={{ required: false }}
               />
               {errors.agreementName &&
                 errors.agreementName.type === "required" && (
@@ -457,36 +518,30 @@ if(router?.query?.campId){
               </label>
               <Controller
                 render={({ field }) => (
-                  <div className="relative">
-                    <select
-                      {...field}
-                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                      id="packageName"
-                    >
-                      {packageList?.length ? (
-                        packageList?.map((packages: any) => (
-                          <option value={packages?.packageId}>
-                            {packages?.package?.skuName}
-                          </option>
-                        ))
-                      ) : (
-                        <option>No Package</option>
-                      )}
-                    </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                      <svg
-                        className="fill-current h-4 w-4"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                      </svg>
-                    </div>
-                  </div>
+                  <Select
+                    {...field}
+                    options={packageList}
+                    onChange={handlePackageName}
+                    id="packageName"
+                    value={selectedPackageList}
+                    getOptionLabel={(option:any) => option.package?.skuName}
+                    getOptionValue={(option) => option.package?.skuId}
+                    isMulti
+                    placeholder="Package Name"
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
                 )}
                 name="packageName"
                 control={control}
-                rules={{ required: true }}
+                rules={{ required: false }}
               />
               {errors.packageName && errors.packageName.type === "required" && (
                 <p role="alert" className="text-red-500 text-xs italic">
@@ -500,35 +555,33 @@ if(router?.query?.campId){
               </label>
               <Controller
                 render={({ field }) => (
-                  <div className="relative">
-                    <select
-                      {...field}
-                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                      id="corporateSpoc"
-                    >
-                      <option>New Mexico</option>
-                      <option>Missouri</option>
-                      <option>Texas</option>
-                    </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                      <svg
-                        className="fill-current h-4 w-4"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                      </svg>
-                    </div>
-                  </div>
+                  // <input value={corporateSpoc?.phoneNumber} className="border"></input>
+                  <Select
+                    {...field}
+                    options={regionArray}
+                    id="corporateSpoc"
+                    onChange={handleCorporateSpoc}
+                    // value={corporateSpoc?.phoneNumber}
+                    placeholder="Corporate SPOC"
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
                 )}
                 name="corporateSpoc"
                 control={control}
-                rules={{ required: true }}
+                rules={{ required: false }}
               />
               {errors.corporateSpoc &&
                 errors.corporateSpoc.type === "required" && (
                   <p role="alert" className="text-red-500 text-xs italic">
-                    Camp Location is required
+                    Corporate Spoc is required
                   </p>
                 )}
             </div>
@@ -538,40 +591,36 @@ if(router?.query?.campId){
               </label>
               <Controller
                 render={({ field }) => (
-                  <div className="relative">
-                    <select
-                      {...field}
-                      className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                      id="ahllSpoc"
-                    >
-                      <option>New Mexico</option>
-                      <option>Missouri</option>
-                      <option>Texas</option>
-                    </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                      <svg
-                        className="fill-current h-4 w-4"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                      </svg>
-                    </div>
-                  </div>
+                  <Select
+                    {...field}
+                    options={regionArray}
+                    onChange={handleAhllSpoc}
+                    id="ahllSpoc"
+                    value={selectedAhllSpoc}
+                    placeholder="Ahll SPOC"
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
                 )}
                 name="ahllSpoc"
                 control={control}
-                rules={{ required: true }}
+                rules={{ required: false }}
               />
               {errors.ahllSpoc && errors.ahllSpoc.type === "required" && (
                 <p role="alert" className="text-red-500 text-xs italic">
-                  Camp Location is required
+                  AHLL Spoc is required
                 </p>
               )}
             </div>
           </div>
         </div>
-        {console.log(getManPowerData,'get man power data')}
 
         <div>
           <ManPower
@@ -599,7 +648,7 @@ if(router?.query?.campId){
         </div>
 
         <div className="flex justify-end mb-4">
-          <button className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded">
+          <button className="bg-blue-500 mb-10 hover:bg-blue-600 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded">
             Create Camp
           </button>
         </div>
@@ -609,4 +658,3 @@ if(router?.query?.campId){
 }
 
 export default CreateCamp;
-
