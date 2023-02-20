@@ -378,6 +378,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       },
     };
 
+    
     communicationService.sendSMS(smsSchema);
     setMedexUID(medexUID);
     settingRoutesAfterRegistration(medexUID);
