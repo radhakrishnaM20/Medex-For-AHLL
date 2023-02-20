@@ -100,7 +100,7 @@ const BillTotal = ({
         (accumulator: any, item: any) => {
           return (
             Number(accumulator) +
-            Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0)
+            (Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0) * Number(item?.quantity))
           );
         },
         0
@@ -109,7 +109,7 @@ const BillTotal = ({
 
     if(apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount &&( apiSchemaData.status==MedexOrderStatus.CLOSED) && apiSchemaData?.discountInfo?.discountStatus!==DiscountStatus.rejected ){
       if(apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.PERCENTAGE){
-        // alert('percentage')
+
         localTotalAfterDiscount=apiSchemaData.totalAmount-(apiSchemaData?.totalAmount*apiSchemaData?.discountInfo?.discountInfo?.discountValue/100)
         console.log(apiSchemaData.totalAmount-(apiSchemaData?.totalAmount*apiSchemaData?.discountInfo?.discountInfo?.discountValue/100),'localsdkfjso')
       }if(apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.RUPEE){
@@ -157,7 +157,7 @@ const BillTotal = ({
         (accumulator: any, item: any) => {
           return (
             Number(accumulator) +
-            Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0)
+            Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0) *  Number(item?.quantity)
           );
         },
         0
