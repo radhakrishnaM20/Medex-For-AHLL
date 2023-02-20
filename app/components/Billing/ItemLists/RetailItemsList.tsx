@@ -272,6 +272,7 @@ const RetailItemsList = ({
   };
 
   const showTrackApprovalsSlider = async (e: any) => {
+   
     const getApprovalsList = await ordersService
       .getApprovalLog(ApiData?.orderId)
       .then((res) => {
@@ -315,12 +316,15 @@ const RetailItemsList = ({
       <div className="flex flex-col border p-4">
         {ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
         ApiData.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ||
-        ApiData.status === MedexOrderStatus.DISCOUNT_PENDING ? (
+        ApiData.status === MedexOrderStatus.DISCOUNT_PENDING 
+         || ApiData?.postBillDiscount?.discountStatus === DiscountStatus.pending
+        ? (
           <div className="px-1 pb-2 flex justify-end">
             <button
               onClick={(e) => showTrackApprovalsSlider(e)}
               className="underline text-blue-800 mr-2 cursor-pointer"
             >
+              
               Track Approval
             </button>
           </div>

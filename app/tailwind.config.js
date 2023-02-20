@@ -59,7 +59,7 @@ module.exports = {
   variants: {
     extend: {},
   },
-  
+  important: true,
   plugins: [
     require('@tailwindcss/typography'),
     require('@tailwindcss/forms'),

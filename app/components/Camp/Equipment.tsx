@@ -1,16 +1,18 @@
 import React from "react";
 import { useState } from "react";
 
-function Equipment() {
-    const [tableData, setTableData] = useState<any>([]);
+function Equipment({getEquipmentData,setGetEquipmentData}:any) {
+
     const [equipmentData, setEquipmentData] = useState<any>({
         equipment: "",
         quantity: 0,
         cost: 0,
     });
 
-    const addManPowerDataToTable = () => {
-        tableData.push({ ...equipmentData });
+    const addDataToTable = () => {
+        getEquipmentData.push({ ...equipmentData });
+        setGetEquipmentData(getEquipmentData)
+
     
         let tempManPower = {
           manPower: "",
@@ -21,6 +23,10 @@ function Equipment() {
         setEquipmentData(tempManPower);
     
       };
+
+      const deleteFromTable=(item:any,idx:any)=>{
+        setEquipmentData(equipmentData.filter((v:any, i:any) => i !== idx));
+      }
   return (
     <div className=" border">
       <div>
@@ -83,7 +89,7 @@ function Equipment() {
               <button
                 type="button"
                 className="text-blue-700 ml-16 mt-7 hover:text-white border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center mr-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800"
-                onClick={()=>addManPowerDataToTable()}
+                onClick={()=>addDataToTable()}
               >
                 Add
               </button>
@@ -91,7 +97,7 @@ function Equipment() {
           </div>
         </div>
       </div>
-      {tableData?.length ? (
+      {getEquipmentData?.length ? (
         <div>
           <div className="flex flex-col">
             <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
@@ -139,8 +145,8 @@ function Equipment() {
                       </tr>
                     </thead>
                     <tbody>
-                      {console.log(tableData, "table data in map")}
-                      {tableData?.map((item: any, idx: any) => (
+                      {console.log(getEquipmentData, "table data in map")}
+                      {getEquipmentData?.map((item: any, idx: any) => (
                         <tr className="bg-white border-b">
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                             {idx + 1}
@@ -162,7 +168,7 @@ function Equipment() {
                               className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                               data-tip="Delete"
                             >
-                              <button>
+                              <button onClick={()=>deleteFromTable(item,idx)} type="button">
                                 <a href="#">
                                   <svg
                                     xmlns="http://www.w3.org/2000/svg"

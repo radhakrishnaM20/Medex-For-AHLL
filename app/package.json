@@ -1,7 +1,7 @@
 {
   "name": "app",
   "private": true,
-  "version": "1.1.463",
+  "version": "1.1.486",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
@@ -54,13 +54,15 @@
     "react-hook-form": "^7.36.1",
     "react-infinite-scroll-component": "^6.1.0",
     "react-redux": "^7.2.6",
+    "react-select": "^5.7.0",
     "react-tabs": "^4.2.0",
     "react-toastify": "^8.2.0",
     "react-webcam": "^6.0.1",
     "rxjs": "^7.5.6",
     "sheetjs-style": "^0.15.8",
     "styled-components": "^5.3.3",
-    "uuidv4": "^6.2.12"
+    "uuidv4": "^6.2.12",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@tailwindcss/forms": "^0.5.2",
