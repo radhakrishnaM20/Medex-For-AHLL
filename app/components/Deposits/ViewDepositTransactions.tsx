@@ -18,7 +18,7 @@ function ViewDepositTransactions({ depositId }: any) {
  
   return (
     <div>
-      <div className="-m-6">
+      <div className="-m-6 max-w-full">
         <table className="divide-y divide-gray-200">
           <thead className="bg-gray-100">
             <tr>
@@ -27,6 +27,18 @@ function ViewDepositTransactions({ depositId }: any) {
                 className="font-bold px-3 py-3 text-center text-[12px] text-gray-500 uppercase tracking-wider"
               >
                 S.No
+              </th>
+              <th
+                scope="col"
+                className="font-bold px-6 py-3 text-center text-[12px] text-gray-500 uppercase tracking-wider"
+              >
+                Order Id
+              </th>
+              <th
+                scope="col"
+                className="font-bold px-6 py-3 text-center text-[12px] text-gray-500 uppercase tracking-wider"
+              >
+                Transaction Amount
               </th>
               <th
                 scope="col"
@@ -41,18 +53,8 @@ function ViewDepositTransactions({ depositId }: any) {
               >
                 Transaction Type
               </th>
-              <th
-                scope="col"
-                className="font-bold px-6 py-3 text-center text-[12px] text-gray-500 uppercase tracking-wider"
-              >
-                Transaction Amount
-              </th>
-              <th
-                scope="col"
-                className="font-bold px-6 py-3 text-center text-[12px] text-gray-500 uppercase tracking-wider"
-              >
-                Order Id
-              </th>
+             
+             
              
 
 
@@ -65,6 +67,20 @@ function ViewDepositTransactions({ depositId }: any) {
                   <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                     {idx + 1}
                   </td>
+                  {contest?.orderId ? 
+                  <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                  {contest?.orderId}
+                </td> : 
+                 <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                 -
+               </td> 
+                }
+
+<td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                    {contest?.depositBalanceAfter - (contest?.depositBalanceBefore)}
+                 
+                  </td>
+                 
                   {contest?.payments?.[0]?.paymentMethod ?  <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                     {contest?.payments?.[0]?.paymentMethod}
                  
@@ -83,13 +99,8 @@ function ViewDepositTransactions({ depositId }: any) {
                   </td>
 
 
-                  <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                    {contest?.depositBalanceAfter - (contest?.depositBalanceBefore)}
-                 
-                  </td>
-                  <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                    {contest?.orderId}
-                  </td>
+                
+                
                 
                  
                 </tr>
