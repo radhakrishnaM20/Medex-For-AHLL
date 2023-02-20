@@ -836,19 +836,19 @@ const BillTotal = ({
                 </span>
                 {totalPaidAmount}
               </div>
-              <div className="ml-6 ">
+              <div className="ml-6">
 
               {totalPaidAmount > 0 ? (
                 <div
                   onClick={openModel}
-                  className="underline cursor-pointer inline-flex items-baseline  rounded-full text-sm font-medium md:mt-2 lg:mt-0"
+                  className="underline cursor-pointer inline-flex items-baseline sm:mr-4 rounded-full text-sm font-medium md:mt-2 lg:mt-0"
                 >
                   View Transactions
                 </div>
               ) : null}
                {apiSchemaData.status===MedexOrderStatus.CLOSED && MedexOrderType.RETAIL && !apiSchemaData?.postBillDiscount?.discountStatus &&  apiSchemaData?.totalPaidAmount>0 ? (
                 <div
-                  className="underline cursor-pointer inline-flex items-baseline  rounded-full text-sm font-medium md:mt-2 lg:mt-0"
+                  className="underline cursor-pointer inline-flex items-baseline rounded-full text-sm font-medium md:mt-2 lg:mt-0"
                 >
                   <SpecialDiscount 
                   discountFromOrder={apiSchemaData} 
