@@ -396,7 +396,7 @@ export default function MedexUid() {
     switch (selectedTab?.name) {
       case TabNames.CUSTOMER_DETAILS:
         return (
-          <div className="grid grid-cols-4 h-full">
+          <div className="grid grid-cols-4">
             <div className="bg-white shadow overflow-hidden mb-4 col-span-4">
               <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
                 <dl className="sm:divide-y sm:divide-gray-200">
@@ -585,10 +585,8 @@ onClick={clearData}>
     //   query: { medexUID: medexUID },
     // });
   }
-
-
   return (
-    <div className="h-screen">
+    <div className="max-h-screen overflow-y-scroll">
       <div className="bg-background h-full w-full">
         {
           // console.log(medexUser, 'medex user data i any')
