@@ -24,6 +24,7 @@ function CreateCamp() {
   const [facilityList, setFacilityList] = useState([]);
   const [corporateList, setCorporateList] = useState([]);
   const [agreementList, setAgreementList] = useState([]);
+  const [isEditable] = useState(router.query?.editStatus);
   const [packageList, setPackageList] = useState([]);
   const [corporateSpoc, setCorporateSpoc] = useState<any>({});
   const [ahllSpoc, setAhllSpoc] = useState({});
@@ -40,8 +41,10 @@ function CreateCamp() {
   const [selectedCorporateSpoc, setSelectedCorporateSpoc] = useState([]);
   const [selectedAhllSpoc, setSelectedAhllSpoc] = useState([]);
   const [corporateSpocList,setCorporateSpocList]=useState({})
-  const [existingCampData, setExistingCampData] = useState({});
-
+  const [existingCampData, setExistingCampData] = useState<any>({});
+  const [schemaDataForCamp, setSchemaDataForCamp] = useState<any>();
+  const [editFeature, setEditFeature] = useState<any>(false);
+ 
   const {
     handleSubmit,
     control,
@@ -115,10 +118,20 @@ function CreateCamp() {
   };
 
   const setDataByCampId = (data: any) => {
+    setSchemaDataForCamp(data);
     setGetManPowerData(data.mapPower);
     setGetMaterialData(data.material);
     setGetEquipmentData(data.equipment);
     setGetClientRequirement(data.clientRequirement);
+    getCampCreationData(data);
+    console.log(data, "data to reset this one")
+    if(router?.query?.isEditable){
+      setEditFeature(true);
+      resetData(data)
+    }
+    if(router?.query?.isEditable === "false"){
+      setEditFeature(false);
+    }
   };
 
   const selectRegion = (region: any) => {
@@ -228,6 +241,71 @@ function CreateCamp() {
     await campService.createCAmp(campBody);
   };
 
+  const getCampCreationData = async (existingCampData : any) => {
+    const schemaDataForCamp = existingCampData;
+    console.log(schemaDataForCamp, "schemaDataForCamp")
+    console.log(schemaDataForCamp?.campName, "schemaDataForCamp")
+
+    console.log(router.query.isEditable,'is editable from router',typeof(router.query.isEditable))
+      reset({
+        campName:
+        isEditable == "true" ? schemaDataForCamp?.campName : null,
+        fromDate: 
+        isEditable === "true" ? schemaDataForCamp?.fromDate : null,
+        toDate:
+        isEditable === "true" ? schemaDataForCamp?.toDate : null,
+        campSize: 
+        isEditable === "true" ? schemaDataForCamp?.campSize : null,
+        campLocation:
+        isEditable === "true" ? schemaDataForCamp?.campLocation : null,
+        region:
+        isEditable === "true" ? schemaDataForCamp?.region: null,
+        performingCentre:
+        isEditable === "true" ? schemaDataForCamp?.performingCentre : null,
+        corporateInfo:
+        isEditable === "true" ? schemaDataForCamp?.corporateInfo : null,
+        agreementInfo:
+        isEditable === "true" ? schemaDataForCamp?.agreementInfo : null,
+        packageInfo:
+        isEditable === "true" ? schemaDataForCamp?.packageInfo : null,
+        corporateSpoc:
+        isEditable === "true" ? schemaDataForCamp?.corporateSpocInfo : null,
+        ahllSpoc:
+        isEditable === "true" ? schemaDataForCamp?.ahllSpoc : null
+       });
+  };
+
+  
+
+  const resetData=(data:any)=>{
+    console.log(data,'data to reset')
+    reset({
+      campName:data?.campName,
+      fromDate: 
+       data?.fromDate ,
+      toDate:
+       data?.toDate ,
+      campSize: 
+       data?.campSize ,
+      campLocation:
+       data?.campLocation ,
+      region:
+       data?.region,
+      performingCentre:
+       data?.performingCentre ,
+      corporateInfo:
+       data?.corporateInfo ,
+      agreementInfo:
+       data?.agreementInfo ,
+      packageInfo:
+       data?.packageInfo ,
+      corporateSpoc:
+       data?.corporateSpocInfo ,
+      ahllSpoc:
+       data?.ahllSpoc 
+    })
+  }
+
   return (
     <div className="p-4 h-screen">
       <form
@@ -246,6 +324,8 @@ function CreateCamp() {
                     {...field}
                     className="appearance-none block w-full bg-gray-200 text-gray-700 border border-none rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white"
                     id="campName"
+                    disabled={editFeature}
+                    name="campName"
                     type="text"
                     placeholder="Jane"
                   />
@@ -270,6 +350,8 @@ function CreateCamp() {
                     {...field}
                     className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                     id="fromDate"
+                    disabled={editFeature}
+                    name="fromDate"
                     type="date"
                   />
                 )}
@@ -293,6 +375,8 @@ function CreateCamp() {
                     {...field}
                     className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                     id="toDate"
+                    disabled={editFeature}
+                    name="toDate"
                     type="date"
                     placeholder="Doe"
                   />
@@ -320,6 +404,8 @@ function CreateCamp() {
                     {...field}
                     className="appearance-none block w-full bg-gray-200 text-gray-700 rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white"
                     id="campSize"
+                    disabled={editFeature}
+                    name="campSize"
                     type="text"
                     placeholder="Jane"
                   />
@@ -344,6 +430,8 @@ function CreateCamp() {
                     {...field}
                     className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
                     id="campLocation"
+                    disabled={editFeature}
+                    name="campLocation"
                     type="text"
                     placeholder="Doe"
                   />
@@ -368,6 +456,7 @@ function CreateCamp() {
                   <Select
                     {...field}
                     options={regionArray}
+                    name="region"
                     onChange={selectRegion}
                     value={region}
                     placeholder="Region"
@@ -409,6 +498,7 @@ function CreateCamp() {
                     getOptionLabel={(option:any) => option.facilityName}
                     getOptionValue={(option) => option.facilityId}
                     value={selectedFacilities}
+                    name="performingCenters"
                     placeholder="Performing Centers"
                     isMulti
                     styles={{
@@ -449,6 +539,7 @@ function CreateCamp() {
                     getOptionLabel={(option:any) => option.employerName}
                     getOptionValue={(option) => option.employerId}
                     value={selectedCorporateName}
+                    name="corporateName"
                     placeholder="Corporate Name"
                     styles={{
                       control: (baseStyles, state) => ({
@@ -485,6 +576,7 @@ function CreateCamp() {
                     options={agreementList}
                     id="agreementName"
                     onChange={handleAgreementName}
+                    name="agreementName"
                     value={selectedAgreementName}
                     getOptionLabel={(option:any) => option.agreementName}
                     getOptionValue={(option) => option.agreementId}
@@ -523,6 +615,7 @@ function CreateCamp() {
                     options={packageList}
                     onChange={handlePackageName}
                     id="packageName"
+                    name="packageName"
                     value={selectedPackageList}
                     getOptionLabel={(option:any) => option.package?.skuName}
                     getOptionValue={(option) => option.package?.skuId}
@@ -545,7 +638,7 @@ function CreateCamp() {
               />
               {errors.packageName && errors.packageName.type === "required" && (
                 <p role="alert" className="text-red-500 text-xs italic">
-                  Camp Location is required
+                  Package Name is required
                 </p>
               )}
             </div>
@@ -561,7 +654,8 @@ function CreateCamp() {
                     options={regionArray}
                     id="corporateSpoc"
                     onChange={handleCorporateSpoc}
-                    // value={corporateSpoc?.phoneNumber}
+                    value={corporateSpoc}
+                    name="corporateSpoc"
                     placeholder="Corporate SPOC"
                     styles={{
                       control: (baseStyles, state) => ({
@@ -597,6 +691,7 @@ function CreateCamp() {
                     onChange={handleAhllSpoc}
                     id="ahllSpoc"
                     value={selectedAhllSpoc}
+                    name="ahllSpoc"
                     placeholder="Ahll SPOC"
                     styles={{
                       control: (baseStyles, state) => ({

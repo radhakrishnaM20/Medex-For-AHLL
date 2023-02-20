@@ -18,11 +18,6 @@ const CreditNoteModel = ({ show, onClose, children, creditNoteID, open, setOpen 
   };
 
 
-
-//console.log(creditNote,'creditNoteDatacreditNoteData')
-
-
-
   return (
     <>
 
