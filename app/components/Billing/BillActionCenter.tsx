@@ -1705,6 +1705,19 @@ const BillActionCenter = ({
       tempApiData.supportedDocuments.length > 0
     ) {
       let openDate = moment(new Date()).unix();
+
+      let employerToPay=0;
+      let totalAmount=0;
+
+      const tempValueTransferLineItem=tempApiData?.valueTransferInfo?.lineItems
+      for(let i=0;i<tempValueTransferLineItem.length;i++){
+      employerToPay=employerToPay+tempValueTransferLineItem[i]?.sponsorshipAmount
+      totalAmount=totalAmount+tempValueTransferLineItem[i]?.netValue
+      }
+          
+      tempApiData.totalAmount=totalAmount
+      tempApiData.totalAfterDiscount=totalAmount
+      tempApiData.employerToPay=employerToPay;
       (tempApiData.openInfo.openedAt = openDate),
         (tempApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
       tempApiData.status = MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING;
@@ -2014,6 +2027,19 @@ const BillActionCenter = ({
       tempApiData.customerToPay =
         Math.round(tempApiData?.totalAmount) -
         Math.round(tempApiData?.employerToPay);
+
+        let employerToPay=0;
+        let totalAmount=0;
+  
+        const tempValueTransferLineItem=tempApiData?.valueTransferInfo?.lineItems
+        for(let i=0;i<tempValueTransferLineItem.length;i++){
+        employerToPay=employerToPay+tempValueTransferLineItem[i]?.sponsorshipAmount
+        totalAmount=totalAmount+tempValueTransferLineItem[i]?.netValue
+        }
+            
+        tempApiData.totalAmount=totalAmount
+        tempApiData.totalAfterDiscount=totalAmount
+        tempApiData.employerToPay=employerToPay;
       //setApiSchemaData(tempApiData);
       console.log(tempApiData, "passing data in condition 2");
 
@@ -2156,7 +2182,7 @@ const BillActionCenter = ({
                   {{/each}}
               </tbody>
           </table>
-          <h5 style="font-size:16px">Value Transfer to Package: </h5>
+          <h5 style="font-size:16px">Value Transfer To Package: </h5>
           <table style="width: 100%;">
               <thead>
               <tr>
