@@ -2415,8 +2415,7 @@ console.log("consentFormBloburl", consentFormBloburl)
 
 
   return (
-    <>
-
+    <div className="overflow-y-scroll">
       <PatientConsentFormModal
         title="ValueTransfer"
         onClose={onClosed}
@@ -3861,7 +3860,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white hover:bg-indigo-500 rounded-md z-50",
+                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                   active
                                     ? "bg-indigo-600 text-white"
                                     : "text-gray-900"
@@ -4020,7 +4019,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white hover:bg-indigo-500 rounded-md z-50",
+                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                   active
                                     ? "bg-indigo-600 text-white"
                                     : "text-gray-900"
@@ -4379,7 +4378,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 value={item}
                                 className={({ active }) =>
                                   classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white hover:bg-indigo-500 rounded-md z-50",
+                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
                                       ? "bg-indigo-600 text-white"
                                       : "text-gray-900"
@@ -4540,7 +4539,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 value={item}
                                 className={({ active }) =>
                                   classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white hover:bg-indigo-500 rounded-md z-50",
+                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
                                       ? "bg-indigo-600 text-white"
                                       : "text-gray-900"
@@ -4862,7 +4861,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 value={item}
                                 className={({ active }) =>
                                   classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white hover:bg-indigo-500 rounded-md z-50",
+                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white  rounded-md z-50",
                                     active
                                       ? "bg-indigo-600 text-white"
                                       : "text-gray-900"
@@ -5232,8 +5231,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                           <div
                             className={
                               aadharValidationMessage == "Valid Aadhar Number"
-                                ? "text-green-600 text-sm text"
-                                : "text-red-400 text-sm text"
+                                ? "text-green-600 text-sm text lg:-mt-5"
+                                : "text-red-400 text-sm text lg:-mt-5"
                             }
                           >
                             {aadharValidationMessage}
@@ -5585,7 +5584,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                           <div>
                                             {docsUrlForInternationalCustomerType?.[0]?.url ? (
                                               <div className="flex">
-                                                <div className="flex mt-4">
+                                                <div className="flex lg:mt-8 text-xs">
                                                   <PaperClipIcon
                                                     className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
                                                     aria-hidden="true"
@@ -5607,7 +5606,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                                     viewBox="0 0 24 24"
                                                     strokeWidth="1.5"
                                                     stroke="currentColor"
-                                                    className="mt-3 w-6 h-6 cursor-pointer"
+                                                    className="mt-[2rem] w-5 h-5 cursor-pointer"
                                                     onClick={() =>
                                                       deleteDocForInternationalCustomerType(docsUrlForInternationalCustomerType)
                                                     }
@@ -5625,7 +5624,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                         </div>
                                         <div className="col-span-6 sm:col-span-3">
                                           {
-                                            <label className="mt-1 pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                            <label className="mt-1 pl-2 block flex border h-12 justify-center pt-2 cursor-pointer hover:bg-slate-200 w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                                               <svg
                                                 className=" h-6"
                                                 fill="currentColor"
@@ -5635,10 +5634,6 @@ console.log("consentFormBloburl", consentFormBloburl)
                                                 <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                                               </svg>
                                               <span className="pl-2 text-xs">Add Documents for International Customer</span>
-
-
-
-
                                               <input
                                                 type="file"
                                                 className="hidden"
@@ -6351,7 +6346,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white hover:bg-indigo-500 rounded-md z-50",
+                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                   active
                                     ? "bg-indigo-600 text-white"
                                     : "text-gray-900"
@@ -6737,7 +6732,7 @@ console.log("consentFormBloburl", consentFormBloburl)
         setOpen={setAlertMessageStatus}
         message={alertMessage}
       />
-    </>
+    </div>
   );
 };
 
