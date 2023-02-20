@@ -588,7 +588,7 @@ const Mainbody = () => {
                 fulfillments?.map((item: any, index: number) => (
                   <tr key={index}>
                     <td className="px-6 py-2 whitespace-nowrap text-left text-sm text-gray-500">
-                      {index + 1}
+                      {index + (count.current - 1) * Constants.ITEMS_PER_PAGE + 1} 
                     </td>
                     <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
                       {item?.fulfillmentDisplayId}
