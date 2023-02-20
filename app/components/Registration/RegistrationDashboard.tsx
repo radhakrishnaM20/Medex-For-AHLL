@@ -3576,10 +3576,10 @@ console.log("consentFormBloburl", consentFormBloburl)
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                   active
-                                    ? "bg-indigo-600 text-white"
-                                    : "text-gray-900"
+                                    ? "hover:bg-indigo-600 text-white bg-gray-200"
+                                    : "text-gray-900 bg-gray-200"
                                 )
                               }
                             >
@@ -3734,12 +3734,12 @@ console.log("consentFormBloburl", consentFormBloburl)
                               key={idx}
                               value={item}
                               className={({ active }) =>
-                                classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                  active
-                                    ? "bg-indigo-600 text-white"
-                                    : "text-gray-900"
-                                )
+                              classNames(
+                                "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                active
+                                  ? "hover:bg-indigo-600 text-white bg-gray-200"
+                                  : "text-gray-900 bg-gray-200"
+                              )
                               }
                             >
                               {({ active, selected }) => (
@@ -3862,31 +3862,6 @@ console.log("consentFormBloburl", consentFormBloburl)
                           ))}
                         </Combobox.Options>
                       </Combobox>
-
-                      {/* <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            onChange={(e: any) => {
-                              onSelectedArea(e)
-                              getAddressByArea(e);
-                            }}
-                            value={selectedArea?.localityName || field?.value}
-                            // {...setSearchArea(
-                            //   selectedAddress?.localityName || field?.value
-                            // )}
-                            id="area"
-                            type="text"
-                            name="area"
-                            autoComplete="area"
-                            placeholder="area"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="area"
-                        control={control}
-                        rules={{ required: false }}
-                      /> */}
                     </div>
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -4093,12 +4068,12 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 key={idx}
                                 value={item}
                                 className={({ active }) =>
-                                  classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                    active
-                                      ? "bg-indigo-600 text-white"
-                                      : "text-gray-900"
-                                  )
+                                classNames(
+                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  active
+                                    ? "hover:bg-indigo-600 text-white bg-gray-200"
+                                    : "text-gray-900 bg-gray-200"
+                                )
                                 }
                               >
                                 {({ active, selected }) => (
@@ -4207,13 +4182,13 @@ console.log("consentFormBloburl", consentFormBloburl)
                                     </li>
                                     {selected && (
                                       <span
-                                        className={classNames(
-                                          "absolute inset-y-0 right-0 flex items-center pr-4",
-                                          active
-                                            ? "text-white"
-                                            : "text-indigo-600"
-                                        )}
-                                      ></span>
+                                      className={classNames(
+                                        "absolute inset-y-0 right-0 flex items-center pr-4",
+                                        active
+                                          ? "text-white"
+                                          : "text-indigo-600"
+                                      )}
+                                    ></span>
                                     )}
                                   </>
                                 )}
@@ -4254,12 +4229,12 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 key={idx}
                                 value={item}
                                 className={({ active }) =>
-                                  classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                    active
-                                      ? "bg-indigo-600 text-white"
-                                      : "text-gray-900"
-                                  )
+                                classNames(
+                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  active
+                                    ? "hover:bg-indigo-600 text-white bg-gray-200"
+                                    : "text-gray-900 bg-gray-200"
+                                )
                                 }
                               >
 
@@ -4578,12 +4553,12 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 key={idx}
                                 value={item}
                                 className={({ active }) =>
-                                  classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                    active
-                                      ? "bg-indigo-600 text-white"
-                                      : "text-gray-900"
-                                  )
+                                classNames(
+                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  active
+                                    ? "hover:bg-indigo-600 text-white bg-gray-200"
+                                    : "text-gray-900 bg-gray-200"
+                                )
                                 }
                               >
                                 {({ active, selected }) => (
@@ -6067,12 +6042,12 @@ console.log("consentFormBloburl", consentFormBloburl)
                               key={idx}
                               value={item}
                               className={({ active }) =>
-                                classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                  active
-                                    ? "bg-indigo-600 text-white"
-                                    : "text-gray-900"
-                                )
+                              classNames(
+                                "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                active
+                                  ? "hover:bg-indigo-600 text-white bg-gray-200"
+                                  : "text-gray-900 bg-gray-200"
+                              )
                               }
                             >
                               {({ active, selected }) => (
