@@ -6241,8 +6241,13 @@ console.log("consentFormBloburl", consentFormBloburl)
                       />
                     </p>
                   </div>
-                  <div className="float-right">
-                    {/* <div className="flex mt-4">
+
+                  {consentFormBloburl ? (
+
+                    
+
+                    <div className="float-right">
+                      {/* <div className="flex mt-4">
                       <PaperClipIcon
                         className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
                         aria-hidden="true"
@@ -6261,10 +6266,19 @@ console.log("consentFormBloburl", consentFormBloburl)
                         Consent Form
                       </button>
                     </div> */}
-                    
+
+                    {router?.query?.prismUHId ?  
                     <a className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
-                    
-                  </div>
+                    :  
+                    <a className="underline" href={consentFormBloburl} target="_blank">View consent form</a> }
+
+                     
+
+                    </div>
+                  ) : ""}
+
+
+
                 </div>
                 :
                 <div className="flow-root ">
@@ -6301,6 +6315,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                     </p>
                   </div>
 
+                  
+
                   <div className="float-right">
                     {schemaData?.appUserInfo?.consentFormUrl ? "bgfhd" :
                      <div className="flex mt-4">
@@ -6325,12 +6341,29 @@ console.log("consentFormBloburl", consentFormBloburl)
                      </button>
                    </div>
                     }
-                   
+
+     
+
                   </div>
+
+
+                  
                 </div>
               }
-
+               {/* {submitButtonHide && consentFormBloburl ? 
+                         <div className="float-right">
+                          <a
+                          href={
+                            consentFormBloburl
+                          }
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                        view consent form
+                        </a>
+                        </div> : null   } */}
             </div>
+           
           </div>
 
 
