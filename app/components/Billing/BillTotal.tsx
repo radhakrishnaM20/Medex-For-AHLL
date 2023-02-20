@@ -920,7 +920,7 @@ const BillTotal = ({
           <div className="flex justify-between">
             {apiSchemaData?.status === MedexOrderStatus.CLOSED && apiSchemaData?.postBillDiscount?.discountInfo ? 
             
-          <div className="ml-24 sm:p-6">
+          <div className="-mt-2 sm:p-6">
             <dt className="text-base font-normal text-gray-900">{apiSchemaData?.postBillDiscount?.discountStatus===DiscountStatus.pending ?'Final Payable Amount' : 'Final Paid Amount'} </dt>
             <div className="text-sm text-gray-400">
             Post billing discount

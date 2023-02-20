@@ -184,7 +184,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
           "only "
-        : "";
+        : "only";
     return str;
   }
 
@@ -403,16 +403,21 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         <div className="font-semibold text-s font-serif">
                           Rate Plan
                         </div>): null} */}
+                {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                 <div className="font-semibold text-s font-serif">
                   Emp No/Auth Code
                 </div>
+                      ) : null}
               </div>
               <div>
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
-                <div>:</div>
+                {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                <div>:</div>) : null }
               </div>
               <div>
                 <div className="text-s font-serif">
@@ -443,12 +448,14 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                 MedexOrderType.CORPORATE_AGREEMENT ? (
                   <div></div>
                 ) : null}
+                {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                 <div className="text-s font-serif">
                   {" "}
                   {ordersData?.employerInfo?.employeeId
                     ? ordersData?.employerInfo?.employeeId
                     : "--"}
-                </div>
+                </div> ) : null }
               </div>
             </div>
           </div>
@@ -710,33 +717,33 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
               <div className="flex m-2">
                 <div className="flex">
                   <div className="ml-4">
-                    <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
+                    <div className="text-s text-left  font-serif font-bold  text-gray-800 font-serif">
                       Bill Amount
                     </div>
                     {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? (
-                      <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
+                      <div className="text-s text-left  font-serif font-bold  text-gray-800 font-serif">
                         Sponsored Amount
                       </div>
                     ) : null}
                     {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                      <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
+                      <div className="text-s text-left  font-serif font-bold  text-gray-800 font-serif">
                         Total Discount
                       </div>
                     )}
                     {ApiData?.payments || invoiceData?.payments ? (
-                      <div className="text-s  text-right  font-serif font-bold  text-gray-800 font-serif">
+                      <div className="text-s  text-left  font-serif font-bold  text-gray-800 font-serif">
                         Amount Paid
                       </div>
                     ) : null}
                     {ApiData?.payments || invoiceData?.payments ? (
-                      <div className="text-s  text-right font-serif font-bold  text-gray-800 font-serif">
+                      <div className="text-s  text-left font-serif font-bold  text-gray-800 font-serif">
                         Patient Payment
                       </div>
                     ) : null}
                     {localTotalPaidAmount - localTotalPaidAmount ? (
-                      <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
+                      <div className="text-s text-left  font-serif font-bold  text-gray-800 font-serif">
                         Patient Due
                       </div>
                     ) : null}

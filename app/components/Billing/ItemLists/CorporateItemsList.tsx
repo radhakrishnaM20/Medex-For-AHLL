@@ -1132,29 +1132,29 @@ const CorporateItemsList = ({
                           {(ApiData?.status === MedexOrderStatus.CLOSED ||
                             ApiData.status ===
                               MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) &&
-                              ApiData?.orderType ===
-                              MedexOrderType?.CORPORATE_AGREEMENT &&
-                              ApiData?.totalPaidAmount == "0" ? (
-                              <td className="item-center">
-                                <input
-                                  id="default-radio-1"
-                                  type="radio"
-                                  value=""
-                                  name="default-radio"
-                                  className=" w-4 h-4 ml-10 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                                  defaultChecked={
-                                    contest.valueTransfer ===
-                                    ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
-                                  }
-                                  onChange={(e) =>
-                                    getValueTransferredPackage(e, contest)
-                                  }
-                                  disabled={
-                                    disable ||
-                                    ApiData.status ===
-                                      MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
-                                  }
-                                />
+                          ApiData?.orderType ===
+                            MedexOrderType?.CORPORATE_AGREEMENT &&
+                          ApiData?.totalPaidAmount == "0" ? (
+                            <td className=" item-center">
+                              <input
+                                id="default-radio-1"
+                                type="radio"
+                                value=""
+                                name="default-radio"
+                                className="-mt-1 w-4 h-4 ml-10 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                defaultChecked={
+                                  contest.valueTransfer ===
+                                  ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
+                                }
+                                onChange={(e) =>
+                                  getValueTransferredPackage(e, contest)
+                                }
+                                disabled={
+                                  disable ||
+                                  ApiData.status ===
+                                    MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
+                                }
+                              />
                             </td>
                           ) : null}
                         </tr>
@@ -1614,7 +1614,7 @@ const CorporateItemsList = ({
                                   </svg>
                                 </div>
                               </td>
-                              {/* {ApiData?.orderType ===
+                              {ApiData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                                 <td
                                   scope="col"
@@ -1626,9 +1626,9 @@ const CorporateItemsList = ({
                                     ({contest?.sponsorshipInfo?.sponsorship}%)
                                   </span>
                                 </td>
-                              ) : null} */}
+                              ) : null}
 
-                              {/* {ApiData?.orderType ===
+                              {ApiData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {contest?.netValue
@@ -1643,7 +1643,7 @@ const CorporateItemsList = ({
                                     ? Math.round(contest?.netValue)
                                     : "---"}
                                 </td>
-                              )} */}
+                              )}
 
                               {/* {(ApiData?.orderType ===
                                 MedexOrderType.CORPORATE_AGREEMENT &&
