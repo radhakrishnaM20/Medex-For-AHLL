@@ -2417,7 +2417,7 @@ console.log("consentFormBloburl", consentFormBloburl)
         e.target.value ? !ageMonth ? '' : (ageYear <= 124 && e.target.value <= 12) ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
           setOpen(true), e.target.value = '', setAgeMonth(0)) : ''
       } else {
-        if (ageYear <= 125 && e.target.value > 0) {
+        if (ageYear <= 125 && e.target.value > 0 || ageYear <= 125 && e.target.value > 0 && ageDay > 0) {
           setTitleDatavalue("You cannot enter month value")
           setOpen(true)
           setAgeDay(0)
@@ -2446,7 +2446,13 @@ console.log("consentFormBloburl", consentFormBloburl)
         e.target.value ? !ageDay ? '' : (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31) ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
           setOpen(true), e.target.value = '', setAgeDay(0)) : ''
       } else {
-        if (ageYear <= 125 && ageMonth > 0 && e.target.value > 0) {
+        if (ageYear <= 125 && ageMonth > 0 && e.target.value > 0 || ageYear <= 125 && e.target.value > 0) {
+          setTitleDatavalue("You cannot enter day value")
+          setOpen(true)
+          setAgeDay(0)
+          return
+        }
+        if (ageYear <= 125 && e.target.value > 0) {
           setTitleDatavalue("You cannot enter day value")
           setOpen(true)
           setAgeDay(0)
