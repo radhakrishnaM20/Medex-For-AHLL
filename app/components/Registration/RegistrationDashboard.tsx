@@ -2677,7 +2677,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               )}
                           </div>
                           <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
-                              <input className="ml-4" checked={isDateAuthentic} type="checkbox"/>
+                              <input className="ml-4" onClick={()=>{dateAuthentic()}} checked={isDateAuthentic} type="checkbox"/>
                             </div>
                             </div>
                         </div>
@@ -2739,7 +2739,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               )}
                           </div>
                           <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
-                              <input className="ml-4" checked={isDateAuthentic}  type="checkbox"/>
+                              <input className="ml-4" onClick={()=>{dateAuthentic()}} checked={isDateAuthentic}  type="checkbox"/>
                             </div>
                             </div>
                         </div>
@@ -2994,7 +2994,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                     type="text"
                                     name="age"
                                     maxLength={3}
-                                    disabled={disabled}
+                                    disabled={disabled || isDateAuthentic}
                                     placeholder="Age is years"
                                     //disabled={disabled ? disabled : true}
                                     id="age"
@@ -3042,7 +3042,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={disabled}
+                                      disabled={disabled || isDateAuthentic}
                                       //disabled={disabled ? disabled : true}
                                       maxLength={2}
                                       // onChange={(e: any) => {
@@ -3095,7 +3095,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                       type="text"
                                       //disabled={disabled ? disabled : true}
                                       name="age"
-                                      disabled={disabled}
+                                      disabled={disabled || isDateAuthentic}
                                       maxLength={2}
                                       placeholder="Age in Days"
                                       // onChange={(e: any) => {
@@ -3157,7 +3157,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age in years"
-                                    disabled={disabled}
+                                    disabled={disabled || isDateAuthentic}
                                     id="age"
                                     onChange={(e: any) => {
                                       e.target.value <= 125 ? (setAgeYear(e.target.value),
@@ -3203,7 +3203,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled}
+                                      disabled={disabled || isDateAuthentic}
                                       maxLength={2}
                                       placeholder="Age in Months"
                                       // onChange={(e: any) => {
@@ -3256,7 +3256,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled}
+                                      disabled={disabled || isDateAuthentic}
                                       maxLength={2}
                                       placeholder="Age in Days"
                                       // onChange={(e: any) => {
