@@ -156,7 +156,7 @@ const [ relationshipList, setFamilyRelationlist] = useState([])
       console.log(MedexOrderType.CORPORATE_AGREEMENT, "orderType123");
     }
     console.log("primaryUseeeeeeeeeeeeeeeeeeeeeee", primaryUser)
-    console.log(medexUserData, "medexUser?.appUserId");
+  
 
     SetAppUserId(medexUserData?.appUserId);
     SetAppUserDisplayId(medexUserData?.appUserDisplayId);
@@ -206,6 +206,18 @@ const [ relationshipList, setFamilyRelationlist] = useState([])
       registrationFeeStatus:
         medexUserData?.registrationInfo?.registrationFeeStatus,
     });
+
+
+    console.log(medexUserData, "medexUser?.appUserId");
+    let primaryFamily = {
+      medexUID: medexUID,
+      uhId: AppUserDisplayId,
+      fullName: PTitle + " " + FName + " " + MName + " " + LName
+    }
+    console.log("fffffffffffffffffffffffffffffffffff", primaryFamily)
+    setPrimaryUser(primaryFamily)
+
+    familyRelationData(primaryFamily)
   };
 
   function SearchModalViewHandler() {
@@ -228,14 +240,17 @@ const [ relationshipList, setFamilyRelationlist] = useState([])
     getScopesFromPreference();
     getPatientActionsFromPreference();
     getTabsFromPreference();
-    familyRelationData()
+    // familyRelationData()
     // getPatientDeathButtonsFromPreference();
   }, [router]);
 
 
-  const familyRelationData = async()=>{
+  const familyRelationData = async(primaryUser)=>{
+    console.log('calling function')
+    console.log(primaryUser?.medexUID,'primaryUser?.medexUID')
     const memberExist = await iamService.getFamilyTags(primaryUser?.medexUID);
-    console.log("Member Exist", memberExist?.data);
+
+    console.log("Member Exist", memberExist);
     let arr:any = []
 
     memberExist?.data?.familyTag?.family?.map((ele:any) => {
