@@ -200,7 +200,7 @@ export const SampleTransfer = () => {
                 value={sampleIdData}
                 className="w-48 ml-3 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                 onChange={(e) => setSampleIdData(e.target.value)}
-                // onKeyPress={labSampleId}
+                onKeyPress={labSampleId}
                 type="text"
               />
             </div>
