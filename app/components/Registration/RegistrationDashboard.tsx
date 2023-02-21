@@ -1161,7 +1161,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       employerNameId.name = "";
       employerNameId.id = "";
     }
-    else if (e.employerId == "none" && e.employerName == "none") {
+     if (e.employerId == "none" && e.employerName == "none") {
       schemaEmployerInfo = {
         employerName: '',
         employeeId: '',
@@ -1677,11 +1677,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   function validateAadharNumber(e: any) {
     setAadharProofValidation(`${e.target.value.length} /12`);
     if (
-      e.target.value.length != 12 ||
-      e.target.value.startsWith("0") ||
-      e.target.value.startsWith("1")
+     e.target.value.length != 12 || e.target.value.startsWith("0") ||
+     e.target.value.startsWith("1")
     ) {
       //isValidAadhar=false;
+      setValidateIdentificationNumber(false)
+      setAadharValidationMessage("Invalid Aadhar Number")
     } else {
       // return this.validate(aadharNumber);
       let myFunc = (num: any) => Number(num);
@@ -2112,7 +2113,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   return (
     <>
-
       <PatientConsentFormModal
         title="ValueTransfer"
         onClose={onClosed}
@@ -2142,7 +2142,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       </div>
       {/* } */}
 
-      <div className="flex flex-col h-screen">
+      <div className="max-h-[49rem] overflow-y-scroll">
         <div>
 
         </div>
@@ -2401,7 +2401,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               type="text"
                               name="babyOf"
-                              //pattern="^[a-zA-Z]+$"
+                              pattern="[A-Za-z\\s]*"
                               disabled={disabled}
                               id="babyOf"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -2435,8 +2435,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               type="text"
                               name="firstName"
-                              pattern="[a-zA-Z0-9\s]+"
-                              maxLength="12"
+                              pattern="[A-Za-z\\s]*"
+                              maxLength="50"
                               onChangeCapture={(e) => getPatientName(e)}
                               id="firstName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -2464,8 +2464,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 {...field}
                                 type="text"
                                 name="firstName"
-                                pattern="[a-zA-Z0-9\s]+"
-                                maxLength="12"
+                                pattern="[A-Za-z\\s]*"
+                                maxLength="50"
                                 onChangeCapture={(e) => getPatientName(e)}
                                 disabled={disabled}
                                 id="firstName"
@@ -2503,7 +2503,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               type="text"
                               name="middleName"
-                              pattern="[a-zA-Z0-9\s]+"
+                              pattern="[A-Za-z\\s]*"
                               id="middleName"
                               onChangeCapture={(e) => getMiddlename(e)}
                               // onChange={(e) => {
@@ -2537,7 +2537,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               type="text"
                               name="middleName"
-                              pattern="[a-zA-Z0-9\s]+"
+                              pattern="[A-Za-z\\s]*"
                               id="middleName"
                               disabled={disabled}
                               onChangeCapture={(e) => getMiddlename(e)}
@@ -2572,7 +2572,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <input
                               {...field}
                               type="text"
-                              pattern="[a-zA-Z0-9\s]+"
+                              pattern="[A-Za-z\\s]*"
                               name="lastName"
                               maxLength="12"
                               id="lastName"
@@ -2599,7 +2599,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <input
                               {...field}
                               type="text"
-                              pattern="[a-zA-Z0-9\s]+"
+                              pattern="[A-Za-z\\s]*"
                               name="lastName"
                               maxLength="12"
                               disabled={disabled}
@@ -3579,10 +3579,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                   active
-                                    ? "bg-indigo-600 text-white"
-                                    : "text-gray-900"
+                                    ? "hover:bg-indigo-600 text-white bg-gray-200"
+                                    : "text-gray-900 bg-gray-200"
                                 )
                               }
                             >
@@ -3737,12 +3737,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               key={idx}
                               value={item}
                               className={({ active }) =>
-                                classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                  active
-                                    ? "bg-indigo-600 text-white"
-                                    : "text-gray-900"
-                                )
+                              classNames(
+                                "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                active
+                                  ? "hover:bg-indigo-600 text-white bg-gray-200"
+                                  : "text-gray-900 bg-gray-200"
+                              )
                               }
                             >
                               {({ active, selected }) => (
@@ -3865,31 +3865,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           ))}
                         </Combobox.Options>
                       </Combobox>
-
-                      {/* <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            onChange={(e: any) => {
-                              onSelectedArea(e)
-                              getAddressByArea(e);
-                            }}
-                            value={selectedArea?.localityName || field?.value}
-                            // {...setSearchArea(
-                            //   selectedAddress?.localityName || field?.value
-                            // )}
-                            id="area"
-                            type="text"
-                            name="area"
-                            autoComplete="area"
-                            placeholder="area"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                        )}
-                        name="area"
-                        control={control}
-                        rules={{ required: false }}
-                      /> */}
                     </div>
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -4096,12 +4071,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 key={idx}
                                 value={item}
                                 className={({ active }) =>
-                                  classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                    active
-                                      ? "bg-indigo-600 text-white"
-                                      : "text-gray-900"
-                                  )
+                                classNames(
+                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  active
+                                    ? "hover:bg-indigo-600 text-white bg-gray-200"
+                                    : "text-gray-900 bg-gray-200"
+                                )
                                 }
                               >
                                 {({ active, selected }) => (
@@ -4210,13 +4185,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     </li>
                                     {selected && (
                                       <span
-                                        className={classNames(
-                                          "absolute inset-y-0 right-0 flex items-center pr-4",
-                                          active
-                                            ? "text-white"
-                                            : "text-indigo-600"
-                                        )}
-                                      ></span>
+                                      className={classNames(
+                                        "absolute inset-y-0 right-0 flex items-center pr-4",
+                                        active
+                                          ? "text-white"
+                                          : "text-indigo-600"
+                                      )}
+                                    ></span>
                                     )}
                                   </>
                                 )}
@@ -4257,12 +4232,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 key={idx}
                                 value={item}
                                 className={({ active }) =>
-                                  classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                    active
-                                      ? "bg-indigo-600 text-white"
-                                      : "text-gray-900"
-                                  )
+                                classNames(
+                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  active
+                                    ? "hover:bg-indigo-600 text-white bg-gray-200"
+                                    : "text-gray-900 bg-gray-200"
+                                )
                                 }
                               >
 
@@ -4581,12 +4556,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 key={idx}
                                 value={item}
                                 className={({ active }) =>
-                                  classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                    active
-                                      ? "bg-indigo-600 text-white"
-                                      : "text-gray-900"
-                                  )
+                                classNames(
+                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  active
+                                    ? "hover:bg-indigo-600 text-white bg-gray-200"
+                                    : "text-gray-900 bg-gray-200"
+                                )
                                 }
                               >
                                 {({ active, selected }) => (
@@ -4946,7 +4921,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       />
                       {addressValue == "Aadhar Number" ? (
                         <div>
-                          <div className="text-slate-400 text-sm text-right">
+                          <div className="text-slate-400 pt-3 text-sm text-right">
                             {aadharProofValidation}
                           </div>
                           <div
@@ -6070,12 +6045,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               key={idx}
                               value={item}
                               className={({ active }) =>
-                                classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                  active
-                                    ? "bg-indigo-600 text-white"
-                                    : "text-gray-900"
-                                )
+                              classNames(
+                                "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                active
+                                  ? "hover:bg-indigo-600 text-white bg-gray-200"
+                                  : "text-gray-900 bg-gray-200"
+                              )
                               }
                             >
                               {({ active, selected }) => (
@@ -6270,8 +6245,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       />
                     </p>
                   </div>
-                  <div className="float-right">
-                    {/* <div className="flex mt-4">
+
+                  {consentFormBloburl ? (
+
+                    
+
+                    <div className="float-right">
+                      {/* <div className="flex mt-4">
                       <PaperClipIcon
                         className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
                         aria-hidden="true"
@@ -6291,9 +6271,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </button>
                     </div> */}
 
+                    {router?.query?.prismUHId ?  
                     <a className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
+                    :  
+                    <a className="underline" href={consentFormBloburl} target="_blank">View consent form</a> }
 
-                  </div>
+                     
+
+                    </div>
+                  ) : ""}
+
+
+
                 </div>
                 :
                 <div className="flow-root ">
@@ -6330,6 +6319,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     </p>
                   </div>
 
+                  
+
                   <div className="float-right">
                     {schemaData?.appUserInfo?.consentFormUrl ? "bgfhd" :
                       <div className="flex mt-4">
@@ -6356,10 +6347,25 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     }
 
                   </div>
+
+
+                  
                 </div>
               }
-
+               {/* {submitButtonHide && consentFormBloburl ? 
+                         <div className="float-right">
+                          <a
+                          href={
+                            consentFormBloburl
+                          }
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                        view consent form
+                        </a>
+                        </div> : null   } */}
             </div>
+           
           </div>
 
 
