@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html>
 <script>
-let params = (new URL(document.location)).searchParams;
-let medexUID = params.get("medexUID");
+    let params = (new URL(document.location)).searchParams;
+    let medexUID = params.get("medexUID");
+    let token = params.get("token")
     // const params = new URLSearchParams(document.location.search);
-    console.log(medexUID,`params`)
+    console.log(medexUID, token,`params`)
     //   const orderId = params.get("orderId");
     // const medexUID = params.get("medexUID");
 
@@ -13,20 +14,21 @@ let medexUID = params.get("medexUID");
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
 <script>
     function myFunction(status) {
-        const token = localStorage.getItem('exchangeToken');
+        
+        console.log(token,`token123`)
         document.getElementById('buttonsInfo').style.display = 'none'
-      let  body= {
-                isEmailVerified: true
-            }
+        let body = {
+            isEmailVerified: true
+        }
         $.ajax({
-            url: `https://iam.play.medeintegra.dev/users/email/verify/${medexUID}`,     
+            url: `https://iam.play.medeintegra.dev/users/email/verify/${medexUID}`,
             type: "PUT",
             headers: {
                 "Content-type": "application/json",
-                "Authorization":'Bearer'+" "+ token,
+                "Authorization": 'Bearer' + " " + token,
             },
             body,
-            
+
             success: function (data) {
                 if (data?.code === 1) {
                     document.querySelector(".success").innerHTML = `${data.message}`;
@@ -39,7 +41,7 @@ let medexUID = params.get("medexUID");
             },
             error: function (error) {
                 alert("Email validation time expired");
-                console.log(JSON.stringify(error), "Error");
+                console.log(JSON.stringify(error), token, "Error");
             },
         });
     }

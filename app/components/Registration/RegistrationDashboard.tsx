@@ -393,7 +393,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   
     
   <div style="float: right; margin-right:10px; margin-top:20px">
-  <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//emailVerification/emailVerification.html?medexUID={{medexUID}}" style="background-color: #4caf50;
+  <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//emailVerification/emailVerification.html?medexUID={{medexUID}}&token={{authToken}}" style="background-color: #4caf50;
   border: none;
    color: white;
    padding: 10px 25px;
@@ -414,9 +414,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   
     </html>`;
 
+    let token = localStorage.getItem('exchangeToken');
 
     var data: any = {
-      medexUID: medexUID ? medexUID : schemaData?.medexUID
+      medexUID: medexUID ? medexUID : schemaData?.medexUID,
+      authToken:token
     }
     let template = Handlebars.compile(emailTemplate);
 
