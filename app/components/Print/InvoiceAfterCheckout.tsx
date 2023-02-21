@@ -184,7 +184,7 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
           "only "
-        : "";
+        : "only";
     return str;
   }
 
@@ -264,8 +264,8 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
         }
       }
       let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      } Mths ${dateAge > 0 ? dateAge + "Days" : ""} `;
+        monthAge == -1 ? 11 : monthAge 
+      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
       return age;
     }
   };
@@ -725,7 +725,7 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                     </div>
                       ): null}
                     {localTotalPaidAmount - localTotalPaidAmount ? (
-                      <div className="text-s  font-serif font-bold  text-gray-800 font-serif">
+                      <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
                         Patient Due
                       </div>
                     ) : null}

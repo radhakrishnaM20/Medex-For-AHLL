@@ -3472,7 +3472,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                         />
                         {
                           schemaData?.appUserInfo?.communication.isEmailVerified === false ?
-                            <div className="relative rounded-md h-10   col-span-6 sm:col-span-3 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                            <div className="relative  h-10   px-3 py-2 shadow-sm ">
                               <button
                                 type="button"
                                 onClick={() => sendEmail(schemaData?.appUserInfo?.communication.emailId)}
@@ -4263,6 +4263,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                                   )
                                 }
                               >
+
+                                
                                 {({ active, selected }) => (
                                   <>
                                     <li>

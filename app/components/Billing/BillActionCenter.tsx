@@ -506,7 +506,7 @@ const BillActionCenter = ({
           "approval log creation"
         );
         approvalHierarchyId = approvalInfo?.data?.approvalHierarchyLog;
-      });
+      }); 
 
         var retailSource = ` <!DOCTYPE html>
         <html>
@@ -1117,8 +1117,8 @@ const BillActionCenter = ({
           : totalAfterDiscountForEmail,
         amountSponsored: ApiData?.employerToPay,
         amountPaid: ApiData?.totalPaidAmount > 0 ? ApiData?.totalPaidAmount : amountPaidForEmail,
-        amountDue: dueAmountForEmail,
-        refundableAmount: refundableAmountForEmail,
+        amountDue: ApiData?.customerToPay > 0 ? ApiData?.customerToPay : dueAmountForEmail,
+        refundableAmount: ApiData?.refundableAmount > 0 ?  ApiData?.refundableAmount : refundableAmountForEmail,
       },
     };
 
@@ -1129,9 +1129,6 @@ const BillActionCenter = ({
     }
 
     if (tableItemData?.length > 0) {
-      data.orderInfo.totalAmount = ApiData?.totalAmount;
-      data.orderInfo.amountPaid = ApiData?.totalPaidAmount;
-      data.orderInfo.refundableAmount = ApiData?.refundableAmount;
       tableItemData?.map((lineItemsData: any) => {
         data?.orderInfo?.lineItems.push(lineItemsData);
         if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
@@ -1151,7 +1148,7 @@ const BillActionCenter = ({
       });
     }
 
-    console.log(data, "data for order cancellation1111");
+    console.log(data,ApiData?.orderId, "data for order cancellation1111");
 
     var template: any;
     if (ApiData.orderType === MedexOrderType.RETAIL) {
@@ -1164,7 +1161,6 @@ const BillActionCenter = ({
     // }
 
     let finalTemplateData: any = template(data);
-
 
     // let emailBody = {
     //   emails: [
@@ -1709,6 +1705,19 @@ const BillActionCenter = ({
       tempApiData.supportedDocuments.length > 0
     ) {
       let openDate = moment(new Date()).unix();
+
+      let employerToPay=0;
+      let totalAmount=0;
+
+      const tempValueTransferLineItem=tempApiData?.valueTransferInfo?.lineItems
+      for(let i=0;i<tempValueTransferLineItem.length;i++){
+      employerToPay=employerToPay+tempValueTransferLineItem[i]?.sponsorshipAmount
+      totalAmount=totalAmount+tempValueTransferLineItem[i]?.netValue
+      }
+          
+      tempApiData.totalAmount=totalAmount
+      tempApiData.totalAfterDiscount=totalAmount
+      tempApiData.employerToPay=employerToPay;
       (tempApiData.openInfo.openedAt = openDate),
         (tempApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
       tempApiData.status = MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING;
@@ -2018,6 +2027,19 @@ const BillActionCenter = ({
       tempApiData.customerToPay =
         Math.round(tempApiData?.totalAmount) -
         Math.round(tempApiData?.employerToPay);
+
+        let employerToPay=0;
+        let totalAmount=0;
+  
+        const tempValueTransferLineItem=tempApiData?.valueTransferInfo?.lineItems
+        for(let i=0;i<tempValueTransferLineItem.length;i++){
+        employerToPay=employerToPay+tempValueTransferLineItem[i]?.sponsorshipAmount
+        totalAmount=totalAmount+tempValueTransferLineItem[i]?.netValue
+        }
+            
+        tempApiData.totalAmount=totalAmount
+        tempApiData.totalAfterDiscount=totalAmount
+        tempApiData.employerToPay=employerToPay;
       //setApiSchemaData(tempApiData);
       console.log(tempApiData, "passing data in condition 2");
 
@@ -2160,7 +2182,7 @@ const BillActionCenter = ({
                   {{/each}}
               </tbody>
           </table>
-          <h5 style="font-size:16px">Value Transfer to Package: </h5>
+          <h5 style="font-size:16px">Value Transfer To Package: </h5>
           <table style="width: 100%;">
               <thead>
               <tr>

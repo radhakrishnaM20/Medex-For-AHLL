@@ -184,7 +184,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
           "only "
-        : "";
+        : "only";
     return str;
   }
 
@@ -230,35 +230,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     setHeadingName(invoiceTitle);
   }, [invoiceData]);
 
-  // const getAgeFromEpoch = () => {
-  //   let ageInEpoch;
-
-  //   //invoiceData?.customerInfo?.dobInEpoch
-  //   if (invoiceData?.customerInfo?.dobInEpoch) {
-  //     const birthYear =
-  //       // dateNew(invoiceData?.customerInfo?.dobInEpoch)
-  //       new Date(dateNew(invoiceData?.customerInfo?.dobInEpoch)).getFullYear();
-
-  //     const birtyMonth = new Date(
-  //       dateNew(invoiceData?.customerInfo?.dobInEpoch)
-  //     ).getMonth();
-  //     const birtydate = new Date(
-  //       dateNew(invoiceData?.customerInfo?.dobInEpoch)
-  //     ).getDate();
-  //     const today = new Date();
-  //     console.log(birthYear, today, "dates details", birthYear);
-  //     ageInEpoch = today.getFullYear() - birthYear;
-  //     const m = today.getMonth() - birtyMonth;
-  //     if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
-  //       ageInEpoch--;
-  //     }
-  //     ageInEpoch = Number(ageInEpoch);
-  //     setEpochAge(ageInEpoch);
-  //     console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
-  //     return ageInEpoch;
-  //   }
-  // };
-
   const getAgeFromEpoch = (dob: any) => {
     let monthAge: any;
 
@@ -293,8 +264,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         }
       }
       let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      } Mths ${dateAge > 0 ? dateAge + "Days" : ""} `;
+        monthAge == -1 ? 11 : monthAge 
+      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
       return age;
     }
   };
@@ -432,16 +403,21 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         <div className="font-semibold text-s font-serif">
                           Rate Plan
                         </div>): null} */}
+                {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                 <div className="font-semibold text-s font-serif">
                   Emp No/Auth Code
                 </div>
+                      ) : null}
               </div>
               <div>
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
-                <div>:</div>
+                {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                <div>:</div>) : null }
               </div>
               <div>
                 <div className="text-s font-serif">
@@ -472,12 +448,14 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                 MedexOrderType.CORPORATE_AGREEMENT ? (
                   <div></div>
                 ) : null}
+                {ordersData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                 <div className="text-s font-serif">
                   {" "}
                   {ordersData?.employerInfo?.employeeId
                     ? ordersData?.employerInfo?.employeeId
                     : "--"}
-                </div>
+                </div> ) : null }
               </div>
             </div>
           </div>
@@ -765,7 +743,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                       </div>
                     ) : null}
                     {localTotalPaidAmount - localTotalPaidAmount ? (
-                      <div className="text-s text-right  font-serif font-bold  text-gray-800 font-serif">
+                      <div className="text-s text-left  font-serif font-bold  text-gray-800 font-serif">
                         Patient Due
                       </div>
                     ) : null}
