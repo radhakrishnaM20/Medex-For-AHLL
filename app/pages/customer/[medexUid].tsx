@@ -124,10 +124,10 @@ export default function MedexUid() {
   const [familyTag, setFamilyTag] = useState(false);
   const [searchField, setSearchField] = useState(true);
   const [show, setShow] = useState(false)
-const [primaryUser,setPrimaryUser] = useState<any>({MedexUID:null,uhId:null,fullName:null})
+  const [primaryUser, setPrimaryUser] = useState<any>({ medexUID: null, uhId: null, fullName: null })
   const [showFeedbackSlider, setShowFeedbackSlider] = useState<any>();
   //******Get Corporate Data API**********//
-
+const [ relationshipList, setFamilyRelationlist] = useState([])
   const getCorporateInfo = async () => {
     const corpInfo = await sponsorsService.getEmployers();
     const result = JSON.parse(JSON.stringify(corpInfo));
@@ -155,8 +155,9 @@ const [primaryUser,setPrimaryUser] = useState<any>({MedexUID:null,uhId:null,full
       SetOtype(MedexOrderType.CORPORATE_AGREEMENT);
       console.log(MedexOrderType.CORPORATE_AGREEMENT, "orderType123");
     }
-
+    console.log("primaryUseeeeeeeeeeeeeeeeeeeeeee", primaryUser)
     console.log(medexUserData, "medexUser?.appUserId");
+
     SetAppUserId(medexUserData?.appUserId);
     SetAppUserDisplayId(medexUserData?.appUserDisplayId);
     SetMedexUID(medexUserData?.medexUID);
@@ -208,13 +209,13 @@ const [primaryUser,setPrimaryUser] = useState<any>({MedexUID:null,uhId:null,full
   };
 
   function SearchModalViewHandler() {
-    console.log("medexUser",medexUser)
+    console.log("medexUser", medexUser.medexUID)
     let primaryFamily = {
-      medexUID:medexUser?.medexUID,
-      uhId:medexUser?.prismUHID,
-      fullName:PTitle+" "+FName+" "+MName+" "+LName
+      medexUID: medexUID,
+      uhId: AppUserDisplayId,
+      fullName: PTitle + " " + FName + " " + MName + " " + LName
     }
-    console.log("DATA",primaryFamily)
+    console.log("fffffffffffffffffffffffffffffffffff", primaryFamily)
     setPrimaryUser(primaryFamily)
     setSearchField(!searchField);
     setShow(true);
@@ -227,8 +228,24 @@ const [primaryUser,setPrimaryUser] = useState<any>({MedexUID:null,uhId:null,full
     getScopesFromPreference();
     getPatientActionsFromPreference();
     getTabsFromPreference();
+    familyRelationData()
     // getPatientDeathButtonsFromPreference();
   }, [router]);
+
+
+  const familyRelationData = async()=>{
+    const memberExist = await iamService.getFamilyTags(primaryUser?.medexUID);
+    console.log("Member Exist", memberExist?.data);
+    let arr:any = []
+
+    memberExist?.data?.familyTag?.family?.map((ele:any) => {
+      let name = {name:ele.fullName};
+      arr.push(name)
+    });
+    console.log("arr",arr)
+    
+    setFamilyRelationlist(arr)
+  }
 
   // useEffect(() => {
   //   displayuserDetails()
@@ -458,6 +475,25 @@ const [primaryUser,setPrimaryUser] = useState<any>({MedexUID:null,uhId:null,full
                       {Address}
                     </dd>
                   </div>
+                  <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
+                    <dt className="text-sm font-medium text-gray-500">
+                      Family Relation
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+                      {<select
+                        id="relationdata"
+                        name="relationdata"
+                        className="block w-full rounded-md border-gray-300 focus:border-primary-500 focus:ring-primary-500"
+                      >{console.log("relationshiplst",relationshipList)}
+                      {relationshipList?.map((ele:any)=>(
+                        <option> {ele.name}</option>
+                      )
+
+                      )}
+                      
+                      </select>}
+                    </dd>
+                  </div>
                 </dl>
               </div>
             </div>
@@ -586,7 +622,7 @@ const [primaryUser,setPrimaryUser] = useState<any>({MedexUID:null,uhId:null,full
   const classNameForPaidPayment = "bg-surface border-b";
   const classNameForPendingPayment = "bg-yellow-200 border-b";
 
- 
+
 
   const addDepositHandler = () => {
     setShowPatientDeposit(true)
@@ -845,7 +881,8 @@ const [primaryUser,setPrimaryUser] = useState<any>({MedexUID:null,uhId:null,full
                           show={show}
                           setShow={setShow}
                           setSearchField={setSearchField}
-                          familyTag={setFamilyTag}
+                          familyTag={familyTag}
+                          setFamilyTag={setFamilyTag}
                           primaryUser={primaryUser}
                           displayuserDetails={displayuserDetails}
                         />

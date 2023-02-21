@@ -47,7 +47,7 @@ export const SearchCommandPalette = ({
   const router = useRouter();
 
   console.log(router.query,'router')
-
+console.log("ssssssssssssssssssssssssss",primaryUser)
   const searchingHandler = async (event) => {
 
     setQuery(event.target.value);
@@ -106,21 +106,31 @@ export const SearchCommandPalette = ({
     console.log(uhid, 'uhid1');
     const medexUser = await usersService.getUserByUHID(uhid);
     console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmmm", medexUser);
-    if (!familyTag) {
-      if (medexUser) {
-        Router.push(`/customer/${medexUser.medexUID}`);
-      } else {
-        setSelectedUhid(uhid);
-        setNoUserDialog(true);
-        console.log("setNoUserDialog",setNoUserDialog)
-      }
+   if(!familyTag)
+   {
+    if (medexUser) {
+      Router.push(`/customer/${medexUser.medexUID}`);
     } else {
-      console.log("medexUID1111111111111111111111111111", medexUser)
-      setFamilyMemberdata(medexUser);
-    
-      goBackToDashboard(medexUser)
-      setShow(false)
+      setSelectedUhid(uhid);
+      setNoUserDialog(true);
+      console.log("setNoUserDialog",setNoUserDialog)
     }
+   } else{
+    console.log("medexUID1111111111111111111111111111", medexUser)
+    setFamilyMemberdata(medexUser);
+  
+    goBackToDashboard(medexUser)
+    if(familyTag)
+    {
+      Router.push(`/customer/${primaryUser?.medexUID}`);
+    }
+   
+   }
+      
+
+      
+      setShow(false)
+
 
   };
 
@@ -153,6 +163,16 @@ export const SearchCommandPalette = ({
     });
   };
 
+  const addnewpatientRelation = async (e: any) => {
+    setShow(false);
+   setUsersData([]);
+   //Router.push(configService.getUsersRegisterAppUrl());
+ 
+    Router.push(`/customer/${primaryUser?.medexUID}`);
+   
+ };
+
+
   const setRelationshipValue = (e: any) => {
     setRelation(e.target.value);
     console.log("rrrrrrrrrrrrr", e.target.value)
@@ -164,7 +184,7 @@ console.log("primaryUser",primaryUser)
     //  setShow(false)
       if (primaryUser?.medexUID !== familyMember?.medexUID) {
         const memberExist = await iamService.getFamilyTags(primaryUser?.medexUID);
-        console.log("Member Exist", memberExist.data.familyTag);
+        // console.log("Member Exist", memberExist?.data);
          if (memberExist.data.familyTag === null) {
         console.log(memberExist.data.familyTag, 'memberExist.family')
         const familyTag = []
@@ -181,10 +201,10 @@ console.log("primaryUser",primaryUser)
           fullName: primaryUser?.fullName,
           family: familyTag
         }
-        const objfamily = await iamService.postFamilyTags({ ...familySchema }).then(()=>displayuserDetails());
+        const objfamily = await iamService.postFamilyTags({ ...familySchema });
         console.log("family tagging", objfamily)
       }else{
-        console.log(memberExist.data.familyTag.family, 'memberExist.family')
+        console.log(memberExist.data, 'memberExist.family')
         const familyTag = [...memberExist.data.familyTag.family]
       
         const addFamilyMember = {
@@ -200,13 +220,13 @@ console.log("primaryUser",primaryUser)
           fullName: primaryUser?.fullName,
           family: familyTag
         }
-        const objfamily = await iamService.postFamilyTags({ ...familySchema }).then(()=>displayuserDetails())
+        const objfamily = await iamService.postFamilyTags({ ...familySchema })
         console.log("family tagging", objfamily)
       }
       
       setAlertMessage("You Added Family Member Successfully"),
       setAlertMessageStatus(true)
-      Router.push(`/customer/${primaryUser?.medexUID}`);
+     
     }
 
     
@@ -400,11 +420,12 @@ console.log("primaryUser",primaryUser)
                                         <button
                                           type="button"
                                            onClick={(e) => {
-                                            // addnewpatient,
+                                           
                                               Router.push({
                                                 pathname: "/Registrations/registrationDashboard",
                                                 query: { userPhoneNumber: phnNumber, relation: relation, medexUID: primaryUser.medexUID },
                                               });
+                                              addnewpatientRelation
                                           }}
 
                                           className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
