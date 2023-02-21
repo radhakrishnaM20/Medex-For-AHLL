@@ -13,6 +13,7 @@ import { PaperClipIcon } from "@heroicons/react/outline";
 import { DocumentTextIcon } from "@heroicons/react/outline";
 import Loader from "../Billing/Loader";
 import moment from "moment";
+import Router from "next/router";
 import { dateNewr, dateNewc, dateNew } from "../Billing/ReUsableFunctions";
 import DailogBox from "./DailogBox";
 import "react-datepicker/dist/react-datepicker.css";
@@ -354,6 +355,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           const objfamily = await iamService.postFamilyTags({ ...familySchema });
           console.log("family tagging", objfamily)
         }
+        Router.push(`/customer/${patient?.medexUID}`);
       } else {
 
         // setTitleDatavalue("You cannot map primary user to secondary user")
