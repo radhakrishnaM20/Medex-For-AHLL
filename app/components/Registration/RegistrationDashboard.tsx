@@ -307,7 +307,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
 
       const patient = await usersService.getMedexUser(router?.query?.medexUID);
-      parentMedexID = patient?.medexUID;
+      let parentMedexID = patient?.medexUID;
       console.log("parent medexID", parentMedexID)
       console.log("patiemt Details", patient)
       const memberExist = iamService.getFamilyTags(medexUID);

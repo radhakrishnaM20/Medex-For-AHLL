@@ -119,7 +119,7 @@ export const SearchCommandPalette = ({
       setFamilyMemberdata(medexUser);
     
       goBackToDashboard(medexUser)
-
+      setShow(false)
     }
 
   };
@@ -158,7 +158,7 @@ export const SearchCommandPalette = ({
     console.log("rrrrrrrrrrrrr", e.target.value)
   }
 
-
+console.log("primaryUser",primaryUser)
   console.log("relation", relation)
   const goBackToDashboard = async (familyMember: any) => {
     //  setShow(false)
@@ -203,9 +203,10 @@ export const SearchCommandPalette = ({
         const objfamily = await iamService.postFamilyTags({ ...familySchema }).then(()=>displayuserDetails())
         console.log("family tagging", objfamily)
       }
-  
+      
       setAlertMessage("You Added Family Member Successfully"),
       setAlertMessageStatus(true)
+      Router.push(`/customer/${primaryUser?.medexUID}`);
     }
 
     
@@ -399,7 +400,7 @@ export const SearchCommandPalette = ({
                                         <button
                                           type="button"
                                            onClick={(e) => {
-                                            addnewpatient,
+                                            // addnewpatient,
                                               Router.push({
                                                 pathname: "/Registrations/registrationDashboard",
                                                 query: { userPhoneNumber: phnNumber, relation: relation, medexUID: primaryUser.medexUID },

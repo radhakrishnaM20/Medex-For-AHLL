@@ -124,7 +124,7 @@ export default function MedexUid() {
   const [familyTag, setFamilyTag] = useState(false);
   const [searchField, setSearchField] = useState(true);
   const [show, setShow] = useState(false)
-
+const [primaryUser,setPrimaryUser] = useState<any>({MedexUID:null,uhId:null,fullName:null})
   const [showFeedbackSlider, setShowFeedbackSlider] = useState<any>();
   //******Get Corporate Data API**********//
 
@@ -207,7 +207,21 @@ export default function MedexUid() {
     });
   };
 
- 
+  function SearchModalViewHandler() {
+    console.log("medexUser",medexUser)
+    let primaryFamily = {
+      medexUID:medexUser?.medexUID,
+      uhId:medexUser?.prismUHID,
+      fullName:PTitle+" "+FName+" "+MName+" "+LName
+    }
+    console.log("DATA",primaryFamily)
+    setPrimaryUser(primaryFamily)
+    setSearchField(!searchField);
+    setShow(true);
+    setFamilyTag(true)
+  }
+
+
   useEffect(() => {
     displayuserDetails();
     getScopesFromPreference();
@@ -287,7 +301,7 @@ export default function MedexUid() {
           "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
         );
       }
-      if (flowName === MedexOrderType.ADD_DEPOSIT){
+      if (flowName === MedexOrderType.ADD_DEPOSIT) {
         setShowPatientDeposit(true)
       }
 
@@ -296,7 +310,7 @@ export default function MedexUid() {
   };
   const getAgeFromEpoch = (date: any) => {
     return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();
-    };  
+  };
   function classNames(...classes: any) {
     return classes.filter(Boolean).join(" ");
   }
@@ -388,7 +402,7 @@ export default function MedexUid() {
     setShowFeedbackSlider(true);
   };
 
-  const clearData = (e:any)=>{
+  const clearData = (e: any) => {
     setMedexUser([])
   }
   const renderSelectedTab = () => {
@@ -458,7 +472,7 @@ export default function MedexUid() {
                     Customer can avail packages sponsored by the Employer.
                   </p>
                   <button className=" mt-5 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-onClick={clearData}>
+                    onClick={clearData}>
                     Clear Sponsor Data
                   </button>
                 </div>
@@ -552,13 +566,13 @@ onClick={clearData}>
             patientNumber={patientNumber}
           />
         );
-        case TabNames.PatientDeposit:
-          return (
-            <PatientDepositHistory
-              medexUser={medexUser}
-              patientNumber={AppUserId}
-            />
-          );
+      case TabNames.PatientDeposit:
+        return (
+          <PatientDepositHistory
+            medexUser={medexUser}
+            patientNumber={AppUserId}
+          />
+        );
       case TabNames.Appointments:
         return <AppointmentPanel medexUser={medexUser} />;
       case TabNames.Reports:
@@ -572,11 +586,7 @@ onClick={clearData}>
   const classNameForPaidPayment = "bg-surface border-b";
   const classNameForPendingPayment = "bg-yellow-200 border-b";
 
-  function SearchModalViewHandler() {
-    setSearchField(!searchField);
-    setShow(true);
-    setFamilyTag(true)
-  }
+ 
 
   const addDepositHandler = () => {
     setShowPatientDeposit(true)
@@ -716,20 +726,20 @@ onClick={clearData}>
                 ) : null}
                 {
                   medexUser?.appUserInfo?.identificationDetails
-                  ?.isCustomerVip ? (
-                  <div className="flex-shrink-0 flex items-center">
-                    <div
-                      className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                      data-tip="VIP"
-                    >
-                      <img
-                        className="h-6 w-8 px-1 mr-8"
-                        src="/customerType/vip.png"
-                        alt="AHLL"
-                      />
+                    ?.isCustomerVip ? (
+                    <div className="flex-shrink-0 flex items-center">
+                      <div
+                        className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                        data-tip="VIP"
+                      >
+                        <img
+                          className="h-6 w-8 px-1 mr-8"
+                          src="/customerType/vip.png"
+                          alt="AHLL"
+                        />
+                      </div>
                     </div>
-                  </div>
-                ) : null
+                  ) : null
                 }
               </div>
             </div>
@@ -745,7 +755,7 @@ onClick={clearData}>
                 Age | Gender
               </dt>
               <dd className="mt-1 text-sm text-onSurface capitalize">
-              
+
                 {dobInEpochToAge(dateNew(Dob))} | {Gender}
               </dd>
             </div>
@@ -830,14 +840,23 @@ onClick={clearData}>
                         type="button"
                         onClick={SearchModalViewHandler}
                         className="ml-4 w-28 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                      > <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-4 w-4 ml-2"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth={2}
                       >
+                        <SearchCommandPalette
+                          show={show}
+                          setShow={setShow}
+                          setSearchField={setSearchField}
+                          familyTag={setFamilyTag}
+                          primaryUser={primaryUser}
+                          displayuserDetails={displayuserDetails}
+                        />
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-4 w-4 ml-2"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                        >
                           <path
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -928,7 +947,7 @@ onClick={clearData}>
         </div>
 
         <div className=" bg-white p-4 border-b border-gray-200 pb-5 sm:flex sm:items-center sm:justify-between">
-            <div className="w-full grid grid-cols-3 gap-4">
+          <div className="w-full grid grid-cols-3 gap-4">
             <h3 className="text-lg font-medium leading-6 col-span-2 text-gray-900 ml-2 inline-block align-middle">
               Customer Dashboard
             </h3>
@@ -1020,15 +1039,15 @@ onClick={clearData}>
           </div> */}
         </div>
 
-        {showPatientDeposit ? 
-            // <PatientDeposit/> 
-            <div className = "mb-3">
-              <PatientDeposit
-                medexUser = {medexUser}
-              // getPatientData={getPatientData}
-              /> 
-            </div>
-          : 
+        {showPatientDeposit ?
+          // <PatientDeposit/> 
+          <div className="mb-3">
+            <PatientDeposit
+              medexUser={medexUser}
+            // getPatientData={getPatientData}
+            />
+          </div>
+          :
           null
         }
         <div className="mx-auto h-full bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
@@ -1092,12 +1111,7 @@ onClick={clearData}>
           </div>
         </div>
       </div>
-      <SearchCommandPalette
-        show={show}
-        setShow={setShow}
-        setSearchField={setSearchField}
-        familyTag={setFamilyTag}
-      />
+
       <CustomerFeedbackSlider
         show={showFeedbackSlider}
         setShow={setShowFeedbackSlider}
