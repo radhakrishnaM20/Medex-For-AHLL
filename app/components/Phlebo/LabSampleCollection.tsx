@@ -83,7 +83,6 @@ function LabSampleCollection() {
     indexOfLastPost
   );
 
-
   // const filteredArr = currentPostInPage.reduce((acc, current) => {
   //   return acc.find(item => item.sampleId === current.sampleId);
   // })
@@ -113,13 +112,12 @@ function LabSampleCollection() {
 
       setSelectAll(false);
       // setSelectedTests([]);
-      console.log(selectAll,"selectAll")
+      console.log(selectAll, "selectAll");
     }
 
-  
     // });
   };
-console.log(selectedTests, "selectedTests")
+  console.log(selectedTests, "selectedTests");
   const checkOne = (e: any, sample: any) => {
     if (e.target.checked == true) {
       // setAllNotChecked(false);
@@ -159,7 +157,7 @@ console.log(selectedTests, "selectedTests")
       });
     }
 
-    console.log(selectedTests,"selectedTests1")
+    console.log(selectedTests, "selectedTests1");
   };
 
   const barcodeId = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
@@ -686,14 +684,9 @@ console.log(selectedTests, "selectedTests")
         </div>
       </div>
 
-     
-
-
-      
+      <div id="printAllBarcodes" className="hidden">
         {currentPostInPage.map((contest: any) =>
-        
           contest?.sampleId !== null ? (
-            <div id="printAllBarcodes" className="hidden">
             <div className="p-16 m-16">
               <div id={contest?.sampleId} className="  h-12  scale-75  ">
                 <Barcode
@@ -727,12 +720,11 @@ console.log(selectedTests, "selectedTests")
                 <br></br>
               </div>
             </div>
-            </div>
           ) : (
             <div></div>
           )
         )}
-      
+      </div>
     </>
   );
 }
