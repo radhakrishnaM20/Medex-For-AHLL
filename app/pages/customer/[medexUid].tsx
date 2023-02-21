@@ -245,7 +245,7 @@ const [ relationshipList, setFamilyRelationlist] = useState([])
   }, [router]);
 
 
-  const familyRelationData = async(primaryUser)=>{
+  const familyRelationData = async(primaryUser:any)=>{
     console.log('calling function')
     console.log(primaryUser?.medexUID,'primaryUser?.medexUID')
     const memberExist = await iamService.getFamilyTags(primaryUser?.medexUID);
@@ -442,7 +442,7 @@ const [ relationshipList, setFamilyRelationlist] = useState([])
     switch (selectedTab?.name) {
       case TabNames.CUSTOMER_DETAILS:
         return (
-          <div className="grid grid-cols-4 h-full">
+          <div className="grid grid-cols-4">
             <div className="bg-white shadow overflow-hidden mb-4 col-span-4">
               <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
                 <dl className="sm:divide-y sm:divide-gray-200">
@@ -522,10 +522,10 @@ const [ relationshipList, setFamilyRelationlist] = useState([])
                   <p className="mt-1 max-w-2xl text-sm text-gray-500">
                     Customer can avail packages sponsored by the Employer.
                   </p>
-                  <button className=" mt-5 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                    onClick={clearData}>
+                  {/* <button className=" mt-5 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+onClick={clearData}>
                     Clear Sponsor Data
-                  </button>
+                  </button> */}
                 </div>
                 <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
                   <dl className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-">
@@ -646,10 +646,8 @@ const [ relationshipList, setFamilyRelationlist] = useState([])
     //   query: { medexUID: medexUID },
     // });
   }
-
-
   return (
-    <div className="h-screen">
+    <div className="max-h-screen overflow-y-scroll">
       <div className="bg-background h-full w-full">
         {
           // console.log(medexUser, 'medex user data i any')
