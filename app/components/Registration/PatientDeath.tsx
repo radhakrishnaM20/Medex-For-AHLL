@@ -32,12 +32,12 @@ const PatientDeath = () => {
     const [deathReasons, setDeathReasons] = useState([]);
     const [hours, setHours] = useState<any>([]);
     const [minutes, setMinutes] = useState<any>([]);
-    const [deathDateValue, onChange] = useState(new Date());
+    const [deathDateValue, setDeathDateValue] = useState(moment(new Date()).format("dd/mm/yyyy hh:mm -t"));
     const [alertMessage, setAlertMessage] = useState("");
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
 
     var dateValue: any;
-
+    console.log(deathDateValue, "deathDateValue");
     const uploadDeathDocuments = async (event: any) => {
         setLoading(true);
         const file = event.target.files;
@@ -80,6 +80,7 @@ const PatientDeath = () => {
         // setValue(time)
         setPatientDeath({ ...patientDeath, deathInEpoch: moment(time?.$d).unix() });
         // alert(moment(time?.$d).unix());
+        setDeathDateValue(time);
     }
     const getHours = async () => {
         for (let i = 0; i < 24; i++) {
@@ -262,22 +263,30 @@ const PatientDeath = () => {
                                 </div>
                                 <div className="relative col-span-6 sm:col-span-3 px-3 py-2 ">
                                     <div>
-                                    <label
-                                        htmlFor="deactivateType"
-                                        className="absolute -top-2 left-2 -mt-px inline-block  px-1 text-xs font-medium text-gray-900"
-                                    >
-                                        Deactivate Date<span className="text-red-700">*</span>
-                                    </label>
+                                        <label
+                                            htmlFor="deactivateType"
+                                            className="absolute -top-2 left-2 -mt-px inline-block  px-1 text-xs font-medium text-gray-900"
+                                        >
+                                            Deactivate Date<span className="text-red-700">*</span>
+                                        </label>
                                         <Controller
                                             render={({ field }) => (
-                                                <input type="datetime-local" id="deactivate-datetime"
-                                                className="rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
-                                                name="appointment-datetime"
-                                                placeholder='select date and time'
-                                                onChange={(newValue) => {
-                                                    dateHandler(newValue)
-                                                }}
-                                            />
+                                                <input type="datetime-local" id="meeting-time"
+                                                    name="meeting-time"
+                                                    value={deathDateValue}
+                                                    onChange={(newValue) => {
+                                                        dateHandler(newValue)
+                                                    }}
+                                                ></input>
+                                                // <input type="datetime-local" id="deactivate-datetime"
+                                                //     className="rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
+                                                //     name="appointment-datetime"
+                                                //     placeholder='select date and time'
+                                                //     value={deathDateValue}
+                                                //     onChange={(newValue) => {
+                                                //         dateHandler(newValue)
+                                                //     }}
+                                                // />
                                             )}
                                             name="deactivateAt"
                                             control={control}
