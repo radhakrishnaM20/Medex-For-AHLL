@@ -83,7 +83,6 @@ function LabSampleCollection() {
     indexOfLastPost
   );
 
-
   // const filteredArr = currentPostInPage.reduce((acc, current) => {
   //   return acc.find(item => item.sampleId === current.sampleId);
   // })
@@ -113,13 +112,12 @@ function LabSampleCollection() {
 
       setSelectAll(false);
       // setSelectedTests([]);
-      console.log(selectAll,"selectAll")
+      console.log(selectAll, "selectAll");
     }
 
-  
     // });
   };
-console.log(selectedTests, "selectedTests")
+  console.log(selectedTests, "selectedTests");
   const checkOne = (e: any, sample: any) => {
     if (e.target.checked == true) {
       // setAllNotChecked(false);
@@ -159,7 +157,7 @@ console.log(selectedTests, "selectedTests")
       });
     }
 
-    console.log(selectedTests,"selectedTests1")
+    console.log(selectedTests, "selectedTests1");
   };
 
   const barcodeId = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
@@ -477,7 +475,7 @@ console.log(selectedTests, "selectedTests")
                             id=""
                             type="checkbox"
                             value=""
-                            className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                            className="w-4 h-4 text-blue-600  border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                             onChange={(e: any) => checkAll(e, getOrders)}
                             // checked={allNotChecked}
                           />
@@ -549,7 +547,7 @@ console.log(selectedTests, "selectedTests")
                                     id="default-checkbox"
                                     type="checkbox"
                                     value=""
-                                    className="w-4 h-4 text-gray-300 bg-gray-100 border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                    className="w-4 h-4 text-gray-300  border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                                     onChange={(e: any) => checkOne(e, contest)}
                                     disabled={true}
                                     // defaultChecked={true}
@@ -561,7 +559,7 @@ console.log(selectedTests, "selectedTests")
                                     id="default-checkbox"
                                     type="checkbox"
                                     value=""
-                                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                    className="w-4 h-4 text-blue-600  border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                                     onChange={(e: any) => checkOne(e, contest)}
                                     // disabled={selectedTests?.sampleId}
                                     // defaultChecked={selectedTests?.sampleId}
@@ -686,14 +684,9 @@ console.log(selectedTests, "selectedTests")
         </div>
       </div>
 
-     
-
-
-      
+      <div id="printAllBarcodes" className="hidden">
         {currentPostInPage.map((contest: any) =>
-        
           contest?.sampleId !== null ? (
-            <div id="printAllBarcodes" className="hidden">
             <div className="p-16 m-16">
               <div id={contest?.sampleId} className="  h-12  scale-75  ">
                 <Barcode
@@ -727,12 +720,11 @@ console.log(selectedTests, "selectedTests")
                 <br></br>
               </div>
             </div>
-            </div>
           ) : (
             <div></div>
           )
         )}
-      
+      </div>
     </>
   );
 }

@@ -13,6 +13,7 @@ import { PaperClipIcon } from "@heroicons/react/outline";
 import { DocumentTextIcon } from "@heroicons/react/outline";
 import Loader from "../Billing/Loader";
 import moment from "moment";
+import Router from "next/router";
 import { dateNewr, dateNewc, dateNew } from "../Billing/ReUsableFunctions";
 import DailogBox from "./DailogBox";
 import "react-datepicker/dist/react-datepicker.css";
@@ -312,7 +313,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
 
       const patient = await usersService.getMedexUser(router?.query?.medexUID);
-      parentMedexID = patient?.medexUID;
+      let parentMedexID = patient?.medexUID;
       console.log("parent medexID", parentMedexID)
       console.log("patiemt Details", patient)
       const memberExist = iamService.getFamilyTags(medexUID);
@@ -359,6 +360,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           const objfamily = await iamService.postFamilyTags({ ...familySchema });
           console.log("family tagging", objfamily)
         }
+        Router.push(`/customer/${patient?.medexUID}`);
       } else {
         setAlertMessage("You cannot tag yourself")
         setAlertMessageStatus(true);
@@ -379,7 +381,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         centerName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       },
     };
-    sendEmail(schemaPassing?.appUserInfo?.communication.emailId, medexUID)
+    if (router?.query?.userPhoneNumber) {
+      sendEmail(schemaPassing?.appUserInfo?.communication.emailId, medexUID)
+    }
     communicationService.sendSMS(smsSchema);
     setMedexUID(medexUID);
     settingRoutesAfterRegistration(medexUID);
@@ -393,7 +397,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   
     
   <div style="float: right; margin-right:10px; margin-top:20px">
-  <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//emailVerification/emailVerification.html?medexUID={{medexUID}}" style="background-color: #4caf50;
+  <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//emailVerification/emailVerification.html?medexUID={{medexUID}}&token={{authToken}}" style="background-color: #4caf50;
   border: none;
    color: white;
    padding: 10px 25px;
@@ -414,9 +418,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   
     </html>`;
 
+    let token = localStorage.getItem('exchangeToken');
 
     var data: any = {
-      medexUID: medexUID ? medexUID : schemaData?.medexUID
+      medexUID: medexUID ? medexUID : schemaData?.medexUID,
+      authToken: token
     }
     let template = Handlebars.compile(emailTemplate);
 
@@ -710,7 +716,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       incomeGroup: e.incomeGroup,
       isCurrentAddressPermanent: true,
       isConsentGiven: isConsentGiven,
-      isDateAuthentic:isDateAuthentic,
+      isDateAuthentic: isDateAuthentic,
       consentFormUrl: consentFormBloburl,
       communication: {
         emailId: e.emailId,
@@ -768,7 +774,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (schemaData.appUserInfo.fdeFeedback) {
       fdeFeedback = schemaData.appUserInfo.fdeFeedback
     }
-    if(schemaData.appUserInfo.consentFormUrl){
+    if (schemaData.appUserInfo.consentFormUrl) {
       consentFormUrl = schemaData.appUserInfo.consentFormUrl
     }
 
@@ -1503,7 +1509,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             : null,
         documents:
           editStatus === "true" ? schemaData?.employerInfo?.documents : null,
-          consentFormUrl:
+        consentFormUrl:
           editStatus === "true" ? schemaData?.appUserInfo?.consentFormUrl : null,
       });
       if (schemaData?.appUserInfo?.title == "Baby") {
@@ -1919,13 +1925,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const SponsorClear = () => {
     setClearSponsorDetails(true);
   }
- const [consentTemplate,setConsentTemplate] = useState("")
+  const [consentTemplate, setConsentTemplate] = useState("")
   const templateFunc = async () => {
     const res = await iamService.getPreferenceByPreferenceType("REGISTRATION_CONCENT_FORM")
     setConsentTemplate(res?.preferenceInfo?.template)
   }
 
-let signatureURL=''
+  let signatureURL = ''
 
 
 
@@ -1939,9 +1945,9 @@ let signatureURL=''
     customerSignature: schemaData?.appUserInfo?.firstName
 
   };
-  
-  
-  
+
+
+
   console.log(data, "data")
   const template: any = Handlebars.compile(consentTemplate);
 
@@ -1950,11 +1956,11 @@ let signatureURL=''
 
   const acceptConsent = async () => {
 
-    console.log("signatureURL",signatureURL);
+    console.log("signatureURL", signatureURL);
     let consentFormFrame = document.getElementById("consentFormFrame");
-    let frameContent = "<!DOCTYPE html>"+consentFormFrame.contentWindow.document.documentElement.innerHTML+"</html>";
-    console.log("frameContent",frameContent);
-    
+    let frameContent = "<!DOCTYPE html>" + consentFormFrame.contentWindow.document.documentElement.innerHTML + "</html>";
+    console.log("frameContent", frameContent);
+
     // let objreplace=finalConsentTemplate.replace(new RegExp('<img id="sig-image"  />'),match=>{return `' <img id="sig-image" src=${signatureURL} />'`})
     // const data = {
     //   photoid: "123",
@@ -1971,13 +1977,13 @@ let signatureURL=''
       file: frameContent,
     };
     const uploadResult = await blobService.uploadDocStringToBlob(frameContent);
-    console.log('uploadResult',uploadResult)
+    console.log('uploadResult', uploadResult)
     const result = JSON.parse(JSON.stringify(uploadResult));
     setBlobUrl(result.data.data.blobUrl);
     console.log(result.data.data.blobUrl, "result.data.data.blobUrl")
     setConsentFormBloburl(result.data.data.blobUrl);
   }
-console.log("consentFormBloburl", consentFormBloburl)
+  console.log("consentFormBloburl", consentFormBloburl)
   const submitHide = (e: any) => {
     console.log(e.target.checked, "sxdcfg");
     if (e.target.checked) {
@@ -2076,7 +2082,7 @@ console.log("consentFormBloburl", consentFormBloburl)
     } else {
       setAuthenticatedDOB(true)
     }
-    
+
     //}
 
   }, [ageYear, ageMonth, ageDay])
@@ -2102,7 +2108,7 @@ console.log("consentFormBloburl", consentFormBloburl)
 
   const dateAuthentic = () => {
     setIsDateAuthentic(!isDateAuthentic);
-    setAgeYear(0),setAgeMonth(0),setAgeDay(0)
+    setAgeYear(0), setAgeMonth(0), setAgeDay(0)
   }
   console.log(isDateAuthentic, "hbdtdthshtd")
 
@@ -2621,200 +2627,201 @@ console.log("consentFormBloburl", consentFormBloburl)
                       </div>
                     )}
 
+
 {router?.query?.prismUHId ? (
-                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-6 gap-6">
-                        <div className="flex"> 
-                          <div className="col-span-6 sm:col-span-6">
-                            <label
-                              htmlFor="date-of-birth"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Date of Birth
-                              <span className="text-red-700">*</span>
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="date"
-                                  name="dobInEpoch"
-                                  disabled={disabled}
-                                  id="dateEnd"
-                                  max={new Date().toISOString().split("T")[0]}
-                                  onChange={(e) => {
-                                    getAge(e.target.value),
-                                    setIsDateAuthentic(true),
-                                      setGeneralDetails({
-                                        ...generalDetails,
-                                        dob: e.target.value,
-                                        dobInEpoch: moment(
-                                          e.target.value
-                                        ).unix(),
-                                      });
-                                    field.onChange(
-                                      moment(e.target.value).unix()
-                                    );
-                                  }}
+  <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+    <div className="grid grid-cols-6 gap-6">
+    <div className="flex"> 
+      <div className="col-span-6 sm:col-span-6">
+        <label
+          htmlFor="date-of-birth"
+          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+        >
+          Date of Birth
+          <span className="text-red-700">*</span>
+        </label>
+        <Controller
+          render={({ field }) => (
+            <input
+              {...field}
+              type="date"
+              name="dobInEpoch"
+              disabled={disabled}
+              id="dateEnd"
+              max={new Date().toISOString().split("T")[0]}
+              onChange={(e) => {
+                getAge(e.target.value),
+                setIsDateAuthentic(true),
+                  setGeneralDetails({
+                    ...generalDetails,
+                    dob: e.target.value,
+                    dobInEpoch: moment(
+                      e.target.value
+                    ).unix(),
+                  });
+                field.onChange(
+                  moment(e.target.value).unix()
+                );
+              }}
 
-                                  value={dateValue}
-                                  onBlur={(e)=>AgeValidationFun(e)}
-                                  className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                />
-                              )}
-                              name="dobInEpoch"
-                              control={control}
-                              rules={{ required: true }}
-                            />
-                            {errors.dobInEpoch &&
-                              errors.dobInEpoch.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-sm pt-3"
-                                >
-                                  Date of Birth is required
-                                </p>
-                              )}
-                          </div>
-                          <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
-                              <input className="ml-4" onClick={()=>{dateAuthentic()}} checked={isDateAuthentic} type="checkbox"/>
-                            </div>
-                            </div>
-                        </div>
-                      </div>
-                    ) : (newDateSelected ? (
-                        <>
-                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-6 gap-6">
-                          <div className="flex">
-                          <div className="col-span-6 sm:col-span-6"  >
-                            <label
-                              htmlFor="date-of-birth"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Date of Birth
-                              <span className="text-red-700">*</span>
-                            </label>
+              value={dateValue}
+              onBlur={(e)=>AgeValidationFun(e)}
+              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+            />
+          )}
+          name="dobInEpoch"
+          control={control}
+          rules={{ required: true }}
+        />
+        {errors.dobInEpoch &&
+          errors.dobInEpoch.type === "required" && (
+            <p
+              role="alert"
+              className="text-red-500 text-sm pt-3"
+            >
+              Date of Birth is required
+            </p>
+          )}
+      </div>
+      <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+          <input className="ml-4" onClick={()=>{dateAuthentic()}} checked={isDateAuthentic} type="checkbox"/>
+        </div>
+        </div>
+    </div>
+  </div>
+) : (newDateSelected ? (
+    <>
+  <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+    <div className="grid grid-cols-6 gap-6">
+      <div className="flex">
+      <div className="col-span-6 sm:col-span-6"  >
+        <label
+          htmlFor="date-of-birth"
+          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+        >
+          Date of Birth
+          <span className="text-red-700">*</span>
+        </label>
 
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="date"
-                                  name="dobInEpoch"
-                                  value={dateValue}
-                                  disabled={disabled}
-                                  //id="dobInEpoch"
-                                  id="dateEnd"
-                                  max={new Date().toISOString().split("T")[0]}
-                                  onChange={(e) => {
-                                    // CalculateDOB(e.target.value),
-                                    getAge(e.target.value),
-                                    setIsDateAuthentic(true),
-                                      setGeneralDetails({
-                                        ...generalDetails,
-                                        dob: e.target.value,
-                                        dobInEpoch: moment(
-                                          e.target.value
-                                        ).unix(),
-                                      }),
-                                      setNewDateSelected(false)
-                                  }}
-                                  onBlur={(e) => AgeValidationFun(e)}
-                                  className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                />
-                              )}
-                              name="dobInEpoch"
-                              control={control}
-                              rules={{ required: dateValue ? false : true }}
-                            />
-                            {errors.dateValue &&
-                              errors.dateValue.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-sm pt-3"
-                                >
-                                  Date of Birth is required
-                                </p>
-                              )}
-                          </div>
-                          <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
-                              <input className="ml-4" onClick={()=>{dateAuthentic()}} checked={isDateAuthentic}  type="checkbox"/>
-                            </div>
-                            </div>
-                        </div>
-                      
-                      </div>
-                      </>
-                    ) : (
-                      <>
-                      <div className="relative  col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-6 gap-6 ">
-                        <div className="flex">
-                          <div className="col-span-6 sm:col-span-6"  >
-                            <label
-                              htmlFor="date-of-birth"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Date of Birth
-                              <span className="text-red-700">*</span>
-                            </label>
+        <Controller
+          render={({ field }) => (
+            <input
+              {...field}
+              type="date"
+              name="dobInEpoch"
+              value={dateValue}
+              disabled={disabled}
+              //id="dobInEpoch"
+              id="dateEnd"
+              max={new Date().toISOString().split("T")[0]}
+              onChange={(e) => {
+                // CalculateDOB(e.target.value),
+                getAge(e.target.value),
+                setIsDateAuthentic(true),
+                  setGeneralDetails({
+                    ...generalDetails,
+                    dob: e.target.value,
+                    dobInEpoch: moment(
+                      e.target.value
+                    ).unix(),
+                  }),
+                  setNewDateSelected(false)
+              }}
+              onBlur={(e) => AgeValidationFun(e)}
+              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+            />
+          )}
+          name="dobInEpoch"
+          control={control}
+          rules={{ required: dateValue ? false : true }}
+        />
+        {errors.dateValue &&
+          errors.dateValue.type === "required" && (
+            <p
+              role="alert"
+              className="text-red-500 text-sm pt-3"
+            >
+              Date of Birth is required
+            </p>
+          )}
+      </div>
+      <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+          <input className="ml-4" onClick={()=>{dateAuthentic()}} checked={isDateAuthentic}  type="checkbox"/>
+        </div>
+        </div>
+    </div>
+  
+  </div>
+  </>
+) : (
+  <>
+  <div className="relative  col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+    <div className="grid grid-cols-6 gap-6 ">
+    <div className="flex">
+      <div className="col-span-6 sm:col-span-6"  >
+        <label
+          htmlFor="date-of-birth"
+          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+        >
+          Date of Birth
+          <span className="text-red-700">*</span>
+        </label>
 
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="date"
-                                  name="dobInEpoch"
-                                  //value={dateValue}
-                                  //id="dobInEpoch"
-                                  required
-                                  id="dateEnd"
-                                  disabled={disabled}
-                                  max={new Date().toISOString().split("T")[0]}
-                                  onChange={(e) => {
-                                    getAge(e.target.value),
-                                    setIsDateAuthentic(true)
-                                      setGeneralDetails({
-                                        ...generalDetails,
-                                        dob: e.target.value,
-                                        dobInEpoch: moment(
-                                          e.target.value
-                                        ).unix(),
+        <Controller
+          render={({ field }) => (
+            <input
+              {...field}
+              type="date"
+              name="dobInEpoch"
+              //value={dateValue}
+              //id="dobInEpoch"
+              required
+              id="dateEnd"
+              disabled={disabled}
+              max={new Date().toISOString().split("T")[0]}
+              onChange={(e) => {
+                getAge(e.target.value),
+                setIsDateAuthentic(true)
+                  setGeneralDetails({
+                    ...generalDetails,
+                    dob: e.target.value,
+                    dobInEpoch: moment(
+                      e.target.value
+                    ).unix(),
 
-                                      });
+                  });
 
-                                    //  field.value = { dateValue }
-                                  }}
-                                  onBlur={(e)=>AgeValidationFun(e)}
-                                  //  
-                                  className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                />
-                              )}
-                              name="dobInEpoch"
-                              control={control}
-                              rules={{ required: dateValue ? false : true }}
-                            />
-                            {errors.dateValue &&
-                              errors.dateValue.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-sm pt-3"
-                                >
-                                  Date of Birth is required
-                                </p>
-                              )}
-                          </div>
-                          <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
-                              <input className="" onClick={()=>{dateAuthentic()}} checked={isDateAuthentic} type="checkbox"/>
-                            </div>
-                        </div>
-                        </div>
-                       
-                      </div>
-                      </>
-                    )
-                    )}
+                //  field.value = { dateValue }
+              }}
+              onBlur={(e)=>AgeValidationFun(e)}
+              //  
+              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+            />
+          )}
+          name="dobInEpoch"
+          control={control}
+          rules={{ required: dateValue ? false : true }}
+        />
+        {errors.dateValue &&
+          errors.dateValue.type === "required" && (
+            <p
+              role="alert"
+              className="text-red-500 text-sm pt-3"
+            >
+              Date of Birth is required
+            </p>
+          )}
+      </div>
+      <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+          <input className="" onClick={()=>{dateAuthentic()}} checked={isDateAuthentic} type="checkbox"/>
+        </div>
+    </div>
+    </div>
+   
+  </div>
+  </>
+)
+)}
                     {babyField ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
@@ -4237,7 +4244,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 }
                               >
 
-                                
+
                                 {({ active, selected }) => (
                                   <>
                                     <li>
@@ -6319,30 +6326,28 @@ console.log("consentFormBloburl", consentFormBloburl)
 
                   <div className="float-right">
                     {schemaData?.appUserInfo?.consentFormUrl ? "bgfhd" :
-                     <div className="flex mt-4">
-                     <DocumentTextIcon
-                       className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                       aria-hidden="true"
-                     />
-                     <a
-                       // href={
-                       //   schemaData?.employerInfo.documents?.[0]?.url
-                       // }
-                       target="_blank"
-                       rel="noreferrer"
-                     >
+                      <div className="flex mt-4">
+                        <DocumentTextIcon
+                          className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                          aria-hidden="true"
+                        />
+                        <a
+                          // href={
+                          //   schemaData?.employerInfo.documents?.[0]?.url
+                          // }
+                          target="_blank"
+                          rel="noreferrer"
+                        >
 
-                     </a>
-                     <button
-                       onClick={() => setPatientConsentModal(true)}
-                       type="button"
-                     >
-                       Consent Form
-                     </button>
-                   </div>
+                        </a>
+                        <button
+                          onClick={() => setPatientConsentModal(true)}
+                          type="button"
+                        >
+                          Consent Form
+                        </button>
+                      </div>
                     }
-
-     
 
                   </div>
 
