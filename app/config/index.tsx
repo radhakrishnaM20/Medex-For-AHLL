@@ -41,7 +41,10 @@ class CONFIG {
           searchUserByPhoneNumber: "prism/users/search",
           getUserByUhid: "users/prism/user/get",
           pushToPrism: "prism/users/push",
-          createUserByMedexUID:"orders/createUserByMedexUID"
+          createUserByMedexUID:"orders/createUserByMedexUID",
+          family:"users/family/tags/add",
+          getFamilyMember:"users/family/tags"
+
         },
         employers: {
           getEmployers: "employers",
@@ -84,8 +87,11 @@ class CONFIG {
         },
         approvingAuthorities:{
           approvingAuthorityList: "approval/hierarchy/list"
+        },
+        familyTags:{
+          tagsAdd:"tags/add",
+          tags:"tags"
         }
-
       },
     };
   }
