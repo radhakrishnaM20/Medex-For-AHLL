@@ -28,10 +28,10 @@ function BulkRegistration() {
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
 
-  const [schemaData, setSchemaData] = useState<any>({})
+  const [schemaData, setSchemaData] = useState<any>([])
   let schemaGeneralDetails;
   let permanentAddress;
-  let tempSchemaData;
+  let tempSchemaData:any;
   let schemaEmployerInfo;
 
   const processData = (dataString: any) => {
@@ -63,94 +63,106 @@ function BulkRegistration() {
           list.push(obj);
         }
       }
-
-      const invalidDataList: any = [];
-      const validDataList: any = [];
-
-      for (let i = 0; i < list?.length; i++) {
-        if (
-          !list[i]?.PhoneNo?.length ||
-          !list[i]?.AgreementName.length ||
-          !list[i]?.DateOfBirth?.length ||
-          !list[i]?.Email?.length ||
-          !list[i]?.FirstName?.length ||
-          !list[i]?.EmpCode?.length
-        ) {
-          invalidDataList.push(list[i]);
-
-        } else {
-          validDataList.push(list[i]);
-
-          schemaGeneralDetails = {
-            title: list[i].Salutation,
-            mobileNumber: list[i].PhoneNo,
-            altMobileNumber: "",
-            firstName: list[i].FirstName,
-            lastName: list[i].LastName,
-            middleName: list[i].MiddleName,
-            age: "",
-            ageDay: "",
-            ageMonth: "",
-            ageYear: "",
-            dobInEpoch: "",
-            gender: list[i].Gender,
-            dob: list[i].DateOfBirth,
-            bloodGroup: "",
-            WorkSector: "",
-            citizenship: "",
-            incomeGroup: "",
-            isCurrentAddressPermanent: true,
-            isConsentGiven: "",
-            isDateAuthentic: "",
-            communication: {
-              emailId: list[i].Email,
-            }
-          };
-          permanentAddress = {
-            address: list[i].Address,
-            location: "",
-            area: list[i].Area,
-            city: list[i].City,
-            state: list[i].State,
-            country: "",
-            pincode: "",
-          };
-          schemaEmployerInfo = {
-            employerName: "",
-            employeeId: list[i].EmpCode,
-            employerId: "",
-            documents: "",
-          };
-
-          tempSchemaData = {
-            appUserInfo: {
-              ...schemaGeneralDetails,
-              permanentAddress: permanentAddress,
-            },
-            employerInfo: schemaEmployerInfo,
-          };
-
-          setSchemaData(tempSchemaData);
-          console.log("tempSchema", tempSchemaData)
-          console.log("schemaGeneralDetails", schemaGeneralDetails)
-          console.log("permanentAddress", permanentAddress)
-        }
-
-
+      if(list?.length){
+        addDataFromExcel(list)
       }
 
-      console.log(validDataList, invalidDataList, "valid and invalid");
 
-      console.log(list, "excel data list");
+      console.log(list,'list of obj')
 
-      setTableData(validDataList);
-      console.log("list of data", list);
+
+  
+
     }
   };
 
 
+  const addDataFromExcel=(list:any)=>{
+    console.log(list,'list in for loop')
+    const invalidDataList: any = [];
+    const validDataList: any = [];
+    const schemaForRegistration:any=[]
+    for (let i = 0; i < list?.length-1; i++) {
+      if (
+        !list[i]?.PhoneNo?.length ||
+        !list[i]?.AgreementName.length ||
+        !list[i]?.DateOfBirth?.length ||
+        !list[i]?.Email?.length ||
+        !list[i]?.FirstName?.length ||
+        !list[i]?.EmpCode?.length
+      ) {
+        invalidDataList.push(list[i]);
 
-  console.log("schemaData", schemaData)
+      } else {
+        validDataList.push(list[i]);
+
+        schemaGeneralDetails = {
+          title: list[i].Salutation,
+          mobileNumber: list[i].PhoneNo,
+          altMobileNumber: "",
+          firstName: list[i].FirstName,
+          lastName: list[i].LastName,
+          middleName: list[i].MiddleName,
+          age: "",
+          ageDay: "",
+          ageMonth: "",
+          ageYear: "",
+          dobInEpoch: "",
+          gender: list[i].Gender,
+          dob: list[i].DateOfBirth,
+          bloodGroup: "",
+          WorkSector: "",
+          citizenship: "",
+          incomeGroup: "",
+          isCurrentAddressPermanent: true,
+          isConsentGiven: "",
+          isDateAuthentic: "",
+          communication: {
+            emailId: list[i].Email,
+          }
+        };
+        permanentAddress = {
+          address: list[i].Address,
+          location: "",
+          area: list[i].Area,
+          city: list[i].City,
+          state: list[i].State,
+          country: "",
+          pincode: "",
+        };
+        schemaEmployerInfo = {
+          employerName: "",
+          employeeId: list[i].EmpCode,
+          employerId: "",
+          documents: "",
+        };
+
+        tempSchemaData = {
+          appUserInfo: {
+            ...schemaGeneralDetails,
+            permanentAddress: permanentAddress,
+          },
+          employerInfo: schemaEmployerInfo,
+        };
+        // const addToSchemaData:any=[]
+        schemaForRegistration.push(tempSchemaData)
+        // schemaData.push({...tempSchemaData})
+
+        console.log("tempSchema", tempSchemaData)
+        console.log("schemaGeneralDetails", schemaGeneralDetails)
+        console.log("permanentAddress", permanentAddress)
+
+      }
+
+    }
+
+    setTableData(validDataList);
+    setSchemaData(schemaForRegistration)
+  }
+
+
+
+  console.log("schemaData for registrion", schemaData)
 
   useEffect(() => {
     getCamps();
