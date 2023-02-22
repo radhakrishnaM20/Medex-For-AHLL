@@ -32,7 +32,10 @@ const PatientDeath = () => {
     const [deathReasons, setDeathReasons] = useState([]);
     const [hours, setHours] = useState<any>([]);
     const [minutes, setMinutes] = useState<any>([]);
-    const [deathDateValue, setDeathDateValue] = useState(moment(new Date()).format("dd/mm/yyyy hh:mm -t"));
+    var now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+
+    const [deathDateValue, setDeathDateValue] = useState(now.toISOString().slice(0, 16)); //moment(new Date()).format("DD/MM/yyyy hh:mm")
     const [alertMessage, setAlertMessage] = useState("");
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
 
@@ -80,7 +83,21 @@ const PatientDeath = () => {
         // setValue(time)
         setPatientDeath({ ...patientDeath, deathInEpoch: moment(time?.$d).unix() });
         // alert(moment(time?.$d).unix());
-        setDeathDateValue(time);
+        console.log(moment(time?.$d), time, "length");
+        var now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+
+       let nowEpoch= moment(now.toISOString().slice(0, 16)).unix();
+       let DeathDateTime= moment(time?.$d).unix();
+       if(nowEpoch<=DeathDateTime)
+       {
+        console.log(JSON.stringify(moment(time?.$d)),nowEpoch,DeathDateTime, "deathDateValue1");
+        alert(JSON.stringify(moment(time?.$d).toISOString().slice(0, 16)));
+       }
+       else{
+        console.log(JSON.stringify(time?.$d),nowEpoch,DeathDateTime, "deathDateValue11");
+       }
+       setDeathDateValue(moment(time?.$d).toISOString().slice(0, 16));
     }
     const getHours = async () => {
         for (let i = 0; i < 24; i++) {
@@ -273,9 +290,8 @@ const PatientDeath = () => {
                                             render={({ field }) => (
                                                 <input type="datetime-local" id="meeting-time"
                                                     name="meeting-time"
-                                                    value={deathDateValue}
-                                                    onChange={(newValue) => {
-                                                        dateHandler(newValue)
+                                                    onChange={(e) => {
+                                                        dateHandler(e)
                                                     }}
                                                 ></input>
                                                 // <input type="datetime-local" id="deactivate-datetime"
