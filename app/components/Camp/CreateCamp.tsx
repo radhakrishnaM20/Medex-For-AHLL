@@ -13,7 +13,7 @@ import { Combobox } from "@headlessui/react";
 import Select from "react-select";
 import { Item } from "rc-menu";
 import campService from "../../services/camp.service";
-import { dateNew } from "../Billing/ReUsableFunctions";
+import { dateNew, dateNewc, dateNewr } from "../Billing/ReUsableFunctions";
 
 function CreateCamp() {
   const router: any = useRouter();
@@ -33,6 +33,8 @@ function CreateCamp() {
   const [selectedCorporateName, setSelectedCorporateName] = useState();
   const [fromDate, setFromDate] = useState<any>();
   const [toDate, setToDate] = useState<any>();
+  const [dobForShow, setDobForShow] = useState<any>();
+  const [dobForShowTwo, setDobForShowTwo] = useState<any>();
   const [selectedCorporateInfo, setSelectedCorporateInfo] = useState({
     employerId: "",
     employerName: "",
@@ -130,6 +132,11 @@ function CreateCamp() {
 
   const setDataByCampId = (data: any) => {
     console.log(data, "naiomi campbell");
+
+    const fromDateInDateFormat= dateNewc(new Date(data?.fromDate))
+    setDobForShow(fromDateInDateFormat)
+    
+    console.log(fromDateInDateFormat,'fromDateInDateFormat')
     setSchemaDataForCamp(data);
     setGetManPowerData(data.mapPower);
     setGetMaterialData(data.material);
@@ -213,7 +220,7 @@ function CreateCamp() {
     packagesByAgreementId(selectedAgreement?.[0]?.agreementId);
   };
 
-  console.log(startDateFromEdit, endDateFromEdit, "dates from edit");
+  console.log((startDateFromEdit), endDateFromEdit, "dates from edit");
 
   console.log(agreementDetails, "agreement details");
 
@@ -240,17 +247,27 @@ function CreateCamp() {
     setSelectedPackageList(selectedPackageList || []);
   };
 
+  const dobFun = (e: any) =>{
+    setDobForShow(e.target.value);
+    console.log(e.target.value,"thisfromthebottom")
+  }
+  const dobFuntwo = (e: any) =>{
+    setDobForShowTwo(e.target.value);
+  }
+  console.log(dobForShow, "setDobForShow")
+  console.log(dobForShowTwo, "setDobForShowTwo")
   const onSubmit = (e: any) => {
+    console.log(e.formDate, "bananannanana")
     fromDateInUnix = moment(e.fromDate).unix();
     setFromDate(fromDateInUnix);
     toDateInUnix = moment(e.toDate).unix();
     setToDate(toDateInUnix);
     console.log(fromDateInUnix, toDateInUnix, "unix date formats");
-    console.log(fromDate, toDate, "clientRequirement");
 
     const tempCreateCampSchema = {
       campName: e.campName,
       fromDate: fromDateInUnix,
+      dob:dobForShow,
       toDate: toDateInUnix,
       campLocation: e.campLocation,
       campSize: e.campSize,
@@ -286,6 +303,7 @@ function CreateCamp() {
       "is editable from router",
       typeof router.query.isEditable
     );
+
     reset({
       campName: isEditable == "true" ? schemaDataForCamp?.campName : null,
       fromDate: isEditable === "true" ? schemaDataForCamp?.fromDate : null,
@@ -308,17 +326,12 @@ function CreateCamp() {
     });
   };
 
-  if (isEditable === "true") {
-    dateValue = dateNew(
-      moment(schemaDataForCamp?.fromDate * 1000).unix()
-    );
-  }
 
   const resetData = (data: any) => {
-    console.log(data, "data to reset");
+    console.log(data?.fromDate, "data to reset");
     reset({
       campName: data?.campName,
-      fromDate: data?.fromDate,
+      fromDate: data?.dobForShow,
       toDate: data?.toDate,
       campSize: data?.campSize,
       campLocation: data?.campLocation,
@@ -378,7 +391,9 @@ function CreateCamp() {
                     id="fromDate"
                     name="fromDate"
                     type="date"
-                    value={dateValue}
+                    value={dobForShow}
+                    onChangeCapture={(e) => {dobFun(e)}}
+                    disabled={!editFeature}
                   />
                 )}
                 name="fromDate"
@@ -403,7 +418,10 @@ function CreateCamp() {
                     id="toDate"
                     name="toDate"
                     type="date"
-                    placeholder="Doe"
+                    onChangeCapture={(e) => {dobFuntwo(e)}}
+                    value={dobForShow}
+                    placeholder="Camp To Date"
+                    disabled={!editFeature}
                   />
                 )}
                 name="toDate"
@@ -433,8 +451,8 @@ function CreateCamp() {
                     id="campSize"
                     name="campSize"
                     type="text"
-                    placeholder="Jane"
-                    disabled={!isEditable}
+                    placeholder="Camp Size"
+                    disabled={!editFeature}
                   />
                 )}
                 name="campSize"
@@ -459,7 +477,8 @@ function CreateCamp() {
                     id="campLocation"
                     name="campLocation"
                     type="text"
-                    placeholder="Doe"
+                    placeholder="Camp Location"
+                    disabled={!editFeature}
                   />
                 )}
                 name="campLocation"
@@ -486,6 +505,7 @@ function CreateCamp() {
                     onChange={selectRegion}
                     value={region}
                     placeholder="Region"
+                    isDisabled={!editFeature}
                     styles={{
                       control: (baseStyles, state) => ({
                         ...baseStyles,
@@ -528,6 +548,7 @@ function CreateCamp() {
                     value={selectedFacilities}
                     name="performingCenters"
                     placeholder="Performing Centers"
+                    isDisabled={!editFeature}
                     isMulti
                     styles={{
                       control: (baseStyles, state) => ({
@@ -569,6 +590,7 @@ function CreateCamp() {
                     value={selectedCorporateName}
                     name="corporateName"
                     placeholder="Corporate Name"
+                    isDisabled={!editFeature}
                     styles={{
                       control: (baseStyles, state) => ({
                         ...baseStyles,
@@ -605,7 +627,7 @@ function CreateCamp() {
                     id="agreementName"
                     onChange={handleAgreementName}
                     name="agreementName"
-                    isDisabled={isEditable}
+                    isDisabled={!editFeature}
                     value={selectedAgreementName}
                     getOptionLabel={(option: any) => option.agreementName}
                     getOptionValue={(option) => option.agreementId}
@@ -645,6 +667,7 @@ function CreateCamp() {
                     onChange={handlePackageName}
                     id="packageName"
                     name="packageName"
+                    isDisabled={!editFeature}
                     value={selectedPackageList}
                     getOptionLabel={(option: any) => option.package?.skuName}
                     getOptionValue={(option) => option.package?.skuId}
@@ -685,6 +708,7 @@ function CreateCamp() {
                     onChange={handleCorporateSpoc}
                     value={selectedCorporateSpoc}
                     name="corporateSpoc"
+                    isDisabled={!editFeature}
                     placeholder="Corporate SPOC"
                     styles={{
                       control: (baseStyles, state) => ({
@@ -720,6 +744,7 @@ function CreateCamp() {
                     onChange={handleAhllSpoc}
                     id="ahllSpoc"
                     value={selectedAhllSpoc}
+                    isDisabled={!editFeature}
                     name="ahllSpoc"
                     placeholder="Ahll SPOC"
                     styles={{
