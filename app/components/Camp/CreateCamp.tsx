@@ -13,9 +13,10 @@ import { Combobox } from "@headlessui/react";
 import Select from "react-select";
 import { Item } from "rc-menu";
 import campService from "../../services/camp.service";
+import { dateNew } from "../Billing/ReUsableFunctions";
 
 function CreateCamp() {
-  const router = useRouter();
+  const router: any = useRouter();
   const createSchemaFormat = campCreationSchema;
   const [getManPowerData, setGetManPowerData] = useState([]);
   const [getEquipmentData, setGetEquipmentData] = useState([]);
@@ -48,7 +49,9 @@ function CreateCamp() {
   const [corporateSpocList, setCorporateSpocList] = useState({});
   const [existingCampData, setExistingCampData] = useState<any>({});
   const [schemaDataForCamp, setSchemaDataForCamp] = useState<any>();
-  const [editFeature, setEditFeature] = useState<any>(false);
+  const [editFeature, setEditFeature] = useState<any>(true);
+  const [startDateFromEdit, SetStartDateFromEdit] = useState<any>();
+  const [endDateFromEdit, SetEndDateFromEdit] = useState<any>();
 
   const {
     handleSubmit,
@@ -69,8 +72,9 @@ function CreateCamp() {
     { value: "Texas", label: "Texas" },
   ];
 
-  let toDateInUnix: any
-  let fromDateInUnix: any
+  let toDateInUnix: any;
+  let fromDateInUnix: any;
+  let dateValue: any;
 
   const getFacilityList = async () => {
     const callingFacilityList = await iamService.getFacilities();
@@ -125,7 +129,7 @@ function CreateCamp() {
   };
 
   const setDataByCampId = (data: any) => {
-    console.log(data?.packageInfo, "naiomi campbell");
+    console.log(data, "naiomi campbell");
     setSchemaDataForCamp(data);
     setGetManPowerData(data.mapPower);
     setGetMaterialData(data.material);
@@ -137,12 +141,14 @@ function CreateCamp() {
     setSelectedAgreementName(data?.agreementInfo);
     setSelectedPackageList(data?.packageInfo);
     setSelectedCorporateName(data?.corporateInfo);
-    setSelectedAhllSpoc(data?.ahllSpoc)
-    setSelectedCorporateSpoc(data?.corporateSpoc)
+    setSelectedAhllSpoc(data?.ahllSpoc);
+    setSelectedCorporateSpoc(data?.corporateSpoc);
     SetRegion(data?.region);
-    console.log(toDate,fromDate, "data to reset this one");
-    if (router?.query?.isEditable) {
-      setEditFeature(true);
+    SetStartDateFromEdit(data?.fromDate);
+    SetEndDateFromEdit(data?.toDate);
+    console.log(toDate, fromDate, "data to reset this one");
+    if (router?.query?.isEditable == false) {
+      setEditFeature(false);
       resetData(data);
     }
     if (router?.query?.isEditable === "false") {
@@ -207,6 +213,8 @@ function CreateCamp() {
     packagesByAgreementId(selectedAgreement?.[0]?.agreementId);
   };
 
+  console.log(startDateFromEdit, endDateFromEdit, "dates from edit");
+
   console.log(agreementDetails, "agreement details");
 
   const handlePackageName = (selectedPackageList: any) => {
@@ -233,9 +241,9 @@ function CreateCamp() {
   };
 
   const onSubmit = (e: any) => {
-     fromDateInUnix = moment(e.fromDate).unix();
+    fromDateInUnix = moment(e.fromDate).unix();
     setFromDate(fromDateInUnix);
-     toDateInUnix = moment(e.toDate).unix();
+    toDateInUnix = moment(e.toDate).unix();
     setToDate(toDateInUnix);
     console.log(fromDateInUnix, toDateInUnix, "unix date formats");
     console.log(fromDate, toDate, "clientRequirement");
@@ -300,6 +308,12 @@ function CreateCamp() {
     });
   };
 
+  if (isEditable === "true") {
+    dateValue = dateNew(
+      moment(schemaDataForCamp?.fromDate * 1000).unix()
+    );
+  }
+
   const resetData = (data: any) => {
     console.log(data, "data to reset");
     reset({
@@ -338,6 +352,7 @@ function CreateCamp() {
                     id="campName"
                     name="campName"
                     type="text"
+                    disabled={!editFeature}
                     placeholder="Jane"
                   />
                 )}
@@ -363,6 +378,7 @@ function CreateCamp() {
                     id="fromDate"
                     name="fromDate"
                     type="date"
+                    value={dateValue}
                   />
                 )}
                 name="fromDate"
@@ -402,6 +418,8 @@ function CreateCamp() {
             </div>
           </div>
 
+          {console.log(isEditable, "is editable statuis")}
+
           <div className="flex flex-wrap -mx-3 mb-6">
             <div className="w-full md:w-1/3 px-3 mb-6 md:mb-0">
               <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
@@ -416,6 +434,7 @@ function CreateCamp() {
                     name="campSize"
                     type="text"
                     placeholder="Jane"
+                    disabled={!isEditable}
                   />
                 )}
                 name="campSize"
