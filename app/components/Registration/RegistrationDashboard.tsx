@@ -2138,7 +2138,7 @@ console.log("consentFormBloburl", consentFormBloburl)
       </div>
       {/* } */}
 
-      <div className="max-h-[49rem] overflow-y-scroll">
+      <div className="flex flex-col h-screen overflow-scroll ">
         <div>
 
         </div>
