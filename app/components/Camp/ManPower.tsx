@@ -28,6 +28,19 @@ function ManPower({setGetManPowerData,getManPowerData}:any) {
 
   };
 
+  const manPowerArr = [
+    {value: "Registration"},
+    {value: "Vitals"},
+    {value: "Blood-Sample Collection"},
+    {value: "ECG"},
+    {value: "PFT"},
+    {value: "X-RAY"},
+    {value: "Opthal"},
+    {value: "Audio"},
+    {value: "Ultra Sound"},
+    {value: "Floor Management"}
+  ];
+
 
   return (
     <div>
@@ -49,9 +62,12 @@ function ManPower({setGetManPowerData,getManPowerData}:any) {
                     (manPowerData.manPower = e.target.value)
                   }
                 >
-                  <option value="New Mexico"> New Mexico</option>
-                  <option value="Missouri">Missouri</option>
-                  <option value="Texas">Texas</option>
+                  <option value="select" hidden>Select</option>
+                  {manPowerArr?.map((list: any, idx: any) => (
+                    <option key={idx} value={list.value}>
+                      {list?.value}
+                    </option>
+                  ))}
                 </select>
                 <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
                   <svg

@@ -23,6 +23,18 @@ function Equipment({getEquipmentData,setGetEquipmentData}:any) {
         setEquipmentData(tempManPower);
     
       };
+
+      const equipmentArr = [
+        {value: "Laptop"},
+        {value: "Bar code Printer"},
+        {value: "ECG"},
+        {value: "PFT Machine + Laptop"},
+        {value: "X-Ray Machine - Vendor"},
+        {value: "Auto Refractomater - Vendor"},
+        {value: "Pure Tone Audiometry - Vendor"},
+        {value: "USG Machine - Vendor"},
+      ];
+
   return (
     <div className=" border">
       <div>
@@ -43,9 +55,13 @@ function Equipment({getEquipmentData,setGetEquipmentData}:any) {
                     (equipmentData.equipment = e.target.value)
                   }
                 >
-                  <option value="New Mexico"> New Mexico</option>
-                  <option value="Missouri">Missouri</option>
-                  <option value="Texas">Texas</option>
+                  <option value="Select" hidden>Select</option>
+                  {equipmentArr?.map((list: any, idx:any) => (
+                    <option key={idx} value={list.value}>
+                      {list.value}
+                    </option>
+                  ))}
+                  
                 </select>
                 <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
                   <svg
