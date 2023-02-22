@@ -29,6 +29,7 @@ function LabSampleCollection() {
   const [patientConsentModal, setPatientConsentModal] = useState(false);
   const [blobUrl, setBlobUrl] = useState({});
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
+  const [printAllBarcodesArray, setPrintAllBarcodesArray] = useState([])
   // const [allNotChecked,setAllNotChecked] = useState(false)
 
   // console.log(allNotChecked,"allNotChecked");
@@ -38,14 +39,25 @@ function LabSampleCollection() {
   const router = useRouter();
   let orderDisplayId = router?.query?.orderDisplayId;
 
+
+
+
   const printAll = () => {
+    // printArray();
     const printContents = document.getElementById("printAllBarcodes").innerHTML;
+
+
     const originalContents = document.body.innerHTML;
     document.body.innerHTML = printContents;
     window.print();
     document.body.innerHTML = originalContents;
     location.reload();
+   
   };
+
+
+
+
   const printOne = (sampleId) => {
     const printContents = document.getElementById(sampleId).innerHTML;
     const originalContents = document.body.innerHTML;
@@ -208,11 +220,16 @@ function LabSampleCollection() {
         }
       }
       setSelectedTests([...selectedTests]);
+
+
+
+          console.log(printAllBarcodesArray,"printAllBarcodesArray")
     });
 
     setGetOrders([...selectedTests]);
 
     collectSamples();
+
   };
 
   const collectSamples = async () => {
@@ -357,10 +374,35 @@ function LabSampleCollection() {
     setConsentForms(false);
   };
 
+
+// const printArray =()=>{
+  let printSamplesArray = []
+  currentPostInPage.map((item:any)=>{
+    const filter = printSamplesArray.filter((e)=>e.sampleId===item.sampleId)
+    if(filter.length==0) 
+    printSamplesArray.push(item)
+    // setPrintAllBarcodesArray(printSamplesArray);
+    console.log(printSamplesArray,"printSamplesArray")
+    // return printSamplesArray;
+
+  })
+// };
+  
+
+
+
+
+
+
+
   useEffect(() => {
     templateFunc();
-    AllTestSamples();
+    AllTestSamples(); 
+   
+
   }, [orderDisplayId]);
+
+
 
   return (
     <>
@@ -685,8 +727,10 @@ function LabSampleCollection() {
       </div>
 
       <div id="printAllBarcodes" className="hidden">
-        {currentPostInPage.map((contest: any) =>
+        
+        {printSamplesArray.map((contest: any) =>
           contest?.sampleId !== null ? (
+          
             <div className="p-16 m-16">
               <div id={contest?.sampleId} className="  h-12  scale-75  ">
                 <Barcode
@@ -725,6 +769,7 @@ function LabSampleCollection() {
           )
         )}
       </div>
+      
     </>
   );
 }
