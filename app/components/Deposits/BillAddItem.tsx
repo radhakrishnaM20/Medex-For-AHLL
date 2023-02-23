@@ -208,6 +208,7 @@ const BillAddItem = ({
     console.log(tableItemData, "tableItemData while adding");
     setSubFilterData([]);
     setSkuFilterList([]);
+    setSearchKey('')
     return tableItemData;
   };
 
