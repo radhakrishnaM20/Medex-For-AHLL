@@ -458,7 +458,10 @@ const BillAddItem = ({
     }
     setSubFilterData([])
     setFilterData([])
+    setSearchKey('')
   }
+
+  console.log('search keuy',searchKey)
 
   const settingAllRateCard = async () => {
     const getRateCardSku = await ratecardService.rateCardSkuByText(
