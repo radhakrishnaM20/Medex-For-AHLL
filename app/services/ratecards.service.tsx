@@ -28,6 +28,26 @@ class Ratecards {
         });
     }
 
+    getSkuFromGroupId(
+        rateCardIds: any,
+        skuGroupId:any
+    ){
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.ratecards.allRateCardSkus}?ratecardIds=${rateCardIds}&skuGroupId=${skuGroupId}`,
+        });
+    }
+    getSkuFromGroupAndSubGroupId(
+        rateCardIds: any,
+        skuGroupId:any,
+        skuSubGroupId:any
+    ){
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.ratecards.allRateCardSkus}?ratecardIds=${rateCardIds}&skuGroupId=${skuGroupId}&skuSubGroupId${skuSubGroupId}`,
+        });
+    }
+
     rateCardSkuGroup(rateCardIds: any) {
         return axios({
             method: HTTP_METHODS.GET,

@@ -1529,13 +1529,14 @@ const OrderStatus = () => {
         );
       case TabNames.CASH_ACKNOWLEDGE:
         return (
-          <div className="bg-white overflow-y-scroll max-h-[50rem]">
-            <div className="p-3 shadow-md border mx-1 mt-1">
-              <div className="font-semibold text-md text-gray-800">Cash Denominations </div>
-              <div className="grid grid-cols-2 my-6 gap-2 ">
-                {denominations.map((denomination, idx: any) => (
-                  <div className="items-center" key={idx}>
-                    <div className="flex flex-row justify-between">
+          <div className="overflow-y-scroll max-h-[50rem]">
+            <div className="grid grid-cols-2 gap-4">
+            <div className="bg-white border shadow-md rounded m-2">
+              <div className="font-semibold text-md text-gray-800 ml-2">Cash Denominations </div>
+              <div className="">
+                 {denominations.map((denomination, idx: any) => (
+                    <div className="" key={idx}>
+                      <div className="grid grid-cols-2 gap-4 mt-2 ml-2">
                       <div className="mr-1">
                         <label
                           htmlFor="last-name"
@@ -1568,7 +1569,7 @@ const OrderStatus = () => {
                               denomination.varient
                             );
                           }}
-                          className="lg:-ml-[34rem] block w-28 h-8 -mt-1 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                          className="block w-28 h-8 mt-1 lg:-ml-32 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                         />
                         {denomination?.count !== 0 && (
                           <span className="ml-4 text-gray-600">
@@ -1578,11 +1579,11 @@ const OrderStatus = () => {
                           </span>
                         )}
                       </div>
+                      </div>
                     </div>
-                  </div>
                 ))}
               </div>
-              <div className="text-gray-600 -mt-3">
+              <div className="text-gray-600 m-2">
                 Total Denominations Count : {denominationCount}
               </div>
               {flag && (
@@ -1610,12 +1611,10 @@ const OrderStatus = () => {
                 </div>
               )}
             </div>
-            {/* "bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" */}
-            {/*================== Cash Denomination Ends===============*/}
-            <div className="grid grid-cols-3 gap-2 mx-1 pt-2">
-              <div className=" border shadow-md h-48 p-6 rounded text-center mb-5">
+            <div className="bg-white border shadow-md rounded mx-1 m-2">
+              <div className="text-center mb-5">
                 <div>
-                  <h1 className=" text-gray-600 text-base leading-tight font-medium mb-2 -mt-4">
+                  <h1 className=" text-gray-600 text-base leading-tight font-medium mb-2 mt-4">
                     Collected Cash
                   </h1>
                   {/* <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹  ${ orderCashPerDay.perDayOrdersAmountInCash } `}</p> */}
@@ -1647,7 +1646,7 @@ const OrderStatus = () => {
                 </div>
               </div>
               {flag && (
-                <div className=" border h-56  p-5 shadow-md rounded">
+                <div className=" border h-56  p-5 shadow-md rounded lg:m-10">
                   <div className="text-center pt-5">
                     <h1 className=" text-gray-600 text-base leading-tight font-medium ">
                       Please Enter Available Cash In Desk
@@ -1687,7 +1686,9 @@ const OrderStatus = () => {
               )}
               <AlertMesseages message={message} open={open} setOpen={setOpen} />
             </div>
-
+            </div>
+            {/* "bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" */}
+            {/*================== Cash Denomination Ends===============*/}
             {tableFalg && fmFlag ? (
               <div className="mx-2 shadow-md rounded">
                 <div className="ml-2">
@@ -1836,7 +1837,7 @@ const OrderStatus = () => {
             )}
 
             {tableFalg && getAcknowledgementsState?.length > 0 ? (
-              <div className="col-span-2 min-h-full">
+              <div className="col-span-2 min-h-full lg:mb-20">
                 <div className="my-0 mx-4">
                   <div className="flex flex-col">
                     <div className="overflow-y-scroll overflow-x-auto sm:-mx-6 lg:-mx-11 mb-6">

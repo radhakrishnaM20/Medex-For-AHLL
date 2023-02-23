@@ -200,7 +200,6 @@ function CreateCamp() {
     setSelectedCorporateInfo(selectedCorporateInfo);
     setCorporateSpocList(selectedCorporate.contactInfo);
   };
-  console.log(selectedCorporateInfo, "selectedCorporateInfo  ");
 
   console.log(corporateSpocList, "corporateSpocList");
 

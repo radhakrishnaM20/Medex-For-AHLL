@@ -597,15 +597,15 @@ function MedeXAppShell({
             <div className="w-full mx-auto px-4 py-2 sm:px-6 lg:px-8 border-b overflow-hidden">
               <div className="relative flex justify-between xl:grid xl:grid-cols-12 lg:gap-8">
                 <div
-                  className="min-w-0 flex-1 md:px-8 lg:px-0 xl:col-span-8"
+                  className="min-w-0 flex-1 md:px-8 lg:px-0 xl:col-span-8 bg-red-900 mt-2"
                   onClick={() => SearchModalViewHandler()}
-                >
+                 >
                   <div className="flex-1 flex cursor-pointer">
                     <form
                       className="w-full flex md:ml-0"
                       action="#"
                       method="GET"
-                    >
+                     >
                       <label htmlFor="search-field" className="sr-only">
                         Search for Customer by Mobile Number Or UHID
                       </label>
@@ -719,13 +719,13 @@ function MedeXAppShell({
               </div>
             </div>
 
-            <main className="flex-1 overflow-scroll">{children}</main>
+            <main className="flex-1 overflow-scroll w-full">{children}</main>
           </Popover>
         </div>
       </div>
     </div>
   ) : (
-    <main className="flex-1">{children}</main>
+    <main className="w-full flex-1 overflow-scroll">{children}</main>
   );
 }
 

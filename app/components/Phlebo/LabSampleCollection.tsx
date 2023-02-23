@@ -29,6 +29,9 @@ function LabSampleCollection() {
   const [patientConsentModal, setPatientConsentModal] = useState(false);
   const [blobUrl, setBlobUrl] = useState({});
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
+  // const [allNotChecked,setAllNotChecked] = useState(false)
+
+  // console.log(allNotChecked,"allNotChecked");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -80,6 +83,11 @@ function LabSampleCollection() {
     indexOfLastPost
   );
 
+  // const filteredArr = currentPostInPage.reduce((acc, current) => {
+  //   return acc.find(item => item.sampleId === current.sampleId);
+  // })
+  // console.log(filteredArr,"resultArr")
+
   let checked: boolean;
 
   const checkAll = (e: any, allSamples: any) => {
@@ -104,12 +112,15 @@ function LabSampleCollection() {
 
       setSelectAll(false);
       // setSelectedTests([]);
+      console.log(selectAll, "selectAll");
     }
+
     // });
   };
-
+  console.log(selectedTests, "selectedTests");
   const checkOne = (e: any, sample: any) => {
     if (e.target.checked == true) {
+      // setAllNotChecked(false);
       checked = true;
       setSelectAll(true);
       getOrders.map((items: any) => {
@@ -124,6 +135,7 @@ function LabSampleCollection() {
       tempSelectedTests.push(sample);
       setSelectedTests(tempSelectedTests);
     } else {
+      // setAllNotChecked(false);
       checked = false;
       selectedTests.map((items: any) => {
         if (items?.fulfillmentId === sample?.sample) {
@@ -144,6 +156,8 @@ function LabSampleCollection() {
         }
       });
     }
+
+    console.log(selectedTests, "selectedTests1");
   };
 
   const barcodeId = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
@@ -461,8 +475,9 @@ function LabSampleCollection() {
                             id=""
                             type="checkbox"
                             value=""
-                            className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                            className="w-4 h-4 text-blue-600  border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                             onChange={(e: any) => checkAll(e, getOrders)}
+                            // checked={allNotChecked}
                           />
                         </th>
                         <th
@@ -532,7 +547,7 @@ function LabSampleCollection() {
                                     id="default-checkbox"
                                     type="checkbox"
                                     value=""
-                                    className="w-4 h-4 text-gray-300 bg-gray-100 border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                    className="w-4 h-4 text-gray-300  border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                                     onChange={(e: any) => checkOne(e, contest)}
                                     disabled={true}
                                     // defaultChecked={true}
@@ -544,7 +559,7 @@ function LabSampleCollection() {
                                     id="default-checkbox"
                                     type="checkbox"
                                     value=""
-                                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                    className="w-4 h-4 text-blue-600  border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                                     onChange={(e: any) => checkOne(e, contest)}
                                     // disabled={selectedTests?.sampleId}
                                     // defaultChecked={selectedTests?.sampleId}

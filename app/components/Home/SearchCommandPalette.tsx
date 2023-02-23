@@ -9,6 +9,8 @@ import usersService from "../../services/users.service";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import AlertMesseages from "../Billing/AlertMesseages";
+import moment from "moment";
+import { dateNewr, dateNewc, dateNew } from "../Billing/ReUsableFunctions";
 
 import MedexUid from "../../pages/customer/[medexUid]";
 
@@ -47,7 +49,7 @@ export const SearchCommandPalette = ({
   const router = useRouter();
 
   console.log(router.query,'router')
-
+console.log("ssssssssssssssssssssssssss",primaryUser)
   const searchingHandler = async (event) => {
 
     setQuery(event.target.value);
@@ -106,21 +108,31 @@ export const SearchCommandPalette = ({
     console.log(uhid, 'uhid1');
     const medexUser = await usersService.getUserByUHID(uhid);
     console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmmm", medexUser);
-    if (!familyTag) {
-      if (medexUser) {
-        Router.push(`/customer/${medexUser.medexUID}`);
-      } else {
-        setSelectedUhid(uhid);
-        setNoUserDialog(true);
-        console.log("setNoUserDialog",setNoUserDialog)
-      }
+   if(!familyTag)
+   {
+    if (medexUser) {
+      Router.push(`/customer/${medexUser.medexUID}`);
     } else {
-      console.log("medexUID1111111111111111111111111111", medexUser)
-      setFamilyMemberdata(medexUser);
-    
-      goBackToDashboard(medexUser)
-
+      setSelectedUhid(uhid);
+      setNoUserDialog(true);
+      console.log("setNoUserDialog",setNoUserDialog)
     }
+   } else{
+    console.log("medexUID1111111111111111111111111111", medexUser)
+    setFamilyMemberdata(medexUser);
+  
+    goBackToDashboard(medexUser)
+    if(familyTag)
+    {
+      Router.push(`/customer/${primaryUser?.medexUID}`);
+    }
+   
+   }
+      
+
+      
+      setShow(false)
+
 
   };
 
@@ -153,18 +165,28 @@ export const SearchCommandPalette = ({
     });
   };
 
+  const addnewpatientRelation = async (e: any) => {
+    setShow(false);
+   setUsersData([]);
+   //Router.push(configService.getUsersRegisterAppUrl());
+ 
+    Router.push(`/customer/${primaryUser?.medexUID}`);
+   
+ };
+
+
   const setRelationshipValue = (e: any) => {
     setRelation(e.target.value);
     console.log("rrrrrrrrrrrrr", e.target.value)
   }
 
-
+console.log("primaryUser",primaryUser)
   console.log("relation", relation)
   const goBackToDashboard = async (familyMember: any) => {
     //  setShow(false)
       if (primaryUser?.medexUID !== familyMember?.medexUID) {
         const memberExist = await iamService.getFamilyTags(primaryUser?.medexUID);
-        console.log("Member Exist", memberExist.data.familyTag);
+        // console.log("Member Exist", memberExist?.data);
          if (memberExist.data.familyTag === null) {
         console.log(memberExist.data.familyTag, 'memberExist.family')
         const familyTag = []
@@ -181,10 +203,10 @@ export const SearchCommandPalette = ({
           fullName: primaryUser?.fullName,
           family: familyTag
         }
-        const objfamily = await iamService.postFamilyTags({ ...familySchema }).then(()=>displayuserDetails());
+        const objfamily = await iamService.postFamilyTags({ ...familySchema });
         console.log("family tagging", objfamily)
       }else{
-        console.log(memberExist.data.familyTag.family, 'memberExist.family')
+        console.log(memberExist.data, 'memberExist.family')
         const familyTag = [...memberExist.data.familyTag.family]
       
         const addFamilyMember = {
@@ -200,12 +222,13 @@ export const SearchCommandPalette = ({
           fullName: primaryUser?.fullName,
           family: familyTag
         }
-        const objfamily = await iamService.postFamilyTags({ ...familySchema }).then(()=>displayuserDetails())
+        const objfamily = await iamService.postFamilyTags({ ...familySchema })
         console.log("family tagging", objfamily)
       }
-  
+      
       setAlertMessage("You Added Family Member Successfully"),
       setAlertMessageStatus(true)
+     
     }
 
     
@@ -399,11 +422,12 @@ export const SearchCommandPalette = ({
                                         <button
                                           type="button"
                                            onClick={(e) => {
-                                            addnewpatient,
+                                           
                                               Router.push({
                                                 pathname: "/Registrations/registrationDashboard",
                                                 query: { userPhoneNumber: phnNumber, relation: relation, medexUID: primaryUser.medexUID },
                                               });
+                                              addnewpatientRelation
                                           }}
 
                                           className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
@@ -455,7 +479,7 @@ export const SearchCommandPalette = ({
                                 ""
                               )}
                             </div>
-
+                            {console.log(activeOption, "activeOption")}
                             {activeOption && (
                               <div className="hidden text-secondary-700  hover:text-black h-full w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
                                 <div className="flex-none p-6 text-center">
@@ -481,18 +505,8 @@ export const SearchCommandPalette = ({
                                     <dt className="col-end-1 font-semibold text-gray-900">
                                       D.O.B
                                     </dt>
-                                    <dd className="truncate">
-                                      {/* {activeOption.appUserInfo?.age} */}
-                                      {/* {moment
-                                      .unix(
-                                        moment(activeOption?.dob).format("X")
-                                      )
-                                      .format("ll")} */}
-                                      {activeOption?.dob.split(" ")[5] + "-" + activeOption?.dob.split(" ")[1] + "-" + activeOption?.dob.split(" ")[2]}
-                                      {console.log(activeOption, "activeOption?.dob")}
-                                      {console.log((activeOption?.dob),
-                                        "momoent.dob"
-                                      )}
+                                    <dd className="truncate"> 
+                                    { dateNew(moment(activeOption?.dob).unix())}                                    
                                     </dd>
                                     <dt className="col-end-1 font-semibold text-gray-900">
                                       Phone

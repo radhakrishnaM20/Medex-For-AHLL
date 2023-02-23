@@ -28,6 +28,13 @@ class CampService{
 
         })
     }
+    getAgreementsByCampId(campId:any){
+        return axios({
+            method:HTTP_METHODS.GET,
+            url:`${this.ordersConfig.url}/${this.ordersConfig.path.camp.getAgreementsByCampId}/${campId}`,
+
+        })
+    }
     deleteCamp(campId:any){
         console.log(campId,'camp id in delete camp service')
         return axios({

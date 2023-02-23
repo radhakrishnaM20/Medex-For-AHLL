@@ -634,9 +634,8 @@ const CorporateItemsList = ({
                     )}
                     {hidecancel ? (
                       <th
-                        colSpan={2}
-                        scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         Cancel
                       </th>
@@ -648,14 +647,12 @@ const CorporateItemsList = ({
                       MedexOrderType?.CORPORATE_AGREEMENT &&
                     ApiData?.totalPaidAmount == "0" ? (
                       <th
-                        colSpan={2}
-                        scope="col"
-                        className="py-3 text-left text-xs font-medium  tracking-wider"
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         VALUE TRANSFER
                       </th>
                     ) : null}
-                    <th></th>
                   </tr>
                 </thead>
                 <tbody className="bg-onPrimary divide-y divide-gray-200">
