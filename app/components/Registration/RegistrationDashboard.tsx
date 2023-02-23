@@ -377,12 +377,41 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         centerName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       },
     };
-
+    if (router?.query?.userPhoneNumber) {
+      sendEmail(schemaPassing?.appUserInfo?.communication.emailId, medexUID)
+    }
     communicationService.sendSMS(smsSchema);
     setMedexUID(medexUID);
     settingRoutesAfterRegistration(medexUID);
   };
 
+    let token = localStorage.getItem('exchangeToken');
+
+    var data: any = {
+      medexUID: medexUID ? medexUID : schemaData?.medexUID,
+      authToken: token
+    }
+    let template = Handlebars.compile(emailTemplate);
+
+    let finalTemplateData: any = template(data);
+    console.log(finalTemplateData, data, `finalTemplateData`)
+    let emailBody = {
+      emails: [
+        {
+          templateId: "email_trigger",
+          email: emailId,
+          subject: "Validate Email",
+          templateData: String(finalTemplateData),
+        },
+      ],
+    };
+
+    await ordersService
+      .approvalEmailTriggering(emailBody.emails)
+      .then((res: any) => {
+        console.log(finalTemplateData, res, "ResponseMail");
+      });
+  }
   const cancelButtonFun = () => {
     if (router?.query?.prismUHId) {
       router.push(`/customer/${schemaData.medexUID}`);
@@ -1864,6 +1893,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const SponsorClear = () => {
     setClearSponsorDetails(true);
   }
+  const [consentTemplate, setConsentTemplate] = useState("")
+  const templateFunc = async () => {
+    const res = await iamService.getPreferenceByPreferenceType("REGISTRATION_CONCENT_FORM")
+    setConsentTemplate(res?.preferenceInfo?.template)
+  }
 
   let signatureURL = ''
 
@@ -2525,7 +2559,7 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
       </div>
       {/* } */}
 
-      <div className="flex flex-col h-screen">
+      <div className="flex flex-col h-screen overflow-scroll ">
         <div>
 
         </div>
@@ -3008,198 +3042,201 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                       </div>
                     )}
 
-                    {router?.query?.prismUHId ? (
-                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-6 gap-6">
-                          <div className="flex">
-                            <div className="col-span-6 sm:col-span-6">
-                              <label
-                                htmlFor="date-of-birth"
-                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                              >
-                                Date of Birth
-                                <span className="text-red-700">*</span>
-                              </label>
-                              <Controller
-                                render={({ field }) => (
-                                  <input
-                                    {...field}
-                                    type="date"
-                                    name="dobInEpoch"
-                                    disabled={disabled}
-                                    id="dob"
-                                    max={new Date().toISOString().split("T")[0]}
-                                    onChange={(e) => {
-                                      getAge(e.target.value),
-                                        setIsDateAuthentic(true),
-                                        setGeneralDetails({
-                                          ...generalDetails,
-                                          dob: e.target.value,
-                                          dobInEpoch: moment(
-                                            e.target.value
-                                          ).unix(),
-                                        });
-                                      field.onChange(
-                                        moment(e.target.value).unix()
-                                      );
-                                    }}
 
-                                    value={dateValue}
-                                    onBlur={(e) => AgeValidationFun(e)}
-                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  />
-                                )}
-                                name="dobInEpoch"
-                                control={control}
-                                rules={{ required: true }}
-                              />
-                              {errors.dobInEpoch &&
-                                errors.dobInEpoch.type === "required" && (
-                                  <p
-                                    role="alert"
-                                    className="text-red-500 text-sm pt-3"
-                                  >
-                                    Date of Birth is required
-                                  </p>
-                                )}
-                            </div>
-                            <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
-                              <input className="ml-4" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ) : (newDateSelected ? (
-                      <>
-                        <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                          <div className="grid grid-cols-6 gap-6">
-                            <div className="flex">
-                              <div className="col-span-6 sm:col-span-6"  >
-                                <label
-                                  htmlFor="date-of-birth"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Date of Birth
-                                  <span className="text-red-700">*</span>
-                                </label>
+{router?.query?.prismUHId ? (
+  <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+    <div className="grid grid-cols-6 gap-6">
+    <div className="flex"> 
+      <div className="col-span-6 sm:col-span-6">
+        <label
+          htmlFor="date-of-birth"
+          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+        >
+          Date of Birth
+          <span className="text-red-700">*</span>
+        </label>
+        <Controller
+          render={({ field }) => (
+            <input
+              {...field}
+              type="date"
+              name="dobInEpoch"
+              disabled={disabled}
+              id="dateEnd"
+              max={new Date().toISOString().split("T")[0]}
+              onChange={(e) => {
+                getAge(e.target.value),
+                setIsDateAuthentic(true),
+                  setGeneralDetails({
+                    ...generalDetails,
+                    dob: e.target.value,
+                    dobInEpoch: moment(
+                      e.target.value
+                    ).unix(),
+                  });
+                field.onChange(
+                  moment(e.target.value).unix()
+                );
+              }}
 
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="date"
-                                      name="dobInEpoch"
-                                      value={dateValue}
-                                      disabled={disabled}
-                                      id="dob"
-                                      id="dateEnd"
-                                      max={new Date().toISOString().split("T")[0]}
-                                      onChange={(e) => {
-                                        // CalculateDOB(e.target.value),
-                                        getAge(e.target.value),
-                                          setIsDateAuthentic(true),
-                                          setGeneralDetails({
-                                            ...generalDetails,
-                                            dob: e.target.value,
-                                            dobInEpoch: moment(
-                                              e.target.value
-                                            ).unix(),
-                                          }),
-                                          setNewDateSelected(false)
-                                      }}
-                                      onBlur={(e) => AgeValidationFun(e)}
-                                      className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    />
-                                  )}
-                                  name="dobInEpoch"
-                                  control={control}
-                                  rules={{ required: dateValue ? false : true }}
-                                />
-                                {errors.dateValue &&
-                                  errors.dateValue.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-sm pt-3"
-                                    >
-                                      Date of Birth is required
-                                    </p>
-                                  )}
-                              </div>
-                              <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
-                                <input className="ml-4" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
-                              </div>
-                            </div>
-                          </div>
+              value={dateValue}
+              onBlur={(e)=>AgeValidationFun(e)}
+              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+            />
+          )}
+          name="dobInEpoch"
+          control={control}
+          rules={{ required: true }}
+        />
+        {errors.dobInEpoch &&
+          errors.dobInEpoch.type === "required" && (
+            <p
+              role="alert"
+              className="text-red-500 text-sm pt-3"
+            >
+              Date of Birth is required
+            </p>
+          )}
+      </div>
+      <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+          <input className="ml-4" onClick={()=>{dateAuthentic()}} checked={isDateAuthentic} type="checkbox"/>
+        </div>
+        </div>
+    </div>
+  </div>
+) : (newDateSelected ? (
+    <>
+  <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+    <div className="grid grid-cols-6 gap-6">
+      <div className="flex">
+      <div className="col-span-6 sm:col-span-6"  >
+        <label
+          htmlFor="date-of-birth"
+          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+        >
+          Date of Birth
+          <span className="text-red-700">*</span>
+        </label>
 
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <div className="relative  col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                          <div className="grid grid-cols-6 gap-6 ">
-                            <div className="flex">
-                              <div className="col-span-6 sm:col-span-6"  >
-                                <label
-                                  htmlFor="date-of-birth"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Date of Birth
-                                  <span className="text-red-700">*</span>
-                                </label>
+        <Controller
+          render={({ field }) => (
+            <input
+              {...field}
+              type="date"
+              name="dobInEpoch"
+              value={dateValue}
+              disabled={disabled}
+              //id="dobInEpoch"
+              id="dateEnd"
+              max={new Date().toISOString().split("T")[0]}
+              onChange={(e) => {
+                // CalculateDOB(e.target.value),
+                getAge(e.target.value),
+                setIsDateAuthentic(true),
+                  setGeneralDetails({
+                    ...generalDetails,
+                    dob: e.target.value,
+                    dobInEpoch: moment(
+                      e.target.value
+                    ).unix(),
+                  }),
+                  setNewDateSelected(false)
+              }}
+              onBlur={(e) => AgeValidationFun(e)}
+              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+            />
+          )}
+          name="dobInEpoch"
+          control={control}
+          rules={{ required: dateValue ? false : true }}
+        />
+        {errors.dateValue &&
+          errors.dateValue.type === "required" && (
+            <p
+              role="alert"
+              className="text-red-500 text-sm pt-3"
+            >
+              Date of Birth is required
+            </p>
+          )}
+      </div>
+      <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+          <input className="ml-4" onClick={()=>{dateAuthentic()}} checked={isDateAuthentic}  type="checkbox"/>
+        </div>
+        </div>
+    </div>
+  
+  </div>
+  </>
+) : (
+  <>
+  <div className="relative  col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+    <div className="grid grid-cols-6 gap-6 ">
+    <div className="flex">
+      <div className="col-span-6 sm:col-span-6"  >
+        <label
+          htmlFor="date-of-birth"
+          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+        >
+          Date of Birth
+          <span className="text-red-700">*</span>
+        </label>
 
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="date"
-                                      name="dobInEpoch"
-                                      //value={dateValue}
-                                      id="dob"
-                                      required
-                                      id="dateEnd"
-                                      disabled={disabled}
-                                      max={new Date().toISOString().split("T")[0]}
-                                      onChange={(e) => {
-                                        getAge(e.target.value),
-                                          setIsDateAuthentic(true)
-                                        setGeneralDetails({
-                                          ...generalDetails,
-                                          dob: e.target.value,
-                                          dobInEpoch: moment(
-                                            e.target.value
-                                          ).unix(),
+        <Controller
+          render={({ field }) => (
+            <input
+              {...field}
+              type="date"
+              name="dobInEpoch"
+              //value={dateValue}
+              //id="dobInEpoch"
+              required
+              id="dateEnd"
+              disabled={disabled}
+              max={new Date().toISOString().split("T")[0]}
+              onChange={(e) => {
+                getAge(e.target.value),
+                setIsDateAuthentic(true)
+                  setGeneralDetails({
+                    ...generalDetails,
+                    dob: e.target.value,
+                    dobInEpoch: moment(
+                      e.target.value
+                    ).unix(),
 
-                                        });
-                                        //  field.value = { dateValue }
-                                      }}
-                                      onBlur={(e) => AgeValidationFun(e)}
-                                      className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    />
-                                  )}
-                                  name="dobInEpoch"
-                                  control={control}
-                                  rules={{ required: dateValue ? false : true }}
-                                />
-                                {errors.dateValue &&
-                                  errors.dateValue.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-sm pt-3"
-                                    >
-                                      Date of Birth is required
-                                    </p>
-                                  )}
-                              </div>
-                              <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
-                                <input className="" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
-                              </div>
-                            </div>
-                          </div>
+                  });
 
-                        </div>
-                      </>
-                    )
-                    )}
+                //  field.value = { dateValue }
+              }}
+              onBlur={(e)=>AgeValidationFun(e)}
+              //  
+              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+            />
+          )}
+          name="dobInEpoch"
+          control={control}
+          rules={{ required: dateValue ? false : true }}
+        />
+        {errors.dateValue &&
+          errors.dateValue.type === "required" && (
+            <p
+              role="alert"
+              className="text-red-500 text-sm pt-3"
+            >
+              Date of Birth is required
+            </p>
+          )}
+      </div>
+      <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+          <input className="" onClick={()=>{dateAuthentic()}} checked={isDateAuthentic} type="checkbox"/>
+        </div>
+    </div>
+    </div>
+   
+  </div>
+  </>
+)
+)}
                     {babyField ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
@@ -3904,10 +3941,10 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-300 rounded-md z-50",
                                   active
-                                    ? "bg-indigo-600 text-white"
-                                    : "text-gray-900"
+                                    ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-300"
+                                    : "text-gray-900 bg-gray-300"
                                 )
                               }
                             >
@@ -4062,12 +4099,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               key={idx}
                               value={item}
                               className={({ active }) =>
-                                classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                  active
-                                    ? "bg-indigo-600 text-white"
-                                    : "text-gray-900"
-                                )
+                              classNames(
+                                "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-300 rounded-md z-50",
+                                active
+                                  ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-300"
+                                  : "text-gray-900 bg-gray-300"
+                              )
                               }
                             >
                               {({ active, selected }) => (
@@ -4421,12 +4458,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 key={idx}
                                 value={item}
                                 className={({ active }) =>
-                                  classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                    active
-                                      ? "bg-indigo-600 text-white"
-                                      : "text-gray-900"
-                                  )
+                                classNames(
+                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-300 rounded-md z-50",
+                                  active
+                                    ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-300"
+                                    : "text-gray-900 bg-gray-300"
+                                )
                                 }
                               >
                                 {({ active, selected }) => (
@@ -4582,14 +4619,16 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 key={idx}
                                 value={item}
                                 className={({ active }) =>
-                                  classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                    active
-                                      ? "bg-indigo-600 text-white"
-                                      : "text-gray-900"
-                                  )
+                                classNames(
+                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-300 rounded-md z-50",
+                                  active
+                                    ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-300"
+                                    : "text-gray-900 bg-gray-300"
+                                )
                                 }
                               >
+
+
                                 {({ active, selected }) => (
                                   <>
                                     <li>
@@ -4904,12 +4943,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                                 key={idx}
                                 value={item}
                                 className={({ active }) =>
-                                  classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white  rounded-md z-50",
-                                    active
-                                      ? "bg-indigo-600 text-white"
-                                      : "text-gray-900"
-                                  )
+                                classNames(
+                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-300 rounded-md z-50",
+                                  active
+                                    ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-300"
+                                    : "text-gray-900 bg-gray-300"
+                                )
                                 }
                               >
                                 {({ active, selected }) => (
@@ -6389,12 +6428,12 @@ I hereby give my consent to AHLL to collect, use, store, share, and / or otherwi
                               key={idx}
                               value={item}
                               className={({ active }) =>
-                                classNames(
-                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                  active
-                                    ? "bg-indigo-600 text-white"
-                                    : "text-gray-900"
-                                )
+                              classNames(
+                                "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-300 rounded-md z-50",
+                                active
+                                  ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-300"
+                                  : "text-gray-900 bg-gray-300"
+                              )
                               }
                             >
                               {({ active, selected }) => (
