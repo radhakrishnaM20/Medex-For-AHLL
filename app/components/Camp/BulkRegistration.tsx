@@ -7,6 +7,11 @@ import SingleRegistration from "./SingleRegistration";
 import campService from "../../services/camp.service";
 import Select from "react-select";
 import AlertMesseages from "./SingleRegistration";
+import { customAlphabet, nanoid } from "nanoid";
+import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
+import usersService from "../../services/users.service";
+import { MedexRegistrationStatus } from "../../models/MedexOrder";
 
 // import resume from '../assets/data/resume.pdf';
 
@@ -63,9 +68,7 @@ function BulkRegistration() {
           list.push(obj);
         }
       }
-      if(list?.length){
-        addDataFromExcel(list)
-      }
+  
 
 
       console.log(list,'list of obj')
@@ -73,6 +76,9 @@ function BulkRegistration() {
 
   
 
+    }
+    if(list?.length){
+      addDataFromExcel(list)
     }
   };
 
@@ -137,13 +143,24 @@ function BulkRegistration() {
           documents: "",
         };
 
+       let registrationInfo={
+        registrationFeeStatus:MedexRegistrationStatus.NOT_REQUIRED,
+        registrationFeeRequired: true,
+        registrationFee:0
+        }
+
         tempSchemaData = {
           appUserInfo: {
             ...schemaGeneralDetails,
             permanentAddress: permanentAddress,
           },
           employerInfo: schemaEmployerInfo,
+          registrationInfo:registrationInfo,
         };
+
+        isPatientRegistered(tempSchemaData)
+
+
         // const addToSchemaData:any=[]
         schemaForRegistration.push(tempSchemaData)
         // schemaData.push({...tempSchemaData})
@@ -158,7 +175,40 @@ function BulkRegistration() {
 
     setTableData(validDataList);
     setSchemaData(schemaForRegistration)
+    // isPatientRegistered(schemaForRegistration)
   }
+
+
+
+  const isPatientRegistered=async(patientDetails:any)=>{
+    const prismPreference = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.USER_PRISM_INTEGRATION
+    );
+    const nanoId = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
+    console.log(nanoId,'nano id')
+    const uhid = prismPreference?.preferenceInfo?.prefix + nanoId()
+    console.log(prismPreference?.preferenceInfo?.prefix,'prefix')
+    console.log(uhid,'uhid for')
+    const patient = await usersService.getUserByUHID(uhid);
+
+    if (!patient) {
+      patientDetails.uhid=uhid
+      patientDetails.appUserDisplayId=uhid
+      registerPatient(patientDetails);
+      return;
+    }
+
+
+  }
+
+  const registerPatient=async(patientDetails:any)=>{
+    await usersService.addUser(patientDetails)
+    console.log(patientDetails,'patient details in registering patient')
+  }
+
+
+
+
 
 
 
