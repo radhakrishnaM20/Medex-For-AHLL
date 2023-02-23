@@ -59,6 +59,10 @@ const BillAddItem = ({
   const [rateCardIdList, setRateCardIdList] = useState<any>([]);
 
   const preferenceList = async (e: any) => {
+    // e.preventDefault();
+    setSkuFilterList([]);
+    setSubFilterData([])
+    setLoading(true)
     if (e.length > 0) {
       const prefList = await iamService.getPreferenceByPreferenceType(
         PREFERENCE_TYPES.RATE_CARDS
@@ -83,7 +87,10 @@ const BillAddItem = ({
         ...subFilterData,
         ...rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20),
       ]);
+     
     }
+
+    setLoading(false)
 
     // setSkuFilterList(rateCardListDataHandler?.data?.skus);
   };
@@ -252,6 +259,10 @@ const BillAddItem = ({
   const saerchingSkuFromSearchBar = (e: any) => {
     if (e.target.value) {
       preferenceList(e.target.value);
+    }
+    if(e.target.value.length<1){
+      setSkuFilterList([])
+      setSubFilterData([])
     }
     console.log(e.target.value, e.target.value.length, "e.target.value");
     setSearchKey(e.target.value);
