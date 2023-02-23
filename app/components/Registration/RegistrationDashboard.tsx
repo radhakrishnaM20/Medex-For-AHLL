@@ -180,7 +180,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const webcamRef = useRef<Webcam>(null);
 
 
-  let dateValue: any;
+  let dateValue: any = new Date();
   var birthDate: any;
 
   function displayUrl() {
@@ -1570,67 +1570,73 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return false;
     }
     else {
-
-      var diffYears = currentDate.getFullYear();
-      var diffMonths = currentDate.getMonth();
-      var diffDays = currentDate.getDate();
-
-      var now = new Date();
-      var currentYear = now.getFullYear();
-      var currentMonth = now.getMonth();
-      var currentDay = now.getDate();
-
-
-      let yearAge = currentYear - diffYears;
-
-
-      if (currentMonth >= diffMonths)
-
-        var monthAge = currentMonth - diffMonths;
-      else {
-        yearAge--;
-        var monthAge = 12 + currentMonth - diffMonths;
+      let nowEpoch = moment(new Date().toISOString().slice(0, 16)).unix();
+      let DeathDateTime = moment(dob).unix();
+      if (nowEpoch < DeathDateTime) {
+        setTitleDatavalue("Future dates are not allowed");
+        setOpen(true);
       }
-
-
-      if (currentDay >= diffDays)
-        var dateAge = currentDay - diffDays;
       else {
-        monthAge--;
-        var dateAge = 31 + currentDay - diffDays;
+        var diffYears = currentDate.getFullYear();
+        var diffMonths = currentDate.getMonth();
+        var diffDays = currentDate.getDate();
 
-        if (monthAge < 0) {
+        var now = new Date();
+        var currentYear = now.getFullYear();
+        var currentMonth = now.getMonth();
+        var currentDay = now.getDate();
+
+
+        let yearAge = currentYear - diffYears;
+
+
+        if (currentMonth >= diffMonths)
+
+          var monthAge = currentMonth - diffMonths;
+        else {
           yearAge--;
+          var monthAge = 12 + currentMonth - diffMonths;
+        }
+
+
+        if (currentDay >= diffDays)
+          var dateAge = currentDay - diffDays;
+        else {
+          monthAge--;
+          var dateAge = 31 + currentDay - diffDays;
+
+          if (monthAge < 0) {
+            yearAge--;
+          }
+        }
+        //group the age in a single variable  
+        let age: any = {
+          years: yearAge,
+          months: monthAge,
+          days: dateAge
+        };
+
+
+        if (yearAge > 3) {
+          setIsThreeYearsOlder(true);
+          setAgeDay(dateAge);
+          setAgeMonth(monthAge);
+          setAgeYear(yearAge);
+        } else {
+          setIsThreeYearsOlder(false);
+          getMonthsForBelowThreeYears(dob);
+          // dateAge = 0;
+          setAgeDay(dateAge);
+          console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", dateAge)
+
+          monthAge = yearAge * 12 + monthAge;
+          console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", monthAge)
+          setAgeMonth(monthAge);
+          setAgeYear(0);
+          setIsDateAuthentic(true);
+          return;
         }
       }
-      //group the age in a single variable  
-      let age: any = {
-        years: yearAge,
-        months: monthAge,
-        days: dateAge
-      };
-
-
-      if (yearAge > 3) {
-        setIsThreeYearsOlder(true);
-        setAgeDay(dateAge);
-        setAgeMonth(monthAge);
-        setAgeYear(yearAge);
-      } else {
-        setIsThreeYearsOlder(false);
-        getMonthsForBelowThreeYears(dob);
-        // dateAge = 0;
-        setAgeDay(dateAge);
-        console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", dateAge)
-
-        monthAge = yearAge * 12 + monthAge;
-        console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", monthAge)
-        setAgeMonth(monthAge);
-        setAgeYear(0);
-        setIsDateAuthentic(true);
-        return;
-      }
-
     }
   }
 
@@ -2105,8 +2111,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
 
   const AgeValidationFun = (e: any) => {
-    e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 124 && ageMonth <= 12 && ageDay <= 364) ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
-      setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
+    // let nowEpoch = moment(new Date().toISOString().slice(0, 16)).unix();
+    // let DeathDateTime = moment(e.target.value).unix();
+    // if (nowEpoch < DeathDateTime) {
+    //   setTitleDatavalue("Future dates are not allowed");
+    //   setOpen(true);
+    // }
+    // else {
+      e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 124 && ageMonth <= 12 && ageDay <= 364) ? ageYear : (setTitleDatavalue("Years should not be more then 125 or Future dates are not allowed"),
+        setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
+    // }
+
   }
 
   const dateAuthentic = () => {
@@ -2440,7 +2455,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               type="text"
                               name="firstName"
-                              pattern="[A-Za-z\\s]*"
+                              pattern="^[a-zA-Z' ]*$"
                               maxLength="50"
                               onChangeCapture={(e) => getPatientName(e)}
                               id="firstName"
@@ -2469,7 +2484,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 {...field}
                                 type="text"
                                 name="firstName"
-                                pattern="[A-Za-z\\s]*"
+                                pattern="^[a-zA-Z' ]*$"
                                 maxLength="50"
                                 onChangeCapture={(e) => getPatientName(e)}
                                 disabled={disabled}
@@ -2508,7 +2523,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               type="text"
                               name="middleName"
-                              pattern="[A-Za-z\\s]*"
+                              pattern="^[a-zA-Z' ]*$"
                               id="middleName"
                               onChangeCapture={(e) => getMiddlename(e)}
                               // onChange={(e) => {
@@ -2542,7 +2557,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               type="text"
                               name="middleName"
-                              pattern="[A-Za-z\\s]*"
+                              pattern="^[a-zA-Z' ]*$"
                               id="middleName"
                               disabled={disabled}
                               onChangeCapture={(e) => getMiddlename(e)}
@@ -2577,7 +2592,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <input
                               {...field}
                               type="text"
-                              pattern="[A-Za-z\\s]*"
+                              pattern="^[a-zA-Z' ]*$"
                               name="lastName"
                               maxLength="12"
                               id="lastName"
@@ -2604,7 +2619,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <input
                               {...field}
                               type="text"
-                              pattern="[A-Za-z\\s]*"
+                              pattern="^[a-zA-Z' ]*$"
                               name="lastName"
                               maxLength="12"
                               disabled={disabled}
@@ -2653,7 +2668,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     id="dateEnd"
                                     max={new Date().toISOString().split("T")[0]}
                                     onChange={(e) => {
-                                      getAge(e.target.value),
+                                      e.target.value<=new Date() ?(getAge(e.target.value),
                                         setIsDateAuthentic(true),
                                         setGeneralDetails({
                                           ...generalDetails,
@@ -2661,7 +2676,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           dobInEpoch: moment(
                                             e.target.value
                                           ).unix(),
-                                        });
+                                        })):(setTitleDatavalue("Future dates are not allowed"),
+                                           setOpen(true));
                                       field.onChange(
                                         moment(e.target.value).unix()
                                       );
@@ -2772,59 +2788,34 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
                                 <Controller
                                   render={({ field }) => (
-                                    <DatePicker {...field} className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    name="dobInEpoch"  
-                                    // selected={dateValue}
+
+                                    <input
+                                      {...field}
+                                      type="date"
+                                      name="dobInEpoch"
+                                      //value={dateValue}
+                                      //id="dobInEpoch"
+                                      required
+                                      id="dateEnd"
+                                      disabled={disabled}
+                                      max={new Date().toISOString().split("T")[0]}
                                       onChange={(e) => {
                                         getAge(e.target.value),
-                                          setIsDateAuthentic(true)
+                                        setIsDateAuthentic(true),
                                         setGeneralDetails({
                                           ...generalDetails,
                                           dob: e.target.value,
                                           dobInEpoch: moment(
                                             e.target.value
                                           ).unix(),
-
-                                        });
+                                        })
 
                                         //  field.value = { dateValue }
                                       }}
-                                      showTimeSelect
-                                      timeFormat="HH:mm"
-                                      timeIntervals={15}
-                                      timeCaption="time"
-                                      dateFormat="dd/MM/yyyy hh:mm aa"
-                                      maxDate={new Date()}
                                       onBlur={(e) => AgeValidationFun(e)}
+                                      //  
+                                      className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     />
-                                    // <input
-                                    //   {...field}
-                                    //   type="date"
-                                    //   name="dobInEpoch"
-                                    //   //value={dateValue}
-                                    //   //id="dobInEpoch"
-                                    //   required
-                                    //   id="dateEnd"
-                                    //   disabled={disabled}
-                                    //   max={new Date().toISOString().split("T")[0]}
-                                    //   onChange={(e) => {
-                                    //     getAge(e.target.value),
-                                    //     setIsDateAuthentic(true)
-                                    //       setGeneralDetails({
-                                    //         ...generalDetails,
-                                    //         dob: e.target.value,
-                                    //         dobInEpoch: moment(
-                                    //           e.target.value
-                                    //         ).unix(),
-
-                                    //       });
-
-                                    //     //  field.value = { dateValue }
-                                    //   }}
-                                    //   onBlur={(e)=>AgeValidationFun(e)}
-                                    //   //  
-                                    //   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    // />
                                   )}
                                   name="dobInEpoch"
                                   control={control}
