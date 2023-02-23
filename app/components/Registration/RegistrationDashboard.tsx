@@ -74,6 +74,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [rationCardValidation, setRationCardValidation] = useState("0");
   const [voterIdValidation, setVoterIdValidation] = useState("0");
   const [userGender, setGender] = useState("");
+  const [noIdDisabled, setNoIdDisabled] = useState(false);
   const [aadharValidationMessage, setAadharValidationMessage] = useState("");
   const [addressValue, setAddressValue] = useState();
   const [deleteDocStatusForInternationalCustomerType, setDeleteDocStatusForInternationalCustomerType] = useState(false);
@@ -1759,9 +1760,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       e.target.value == "Voter ID" ||
       e.target.value == "Aadhar Number"
     ) {
+      setNoIdDisabled(false);
       setValidateIdentificationNumber(false);
       return;
     } else if (e.target.value == "No ID Proof Available") {
+      setNoIdDisabled(true);
       setValidateIdentificationNumber(true);
       return;
     }
@@ -1771,6 +1774,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     validateAadharNumber(e);
 
     if (addressValue == "No ID Proof Available") {
+      setNoIdDisabled(true);
       validateNoIdProof(e);
     }
 
@@ -1853,9 +1857,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   function validateNoIdProof(e: any) {
     if (e == "No ID Proof Available") {
       setValidateIdentificationNumber(false);
+      setNoIdDisabled(true);
       return;
     } else {
       setValidateIdentificationNumber(true);
+      setNoIdDisabled(false);
       return;
     }
   }
@@ -3569,10 +3575,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           name="pincode"
                           required
                           type="text"
-                          maxLength={6}
+                          
                           placeholder="pincode"
                           onChange={(e: any) => getAddressByPincode(e)}
                           pattern="^(\s*[0-9]+\s*)+$"
+                          // pattern="/^(\d{4}|\d{6})$/"
                           className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         />
                         <Combobox.Options className="overflow-y-auto h-80">
@@ -4898,6 +4905,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </p>
                         )}
                     </div>
+                    {console.log(noIdDisabled, "noIdDisabled")}
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="mobileNumber"
@@ -4912,6 +4920,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             type="text"
                             name="IdentificationNumber"
                             id="IdentificationNumber"
+                            disabled={noIdDisabled}
                             placeholder="Identification Number"
                             onChangeCapture={(e) => addressCheck(e)}
                             autoComplete="IdentificationNumber"
