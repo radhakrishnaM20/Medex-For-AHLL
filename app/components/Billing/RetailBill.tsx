@@ -2611,8 +2611,8 @@ const RetailBill = () => {
 
 
           <div>
-            {(apiSchemaData.status === MedexOrderStatus.OPEN ||
-              apiSchemaData.status === MedexOrderStatus.NEW) &&
+            {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
+              apiSchemaData?.status === MedexOrderStatus.NEW) &&
               apiSchemaData?.discountInfo?.discountStatus !==
               DiscountStatus.approved ? (
               <BillAddItem
@@ -2627,8 +2627,8 @@ const RetailBill = () => {
           </div>
 
           <div>
-            {(apiSchemaData.status === MedexOrderStatus.OPEN ||
-              apiSchemaData.status === MedexOrderStatus.NEW) &&
+            {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
+              apiSchemaData?.status === MedexOrderStatus.NEW) &&
               apiSchemaData?.discountInfo?.discountStatus !==
               DiscountStatus.approved ? (
               <BillAddDoctors
