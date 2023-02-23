@@ -25,7 +25,9 @@ const ItemsList = ({
   setItemSelectedForValueTransfer,
   cancelApproval,
   approvalsList,
-  setApprovalsList
+  setApprovalsList,
+  setActionDisabled,
+  actionDisabled
 }: any) => {
   const [show, setShow] = useState(false);
   const [customShow, setCustomShow] = useState(false);
@@ -165,6 +167,8 @@ const ItemsList = ({
           disable={disable}
           approvalsList={approvalsList}
           setApprovalsList={setApprovalsList}
+          setActionDisabled={setActionDisabled}
+          actionDisabled = {actionDisabled}
         />
       ) : (
         ""

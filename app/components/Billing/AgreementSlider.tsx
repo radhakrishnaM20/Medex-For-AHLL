@@ -14,10 +14,7 @@ export default function AgreementSlider({
     agreementData
 }: any) {
 
-console.log(
-    agreementData
-    ,`agreementData`
-)
+
     return (
         <Transition.Root show={show} as={Fragment}>
             <Dialog as="div" className="relative z-10" onClose={setShow}>
