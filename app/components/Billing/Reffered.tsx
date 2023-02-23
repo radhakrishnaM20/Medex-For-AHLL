@@ -49,7 +49,6 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     } else {
       ApiData.referralInfo.referralTypeId = optionsData[1];
       ApiData.referralInfo.referralType = optionsData[0];
-
       setApiSchemaData(ApiData);
     }
   };
@@ -98,8 +97,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
               }}
               disabled={
                 ApiData?.status === MedexOrderStatus.PENDING ||
-                ApiData.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
-                ( ApiData.orderType === MedexOrderType.CUSTOM && ApiData.status === MedexOrderStatus.OPEN) ||
+                ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
+                ( ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.OPEN) ||
                 ApiData?.status === MedexOrderStatus.CLOSED ||
                 ApiData?.status === MedexOrderStatus.CANCELLED ||
                 disabled

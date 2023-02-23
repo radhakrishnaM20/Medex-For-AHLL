@@ -121,7 +121,7 @@ const BillAddItem = ({
     if (serviceSubGroup) {
       data["subGroup"] = serviceSubGroup;
     }
-    if (e.length > 0) {
+    if (e?.length > 0) {
       data["textOrCode"] = e;
     }
     console.log("body for sku", data);
@@ -338,7 +338,7 @@ const BillAddItem = ({
             keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
             includeScore: false,
           });
-          const result: any = usingFuse.search(e).map((search) => search.item);
+          const result: any = usingFuse.search(e).map((search) => search?.item);
 
           setFilterData(result);
           return;
