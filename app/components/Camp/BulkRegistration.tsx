@@ -29,9 +29,11 @@ function BulkRegistration() {
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
 
   const [schemaData, setSchemaData] = useState<any>([])
+  const [schemaForOrder, setSchemaForOrder] = useState<any>([])
+
   let schemaGeneralDetails;
   let permanentAddress;
-  let tempSchemaData:any;
+  let tempSchemaData: any;
   let schemaEmployerInfo;
 
   const processData = (dataString: any) => {
@@ -63,26 +65,27 @@ function BulkRegistration() {
           list.push(obj);
         }
       }
-      if(list?.length){
+      if (list?.length) {
         addDataFromExcel(list)
+        orderSchemaForExcelData(list)
       }
 
 
-      console.log(list,'list of obj')
+      console.log(list, 'list of obj')
 
 
-  
+
 
     }
   };
 
 
-  const addDataFromExcel=(list:any)=>{
-    console.log(list,'list in for loop')
+  const addDataFromExcel = (list: any) => {
+    console.log(list, 'list in for loop')
     const invalidDataList: any = [];
     const validDataList: any = [];
-    const schemaForRegistration:any=[]
-    for (let i = 0; i < list?.length-1; i++) {
+    const schemaForRegistration: any = []
+    for (let i = 0; i < list?.length - 1; i++) {
       if (
         !list[i]?.PhoneNo?.length ||
         !list[i]?.AgreementName.length ||
@@ -160,6 +163,134 @@ function BulkRegistration() {
     setSchemaData(schemaForRegistration)
   }
 
+  const orderSchemaForExcelData = (list: any) => {
+    let schemaDataForOrder: any = [];
+    for (let i = 0; i < list?.length - 1; i++) {
+      const ordersSchema = {
+        orderDisplayId: "",
+        clientId: "",
+        status: "",
+        orderId: "",
+        customerInfo: {
+          medexUID: "",
+          appUserId: "",
+          appUserDisplayId: "",
+          fullName: list[i].FirstName + " " + list[i].MiddleName + " " + list[i].LastName,
+          dobInEpoch: list[i].DateOfBirth,
+          gender: list[i].Gender,
+          email: list[i].Email,
+          phone: list[i].PhoneNo,
+          address: list[i].Address,
+          // fdeFeedback:"",
+        },
+        facilityInfo: {
+          facilityId: "",
+          facilityName: "",
+        },
+        referralInfo: {
+          clientId: "",
+          referralId: "",
+          referralType: "",
+          referralName: "",
+          referralTypeId: "",
+          contactInfo: {
+            email: "",
+            phoneNumber: 0,
+            address: "",
+          }
+        },
+
+        employerInfo: {
+          employeeId: list[i].EmpCode,
+          employerId: "",
+          employerName: "",
+          documents: [], //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+          employerAddress: "",
+        },
+        rateCardInfo: {
+          rateCardId: "",
+          rateCardName: "",
+        },
+        agreementInfo: {
+          agreementId: "",
+          agreementName: list[i].AgreementName,
+          sponsorshipPercent: "",
+        },
+        changelog: [],
+        lineItems: [],
+
+        totalAmount: 0,
+
+        employerToPay: 0,
+        customerToPay: 0,
+        amountPaid: 0,
+        openInfo: {
+          openedAt: 0,
+          openedBy: "",
+          description: "",
+        },
+        closedInfo: {
+          closedAt: 0,
+          closedBy: "",
+          description: "",
+        },
+        cancelInfo: {
+          cancelledAt: 0,
+          cancelledBy: "",
+          cancelReason: "",
+          description: "",
+        },
+        refundInfo: {
+          refundMode: "",
+          refundAmount: 0,
+          refundedAmount: 0,
+          bankDetails: {
+            accountName: "",
+            accountNo: "",
+            ifsc: "",
+            supportingDocuments: [],
+          },
+          upiDetails: {
+            upiId: "",
+          },
+        },
+        payments: [],
+        supportedDocuments: [],
+        orderType: "",
+        medexorderId: "",
+        checkoutId: "",
+        rejectInfo: {
+          rejectedAt: 0,
+          rejectedBy: "",
+          rejectedReason: "",
+          description: "",
+        },
+        sponsorInfo: {
+          sponsorName: "",
+          sponsorAmount: 0,
+          emiDocuments: [],
+          instructions: ""
+        },
+
+        customPriceRemarks: "",
+
+        valueTransferInfo: {
+          lineItems: [],
+          rejectInfo: {
+            rejectedAt: 0,
+            rejectedBy: "",
+            rejectedReason: "",
+            description: "",
+          },
+        }
+      };
+      tempSchemaData = { ordersSchema };
+      schemaDataForOrder.push(tempSchemaData)
+    }
+    setSchemaForOrder(schemaDataForOrder)
+  }
+
+  console.log("shcemaData for Order",schemaForOrder)
 
 
   console.log("schemaData for registrion", schemaData)
