@@ -305,8 +305,12 @@ const BillAddItem = ({
                 <table className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 ">
                   <thead></thead>
                   <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl ">
-                    {subFilterData?.map((item: any, index: any) => (
-                      <tr
+                   
+                    {subFilterData?.map((item: any, index: any) => {
+                      if(item?.sku?.packageCategory==='corporate' ){
+                        null
+                      }else{
+                        return <tr
                         key={index}
                         onClick={() => addFilteredItems(item)}
                         className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
@@ -324,7 +328,8 @@ const BillAddItem = ({
                           </div>
                         </td>
                       </tr>
-                    ))}
+                      }
+                    })}
                   </tbody>
                 </table>
               </InfiniteScroll>
