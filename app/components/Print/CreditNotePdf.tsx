@@ -525,10 +525,10 @@ const CreditNotePdf = ({
             </table>
             <div className="flex mt-6">
               <div className="">
-                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
                   Total Amount
                 </div>
-                <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
                   Credit Amount
                 </div>
               </div>
