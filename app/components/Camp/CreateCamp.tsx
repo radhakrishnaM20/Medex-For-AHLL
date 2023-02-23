@@ -796,7 +796,9 @@ function CreateCamp() {
         </div>
 
         <div className="flex justify-end mb-4">
-          <button className="bg-blue-500 mb-10 hover:bg-blue-600 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded">
+          <button className="bg-blue-500 mb-10 hover:bg-blue-600 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded"
+          onClick={() => router.push("./allCamp")}
+          >
             Create Camp
           </button>
         </div>
