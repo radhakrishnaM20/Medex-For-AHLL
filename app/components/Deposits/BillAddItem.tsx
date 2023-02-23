@@ -59,6 +59,10 @@ const BillAddItem = ({
   const [rateCardIdList, setRateCardIdList] = useState<any>([]);
 
   const preferenceList = async (e: any) => {
+    // e.preventDefault();
+    setSkuFilterList([]);
+    setSubFilterData([])
+    setLoading(true)
     if (e.length > 0) {
       const prefList = await iamService.getPreferenceByPreferenceType(
         PREFERENCE_TYPES.RATE_CARDS
@@ -83,7 +87,10 @@ const BillAddItem = ({
         ...subFilterData,
         ...rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20),
       ]);
+     
     }
+
+    setLoading(false)
 
     // setSkuFilterList(rateCardListDataHandler?.data?.skus);
   };
@@ -208,6 +215,7 @@ const BillAddItem = ({
     console.log(tableItemData, "tableItemData while adding");
     setSubFilterData([]);
     setSkuFilterList([]);
+    setSearchKey('')
     return tableItemData;
   };
 
@@ -251,6 +259,10 @@ const BillAddItem = ({
   const saerchingSkuFromSearchBar = (e: any) => {
     if (e.target.value) {
       preferenceList(e.target.value);
+    }
+    if(e.target.value.length<1){
+      setSkuFilterList([])
+      setSubFilterData([])
     }
     console.log(e.target.value, e.target.value.length, "e.target.value");
     setSearchKey(e.target.value);
@@ -305,8 +317,12 @@ const BillAddItem = ({
                 <table className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 ">
                   <thead></thead>
                   <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl ">
-                    {subFilterData?.map((item: any, index: any) => (
-                      <tr
+                   
+                    {subFilterData?.map((item: any, index: any) => {
+                      if(item?.sku?.packageCategory==='corporate' ){
+                        null
+                      }else{
+                        return <tr
                         key={index}
                         onClick={() => addFilteredItems(item)}
                         className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
@@ -324,7 +340,8 @@ const BillAddItem = ({
                           </div>
                         </td>
                       </tr>
-                    ))}
+                      }
+                    })}
                   </tbody>
                 </table>
               </InfiniteScroll>
