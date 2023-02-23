@@ -110,10 +110,12 @@ function LabSampleCollection() {
 
       setSelectAll(true);
 
+
       let testSamples;
-      testSamples = allSamples.filter((items: any) => items?.sampleId === null);
+      testSamples = allSamples.filter((items: any) => items?.sampleId === null && !items?.isCombinedTest);
       testSamples.map((items: any) => (items.checked = true));
       setSelectedTests(testSamples);
+
     } else {
       checked = false;
       // const check = allSamples.map((items: any) => items.checked = false)
