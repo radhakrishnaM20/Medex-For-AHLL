@@ -30,24 +30,26 @@ const PatientDepositHistory = ({ medexUser, appUserId }: any) => {
         console.log("patientDepositHistoryData", patientDepositHistoryData)
     }
     console.log(patientDepositHistory, "Wallet History")
-    const filterHandler = (e: any) => {
-        const usingFuse = new Fuse(
-            patientDepositHistory,
-            {   
-                keys: [
-                    "customerInfo.fullName",
-                    "customerInfo.phone",
-                    "customerInfo.email"
-                ],
-                includeScore: false,
-            }
-        );
-        const results: any = usingFuse.search(e.target.value).map((items: any) => items?.item);
-        setPatientDepositHistory(results);
-        if (!results.length) {
-            setPatientDepositHistory(filterData)
-        }
-    };
+
+    // const filterHandler = (e: any) => {
+    //     const usingFuse = new Fuse(
+    //         patientDepositHistory,
+    //         {   
+    //             keys: [
+    //                 "customerInfo.fullName",
+    //                 "customerInfo.phone",
+    //                 "customerInfo.email"
+    //             ],
+    //             includeScore: false,
+    //         }
+    //     );
+    //     const results: any = usingFuse.search(e.target.value).map((items: any) => items?.item);
+    //     setPatientDepositHistory(results);
+    //     if (!results.length) {
+    //         setPatientDepositHistory(filterData)
+    //     }
+    // };
+    
     const transationCheckHandler = (e: any) => {
         setPatientDepositHistory([])
         const dataByStatus = transationTypeFilter?.filter((wallets: any) => wallets?.transactionType === e.target.value);
@@ -80,7 +82,7 @@ const PatientDepositHistory = ({ medexUser, appUserId }: any) => {
                                 <option value="debit">Debit</option>
                             </select>
                         </div>
-                        <div>
+                        {/* <div>
                             <div className="ml-2 mt-1 relative rounded-md shadow-sm">
                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                     <SearchIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />
@@ -94,11 +96,11 @@ const PatientDepositHistory = ({ medexUser, appUserId }: any) => {
                                     placeholder="Name, Email, PhoneNumber"
                                 />
                             </div>
-                        </div>
+                        </div> */}
 
                     </div>
                     <div className="flex mt-2 mb-5 ml-1">
-                        <small className="self-end">You can search by transaction type , Name , Email and Mobile Number</small>
+                        <small className="self-end">You can search by transaction type.</small>
                     </div>
                     <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
                         <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
@@ -107,7 +109,7 @@ const PatientDepositHistory = ({ medexUser, appUserId }: any) => {
                                 <table className="min-w-full divide-y divide-gray-300">
                                     <thead className="bg-gray-50">
                                         <tr>
-                                            <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+                                            {/* <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
                                                 Name
                                             </th>
                                             <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
@@ -115,7 +117,7 @@ const PatientDepositHistory = ({ medexUser, appUserId }: any) => {
                                             </th>
                                             <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                                                 Mobile Number
-                                            </th>
+                                            </th> */}
                                             <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                                                 Before Balance
                                             </th>
@@ -136,12 +138,12 @@ const PatientDepositHistory = ({ medexUser, appUserId }: any) => {
                                     <tbody className="divide-y divide-gray-200 bg-white">
                                         {patientDepositHistory?.length ? patientDepositHistory.map((history: any, idx: any) => (
                                             <tr key={idx}>
-                                                <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                                {/* <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                                                     {history?.customerInfo?.fullName}
                                                     {console.log("history patient", history)}
                                                 </td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.customerInfo?.email}</td>
-                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.customerInfo?.phone}</td>
+                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.customerInfo?.phone}</td> */}
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.patientDepsoitBalanceBefore / 100}</td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 ">{history?.transactionAmount / 100}</td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{history?.transactionType === 'credit' || history?.transactionType === 'wallet' ? history?.patientDepsoitBalanceBefore / 100 + history?.transactionAmount / 100 : history?.patientDepsoitBalanceBefore / 100 - history?.transactionAmount / 100}</td>
