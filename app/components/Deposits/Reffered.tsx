@@ -31,7 +31,9 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
  
   async function callItemMasterAPI() {
     const getRefferalsData: any = await referralService.listReferrals();
-    setData(getRefferalsData?.data?.referral);
+    console.log(getRefferalsData,'getRefferalsData')
+    setData(getRefferalsData?.data?.referrals);
+    setFilteredData(getRefferalsData?.data?.referrals)
   }
 
   useEffect(() => {
@@ -39,6 +41,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   }, [ApiData?.referralInfo?.referralId]);
 
   const getRefferdBy = (e: any) => {
+    console.log(e,'selected valiue')
     const optionsData = optionHandler(e);
     setReferralBy({ referralTypeId: optionsData[1], referralBy: optionsData[0] });
     setSearchedValue("");
@@ -52,10 +55,12 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
   const doctroSearchHandler = (e: any) => {
     setSearchedValue(e.target.value);
+    console.log(e.target.value,'searched dor')
     if (e.target.value.length == 0) {
       setFilteredData([]);
       return;
     }
+    console.log(data,'data for doctor')
     const result: any = data?.filter((res: any) =>
       res?.referralName.toLowerCase().includes(searchedValue?.toLowerCase())
     );
@@ -140,7 +145,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
                   className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                   onChange={(e: any) => doctroSearchHandler(e)}
                 />
-                <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
+                <Combobox.Button onClick={()=>setFilteredData(data)} className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
                   <SelectorIcon
                     className="h-5 w-5 text-gray-400"
                     aria-hidden="true"
