@@ -14,6 +14,14 @@ import AlertMesseages from "../Billing/AlertMesseages";
 // import dayjs, { Dayjs } from 'dayjs';
 import usersService from "../../services/users.service";
 import { useRouter } from "next/router";
+import Datetime from 'react-datetime';
+
+import DatePicker from 'react-datepicker';
+import "react-datepicker/dist/react-datepicker.css";
+// import "react-datepicker/dist/react-datepicker.css";
+// import 'bootstrap/dist/css/bootstrap.min.css';
+
+import ahllWalletService from "../../services/walletService.service";
 
 const PatientDeath = () => {
     const {
@@ -32,12 +40,18 @@ const PatientDeath = () => {
     const [deathReasons, setDeathReasons] = useState([]);
     const [hours, setHours] = useState<any>([]);
     const [minutes, setMinutes] = useState<any>([]);
-    const [deathDateValue, onChange] = useState(new Date());
+    const [displayDateTimePicker, setDisplayDateTimePicker] = useState(false);
+    const [titleDataValue, setTitleDatavalue] = useState("");
+    const [open, setOpen] = useState(false);
+    var now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+
+    const [deathDateValue, setDeathDateValue] = useState(new Date());//now.toISOString().slice(0, 16) //moment(new Date()).format("DD/MM/yyyy hh:mm")
     const [alertMessage, setAlertMessage] = useState("");
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
 
     var dateValue: any;
-
+    console.log(deathDateValue, "deathDateValue");
     const uploadDeathDocuments = async (event: any) => {
         setLoading(true);
         const file = event.target.files;
@@ -76,10 +90,52 @@ const PatientDeath = () => {
         }
 
     };
+
+    const handleChange = (date: any) => {
+        var now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+
+        let nowEpoch = moment(now.toISOString().slice(0, 16)).unix();
+        let DeathDateTime = moment(date).unix();
+        if (nowEpoch < DeathDateTime) {
+            setTitleDatavalue("Future dates are not allowed");
+            setOpen(true);
+            // console.log(JSON.stringify(moment(date)), nowEpoch, DeathDateTime, "deathDateValue01");
+            // alert(JSON.stringify(moment(date).toISOString().slice(0, 16)));
+        }
+        else {
+            setPatientDeath({ ...patientDeath, deathInEpoch: moment(date).unix() });
+            console.log(JSON.stringify(date), nowEpoch, DeathDateTime, "deathDateValue11");
+            setDeathDateValue(date);
+        }
+    }
+
+
     const dateHandler = (time: any) => {
         // setValue(time)
-        setPatientDeath({ ...patientDeath, deathInEpoch: moment(time?.$d).unix() });
-        // alert(moment(time?.$d).unix());
+        //     setPatientDeath({ ...patientDeath, deathInEpoch: moment(time?.$d).unix() });
+        //     // alert(moment(time?.$d).unix());
+        //     console.log(moment(time?.$d), time, "length");
+        //     var now = new Date();
+        //     now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+
+        //    let nowEpoch= moment(now.toISOString().slice(0, 16)).unix();
+        //    let DeathDateTime= moment(time?.$d).unix();
+
+        //    const dt = new Date(time);
+        //    dt.setMinutes(dt.getMinutes() - dt.getTimezoneOffset());
+        //    console.log(dt,"deathDateValue01");
+
+        //    if(nowEpoch<=DeathDateTime)
+        //    {
+        //     console.log(JSON.stringify(moment(time?.$d)),nowEpoch,DeathDateTime, "deathDateValue1");
+        //     alert(JSON.stringify(moment(time?.$d).toISOString().slice(0, 16)));
+        //    }
+        //    else{
+        //     console.log(JSON.stringify(time?.$d),nowEpoch,DeathDateTime, "deathDateValue11");
+        //    }
+        console.log(moment(time).unix(), "deathDateValue1");
+        setDeathDateValue(time);
     }
     const getHours = async () => {
         for (let i = 0; i < 24; i++) {
@@ -262,22 +318,47 @@ const PatientDeath = () => {
                                 </div>
                                 <div className="relative col-span-6 sm:col-span-3 px-3 py-2 ">
                                     <div>
-                                    <label
-                                        htmlFor="deactivateType"
-                                        className="absolute -top-2 left-2 -mt-px inline-block  px-1 text-xs font-medium text-gray-900"
-                                    >
-                                        Deactivate Date<span className="text-red-700">*</span>
-                                    </label>
+
+                                        <label
+                                            htmlFor="deactivateType"
+                                            className="absolute -top-2 left-2 -mt-px inline-block  px-1 text-xs font-medium text-gray-900"
+                                        >
+                                            Deactivate Date<span className="text-red-700">*</span>
+                                        </label>
+
                                         <Controller
                                             render={({ field }) => (
-                                                <input type="datetime-local" id="deactivate-datetime"
-                                                className="rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
-                                                name="appointment-datetime"
-                                                placeholder='select date and time'
-                                                onChange={(newValue) => {
-                                                    dateHandler(newValue)
-                                                }}
-                                            />
+                                                <div>
+                                                    <DatePicker className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                                        selected={deathDateValue}
+                                                        onChange={(e) => {handleChange(e)}}
+                                                        showTimeSelect
+                                                        timeFormat="HH:mm"
+                                                        timeIntervals={15}
+                                                        timeCaption="time"
+                                                        dateFormat="dd/MM/yyyy hh:mm aa"
+                                                        maxDate={new Date()}
+                                                    />
+                                                    {/* <Datetime value={deathDateValue} onOpen={() => console.log('calender Open')} onChange={(e) => { dateHandler(e) }} />
+                                                    <svg onClick={() => setDisplayDateTimePicker(true)} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+                                                    </svg> */}
+                                                </div>
+                                                // <input type="datetime-local" id="meeting-time"
+                                                //     name="meeting-time"
+                                                //     onChange={(e) => {
+                                                //         dateHandler(e)
+                                                //     }}
+                                                // ></input>
+                                                // <input type="datetime-local" id="deactivate-datetime"
+                                                //     className="rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
+                                                //     name="appointment-datetime"
+                                                //     placeholder='select date and time'
+                                                //     value={deathDateValue}
+                                                //     onChange={(newValue) => {
+                                                //         dateHandler(newValue)
+                                                //     }}
+                                                // />
                                             )}
                                             name="deactivateAt"
                                             control={control}
