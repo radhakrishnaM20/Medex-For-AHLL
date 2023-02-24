@@ -14,6 +14,7 @@ import Handlebars from "handlebars";
 import blobService from "../../services/blob.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import iamService from "../../services/iam.service";
+// import { dateNew } from "../Billing/ReUsableFunctions";
 // import {ReactToPrint} from 'react-to-print';
 
 function LabSampleCollection() {
@@ -29,6 +30,7 @@ function LabSampleCollection() {
   const [patientConsentModal, setPatientConsentModal] = useState(false);
   const [blobUrl, setBlobUrl] = useState({});
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
+  const [printAllBarcodesArray, setPrintAllBarcodesArray] = useState([])
   // const [allNotChecked,setAllNotChecked] = useState(false)
 
   // console.log(allNotChecked,"allNotChecked");
@@ -38,14 +40,25 @@ function LabSampleCollection() {
   const router = useRouter();
   let orderDisplayId = router?.query?.orderDisplayId;
 
+
+
+
   const printAll = () => {
+    // printArray();
     const printContents = document.getElementById("printAllBarcodes").innerHTML;
+
+
     const originalContents = document.body.innerHTML;
     document.body.innerHTML = printContents;
     window.print();
     document.body.innerHTML = originalContents;
     location.reload();
+   
   };
+
+
+
+
   const printOne = (sampleId) => {
     const printContents = document.getElementById(sampleId).innerHTML;
     const originalContents = document.body.innerHTML;
@@ -97,10 +110,12 @@ function LabSampleCollection() {
 
       setSelectAll(true);
 
+
       let testSamples;
-      testSamples = allSamples.filter((items: any) => items?.sampleId === null);
+      testSamples = allSamples.filter((items: any) => items?.sampleId === null && !items?.isCombinedTest);
       testSamples.map((items: any) => (items.checked = true));
       setSelectedTests(testSamples);
+
     } else {
       checked = false;
       // const check = allSamples.map((items: any) => items.checked = false)
@@ -208,11 +223,16 @@ function LabSampleCollection() {
         }
       }
       setSelectedTests([...selectedTests]);
+
+
+
+          console.log(printAllBarcodesArray,"printAllBarcodesArray")
     });
 
     setGetOrders([...selectedTests]);
 
     collectSamples();
+
   };
 
   const collectSamples = async () => {
@@ -357,10 +377,35 @@ function LabSampleCollection() {
     setConsentForms(false);
   };
 
+
+// const printArray =()=>{
+  let printSamplesArray = []
+  currentPostInPage.map((item:any)=>{
+    const filter = printSamplesArray.filter((e)=>e.sampleId===item.sampleId)
+    if(filter.length==0) 
+    printSamplesArray.push(item)
+    // setPrintAllBarcodesArray(printSamplesArray);
+    console.log(printSamplesArray,"printSamplesArray")
+    // return printSamplesArray;
+
+  })
+// };
+  
+
+
+
+
+
+
+
   useEffect(() => {
     templateFunc();
-    AllTestSamples();
+    AllTestSamples(); 
+   
+
   }, [orderDisplayId]);
+
+
 
   return (
     <>
@@ -475,7 +520,7 @@ function LabSampleCollection() {
                             id=""
                             type="checkbox"
                             value=""
-                            className="w-4 h-4 text-blue-600  border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                            className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                             onChange={(e: any) => checkAll(e, getOrders)}
                             // checked={allNotChecked}
                           />
@@ -559,7 +604,7 @@ function LabSampleCollection() {
                                     id="default-checkbox"
                                     type="checkbox"
                                     value=""
-                                    className="w-4 h-4 text-blue-600  border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                    className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                                     onChange={(e: any) => checkOne(e, contest)}
                                     // disabled={selectedTests?.sampleId}
                                     // defaultChecked={selectedTests?.sampleId}
@@ -685,8 +730,10 @@ function LabSampleCollection() {
       </div>
 
       <div id="printAllBarcodes" className="hidden">
-        {currentPostInPage.map((contest: any) =>
+        
+        {printSamplesArray.map((contest: any) =>
           contest?.sampleId !== null ? (
+          
             <div className="p-16 m-16">
               <div id={contest?.sampleId} className="  h-12  scale-75  ">
                 <Barcode
@@ -701,15 +748,15 @@ function LabSampleCollection() {
                   </div>
                   <div class="basis-1/2">
                     <div class="text-xs">
-                      {contest?.sampleType}
-                      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                      {contest?.sampleType} - 
+                      {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
                       {contest?.department}
                     </div>
                   </div>
                   <div class="basis-1/2">
                     <div class="text-xs">
-                      {contest?.customerInfo?.fullName}
-                      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                      {contest?.customerInfo?.fullName} - 
+                      {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
                       {contest?.customerInfo?.gender}
                     </div>
                   </div>
@@ -725,6 +772,7 @@ function LabSampleCollection() {
           )
         )}
       </div>
+      
     </>
   );
 }
