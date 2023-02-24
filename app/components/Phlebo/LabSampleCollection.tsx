@@ -498,7 +498,18 @@ function LabSampleCollection() {
                 </div>
               ) : null}
 
-
+{selectedTests.length > 0 ? (
+                <div className="; sm:col-span-1">
+                  <button
+                    onClick={() => (cancelSamples)}
+                    type="button"
+                    // onClick={createOrder}
+                    className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-red-700 bg-red-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                  >
+                    Cancel Tests
+                  </button>
+                </div>
+              ) : null}
 
               {selectedTests.sampleId !== "null" ? (
                 <div className=" sm:col-span-1">
