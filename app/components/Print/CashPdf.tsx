@@ -255,17 +255,18 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
         </div>
         <div className="border border-gray-900"></div>
         <div className="flex flex-col ">
-          <div className="flex-col p-0">
+          {router.query.authToken ? <div className="flex-col p-0">
             <div className="absolute  h-16 w-16  scale-50 ">
               <Barcode
                 options={"height:30px"}
                 value={cashPdfData?.customerInfo?.appUserDisplayId}
               />
             </div>
-          </div>
+          </div> : null}
+          
           <div className=" text-center ml-8">
-            <div className="font-black text-2xl pt-8 font-serif">
-              Bill Of Receipt
+            <div className="font-black text-2xl pt-8 underline underline-offset-8 decoration-4  font-serif">
+              Receipt
             </div>
           </div>
         </div>
@@ -275,42 +276,32 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             <>
               <div className="flex gap-8">
                 <div className="">
-                  <div className="font-semibold text-s font-serif">Name</div>
+                  <div className="font-semibold text-s font-serif">Name :</div>
                   <div className="font-serif font-semibold text-s">
-                    Age/Gender
+                    Age/Gender :
                   </div>
                   <div className="font-serif font-semibold text-s">
-                    Contact No.
+                    Contact No. :
                   </div>
-                  <div className="font-serif font-semibold text-s">Address</div>
-                  <div className="font-serif font-semibold text-s">UHID</div>
-                  <div className="font-serif font-semibold text-s">
-                    Department
+                  <div className="font-serif font-semibold text-s">Address :</div>
+                  <div className="font-semibold text-s font-serif">
+                    Referred by :
                   </div>
                   <div className="font-serif font-semibold text-s">
-                    Rate Plan
+                    Department :
+                  </div>
+                  <div className="font-serif font-semibold text-s">
+                    Rate Plan :
                   </div>
                   {cashPdfData?.orderType ===
                   MedexOrderType.CORPORATE_AGREEMENT ? (
                     <div className="font-serif font-semibold text-s">
-                      Sponsor
+                      Sponsor :
                     </div>
                   ) : null}
                 </div>
-                <div>
-                  <div>:</div>
-                  <div>:</div>
-                  <div>:</div>
-                  <div>:</div>
-                  <div>:</div>
-                  <div>:</div>
-                  <div>:</div>
-                  {cashPdfData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
-                    <div>:</div>
-                  ) : null}
-                </div>
-                <div>
+               
+                <div className="ml-8">
                   <div className="text-s capitalize font-serif">
                     {cashPdfData?.customerInfo?.fullName
                       ? cashPdfData?.customerInfo?.fullName
@@ -341,10 +332,12 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                       : "--"}
                   </div>
                   <div className="text-s font-serif">
-                    {cashPdfData?.customerInfo?.appUserDisplayId
-                      ? cashPdfData?.customerInfo?.appUserDisplayId
-                      : "--"}
+                    {" "}
+                    {invoiceData?.referralInfo?.referralType == "Doctor"
+                      ? invoiceData?.referralInfo?.referralName
+                      : "Self"}
                   </div>
+                  
                   <div className="text-s font-serif">
                     {"GENERAL"}
                     {/* {invoiceData?.lineItems?.departmentInfo?.departmentName
@@ -369,59 +362,53 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               <div className="mr-8 flex gap-8">
                 <div>
                   <div className="font-semibold text-s font-serif">
-                    Receipt No.
+                    Receipt No. :
                   </div>
                   <div className="font-semibold text-s font-serif">
-                    Receipt Date
+                    Receipt Date :
+                  </div>
+                  
+                  <div className="font-serif font-semibold text-s">UHID :</div>
+                  <div className="font-semibold text-s font-serif">
+                    Visit ID :
                   </div>
                   <div className="font-semibold text-s font-serif">
-                    Referred by
-                  </div>
-                  <div className="font-semibold text-s font-serif">
-                    Visit ID
-                  </div>
-                  <div className="font-semibold text-s font-serif">
-                    Registered Date
+                    Registered Date :
                   </div>
                   <div className="font-semibold text-s font-serif">Center</div>
                   {cashPdfData?.orderType ===
                   MedexOrderType.CORPORATE_AGREEMENT ? (
                     <div className="font-semibold text-s font-serif">
-                      Emp No/Auth Code
+                      Emp No/Auth Code :
                     </div>
                   ) : null}
                 </div>
-                <div>
-                  <div>:</div>
-                  <div>:</div>
-                  <div>:</div>
-                  <div>:</div>
-                  <div>:</div>
-                  <div>:</div>
-                  {cashPdfData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
-                    <div>:</div>
-                  ) : null}
-                </div>
-                <div>
+                
+                <div className="ml-8">
                   <div className="text-s font-serif">
                     {payment?.paymentlist?.paymentDisplayId
                       ? payment?.paymentlist?.paymentDisplayId
                       : "--"}
                   </div>
                   <div className="text-s font-serif">
-                    {dateNew(payment?.paymentlist?.paymentDate)
+                    {/* {dateNew(payment?.paymentlist?.paymentDate)
                       ? moment
                           .unix(payment?.paymentlist?.paymentDate)
                           .format(" MMM Do, YYYY, h:mm A")
+                      : "--"} */}
+                      {dateNew(new Date(payment?.paymentlist?.paymentDate))}
+                      {dateNew(payment?.paymentlist?.paymentDate)
+                      ? moment
+                          .unix(payment?.paymentlist?.paymentDate)
+                          .format(" h:mm A")
                       : "--"}
                   </div>
                   <div className="text-s font-serif">
-                    {" "}
-                    {invoiceData?.referralInfo?.referralType == "Doctor"
-                      ? invoiceData?.referralInfo?.referralName
-                      : "Self"}
+                    {cashPdfData?.customerInfo?.appUserDisplayId
+                      ? cashPdfData?.customerInfo?.appUserDisplayId
+                      : "--"}
                   </div>
+                  
                   <div className="text-s font-serif">
                     {cashPdfData?.orderDisplayId
                       ? cashPdfData?.orderDisplayId
@@ -451,150 +438,68 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             </>
             {/* ))} */}
           </div>
-          <div>
-            <table className="w-full lg:mt-4">
-              <thead className="p-4 border-t-2 border-b-2 border-gray-800">
-                <tr>
-                  <th className="font-serif font-semibold text-s">#</th>
-                  <th className="font-semibold text-s font-serif">
-                    Payment Date
-                  </th>
-                  <th className="font-semibold text-s font-serif">Bill No.</th>
-                  <th className="font-semibold text-s font-serif">
-                    Payment Mode
-                  </th>
-                  <th className="font-semibold text-s font-serif">
-                    Paid Amount
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td
-                    className={
-                      router.query.authToken
-                        ? classNameForPrint
-                        : classNameForDownload
-                    }
-                  >
-                    {1}
-                  </td>
-                  <td
-                    className={
-                      router.query.authToken
-                        ? classNameForPrint
-                        : classNameForDownload
-                    }
-                  >
-                    {dateNew(payment?.paymentlist?.paymentDate)
-                      ? moment
-                          .unix(payment?.paymentlist?.paymentDate)
-                          .format(" MMM Do, YYYY, h:mm A")
-                      : "--"}
-                  </td>
-                  <td
-                    className={
-                      router.query.authToken
-                        ? classNameForPrint
-                        : classNameForDownload
-                    }
-                  >
-                    {invoiceData?.invoiceDisplayId
-                      ? invoiceData?.invoiceDisplayId
-                      : "--"}
-                  </td>
-                  <td
-                    className={
-                      router.query.authToken
-                        ? classNameForPrint
-                        : classNameForDownload
-                    }
-                  >
-                    {payment?.paymentlist?.paymentMethod
-                      ? payment?.paymentlist?.paymentMethod
-                      : "--"}
-                  </td>
-                  <td
-                    className={
-                      router.query.authToken
-                        ? classNameForPrint
-                        : classNameForDownload
-                    }
-                  >
-                    {payment?.paymentlist?.paymentAmount / 100
-                      ? payment?.paymentlist?.paymentAmount / 100
-                      : "--"}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div className="flex justify-end">
-            <div className="flex"></div>
-            <div className="flex m-4">
-            <div className=" ml-4">
-              <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
-                Total Amount
-              </div>
-              <div className=" text-s text-left font-serif font-bold  text-gray-800 font-serif">
-                Discount Amount
-              </div>
-              <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
-                Total After Discount
-              </div>
-            </div>
-            <div className="ml-2">
-              <div className="text-s font-serif font-bold  text-gray-800 font-serif">
-                :
-              </div>
-              <div className="text-s font-serif font-bold  text-gray-800 font-serif">
-                :
-              </div>
-              <div className="text-s font-serif font-bold  text-gray-800 font-serif">
-                :
-              </div>
-            </div>
+          <div className="flex justify-between  mt-16">
             <div className="">
-              <div className="text-s text-right font-serif text-gray-600 ml-4">
-                {cashPdfData?.totalAmount ? cashPdfData?.totalAmount : "--"}
+            <div className="flex">
+              <div className="text-s text-left font-serif   text-gray-800 font-serif">
+                Received Amount : 
+              </div> 
+              <div className="text-s  font-bold font-serif text-gray-600 ml-2">
+                Rs. {payment?.paymentlist?.paymentAmount / 100}
               </div>
-              <div className="text-s text-right font-serif text-gray-600 ml-4">
-                {Math.round(
-                  cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount
-                    ? cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount
-                    : 0
-                )}
               </div>
-              <div className="text-s text-right font-serif text-gray-600 ml-4">
+              <div className="flex">
+              <div className=" text-s text-left font-serif   text-gray-800 font-serif">
+                Against Bill No. :
+              </div>
+              <div className="text-s  font-serif font-bold text-gray-600 ml-2">
+                {invoiceData?.invoiceDisplayId}
+              </div>
+              </div>
+              <div className="flex">
+              <div className=" text-s text-left font-serif   text-gray-800 font-serif">
+                Payment Mode :
+              </div>
+              <div className="text-s  font-serif font-bold text-gray-600 ml-2">
+              {payment?.paymentlist?.paymentMethod}
+              </div>
+              </div>
+              <div className="flex">
+              <div className="text-s text-left font-serif   text-gray-800 font-serif">
+                Net Amount received against this bill :
+              </div>
+              <div className="text-s  font-bold font-serif text-gray-600 ml-2">
                 {cashPdfData?.totalAfterDiscount
-                  ? cashPdfData?.totalAfterDiscount
+                  ? "Rs." + cashPdfData?.totalAfterDiscount
                   : "--"}
               </div>
+              </div>
+                        
+              
             </div>
-          </div>
-          </div>
-         
-          <div className="flex justify-end">
-            <div className="ml-4">
-              <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+            <div className="flex">
+            <div className="">
+              <div className="text-s text-right font-serif  text-gray-800 font-serif">
                 Towards
               </div>
             </div>
-            <div className="ml-2">
-              <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+            <div className="">
+              <div className="text-s font-serif  text-gray-800 font-serif">
                 :
               </div>
             </div>
             <div className="">
-              <div className="text-s font-serif text-gray-600 ml-4">
+              <div className="text-s font-serif text-gray-600 ml-2">
                 Settlement
               </div>
             </div>
+            </div>
           </div>
+          
           <div className="flex justify-between mt-4">
             <div>
-              <span className="font-semibold text-gray-black font-serif text-s">
-                Amount in Rupees:
+              <span className=" text-gray-black font-serif text-s">
+                Received with thanks:
               </span>
               <span className="pl-3 text-s font-serif">
                 {inWords(payment?.paymentlist?.paymentAmount/100)}
@@ -602,7 +507,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             </div>
             <div className="">
               <span className="font-semibold text-gray-black font-serif text-xs">
-                Authorized Signature
+                 Signature
               </span>
               <span className="pl-3 text-xs font-serif">
                 (
