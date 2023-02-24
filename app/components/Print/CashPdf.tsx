@@ -597,7 +597,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 Amount in Rupees:
               </span>
               <span className="pl-3 text-s font-serif">
-                {inWords(cashPdfData?.totalAfterDiscount)}
+                {inWords(payment?.paymentlist?.paymentAmount/100)}
               </span>
             </div>
             <div className="">
