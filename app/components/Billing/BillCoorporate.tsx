@@ -506,6 +506,7 @@ const BillInfo = ({
                                         type="file"
                                         className="hidden"
                                         defaultFile={blobUrl}
+                                        autoComplete="off"
                                         onChange={(e) =>
                                           fileHandler(e, docsInfo)
                                         }

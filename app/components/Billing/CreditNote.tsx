@@ -584,6 +584,7 @@ function CreditNote() {
                     checked={items?.checked}
                     disabled={items?.checked}
                     onChange={(e) => onItemCheck(e, items)}
+                    autoComplete="off"
                   />
                 </td>
               </tr>
@@ -723,6 +724,7 @@ function CreditNote() {
         <div className="flex ml-8 ">
           <p className="mt-3">Remarks:</p>
           <input
+            autoComplete="off"
             onChange={(e) => settingRemarks(e)}
             className=" form-control
             block
