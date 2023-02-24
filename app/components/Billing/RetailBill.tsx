@@ -123,6 +123,7 @@ const RetailBill = () => {
   const [amountPaidForEmail, setAmountPaidForEmail] = useState(0)
   const [totalAmountForEmail, setTotalAmountForEmail] = useState(0)
   const [attachmentInfo, setAttachementInfo] = useState([])
+  const [actionDisabled,setActionDisabled] = useState(false)
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus;
@@ -1592,6 +1593,7 @@ const RetailBill = () => {
 
   useEffect(() => {
     getData();
+
     // setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
 
@@ -2079,6 +2081,9 @@ const RetailBill = () => {
             ? items?.sku?.skuName
             : items?.doctorName,
         itemCode: items?.skuCode ? items?.skuCode : items?.sku?.skuCode,
+        isIncrementAllowed:items?.isIncrementAllowed ? items?.isIncrementAllowed:items?.sku?.isIncrementAllowed,
+        isDecrementAllowed:items?.isDecrementAllowed ? items?.isDecrementAllowed:items?.sku?.isDecrementAllowed, 
+
         itemDescription: items?.skuDescription
           ? items?.skuDescription
           : items?.sku?.skuDescription,
@@ -2161,6 +2166,12 @@ const RetailBill = () => {
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
       };
+      if(lineItemsSchema.isIncrementAllowed === true){
+        lineItemsSchema.minimumUnitPrice = lineItemsSchema?.unitPrice
+      }
+      if(lineItemsSchema.isDecrementAllowed === true){
+        lineItemsSchema.maximumUnitPrice = lineItemsSchema?.unitPrice
+      }
       if (consultationData?.sku?.skuType === Sku_Type.CONSULTATION) {
         lineItemsSchema.itemType = consultationData?.sku?.skuType;
         lineItemsSchema.itemId = consultationData?.sku?.skuId;
@@ -2419,8 +2430,6 @@ const RetailBill = () => {
       tableItemData.push(lineItemsSchema);
     }
     setTableItemData([...tableItemData]);
-    console.log(tableItemData, `tableItemDatatableItemData`);
-    console.log( parameters, attachmentInfo, items,"items23456");
     return tableItemData;
   };
 
@@ -2587,6 +2596,7 @@ const RetailBill = () => {
             amountPaidForEmail={amountPaidForEmail}
             totalAmountForEmail={totalAmountForEmail}
             authorityApproverForDiscretionary={authorityApproverForDiscretionary}
+            actionDisabled={actionDisabled}
           />
 
           {loading ? <Loader /> : null}
@@ -2668,6 +2678,8 @@ const RetailBill = () => {
             cancelApproval={true}
             approvalsList={approvalsList}
             setApprovalsList={setApprovalsList}
+            setActionDisabled={setActionDisabled}
+            actionDisabled={actionDisabled}
           />
 
           {getDiscountStatus ? (
