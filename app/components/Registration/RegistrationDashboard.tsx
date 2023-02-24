@@ -164,6 +164,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [clearSponsorDetails, setClearSponsorDetails] = useState(false);
   const [isConsentGiven, setIsConsentGiven] = useState(false);
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
+  const [showIdentificationNumber, setShowIdentificationNumber] =
+  useState(true);
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
 
   let personalInfo;
@@ -1759,19 +1761,22 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const addressValidation = (e: any) => {
     setAddressValue(e.target.value);
+    // e.target.value == "Passport" ||
     if (
       e.target.value == "Driving License" ||
       e.target.value == "Ration Card" ||
       e.target.value == "Pan Card" ||
       e.target.value == "Passport" ||
-      e.target.value == "Passport" ||
       e.target.value == "Voter ID" ||
       e.target.value == "Aadhar Number"
     ) {
+      console.log(control._fields.identifierNumber,"aadharProofValidation1111");
       setValidateIdentificationNumber(false);
+      setShowIdentificationNumber(false);
       return;
     } else if (e.target.value == "No ID Proof Available") {
       setValidateIdentificationNumber(true);
+      setShowIdentificationNumber(true);
       return;
     }
   };
@@ -2118,8 +2123,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //   setOpen(true);
     // }
     // else {
-      e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 124 && ageMonth <= 12 && ageDay <= 364) ? ageYear : (setTitleDatavalue("Years should not be more then 125 or Future dates are not allowed"),
-        setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
+    e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 124 && ageMonth <= 12 && ageDay <= 364) ? ageYear : (setTitleDatavalue("Years should not be more then 125 or Future dates are not allowed"),
+      setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
     // }
 
   }
@@ -2668,7 +2673,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     id="dateEnd"
                                     max={new Date().toISOString().split("T")[0]}
                                     onChange={(e) => {
-                                      e.target.value<=new Date() ?(getAge(e.target.value),
+                                      e.target.value <= new Date() ? (getAge(e.target.value),
                                         setIsDateAuthentic(true),
                                         setGeneralDetails({
                                           ...generalDetails,
@@ -2676,8 +2681,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           dobInEpoch: moment(
                                             e.target.value
                                           ).unix(),
-                                        })):(setTitleDatavalue("Future dates are not allowed"),
-                                           setOpen(true));
+                                        })) : (setTitleDatavalue("Future dates are not allowed"),
+                                          setOpen(true));
                                       field.onChange(
                                         moment(e.target.value).unix()
                                       );
@@ -2801,14 +2806,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       max={new Date().toISOString().split("T")[0]}
                                       onChange={(e) => {
                                         getAge(e.target.value),
-                                        setIsDateAuthentic(true),
-                                        setGeneralDetails({
-                                          ...generalDetails,
-                                          dob: e.target.value,
-                                          dobInEpoch: moment(
-                                            e.target.value
-                                          ).unix(),
-                                        })
+                                          setIsDateAuthentic(true),
+                                          setGeneralDetails({
+                                            ...generalDetails,
+                                            dob: e.target.value,
+                                            dobInEpoch: moment(
+                                              e.target.value
+                                            ).unix(),
+                                          })
 
                                         //  field.value = { dateValue }
                                       }}
@@ -4917,121 +4922,126 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </p>
                         )}
                     </div>
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="mobileNumber"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Identification Number
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="text"
+
+                    {
+                      showIdentificationNumber === false ? (
+                        <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                          <label
+                            htmlFor="identificationNumber"
+                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                          >
+                            Identification Number
+                          </label>
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                type="text"
+                                name="IdentificationNumber"
+                                id="IdentificationNumber"
+                                placeholder="Identification Number"
+                                onChangeCapture={(e) => addressCheck(e)}
+                                autoComplete="IdentificationNumber"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              />
+                            )}
                             name="IdentificationNumber"
-                            id="IdentificationNumber"
-                            placeholder="Identification Number"
-                            onChangeCapture={(e) => addressCheck(e)}
-                            autoComplete="IdentificationNumber"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            control={control}
+                            rules={{ required: false }}
                           />
-                        )}
-                        name="IdentificationNumber"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                      {addressValue == "Aadhar Number" ? (
-                        <div>
-                          <div className="text-slate-400 pt-3 text-sm text-right">
-                            {aadharProofValidation}
-                          </div>
-                          <div
-                            className={
-                              aadharValidationMessage == "Valid Aadhar Number"
-                                ? "text-green-600 text-sm text"
-                                : "text-red-400 text-sm text"
-                            }
-                          >
-                            {aadharValidationMessage}
-                          </div>
+                          {addressValue == "Aadhar Number" ? (
+                            <div>
+                              <div className="text-slate-400 pt-3 text-sm text-right">
+                                {aadharProofValidation}
+                              </div>
+                              <div
+                                className={
+                                  aadharValidationMessage == "Valid Aadhar Number"
+                                    ? "text-green-600 text-sm text"
+                                    : "text-red-400 text-sm text"
+                                }
+                              >
+                                {aadharValidationMessage}
+                              </div>
+                            </div>
+                          ) : null}
+                          {addressValue == "Driving License" ? (
+                            <div>
+                              <div className="pt-3 text-slate-400 text-sm text-right">
+                                {drivingLicense}
+                              </div>
+                              <div
+                                className={
+                                  dLValidationMessage ==
+                                    "Valid Driving Licence Formate"
+                                    ? "text-green-600 text-sm text"
+                                    : "text-red-400 text-sm text"
+                                }
+                              >
+                                {dLValidationMessage}
+                              </div>
+                            </div>
+                          ) : null}
+                          {addressValue == "Pan Card" ? (
+                            <div>
+                              <div className="pt-3 text-slate-400 text-sm text-right">
+                                {panCardValidation}
+                              </div>
+                              <div
+                                className={
+                                  panCardValidationMessage ==
+                                    "Valid Pan Card Formate"
+                                    ? "text-green-600 text-sm text"
+                                    : "text-red-400 text-sm text"
+                                }
+                              >
+                                {panCardValidationMessage}
+                              </div>
+                            </div>
+                          ) : null}
+                          {addressValue == "Passport" ? (
+                            <div>
+                              <div className="pt-3 text-slate-400 text-sm text-right">
+                                {passportValidation}
+                              </div>
+                              <div
+                                className={
+                                  passportValidationMessage ==
+                                    "Valid Passport Format"
+                                    ? "text-green-600 text-sm text"
+                                    : "text-red-400 text-sm text"
+                                }
+                              >
+                                {passportValidationMessage}
+                              </div>
+                            </div>
+                          ) : null}
+                          {addressValue == "Ration Card" ? (
+                            <div>
+                              <div className="pt-3 text-slate-400 text-sm text-right">
+                                {rationCardValidation}
+                              </div>
+                              <div
+                                className={
+                                  rationCardMessage == "Valid Ration Card Format"
+                                    ? "text-green-600 text-sm text"
+                                    : "text-red-400 text-sm text"
+                                }
+                              >
+                                {rationCardMessage}
+                              </div>
+                            </div>
+                          ) : null}
+                          {addressValue == "Voter ID" ? (
+                            <div>
+                              <div className="pt-3 text-slate-400 text-sm text-right">
+                                {voterIdValidation}
+                              </div>
+                            </div>
+                          ) : null}
                         </div>
-                      ) : null}
-                      {addressValue == "Driving License" ? (
-                        <div>
-                          <div className="pt-3 text-slate-400 text-sm text-right">
-                            {drivingLicense}
-                          </div>
-                          <div
-                            className={
-                              dLValidationMessage ==
-                                "Valid Driving Licence Formate"
-                                ? "text-green-600 text-sm text"
-                                : "text-red-400 text-sm text"
-                            }
-                          >
-                            {dLValidationMessage}
-                          </div>
-                        </div>
-                      ) : null}
-                      {addressValue == "Pan Card" ? (
-                        <div>
-                          <div className="pt-3 text-slate-400 text-sm text-right">
-                            {panCardValidation}
-                          </div>
-                          <div
-                            className={
-                              panCardValidationMessage ==
-                                "Valid Pan Card Formate"
-                                ? "text-green-600 text-sm text"
-                                : "text-red-400 text-sm text"
-                            }
-                          >
-                            {panCardValidationMessage}
-                          </div>
-                        </div>
-                      ) : null}
-                      {addressValue == "Passport" ? (
-                        <div>
-                          <div className="pt-3 text-slate-400 text-sm text-right">
-                            {passportValidation}
-                          </div>
-                          <div
-                            className={
-                              passportValidationMessage ==
-                                "Valid Passport Format"
-                                ? "text-green-600 text-sm text"
-                                : "text-red-400 text-sm text"
-                            }
-                          >
-                            {passportValidationMessage}
-                          </div>
-                        </div>
-                      ) : null}
-                      {addressValue == "Ration Card" ? (
-                        <div>
-                          <div className="pt-3 text-slate-400 text-sm text-right">
-                            {rationCardValidation}
-                          </div>
-                          <div
-                            className={
-                              rationCardMessage == "Valid Ration Card Format"
-                                ? "text-green-600 text-sm text"
-                                : "text-red-400 text-sm text"
-                            }
-                          >
-                            {rationCardMessage}
-                          </div>
-                        </div>
-                      ) : null}
-                      {addressValue == "Voter ID" ? (
-                        <div>
-                          <div className="pt-3 text-slate-400 text-sm text-right">
-                            {voterIdValidation}
-                          </div>
-                        </div>
-                      ) : null}
-                    </div>
+                      ) : null
+                    }
                   </div>
                 </div>
               </div>
