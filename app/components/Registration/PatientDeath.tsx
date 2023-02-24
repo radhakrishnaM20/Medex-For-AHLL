@@ -34,7 +34,7 @@ const PatientDeath = () => {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
     // const [value, setValue] = useState<Dayjs | null>(null);//dayjs(new Date())
-    const [patientDeath, setPatientDeath] = useState<any>({ deactivateType: "", remarks: "", documents: [], deactivatedAt: "", deathInEpoch: "", reason: "", reportedBy: "", mobileNo: "", address: "", relation: "", appId: "", appUserId: "", medexUID: "", isApproximate: false });
+    const [patientDeath, setPatientDeath] = useState<any>({ deactivateType: "", remarks: "", documents: [], deactivatedAt: "", deathInEpoch: moment(new Date()).unix(), reason: "", reportedBy: "", mobileNo: "", address: "", relation: "", appId: "", appUserId: "", medexUID: "", isApproximate: false });
     const [patientDeathEnable, setPatientDeathEnable] = useState<any>(false);
     const [hidePatientDeath, setHidePatientDeath] = useState<any>(false);
     const [deathReasons, setDeathReasons] = useState([]);
