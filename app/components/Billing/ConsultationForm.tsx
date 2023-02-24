@@ -250,11 +250,14 @@ console.log(consultationData?.sku?.serviceType,`consultationData?.sku?.serviceTy
                             </svg>
                           </Combobox.Button>
                           <ul>
-                            {getDocsFromSearch && (
+                            
+                            {getDocsFromSearch ? (
                               <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                                 {getDocsFromSearch?.map((items: any, idx) =>
+                                
+                                  
                                   items?.doctorTariffs?.map((item) => (
-                                    items?.length ?
+                                    items?.doctorTariffs?.length ?
                                     <Combobox.Option
                                       key={idx}
                                       value={item}
@@ -310,9 +313,9 @@ console.log(consultationData?.sku?.serviceType,`consultationData?.sku?.serviceTy
                                       No Doctors Available
                                     </div>
                                   ))
-                                )}
+                                              )}
                               </Combobox.Options>
-                            )}
+                            ):""}
                           </ul>
                         </div>
                       </Combobox>
