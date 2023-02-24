@@ -100,7 +100,7 @@ const BillTotal = ({
         (accumulator: any, item: any) => {
           return (
             Number(accumulator) +
-            (Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0) * Number(item?.quantity))
+            (Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0) )
           );
         },
         0
@@ -157,7 +157,7 @@ const BillTotal = ({
         (accumulator: any, item: any) => {
           return (
             Number(accumulator) +
-            Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0) *  Number(item?.quantity)
+            Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0)
           );
         },
         0

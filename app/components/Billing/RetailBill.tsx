@@ -2179,6 +2179,7 @@ const RetailBill = () => {
       }
 
       if (items?.sku?.skuType === Sku_Type.PACKAGE) {
+        console.log(items?.sku,'package inclustion in on item selected')
         let inclusions: any = [];
         for (let j = 0; j < items?.sku?.inclusions?.length; j++) {
           let objInclusionsSchema = {};
@@ -2186,6 +2187,9 @@ const RetailBill = () => {
           objInclusionsSchema.itemId = items?.sku?.inclusions?.[j]?.skuId;
           objInclusionsSchema.itemName = items?.sku?.inclusions?.[j]?.skuName;
           objInclusionsSchema.itemCode = items?.sku?.inclusions?.[j]?.skuCode;
+          objInclusionsSchema.isCombinedTest=items?.sku?.inclusions?.[j]?.isCombinedTest;
+          objInclusionsSchema.isConsentRequired=items?.sku?.inclusions?.[j]?.isConsentRequired;
+
           objInclusionsSchema.itemDescription =
             items?.sku?.inclusions?.[j]?.skuDescription;
           objInclusionsSchema.itemType = items?.sku?.inclusions?.[j]?.skuType;
@@ -2206,6 +2210,7 @@ const RetailBill = () => {
             subGroupName:
               items?.sku?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
           };
+
 
           objInclusionsSchema.taxGroupInfo = items?.sku?.inclusions?.[j]
             .taxGroup
