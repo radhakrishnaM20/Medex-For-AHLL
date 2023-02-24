@@ -561,6 +561,7 @@ const BillAddItem = ({
                 className="border pl-4 w-80 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                 onChange={(e: any) => saerchingSkuFromSearchBar(e)}
                 value={searchKey}
+                autoComplete="off"
               />
             </form>
             {loading ? <Loader loading={loading} /> : null}
