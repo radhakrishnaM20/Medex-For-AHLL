@@ -60,8 +60,7 @@ import {
   PopoverNotificationCenter,
   NotificationBell,
   IMessage,
-} from '@novu/notification-center';
-
+} from "@novu/notification-center";
 
 const user = {
   name: "Chelsea Hagon",
@@ -138,9 +137,9 @@ const navigation = [
     href: "/leads/dashboard",
     icon: UserGroupIcon,
     current: false,
-    value: "leads"
+    value: "leads",
   },
-  
+
   {
     name: "Phlebo",
     href: "/phlebo/phleboDashboard",
@@ -154,14 +153,13 @@ const navigation = [
     icon: ShoppingCartIcon,
     current: false,
     value: "sample_transfer",
-  }
-  ,
+  },
   {
     name: "Reports",
     href: "/reports/ahllservicetypereports",
     icon: PlusIcon,
     current: false,
-    value: "reports"
+    value: "reports",
   },
   {
     name: "Deposits",
@@ -202,7 +200,7 @@ function MedeXAppShell({
   const [show, setShow] = useState(false);
   const [sideNavBarFromScopes, setSideNavBarFromScopes] = useState([]);
   const exchangeToken = localStorage.getItem("exchangeToken");
-  const [leads, setLeads] = useState(0)
+  const [leads, setLeads] = useState(0);
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
     to: DEFAULT_DATE_RANGE[1].unix(),
@@ -211,7 +209,7 @@ function MedeXAppShell({
   function SearchModalViewHandler() {
     setSearchField(!searchField);
     setShow(true);
-    setFamilyTag(true)
+    setFamilyTag(true);
   }
 
   const getAhllAppScopes = async () => {
@@ -219,10 +217,7 @@ function MedeXAppShell({
       PREFERENCE_TYPES.AHLL_APP_SCOPES
     );
     const scopesFromPreference = getAppScopes?.preferenceInfo?.appScopes;
-    console.log(
-      scopesFromPreference, navigation,
-      "app scopes from preference"
-    );
+    console.log(scopesFromPreference, navigation, "app scopes from preference");
     const scopesToDisplay: any = [];
     navigation.map((allScopes) => {
       scopesFromPreference?.map((preferenceScopes: any) => {
@@ -238,7 +233,7 @@ function MedeXAppShell({
       "scopes to display"
     );
   };
- 
+
   const list = async () => {
     let filters: any = {};
     let sourceFacilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
@@ -251,9 +246,6 @@ function MedeXAppShell({
     );
     Object.assign(filters, dateFilters);
 
-
-
-
     console.log(filters, `filters123`);
     Promise.all([await leadsService.leadsList(filters)])
       .then(([leadsReponse]: any) => {
@@ -261,7 +253,7 @@ function MedeXAppShell({
 
         // setLeadList(leadsReponse?.data?.leads);
         setLeads(leadsReponse?.data?.leads.length);
-        console.log("lead count", leadsReponse?.data?.leads?.length)
+        console.log("lead count", leadsReponse?.data?.leads?.length);
       })
       .catch((err) => {
         NProgress.done();
@@ -272,12 +264,8 @@ function MedeXAppShell({
     // setLeadList(res?.data?.leads)
   };
 
-  
-
-
   useEffect(() => {
     if (exchangeToken) {
-     
       getAhllAppScopes();
       list();
     }
@@ -344,6 +332,102 @@ function MedeXAppShell({
   console.log(sideNavBarFromScopes, "userdetails ");
   return !removeAppshellHtml ? (
     <div className="min-h-full bg-white">
+      <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4  space-x-6 pt-2 mr-4 -mt-2 -mb-[11px]">
+        <NovuProvider
+          subscriberId={loggedInUser?.resourceId}
+          applicationIdentifier={
+            process.env.NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER || ""
+          }
+          backendUrl={process.env.NEXT_PUBLIC_NOVU_API_URI}
+          socketUrl={process.env.NEXT_PUBLIC_NOVU_SOCKET_URI}
+        >
+          <PopoverWrapper />
+        </NovuProvider>
+        <button
+          onClick={supportHandler}
+          className="text-sm font-medium text-gray-900 hover:underline"
+        >
+          Get Support
+        </button>
+
+        {/* <a
+                     href="#"
+                     className="ml-5 flex-shrink-0 bg-white rounded-full p-1 text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500"
+                  >
+                   <span className="sr-only">View notifications</span>
+                   <BellIcon className="h-6 w-6" aria-hidden="true" />
+                  </a> */}
+
+        {/* Profile dropdown */}
+
+        <Menu as="div" className="flex-shrink-0 relative ml-1">
+          <div>
+            <Menu.Button className="bg-white rounded-full flex focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500">
+              <span className="sr-only">Open user menu</span>
+              {/* <img
+                          className="h-8 w-8 rounded-full"
+                          src={user.imageUrl}
+                          alt=""
+                        /> */}
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="#4c87cf"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                className="w-9 h-9 text-white  border-lg "
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"
+                />
+              </svg>
+            </Menu.Button>
+          </div>
+          <Transition
+            as={Fragment}
+            enter="transition ease-out duration-100"
+            enterFrom="transform opacity-0 scale-95"
+            enterTo="transform opacity-100 scale-100"
+            leave="transition ease-in duration-75"
+            leaveFrom="transform opacity-100 scale-100"
+            leaveTo="transform opacity-0 scale-95"
+          >
+            <Menu.Items className="origin-top-right absolute z-10 right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 py-1 focus:outline-none">
+              {secondaryNavigation.map((item) => (
+                <Menu.Item key={item.name}>
+                  {({ active }) => (
+                    <a
+                      href={item.href}
+                      className={classNames(
+                        active ? "bg-gray-100" : "",
+                        "block py-2 px-4 text-sm text-gray-700"
+                      )}
+                    >
+                      {item.name}
+                    </a>
+                  )}
+                </Menu.Item>
+              ))}
+
+              <Menu.Item>
+                {({ active }) => (
+                  <a
+                    onClick={localLogout}
+                    className={classNames(
+                      active ? "bg-gray-100" : "",
+                      "block py-2 px-4 text-sm text-gray-700"
+                    )}
+                  >
+                    Logout
+                  </a>
+                )}
+              </Menu.Item>
+            </Menu.Items>
+          </Transition>
+        </Menu>
+      </div>
       <SearchCommandPalette
         show={show}
         setShow={setShow}
@@ -432,9 +516,12 @@ function MedeXAppShell({
                               className="mr-4 flex-shrink-0 h-6 w-6 text-primary-200"
                               aria-hidden="true"
                             />
-
-                            {item.name} {" "}
-                            {item.name === "Leads" ? leads > 0 ? leads : null : null}
+                            {item.name}{" "}
+                            {item.name === "Leads"
+                              ? leads > 0
+                                ? leads
+                                : null
+                              : null}
                           </a>
                         </Link>
                       ))}
@@ -519,8 +606,8 @@ function MedeXAppShell({
                         item.current && router.asPath == "/"
                           ? "bg-primary-800 text-onPrimary shadow"
                           : router.asPath === item.href
-                            ? "bg-primary-800 text-onPrimary shadow"
-                            : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
+                          ? "bg-primary-800 text-onPrimary shadow"
+                          : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
                         "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
                       )}
                       // aria-current={item.current ? "page" : undefined}
@@ -532,8 +619,12 @@ function MedeXAppShell({
                         className="mr-4 flex-shrink-0 h-6 w-6"
                         aria-hidden="true"
                       />
-                      {item.name} {" "}
-                      {item.name === "Leads" ? leads > 0 ? leads : null : null}
+                      {item.name}{" "}
+                      {item.name === "Leads"
+                        ? leads > 0
+                          ? leads
+                          : null
+                        : null}
                     </a>
                   </Link>
                 ))}
@@ -594,18 +685,18 @@ function MedeXAppShell({
               )
             }
           >
-            <div className="w-full mx-auto px-4 py-2 sm:px-6 lg:px-8 border-b overflow-hidden">
+            <div className="w-full mx-auto sm:px-6 lg:px-8 border-b overflow-hidden -mt-2.5">
               <div className="relative flex justify-between xl:grid xl:grid-cols-12 lg:gap-8">
                 <div
-                  className="min-w-0 flex-1 md:px-8 lg:px-0 xl:col-span-8 bg-red-900 mt-2"
+                  className="min-w-0 flex-1 md:px-8 lg:px-0 xl:col-span-8 bg-red-900 "
                   onClick={() => SearchModalViewHandler()}
-                 >
+                >
                   <div className="flex-1 flex cursor-pointer">
                     <form
                       className="w-full flex md:ml-0"
                       action="#"
                       method="GET"
-                     >
+                    >
                       <label htmlFor="search-field" className="sr-only">
                         Search for Customer by Mobile Number Or UHID
                       </label>
@@ -636,86 +727,6 @@ function MedeXAppShell({
                     )}
                   </Popover.Button>
                 </div>
-
-                <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4  space-x-3">
-                  <NovuProvider subscriberId={loggedInUser?.resourceId} applicationIdentifier={process.env.NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER || ""} backendUrl={process.env.NEXT_PUBLIC_NOVU_API_URI} socketUrl={process.env.NEXT_PUBLIC_NOVU_SOCKET_URI}>
-                    <PopoverWrapper />
-                  </NovuProvider>
-                  <button
-                    onClick={supportHandler}
-                    className="text-sm font-medium text-gray-900 hover:underline"
-                  >
-                    Get Support
-                  </button>
-
-                  {/* <a
-                     href="#"
-                     className="ml-5 flex-shrink-0 bg-white rounded-full p-1 text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500"
-                  >
-                   <span className="sr-only">View notifications</span>
-                   <BellIcon className="h-6 w-6" aria-hidden="true" />
-                  </a> */}
-
-                  {/* Profile dropdown */}
-
-                  <Menu as="div" className="flex-shrink-0 relative ml-1">
-                    <div>
-                      <Menu.Button className="bg-white rounded-full flex focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500">
-                        <span className="sr-only">Open user menu</span>
-                        {/* <img
-                          className="h-8 w-8 rounded-full"
-                          src={user.imageUrl}
-                          alt=""
-                        /> */}
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="#4c87cf" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" className="w-9 h-9 text-white  border-lg ">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" />
-                        </svg>
-
-                      </Menu.Button>
-                    </div>
-                    <Transition
-                      as={Fragment}
-                      enter="transition ease-out duration-100"
-                      enterFrom="transform opacity-0 scale-95"
-                      enterTo="transform opacity-100 scale-100"
-                      leave="transition ease-in duration-75"
-                      leaveFrom="transform opacity-100 scale-100"
-                      leaveTo="transform opacity-0 scale-95"
-                    >
-                      <Menu.Items className="origin-top-right absolute z-10 right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 py-1 focus:outline-none">
-                        {secondaryNavigation.map((item) => (
-                          <Menu.Item key={item.name}>
-                            {({ active }) => (
-                              <a
-                                href={item.href}
-                                className={classNames(
-                                  active ? "bg-gray-100" : "",
-                                  "block py-2 px-4 text-sm text-gray-700"
-                                )}
-                              >
-                                {item.name}
-                              </a>
-                            )}
-                          </Menu.Item>
-                        ))}
-
-                        <Menu.Item>
-                          {({ active }) => (
-                            <a
-                              onClick={localLogout}
-                              className={classNames(
-                                active ? "bg-gray-100" : "",
-                                "block py-2 px-4 text-sm text-gray-700"
-                              )}
-                            >
-                              Logout
-                            </a>
-                          )}
-                        </Menu.Item>
-                      </Menu.Items>
-                    </Transition>
-                  </Menu>
-                </div>
               </div>
             </div>
 
@@ -731,7 +742,6 @@ function MedeXAppShell({
 
 export default withAuthHoc(MedeXAppShell);
 
-
 function PopoverWrapper() {
   const router = useRouter();
   function handlerOnNotificationClick(message: IMessage) {
@@ -742,7 +752,7 @@ function PopoverWrapper() {
   return (
     <>
       <PopoverNotificationCenter
-        colorScheme={'light'}
+        colorScheme={"light"}
         onNotificationClick={handlerOnNotificationClick}
       >
         {({ unseenCount }) => {
