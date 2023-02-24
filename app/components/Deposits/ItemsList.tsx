@@ -126,7 +126,7 @@ const ItemsList = ({
           });
 
           data.taxAmount = totalPackageTaxAmount;
-          data.netValue = totalPackageNetAmount;
+          // data.netValue = totalPackageNetAmount;
         } else {
           const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
           data.taxAmount = taxAmount;

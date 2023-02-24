@@ -31,6 +31,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   async function callItemMasterAPI() {
     const getRefferalsData: any = await referralService.listReferrals();
     setData(getRefferalsData?.data?.referrals);
+    setFilteredData(getRefferalsData?.data?.referrals)
   }
 
   useEffect(() => {
@@ -48,7 +49,6 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     } else {
       ApiData.referralInfo.referralTypeId = optionsData[1];
       ApiData.referralInfo.referralType = optionsData[0];
-
       setApiSchemaData(ApiData);
     }
   };
@@ -97,8 +97,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
               }}
               disabled={
                 ApiData?.status === MedexOrderStatus.PENDING ||
-                ApiData.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
-                ( ApiData.orderType === MedexOrderType.CUSTOM && ApiData.status === MedexOrderStatus.OPEN) ||
+                ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
+                ( ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.OPEN) ||
                 ApiData?.status === MedexOrderStatus.CLOSED ||
                 ApiData?.status === MedexOrderStatus.CANCELLED ||
                 disabled
@@ -145,7 +145,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
                   className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                   onChange={(e: any) => doctroSearchHandler(e)}
                 />
-                <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
+                <Combobox.Button onClick={()=>{setFilteredData(data)}} className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
                   <SelectorIcon
                     className="h-5 w-5 text-gray-400"
                     aria-hidden="true"
