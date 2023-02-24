@@ -77,6 +77,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [rationCardValidation, setRationCardValidation] = useState("0");
   const [voterIdValidation, setVoterIdValidation] = useState("0");
   const [userGender, setGender] = useState("");
+  const [noIdDisabled, setNoIdDisabled] = useState(false);
   const [aadharValidationMessage, setAadharValidationMessage] = useState("");
   const [addressValue, setAddressValue] = useState();
   const [deleteDocStatusForInternationalCustomerType, setDeleteDocStatusForInternationalCustomerType] = useState(false);
@@ -1770,11 +1771,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       e.target.value == "Voter ID" ||
       e.target.value == "Aadhar Number"
     ) {
+      setNoIdDisabled(false);
       console.log(control._fields.identifierNumber,"aadharProofValidation1111");
       setValidateIdentificationNumber(false);
       setShowIdentificationNumber(false);
       return;
     } else if (e.target.value == "No ID Proof Available") {
+      setNoIdDisabled(true);
       setValidateIdentificationNumber(true);
       setShowIdentificationNumber(true);
       return;
@@ -1785,6 +1788,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     validateAadharNumber(e);
 
     if (addressValue == "No ID Proof Available") {
+      setNoIdDisabled(true);
       validateNoIdProof(e);
     }
 
@@ -1867,9 +1871,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   function validateNoIdProof(e: any) {
     if (e == "No ID Proof Available") {
       setValidateIdentificationNumber(false);
+      setNoIdDisabled(true);
       return;
     } else {
       setValidateIdentificationNumber(true);
+      setNoIdDisabled(false);
       return;
     }
   }
@@ -2134,6 +2140,78 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setAgeYear(0), setAgeMonth(0), setAgeDay(0)
   }
   console.log(isDateAuthentic, "hbdtdthshtd")
+
+  const AgeValidationFunForMonth = (e: any) => {
+    setOpen(false)
+    if (e.target.value <= 12) {
+      setAgeMonth(e.target.value);
+      calculateDOBByMonth(e);
+
+
+      if (ageYear <= 124 && e.target.value <= 12) {
+        ageYear <= 124 && e.target.value <= 12 ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+          setOpen(true), setAgeDay(0))
+      } else {
+        if (ageYear <= 125 && e.target.value >= 0) {
+          setAgeMonth(0)
+          setAgeDay(0)
+          setTitleDatavalue("You cannot enter month value")
+          setOpen(true)
+          
+        } else if (ageYear <= 125 && ageDay >= 0) {
+          setAgeMonth(0)
+          setAgeDay(0)
+          setTitleDatavalue("You cannot enter day value")
+          setOpen(true)
+          
+        }
+      }
+    }
+    else {
+      setTitleDatavalue("Months should not be more then 12"),
+        setOpen(true)
+    }
+
+
+  }
+
+
+  const AgeValidationFunForDay = (e: any) => {
+    setOpen(false)
+
+    if (e.target.value <= 31) {
+      console.log(e.target.value, 'value of day')
+      console.log(ageYear, ageMonth, e.target.value, 'month year value')
+      setAgeDay(e.target.value)
+      calculateDOBByDay(e)
+      if (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31) {
+        ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31 ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+          setOpen(true), setAgeDay(0))
+      } else if (ageYear <= 125 && ageMonth >= 0 && e.target.value >= 0) {
+        setAgeMonth(0)
+        setAgeDay(0)
+        setTitleDatavalue("You cannot enter day value")
+        setOpen(true)    
+      } else if (ageYear <= 125 && e.target.value >= 0) {
+        setAgeMonth(0)
+        setAgeDay(0)
+        setTitleDatavalue("You cannot enter day value")
+        setOpen(true)
+    
+      
+      } else if (ageYear <= 124 && ageMonth <= 12 && e.target.value >= 0) {
+        setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
+        setOpen(true)
+        setAgeDay(0)
+        
+      }
+      
+
+    } else {
+      setTitleDatavalue("Days should not be more then 31"),
+        setOpen(true)
+    }
+  }
 
 
   return (
@@ -3080,11 +3158,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //   setAgeMonth(e.target.value),
                                       //     calculateDOBByMonth(e);
                                       // }}
-                                      onChange={(e: any) => {
-                                        e.target.value <= 36 ? (setAgeMonth(e.target.value),
-                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Months should not be more then 36"),
-                                            setOpen(true))
-                                      }}
+                                      onChange={(e) => AgeValidationFunForMonth(e)}
                                       id="age"
                                       className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3133,11 +3207,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //   setAgeDay(e.target.value),
                                       //     calculateDOBByDay(e);
                                       // }}
-                                      onChange={(e: any) => {
-                                        e.target.value <= 90 ? (setAgeDay(e.target.value),
-                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Days should not be more then 90"),
-                                            setOpen(true))
-                                      }}
+                                      onChange={(e) => AgeValidationFunForDay(e)}
                                       id="age"
                                       className="block w-24	 placeholder:text-xs ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3235,18 +3305,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       type="text"
                                       name="age"
                                       disabled={disabled || isDateAuthentic}
-                                      maxLength={2}
+                                      // maxLength={2}
                                       placeholder="Age in Months"
                                       // onChange={(e: any) => {
                                       //   setAgeMonth(e.target.value),
                                       //     calculateDOBByMonth(e);
                                       // }}
 
-                                      onChange={(e: any) => {
-                                        e.target.value <= 36 ? (setAgeMonth(e.target.value),
-                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Months should not be more then 36"),
-                                            setOpen(true))
-                                      }}
+                                      onChange={(e) => AgeValidationFunForMonth(e)}
                                       id="age"
                                       className="block w-24	 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder:text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3294,11 +3360,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //   setAgeDay(e.target.value),
                                       //     calculateDOBByDay(e);
                                       // }}
-                                      onChange={(e: any) => {
-                                        e.target.value <= 90 ? (setAgeDay(e.target.value),
-                                          calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 90"),
-                                            setOpen(true))
-                                      }}
+                                      onChange={(e) => AgeValidationFunForDay(e)}
                                       id="age"
                                       className="block w-24	 ml-2 h-10 placeholder:text-xs border-gray-300 rounded-md p-0 text-gray-900 placeholder-text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3416,6 +3478,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="mobileNumber"
                             maxLength={10}
                             autoComplete="mobileNumber"
+                            placeholder="Mobile Number"
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             onChange={(e) => {
                               setGeneralDetails({
@@ -3600,10 +3663,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           name="pincode"
                           required
                           type="text"
-                          maxLength={6}
+                          
                           placeholder="pincode"
                           onChange={(e: any) => getAddressByPincode(e)}
                           pattern="^(\s*[0-9]+\s*)+$"
+                          // pattern="/^(\d{4}|\d{6})$/"
                           className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         />
                         <Combobox.Options className="overflow-y-auto h-80">
@@ -4953,6 +5017,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               />
                             )}
                             name="IdentificationNumber"
+                            id="IdentificationNumber"
+                            disabled={noIdDisabled}
+                            placeholder="Identification Number"
+                            onChangeCapture={(e) => addressCheck(e)}
+                            autoComplete="IdentificationNumber"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             control={control}
                             rules={{ required: false }}
                           />
