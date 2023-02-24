@@ -3502,6 +3502,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         {
                           schemaData?.appUserInfo?.communication.isEmailVerified === false ?
                             <div className="relative  h-10   px-3 py-2 shadow-sm ">
+                              <span className="text-xs px-2 text-red-500">Email not Verified</span>
+
                               <button
                                 type="button"
                                 onClick={() => sendEmail(schemaData?.appUserInfo?.communication.emailId)}
@@ -3510,7 +3512,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 Resend
                               </button>
                             </div>
-                            : null
+
+                            : (
+
+                              schemaData?.appUserInfo?.communication?.isEmailVerified !== false && router?.query?.prismUHId ?
+                                <p className="text-xs py-3 text-lime-500">Verified Email</p>
+                                : null)
                         }
                         {errors.emailId &&
                           errors.emailId.type === "required" && (
@@ -3765,10 +3772,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-300 rounded-md z-50",
+                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                   active
-                                    ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-300"
-                                    : "text-gray-900 bg-gray-300"
+                                    ? "hover:bg-indigo-600 text-white bg-gray-200"
+                                    : "text-gray-900 bg-gray-200"
                                 )
                               }
                             >
@@ -4099,10 +4106,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 value={item}
                                 className={({ active }) =>
                                   classNames(
-                                    "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-300 rounded-md z-50",
+                                    "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
-                                      ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-300"
-                                      : "text-gray-900 bg-gray-300"
+                                      ? "hover:bg-indigo-600 text-white bg-gray-200"
+                                      : "text-gray-900 bg-gray-200"
                                   )
                                 }
                               >
@@ -4260,10 +4267,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 value={item}
                                 className={({ active }) =>
                                   classNames(
-                                    "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-300 rounded-md z-50",
+                                    "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
-                                      ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-300"
-                                      : "text-gray-900 bg-gray-300"
+                                      ? "hover:bg-indigo-600 text-white bg-gray-200"
+                                      : "text-gray-900 bg-gray-200"
                                   )
                                 }
                               >
@@ -4584,10 +4591,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 value={item}
                                 className={({ active }) =>
                                   classNames(
-                                    "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-300 rounded-md z-50",
+                                    "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
-                                      ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-300"
-                                      : "text-gray-900 bg-gray-300"
+                                      ? "hover:bg-indigo-600 text-white bg-gray-200"
+                                      : "text-gray-900 bg-gray-200"
                                   )
                                 }
                               >
@@ -6078,10 +6085,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-300 rounded-md z-50",
+                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                   active
-                                    ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-300"
-                                    : "text-gray-900 bg-gray-300"
+                                    ? "hover:bg-indigo-600 text-white bg-gray-200"
+                                    : "text-gray-900 bg-gray-200"
                                 )
                               }
                             >

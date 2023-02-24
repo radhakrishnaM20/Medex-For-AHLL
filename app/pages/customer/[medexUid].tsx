@@ -1094,7 +1094,7 @@ onClick={clearData}>
           <div className="mb-3">
             <PatientDeposit
               medexUser={medexUser}
-            // getPatientData={getPatientData}
+            // getPatientData={getPatientData}x
             />
           </div>
           :

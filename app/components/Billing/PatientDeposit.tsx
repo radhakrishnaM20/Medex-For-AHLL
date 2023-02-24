@@ -15,7 +15,7 @@ const PatientDeposit = ({ medexUser }: any) => {
     //===============State Declaration Starts ==================//
 
     const [patientDepositTransferAmount, setPatientDepositTransferAmount] = useState<any>();
-    const [flag, setFalg] = useState(false);
+    // const [flag, setFalg] = useState(false);
     const [flagForAmount, setFalgForAmount] = useState(false);
     const [patientDepositData, setPatientDepositData] = useState<any>();
     const [open, setOpen] = useState(false)
@@ -169,20 +169,20 @@ const PatientDeposit = ({ medexUser }: any) => {
                         {/****************** patient deposiit  Amount Disply  JSX Starts  ***************/}
 
                         <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-80 mr-3 ml-2" >
-                            <div className="grid grid-cols-1 ">
+                            <div className="grid grid-cols-1 mt-6">
                                 <div className="flex  ">
                                     <div className="flex mx-3">
                                         <p className="mr-2 self-center">Patient Deposit Balance : </p>
                                         <p className="self-center font-bold">{patientDepositData?.data?.singlePatientDepositData?.totalBalance / 100}</p>
                                     </div>
-                                    <div >
+                                    {/* <div >
                                         <button onClick={() => setFalg(true)} className="text-white bg-cyan-500 hover:bg-cyan-800 focus:ring-4 focus:ring-cyan-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center  dark:bg-cyan-600 dark:hover:bg-cyan-700 dark:focus:ring-cyan-800"
                                         >
                                             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 " fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                                                 <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                                             </svg>
                                         </button>
-                                    </div>
+                                    </div> */}
                                 </div>
                             </div>
                         </section>
@@ -191,16 +191,17 @@ const PatientDeposit = ({ medexUser }: any) => {
 
 
                         {/****************** Choose Options Starts  ***************/}
-                        {flag ?
+                        {/* {flag ? */}
                             <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-80 mx-3">
                                 <div className="grid grid-cols-1">
                                     <div className="flex text-center">
-                                        <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3 mr-2" onClick={(e) => setFalgForAmount(true)}>Amount Deposit</button>
+                                        <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3 mr-2" onClick={(e) => setFalgForAmount(true)}>Deposit Amount</button>
                                         <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3" onClick={() => routeHandler()}> View History </button>
                                     </div>
                                 </div>
-                            </section> : ""
-                        }
+                            </section> 
+                            {/* : "" */}
+                        {/* } */}
                         {/****************** Choose Options Ends  ***************/}
 
 
