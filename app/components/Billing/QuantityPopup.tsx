@@ -1,7 +1,7 @@
 /* This example requires Tailwind CSS v2.0+ */
 import { Fragment, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
-import { MedexOrderType } from "../../models/MedexOrder";
+import { DiscountType, MedexOrderType } from "../../models/MedexOrder";
 
 export default function QantityPopup({ open, setOpen, message, quantity, tableItemData, setTableItemData, apiSchemaData }: any) {
     console.log("quantity", apiSchemaData)
@@ -15,6 +15,20 @@ export default function QantityPopup({ open, setOpen, message, quantity, tableIt
             if (quantity?.itemId === res?.itemId) {
                 quantity.quantity = quantity.quantity + 1;
                 quantity.price = quantity?.unitPrice * quantity?.quantity;
+                if(quantity?.discountInfo?.discountType===DiscountType.PERCENTAGE){
+                    quantity.priceAfterDiscount=  quantity.unitPrice * quantity.quantity -
+                    (quantity.unitPrice *
+                      quantity.quantity *
+                      quantity.discountInfo.discount) /
+                    100;
+                }else if(quantity?.discountInfo?.discountType===DiscountType.RUPEE){
+                    quantity.priceAfterDiscount= (quantity?.unitPrice -
+                        quantity.discountInfo.discount) *
+                      quantity?.quantity;
+                }else{
+                    quantity.priceAfterDiscount=quantity?.unitPrice * quantity?.quantity
+                }
+                console.log(quantity,'item data in pop up')
             }
 
         });
