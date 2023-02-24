@@ -77,6 +77,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [rationCardValidation, setRationCardValidation] = useState("0");
   const [voterIdValidation, setVoterIdValidation] = useState("0");
   const [userGender, setGender] = useState("");
+  const [noIdDisabled, setNoIdDisabled] = useState(false);
   const [aadharValidationMessage, setAadharValidationMessage] = useState("");
   const [addressValue, setAddressValue] = useState();
   const [deleteDocStatusForInternationalCustomerType, setDeleteDocStatusForInternationalCustomerType] = useState(false);
@@ -1770,11 +1771,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       e.target.value == "Voter ID" ||
       e.target.value == "Aadhar Number"
     ) {
+      setNoIdDisabled(false);
       console.log(control._fields.identifierNumber,"aadharProofValidation1111");
       setValidateIdentificationNumber(false);
       setShowIdentificationNumber(false);
       return;
     } else if (e.target.value == "No ID Proof Available") {
+      setNoIdDisabled(true);
       setValidateIdentificationNumber(true);
       setShowIdentificationNumber(true);
       return;
@@ -1785,6 +1788,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     validateAadharNumber(e);
 
     if (addressValue == "No ID Proof Available") {
+      setNoIdDisabled(true);
       validateNoIdProof(e);
     }
 
@@ -1867,9 +1871,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   function validateNoIdProof(e: any) {
     if (e == "No ID Proof Available") {
       setValidateIdentificationNumber(false);
+      setNoIdDisabled(true);
       return;
     } else {
       setValidateIdentificationNumber(true);
+      setNoIdDisabled(false);
       return;
     }
   }
@@ -3472,6 +3478,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="mobileNumber"
                             maxLength={10}
                             autoComplete="mobileNumber"
+                            placeholder="Mobile Number"
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             onChange={(e) => {
                               setGeneralDetails({
@@ -3656,10 +3663,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           name="pincode"
                           required
                           type="text"
-                          maxLength={6}
+                          
                           placeholder="pincode"
                           onChange={(e: any) => getAddressByPincode(e)}
                           pattern="^(\s*[0-9]+\s*)+$"
+                          // pattern="/^(\d{4}|\d{6})$/"
                           className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         />
                         <Combobox.Options className="overflow-y-auto h-80">
@@ -5009,6 +5017,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               />
                             )}
                             name="IdentificationNumber"
+                            id="IdentificationNumber"
+                            disabled={noIdDisabled}
+                            placeholder="Identification Number"
+                            onChangeCapture={(e) => addressCheck(e)}
+                            autoComplete="IdentificationNumber"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             control={control}
                             rules={{ required: false }}
                           />
