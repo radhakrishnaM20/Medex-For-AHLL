@@ -279,6 +279,35 @@ function LabSampleCollection() {
     console.log(getOrders, "getOrders");
   };
 
+
+
+  const cancelSamples = async () => {
+    let body: any = [];
+
+    // consentSample.map((contest: any) => {
+    body = {
+      // consentDocumentUrl: consentFormBloburl,
+       message: "sample collection item status updated"
+    };
+
+    // });
+
+    await phleboservice
+      .cancelSample(body, consentSample?.sampleCollectionItemId)
+      .then((response: any) => {})
+      .catch((err) => {
+        const message = `Error Updating fulfillment status`;
+
+        // toast.error(message);
+      });
+    console.log(body, "bodyyy");
+    await AllTestSamples();
+    console.log(getOrders, "getOrders");
+  };
+
+
+
+  
   console.log(consentSample, "AllTestSamples after bloburl");
 
   const consentForm = (sampleInConsent: any) => {
@@ -469,6 +498,8 @@ function LabSampleCollection() {
                 </div>
               ) : null}
 
+
+
               {selectedTests.sampleId !== "null" ? (
                 <div className=" sm:col-span-1">
                   {/* <ReactToPrint
@@ -489,6 +520,11 @@ function LabSampleCollection() {
                   /> */}
                 </div>
               ) : null}
+
+
+
+
+
             </div>
           </div>
           {/* <PaginationAndFilter
