@@ -288,7 +288,7 @@ const BillAddItem = ({
             <div
               id="divScroller"
               style={{ height: 150 }}
-              className="lg:mt-[11rem] absolute z-50 inset-30 m-auto overflow-y-scroll"
+              className="lg:mt-[11rem] absolute z-50 inset-30 m-auto overflow-y-scroll w-80"
             >
               <InfiniteScroll
                 dataLength={subFilterData?.length}
