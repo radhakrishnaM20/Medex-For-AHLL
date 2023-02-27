@@ -187,6 +187,9 @@ const CorporateBill = () => {
           medexOrder?.cancelInfo?.description;
 
         apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
+
+        apiSchemaFormat.refundPatientDepositInfo = medexOrder?.refunrefundPatientDepositInfo
+
         apiSchemaFormat.valueTransferInfo = medexOrder?.valueTransferInfo;
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
