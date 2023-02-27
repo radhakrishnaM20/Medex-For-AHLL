@@ -86,6 +86,13 @@ export const ordersSchema = {
       upiId: "",
     },
   },
+
+  RefundPatientDepositAmount: {
+    refundPatientDepositAmount: 0,
+    refundedAt: 0 ,
+    refundIssuedBy: "string",
+    },
+  
   payments: [],
   supportedDocuments: [],
   orderType: "",
