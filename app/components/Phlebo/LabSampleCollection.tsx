@@ -229,7 +229,7 @@ function LabSampleCollection() {
     selectedTests.map((contest: any) => {
       body.push({
         sampleCollectionItemId: contest?.sampleCollectionItemId,
-        sampleId: cupdateSamplesontest?.sampleId,
+        sampleId: contest?.sampleId,
       });
     });
 
@@ -270,28 +270,30 @@ function LabSampleCollection() {
 
   const cancelSamples = async () => {
     console.log("hello");
-    let body: any = [];
-
-    // consentSample.map((contest: any) => {
+    let body: any = {};
+    selectedTests.map((contest: any) => {
+      // body.push({
+      //   sampleCollectionItemId: contest?.sampleCollectionItemId,
+      //   sampleId: cupdateSamplesontest?.sampleId,
+      // });
     body = {
-      // consentDocumentUrl: consentFormBloburl,
-      message: "sample collection item status updated",
+        status : "cancelled",
+        subStatus : "user not available",
     };
     console.log(body, "body of cancelsamples api");
-
-    // });
-
-    await phleboservice
-      .cancelSample(body, consentSample?.sampleCollectionItemId)
+     phleboservice
+      .cancelSample(body, contest?.sampleCollectionItemId)
       .then((response: any) => {})
       .catch((err) => {
         const message = `Error Updating fulfillment status`;
-
         // toast.error(message);
       });
+    });
     console.log(body, "body of cancelsamples api");
-    await AllTestSamples();
     console.log(getOrders, "getOrders");
+    AllTestSamples();
+    setSelectedTests([]);
+   
   };
 
   console.log(consentSample, "AllTestSamples after bloburl");
@@ -545,7 +547,7 @@ function LabSampleCollection() {
                   {selectedTests.length > 0 ? (
                     <div className="sm:col-span-1">
                       <button
-                        onClick={() => cancelSamples}
+                        onClick={() => cancelSamples()}
                         type="button"
                         // onClick={createOrder}
                         className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-red-700 bg-red-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
@@ -654,7 +656,7 @@ function LabSampleCollection() {
                         ? currentPostInPage.map((contest: any, idx: any) => (
                             <tr key={idx}>
                               <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
-                                {contest?.sampleId ? (
+                                {(contest?.status=="cancelled" || contest?.status=="sample collected") ? (
                                   <input
                                     id="default-checkbox"
                                     type="checkbox"
