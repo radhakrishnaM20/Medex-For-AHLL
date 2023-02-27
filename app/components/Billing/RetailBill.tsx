@@ -244,6 +244,8 @@ const RetailBill = () => {
           medexOrder?.cancelInfo?.description;
         apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
 
+        apiSchemaFormat.refundPatientDepositInfo = medexOrder?.refunrefundPatientDepositInfo
+
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
