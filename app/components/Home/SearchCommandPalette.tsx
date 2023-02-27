@@ -339,14 +339,14 @@ export const SearchCommandPalette = ({
                           <div className="">
                             <div
                               className={classNames(
-                                "max-h-65 min-w-0 flex-auto scroll-py-4 overflow-y-auto overscroll-none pr-4 py-4",
+                                "max-h-65 w-[20rem] min-w-0 flex-auto scroll-py-4 overflow-y-auto overscroll-none pr-4 py-4",
                                 activeOption && "sm:h-96"
                               )}
                             >
                               {/* {query === '' && (
                             <h2 className="mt-2 mb-4 text-xs font-semibold text-gray-500">Recent searches</h2>
                           )} */}
-                              <div className="mx-2 text-sm text-gray-700 ">
+                              <div className="text-sm text-gray-700">
                                 {(query === "" ? [] : usersData).map(
                                   (person) => (
                                     <Combobox.Option
