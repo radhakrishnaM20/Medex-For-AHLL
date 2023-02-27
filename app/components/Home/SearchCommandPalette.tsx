@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unknown-property */
 //@ts-nocheck
 
 import { Fragment, useEffect, useState } from "react";
@@ -62,7 +63,6 @@ export const SearchCommandPalette = ({
       const users = await usersService.searchUserByPhoneNumber(
         event.target.value
       );
-      console.log("users data", users);
       setUsersData(users);
       if (users.length >= 1) {
         setDataFound(true);
@@ -82,7 +82,6 @@ export const SearchCommandPalette = ({
         const users = await usersService.searchUserByUhid(
           event.target.value
         );
-        console.log("users data", users);
         // const prismUhid = await iamService.GetPrismID(event.target.value);
         setUsersData(users);
         if (users.length >= 1) {
@@ -115,32 +114,27 @@ export const SearchCommandPalette = ({
 
   const setPatientJSONData = async (uhid: any) => {
     // setOpen(true);
-    console.log(uhid, 'uhid1');
     const medexUser = await usersService.getUserByUHID(uhid);
-    console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmmm", medexUser);
-    if (!familyTag) {
-      if (medexUser) {
-        Router.push(`/customer/${medexUser.medexUID}`);
-      } else {
-        setSelectedUhid(uhid);
-        setNoUserDialog(true);
-        console.log("setNoUserDialog", setNoUserDialog)
-      }
+   if(!familyTag)
+   {
+    if (medexUser) {
+      Router.push(`/customer/${medexUser.medexUID}`);
     } else {
-      console.log("medexUID1111111111111111111111111111", medexUser)
-      setFamilyMemberdata(medexUser);
-
-      goBackToDashboard(medexUser)
-      if (familyTag) {
-        Router.push(`/customer/${primaryUser?.medexUID}`);
-      }
-
+      setSelectedUhid(uhid);
+      setNoUserDialog(true);
     }
-    setShow(false)
+   } else{
+    setFamilyMemberdata(medexUser);
+  
+    goBackToDashboard(medexUser)
+    if(familyTag)
+    {
+      Router.push(`/customer/${primaryUser?.medexUID}`);
+    } 
+   }   
+      setShow(false)
   };
-
   const close = () => {
-    console.log("close------------", false)
     setShow(false);
   };
 
@@ -204,18 +198,12 @@ export const SearchCommandPalette = ({
 
   const setRelationshipValue = (e: any) => {
     setRelation(e.target.value);
-    console.log("rrrrrrrrrrrrr", e.target.value)
   }
-
-  console.log("primaryUser", primaryUser)
-  console.log("relation", relation)
   const goBackToDashboard = async (familyMember: any) => {
     //  setShow(false)
-    if (primaryUser?.medexUID !== familyMember?.medexUID) {
-      const memberExist = await iamService.getFamilyTags(primaryUser?.medexUID);
-      // console.log("Member Exist", memberExist?.data);
-      if (memberExist.data.familyTag === null) {
-        console.log(memberExist.data.familyTag, 'memberExist.family')
+      if (primaryUser?.medexUID !== familyMember?.medexUID) {
+        const memberExist = await iamService.getFamilyTags(primaryUser?.medexUID);
+         if (memberExist.data.familyTag === null) {
         const familyTag = []
         const addFamilyMember = {
           medexUID: familyMember?.medexUID,
@@ -231,9 +219,7 @@ export const SearchCommandPalette = ({
           family: familyTag
         }
         const objfamily = await iamService.postFamilyTags({ ...familySchema });
-        console.log("family tagging", objfamily)
-      } else {
-        console.log(memberExist.data, 'memberExist.family')
+      }else{
         const familyTag = [...memberExist.data.familyTag.family]
 
         const addFamilyMember = {
@@ -250,15 +236,12 @@ export const SearchCommandPalette = ({
           family: familyTag
         }
         const objfamily = await iamService.postFamilyTags({ ...familySchema })
-        console.log("family tagging", objfamily)
       }
 
       setAlertMessage("You Added Family Member Successfully"),
-        setAlertMessageStatus(true)
-
-    }
-
-
+      setAlertMessageStatus(true)
+     
+    }    
     else {
       setAlertMessage("You cannot tag yourself")
       setAlertMessageStatus(true);
@@ -309,76 +292,89 @@ export const SearchCommandPalette = ({
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="mx-auto max-w-3xl transform divide-y divide-gray-100 overflow-hidden rounded-xl bg-white shadow-2xl ring-1 ring-black ring-opacity-5 transition-all">
-                <Combobox onChange={(person) => console.log(person)}>
-                  {({ activeOption }) => (
-                    <>
-                      <div className="relative">
-                        <SearchIcon
-                          className="pointer-events-none absolute top-3.5 left-4 h-5 w-5 text-gray-400"
-                          aria-hidden="true"
-                        />
-                        <Combobox.Input
-                          className="h-12 w-full border-0 bg-transparent pl-11 pr-4 text-gray-800 placeholder-gray-400 focus:ring-0 sm:text-sm"
-                          placeholder="Enter Mobile Number or UHID of the Customer"
-                          onChange={(event) => searchingHandler(event)}
-                        />
-                      </div>
-                      {(query !== "" || usersData.length > 0) && (
-                        <Combobox.Options
-                          as="div"
-                          static
-                          hold
-                          className="flex divide-x divide-gray-100 justify-center"
-                        >
-                          <div className="">
-                            <div
-                              className={classNames(
-                                "max-h-65 min-w-0 flex-auto scroll-py-4 overflow-y-auto overscroll-none pr-4 py-4",
-                                activeOption && "sm:h-96"
-                              )}
-                            >
-                              {/* {query === '' && (
+              <div className="fixed inset-0 bg-gray-500 bg-opacity-25 transition-opacity" />
+            </Transition.Child>
+
+            <div className="fixed inset-0 z-10 overflow-y-auto p-4 sm:p-6 md:p-20">
+              <Transition.Child
+                as={Fragment}
+                enter="ease-out duration-300"
+                enterFrom="opacity-0 scale-95"
+                enterTo="opacity-100 scale-100"
+                leave="ease-in duration-200"
+                leaveFrom="opacity-100 scale-100"
+                leaveTo="opacity-0 scale-95"
+              >
+                <Dialog.Panel className="mx-auto max-w-3xl transform divide-y divide-gray-100 overflow-hidden rounded-xl bg-white shadow-2xl ring-1 ring-black ring-opacity-5 transition-all">
+                  <Combobox onChange={(person) => console.log(person)}>
+                    {({ activeOption }) => (
+                      <>
+                        <div className="relative">
+                          <SearchIcon
+                            className="pointer-events-none absolute top-3.5 left-4 h-5 w-5 text-gray-400"
+                            aria-hidden="true"
+                          />
+                          <Combobox.Input
+                            className="h-12 w-full border-0 bg-transparent pl-11 pr-4 text-gray-800 placeholder-gray-400 focus:ring-0 sm:text-sm"
+                            placeholder="Enter Mobile Number or UHID of the Customer"
+                            onChange={(event) => searchingHandler(event)}
+                          />
+                        </div>
+                        {(query !== "" || usersData.length > 0) && (
+                          <Combobox.Options
+                            as="div"
+                            static
+                            hold
+                            className="flex divide-x divide-gray-100 justify-center"
+                          >
+                            <div className="">
+                              <div
+                                className={classNames(
+                                  "max-h-65 min-w-0 flex-auto scroll-py-4 overflow-y-auto overscroll-none pr-4 py-4",
+                                  activeOption && "sm:h-96"
+                                )}
+                              >
+                                {/* {query === '' && (
                             <h2 className="mt-2 mb-4 text-xs font-semibold text-gray-500">Recent searches</h2>
                           )} */}
-                              <div className="text-sm text-gray-700">
-                                {(query === "" ? [] : usersData).map(
-                                  (person) => (
-                                    <Combobox.Option
-                                      as="div"
-                                      key={person.uhid}
-                                      onKeyPress={(e) => keyPressHandler(e)}
-                                      value={person}
-                                      className={({ active }) =>
-                                        classNames(
-                                          "flex cursor-default select-none items-center rounded-md p-2",
-                                          active && "bg-secondary-200 hover:text-base hover:text-black text-secondary-700"
-                                        )
-                                      }
-                                    >
-                                      {({ active }) => (
-                                        <>
-                                          <img
-                                            src={person?.dp ? person?.dp : "../images/df.png"}
-                                            width="20px"
-                                            height="20px"
-                                            alt="22"
-                                            className="h-6 w-6 flex-none rounded-full"
-                                          />
-                                          <span className="ml-3 flex-auto truncate">
-                                            {person?.fullName ||
-                                              person?.firstName +
-                                              " " +
-                                              person?.lastName}
-                                          </span>
-                                          {active && (
-                                            <ChevronRightIcon
-                                              className="ml-3 h-5 w-5 flex-none text-gray-400"
-                                              aria-hidden="true"
+                                <div className="text-sm text-gray-700">
+                                  {(query === "" ? [] : usersData).map(
+                                    (person) => (
+                                      <Combobox.Option
+                                        as="div"
+                                        key={person.uhid}
+                                        onKeyPress={(e) => keyPressHandler(e)}
+                                        value={person}
+                                        className={({ active }) =>
+                                          classNames(
+                                            "flex cursor-default select-none items-center rounded-md p-2",
+                                            active && "bg-secondary-200 hover:text-base hover:text-black text-secondary-700"
+                                          )
+                                        }
+                                      >
+                                       {({ active }) => (
+                                          <>
+                                            <img
+                                              src={person?.dp ? person?.dp : "../images/df.png"}
+                                              width="20px"
+                                              height="20px"
+                                              alt="22"
+                                              className="h-6 w-6 flex-none rounded-full"
                                             />
-                                          )}
-                                        </>
-                                      )}
+                                            <span className="ml-3 flex-auto truncate">
+                                              {person?.fullName ||
+                                                person?.firstName +
+                                                " " +
+                                                person?.lastName}
+                                            </span>
+                                            {active && (
+                                              <ChevronRightIcon
+                                                className="ml-3 h-5 w-5 flex-none text-gray-400"
+                                                aria-hidden="true"
+                                              />
+                                            )}
+                                          </>
+                                        )}
                                     </Combobox.Option>
                                   )
                                 )}
@@ -414,23 +410,23 @@ export const SearchCommandPalette = ({
                               ""
                             )}
 
-                            {dataFound === false &&
-                              usersData.length == 0 &&
-                              searchedValue.length == 10 ? (
-                              <div>
-                                <div className="bg-white px-2 rounded-lg mb-5 ">
-                                  <div className="text-center">
-                                    No Details Found With Given Search Criteria
-                                    <div className="mt-6">
-                                      {
-                                        familyTag ?
-                                          <select
-                                            onChange={setRelationshipValue}
-                                            className="max-w-sm mb-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                          >
-                                            <option >Relation</option>
-                                            {
-                                              relationship?.sort()?.map((relation: any, index: any) => (
+                              {dataFound === false &&
+                                usersData.length == 0 &&
+                                searchedValue.length == 10 ? (
+                                <div>
+                                  <div className="bg-white px-2 rounded-lg mb-5 ">
+                                    <div className="text-center">
+                                      No Details Found With Given Search Criteria
+                                      <div className="mt-6">
+                                        {
+                                          familyTag ?
+                                            <select
+                                              onChange={setRelationshipValue}
+                                              className="max-w-sm mb-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                            >
+                                              <option >Relation</option>
+                                              {
+                                                relationship?.sort()?.map((relation: any, index: any) => (
 
                                                 <option key={index} value={relation}>{relation}</option>
                                               ))
@@ -493,11 +489,112 @@ export const SearchCommandPalette = ({
                                     </div>
                                   </div>
                                 </div>
+                                </div>
+                              ) : (
+                                ""
+                              )}
+                            </div>
+                            {activeOption && (
+                              <div className="hidden text-secondary-700  hover:text-black h-full w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
+                                <div className="flex-none p-6 text-center">
+                                  <img
+                                    src={activeOption?.dp ? activeOption?.dp : "../images/df.png"}
+                                    width="40px"
+                                    height="40px"
+                                    alt=""
+                                    className="mx-auto h-16 w-16 rounded-full"
+                                  />cd <applet></applet>
+                                  <h2 className="mt-3 font-semibold text-gray-900">
+                                    {activeOption?.fullName ||
+                                      activeOption?.firstName +
+                                      " " +
+                                      activeOption?.lastName}
+                                  </h2>
+                                  <p className="text-sm leading-6 text-gray-500">
+                                    {activeOption.role}
+                                  </p>
+                                </div>
+                                <div className="flex flex-auto flex-col justify-between p-6  h-[18.5rem]">
+                                  <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-gray-700">
+                                    <dt className="col-end-1 font-semibold text-gray-900">
+                                      D.O.B
+                                    </dt>
+                                    <dd className="truncate"> 
+                                    { dateNew(moment(activeOption?.dob).unix())}                                    
+                                    </dd>
+                                    <dt className="col-end-1 font-semibold text-gray-900">
+                                      Phone
+                                    </dt>
+                                    <dd>{activeOption?.mobileNumber}</dd>
+
+                                    <dt className="col-end-1 font-semibold text-gray-900">
+                                      Email
+                                    </dt>
+                                    <dd className="truncate">
+                                      <a
+                                        href={`mailto:${activeOption.appUserInfo?.email}`}
+                                        className="text-primary-600 underline"
+                                      >
+                                        {activeOption?.email}
+                                      </a>
+                                    </dd>
+                                    <dt className="col-end-1 font-semibold text-gray-900">
+                                      UHID
+                                    </dt>
+                                    <dd>{activeOption?.uhid}</dd>
+                                    {
+                                      familyTag ?
+                                        <>
+                                          <dt className="col-end-1 font-semibold text-gray-900">
+                                            Relation
+                                          </dt>
+                                          <dd>
+                                            <select
+                                              required
+                                              id="incomeGroup"
+                                              name="incomeGroup"
+                                              autoComplete="incomeGroup"
+                                              onClick={(e) => setRelation(e.target.value)}
+                                              className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                            >
+                                              <option >Relation</option>
+                                              {
+                                                relationship?.sort()?.map((relation: any, index: any) => (
+
+                                                  <option key={index} value={relation}>{relation}</option>
+                                                ))
+                                              }
+                                            </select>
+                                          </dd>
+                                        </> : null}                            
+                                  </dl>
+                                  {
+                                    !familyTag ? <button
+                                      type="button"
+                                      className="align-bottom w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                      onClick={(e) => {
+                                        setPatientJSONData(activeOption?.uhid);
+                                        setShow(false);
+                                        setUsersData([]);
+                                      }}
+                                    >
+                                      View Profile
+                                    </button> : null}
+                                  {familyTag ?
+                                    <button
+                                      type="button"
+                                      className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                      onClick={
+                                        (e) => setPatientJSONData(activeOption?.uhid)}
+                                    >
+                                      Tag Family
+                                    </button> : null
+                                  }
+
+                                </div>
                               </div>
-                            ) : (
-                              ""
-                            )}
-                          </div>
+                            ) }
+                          {/* </div> */}
                           {activeOption && (
                             <div className="hidden text-secondary-700  hover:text-black h-full w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
                               <div className="flex-none p-6 text-center">
@@ -615,6 +712,7 @@ export const SearchCommandPalette = ({
                 </Combobox>
               </Dialog.Panel>
             </Transition.Child>
+          </div>
           </div>
         </Dialog>
       </Transition.Root>

@@ -2757,9 +2757,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
                     {router?.query?.prismUHId ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-6 gap-6">
-                          <div className="flex">
-                            <div className="col-span-6 sm:col-span-6">
+                          <div className="flex justify-between w-full">
+                            <div className="flex-col">
                               <label
                                 htmlFor="date-of-birth"
                                 className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -2811,18 +2810,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   </p>
                                 )}
                             </div>
-                            <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+                            <div className="flex-col">
                               <input className="ml-4" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
                             </div>
                           </div>
-                        </div>
                       </div>
                     ) : (newDateSelected ? (
                       <>
                         <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                          <div className="grid grid-cols-6 gap-6">
-                            <div className="flex">
-                              <div className="col-span-6 sm:col-span-6"  >
+                            <div className="flex justify-between w-full">
+                              <div className="flex-col">
                                 <label
                                   htmlFor="date-of-birth"
                                   className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -2873,20 +2870,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     </p>
                                   )}
                               </div>
-                              <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+                              <div className="flex-col">
                                 <input className="ml-4" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
                               </div>
                             </div>
-                          </div>
-
                         </div>
                       </>
                     ) : (
                       <>
                         <div className="relative  col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                          <div className="grid grid-cols-6 gap-6 ">
-                            <div className="flex">
-                              <div className="col-span-6 sm:col-span-6"  >
+                            <div className="flex justify-between w-full">
+                              <div className="flex-col">
                                 <label
                                   htmlFor="date-of-birth"
                                   className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -2940,12 +2934,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     </p>
                                   )}
                               </div>
-                              <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+                              <div className="flex-col">
                                 <input className="" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
                               </div>
                             </div>
-                          </div>
-
                         </div>
                       </>
                     )
@@ -3671,21 +3663,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       >
                         Pin code<span className="text-red-700">*</span>
                       </label>
-
-
                       <Combobox
                         onChange={(item: any) => {
                           onSelectedPincode(item);
                         }}
                         value={selectedAddress?.pincode?.toString()}
                       >
-
                         <Combobox.Input
                           id="pincode"
                           name="pincode"
                           required
                           type="text"
-
                           placeholder="pincode"
                           onChange={(e: any) => getAddressByPincode(e)}
                           pattern="^(\s*[0-9]+\s*)+$"
@@ -3860,8 +3848,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 classNames(
                                   "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                   active
-                                    ? "hover:bg-indigo-600 text-white bg-gray-200"
-                                    : "text-gray-900 bg-gray-200"
+                                    ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                    : "text-gray-900 bg-gray-50"
                                 )
                               }
                             >
@@ -4194,8 +4182,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   classNames(
                                     "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
-                                      ? "hover:bg-indigo-600 text-white bg-gray-200"
-                                      : "text-gray-900 bg-gray-200"
+                                      ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                      : "text-gray-900 bg-gray-50"
                                   )
                                 }
                               >
@@ -4355,8 +4343,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   classNames(
                                     "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
-                                      ? "hover:bg-indigo-600 text-white bg-gray-200"
-                                      : "text-gray-900 bg-gray-200"
+                                      ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                      : "text-gray-900 bg-gray-50"
                                   )
                                 }
                               >
@@ -4679,8 +4667,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   classNames(
                                     "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
-                                      ? "hover:bg-indigo-600 text-white bg-gray-200"
-                                      : "text-gray-900 bg-gray-200"
+                                      ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                      : "text-gray-900 bg-gray-50"
                                   )
                                 }
                               >
@@ -6407,13 +6395,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         :
                         <a className="underline" href={consentFormBloburl} target="_blank">View consent form</a>}
 
-
-
                     </div>
                   ) : ""}
-
-
-
                 </div>
                 :
                 <div className="flow-root ">
