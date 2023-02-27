@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unknown-property */
 //@ts-nocheck
 
 import { Fragment, useEffect, useState } from "react";
@@ -47,9 +48,6 @@ export const SearchCommandPalette = ({
   const [relation, setRelation] = useState("");
 
   const router = useRouter();
-
-  console.log(router.query,'router')
-console.log("ssssssssssssssssssssssssss",primaryUser)
   const searchingHandler = async (event) => {
 
     setQuery(event.target.value);
@@ -61,7 +59,6 @@ console.log("ssssssssssssssssssssssssss",primaryUser)
       const users = await usersService.searchUserByPhoneNumber(
         event.target.value
       );
-      console.log("users data", users);
       setUsersData(users);
       if (users.length >= 1) {
         setDataFound(true);
@@ -81,7 +78,6 @@ console.log("ssssssssssssssssssssssssss",primaryUser)
         const users = await usersService.searchUserByUhid(
           event.target.value
         );
-        console.log("users data", users);
         // const prismUhid = await iamService.GetPrismID(event.target.value);
         setUsersData(users);
         if (users.length >= 1) {
@@ -105,9 +101,7 @@ console.log("ssssssssssssssssssssssssss",primaryUser)
 
   const setPatientJSONData = async (uhid: any) => {
     // setOpen(true);
-    console.log(uhid, 'uhid1');
     const medexUser = await usersService.getUserByUHID(uhid);
-    console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmmm", medexUser);
    if(!familyTag)
    {
     if (medexUser) {
@@ -115,29 +109,19 @@ console.log("ssssssssssssssssssssssssss",primaryUser)
     } else {
       setSelectedUhid(uhid);
       setNoUserDialog(true);
-      console.log("setNoUserDialog",setNoUserDialog)
     }
    } else{
-    console.log("medexUID1111111111111111111111111111", medexUser)
     setFamilyMemberdata(medexUser);
   
     goBackToDashboard(medexUser)
     if(familyTag)
     {
       Router.push(`/customer/${primaryUser?.medexUID}`);
-    }
-   
-   }
-      
-
-      
+    } 
+   }   
       setShow(false)
-
-
   };
-
   const close = () => {
- console.log("close------------",false)
     setShow(false);
   };
 
@@ -177,18 +161,12 @@ console.log("ssssssssssssssssssssssssss",primaryUser)
 
   const setRelationshipValue = (e: any) => {
     setRelation(e.target.value);
-    console.log("rrrrrrrrrrrrr", e.target.value)
   }
-
-console.log("primaryUser",primaryUser)
-  console.log("relation", relation)
   const goBackToDashboard = async (familyMember: any) => {
     //  setShow(false)
       if (primaryUser?.medexUID !== familyMember?.medexUID) {
         const memberExist = await iamService.getFamilyTags(primaryUser?.medexUID);
-        // console.log("Member Exist", memberExist?.data);
          if (memberExist.data.familyTag === null) {
-        console.log(memberExist.data.familyTag, 'memberExist.family')
         const familyTag = []
         const addFamilyMember = {
           medexUID: familyMember?.medexUID,
@@ -204,9 +182,7 @@ console.log("primaryUser",primaryUser)
           family: familyTag
         }
         const objfamily = await iamService.postFamilyTags({ ...familySchema });
-        console.log("family tagging", objfamily)
       }else{
-        console.log(memberExist.data, 'memberExist.family')
         const familyTag = [...memberExist.data.familyTag.family]
       
         const addFamilyMember = {
@@ -223,34 +199,21 @@ console.log("primaryUser",primaryUser)
           family: familyTag
         }
         const objfamily = await iamService.postFamilyTags({ ...familySchema })
-        console.log("family tagging", objfamily)
       }
       
       setAlertMessage("You Added Family Member Successfully"),
       setAlertMessageStatus(true)
      
-    }
-
-    
+    }    
     else {
         setAlertMessage("You cannot tag yourself")
         setAlertMessageStatus(true);
       }
       
     }
-
-
-    // console.log(router,'router')
-
     const keyPressHandler = (e) => {
       e.preventDefault();
-
-      // if(event.key === 'Enter'){
-
-      // }
-      // alert(e);
     };
-
     return (
       <div>
         <Transition.Root
@@ -297,8 +260,6 @@ console.log("primaryUser",primaryUser)
                             onChange={(event) => searchingHandler(event)}
                           />
                         </div>
-                        {console.log(activeOption, "activeOption")}
-
                         {(query !== "" || usersData.length > 0) && (
                           <Combobox.Options
                             as="div"
@@ -316,7 +277,7 @@ console.log("primaryUser",primaryUser)
                                 {/* {query === '' && (
                             <h2 className="mt-2 mb-4 text-xs font-semibold text-gray-500">Recent searches</h2>
                           )} */}
-                                <div className="mx-2 text-sm text-gray-700 ">
+                                <div className="text-sm text-gray-700">
                                   {(query === "" ? [] : usersData).map(
                                     (person) => (
                                       <Combobox.Option
@@ -362,12 +323,6 @@ console.log("primaryUser",primaryUser)
 
                               {usersData?.length ? (
                                 <div className="min-w-10 px-14 mb-5">
-                                  {/* <div>
-                                <div
-                                  className="flex items-center justify-center "
-                                  style={{ minHeight: "55px" }}
-                                ></div>
-                              </div> */}
                                   <button
                                     type="button"
                                     onClick={addnewpatient}
@@ -408,7 +363,6 @@ console.log("primaryUser",primaryUser)
                                               onChange={setRelationshipValue}
                                               className="max-w-sm mb-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                             >
-                                              {console.log("relations", relationship)}
                                               <option >Relation</option>
                                               {
                                                 relationship?.sort()?.map((relation: any, index: any) => (
@@ -479,7 +433,6 @@ console.log("primaryUser",primaryUser)
                                 ""
                               )}
                             </div>
-                            {console.log(activeOption, "activeOption")}
                             {activeOption && (
                               <div className="hidden text-secondary-700  hover:text-black h-full w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
                                 <div className="flex-none p-6 text-center">
@@ -500,7 +453,7 @@ console.log("primaryUser",primaryUser)
                                     {activeOption.role}
                                   </p>
                                 </div>
-                                <div className="flex flex-auto flex-col justify-between p-6">
+                                <div className="flex flex-auto flex-col justify-between p-6  h-[18.5rem]">
                                   <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-gray-700">
                                     <dt className="col-end-1 font-semibold text-gray-900">
                                       D.O.B
@@ -552,11 +505,12 @@ console.log("primaryUser",primaryUser)
                                               }
                                             </select>
                                           </dd>
-                                        </> : null}                                </dl>
+                                        </> : null}                            
+                                  </dl>
                                   {
                                     !familyTag ? <button
                                       type="button"
-                                      className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                      className="align-bottom w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                       onClick={(e) => {
                                         setPatientJSONData(activeOption?.uhid);
                                         setShow(false);
