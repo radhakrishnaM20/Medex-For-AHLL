@@ -453,8 +453,8 @@ export const SearchCommandPalette = ({
                                     {activeOption.role}
                                   </p>
                                 </div>
-                                <div className="flex flex-auto flex-col justify-between p-6">
-                                  <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-gray-700 mb-24">
+                                <div className="flex flex-auto flex-col justify-between p-6  h-[18.5rem]">
+                                  <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-gray-700">
                                     <dt className="col-end-1 font-semibold text-gray-900">
                                       D.O.B
                                     </dt>
@@ -505,7 +505,8 @@ export const SearchCommandPalette = ({
                                               }
                                             </select>
                                           </dd>
-                                        </> : null}                                </dl>
+                                        </> : null}                            
+                                  </dl>
                                   {
                                     !familyTag ? <button
                                       type="button"
