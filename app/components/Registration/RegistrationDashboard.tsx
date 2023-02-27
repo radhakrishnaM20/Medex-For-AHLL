@@ -166,7 +166,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [isConsentGiven, setIsConsentGiven] = useState(false);
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
   const [showIdentificationNumber, setShowIdentificationNumber] =
-  useState(true);
+    useState(true);
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
 
   let personalInfo;
@@ -1772,7 +1772,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       e.target.value == "Aadhar Number"
     ) {
       setNoIdDisabled(false);
-      console.log(control._fields.identifierNumber,"aadharProofValidation1111");
+      console.log(control._fields.identifierNumber, "aadharProofValidation1111");
       setValidateIdentificationNumber(false);
       setShowIdentificationNumber(false);
       return;
@@ -2157,13 +2157,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           setAgeDay(0)
           setTitleDatavalue("You cannot enter month value")
           setOpen(true)
-          
+
         } else if (ageYear <= 125 && ageDay >= 0) {
           setAgeMonth(0)
           setAgeDay(0)
           setTitleDatavalue("You cannot enter day value")
           setOpen(true)
-          
+
         }
       }
     }
@@ -2175,6 +2175,32 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   }
 
+  const getValidMobileNumber = () => {
+    var regex = /^[0-9]*$/;
+    let isValid = regex.test(router?.query?.userPhoneNumber
+      ? router?.query?.userPhoneNumber
+      : schemaData?.appUserInfo?.mobileNumber);
+      if(isValid===true)
+      {
+        return router?.query?.userPhoneNumber
+        ? router?.query?.userPhoneNumber
+        : schemaData?.appUserInfo?.mobileNumber
+      }else{
+        getValidUHIDNumber()
+      }
+  }
+  const getValidUHIDNumber = () => {
+    var regex = /^[a-zA-Z0-9.]*$/;
+    let isValid = regex.test(router?.query?.prismUhid
+      ? router?.query?.prismUhid
+      : schemaData?.prismUhid);
+      if(isValid===true)
+      {
+        return router?.query?.prismUhid
+        ? router?.query?.prismUhid
+        : schemaData?.prismUHID
+      }
+  }
 
   const AgeValidationFunForDay = (e: any) => {
     setOpen(false)
@@ -2191,21 +2217,21 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setAgeMonth(0)
         setAgeDay(0)
         setTitleDatavalue("You cannot enter day value")
-        setOpen(true)    
+        setOpen(true)
       } else if (ageYear <= 125 && e.target.value >= 0) {
         setAgeMonth(0)
         setAgeDay(0)
         setTitleDatavalue("You cannot enter day value")
         setOpen(true)
-    
-      
+
+
       } else if (ageYear <= 124 && ageMonth <= 12 && e.target.value >= 0) {
         setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
         setOpen(true)
         setAgeDay(0)
-        
+
       }
-      
+
 
     } else {
       setTitleDatavalue("Days should not be more then 31"),
@@ -3443,11 +3469,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="mobileNumber"
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             placeholder="Mobile Number"
-                            value={
-                              router?.query?.userPhoneNumber
-                                ? router?.query?.userPhoneNumber
-                                : schemaData?.appUserInfo?.mobileNumber
-                            }
+                            value={getValidMobileNumber()}
                           />
                         )}
                         name="mobileNumber"
@@ -3663,7 +3685,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           name="pincode"
                           required
                           type="text"
-                          
+
                           placeholder="pincode"
                           onChange={(e: any) => getAddressByPincode(e)}
                           pattern="^(\s*[0-9]+\s*)+$"
