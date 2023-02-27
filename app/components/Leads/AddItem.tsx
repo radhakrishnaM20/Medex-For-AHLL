@@ -402,7 +402,7 @@ const AddItem = ({ patientDetails, searchItemFrom,
 
                         {
                             skuData?.length ?
-                                <div id="divScroller" style={{ height: 150 }} className="absolute z-50 inset-30 m-auto overflow-y-scroll">
+                                <div id="divScroller" style={{ height: 150 }} className="absolute z-50 inset-30 m-auto overflow-y-scroll w-80">
                                     <InfiniteScroll
                                         dataLength={skuData?.length}
                                         next={fetchMore}
@@ -421,15 +421,13 @@ const AddItem = ({ patientDetails, searchItemFrom,
                                     >
                                         <table className="table  is-striped is-bordered is-full rounded-md  w-50 mt-2 ">
                                             <thead>
-
                                             </thead>
-                                            <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl ">
+                                            <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl">
                                                 {skuData?.map((user: any, index: any) => (
                                                     <tr key={index} onClick={() => addItemToItemList(user)}
-                                                        className="py-8 p-4 sm:text-sm font-semibold hover:bg-indigo-400 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-400   "
+                                                       className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500"
                                                     >
-
-                                                        <td className="pb-2 ml-4 tracking-wide pl-4 ">
+                                                        <td className="pb-2 ml-4 tracking-wide pl-4 w-80">
                                                             <div>
                                                                 <p>
                                                                     {user?.sku?.skuName ? user?.sku?.skuName : user?.skuName}
