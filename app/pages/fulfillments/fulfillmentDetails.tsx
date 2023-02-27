@@ -448,8 +448,8 @@ const FulfillmentDetails = () => {
                   ? fulfillment?.customerInfo?.fullName
                   : "--"}
               </div>
-              <div className="font-semibold text-md text-gray-500">Email</div>
-              <div className="font-normal text-md text-gray-800">
+              <div className="font-semibold text-md text-gray-500">Email</div>             
+              <div className="font-normal text-md text-gray-800 break-words">
                 {fulfillment?.customerInfo?.email
                   ? fulfillment?.customerInfo?.email
                   : "--"}

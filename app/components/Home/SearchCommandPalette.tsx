@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unknown-property */
 //@ts-nocheck
 
 import { Fragment, useEffect, useState } from "react";
@@ -501,7 +502,7 @@ console.log("primaryUser",primaryUser)
                                   </p>
                                 </div>
                                 <div className="flex flex-auto flex-col justify-between p-6">
-                                  <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-gray-700">
+                                  <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-gray-700 mb-24">
                                     <dt className="col-end-1 font-semibold text-gray-900">
                                       D.O.B
                                     </dt>
@@ -556,7 +557,7 @@ console.log("primaryUser",primaryUser)
                                   {
                                     !familyTag ? <button
                                       type="button"
-                                      className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                      className="align-bottom w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                       onClick={(e) => {
                                         setPatientJSONData(activeOption?.uhid);
                                         setShow(false);
