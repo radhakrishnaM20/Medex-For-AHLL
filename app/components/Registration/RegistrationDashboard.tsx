@@ -3641,21 +3641,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       >
                         Pin code<span className="text-red-700">*</span>
                       </label>
-
-
                       <Combobox
                         onChange={(item: any) => {
                           onSelectedPincode(item);
                         }}
                         value={selectedAddress?.pincode?.toString()}
                       >
-
                         <Combobox.Input
                           id="pincode"
                           name="pincode"
                           required
                           type="text"
-                          
                           placeholder="pincode"
                           onChange={(e: any) => getAddressByPincode(e)}
                           pattern="^(\s*[0-9]+\s*)+$"
@@ -3830,8 +3826,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 classNames(
                                   "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                   active
-                                    ? "hover:bg-indigo-600 text-white bg-gray-200"
-                                    : "text-gray-900 bg-gray-200"
+                                    ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                    : "text-gray-900 bg-gray-50"
                                 )
                               }
                             >
@@ -4164,8 +4160,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   classNames(
                                     "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
-                                      ? "hover:bg-indigo-600 text-white bg-gray-200"
-                                      : "text-gray-900 bg-gray-200"
+                                      ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                      : "text-gray-900 bg-gray-50"
                                   )
                                 }
                               >
@@ -4325,8 +4321,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   classNames(
                                     "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
-                                      ? "hover:bg-indigo-600 text-white bg-gray-200"
-                                      : "text-gray-900 bg-gray-200"
+                                      ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                      : "text-gray-900 bg-gray-50"
                                   )
                                 }
                               >
@@ -4649,8 +4645,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   classNames(
                                     "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
-                                      ? "hover:bg-indigo-600 text-white bg-gray-200"
-                                      : "text-gray-900 bg-gray-200"
+                                      ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                      : "text-gray-900 bg-gray-50"
                                   )
                                 }
                               >
