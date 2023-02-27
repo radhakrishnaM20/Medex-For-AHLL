@@ -566,7 +566,7 @@ const BillAddItem = ({
             </form>
             {loading ? <Loader loading={loading} /> : null}
             {subFilterData?.length ?
-              <div id="divScroller" style={{ height: 150 }} className="absolute z-50 inset-30 m-auto overflow-y-scroll">
+              <div id="divScroller" style={{ height: 150 }} className="absolute z-50 inset-30 m-auto overflow-y-scroll w-80">
                 <InfiniteScroll
                   dataLength={subFilterData?.length}
                   next={fetchMore}
@@ -585,14 +585,12 @@ const BillAddItem = ({
                 >
                   <table className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 ">
                     <thead>
-
                     </thead>
-                    <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl ">
+                    <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl">
                       {subFilterData?.map((user: any, index: any) => (
                         <tr key={index} onClick={() => addItemToItemList(user)}
                           className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
                         >
-
                           <td className="pb-2 ml-4 tracking-wide pl-4 ">
                             <div>
                               <p>
