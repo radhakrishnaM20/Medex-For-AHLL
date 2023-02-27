@@ -98,16 +98,15 @@ export const SearchCommandPalette = ({
           "../images/df.png"
         );
       }
-      var regex = /^[0-9]*$/;
+    var regex = /^[0-9]*$/;
     let isValid = regex.test(event.target.value
       ? event.target.value
-      :null);
-      if(isValid===true)
-      {
-        setNewRegistrationBtn(false);
-      }else{
-        getValidUHIDNumber();
-      }
+      : null);
+    if (isValid === true) {
+      setNewRegistrationBtn(false);
+    } else {
+      getValidUHIDNumber();
+    }
 
     if (event.target.value.length < 10) {
       setUsersData([]);
@@ -159,19 +158,18 @@ export const SearchCommandPalette = ({
   };
 
   const getValidMobileNumber = () => {
-    
+
   }
   const getValidUHIDNumber = () => {
     var regex = /^[a-zA-Z0-9.]*$/;
     let isValid = regex.test(phnNumber
       ? phnNumber
       : null);
-      if(isValid===true)
-      {
-        setNewRegistrationBtn(true);
-        // setTitleDatavalue(`No Data Found Against ${phnNumber}`)
-        // setOpen(true)
-      }
+    if (isValid === true) {
+      setNewRegistrationBtn(true);
+      // setTitleDatavalue(`No Data Found Against ${phnNumber}`)
+      // setOpen(true)
+    }
   }
 
   const addnewpatient = async (e: any) => {
@@ -180,19 +178,18 @@ export const SearchCommandPalette = ({
     var regex = /^[0-9]*$/;
     let isValid = regex.test(phnNumber
       ? phnNumber
-      :null);
-      if(isValid===true)
-      {
-        
-        Router.push({
-          pathname: "/Registrations/registrationDashboard",
-          query: { userPhoneNumber: phnNumber },
-        });
-      }else{
-        getValidUHIDNumber();
-      }
-    
-   
+      : null);
+    if (isValid === true) {
+
+      Router.push({
+        pathname: "/Registrations/registrationDashboard",
+        query: { userPhoneNumber: phnNumber },
+      });
+    } else {
+      getValidUHIDNumber();
+    }
+
+
   };
 
   const addnewpatientRelation = async (e: any) => {
@@ -327,8 +324,6 @@ export const SearchCommandPalette = ({
                           onChange={(event) => searchingHandler(event)}
                         />
                       </div>
-                      {console.log(activeOption, "activeOption")}
-
                       {(query !== "" || usersData.length > 0) && (
                         <Combobox.Options
                           as="div"
@@ -339,7 +334,7 @@ export const SearchCommandPalette = ({
                           <div className="">
                             <div
                               className={classNames(
-                                "max-h-65 w-[20rem] min-w-0 flex-auto scroll-py-4 overflow-y-auto overscroll-none pr-4 py-4",
+                                "max-h-65 min-w-0 flex-auto scroll-py-4 overflow-y-auto overscroll-none pr-4 py-4",
                                 activeOption && "sm:h-96"
                               )}
                             >
@@ -391,36 +386,30 @@ export const SearchCommandPalette = ({
                             </div>
 
                             {usersData?.length ? (
-                              newRegistrationBtn===false?(
-                              <div className="min-w-10 px-14 mb-5">
-                                {/* <div>
-                                <div
-                                  className="flex items-center justify-center "
-                                  style={{ minHeight: "55px" }}
-                                ></div>
-                              </div> */}
-                                <button
-                                  type="button"
-                                  onClick={addnewpatient}
-                                  className="mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                >
-                                  <svg
-                                    className="-ml-1 mr-2 h-5 w-5"
-                                    x-description="Heroicon name: solid/plus"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    viewBox="0 0 20 20"
-                                    fill="currentColor"
-                                    aria-hidden="true"
+                              newRegistrationBtn === false ? (
+                                <div className="min-w-10 px-14 mb-5">
+                                  <button
+                                    type="button"
+                                    onClick={addnewpatient}
+                                    className="mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                   >
-                                    <path
-                                      fillRule="evenodd"
-                                      d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                                      clipRule="evenodd"
-                                    ></path>
-                                  </svg>
-                                  Register New Customer
-                                </button>
-                              </div>):""
+                                    <svg
+                                      className="-ml-1 mr-2 h-5 w-5"
+                                      x-description="Heroicon name: solid/plus"
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      viewBox="0 0 20 20"
+                                      fill="currentColor"
+                                      aria-hidden="true"
+                                    >
+                                      <path
+                                        fillRule="evenodd"
+                                        d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                        clipRule="evenodd"
+                                      ></path>
+                                    </svg>
+                                    Register New Customer
+                                  </button>
+                                </div>) : ""
                             ) : (
                               ""
                             )}
@@ -439,7 +428,6 @@ export const SearchCommandPalette = ({
                                             onChange={setRelationshipValue}
                                             className="max-w-sm mb-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                           >
-                                            {console.log("relations", relationship)}
                                             <option >Relation</option>
                                             {
                                               relationship?.sort()?.map((relation: any, index: any) => (
@@ -449,8 +437,7 @@ export const SearchCommandPalette = ({
                                             }
                                           </select> : null
                                       }
-                                      {familyTag ?
-                                      newRegistrationBtn===false?(
+                                      {familyTag ? newRegistrationBtn === false ? (
                                         <button
                                           type="button"
                                           onClick={(e) => {
@@ -479,10 +466,8 @@ export const SearchCommandPalette = ({
                                             ></path>
                                           </svg>
                                           Register New Customer
-                                        </button>):
-                                        "" :
-                                        newRegistrationBtn===false?(
-                                        <button
+                                        </button>) : "" :
+                                        newRegistrationBtn === false ? (<button
                                           type="button"
                                           onClick={addnewpatient}
 
@@ -503,8 +488,7 @@ export const SearchCommandPalette = ({
                                             ></path>
                                           </svg>
                                           Register New Customer
-                                        </button>
-                                        ):null
+                                        </button>) : ""
                                       }
                                     </div>
                                   </div>
@@ -514,7 +498,6 @@ export const SearchCommandPalette = ({
                               ""
                             )}
                           </div>
-                          {console.log(activeOption, "activeOption")}
                           {activeOption && (
                             <div className="hidden text-secondary-700  hover:text-black h-full w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
                               <div className="flex-none p-6 text-center">
@@ -535,7 +518,7 @@ export const SearchCommandPalette = ({
                                   {activeOption.role}
                                 </p>
                               </div>
-                              <div className="flex flex-auto flex-col justify-between p-6">
+                              <div className="flex flex-auto flex-col justify-between p-6  h-[18.5rem]">
                                 <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-gray-700">
                                   <dt className="col-end-1 font-semibold text-gray-900">
                                     D.O.B
@@ -587,11 +570,12 @@ export const SearchCommandPalette = ({
                                             }
                                           </select>
                                         </dd>
-                                      </> : null}                                </dl>
+                                      </> : null}
+                                </dl>
                                 {
                                   !familyTag ? <button
                                     type="button"
-                                    className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                    className="align-bottom w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                     onClick={(e) => {
                                       setPatientJSONData(activeOption?.uhid);
                                       setShow(false);
