@@ -403,11 +403,11 @@ export default function CreateDeposit() {
       />
       <BillCustomerInfo customerDetails={apiSchemaData} />
 
-      {apiSchemaData?.employerInfo?.employerId === null ||
+      {/* {apiSchemaData?.employerInfo?.employerId === null ||
       apiSchemaData?.employerInfo?.employerId === undefined ||
       apiSchemaData?.employerInfo?.employerId === "" ? null : (
         <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
-      )}
+      )} */}
 
       <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
 

@@ -200,6 +200,7 @@ const BillAddDoctors = ({
                     //setChangePlaceholder(placeholderData)
                     filterDoctor(e);
                   }}
+                  autoComplete="off"
                   defaultValue={selectedDoctorDetails?.doctorName}
                 />
                 {/* <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
