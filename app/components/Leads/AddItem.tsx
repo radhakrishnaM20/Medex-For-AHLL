@@ -22,7 +22,8 @@ import { dateHandlerfunction, dateNewr } from '../Billing/ReUsableFunctions';
 import moment from 'moment';
 import { it } from 'date-fns/locale';
 import leadsService from '../../services/lead.service';
-
+import DatePicker from 'react-datepicker';
+import "react-datepicker/dist/react-datepicker.css";
 export class SearchItemFrom {
     static SKU = "sku";
     static RATE_CARD = "ratecard";
@@ -35,8 +36,8 @@ function classNames(...classes: (string | boolean)[]) {
 
 
 
-const AddItem = ({ patientDetails,searchItemFrom,
-    setPreferedTime,  
+const AddItem = ({ patientDetails, searchItemFrom,
+    setPreferedTime,
     onItemSelected }: any) => {
     // const [value, setValue] = useState<Dayjs | null>(dayjs(new Date()));
     const [availableFacilities, setAvailableFacilities] = useState([])
@@ -70,40 +71,40 @@ const AddItem = ({ patientDetails,searchItemFrom,
 
     const searchItems = async (e: any) => {
         setFilterData([]);
-          if (searchKey.length) {
-            
+        if (searchKey.length) {
+
             // const tempItems = filterData.map((item: any) => {
             //   if (item?.skus == sku) {
             //     return item;
             //   }
             // });
-        //     const usingFuse = new Fuse(filterData, {
-        //       keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
-        //       includeScore: false,
-        //     });
-        //     const result: any = usingFuse.search(e).map((search) => search.item);
-    
-        //     setFilterData(result);
-        //     return;
-        //   }
-    
-        
-    
-          const usingFuse = new Fuse(filterData, {
-            keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
-            includeScore: false,
-          });
-          const result: any = await usingFuse
-            .search(e)
-            .map((search) => search.item);
-    
-          setFilterData([...filterData, ...result?.slice(0, limit ? limit : 20)]);
-          console.log(result, "result from fuse");
+            //     const usingFuse = new Fuse(filterData, {
+            //       keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
+            //       includeScore: false,
+            //     });
+            //     const result: any = usingFuse.search(e).map((search) => search.item);
+
+            //     setFilterData(result);
+            //     return;
+            //   }
+
+
+
+            const usingFuse = new Fuse(filterData, {
+                keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
+                includeScore: false,
+            });
+            const result: any = await usingFuse
+                .search(e)
+                .map((search) => search.item);
+
+            setFilterData([...filterData, ...result?.slice(0, limit ? limit : 20)]);
+            console.log(result, "result from fuse");
         } else {
-          setFilterData(filterData);
+            setFilterData(filterData);
         }
-           
-      };
+
+    };
     // const searchItems = async (e: any) => {
     //     const usingFuse = new Fuse(filterData, {
     //         keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
@@ -117,7 +118,7 @@ const AddItem = ({ patientDetails,searchItemFrom,
     // };
 
 
- 
+
 
 
     const faciitySearch = (e: any) => {
@@ -193,14 +194,14 @@ const AddItem = ({ patientDetails,searchItemFrom,
     }, [])
 
     useEffect(() => {
-       
-            gettingRateCardList();
-        
+
+        gettingRateCardList();
+
     }, []);
 
     const allSkusFromRateCards = async (getRateCardIds: any) => {
         const collectRateCardId: any = [];
-        console.log("allSKUSFromRateCards",getRateCardIds)
+        console.log("allSKUSFromRateCards", getRateCardIds)
         getRateCardIds?.map((rateCardIds: any) => {
             collectRateCardId.push(rateCardIds.rateCardId);
         });
@@ -265,32 +266,32 @@ const AddItem = ({ patientDetails,searchItemFrom,
         console.log(lastId, tempId?.tempIndex, "arrow");
     };
 
-  
+
 
     const addItemToItemList = async (items: any) => {
-        console.log("infinitescroll",items)
+        console.log("infinitescroll", items)
         onItemSelected(items);
     }
 
-   // }
+    // }
 
     const skuList = async (e: any) => {
         setFilterData([]);
-          const list = await skuservice.skuDataByTextOrCode(e);
-          console.log(list?.data?.skus, "data from text in console");
+        const list = await skuservice.skuDataByTextOrCode(e);
+        console.log(list?.data?.skus, "data from text in console");
         //   setFilterData(list?.data?.skus);
-          setSkuData([...filterData,...list?.data?.skus?.slice(0, (limit ? limit : 20))]);
-          console.log("filterdataaaaaaaaaaaaaaaaaaa",skuData)
+        setSkuData([...filterData, ...list?.data?.skus?.slice(0, (limit ? limit : 20))]);
+        console.log("filterdataaaaaaaaaaaaaaaaaaa", skuData)
         //   setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
-        
-    
-      };
+
+
+    };
 
     const searchTextSubject = new Subject<string>();
     searchTextSubject.pipe(debounceTime(500)).subscribe((text: string) => {
         if (text.length > 0) {
             if (searchItemFrom === SearchItemFrom.SKU) {
-                  skuList(text);
+                skuList(text);
                 console.log("getting called skus");
             } else {
                 searchItems(text);
@@ -302,21 +303,21 @@ const AddItem = ({ patientDetails,searchItemFrom,
     const callingRateCardsAndSkuList = async (e: any, skuName: any) => {
         console.log("getting called ", e, skuName);
         setLoading(true);
-        e.preventDefault();
+        // e.preventDefault();
         setFilterData([]);
         skuName?.length >= 3 ?
-          await searchTextSubject.next(skuName) : null;
+            await searchTextSubject.next(skuName) : null;
         setLoading(false);
     }
-   
+
 
     const saerchingSkuFromSearchBar = (e: any) => {
         if (e.target.value) {
-          callingRateCardsAndSkuList(e, searchKey)
+            callingRateCardsAndSkuList(e, searchKey)
         }
         console.log(e.target.value, e.target.value.length, "e.target.value")
         setSearchKey(e.target.value)
-      }
+    }
 
     return (
         <>
@@ -396,8 +397,8 @@ const AddItem = ({ patientDetails,searchItemFrom,
                                 onChange={(e: any) => saerchingSkuFromSearchBar(e)}
                                 value={searchKey}
                             />
-                        </form>
-                        {loading ? <Loader loading={loading} /> : null}
+                       
+                        {/* {loading ? <Loader loading={loading} /> : null} */}
 
                         {
                             skuData?.length ?
@@ -418,14 +419,14 @@ const AddItem = ({ patientDetails,searchItemFrom,
                                         }
                                         scrollableTarget="divScroller"
                                     >
-                                        <table className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 ">
+                                        <table className="table  is-striped is-bordered is-full rounded-md  w-50 mt-2 ">
                                             <thead>
 
                                             </thead>
                                             <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl ">
                                                 {skuData?.map((user: any, index: any) => (
                                                     <tr key={index} onClick={() => addItemToItemList(user)}
-                                                        className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
+                                                        className="py-8 p-4 sm:text-sm font-semibold hover:bg-indigo-400 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-400   "
                                                     >
 
                                                         <td className="pb-2 ml-4 tracking-wide pl-4 ">
@@ -446,16 +447,17 @@ const AddItem = ({ patientDetails,searchItemFrom,
                                 </div>
                                 : null
                         }
+                         </form>
                     </div>
                     : ""}
-                    
+
                 {facility ?
                     <div className='p2 mt-4 ml-48'>
 
                         <h3 className="col-span-1 text-lg leading-6 font-medium text-gray-900 items-center">
                             Preferred Time
                         </h3>
-                        {/* <LocalizationProvider dateAdapter={AdapterDayjs}> */}
+                        {/*                         
                         <input type="datetime-local" id="appointment-datetime"
                             className="rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
                             name="appointment-datetime"
@@ -463,8 +465,20 @@ const AddItem = ({ patientDetails,searchItemFrom,
                             onChange={(newValue) => {
                                 dateHandler(newValue)
                             }}
+                        /> */}
+                        <DatePicker className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                        
+                            onChange={(newValue) => {
+                                dateHandler(newValue)
+                            }}
+                            selected={new Date()}
+                            showTimeSelect
+                            timeFormat="HH:mm"
+                            timeIntervals={15}
+                            timeCaption="time"
+                            dateFormat="dd/MM/yyyy hh:mm aa"
+                            maxDate={new Date()}
                         />
-                        {/* </LocalizationProvider>  */}
 
                     </div>
 
