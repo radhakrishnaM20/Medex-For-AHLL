@@ -1249,71 +1249,69 @@ const OrderStatus = () => {
                     className="w-3/5 mt-4"
                   />
                   <div>
-                    <div className="grid grid-cols-6 mt-32 pb-2">
+                    <div className="grid grid-cols-9 mt-32 pb-2">
                       <div className="text-gray-700 text-xs font-normal -mt-9 w-20">
-                        <span className="text-6xl font-extrabold text-green-500">
+                        <span className="text-6xl font-extrabold text-green-500 mr-1">
                           .
                         </span>
                         Corporate
                       </div>
-                      <div className="text-gray-400 text-xs pl-3 pt-1">
+                      <div className="text-gray-400 text-xs lg:pl-10 pt-1">
                         Count
                       </div>
-                      <div className="text-xs font-normal pl-1 pt-1">
+                      <div className="text-xs font-normal lg:pl-10 pt-1">
                         {orderTypeCount?.corporate}
                       </div>
-                      <div className="text-gray-400 text-xs pl-3 pt-1">
-                        Corporate
+                      <div className="text-gray-400 text-xs lg:pl-3 pt-1 w-32">
+                        Corporate Paid
                       </div>
-                      <div className="text-xs font-normal pl-2 pt-1">
+                      <div className="text-xs font-normal lg:pl-12 lg:w-28 pt-1">
                         Rs. {orderTypeCountTotalAmount?.corporatePaidAmount}
                       </div>
-                      <div className="text-gray-400 text-xs pl-3 pt-1">
-                        Customer
+                      <div className="text-gray-400 text-xs lg:pl-12 pt-1 lg:w-36">
+                        Customer Paid
                       </div>
-                      <div className="text-xs font-normal pl-2 pt-1">
+                      <div className="text-xs font-normal lg:pl-20 lg:w-36 pt-1">
                         Rs. {orderTypeCountTotalAmount?.corporate}
                       </div>
                     </div>
-                    <div className="grid grid-cols-6 gap-4 pb-2">
+                    <div className="grid grid-cols-8 gap-4 pb-2">
                       <div className="text-xs text-gray-700 font-normal -mt-9 w-20">
-                        <span className="text-6xl font-extrabold text-[#fcd34d]">
+                        <span className="text-6xl font-extrabold text-[#fcd34d] mr-1">
                           .
                         </span>
                         Custom
                       </div>
-                      <div className="text-gray-400 text-xs pl-2 pt-1">
+                      <div className="text-gray-400 text-xs pl-7 pt-1">
                         Count
                       </div>
-                      <div className="text-xs font-normal pt-1">
+                      <div className="text-xs font-normal pt-1 pl-4">
                         {orderTypeCount?.custom}
                       </div>
-                      <div className="text-gray-400 text-xs pl-1 pt-1">
+                      <div className="text-gray-400 text-xs -ml-5 pt-1">
                         Amount
                       </div>
-                      <div className="text-xs font-normal pl-0 pt-1">
+                      <div className="text-xs font-normal pt-1 w-16">
                         Rs. {orderTypeCountTotalAmount?.custom}
                       </div>
                     </div>
-                    <div className="grid grid-cols-6 gap-4 pb-2">
+                    <div className="grid grid-cols-8 gap-4 pb-2">
                       <div className="text-xs text-gray-700 font-normal -mt-9">
-                        <span className="text-6xl font-extrabold text-blue-500">
+                        <span className="text-6xl font-extrabold text-blue-500 mr-1">
                           .
                         </span>
                         Retail
                       </div>
-                      <div className="text-gray-400 text-xs pl-2 pt-1">
+                      <div className="text-gray-400 text-xs pl-7 pt-1">
                         Count
                       </div>
-                      <div className="text-xs font-normal pt-1">
-                        {" "}
+                      <div className="text-xs font-normal pt-1 pl-4">
                         {orderTypeCount?.retail}
                       </div>
-                      <div className="text-gray-400 text-xs pl-1 pt-1">
+                      <div className="text-gray-400 text-xs -ml-5 pt-1">
                         Amount
                       </div>
-                      <div className="text-xs font-normal pl-0 pt-1">
-                        {" "}
+                      <div className="text-xs font-normal pt-1 w-20">
                         Rs. {orderTypeCountTotalAmount?.retail}
                       </div>
                     </div>
