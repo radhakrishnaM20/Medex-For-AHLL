@@ -104,9 +104,10 @@ function LabSampleCollection() {
 
       let testSamples;
       testSamples = allSamples.filter(
-        (items: any) => items?.sampleId === null && !items?.isCombinedTest && !items?.status=="cancelled"
+        (items: any) => items?.sampleId === null && !items?.isCombinedTest && items?.status=="pending"
       );
       testSamples.map((items: any) => (items.checked = true));
+      console.log(testSamples,"testsamples")
       setSelectedTests(testSamples);
     } else {
       checked = false;
