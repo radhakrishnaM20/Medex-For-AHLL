@@ -1,4 +1,5 @@
 import moment from "moment";
+import { useEffect } from "react";
 
 export const safeArrayValue = (value: any) => value?.length && !!value;
 
@@ -7,7 +8,10 @@ export const safeArrayValue = (value: any) => value?.length && !!value;
 //     return today.diff(moment(epoch * 1000), "year");
 // }
 
+
 export const dobInEpochToAge = (dob: any) => {
+  let monthAge:any
+
     var currentDate = new Date(dob);
     if (dob == null || dob == '') {
       return false;
@@ -26,13 +30,13 @@ export const dobInEpochToAge = (dob: any) => {
 
       let yearAge = currentYear - diffYears;
 
-
+      
       if (currentMonth >= diffMonths)
 
-        var monthAge = currentMonth - diffMonths;
+         monthAge = currentMonth - diffMonths;
       else {
         yearAge--;
-        var monthAge = 12 + currentMonth - diffMonths;
+         monthAge = 12 + currentMonth - diffMonths;
       }
 
 
@@ -45,8 +49,11 @@ export const dobInEpochToAge = (dob: any) => {
         if (monthAge < 0) {
           yearAge--;
         }
+ 
       }
-    let age = `${yearAge} Yrs ${monthAge} Mths ${dateAge} Days`;
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+        monthAge == -1 ? 11 : monthAge 
+      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
     return age;
 
     }

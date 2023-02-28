@@ -16,15 +16,13 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
 
   // const getAgeFromEpoch = (date: any) => {
   // return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();
-  // };  
+  // };
 
-   const getAgeFromEpoch = (dob: any) => {
+  const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
-    if (dob == null || dob == '') {
+    if (dob == null || dob == "") {
       return false;
-    }
-    else {
-
+    } else {
       var diffYears = currentDate.getFullYear();
       var diffMonths = currentDate.getMonth();
       var diffDays = currentDate.getDate();
@@ -34,21 +32,15 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
       var currentMonth = now.getMonth();
       var currentDay = now.getDate();
 
-
       let yearAge = currentYear - diffYears;
 
-
-      if (currentMonth >= diffMonths)
-
-        var monthAge = currentMonth - diffMonths;
+      if (currentMonth >= diffMonths) var monthAge = currentMonth - diffMonths;
       else {
         yearAge--;
         var monthAge = 12 + currentMonth - diffMonths;
       }
 
-
-      if (currentDay >= diffDays)
-        var dateAge = currentDay - diffDays;
+      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
       else {
         monthAge--;
         var dateAge = 31 + currentDay - diffDays;
@@ -57,11 +49,13 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           yearAge--;
         }
       }
-    let age = `${yearAge} Yrs ${monthAge} Mths ${dateAge} Days`;
-    return age;
-
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+        monthAge == -1 ? 11 : monthAge 
+      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      return age;
     }
-  }
+  };
+
 
   return (
     <div className="border-b border-gray-200 px-4 py-6">
@@ -70,8 +64,10 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           <dt className="text-sm font-medium text-secondary-500">Customer</dt>
           <dd className="mt-1 text-sm text-secondary-900">
             {customerDetails?.customerInfo?.fullName} (
-            {getAgeFromEpoch(dateNew(customerDetails?.customerInfo?.dobInEpoch))} |{" "}
-            {customerDetails?.customerInfo?.gender})
+            {getAgeFromEpoch(
+              dateNew(customerDetails?.customerInfo?.dobInEpoch)
+            )}{" "}
+            | {customerDetails?.customerInfo?.gender})
           </dd>
           <div className="relative flex items-start grid grid-cols-9">
             {customerType?.map((feedbackType: any) =>
@@ -108,7 +104,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
                 ?.isCustomerInternational ? (
                 <>
                   <div
-                    className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                    className="relative before:z-10 before:absolute before:left-6 before:-top-3 before:w-max before:max-w-xs before:-translate-x-10 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-6 after:-top-3 after:h-0 after:w-0 after:-translate-x-4 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                     data-tip="International"
                   >
                     <img
@@ -154,15 +150,15 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
             )}
             {customerDetails?.customerInfo?.appUserInfo?.identificationDetails
               ?.isCustomerVip ? (
-                <div
+              <div
                 className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                 data-tip="VIP"
               >
-              <img
-                className="h-8 w-auto px-1"
-                src="/customerType/vip.png"
-                alt="AHLL"
-              />
+                <img
+                  className="h-8 w-auto px-1"
+                  src="/customerType/vip.png"
+                  alt="AHLL"
+                />
               </div>
             ) : null}
           </div>

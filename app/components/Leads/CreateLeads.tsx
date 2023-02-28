@@ -215,6 +215,7 @@ const CreateLeads = () => {
         return tableItemData;
       };
 
+      console.log("tabledDataaaaaaaaaaaaaaaaa",tableItemData)
     const pateintDetailsByUid = async () => {
         if(router?.query?.medexUID){
         const medexUser = await usersService.getMedexUser(router?.query?.medexUID);
@@ -245,10 +246,12 @@ const CreateLeads = () => {
 
     const createLead = () => {
         patientDetails.leadStatus = LeadStatus.CREATED,
+        patientDetails.lineItems = tableItemData
             patientDetails.leadSource = LeadSource.CALL_CENTER
             if(!patientDetails.preferedTime){
                 patientDetails.preferedTime = moment().unix()
             }
+console.log("patientDetails",patientDetails)
             leadsService.createLead(patientDetails).then((res) => {
                 setTitleDatavalue("Lead Created Successfully");
                 setOpen(true);
@@ -286,7 +289,6 @@ const CreateLeads = () => {
         //     careProviderInfo: careProviderInfo,
         //     unitPrice: items?.sku?.skuPrice,
         //     targetFacilityInfo: targetFacilityInfo
-
         // };
 
         let lineItemsSchema = {
@@ -295,6 +297,7 @@ const CreateLeads = () => {
             skuCode: items?.sku?.skuCode,
             skuType: items?.sku?.skuType,
         }
+
         tableItemData.push(lineItemsSchema)
         setTableItemData([...tableItemData]);
         apiSchemaData.lineItems = tableItemData
@@ -323,7 +326,7 @@ const CreateLeads = () => {
                             onClick={createLead}
                             className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                         >
-                            Create Lead
+                            Submit Lead
                         </button>
                     </div>
                 </div> : null}
@@ -337,7 +340,7 @@ const CreateLeads = () => {
                 <PatientInfo patientDetails={patientDetails} />
                 <AddItem patientDetails={patientDetails} 
                 selectedItem={selectedItem}  
-                searchItemFrom={SearchItemFrom.SKU}
+                 searchItemFrom={SearchItemFrom.SKU}
                 setPreferedTime={setPreferedTime} onItemSelected={onItemSelected}/>
                 <ItemsList  setTableItemData={setTableItemData}
             tableItemData={tableItemData} />

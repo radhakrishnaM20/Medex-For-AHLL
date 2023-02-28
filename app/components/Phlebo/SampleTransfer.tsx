@@ -51,12 +51,23 @@ export const SampleTransfer = () => {
   const labSampleId = async () => {
     if (sampleIdData.length != 0) {
       if (sampleIdData.length > 8 || sampleIdData.length < 11) {
-        const labSampleId: any = await phleboservice.labSampleId(sampleIdData);
-        labSampleId?.data?.sampleCollectionItems.map((samples: any) => {
-          if (samples?.status === "sample collected")
-            singleSample.push(samples);
-        });
-        setSingleSample([...singleSample]);
+        let unique = true
+        singleSample.map((sample:any)=>{
+          if(sample.sampleId === sampleIdData){
+            
+            unique = false
+            return 
+          }
+        })
+        if(unique === true){
+          const labSampleId: any = await phleboservice.labSampleId(sampleIdData);
+          labSampleId?.data?.sampleCollectionItems.map((samples: any) => {
+            if (samples?.status === "sample collected")
+              singleSample.push(samples);
+          });
+          setSingleSample([...singleSample]);
+        }
+      
       }
     }
 
@@ -149,13 +160,11 @@ export const SampleTransfer = () => {
   };
 
   const deleteItems = (e: any) => {
-    console.log(e, " deleteitems console");
+    let newSampleData = singleSample?.filter(
+      (value: any) => value.sampleId !== e
+    );
 
-
-   
-    let newSampleData = singleSample?.filter( (value: any) => value.sampleId !== e);
-    console.log(newSampleData, `newBlobUrl`);
-    setSingleSample(newSampleData)
+    setSingleSample(newSampleData);
 
     // let samplesAfterDeleting = singleSample?.filter((item: any) => {
     //   if (item.fulfillmentDisplayId === e) {
@@ -179,8 +188,6 @@ export const SampleTransfer = () => {
     indexOfLastPost
   );
 
-  console.log("hhhhhhhh", currentPostInPage);
-
   return (
     <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
       <div>
@@ -193,7 +200,7 @@ export const SampleTransfer = () => {
                 value={sampleIdData}
                 className="w-48 ml-3 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                 onChange={(e) => setSampleIdData(e.target.value)}
-                // onKeyPress={labSampleId}
+                onKeyPress={labSampleId}
                 type="text"
               />
             </div>
@@ -352,14 +359,10 @@ export const SampleTransfer = () => {
                   {singleSample.length ? (
                     singleSample.map((contest: any, idx: any) => (
                       <tr key={idx}>
-                        {console.log("aaaa", singleSample)}
                         <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                           {(currentPage - 1) * postPerPage + (idx + 1)}
                         </td>
-                        {console.log(
-                          singleSample,
-                          "table data in sample transfer page"
-                        )}
+
                         <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                           {contest?.sampleId}
                         </td>
@@ -381,9 +384,7 @@ export const SampleTransfer = () => {
                         </td>
                         <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                           <button
-                            onClick={(e) =>
-                              deleteItems(contest?.sampleId)
-                            }
+                            onClick={(e) => deleteItems(contest?.sampleId)}
                             style={{
                               pointerEvents: "initial",
                             }}

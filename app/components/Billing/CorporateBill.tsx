@@ -187,6 +187,9 @@ const CorporateBill = () => {
           medexOrder?.cancelInfo?.description;
 
         apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
+
+        apiSchemaFormat.refundPatientDepositInfo = medexOrder?.refunrefundPatientDepositInfo
+
         apiSchemaFormat.valueTransferInfo = medexOrder?.valueTransferInfo;
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
@@ -600,6 +603,7 @@ const CorporateBill = () => {
                         apiSchemaData?.checkoutId,
                         apiSchemaData?.customerInfo?.phone,
                         apiSchemaData?.customerInfo?.email,
+                        apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId
                       );
                       router.push(razorpayLink);
@@ -634,6 +638,7 @@ const CorporateBill = () => {
                       apiSchemaData?.checkoutId,
                       apiSchemaData?.customerInfo?.phone,
                       apiSchemaData?.customerInfo?.email,
+                      apiSchemaData?.customerInfo?.appUserId,
                       apiSchemaData?.customerInfo?.appUserId
                     );
                     router.push(razorpayLink);
@@ -657,6 +662,7 @@ const CorporateBill = () => {
                 apiSchemaData?.checkoutId,
                 apiSchemaData?.customerInfo?.phone,
                 apiSchemaData?.customerInfo?.email,
+                apiSchemaData?.customerInfo?.appUserId,
                 apiSchemaData?.customerInfo?.appUserId
               );
               router.push(razorpayLink);
@@ -671,6 +677,7 @@ const CorporateBill = () => {
           apiSchemaData?.checkoutId,
           apiSchemaData?.customerInfo?.phone,
           apiSchemaData?.customerInfo?.email,
+          apiSchemaData?.customerInfo?.appUserId,
           apiSchemaData?.customerInfo?.appUserId
         );
         router.push(razorpayLink);
@@ -1056,6 +1063,7 @@ const CorporateBill = () => {
                   fulfillmentData={fulfillmentData}
                   orderData={orderData}
                   orderId={router.query.orderId}
+                  
                 />
               )}
             </div>

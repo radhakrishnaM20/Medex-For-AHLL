@@ -162,7 +162,7 @@ const FulfillmentDetails = () => {
 
   return (
     <div>
-      <div className="flex justify-between items-center h-20 bg-primary-150 mb-10">
+      <div className="flex justify-between items-center h-20 bg-surface mb-10">
         <div className="lg:ml-6 text-2xl flex font-bold">Item Fulfillment</div>
         <div className="flex mr-4">
           <button
@@ -414,6 +414,46 @@ const FulfillmentDetails = () => {
             </div>
           </div>
         ) : null}
+         {fulfillment?.itemInfo?.careProviderInfo?.careProviderName ? (
+          <div className="mb-4 border bg-white rounded-lg -m-4 mt-1 shadow-md">
+            <div className="flex justify-between mt-2 mr-4 mb-4">
+              <h3 className="text-lg leading-6 font-bold text-gray-900 pl-3">
+                Doctor Details
+              </h3>
+              
+            </div>
+            <div className="grid grid-cols-4 gap-4 pl-3 mb-2">
+              <div className="font-semibold text-md text-gray-500">Name:</div>
+              <div className="font-normal text-md text-gray-800">
+                {fulfillment?.itemInfo?.careProviderInfo?.careProviderName
+                  ? fulfillment?.itemInfo?.careProviderInfo?.careProviderName
+                  : "--"}
+              </div>
+              <div className="font-semibold text-md text-gray-500">
+                specality:
+              </div>
+              <div className="font-normal text-md text-gray-800">
+                {fulfillment?.itemInfo?.careProviderInfo?.specialityInfo
+                  ? fulfillment?.itemInfo?.careProviderInfo?.specialityInfo?.specialityName
+                  : "--"}
+              </div>
+              <div className="font-semibold text-md text-gray-500">
+                visit Type
+              </div>
+              <div className="font-normal text-md text-gray-800">
+                {fulfillment?.itemInfo?.careProviderInfo?.visitType
+                  ? fulfillment?.itemInfo?.careProviderInfo?.visitType
+                  : "--"}
+              </div>
+             
+
+            
+            </div>
+           
+          </div>
+        ) : null}
+
+        {console.log(fulfillment,`fulfillmentfulfillment`)}
         <div className="mb-4 border bg-white rounded-lg -m-4 mt-1 shadow-md">
           <div className="flex justify-between mr-4 mb-4 mt-2">
             <div className="text-lg leading-6 font-bold text-gray-900 mt-2 pl-3">
@@ -448,8 +488,8 @@ const FulfillmentDetails = () => {
                   ? fulfillment?.customerInfo?.fullName
                   : "--"}
               </div>
-              <div className="font-semibold text-md text-gray-500">Email</div>
-              <div className="font-normal text-md text-gray-800">
+              <div className="font-semibold text-md text-gray-500">Email</div>             
+              <div className="font-normal text-md text-gray-800 break-words">
                 {fulfillment?.customerInfo?.email
                   ? fulfillment?.customerInfo?.email
                   : "--"}
@@ -528,7 +568,7 @@ const FulfillmentDetails = () => {
                 leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
               >
                 <div className="relative inline-block align-bottom bg-white rounded-lg text-left w-[36rem] overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle">
-                  <div className="flex items-start justify-between p-5 border-b border-solid border-blueGray-200 rounded-t bg-primary-150">
+                  <div className="flex items-start justify-between p-5 border-b border-solid border-blueGray-200 rounded-t bg-surface">
                     <div className="text-xl items-center ml-1 justify-center font-medium  leading-normal text-gray-800">
                       Update Fulfillment Status
                     </div>

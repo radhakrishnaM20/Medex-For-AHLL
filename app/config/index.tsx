@@ -41,7 +41,10 @@ class CONFIG {
           searchUserByPhoneNumber: "prism/users/search",
           getUserByUhid: "users/prism/user/get",
           pushToPrism: "prism/users/push",
-          createUserByMedexUID:"orders/createUserByMedexUID"
+          createUserByMedexUID:"orders/createUserByMedexUID",
+          family:"users/family/tags/add",
+          getFamilyMember:"users/family/tags"
+
         },
         employers: {
           getEmployers: "employers",
@@ -84,8 +87,11 @@ class CONFIG {
         },
         approvingAuthorities:{
           approvingAuthorityList: "approval/hierarchy/list"
+        },
+        familyTags:{
+          tagsAdd:"tags/add",
+          tags:"tags"
         }
-
       },
     };
   }
@@ -141,7 +147,8 @@ class CONFIG {
           create: "approval-hierarchy/create",
           approvalLog: "approval-hierarchy/pendingApprovalListBySourceId",
           pendingApprovalsList: "approval-hierarchy/pendingApprovalList",
-          updateApprovals: "approval-hierarchy/updateHierarchyByHierarchyId"
+          updateApprovals: "approval-hierarchy/updateHierarchyByHierarchyId",
+          isApproverAllowedToApprove:"approval-hierarchy/approverMailsCountForDiscretionaryDiscount",
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",
@@ -187,6 +194,26 @@ class CONFIG {
           walletCreditWebhook: "webhook/wallet-credit/create",
           successCallBackWebHook: "webhook/wallet-credit/successCallBackByCheckoutId",
         },
+        
+        patientDeposit: {
+          createPatientDeposit: "patientDeposit/create",
+          getPatientDepositByAppUserId: "patientDeposit/getPatientDepositByAppUserId",
+
+          getAllPatientDeposits: "patientDeposit/allPatientDeposits",
+          getPatientDepositByOrderId: "patientDeposit",
+          getPatientDepositByPatientDepositId: "patientDeposit",
+          updatePatientDepositByOrderId: "patientDeposit",
+
+          createPatientDepositHistory: "patientDeposit-history",
+          getAllPatientDepositHistory: "patientDeposit-history/history",
+          
+          getPatientDepositHistoryByAppUserId: "patientDeposit/getPatientDepositHistoryByAppUserId",
+
+          // refundPatientDeposit: "refundPatientDeposit/refundPatientDepositnew",
+          PatientDepositCreditWebhook: "webhook/patientDeposit-credit/create",
+          successCallBackWebHook: "webhook/patientDeposit-credit/successCallBackByCheckoutId",
+
+        },
         reports: {
           getAllReports: 'reports/allReports',
           filterReports: 'reports/filterReports'
@@ -201,8 +228,20 @@ class CONFIG {
           labSampleCollection: "lab-Sample-Collection/list",
           labSampleId: "lab-sample-collection/sample",
           collectSample: "lab-sample-collection/collect-sample",
-          transferSample: "lab-sample-collection/transfer-sample"
-        }
+          transferSample: "lab-sample-collection/transfer-sample",
+          update:"lab-sample-collection",
+        },
+        discretionaryDiscount:{
+          getTotalDiscountGiverForThisMonth:'discretionaryDiscount/getDiscretionaryDiscountForThisMonth'
+        },
+        camp:{
+          createCamp:'camp/createCamp',
+          getCampCollection:'camp/getCampCollection',
+          deleteCamp:"camp/deleteCamp",
+          campByCampId:"camp/campDetailsByCampId",
+          getAgreementsByCampId:"camp/agreementsByCampId"
+        },
+
 
       }
     };

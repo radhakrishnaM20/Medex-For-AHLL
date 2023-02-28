@@ -634,9 +634,8 @@ const CorporateItemsList = ({
                     )}
                     {hidecancel ? (
                       <th
-                        colSpan={2}
-                        scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         Cancel
                       </th>
@@ -648,12 +647,11 @@ const CorporateItemsList = ({
                       MedexOrderType?.CORPORATE_AGREEMENT &&
                     ApiData?.totalPaidAmount == "0" ? (
                       <th
-                        colSpan={2}
-                        scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      scope="col"
+                      className="ml-6 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         VALUE TRANSFER
-                      </th>
+                      </th> 
                     ) : null}
                     <th></th>
                   </tr>
@@ -785,7 +783,7 @@ const CorporateItemsList = ({
                                   : "px-2 py-4 whitespace-nowrap text-md text-gray-500"
                               }
                               // "px-2 py-4 whitespace-nowrap text-sm text-gray-500"
-                            >
+                             >
                               {contest?.status}
                             </td>
                           ) : (
@@ -1056,6 +1054,7 @@ const CorporateItemsList = ({
                                         LineItemStatus.CANCELLED
                                       // || contest?.status === LineItemStatus.CREATED
                                     }
+                                   
                                     // checked={
                                     //   contest?.status !== LineItemStatus.CREATED
                                     //     ? true
@@ -1068,7 +1067,7 @@ const CorporateItemsList = ({
                                   />
                                 </td>
                               ) : (
-                                <td className="ml-2">
+                                <td className="ml-2 pl-6 w-8">
                                   <input
                                     type="checkbox"
                                     checked={
@@ -1084,7 +1083,7 @@ const CorporateItemsList = ({
                                 </td>
                               )
                             ) : (
-                              <div className="bg-gray-100"></div>
+                              <div className=" bg-gray-100"></div>
                             )
                           ) : ApiData?.status === MedexOrderStatus.PENDING ||
                             ApiData?.status === MedexOrderStatus.CLOSED ||
@@ -1117,7 +1116,7 @@ const CorporateItemsList = ({
                                   //     ? true
                                   //     : false
                                   //}
-                                  className="diabled: bg-gray-100 border-gray-100"
+                                  className="diabled: bg-gray-100 border-gray-100" 
                                   onClick={(e) =>
                                     checkBoxHandler(e, contest, idx)
                                   }
@@ -1137,7 +1136,7 @@ const CorporateItemsList = ({
                           ApiData?.orderType ===
                             MedexOrderType?.CORPORATE_AGREEMENT &&
                           ApiData?.totalPaidAmount == "0" ? (
-                            <td className="pl-4 items-center">
+                            <td className="item-center">
                               <input
                                 id="default-radio-1"
                                 type="radio"
@@ -1616,7 +1615,7 @@ const CorporateItemsList = ({
                                   </svg>
                                 </div>
                               </td>
-                              {/* {ApiData?.orderType ===
+                              {ApiData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                                 <td
                                   scope="col"
@@ -1628,9 +1627,9 @@ const CorporateItemsList = ({
                                     ({contest?.sponsorshipInfo?.sponsorship}%)
                                   </span>
                                 </td>
-                              ) : null} */}
+                              ) : null}
 
-                              {/* {ApiData?.orderType ===
+                              {ApiData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {contest?.netValue
@@ -1645,7 +1644,7 @@ const CorporateItemsList = ({
                                     ? Math.round(contest?.netValue)
                                     : "---"}
                                 </td>
-                              )} */}
+                              )}
 
                               {/* {(ApiData?.orderType ===
                                 MedexOrderType.CORPORATE_AGREEMENT &&

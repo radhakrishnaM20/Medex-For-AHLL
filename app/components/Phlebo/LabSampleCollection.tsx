@@ -1,8 +1,6 @@
 //@ts-noCheck
 import React, { useEffect, useState } from "react";
-import depositservice from "../../services/deposit.service";
 import { useRouter } from "next/router";
-import { DepositStatus } from "../../models/MedexOrder";
 import Loader from "../Billing/Loader";
 import PaginationAndFilter from "../Billing/PaginationAndFilter";
 import { useAppSelector } from "../../redux/hooks";
@@ -10,9 +8,14 @@ import PatientDetails from "./PatientsDetails";
 import OrderDetails from "./OrderDetails";
 import phleboservice from "../../services/phlebo.service";
 import { nanoid, customAlphabet } from "nanoid";
-import slices from "../../redux/slices";
 import ConsentFormModel from "./ConsentFormModel";
 import Barcode from "react-barcode";
+import Handlebars from "handlebars";
+import blobService from "../../services/blob.service";
+import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
+import iamService from "../../services/iam.service";
+// import { dateNew } from "../Billing/ReUsableFunctions";
+// import {ReactToPrint} from 'react-to-print';
 
 function LabSampleCollection() {
   const [consentForms, setConsentForms] = useState(false);
@@ -24,18 +27,51 @@ function LabSampleCollection() {
   const [currentPage, setCurrentPage] = useState(1);
   const postPerPage = 150;
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
+  const [patientConsentModal, setPatientConsentModal] = useState(false);
+  const [blobUrl, setBlobUrl] = useState({});
+  const [consentFormBloburl, setConsentFormBloburl] = useState("");
+  const [printAllBarcodesArray, setPrintAllBarcodesArray] = useState([])
+  // const [allNotChecked,setAllNotChecked] = useState(false)
+
+  // console.log(allNotChecked,"allNotChecked");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
   const router = useRouter();
   let orderDisplayId = router?.query?.orderDisplayId;
 
-  const AllDeposits = async () => {
+
+
+
+  const printAll = () => {
+    // printArray();
+    const printContents = document.getElementById("printAllBarcodes").innerHTML;
+
+
+    const originalContents = document.body.innerHTML;
+    document.body.innerHTML = printContents;
+    window.print();
+    document.body.innerHTML = originalContents;
+    location.reload();
+   
+  };
+
+
+
+
+  const printOne = (sampleId) => {
+    const printContents = document.getElementById(sampleId).innerHTML;
+    const originalContents = document.body.innerHTML;
+    document.body.innerHTML = printContents;
+    window.print();
+    document.body.innerHTML = originalContents;
+    location.reload();
+  };
+  const AllTestSamples = async () => {
     let filter: any = {};
     filter["orderDisplayId"] = orderDisplayId;
     console.log(filter, `filter`);
     setLoading(true);
-    console.log(filter, `filter`);
 
     const labSampleCollection: any = await phleboservice.labSampleCollection(
       filter
@@ -60,20 +96,26 @@ function LabSampleCollection() {
     indexOfLastPost
   );
 
+  // const filteredArr = currentPostInPage.reduce((acc, current) => {
+  //   return acc.find(item => item.sampleId === current.sampleId);
+  // })
+  // console.log(filteredArr,"resultArr")
+
   let checked: boolean;
 
   const checkAll = (e: any, allSamples: any) => {
     // allSamples.map((items: any) => {
     if (e.target.checked == true) {
       checked = true;
-      console.log(e.target.checked, "selectingAll");
+
       setSelectAll(true);
-      console.log(allSamples, "all samples after checking");
+
+
       let testSamples;
-      testSamples = allSamples.filter((items: any) => items?.sampleId === null);
+      testSamples = allSamples.filter((items: any) => items?.sampleId === null && !items?.isCombinedTest);
       testSamples.map((items: any) => (items.checked = true));
       setSelectedTests(testSamples);
-      console.log(testSamples, "selectedTests");
+
     } else {
       checked = false;
       // const check = allSamples.map((items: any) => items.checked = false)
@@ -82,17 +124,23 @@ function LabSampleCollection() {
       testSamples.map((items: any) => (items.checked = false));
       setSelectedTests(testSamples);
       setSelectedTests([]);
-      console.log(e.target.checked, "selectingAll");
+
       setSelectAll(false);
       // setSelectedTests([]);
+      console.log(selectAll, "selectAll");
     }
+
     // });
   };
-
+  console.log(selectedTests, "selectedTests");
   const checkOne = (e: any, sample: any) => {
     if (e.target.checked == true) {
+      // setAllNotChecked(false);
       checked = true;
       setSelectAll(true);
+      getOrders.map((items: any) => {
+        if (sample.fulfillmentId === items.fulfillmentId) items.checked = true;
+      });
       let tempSelectedTests = [...selectedTests];
       selectedTests.map((items: any) => {
         if (items?.fulfillmentId === sample?.sample) {
@@ -102,25 +150,31 @@ function LabSampleCollection() {
       tempSelectedTests.push(sample);
       setSelectedTests(tempSelectedTests);
     } else {
+      // setAllNotChecked(false);
       checked = false;
       selectedTests.map((items: any) => {
         if (items?.fulfillmentId === sample?.sample) {
           items.checked = false;
         }
       });
-      console.log(e.target.checked, sample, "samples after checking");
+
       let tempSelectedTests = [...selectedTests];
+      getOrders.map((items: any) => {
+        if (sample.fulfillmentId === items.fulfillmentId) items.checked = false;
+      });
+
       tempSelectedTests.map((fulfillment: any) => {
         if (fulfillment.fulfillmentId == sample.fulfillmentId) {
           let index = tempSelectedTests.indexOf(fulfillment);
           tempSelectedTests.splice(index, 1);
           setSelectedTests(tempSelectedTests);
-          console.log(selectedTests, "else condition Selected tests");
         }
       });
     }
+
+    console.log(selectedTests, "selectedTests1");
   };
-  console.log(selectedTests, "selected tests outside function");
+
   const barcodeId = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
 
   const settingBarcodeId = () => {
@@ -132,7 +186,6 @@ function LabSampleCollection() {
           orderSample?.sampleId !== null
       );
       if (barcodeExist?.length > 0) {
-        console.log(barcodeExist[0]?.sampleId, "barcodeExist12");
         if (
           barcodeExist[0]?.sampleId === null ||
           barcodeExist[0]?.sampleId === undefined
@@ -151,7 +204,7 @@ function LabSampleCollection() {
         } else {
           selItems.sampleId = barcodeExist[0]?.sampleId;
         }
-        console.log(barcodeExist, "barcodeExist");
+
         // selItems.sampleId=barcodeExist[0]?.sampleId;
         // for(let j=0;j<barcodeExist?.length;j++){
 
@@ -170,29 +223,16 @@ function LabSampleCollection() {
         }
       }
       setSelectedTests([...selectedTests]);
+
+
+
+          console.log(printAllBarcodesArray,"printAllBarcodesArray")
     });
 
-    console.log(selectedTests, "selectedTests");
     setGetOrders([...selectedTests]);
-    // const tempTable: any = ([] = [...selectedTests]);
-    // tempTable.map((item: any) => {
-    //   console.log(item, "itemmmm");
-    //   if (item?.department === "Clinical Pathology") {
-    //     const nanoId = barcodeId(6);
-    //     item.sampleId = item?.facilityInfo?.facilityName
-    //       ?.slice(0, 3)
-    //       ?.concat(nanoId);
-    //   } else {
-    //     const nanoId = barcodeId(7);
-    //     item.sampleId = item?.facilityInfo?.facilityName
-    //       ?.slice(0, 3)
-    //       ?.concat(nanoId);
-    //   }
-    //   setGetOrders(tempTable);
-    //   console.log(item.sampleId, "barcodeid map");
-    // });
 
     collectSamples();
+
   };
 
   const collectSamples = async () => {
@@ -204,28 +244,49 @@ function LabSampleCollection() {
       });
     });
 
-    console.log("body", body);
-
     await phleboservice
       .collectSample(body)
-      .then((response: any) => {
-        console.log("next response", response);
-      })
+      .then((response: any) => {})
       .catch((err) => {
         const message = `Error Updating fulfillment status`;
-        console.log(message, err);
+
         // toast.error(message);
       });
     setSelectedTests([]);
-    AllDeposits();
+    AllTestSamples();
   };
+
+  const updateSamples = async () => {
+    let body: any = [];
+
+    // consentSample.map((contest: any) => {
+    body = {
+      consentDocumentUrl: consentFormBloburl,
+    };
+
+    // });
+
+    await phleboservice
+      .update(body, consentSample?.sampleCollectionItemId)
+      .then((response: any) => {})
+      .catch((err) => {
+        const message = `Error Updating fulfillment status`;
+
+        // toast.error(message);
+      });
+    console.log(body, "bodyyy");
+    await AllTestSamples();
+    console.log(getOrders, "getOrders");
+  };
+
+  console.log(consentSample, "AllTestSamples after bloburl");
 
   const consentForm = (sampleInConsent: any) => {
     setConsentForms(true);
-    console.log(sampleInConsent, "  sampleInConsent");
+    setPatientConsentModal(true);
+
     setConsentSample(sampleInConsent);
   };
-  console.log(consentSample, "consentSample");
 
   // const Print = () =>{
   //   //console.log('print');
@@ -235,12 +296,117 @@ function LabSampleCollection() {
   //   window.print();
   //  document.body.innerHTML = originalContents;
 
-  // }
+  // }let signatureURL=''
+
+  const [consentTemplate, setConsentTemplate] = useState("");
+  const templateFunc = async () => {
+    const res = await iamService.getPreferenceByPreferenceType(
+      "PHLEBO_CONCENT_FORM"
+    );
+    setConsentTemplate(res?.preferenceInfo?.template);
+  };
+
+  // let signurl=consentTemplate.document.getElementById('sig-dataUrl').innerHTML;
+
+  // console.log(schemaData?.appUserInfo,signatureURL, "schema data ")
+  console.log(consentSample, "sampledata in consent");
+
+  const data: any = {
+    customerName: consentSample?.customerInfo?.fullName,
+    UHID: consentSample?.customerInfo?.appUserDisplayId,
+    gender: consentSample?.customerInfo?.gender,
+    DOB: dateNew(consentSample?.customerInfo?.dobInEpoch),
+    testName: consentSample?.testName,
+    departmentName: consentSample?.department,
+    sampleType: consentSample?.sampleType,
+    testDescription: consentSample?.testDescription,
+    // customerEmail: schemaData?.appUserInfo?.communication?.emailId
+    customerSignature: "",
+  };
+
+  console.log(data, "data");
+  const template: any = Handlebars.compile(consentTemplate);
+
+  let finalConsentTemplate: any = template(data);
+  console.log(finalConsentTemplate, "consentTemplate");
+
+  const acceptConsent = async () => {
+    // console.log("signatureURL",signatureURL);
+    let consentFormFrame = document.getElementById("consentFormFrame");
+    let frameContent =
+      "<!DOCTYPE html>" +
+      consentFormFrame.contentWindow.document.documentElement.innerHTML +
+      "</html>";
+    console.log("frameContent", frameContent);
+
+    // let objreplace=finalConsentTemplate.replace(new RegExp('<img id="sig-image"  />'),match=>{return `' <img id="sig-image" src=${signatureURL} />'`})
+    // const data = {
+    //   photoid: "123",
+    //   thumbnailWidth: 65,
+    //   thumbnailHeight: 65,
+    //   file: objreplace,
+    // };
+    // console.log(objreplace,"objreplace");
+
+    const data = {
+      photoid: "123",
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: frameContent,
+    };
+    const uploadResult = await blobService.uploadDocStringToBlob(frameContent);
+    console.log("uploadResult", uploadResult);
+    const result = JSON.parse(JSON.stringify(uploadResult));
+    setBlobUrl(result.data.data.blobUrl);
+    console.log(result.data.data.blobUrl, "result.data.data.blobUrl");
+    setConsentFormBloburl(result.data.data.blobUrl);
+    AllTestSamples();
+    updateSamples();
+  };
+  console.log(consentFormBloburl, "ConsentFormBloburl");
+  const onClosed = (e: any) => {
+    // SetConsentAcceptCheck(true);
+    setPatientConsentModal(false);
+    setConsentForms(false);
+
+    acceptConsent();
+  };
+  const CloseModel = (e: any) => {
+    // SetConsentAcceptCheck(true);
+    setPatientConsentModal(false);
+    setConsentForms(false);
+  };
+
+
+// const printArray =()=>{
+  let printSamplesArray = []
+  currentPostInPage.map((item:any)=>{
+    const filter = printSamplesArray.filter((e)=>e.sampleId===item.sampleId)
+    if(filter.length==0) 
+    printSamplesArray.push(item)
+    // setPrintAllBarcodesArray(printSamplesArray);
+    console.log(printSamplesArray,"printSamplesArray")
+    // return printSamplesArray;
+
+  })
+// };
+  
+
+
+
+
+
+
 
   useEffect(() => {
-    AllDeposits();
+    templateFunc();
+    AllTestSamples(); 
+   
+
   }, [orderDisplayId]);
-  console.log(currentPostInPage, `currentPostInPage121`);
+
+
+
   return (
     <>
       <div className="w-full px-4 sm:px-8 lg:px-8">
@@ -249,8 +415,10 @@ function LabSampleCollection() {
 
         <ConsentFormModel
           title="ConsentForms"
-          onClose={() => setConsentForms(false)}
-          show={consentForms}
+          onClose={onClosed}
+          CloseModel={CloseModel}
+          // show={consentForms}
+          show={patientConsentModal}
           // consentItem={consentForms}
           consentSample={consentSample}
         >
@@ -262,9 +430,18 @@ function LabSampleCollection() {
           </div>
 
         </div> */}
+          <div className="bg-background shadow sm:rounded-lg">
+            <iframe
+              id="consentFormFrame"
+              frameBorder="0"
+              className="h-screen w-full"
+              allowFullScreen
+              srcDoc={finalConsentTemplate}
+              src=""
+            ></iframe>
+          </div>
         </ConsentFormModel>
 
-        {console.log(getOrders, "getOrders")}
         <div className="bg-surface">
           <div className="border-b border-gray-200 px-4 py-4">
             <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
@@ -280,7 +457,7 @@ function LabSampleCollection() {
               </div>
 
               {selectedTests.length > 0 ? (
-                <div className="sm:col-span-1">
+                <div className="position:fixed; sm:col-span-1">
                   <button
                     onClick={() => settingBarcodeId()}
                     type="button"
@@ -293,15 +470,23 @@ function LabSampleCollection() {
               ) : null}
 
               {selectedTests.sampleId !== "null" ? (
-                <div className="sm:col-span-1">
+                <div className=" sm:col-span-1">
+                  {/* <ReactToPrint
+                  trigger = {()=> */}
+
                   <button
                     type="button"
                     // onClick={createOrder}
-                    // onClick={Print}
+                    onClick={printAll}
                     className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                   >
                     Print Barcodes
                   </button>
+                  {/* }
+                  content = {()=>componentRef}
+                  documentTitle='new doc'
+                  pageStyle = "print"
+                  /> */}
                 </div>
               ) : null}
             </div>
@@ -335,8 +520,9 @@ function LabSampleCollection() {
                             id=""
                             type="checkbox"
                             value=""
-                            className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                            className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                             onChange={(e: any) => checkAll(e, getOrders)}
+                            // checked={allNotChecked}
                           />
                         </th>
                         <th
@@ -374,7 +560,7 @@ function LabSampleCollection() {
                           scope="col"
                           className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
-                          Barcode Id
+                          Sample Id
                         </th>
                         {/* <th
                           scope="col"
@@ -406,7 +592,7 @@ function LabSampleCollection() {
                                     id="default-checkbox"
                                     type="checkbox"
                                     value=""
-                                    className="w-4 h-4 text-gray-300 bg-gray-100 border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                    className="w-4 h-4 text-gray-300  border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                                     onChange={(e: any) => checkOne(e, contest)}
                                     disabled={true}
                                     // defaultChecked={true}
@@ -418,11 +604,11 @@ function LabSampleCollection() {
                                     id="default-checkbox"
                                     type="checkbox"
                                     value=""
-                                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                    className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                                     onChange={(e: any) => checkOne(e, contest)}
                                     // disabled={selectedTests?.sampleId}
                                     // defaultChecked={selectedTests?.sampleId}
-                                    // checked={selectAll}
+                                    checked={contest?.checked}
                                     defaultChecked={contest?.checked}
                                   />
                                 )}
@@ -443,24 +629,27 @@ function LabSampleCollection() {
                               <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                                 {contest?.department}
                               </td>
-                              <td
-                                className={
-                                  contest?.status === "sample collected"
-                                    ? " text-green-900 text-center text-sm font-medium p-2 m-2 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                                    : contest?.status === "pending"
-                                    ? " text-yellow-900 text-sm text-center font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                                    : contest?.status === "sampled transferred"
-                                    ? " text-blue-900 text-sm text-center font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-900 capitalize"
-                                    : contest?.status === "cancelled"
-                                    ? " text-red-900 text-sm text-center font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                    : " text-purple-900 text-sm text-center font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                                }
-                              >
-                                {contest?.status}
+                              <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
+                                <span
+                                  className={
+                                    contest?.status === "sample collected"
+                                      ? "bg-green-100 text-green-800 text-sm font-small mr-2 px-2.5 py-1.5 rounded-full   capitalize"
+                                      : contest?.status === "pending"
+                                      ? "bg-yellow-100 text-yellow-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                      : contest?.status === "sample transferred"
+                                      ? "bg-blue-100 text-blue-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                      : contest?.status === "cancelled"
+                                      ? "bg-red-100 text-red-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                      : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                  }
+                                >
+                                  {contest?.status}
+                                </span>
                               </td>
                               <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleId}
                               </td>
+
                               {/* <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleId !== null ? (
                                   <div id='printbarcode' className="  h-16  scale-50 hover:scale-100 ">
@@ -474,10 +663,11 @@ function LabSampleCollection() {
                                 )}
                               </td> */}
                               {contest?.sampleId !== null ? (
-                                <td className="whitespace-nowrap  text-center  px-3 py-4 text-sm text-gray-500">
+                                <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                                   <button
                                     type="button"
-                                    // onClick={Print}
+                                    className="bg-gray-200 text-gray-900 text-sm font-small px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
+                                    onClick={() => printOne(contest?.sampleId)}
                                   >
                                     {" "}
                                     Print
@@ -490,27 +680,41 @@ function LabSampleCollection() {
                               )}
 
                               {contest?.isConsentRequired ? (
-                                <td
-                                  className="whitespace-nowrap pl-32 items-center px-2 py-4 text-sm text-gray-500"
-                                  onClick={() => consentForm(contest)}
-                                >
-                                  <a
-                                    href="#"
-                                    className="text-center text-primary-600 hover:text-primary-900"
+                                contest?.consentDocumentUrl ? (
+                                  <td className="whitespace-nowrap text-center px-3 pl-16 py-4 text-sm text-gray-500">
+                                    <button>
+                                      <a
+                                        className="underline pt-2"
+                                        href={contest?.consentDocumentUrl}
+                                        target="_blank"
+                                      >
+                                        View consent form
+                                      </a>
+                                    </button>
+                                  </td>
+                                ) : (
+                                  <td
+                                    className="whitespace-nowrap text-center px-3 pl-16 py-4 text-sm text-gray-500"
+                                    onClick={() => consentForm(contest)}
                                   >
-                                    <svg
-                                      className="h-6 w-6"
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      fill="currentColor"
-                                      viewBox="0 0 24 24"
+                                    <a
+                                      href="#"
+                                      className="text-center text-primary-600 hover:text-primary-900"
                                     >
-                                      <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
-                                    </svg>
-                                  </a>
-                                </td>
+                                      <svg
+                                        className="h-6 w-6"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        fill="currentColor"
+                                        viewBox="0 0 24 24"
+                                      >
+                                        <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
+                                      </svg>
+                                    </a>
+                                  </td>
+                                )
                               ) : (
                                 <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                                  NA
+                                  N/A
                                 </td>
                               )}
                             </tr>
@@ -524,6 +728,51 @@ function LabSampleCollection() {
           </div>
         </div>
       </div>
+
+      <div id="printAllBarcodes" className="hidden">
+        
+        {printSamplesArray.map((contest: any) =>
+          contest?.sampleId !== null ? (
+          
+            <div className="p-16 m-16">
+              <div id={contest?.sampleId} className="  h-12  scale-75  ">
+                <Barcode
+                  options={"height:50px , width:10 "}
+                  value={contest?.sampleId}
+                />
+                <div class=" basis-1/2 justify-center">
+                  <div class="basis-1/2">
+                    <div class="text-xs">
+                      {contest?.customerInfo?.appUserDisplayId}
+                    </div>
+                  </div>
+                  <div class="basis-1/2">
+                    <div class="text-xs">
+                      {contest?.sampleType} - 
+                      {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
+                      {contest?.department}
+                    </div>
+                  </div>
+                  <div class="basis-1/2">
+                    <div class="text-xs">
+                      {contest?.customerInfo?.fullName} - 
+                      {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
+                      {contest?.customerInfo?.gender}
+                    </div>
+                  </div>
+                </div>
+                <br></br>
+                <br></br>
+                <br></br>
+                <br></br>
+              </div>
+            </div>
+          ) : (
+            <div></div>
+          )
+        )}
+      </div>
+      
     </>
   );
 }

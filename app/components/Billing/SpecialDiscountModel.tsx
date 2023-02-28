@@ -1,7 +1,7 @@
 
 
 /* This example requires Tailwind CSS v2.0+ */
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { useRouter } from "next/router";
 import { ApprovalStatus, ApprovalType, DiscountType } from "../../models/MedexOrder";
@@ -18,7 +18,10 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
   const [applyingDiscountInfo,setApplyingDiscountInfo]=useState({discountType:'',discountValue:0})
   const [alertMessage,setAlertMessage]=useState('')
   const [alertMessageStatus,setAlertMessageStatus]=useState(false)
+  const [invoiceData,setInvoiceData]=useState<any>()
   const router = useRouter();
+  const { authToken }: any = useRouter().query;
+
 
  
   const getDiscountType=(e:any)=>{
@@ -91,6 +94,23 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       } 
     });
   };
+
+  useEffect(()=>{
+    getInvoiceData()
+  },[])
+
+  const getInvoiceData = () => {
+    ordersService
+      .getInvoiceByOrderIdwithToken(ApischemaData?.orderId, authToken)
+      .then((response: any) => {
+        console.log(response?.data?.invoice, "invoice data1");
+        setInvoiceData({ ...response?.data?.invoice });
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  };
+
 
 
   const getApprovalAuthorityForDiscount=async(orderId:any,tempApiSchemaData:any)=>{
@@ -218,6 +238,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                 <thead>
                     <tr>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Order ID</th>
+                        <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Bill No.:</th>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount Plan Category </th>
                         <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount </th>
                     </tr>
@@ -225,6 +246,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                 <tbody>
                     <tr>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderID}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.billNo}}</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">
                             Post Bill Discount</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.discount}}</td>
@@ -312,30 +334,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                     
                 </tbody>
             </table>
-            <h5 style="font-size:16px">Approval Information:</h5>
-                        <table style="width: 100%;">
-                        <thead>
-                            <tr>
-                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
-                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
-                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
-                                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
-                               
-                            </tr>
-                        </thead>
-                        <tbody>
-                                      {{#each approvalLog}}
-              
-                            <tr>
-                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
-                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
-                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
-                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                               </tr>
-                                        {{/each}}
-                            
-                        </tbody>
-                    </table>
+           
             <div style="float: right; margin-right:10px; margin-top:20px">
             <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
                 border: none;
@@ -362,7 +361,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       customerUhid: tempApiSchemaData?.customerInfo?.appUserDisplayId,
       customerMobile: tempApiSchemaData?.customerInfo?.phone,
       customerEmail: tempApiSchemaData?.customerInfo?.email,
-      customerAdress: tempApiSchemaData?.customerInfo?.address,
+      customerAddress: tempApiSchemaData?.customerInfo?.address,
       email: approverEmailId,
       baseUrlRoute: "",
 
@@ -372,6 +371,8 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       orderInfo: {
         orderDisplayID: tempApiSchemaData?.orderDisplayId,
         orderID: tempApiSchemaData?.orderDisplayId,
+        billNo: invoiceData?.invoiceDisplayId,
+
 
         emiSponsor: "",
         remarks: "",
@@ -392,7 +393,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
         },
       }
-      if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || "https://ahll.play.medeintegra.app"){
+      if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app"){
               data.baseUrlRoute = "approvalEmail.html"
             } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
               data.baseUrlRoute = "approvalEmailDemo.html"
@@ -509,6 +510,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                         Add Discount
                       </label>
                       <input
+                        autoComplete="off"
                         type="number"
                         onChange={(e) => getDiscountValue(e)}
                         className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"

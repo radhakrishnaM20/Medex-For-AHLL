@@ -5,9 +5,6 @@ import checkoutService from "../../services/checkout.service";
 
 const WalletPaymentSuccess = () => {
 
-
-
-
     let paymentsArray: any = [];
     const router = useRouter();
     const checkoutId = router?.query?.checkoutId;

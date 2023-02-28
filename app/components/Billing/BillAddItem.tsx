@@ -75,6 +75,7 @@ const BillAddItem = ({
     let cardTypeText: any =
       e.target.options[e.target.options.selectedIndex].value; //e.target.options[e.target.options.selectedIndex].text
     setServiceGroup(cardTypeText);
+    console.log(cardTypeText,'cardTypeText')
 
     setServiceSubGroups1([]);
     // console.log("subgroup", serviceSubGroup);
@@ -87,15 +88,23 @@ const BillAddItem = ({
     // }
 
     let tempItemsFromRateCard: any = [];
-    itemsFromRateCard?.map((item: any) => {
-      if (cardTypeText == item?.sku?.skuGroup?.skuGroupId) {
-        tempItemsFromRateCard.push(item);
-      } else if (cardTypeText == "Select All") {
+    // itemsFromRateCard?.map((item: any) => {
+       if (cardTypeText == "Select All") {
         tempItemsFromRateCard = itemsFromRateCard;
+        setFilterData(tempItemsFromRateCard);
+        return;
+
       }
-    });
-    console.log(tempItemsFromRateCard, "itemsFromRateCard");
-    setFilterData(tempItemsFromRateCard);
+
+
+    
+      
+      
+
+
+    // });
+
+    // setFilterData(newSkuSchema);
   };
 
   const skuList = async (e: any) => {
@@ -112,10 +121,12 @@ const BillAddItem = ({
     if (serviceSubGroup) {
       data["subGroup"] = serviceSubGroup;
     }
-    if (e.length > 0) {
+    if (e?.length > 0) {
       data["textOrCode"] = e;
     }
     console.log("body for sku", data);
+
+   
 
     if (serviceGroup || serviceSubGroup) {
       // const list = await skuservice.skuDataByGroupAndSubGroup(data);
@@ -284,18 +295,21 @@ const BillAddItem = ({
   const serviceSubGroupHandler = async (e: any) => {
     let cardTypeText = e.target.options[e.target.options.selectedIndex].value;
     setServiceSubGroup(cardTypeText);
-    serviceFilter(serviceGroup, "", cardTypeText);
+    // serviceFilter(serviceGroup, "", cardTypeText);
+
+  
+
 
     const tempItemsFromRateCard: any = [];
-    itemsFromRateCard?.map((item: any) => {
-      if (
-        serviceGroup == item?.sku?.skuGroup?.skuGroupName &&
-        cardTypeText == item?.sku?.skuSubGroup?.skuSubGroupName
-      ) {
-        tempItemsFromRateCard.push(item);
-      }
-    });
-    setFilterData(tempItemsFromRateCard);
+    // itemsFromRateCard?.map((item: any) => {
+    //   if (
+    //     serviceGroup == item?.sku?.skuGroup?.skuGroupName &&
+    //     cardTypeText == item?.sku?.skuSubGroup?.skuSubGroupName
+    //   ) {
+    //     tempItemsFromRateCard.push(item);
+    //   }
+    // });
+    // setFilterData(tempItemsFromRateCard);
   };
   //filter based on servicegroup and sub group selection
   const serviceFilter = async (
@@ -318,48 +332,63 @@ const BillAddItem = ({
     setSubFilterData([]);
     if (e.length) {
       console.log(e, "saerching for sku from list");
-      if (serviceGroup) {
+      if (serviceGroup || serviceSubGroup) {
         if (serviceGroup == "Select All") {
           const usingFuse = new Fuse(itemsFromRateCard, {
             keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
             includeScore: false,
           });
-          const result: any = usingFuse.search(e).map((search) => search.item);
+          const result: any = usingFuse.search(e).map((search) => search?.item);
 
           setFilterData(result);
           return;
         }
-        const tempItems = itemsFromRateCard.map((item: any) => {
-          if (item?.sku?.skuGroup?.skuGroupName == serviceGroup) {
-            return item;
-          }
-        });
-        const usingFuse = new Fuse(tempItems, {
+
+        console.log('calling for groups')
+        console.log(serviceGroup,serviceSubGroup,'group names from on change')
+
+        let getSkuFromGroups:any
+
+        if(serviceGroup?.length && !serviceSubGroup?.length){
+          console.log('coming in if for  group')
+           getSkuFromGroups=await ratecardService.getSkuFromGroupId(collectRateCardId,serviceGroup)
+        }else if(serviceGroup&&serviceSubGroup){
+          console.log('coming in else for  group')
+          getSkuFromGroups=await ratecardService.getSkuFromGroupAndSubGroupId(collectRateCardId,serviceGroup,serviceSubGroup)
+          console.log(getSkuFromGroups?.data?.rateCards,'getSkuFromGroups?.data?.rateCards')
+        }
+         console.log(getSkuFromGroups?.data?.rateCards,'getSkuFromGroups')
+
+         const newSkuSchema: any = [];
+
+         getSkuFromGroups?.data?.rateCards?.map((item: any) => {
+        item?.skus?.map((sku: any) => {
+        const skuSchema = {
+          clientId: item?.clientId,
+          clientName: item?.clientName,
+          effectiveFrom: item?.effectiveFrom,
+          effectiveTo: item?.effectiveTo,
+          isActive: item?.isActive,
+          rateCardId: item?.rateCardId,
+          rateCardName: item?.rateCardName,
+          sku: sku,
+        };
+        newSkuSchema.push(skuSchema);
+      });
+    });
+  
+    console.log(newSkuSchema,'schema after group and subgroup')
+        const usingFuse = new Fuse(newSkuSchema, {
           keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
           includeScore: false,
         });
+
         const result: any = usingFuse.search(e).map((search) => search.item);
+        console.log(result,'result after group')
 
         setFilterData(result);
-        return;
-      }
-
-      if (serviceGroup && serviceSubGroup) {
-        const tempItems = itemsFromRateCard.map((item: any) => {
-          if (
-            item?.sku?.skuGroup?.skuGroupName == serviceGroup &&
-            item?.sku?.skuSubGroup?.skuSubGroupName == serviceSubGroup
-          ) {
-            return item;
-          }
-        });
-        const usingFuse = new Fuse(tempItems, {
-          keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
-          includeScore: false,
-        });
-        const result: any = usingFuse.search(e).map((search) => search.item);
-
-        setFilterData(result);
+        setSubFilterData(result)
+        // setSubFilterData([...subFilterData, ...result?.slice(0, limit ? limit : 20)]);
         return;
       }
 
@@ -429,7 +458,10 @@ const BillAddItem = ({
     }
     setSubFilterData([])
     setFilterData([])
+    setSearchKey('')
   }
+
+  console.log('search keuy',searchKey)
 
   const settingAllRateCard = async () => {
     const getRateCardSku = await ratecardService.rateCardSkuByText(
@@ -529,11 +561,12 @@ const BillAddItem = ({
                 className="border pl-4 w-80 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                 onChange={(e: any) => saerchingSkuFromSearchBar(e)}
                 value={searchKey}
+                autoComplete="off"
               />
             </form>
             {loading ? <Loader loading={loading} /> : null}
             {subFilterData?.length ?
-              <div id="divScroller" style={{ height: 150 }} className="absolute z-50 inset-30 m-auto overflow-y-scroll">
+              <div id="divScroller" style={{ height: 150 }} className="absolute z-50 inset-30 m-auto overflow-y-scroll w-80">
                 <InfiniteScroll
                   dataLength={subFilterData?.length}
                   next={fetchMore}
@@ -552,14 +585,12 @@ const BillAddItem = ({
                 >
                   <table className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 ">
                     <thead>
-
                     </thead>
-                    <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl ">
+                    <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl">
                       {subFilterData?.map((user: any, index: any) => (
                         <tr key={index} onClick={() => addItemToItemList(user)}
                           className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
                         >
-
                           <td className="pb-2 ml-4 tracking-wide pl-4 ">
                             <div>
                               <p>

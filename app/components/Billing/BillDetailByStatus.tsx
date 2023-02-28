@@ -234,6 +234,9 @@ function OpenBill() {
           "customerInfo.fullName",
           "customerInfo.phone",
           "customerInfo.email",
+          "visitDisplayId",
+          "orderDisplayId",
+          "customerInfo.appUserDisplayId"
         ],
         includeScore: false,
       }
@@ -258,6 +261,7 @@ function OpenBill() {
     setAllDataFromStatus([]);
     setCurrentPage(1);
   };
+  
   const routeHandler = (contest) => {
     if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
       Router.push({
@@ -446,9 +450,9 @@ function OpenBill() {
                 Filter By User
               </label>
               <input
-                placeholder="Name/PhoneNo/Email"
+                placeholder="UHID/Bill No/Visit Id/Mobile No/Patient Name"
                 value={patientName}
-                className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                className="max-w-sm w-80 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                 onChange={(e) => filterOrderByName(e)}
                 type="text"
               />
@@ -502,7 +506,19 @@ function OpenBill() {
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                     >
-                      Order Id
+                      Visit No
+                    </th>
+                    <th
+                      scope="col"
+                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                    >
+                      Bill No
+                    </th>
+                    <th
+                      scope="col"
+                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                    >
+                     UHID
                     </th>
                     <th
                       scope="col"
@@ -567,6 +583,12 @@ function OpenBill() {
                           </td>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.orderDisplayId}
+                          </td>
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.visitDisplayId}
+                          </td>
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.customerInfo?.appUserDisplayId}
                           </td>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.openInfo?.openedAt

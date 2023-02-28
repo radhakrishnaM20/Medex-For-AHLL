@@ -36,7 +36,7 @@ function LeadsDashboard(medexUid: any) {
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [leadList, setLeadList] = useState([]);
   const [showModal, setShowModal] = useState(false);
-  const [viewLead, setViewLead] = useState("");
+  const [viewLead, setViewLead] = useState<any>();
   const [sourceView, setSourceView] = useState(false);
   const [leads, setLeads] = useState<number>(0);
   const [statusFilter, setStatusFilter] = useState<any>(null);
@@ -49,6 +49,16 @@ function LeadsDashboard(medexUid: any) {
   });
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
+
+  // var leadItemSchema = {
+  //   CutomerInfo: "",
+  //   PatientUHID: "",
+  //   MobileNumber: "",
+  //   PrescribedDoctor: "",
+  //   Departmnet: "",
+  //   PrescibedDateAndTime: "",
+  //   Status : "",
+  // }
 
   const count = useRef(1);
   function getRequiredPageNumber(action: string) {
@@ -155,12 +165,45 @@ function LeadsDashboard(medexUid: any) {
         setSourceView(false);
       }
     });
-
+    // var resultArray: any = [];
     console.log(filters, `filters123`);
     Promise.all([await leadsService.leadsList(filters)])
       .then(([leadsReponse]: any) => {
         NProgress.done();
         console.log("leadsReponse", leadsReponse);
+        // setLeadList(leadsReponse?.data?.leads);
+        var leadItemList = [];
+
+        // for (let ele of leadsReponse?.data?.leads) {
+        //   let len = ele?.lineItems.length;
+        //   console.log("length", len)
+        //   for (let i = 0; i < len; i++) {
+        //     let count: any = 0;
+        //     leadItemList.push(ele);
+        //     console.log("i", i)
+        //     if (ele?.lineItems[i])
+        //     {
+        //         leadItemSchema.CutomerInfo = `${ele?.customerInfo?.fullName}`,
+        //         leadItemSchema.PatientUHID = `${ele?.customerInfo?.uhid}`,
+        //         leadItemSchema.MobileNumber = `${ele?.customerInfo?.phone}`,
+        //         leadItemSchema.PrescribedDoctor = `${ele?.careProviderInfo?.fullName}`,
+        //         leadItemSchema.Departmnet = `${ele?.lineItems[i]?.departmentInfo?.departmentName ? ele?.lineItems[i]?.departmentInfo?.departmentName : "Not Available" }`,
+        //         leadItemSchema.PrescibedDateAndTime = `${moment(ele?.preferedTime * 1000).format("HH:MM DD MM YYYY")}`,
+        //         leadItemSchema.Status = `${ele.leadStatus}`
+        //     }
+        //     resultArray.push(leadItemSchema)
+        //     leadItemSchema = {
+        //       CutomerInfo: "",
+        //       PatientUHID: "",
+        //       MobileNumber: "",
+        //       PrescribedDoctor: "",
+        //       Departmnet: "",
+        //       PrescibedDateAndTime: "",
+        //       Status: ""
+        //     }
+        //   }
+        // }
+        // console.log("elements", resultArray)
         setLeadList(leadsReponse?.data?.leads);
         setLeads(leadsReponse?.data?.leads.length);
       })
@@ -172,7 +215,11 @@ function LeadsDashboard(medexUid: any) {
       });
     // setLeadList(res?.data?.leads)
   };
-
+  const modalShow = (res:any) => {
+    setViewLead(res);
+    setShowModal(true);
+  };
+  console.log(viewLead,`resres`)
   useEffect(() => {
     list();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
@@ -390,6 +437,13 @@ function LeadsDashboard(medexUid: any) {
 
                       <th
                         scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                      >
+                        Patient UHID
+                      </th>
+
+                      <th
+                        scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Mobile Number
@@ -399,18 +453,30 @@ function LeadsDashboard(medexUid: any) {
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Preffered Time
+                        Prescribed Doctor
                       </th>
+                       <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Department
+                      </th> 
                       <th
+                        scope="col"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Prescribed date and Time
+                      </th>
+                      {/* <th
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Preffered Facility
-                      </th>
+                      </th> */}
 
                       <th
                         scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Status
                       </th>
@@ -443,36 +509,47 @@ function LeadsDashboard(medexUid: any) {
                       leadList?.map((res: any, idx: any) => (
                         <tr key={idx}>
                           <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {console.log("leads details", res)}
                             {idx + 1}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.customerInfo?.fullName}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.customerInfo?.uhid}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.customerInfo?.phone}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.preferedTime
-                              ? moment(res?.preferedTime * 1000).format(
-                                  "h:mm A MMMM Do, YYYY "
-                                )
-                              : ""}
+                            {res?.careProviderInfo?.fullName
+                              ? res?.careProviderInfo?.fullName
+                              : "Not Available"}
                           </td>
-                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.Departmnet ? res?.Department : "Not Available"}
+                          </td> 
+                          <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {moment(res?.preferedTime * 1000).format(
+                              "HH:MM DD MM YYYY"
+                            )}
+                          </td>
+                          {/* <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.facilityInfo?.facilityName}
-                          </td>
+                          </td> */}
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             <span
                               className={
                                 res?.leadStatus === LeadStatus.CREATED
                                   ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                                  : res?.leadStatus ===
-                                    MedexOrderStatus.CONVERTED
-                                  ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
                                   : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                // res?.leadStatus ===
+                                //   MedexOrderStatus.CONVERTED
+                                // ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                // : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                               }
                             >
-                              {res?.leadStatus}{" "}
+                              {res?.leadStatus}
                             </span>
                           </td>
                           {/* <td className="text-center px-3 py-4 whitespace-nowrap text-sm font-medium">
@@ -508,10 +585,7 @@ function LeadsDashboard(medexUid: any) {
                           </td> */}
                           <td className="px-6 py-4 flex-nowrap text-center text-sm font-medium">
                             <button
-                              onClick={() => {
-                                setViewLead(res);
-                                setShowModal(true);
-                              }}
+                              onClick={() => modalShow(res)}
                               className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-4 border border-blue-400 rounded w-16"
                             >
                               View
@@ -601,35 +675,9 @@ function LeadsDashboard(medexUid: any) {
             <PatientInfo patientDetails={viewLead} />
             <div>
               <div
-              // className="w-full h-14"
-              // style={{ backgroundColor: "#f3f4f6" }}
+             
               >
-                {/* <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
-                  <dl className="grid grid-cols-2  gap-x-4 gap-y-4 sm:grid-cols-6">
-                    <div className="sm:col-span-1">
-                      <dt className="text-sm font-medium text-gray-500">
-                        Facility Name
-                      </dt>
-                      <dd className="mt-1 text-center mr-4 text-sm text-gray-900 inline-flex">
-                        <p>{viewLead?.facilityInfo?.facilityName}</p>
-                      </dd>
-                    </div>
-                    <div className="sm:col-span-2">
-                      <dt className="text-sm font-medium text-gray-500">
-                        Time
-                      </dt>
-                      <dd className="mt-1 text-center mr-4 text-sm text-gray-900 inline-flex">
-                        <p>
-                          {viewLead?.preferedTime
-                            ? moment(viewLead?.preferedTime * 1000).format(
-                                "h:mm A MMMM Do, YYYY "
-                              )
-                            : ""}
-                        </p>
-                      </dd>
-                    </div>
-                  </dl>
-                </div> */}
+               
                 <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4 -mt-4">
                   <div className="text-start text-sm font-medium text-gray-500">
                     Facility Name:

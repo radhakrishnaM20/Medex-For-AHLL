@@ -160,7 +160,7 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
           "only "
-        : "";
+        : "only";
     return str;
   }
   
@@ -172,38 +172,47 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
   month = new Date().getMonth() + 1;
   year = new Date().getFullYear();
 
-  useEffect(() => {
-    getAgeFromEpoch();
-  }, [invoiceData]);
 
-  const getAgeFromEpoch = () => {
-    let ageInEpoch;
+  const getAgeFromEpoch = (dob: any) => {
+    let monthAge: any;
 
-    //invoiceData?.customerInfo?.dobInEpoch
-    if (invoiceData?.customerInfo?.dobInEpoch) {
-      const birthYear =
-        // dateNew(invoiceData?.customerInfo?.dobInEpoch)
-        new Date(dateNew(invoiceData?.customerInfo?.dobInEpoch)).getFullYear();
+    var currentDate = new Date(dob);
+    if (dob == null || dob == "") {
+      return false;
+    } else {
+      var diffYears = currentDate.getFullYear();
+      var diffMonths = currentDate.getMonth();
+      var diffDays = currentDate.getDate();
 
-      const birtyMonth = new Date(
-        dateNew(invoiceData?.customerInfo?.dobInEpoch)
-      ).getMonth();
-      const birtydate = new Date(
-        dateNew(invoiceData?.customerInfo?.dobInEpoch)
-      ).getDate();
-      const today = new Date();
-      console.log(birthYear, today, "dates details", birthYear);
-      ageInEpoch = today.getFullYear() - birthYear;
-      const m = today.getMonth() - birtyMonth;
-      if (m < 0 || (m === 0 && today.getDate() < birtydate)) {
-        ageInEpoch--;
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      var currentMonth = now.getMonth();
+      var currentDay = now.getDate();
+
+      let yearAge = currentYear - diffYears;
+
+      if (currentMonth >= diffMonths) monthAge = currentMonth - diffMonths;
+      else {
+        yearAge--;
+        monthAge = 12 + currentMonth - diffMonths;
       }
-      ageInEpoch = Number(ageInEpoch);
-      setEpochAge(ageInEpoch);
-      console.log(ageInEpoch, "ageeeeeeeeeeeeeee");
-      return ageInEpoch;
+
+      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
+      else {
+        monthAge--;
+        var dateAge = 31 + currentDay - diffDays;
+
+        if (monthAge < 0) {
+          yearAge--;
+        }
+      }
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+        monthAge == -1 ? 11 : monthAge 
+      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      return age;
     }
   };
+
 
   const classNameForPrint = "text-center text-s text font-serif";
   const classNameForDownload = "text-left text-s text font-serif";
@@ -239,7 +248,6 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
         </div>
         <div className="mt-6">
           <div className="flex justify-between">
-            {/* {invoiceData?.lineItems?.map((item: any, index: number) => ( */}
             <>
               <div className="flex gap-8">
                 <div className="">
@@ -285,7 +293,7 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
                       : "--"}
                   </div>
                   <div className="text-s font-serif">
-                    {epochAge ? epochAge : "--"} /{" "}
+                    {getAgeFromEpoch(dateNew(invoiceData?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(invoiceData?.customerInfo?.dobInEpoch)) : "--"} /{" "}
                     {cashPdfData?.customerInfo?.gender
                       ? cashPdfData?.customerInfo?.gender
                       : "--"}{" "}
@@ -313,8 +321,8 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
                       : "--"} */}
                   </div>
                   <div className="text-s font-serif">
-                    {cashPdfData?.lineItems?.rateCardInfo?.rateCardName
-                      ? cashPdfData?.lineItems?.rateCardInfo?.rateCardName
+                    {cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName
+                      ? cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName
                       : "--"}
                   </div>
                   {cashPdfData?.orderType ===
@@ -385,9 +393,9 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
                   </div> */}
                   <div className="text-s font-serif">
                     {" "}
-                    {cashPdfData?.referralInfo?.referrerType == "Doctor"
-                      ? cashPdfData?.referralInfo?.referrerName
-                      : "--"}
+                    {cashPdfData?.referralInfo?.referralType == "Doctor"
+                      ? cashPdfData?.referralInfo?.referralName
+                      : "Self"}
                   </div>
                   <div className="text-s font-serif">
                     {cashPdfData?.orderDisplayId
@@ -489,15 +497,17 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
               </tbody>
             </table>
           </div>
-          <div className="flex justify-left m-4">
-            <div className="ml-4">
-              <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+          <div className="flex justify-end">
+            <div className="flex"></div>
+            <div className="flex m-4">
+            <div className=" ml-4">
+              <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
                 Total Amount
               </div>
-              <div className=" text-s text-right font-serif font-bold  text-gray-800 font-serif">
+              <div className=" text-s text-left font-serif font-bold  text-gray-800 font-serif">
                 Discount Amount
               </div>
-              <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">
+              <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
                 Total After Discount
               </div>
             </div>
@@ -513,23 +523,25 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
               </div>
             </div>
             <div className="">
-              <div className="text-s font-serif text-gray-600 ml-4">
+              <div className="text-s text-right font-serif text-gray-600 ml-4">
                 {cashPdfData?.totalAmount ? cashPdfData?.totalAmount : "--"}
               </div>
-              <div className="text-s font-serif text-gray-600 ml-4">
+              <div className="text-s text-right font-serif text-gray-600 ml-4">
                 {Math.round(
                   cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount
                     ? cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount
                     : 0
                 )}
               </div>
-              <div className="text-s font-serif text-gray-600 ml-4">
+              <div className="text-s text-right font-serif text-gray-600 ml-4">
                 {cashPdfData?.totalAfterDiscount
                   ? cashPdfData?.totalAfterDiscount
                   : "--"}
               </div>
             </div>
           </div>
+          </div>
+          
           <div className="flex justify-end">
             <div className="ml-4">
               <div className="text-s text-right font-serif font-bold  text-gray-800 font-serif">

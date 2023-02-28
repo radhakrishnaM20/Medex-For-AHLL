@@ -1,0 +1,755 @@
+import React, { useEffect, useState } from "react";
+import Equipment from "./Equipment";
+import ManPower from "./ManPower";
+import Material from "./Material";
+import ClientRequirement from "./ClientRequirement";
+import { useForm, Controller } from "react-hook-form";
+import iamService from "../../services/iam.service";
+import sponsorsService from "../../services/sponsors.service";
+import { useRouter } from "next/router";
+import moment from "moment";
+import {campCreationSchema} from "../../schemaFiles/campSchema"
+import { Combobox } from "@headlessui/react";
+import Select from "react-select";
+import { Item } from "rc-menu";
+import campService from "../../services/camp.service";
+
+function CreateCamp() {
+  const router = useRouter();
+  const createSchemaFormat=campCreationSchema
+  const [getManPowerData, setGetManPowerData] = useState([]);
+  const [getEquipmentData, setGetEquipmentData] = useState([]);
+  const [getMaterialData, setGetMaterialData] = useState([]);
+  const [getClientRequirement, setGetClientRequirement] = useState([]);
+  const [facilityList, setFacilityList] = useState([]);
+  const [corporateList, setCorporateList] = useState([]);
+  const [agreementList, setAgreementList] = useState([]);
+  const [isEditable] = useState(router.query?.editStatus);
+  const [packageList, setPackageList] = useState([]);
+  const [corporateSpoc, setCorporateSpoc] = useState<any>({});
+  const [ahllSpoc, setAhllSpoc] = useState({});
+  const [selectedRegion, setSelectedRegion] = useState<any>();
+  const [selectedCorporateName, setSelectedCorporateName] = useState();
+  const [selectedCorporateInfo,setSelectedCorporateInfo]=useState({employerId:"",employerName:""})
+  const [regionValue, setRegionValue] = useState("");
+  const [region, SetRegion] = useState({});
+  const [selectedAgreementName, setSelectedAgreementName] = useState();
+  const [agreementDetails,setAgreementDetails]=useState([])
+  const [selectedFacilities, setSelectedFacilities] = useState([]);
+  const [selectedPackageList, setSelectedPackageList] = useState([]);
+  const [selectedPackageInfo,setSelectedPackageInfo]=useState([])
+  const [selectedCorporateSpoc, setSelectedCorporateSpoc] = useState([]);
+  const [selectedAhllSpoc, setSelectedAhllSpoc] = useState([]);
+  const [corporateSpocList,setCorporateSpocList]=useState({})
+  const [existingCampData, setExistingCampData] = useState<any>({});
+  const [schemaDataForCamp, setSchemaDataForCamp] = useState<any>();
+  const [editFeature, setEditFeature] = useState<any>(false);
+ 
+  const {
+    handleSubmit,
+    control,
+    getValues,
+    reset,
+    formState: { errors },
+  } = useForm();
+
+  useEffect(() => {
+    getFacilityList();
+    getCorporateList();
+  }, []);
+
+  const regionArray:any = [
+    { value: "New Mexico", label: "New Mexico" },
+    { value: "Missouri", label: "Missouri" },
+    { value: "Texas", label: "Texas" },
+  ];
+
+  const getFacilityList = async () => {
+    const callingFacilityList = await iamService.getFacilities();
+    const tempFacilities = callingFacilityList?.data?.facilities;
+    setFacilityList(tempFacilities);
+    console.log(tempFacilities, "tempFacilities");
+  };
+
+  const getCorporateList = async () => {
+    const callingCorporateList = await sponsorsService.getEmployers();
+    const tempCorporateList = callingCorporateList?.data?.employers;
+    console.log(tempCorporateList, "tempCorporateList");
+    setCorporateList(tempCorporateList);
+  };
+
+  const agreementListBySponsorId = async (employerId: any) => {
+    const callingAgreementList = await sponsorsService.getAgreementBySponsorId(
+      employerId
+    );
+    console.log(
+      callingAgreementList?.data?.agreements,
+      "callingAgreementList?.data?.agreements"
+    );
+    setAgreementList(callingAgreementList?.data?.agreements);
+  };
+
+  const packagesByAgreementId = async (agreementId: any) => {
+    const callingPackageList = await sponsorsService.getPackagesByAgreementId(
+      agreementId
+    );
+    console.log(callingPackageList?.data?.agreement, "callingPackageList");
+    setPackageList(callingPackageList?.data?.agreement);
+  };
+
+  console.log(corporateList, "corporate list");
+  console.log(packageList, "package list");
+  console.log(agreementList, "agreement list");
+
+  console.log(region,'region selected')
+
+
+  if (router?.query?.campId) {
+    useEffect(() => {
+      getCampDataByCampId(router?.query?.campId);
+    }, []);
+  }
+
+  const getCampDataByCampId = async (campId: any) => {
+    const getCampData = await campService.getCampDetailsByCampId(campId);
+    console.log(getCampData?.data?.camp, "camp data by camp id");
+    setExistingCampData(getCampData?.data?.camp);
+    setDataByCampId(getCampData?.data?.camp);
+  };
+
+  const setDataByCampId = (data: any) => {
+    setSchemaDataForCamp(data);
+    setGetManPowerData(data.mapPower);
+    setGetMaterialData(data.material);
+    setGetEquipmentData(data.equipment);
+    setGetClientRequirement(data.clientRequirement);
+    getCampCreationData(data);
+    console.log(data, "data to reset this one")
+    if(router?.query?.isEditable){
+      setEditFeature(true);
+      resetData(data)
+    }
+    if(router?.query?.isEditable === "false"){
+      setEditFeature(false);
+    }
+  };
+
+  const selectRegion = (region: any) => {
+    SetRegion(region);
+  };
+
+  const handleCorporateSpoc = (selectedCorporateSpoc: any) => {
+    setSelectedCorporateSpoc(selectedCorporateSpoc || []);
+  };
+
+  const handleAhllSpoc = (selectedAhllSpoc: any) => {
+    setSelectedAhllSpoc(selectedAhllSpoc || []);
+  };
+
+  const handleFacilityList = (selectFacilityList: any) => {
+    console.log(selectFacilityList, "region");
+    setSelectedFacilities(selectFacilityList || []);
+  };
+
+  console.log(selectedFacilities,'selected facility')
+
+  const handleCorporateList = (selectedCorporate: any) => {
+    setSelectedCorporateName(selectedCorporate || []);
+    console.log(selectedCorporate, "selectedCorporate");
+    agreementListBySponsorId(selectedCorporate?.employerId);
+
+    selectedCorporateInfo.employerId=selectedCorporate.employerId
+    selectedCorporateInfo.employerName=selectedCorporate.employerName
+    setSelectedCorporateInfo(selectedCorporateInfo)
+    setCorporateSpocList(selectedCorporate.contactInfo)
+    
+
+  };
+
+  console.log(corporateSpocList,'corporateSpocList')
+
+  const handleAgreementName = (selectedAgreement: any) => {
+    console.log(selectedAgreement, "selectedAgreement");
+    const tempAgreementDetails:any=[]
+    selectedAgreement?.map((agreement:any)=>{
+      const agreementDetails={agreementName:agreement?.agreementName,agreementId:agreement?.agreementId}
+      tempAgreementDetails.push(agreementDetails)
+    })
+
+    setAgreementDetails(tempAgreementDetails)
+    setSelectedAgreementName(selectedAgreement || []);
+    packagesByAgreementId(selectedAgreement?.[0]?.agreementId);
+  };
+
+  console.log(agreementDetails,'agreement details')
+
+  const handlePackageName = (selectedPackageList: any) => {
+    let packageInfo={
+      agreementInfo:{},
+      package:{},
+      packageId:"",
+      sponsorshipPercent:0
+    }
+    let tempSelectedPacakge:any=[]
+
+    selectedPackageList?.map((packageDetails:any)=>{
+      packageInfo.agreementInfo=packageDetails.agreementInfo
+      packageInfo.package=packageDetails.package
+      packageInfo.packageId=packageDetails.packageId
+      packageInfo.sponsorshipPercent=packageDetails.sponsorshipPercent
+      tempSelectedPacakge.push(packageInfo)
+    })
+
+    setSelectedPackageInfo(tempSelectedPacakge)
+
+    console.log(selectedPackageList, "selectedPackageList");
+    setSelectedPackageList(selectedPackageList || []);
+  };
+
+
+  const onSubmit = (e: any) => {
+    const fromDateInUnix = moment(e.fromDate).unix();
+    const toDateInUnix = moment(e.toDate).unix();
+
+    console.log(fromDateInUnix, toDateInUnix, "unix date formats");
+
+    const tempCreateCampSchema = {
+      campName: e.campName,
+      fromDate: fromDateInUnix,
+      toDate: toDateInUnix,
+      campLocation: e.campLocation,
+      campSize: e.campSize,
+      performingCentre: selectedFacilities,
+      region: region,
+      corporateInfo: selectedCorporateInfo,
+      agreementInfo: agreementDetails,
+      packageInfo: selectedPackageInfo,
+      corporateSpoc: corporateSpocList,
+      ahllSpoc: e.ahllSpoc,
+      manPower: getManPowerData,
+      equipment: getEquipmentData,
+      material: getMaterialData,
+      clientRequirement: getClientRequirement,
+    };
+
+    createCamp(tempCreateCampSchema);
+    console.log(e,'value from form')
+    console.log(tempCreateCampSchema, "tempCreateCampSchema");
+  };
+
+  const createCamp = async (campBody: any) => {
+    await campService.createCAmp(campBody);
+  };
+
+  const getCampCreationData = async (existingCampData : any) => {
+    const schemaDataForCamp = existingCampData;
+    console.log(schemaDataForCamp, "schemaDataForCamp")
+    console.log(schemaDataForCamp?.campName, "schemaDataForCamp")
+
+    console.log(router.query.isEditable,'is editable from router',typeof(router.query.isEditable))
+      reset({
+        campName:
+        isEditable == "true" ? schemaDataForCamp?.campName : null,
+        fromDate: 
+        isEditable === "true" ? schemaDataForCamp?.fromDate : null,
+        toDate:
+        isEditable === "true" ? schemaDataForCamp?.toDate : null,
+        campSize: 
+        isEditable === "true" ? schemaDataForCamp?.campSize : null,
+        campLocation:
+        isEditable === "true" ? schemaDataForCamp?.campLocation : null,
+        region:
+        isEditable === "true" ? schemaDataForCamp?.region: null,
+        performingCentre:
+        isEditable === "true" ? schemaDataForCamp?.performingCentre : null,
+        corporateInfo:
+        isEditable === "true" ? schemaDataForCamp?.corporateInfo : null,
+        agreementInfo:
+        isEditable === "true" ? schemaDataForCamp?.agreementInfo : null,
+        packageInfo:
+        isEditable === "true" ? schemaDataForCamp?.packageInfo : null,
+        corporateSpoc:
+        isEditable === "true" ? schemaDataForCamp?.corporateSpocInfo : null,
+        ahllSpoc:
+        isEditable === "true" ? schemaDataForCamp?.ahllSpoc : null
+       });
+  };
+
+  
+
+  const resetData=(data:any)=>{
+    console.log(data,'data to reset')
+    reset({
+      campName:data?.campName,
+      fromDate: 
+       data?.fromDate ,
+      toDate:
+       data?.toDate ,
+      campSize: 
+       data?.campSize ,
+      campLocation:
+       data?.campLocation ,
+      region:
+       data?.region,
+      performingCentre:
+       data?.performingCentre ,
+      corporateInfo:
+       data?.corporateInfo ,
+      agreementInfo:
+       data?.agreementInfo ,
+      packageInfo:
+       data?.packageInfo ,
+      corporateSpoc:
+       data?.corporateSpocInfo ,
+      ahllSpoc:
+       data?.ahllSpoc 
+    })
+  }
+
+  return (
+    <div className="p-4 h-screen">
+      <form
+        className="w-full space-y-6 pb-8 container mt-4 overflow-y-auto overflow-x-hidden mb-4"
+        onSubmit={handleSubmit(onSubmit)}
+      >
+        <div className="bg-shadow-sm ">
+          <div className="flex flex-wrap -mx-3 mb-6">
+            <div className="w-full md:w-1/3 px-3 mb-6 md:mb-0">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+                Camp Name
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <input
+                    {...field}
+                    className="appearance-none block w-full bg-gray-200 text-gray-700 border border-none rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white"
+                    id="campName"
+                    disabled={editFeature}
+                    name="campName"
+                    type="text"
+                    placeholder="Jane"
+                  />
+                )}
+                name="campName"
+                control={control}
+                rules={{ required: true }}
+              />
+              {errors.campName && errors.campName.type === "required" && (
+                <p role="alert" className="text-red-500 text-xs italic">
+                  Camp Name is required
+                </p>
+              )}
+            </div>
+            <div className="w-full md:w-1/3 px-3">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+                Camp From Date
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <input
+                    {...field}
+                    className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                    id="fromDate"
+                    disabled={editFeature}
+                    name="fromDate"
+                    type="date"
+                  />
+                )}
+                name="fromDate"
+                control={control}
+                rules={{ required: true }}
+              />
+              {errors.fromDate && errors.fromDate.type === "required" && (
+                <p role="alert" className="text-red-500 text-xs italic">
+                  Camp Start Date is required
+                </p>
+              )}
+            </div>
+            <div className="w-full md:w-1/3 px-3">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+                Camp To Date
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <input
+                    {...field}
+                    className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                    id="toDate"
+                    disabled={editFeature}
+                    name="toDate"
+                    type="date"
+                    placeholder="Doe"
+                  />
+                )}
+                name="toDate"
+                control={control}
+                rules={{ required: true }}
+              />
+              {errors.toDate && errors.toDate.type === "required" && (
+                <p role="alert" className="text-red-500 text-xs italic">
+                  Camp End Date is required
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap -mx-3 mb-6">
+            <div className="w-full md:w-1/3 px-3 mb-6 md:mb-0">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+                Camp Size
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <input
+                    {...field}
+                    className="appearance-none block w-full bg-gray-200 text-gray-700 rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white"
+                    id="campSize"
+                    disabled={editFeature}
+                    name="campSize"
+                    type="text"
+                    placeholder="Jane"
+                  />
+                )}
+                name="campSize"
+                control={control}
+                rules={{ required: true }}
+              />
+              {errors.campSize && errors.campSize.type === "required" && (
+                <p role="alert" className="text-red-500 text-xs italic">
+                  Camp Size is required
+                </p>
+              )}
+            </div>
+            <div className="w-full md:w-1/3 px-3">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+                Camp Location
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <input
+                    {...field}
+                    className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                    id="campLocation"
+                    disabled={editFeature}
+                    name="campLocation"
+                    type="text"
+                    placeholder="Doe"
+                  />
+                )}
+                name="campLocation"
+                control={control}
+                rules={{ required: true }}
+              />
+              {errors.campLocation &&
+                errors.campLocation.type === "required" && (
+                  <p role="alert" className="text-red-500 text-xs italic">
+                    Camp Location is required
+                  </p>
+                )}
+            </div>
+            <div className="w-full md:w-1/3 px-3">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+                Region
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    options={regionArray}
+                    name="region"
+                    onChange={selectRegion}
+                    value={region}
+                    placeholder="Region"
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
+                )}
+                name="region"
+                control={control}
+                rules={{ required: false }}
+              />
+              {errors.campLocation &&
+                errors.campLocation.type === "required" && (
+                  <p role="alert" className="text-red-500 text-xs italic">
+                    Region is required
+                  </p>
+                )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap -mx-3 mb-6">
+            <div className="w-full px-3">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+                Performing Centers
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    options={facilityList}
+                    onChange={handleFacilityList}
+                    getOptionLabel={(option:any) => option.facilityName}
+                    getOptionValue={(option) => option.facilityId}
+                    value={selectedFacilities}
+                    name="performingCenters"
+                    placeholder="Performing Centers"
+                    isMulti
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
+                )}
+                name="performingCenters"
+                control={control}
+                rules={{ required: false }}
+              />
+              {errors.performingCenters &&
+                errors.performingCenters.type === "required" && (
+                  <p role="alert" className="text-red-500 text-xs italic">
+                    Performing Centers is required
+                  </p>
+                )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap -mx-3 mb-6">
+            <div className="w-full px-3">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+                Corporate Name
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    options={corporateList}
+                    onChange={handleCorporateList}
+                    getOptionLabel={(option:any) => option.employerName}
+                    getOptionValue={(option) => option.employerId}
+                    value={selectedCorporateName}
+                    name="corporateName"
+                    placeholder="Corporate Name"
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
+                )}
+                name="corporateName"
+                control={control}
+                rules={{ required: false }}
+              />
+              {errors.corporateName &&
+                errors.corporateName.type === "required" && (
+                  <p role="alert" className="text-red-500 text-xs italic">
+                    Corporate Name is required
+                  </p>
+                )}
+            </div>
+          </div>
+          <div className="flex flex-wrap -mx-3 mb-2 mt-4">
+            <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+                Agreement Name
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    options={agreementList}
+                    id="agreementName"
+                    onChange={handleAgreementName}
+                    name="agreementName"
+                    value={selectedAgreementName}
+                    getOptionLabel={(option:any) => option.agreementName}
+                    getOptionValue={(option) => option.agreementId}
+                    isMulti
+                    placeholder="Agreement Name"
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
+                )}
+                name="agreementName"
+                control={control}
+                rules={{ required: false }}
+              />
+              {errors.agreementName &&
+                errors.agreementName.type === "required" && (
+                  <p role="alert" className="text-red-500 text-xs italic">
+                    Camp Location is required
+                  </p>
+                )}
+            </div>
+            <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+                Package Name
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    options={packageList}
+                    onChange={handlePackageName}
+                    id="packageName"
+                    name="packageName"
+                    value={selectedPackageList}
+                    getOptionLabel={(option:any) => option.package?.skuName}
+                    getOptionValue={(option) => option.package?.skuId}
+                    isMulti
+                    placeholder="Package Name"
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
+                )}
+                name="packageName"
+                control={control}
+                rules={{ required: false }}
+              />
+              {errors.packageName && errors.packageName.type === "required" && (
+                <p role="alert" className="text-red-500 text-xs italic">
+                  Package Name is required
+                </p>
+              )}
+            </div>
+            <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+                Corporate SPOC
+              </label>
+              <Controller
+                render={({ field }) => (
+                  // <input value={corporateSpoc?.phoneNumber} className="border"></input>
+                  <Select
+                    {...field}
+                    options={regionArray}
+                    id="corporateSpoc"
+                    onChange={handleCorporateSpoc}
+                    value={corporateSpoc}
+                    name="corporateSpoc"
+                    placeholder="Corporate SPOC"
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
+                )}
+                name="corporateSpoc"
+                control={control}
+                rules={{ required: false }}
+              />
+              {errors.corporateSpoc &&
+                errors.corporateSpoc.type === "required" && (
+                  <p role="alert" className="text-red-500 text-xs italic">
+                    Corporate Spoc is required
+                  </p>
+                )}
+            </div>
+            <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+                AHLL SPOC
+              </label>
+              <Controller
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    options={regionArray}
+                    onChange={handleAhllSpoc}
+                    id="ahllSpoc"
+                    value={selectedAhllSpoc}
+                    name="ahllSpoc"
+                    placeholder="Ahll SPOC"
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                        height: state.isFocused ? "44px" : "44px",
+                        cursor: state.isFocused ? "pointer" : "pointer",
+                      }),
+                    }}
+                    className="w-full "
+                  />
+                )}
+                name="ahllSpoc"
+                control={control}
+                rules={{ required: false }}
+              />
+              {errors.ahllSpoc && errors.ahllSpoc.type === "required" && (
+                <p role="alert" className="text-red-500 text-xs italic">
+                  AHLL Spoc is required
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <ManPower
+            getManPowerData={getManPowerData}
+            setGetManPowerData={setGetManPowerData}
+          />
+        </div>
+        <div>
+          <Equipment
+            getEquipmentData={getEquipmentData}
+            setGetEquipmentData={setGetEquipmentData}
+          />
+        </div>
+        <div>
+          <Material
+            getMaterialData={getMaterialData}
+            setGetMaterialData={setGetMaterialData}
+          />
+        </div>
+        <div>
+          <ClientRequirement
+            getClientRequirement={getClientRequirement}
+            setGetClientRequirement={setGetClientRequirement}
+          />
+        </div>
+
+        <div className="flex justify-end mb-4">
+          <button className="bg-blue-500 mb-10 hover:bg-blue-600 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded">
+            Create Camp
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export default CreateCamp;

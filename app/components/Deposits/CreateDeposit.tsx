@@ -269,10 +269,13 @@ export default function CreateDeposit() {
     if (partialAmount > 0) {
       if (partialAmount > 0 && partialAmount <= apiSchemaData?.totalAmount) {
         if ( (tableItemData?.[0]?.itemType === "package" && 
-        tableItemData?.[0]?.isFullAmountApplicable === true && 
-        (Number(tableItemData?.[0]?.netValue) * Number(tableItemData?.[0]?.quantity)) == 
-        Number(partialAmount)) || tableItemData?.[0]?.itemType === "item" || tableItemData?.[0]?.itemType === "sku" ) {
-        if (visitId) {
+          tableItemData?.[0]?.isFullAmountApplicable === true && 
+          (Number(tableItemData?.[0]?.netValue) * Number(tableItemData?.[0]?.quantity)) == 
+          Number(partialAmount)) || tableItemData?.[0]?.itemType === "item" || 
+          tableItemData?.[0]?.itemType === "sku" || tableItemData?.[0]?.itemType === "service" ||
+          tableItemData?.[0]?.itemType === "custom" || tableItemData?.[0]?.itemType === "consultation"
+           ) {
+          if (visitId) {
           console.log(paymentOrderCreate, `apiSchemaData`);
           depositservice.createDeposit(apiSchemaData).then((res) => {
           
@@ -295,22 +298,20 @@ export default function CreateDeposit() {
                             res?.data?.checkoutId,
                             apiSchemaData?.customerInfo?.phone,
                             apiSchemaData?.customerInfo?.email,
-                            apiSchemaData?.customerInfo?.appUserId
+                            apiSchemaData?.customerInfo?.appUserId,
+                            apiSchemaData?.customerInfo?.appUserId,
                           );
                         router.push(razorpayLink);
-                        
-                   
                   }
                 }
               );
             return
           });
-        }else
-        if(depositId && partialAmount > (apiSchemaData?.amountPaid-apiSchemaData?.amount) ){
-          console.log(apiSchemaData, "workingg :)" );
-          setAlertMessage("You cannot deposit more than " + (apiSchemaData?.amountPaid-apiSchemaData?.amount));
-          setOpen(true);
-          return
+          }
+          else if(depositId && partialAmount > (apiSchemaData?.amountPaid-apiSchemaData?.amount) ){
+            setAlertMessage("You cannot deposit more than " + (apiSchemaData?.amountPaid-apiSchemaData?.amount));
+            setOpen(true);
+            return
          }
          else {
           if (!apiSchemaData?.checkoutId) {          
@@ -322,22 +323,16 @@ export default function CreateDeposit() {
                           res?.data?.checkoutId,
                           apiSchemaData?.customerInfo?.phone,
                           apiSchemaData?.customerInfo?.email,
+                          apiSchemaData?.customerInfo?.appUserId,
                           apiSchemaData?.customerInfo?.appUserId
                         );
                       router.push(razorpayLink);             
                 }
               })
           }
-        }
-        }
+          }
+          }
         else {
-        console.log("tableitem data in deposits", tableItemData,
-        tableItemData?.[0]?.itemType === "package",
-        tableItemData?.[0]?.isFullAmountApplicable === true, 
-        Number(tableItemData?.[0]?.netValue * tableItemData?.[0]?.quantity) === partialAmount,
-        tableItemData?.[0]?.netValue * tableItemData?.[0]?.quantity,
-        partialAmount
-        )
         setAlertMessage("You cannot deposit less than " + apiSchemaData?.totalAmount);
         setOpen(true);
         }
@@ -349,7 +344,6 @@ export default function CreateDeposit() {
       }     
    }    
     else{
-      console.log("tableitem data deposit check", tableItemData)
       setAlertMessage("Please enter Deposit amount");
       setOpen(true);
     }
@@ -409,11 +403,11 @@ export default function CreateDeposit() {
       />
       <BillCustomerInfo customerDetails={apiSchemaData} />
 
-      {apiSchemaData?.employerInfo?.employerId === null ||
+      {/* {apiSchemaData?.employerInfo?.employerId === null ||
       apiSchemaData?.employerInfo?.employerId === undefined ||
       apiSchemaData?.employerInfo?.employerId === "" ? null : (
         <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
-      )}
+      )} */}
 
       <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
 

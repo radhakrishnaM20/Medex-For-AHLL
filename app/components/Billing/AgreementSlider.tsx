@@ -14,10 +14,7 @@ export default function AgreementSlider({
     agreementData
 }: any) {
 
-console.log(
-    agreementData
-    ,`agreementData`
-)
+
     return (
         <Transition.Root show={show} as={Fragment}>
             <Dialog as="div" className="relative z-10" onClose={setShow}>
@@ -39,8 +36,8 @@ console.log(
                                     <form className="flex h-full flex-col overflow-y-scroll bg-onPrimary shadow-xl">
                                         <div className="flex-1">
                                             {/* Header */}
-                                            <div className="bg-primary-150 px-4 py-6 sm:px-6">
-                                                <div className="flex bg-primary-150 items-start justify-between space-x-3">
+                                            <div className="bg-surface px-4 py-6 sm:px-6">
+                                                <div className="flex items-start justify-between space-x-3">
                                                     <div className="space-y-1">
                                                         <Dialog.Title className="text-lg font-medium text-gray-900">{agreementData?.agreementName}</Dialog.Title>
 

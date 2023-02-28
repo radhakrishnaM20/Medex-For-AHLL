@@ -143,7 +143,7 @@ const BillInfo = ({
     console.log(skuInclusion, tableItemData, "skuInclusion");
 
     const item = tableItemData.find(
-      (res: any) => res?.itemId === skuInclusion?.packageId
+      (res: any) => res?.itemId === skuInclusion?.package?.skuId
     );
     if (item) {
       setAlertMessage("Item Already Exist..!");
@@ -506,6 +506,7 @@ const BillInfo = ({
                                         type="file"
                                         className="hidden"
                                         defaultFile={blobUrl}
+                                        autoComplete="off"
                                         onChange={(e) =>
                                           fileHandler(e, docsInfo)
                                         }
