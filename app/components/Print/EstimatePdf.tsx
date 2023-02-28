@@ -506,15 +506,16 @@ console.log(estimateData,`estimateData`)
                   </div>
                 ))}
               </div>
-              <div className="flex mt-4">
+              <div className="flex m-2">
+                <div className="flex">
                 <div className="ml-4">
-                  <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
+                  <div className="text-s text-right mr-4 font-serif font-bold  text-gray-800 font-serif">
                     Total Amount
                   </div>
-                  <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
+                  <div className="text-s text-right mr-4 font-serif font-bold  text-gray-800 font-serif">
                     Amount Paid
                   </div>
-                  <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
+                  <div className="text-s text-right mr-4 font-serif font-bold  text-gray-800 font-serif">
                     Amount Due
                   </div>
                 </div>
@@ -544,27 +545,29 @@ console.log(estimateData,`estimateData`)
                       : "--"}
                   </div>
                 </div>
+                </div>
               </div>
             </div>
           ) : (
-            <div className="flex justify-end mt-3">
-              <div className="">
-                <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
+            <div className="flex justify-end m-2">
+              <div className="flex">
+              <div className="ml-4">
+                <div className="text-s text-right mr-4 font-serif font-bold  text-gray-800 font-serif">
                   Total Amount
                 </div>
                 {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
-                <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right mr-4 font-serif font-bold  text-gray-800 font-serif">
                   Sponsored Amount
                 </div>
                       ): null}
                 {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right mr-4 font-serif font-bold  text-gray-800 font-serif">
                   Total Discount
                 </div>
                       )}
-                <div className="text-s text-left  font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-s text-right mr-4  font-serif font-bold  text-gray-800 font-serif">
                   Amount To Pay
                 </div>
               </div>
@@ -597,6 +600,7 @@ console.log(estimateData,`estimateData`)
                   {estimateData?.customerToPay}
                 </div>
               </div>
+            </div>
             </div>
           )}
           {loading ? (
