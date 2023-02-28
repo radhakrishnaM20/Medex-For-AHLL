@@ -45,6 +45,14 @@ class PhleboService {
         });
       }
 
+      cancelSample(data: any, id:any) {
+        return axios({
+          method: HTTP_METHODS.PUT,
+          url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.update}/${id}/status/update`,
+          data
+        });
+      }
+
 }
 
 const phleboservice = new PhleboService();

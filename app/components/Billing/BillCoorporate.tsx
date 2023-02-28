@@ -175,6 +175,8 @@ const BillInfo = ({
         skuInclusion?.package?.inclusions?.[j]?.skuDescription;
       objInclusionsSchema.itemType =
         skuInclusion?.package?.inclusions?.[j]?.skuType;
+        objInclusionsSchema.isCombinedTest=skuInclusion?.package?.inclusions?.[j]?.isCombinedTest;
+        objInclusionsSchema.isConsentRequired=skuInclusion?.package?.inclusions?.[j]?.isConsentRequired;
       objInclusionsSchema.serviceType = skuInclusion?.package?.inclusions?.[j]?.serviceType;
       objInclusionsSchema.status = LineItemStatus.CREATED;
       objInclusionsSchema.cancelRequestRaised = false,
