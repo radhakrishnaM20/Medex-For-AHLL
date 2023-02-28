@@ -688,7 +688,7 @@ function MedeXAppShell({
             <div className="w-full mx-auto sm:px-6 lg:px-8 border-b overflow-hidden -mt-2.5">
               <div className="relative flex justify-between xl:grid xl:grid-cols-12 lg:gap-8">
                 <div
-                  className="min-w-0 flex-1 md:px-8 lg:px-0 xl:col-span-8 bg-red-900 "
+                  className="min-w-0 flex-1 md:px-8 lg:px-0 xl:col-span-8"
                   onClick={() => SearchModalViewHandler()}
                 >
                   <div className="flex-1 flex cursor-pointer">

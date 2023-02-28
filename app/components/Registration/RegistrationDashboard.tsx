@@ -166,7 +166,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [isConsentGiven, setIsConsentGiven] = useState(false);
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
   const [showIdentificationNumber, setShowIdentificationNumber] =
-  useState(true);
+    useState(true);
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
 
   let personalInfo;
@@ -1772,7 +1772,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       e.target.value == "Aadhar Number"
     ) {
       setNoIdDisabled(false);
-      console.log(control._fields.identifierNumber,"aadharProofValidation1111");
+      console.log(control._fields.identifierNumber, "aadharProofValidation1111");
       setValidateIdentificationNumber(false);
       setShowIdentificationNumber(false);
       return;
@@ -2157,13 +2157,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           setAgeDay(0)
           setTitleDatavalue("You cannot enter month value")
           setOpen(true)
-          
+
         } else if (ageYear <= 125 && ageDay >= 0) {
           setAgeMonth(0)
           setAgeDay(0)
           setTitleDatavalue("You cannot enter day value")
           setOpen(true)
-          
+
         }
       }
     }
@@ -2175,6 +2175,32 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   }
 
+  const getValidMobileNumber = () => {
+    var regex = /^[0-9]*$/;
+    let isValid = regex.test(router?.query?.userPhoneNumber
+      ? router?.query?.userPhoneNumber
+      : schemaData?.appUserInfo?.mobileNumber);
+      if(isValid===true)
+      {
+        return router?.query?.userPhoneNumber
+        ? router?.query?.userPhoneNumber
+        : schemaData?.appUserInfo?.mobileNumber
+      }else{
+        getValidUHIDNumber()
+      }
+  }
+  const getValidUHIDNumber = () => {
+    var regex = /^[a-zA-Z0-9.]*$/;
+    let isValid = regex.test(router?.query?.prismUhid
+      ? router?.query?.prismUhid
+      : schemaData?.prismUhid);
+      if(isValid===true)
+      {
+        return router?.query?.prismUhid
+        ? router?.query?.prismUhid
+        : schemaData?.prismUHID
+      }
+  }
 
   const AgeValidationFunForDay = (e: any) => {
     setOpen(false)
@@ -2191,21 +2217,21 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setAgeMonth(0)
         setAgeDay(0)
         setTitleDatavalue("You cannot enter day value")
-        setOpen(true)    
+        setOpen(true)
       } else if (ageYear <= 125 && e.target.value >= 0) {
         setAgeMonth(0)
         setAgeDay(0)
         setTitleDatavalue("You cannot enter day value")
         setOpen(true)
-    
-      
+
+
       } else if (ageYear <= 124 && ageMonth <= 12 && e.target.value >= 0) {
         setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
         setOpen(true)
         setAgeDay(0)
-        
+
       }
-      
+
 
     } else {
       setTitleDatavalue("Days should not be more then 31"),
@@ -2731,9 +2757,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
                     {router?.query?.prismUHId ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-6 gap-6">
-                          <div className="flex">
-                            <div className="col-span-6 sm:col-span-6">
+                          <div className="flex justify-between w-full">
+                            <div className="flex-col">
                               <label
                                 htmlFor="date-of-birth"
                                 className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -2785,18 +2810,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   </p>
                                 )}
                             </div>
-                            <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+                            <div className="flex-col">
                               <input className="ml-4" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
                             </div>
                           </div>
-                        </div>
                       </div>
                     ) : (newDateSelected ? (
                       <>
                         <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                          <div className="grid grid-cols-6 gap-6">
-                            <div className="flex">
-                              <div className="col-span-6 sm:col-span-6"  >
+                            <div className="flex justify-between w-full">
+                              <div className="flex-col">
                                 <label
                                   htmlFor="date-of-birth"
                                   className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -2847,20 +2870,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     </p>
                                   )}
                               </div>
-                              <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+                              <div className="flex-col">
                                 <input className="ml-4" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
                               </div>
                             </div>
-                          </div>
-
                         </div>
                       </>
                     ) : (
                       <>
                         <div className="relative  col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                          <div className="grid grid-cols-6 gap-6 ">
-                            <div className="flex">
-                              <div className="col-span-6 sm:col-span-6"  >
+                            <div className="flex justify-between w-full">
+                              <div className="flex-col">
                                 <label
                                   htmlFor="date-of-birth"
                                   className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -2914,12 +2934,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     </p>
                                   )}
                               </div>
-                              <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
+                              <div className="flex-col">
                                 <input className="" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
                               </div>
                             </div>
-                          </div>
-
                         </div>
                       </>
                     )
@@ -3443,11 +3461,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="mobileNumber"
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             placeholder="Mobile Number"
-                            value={
-                              router?.query?.userPhoneNumber
-                                ? router?.query?.userPhoneNumber
-                                : schemaData?.appUserInfo?.mobileNumber
-                            }
+                            value={getValidMobileNumber()}
                           />
                         )}
                         name="mobileNumber"
@@ -3649,21 +3663,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       >
                         Pin code<span className="text-red-700">*</span>
                       </label>
-
-
                       <Combobox
                         onChange={(item: any) => {
                           onSelectedPincode(item);
                         }}
                         value={selectedAddress?.pincode?.toString()}
                       >
-
                         <Combobox.Input
                           id="pincode"
                           name="pincode"
                           required
                           type="text"
-                          
                           placeholder="pincode"
                           onChange={(e: any) => getAddressByPincode(e)}
                           pattern="^(\s*[0-9]+\s*)+$"
@@ -3838,8 +3848,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 classNames(
                                   "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                   active
-                                    ? "hover:bg-indigo-600 text-white bg-gray-200"
-                                    : "text-gray-900 bg-gray-200"
+                                    ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                    : "text-gray-900 bg-gray-50"
                                 )
                               }
                             >
@@ -4172,8 +4182,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   classNames(
                                     "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
-                                      ? "hover:bg-indigo-600 text-white bg-gray-200"
-                                      : "text-gray-900 bg-gray-200"
+                                      ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                      : "text-gray-900 bg-gray-50"
                                   )
                                 }
                               >
@@ -4333,8 +4343,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   classNames(
                                     "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
-                                      ? "hover:bg-indigo-600 text-white bg-gray-200"
-                                      : "text-gray-900 bg-gray-200"
+                                      ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                      : "text-gray-900 bg-gray-50"
                                   )
                                 }
                               >
@@ -4657,8 +4667,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   classNames(
                                     "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
-                                      ? "hover:bg-indigo-600 text-white bg-gray-200"
-                                      : "text-gray-900 bg-gray-200"
+                                      ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                      : "text-gray-900 bg-gray-50"
                                   )
                                 }
                               >
@@ -6385,13 +6395,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         :
                         <a className="underline" href={consentFormBloburl} target="_blank">View consent form</a>}
 
-
-
                     </div>
                   ) : ""}
-
-
-
                 </div>
                 :
                 <div className="flow-root ">
