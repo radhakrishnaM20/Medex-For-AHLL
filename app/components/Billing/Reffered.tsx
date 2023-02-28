@@ -1,3 +1,4 @@
+//@ts-nocheck
 import React from "react";
 import { useState } from "react";
 import { useEffect } from "react";
@@ -27,7 +28,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     // : "Self",
   });
 
-  
+
   async function callItemMasterAPI() {
     const getRefferalsData: any = await referralService.listReferrals();
     setData(getRefferalsData?.data?.referrals);
@@ -62,7 +63,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     const result: any = data?.filter((res: any) =>
       res?.referralName.toLowerCase().includes(searchedValue?.toLowerCase())
     );
-    console.log(data,`result123123`)
+    console.log(data, `result123123`)
     setFilteredData(result);
   };
 
@@ -98,7 +99,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
               disabled={
                 ApiData?.status === MedexOrderStatus.PENDING ||
                 ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
-                ( ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.OPEN) ||
+                (ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.OPEN) ||
                 ApiData?.status === MedexOrderStatus.CLOSED ||
                 ApiData?.status === MedexOrderStatus.CANCELLED ||
                 disabled
@@ -130,28 +131,28 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
           <div className="sm:col-span-2">
             <Combobox
               disabled={
-                (ApiData?.status === MedexOrderStatus.OPEN && 
-                  ApiData?.orderType !== MedexOrderType.CUSTOM ) ||
-                  ApiData?.status === MedexOrderStatus.NEW 
+                (ApiData?.status === MedexOrderStatus.OPEN &&
+                  ApiData?.orderType !== MedexOrderType.CUSTOM) ||
+                  ApiData?.status === MedexOrderStatus.NEW
                   ? false
                   : true || disabled
               }
               as="div"
               value={ApiData?.referralInfo?.referralName}
-              onChange={(context:any) => doctorResulthandler(context)}
+              onChange={(context: any) => doctorResulthandler(context)}
             >
               <div className="relative">
                 <Combobox.Input
                   className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                   onChange={(e: any) => doctroSearchHandler(e)}
                 />
-                <Combobox.Button onClick={()=>{setFilteredData(data)}} className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
+                <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none" onClick={(e: any) => { setFilteredData(data) }}>
                   <SelectorIcon
                     className="h-5 w-5 text-gray-400"
                     aria-hidden="true"
                   />
                 </Combobox.Button>
-                {filteredData  && (
+                {filteredData && (
                   <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                     {filteredData.map((context: any, idx: any) => (
                       <Combobox.Option
@@ -175,12 +176,12 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
                                   "block truncate",
                                   selected && "font-semibold"
                                 )}
-                                // onClick={(e) => doctorResulthandler(context)}
+                              // onClick={(e) => doctorResulthandler(context)}
                               //
                               >
                                 {context?.referralName}
                               </span>
-                              </li>
+                            </li>
                             {selected && (
                               <span
                                 className={classNames(

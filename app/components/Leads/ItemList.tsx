@@ -80,7 +80,7 @@ const ItemsList = ({
                                     </tr>
                                 </thead>
                                 <tbody className="bg-onPrimary divide-y divide-gray-200">
-                                    {console.log("tableItemData", tableItemData)}
+                                
                                     {tableItemData?.length > 0 ?
                                         tableItemData?.map((item: any, idx: any) => (
                                             <tr>

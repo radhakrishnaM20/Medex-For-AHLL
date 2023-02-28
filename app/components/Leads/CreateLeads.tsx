@@ -215,6 +215,7 @@ const CreateLeads = () => {
         return tableItemData;
       };
 
+      console.log("tabledDataaaaaaaaaaaaaaaaa",tableItemData)
     const pateintDetailsByUid = async () => {
         if(router?.query?.medexUID){
         const medexUser = await usersService.getMedexUser(router?.query?.medexUID);
@@ -245,10 +246,12 @@ const CreateLeads = () => {
 
     const createLead = () => {
         patientDetails.leadStatus = LeadStatus.CREATED,
+        patientDetails.lineItems = tableItemData
             patientDetails.leadSource = LeadSource.CALL_CENTER
             if(!patientDetails.preferedTime){
                 patientDetails.preferedTime = moment().unix()
             }
+console.log("patientDetails",patientDetails)
             leadsService.createLead(patientDetails).then((res) => {
                 setTitleDatavalue("Lead Created Successfully");
                 setOpen(true);
@@ -337,7 +340,7 @@ const CreateLeads = () => {
                 <PatientInfo patientDetails={patientDetails} />
                 <AddItem patientDetails={patientDetails} 
                 selectedItem={selectedItem}  
-                searchItemFrom={SearchItemFrom.SKU}
+                 searchItemFrom={SearchItemFrom.SKU}
                 setPreferedTime={setPreferedTime} onItemSelected={onItemSelected}/>
                 <ItemsList  setTableItemData={setTableItemData}
             tableItemData={tableItemData} />
