@@ -348,7 +348,7 @@ export const SearchCommandPalette = ({
                                         className={({ active }) =>
                                           classNames(
                                             "flex cursor-default select-none items-center rounded-md p-2",
-                                            active && "bg-secondary-200 hover:text-base hover:text-black text-secondary-700"
+                                            active && "w-72 bg-secondary-200 hover:text-base hover:text-black text-secondary-700"
                                           )
                                         }
                                       >
@@ -595,7 +595,7 @@ export const SearchCommandPalette = ({
                               </div>
                             ) }
                           {/* </div> */}
-                          {activeOption && (
+                          {/* {activeOption && (
                             <div className="hidden text-secondary-700  hover:text-black h-full w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
                               <div className="flex-none p-6 text-center">
                                 <img
@@ -694,7 +694,7 @@ export const SearchCommandPalette = ({
 
                               </div>
                             </div>
-                          )}
+                          )} */}
                         </Combobox.Options>
                       )}
 
