@@ -104,7 +104,7 @@ function LabSampleCollection() {
 
       let testSamples;
       testSamples = allSamples.filter(
-        (items: any) => items?.sampleId === null && !items?.isCombinedTest
+        (items: any) => items?.sampleId === null && !items?.isCombinedTest && !items?.status=="cancelled"
       );
       testSamples.map((items: any) => (items.checked = true));
       setSelectedTests(testSamples);
@@ -276,24 +276,25 @@ function LabSampleCollection() {
       //   sampleCollectionItemId: contest?.sampleCollectionItemId,
       //   sampleId: cupdateSamplesontest?.sampleId,
       // });
-    body = {
-        status : "cancelled",
-        subStatus : "user not available",
-    };
-    console.log(body, "body of cancelsamples api");
-     phleboservice
-      .cancelSample(body, contest?.sampleCollectionItemId)
-      .then((response: any) => {})
-      .catch((err) => {
-        const message = `Error Updating fulfillment status`;
-        // toast.error(message);
-      });
+      body = {
+        status: "cancelled",
+        subStatus: "user not available",
+      };
+      console.log(body, "body of cancelsamples api");
+      phleboservice
+        .cancelSample(body, contest?.sampleCollectionItemId)
+        .then((response: any) => {})
+        .catch((err) => {
+          const message = `Error Updating fulfillment status`;
+          // toast.error(message);
+        });
     });
     console.log(body, "body of cancelsamples api");
     console.log(getOrders, "getOrders");
-    AllTestSamples();
     setSelectedTests([]);
-   
+     AllTestSamples();
+     AllTestSamples();
+    
   };
 
   console.log(consentSample, "AllTestSamples after bloburl");
@@ -303,6 +304,7 @@ function LabSampleCollection() {
     setPatientConsentModal(true);
 
     setConsentSample(sampleInConsent);
+    AllTestSamples();
   };
 
   // const Print = () =>{
@@ -376,7 +378,7 @@ function LabSampleCollection() {
     const result = JSON.parse(JSON.stringify(uploadResult));
     setBlobUrl(result.data.data.blobUrl);
     console.log(result.data.data.blobUrl, "result.data.data.blobUrl");
-    console.log(blobUrl,"blobUrl")
+    console.log(blobUrl, "blobUrl");
     setConsentFormBloburl(result.data.data.blobUrl);
     AllTestSamples();
     updateSamples();
@@ -511,7 +513,6 @@ function LabSampleCollection() {
                   className="inline-flex  transition duration-150 ease-in-out hover:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)] focus:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)] active:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)]"
                   role="toolbar"
                 >
-                  
                   {selectedTests.length > 0 ? (
                     <div className="position:fixed; sm:col-span-1">
                       <button
@@ -591,7 +592,7 @@ function LabSampleCollection() {
                             value=""
                             className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                             onChange={(e: any) => checkAll(e, getOrders)}
-                            // checked={allNotChecked}
+                            // checkedcheckAll={allNotChecked}
                           />
                         </th>
                         <th
@@ -656,7 +657,8 @@ function LabSampleCollection() {
                         ? currentPostInPage.map((contest: any, idx: any) => (
                             <tr key={idx}>
                               <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
-                                {(contest?.status=="cancelled" || contest?.status=="sample collected") ? (
+                                {contest?.status == "cancelled" ||
+                                contest?.status == "sample collected" ? (
                                   <input
                                     id="default-checkbox"
                                     type="checkbox"
@@ -752,14 +754,13 @@ function LabSampleCollection() {
                                 contest?.consentDocumentUrl ? (
                                   <td className="whitespace-nowrap text-center px-3 pl-16 py-4 text-sm text-gray-500">
                                     <button>
-                                     <a
-                                    className="underline pt-2"
-                                    href={contest?.consentDocumentUrl}
-                                    target="_blank"
-                                  >
-                                    View consent form
-                                  </a>
-                                     
+                                      <a
+                                        className="underline pt-2"
+                                        href={contest?.consentDocumentUrl}
+                                        target="_blank"
+                                      >
+                                        View consent form
+                                      </a>
                                     </button>
                                   </td>
                                 ) : (
