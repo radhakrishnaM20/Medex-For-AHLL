@@ -101,6 +101,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
       download == true ? sendWindowUrl() : null;
     }
   }, [download, open]);
+
+
   var a = [
     "",
     "One ",
@@ -478,7 +480,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                         
               
             </div>
-            <div className="flex">
+            {payment?.paymentlist?.paymentAmount / 100  ==  cashPdfData?.totalAfterDiscount ? <div className="flex">
             <div className="">
               <div className="text-s text-right font-serif  text-gray-800 font-serif">
                 Towards
@@ -494,7 +496,42 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 Settlement
               </div>
             </div>
+            </div> : 
+            <div className="flex">
+            <div className="">
+              <div className="text-s text-right font-serif  text-gray-800 font-serif">
+                Towards
+              </div>
             </div>
+            <div className="">
+              <div className="text-s font-serif  text-gray-800 font-serif">
+                :
+              </div>
+            </div>
+            <div className="">
+              <div className="text-s font-serif text-gray-600 ml-2">
+                Advance
+              </div>
+            </div>
+            </div>
+            }
+            {/* <div className="flex">
+            <div className="">
+              <div className="text-s text-right font-serif  text-gray-800 font-serif">
+                Towards
+              </div>
+            </div>
+            <div className="">
+              <div className="text-s font-serif  text-gray-800 font-serif">
+                :
+              </div>
+            </div>
+            <div className="">
+              <div className="text-s font-serif text-gray-600 ml-2">
+                Settlement
+              </div>
+            </div>
+            </div> */}
           </div>
           
           <div className="flex justify-between mt-4">
