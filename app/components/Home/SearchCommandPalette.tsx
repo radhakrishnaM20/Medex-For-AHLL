@@ -12,6 +12,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import AlertMesseages from "../Billing/AlertMesseages";
 import moment from "moment";
 import { dateNewr, dateNewc, dateNew } from "../Billing/ReUsableFunctions";
+import { useAppSelector } from "../../redux/hooks";
 
 import MedexUid from "../../pages/customer/[medexUid]";
 
@@ -124,17 +125,22 @@ export const SearchCommandPalette = ({
   const close = () => {
     setShow(false);
   };
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
 
   useEffect(() => {
     relationMapping();
-  }, [])
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId])
 
   const relationMapping = async () => {
+    if(loggedInUser?.decodedTokenInfo){
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.RELATIONS
     );
+    
     // const salutationsPreference = getScopes?.preferenceInfo.salutations;
-    setRelationship(getScopes?.preferenceInfo?.relations)
+    setRelationship(getScopes?.preferenceInfo?.relations)}
 
   };
 
