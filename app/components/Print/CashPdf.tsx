@@ -256,15 +256,17 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
         </div>
         <div className="border border-gray-900"></div>
         <div className="flex flex-col ">
-          {router.query.authToken ? <div className="flex-col p-0">
-            <div className="absolute  h-16 w-16  scale-50 ">
-              <Barcode
-                options={"height:30px"}
-                value={cashPdfData?.customerInfo?.appUserDisplayId}
-              />
+          {router.query.authToken ? (
+            <div className="flex-col p-0">
+              <div className="absolute  h-16 w-16  scale-50 ">
+                <Barcode
+                  options={"height:30px"}
+                  value={cashPdfData?.customerInfo?.appUserDisplayId}
+                />
+              </div>
             </div>
-          </div> : null}
-          
+          ) : null}
+
           <div className=" text-center ml-8">
             <div className="font-black text-2xl pt-8 underline underline-offset-8 decoration-4  font-serif">
               Receipt
@@ -273,242 +275,304 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
         </div>
         <div className="mt-6">
           <div className="flex justify-between">
-            {/* {invoiceData?.lineItems?.map((item: any, index: number) => ( */}
-            <>
-              <div className="flex gap-8">
-                <div className="">
-                  <div className="font-semibold text-s font-serif">Name :</div>
-                  <div className="font-serif font-semibold text-s">
-                    Age/Gender :
-                  </div>
-                  <div className="font-serif font-semibold text-s">
-                    Contact No. :
-                  </div>
-                  <div className="font-serif font-semibold text-s">Address :</div>
-                  <div className="font-semibold text-s font-serif">
-                    Referred by :
-                  </div>
-                  <div className="font-serif font-semibold text-s">
-                    Department :
-                  </div>
-                  <div className="font-serif font-semibold text-s">
-                    Rate Plan :
-                  </div>
-                  {cashPdfData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
-                    <div className="font-serif font-semibold text-s">
-                      Sponsor :
-                    </div>
-                  ) : null}
+            <div className="flex gap-8">
+              <div className="">
+                <div className="font-semibold text-s font-serif">Name </div>
+                <div className="font-serif font-semibold text-s">
+                  Age/Gender
                 </div>
-               
-                <div className="ml-8">
-                  <div className="text-s capitalize font-serif">
-                    {cashPdfData?.customerInfo?.fullName
-                      ? cashPdfData?.customerInfo?.fullName
-                      : "--"}
-                  </div>
-                  <div className="text-s font-serif">
-                    {getAgeFromEpoch(
-                      dateNew(invoiceData?.customerInfo?.dobInEpoch)
-                    )
-                      ? getAgeFromEpoch(
-                          dateNew(invoiceData?.customerInfo?.dobInEpoch)
-                        )
-                      : "--"}{" "}
-                    /{" "}
-                    {cashPdfData?.customerInfo?.gender
-                      ? cashPdfData?.customerInfo?.gender
-                      : "--"}{" "}
-                  </div>
-                  <div className="text-s font-serif">
-                    {cashPdfData?.customerInfo?.phone
-                      ? cashPdfData?.customerInfo?.phone
-                      : "--"}
-                  </div>
-                  <div className="text-s font-serif">
-                    {" "}
-                    {cashPdfData?.customerInfo?.address
-                      ? cashPdfData?.customerInfo?.address
-                      : "--"}
-                  </div>
-                  <div className="text-s font-serif">
-                    {" "}
-                    {invoiceData?.referralInfo?.referralType == "Doctor"
-                      ? invoiceData?.referralInfo?.referralName
-                      : "Self"}
-                  </div>
-                  
-                  <div className="text-s font-serif">
-                    {"GENERAL"}
-                    {/* {invoiceData?.lineItems?.departmentInfo?.departmentName
+                <div className="font-serif font-semibold text-s">
+                  Contact No.
+                </div>
+                <div className="font-serif font-semibold text-s">Address </div>
+                <div className="font-semibold text-s font-serif">
+                  Referred by
+                </div>
+                <div className="font-serif font-semibold text-s">
+                  Department
+                </div>
+                <div className="font-serif font-semibold text-s">Rate Plan</div>
+                {cashPdfData?.orderType ===
+                MedexOrderType.CORPORATE_AGREEMENT ? (
+                  <div className="font-serif font-semibold text-s">Sponsor</div>
+                ) : null}
+              </div>
+              <div>
+                <div> : </div>
+                <div> : </div>
+                <div> : </div>
+                <div> : </div>
+                <div> : </div>
+                <div> : </div>
+                <div> : </div>
+                {cashPdfData?.orderType ===
+                MedexOrderType.CORPORATE_AGREEMENT ? (
+                  <div> : </div>
+                ) : null}
+              </div>
+              <div>
+                <div className="text-s capitalize font-serif">
+                  {cashPdfData?.customerInfo?.fullName
+                    ? cashPdfData?.customerInfo?.fullName
+                    : "--"}
+                </div>
+                <div className="text-s font-serif">
+                  {getAgeFromEpoch(
+                    dateNew(invoiceData?.customerInfo?.dobInEpoch)
+                  )
+                    ? getAgeFromEpoch(
+                        dateNew(invoiceData?.customerInfo?.dobInEpoch)
+                      )
+                    : "--"}{" "}
+                  /{" "}
+                  {cashPdfData?.customerInfo?.gender
+                    ? cashPdfData?.customerInfo?.gender
+                    : "--"}{" "}
+                </div>
+                <div className="text-s font-serif">
+                  {cashPdfData?.customerInfo?.phone
+                    ? cashPdfData?.customerInfo?.phone
+                    : "--"}
+                </div>
+                <div className="text-s font-serif">
+                  {" "}
+                  {cashPdfData?.customerInfo?.address
+                    ? cashPdfData?.customerInfo?.address
+                    : "--"}
+                </div>
+                <div className="text-s font-serif">
+                  {" "}
+                  {invoiceData?.referralInfo?.referralType == "Doctor"
+                    ? invoiceData?.referralInfo?.referralName
+                    : "Self"}
+                </div>
+
+                <div className="text-s font-serif">
+                  {"GENERAL"}
+                  {/* {invoiceData?.lineItems?.departmentInfo?.departmentName
                       ? invoiceData?.lineItems?.departmentInfo?.departmentName
                       : "--"} */}
-                  </div>
+                </div>
+                <div className="text-s font-serif">
+                  {cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName
+                    ? cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName
+                    : "--"}
+                </div>
+                {cashPdfData?.orderType ===
+                MedexOrderType.CORPORATE_AGREEMENT ? (
                   <div className="text-s font-serif">
-                    {cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName
-                      ? cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName
+                    {cashPdfData?.employerInfo?.employerName
+                      ? cashPdfData?.employerInfo?.employerName
                       : "--"}
                   </div>
-                  {cashPdfData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
-                    <div className="text-s font-serif">
-                      {cashPdfData?.employerInfo?.employerName
-                        ? cashPdfData?.employerInfo?.employerName
-                        : "--"}
-                    </div>
-                  ) : null}
-                </div>
+                ) : null}
               </div>
-              <div className="mr-8 flex gap-8">
-                <div>
-                  <div className="font-semibold text-s font-serif">
-                    Receipt No. :
-                  </div>
-                  <div className="font-semibold text-s font-serif">
-                    Receipt Date :
-                  </div>
-                  
-                  <div className="font-serif font-semibold text-s">UHID :</div>
-                  <div className="font-semibold text-s font-serif">
-                    Visit ID :
-                  </div>
-                  <div className="font-semibold text-s font-serif">
-                    Registered Date :
-                  </div>
-                  <div className="font-semibold text-s font-serif">Center</div>
-                  {cashPdfData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
-                    <div className="font-semibold text-s font-serif">
-                      Emp No/Auth Code :
-                    </div>
-                  ) : null}
+            </div>
+            <div className="mr-8 flex gap-8">
+              <div>
+                <div className="font-semibold text-s font-serif">
+                  Receipt No.
                 </div>
-                
-                <div className="ml-8">
-                  <div className="text-s font-serif">
-                    {payment?.paymentlist?.paymentDisplayId
-                      ? payment?.paymentlist?.paymentDisplayId
-                      : "--"}
+                <div className="font-semibold text-s font-serif">
+                  Receipt Date
+                </div>
+
+                <div className="font-serif font-semibold text-s">UHID </div>
+                <div className="font-semibold text-s font-serif">
+                  Visit ID 
+                </div>
+                <div className="font-semibold text-s font-serif">
+                  Registered Date 
+                </div>
+                <div className="font-semibold text-s font-serif">Center</div>
+                {cashPdfData?.orderType ===
+                MedexOrderType.CORPORATE_AGREEMENT ? (
+                  <div className="font-semibold text-s font-serif">
+                    Emp No/Auth Code 
                   </div>
-                  <div className="text-s font-serif">
-                    {/* {dateNew(payment?.paymentlist?.paymentDate)
+                ) : null}
+              </div>
+              <div>
+                <div> : </div>
+                <div> : </div>
+                <div> : </div>
+                <div> : </div>
+                <div> : </div>
+                <div> : </div>
+                {cashPdfData?.orderType ===
+                MedexOrderType.CORPORATE_AGREEMENT ? (<div> : </div>) : null}
+              </div>
+              <div>
+                <div className="text-s font-serif">
+                  {payment?.paymentlist?.paymentDisplayId
+                    ? payment?.paymentlist?.paymentDisplayId
+                    : "--"}
+                </div>
+                <div className="text-s font-serif">
+                  {/* {dateNew(payment?.paymentlist?.paymentDate)
                       ? moment
                           .unix(payment?.paymentlist?.paymentDate)
                           .format(" MMM Do, YYYY, h:mm A")
                       : "--"} */}
-                      {dateNew(new Date(payment?.paymentlist?.paymentDate))}
-                      {dateNew(payment?.paymentlist?.paymentDate)
-                      ? moment
-                          .unix(payment?.paymentlist?.paymentDate)
-                          .format(" h:mm A")
-                      : "--"}
-                  </div>
+                  {dateNew(new Date(payment?.paymentlist?.paymentDate))}
+                  {dateNew(payment?.paymentlist?.paymentDate)
+                    ? moment
+                        .unix(payment?.paymentlist?.paymentDate)
+                        .format(" h:mm A")
+                    : "--"}
+                </div>
+                <div className="text-s font-serif">
+                  {cashPdfData?.customerInfo?.appUserDisplayId
+                    ? cashPdfData?.customerInfo?.appUserDisplayId
+                    : "--"}
+                </div>
+
+                <div className="text-s font-serif">
+                  {cashPdfData?.orderDisplayId
+                    ? cashPdfData?.orderDisplayId
+                    : "--"}
+                </div>
+                <div className="text-s font-serif">
+                  {dateNew(cashPdfData?.openInfo?.openedAt)
+                    ? dateNew(cashPdfData?.openInfo?.openedAt)
+                    : "--"}
+                </div>
+                <div className="text-s font-serif">
+                  {invoiceData?.facilityInfo?.facilityName
+                    ? invoiceData?.facilityInfo?.facilityName
+                    : "--"}
+                </div>
+                {cashPdfData?.orderType ===
+                MedexOrderType.CORPORATE_AGREEMENT ? (
                   <div className="text-s font-serif">
-                    {cashPdfData?.customerInfo?.appUserDisplayId
-                      ? cashPdfData?.customerInfo?.appUserDisplayId
+                    {" "}
+                    {cashPdfData?.employerInfo?.employeeId
+                      ? cashPdfData?.employerInfo?.employeeId
                       : "--"}
                   </div>
-                  
-                  <div className="text-s font-serif">
-                    {cashPdfData?.orderDisplayId
-                      ? cashPdfData?.orderDisplayId
-                      : "--"}
-                  </div>
-                  <div className="text-s font-serif">
-                    {dateNew(cashPdfData?.openInfo?.openedAt)
-                      ? dateNew(cashPdfData?.openInfo?.openedAt)
-                      : "--"}
-                  </div>
-                  <div className="text-s font-serif">
-                    {invoiceData?.facilityInfo?.facilityName
-                      ? invoiceData?.facilityInfo?.facilityName
-                      : "--"}
-                  </div>
-                  {cashPdfData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
-                    <div className="text-s font-serif">
-                      {" "}
-                      {cashPdfData?.employerInfo?.employeeId
-                        ? cashPdfData?.employerInfo?.employeeId
-                        : "--"}
-                    </div>
-                  ) : null}
+                ) : null}
+              </div>
+            </div>
+          </div>
+          {/* <div className="flex justify-between  mt-16">
+            <div className="">
+              <div className="flex">
+                <div className="text-s text-left font-serif   text-gray-800 font-serif">
+                  Received Amount
+                </div>
+                <div className="text-s  font-bold font-serif text-gray-600 ml-2">
+                  Rs. {payment?.paymentlist?.paymentAmount / 100}
                 </div>
               </div>
-            </>
-            {/* ))} */}
-          </div>
-          <div className="flex justify-between  mt-16">
-            <div className="">
-            <div className="flex">
-              <div className="text-s text-left font-serif   text-gray-800 font-serif">
-                Received Amount : 
-              </div> 
-              <div className="text-s  font-bold font-serif text-gray-600 ml-2">
-                Rs. {payment?.paymentlist?.paymentAmount / 100}
-              </div>
+              <div className="flex">
+                <div className=" text-s text-left font-serif   text-gray-800 font-serif">
+                  Against Bill No. :
+                </div>
+                <div className="text-s  font-serif font-bold text-gray-600 ml-2">
+                  {invoiceData?.invoiceDisplayId}
+                </div>
               </div>
               <div className="flex">
-              <div className=" text-s text-left font-serif   text-gray-800 font-serif">
-                Against Bill No. :
-              </div>
-              <div className="text-s  font-serif font-bold text-gray-600 ml-2">
-                {invoiceData?.invoiceDisplayId}
-              </div>
-              </div>
-              <div className="flex">
-              <div className=" text-s text-left font-serif   text-gray-800 font-serif">
-                Payment Mode :
-              </div>
-              <div className="text-s  font-serif font-bold text-gray-600 ml-2">
-              {payment?.paymentlist?.paymentMethod}
-              </div>
+                <div className=" text-s text-left font-serif   text-gray-800 font-serif">
+                  Payment Mode :
+                </div>
+                <div className="text-s  font-serif font-bold text-gray-600 ml-2">
+                  {payment?.paymentlist?.paymentMethod}
+                </div>
               </div>
               <div className="flex">
-              <div className="text-s text-left font-serif   text-gray-800 font-serif">
-                Net Amount received against this bill :
+                <div className="text-s text-left font-serif   text-gray-800 font-serif">
+                  Net Amount received against this bill :
+                </div>
+                <div className="text-s  font-bold font-serif text-gray-600 ml-2">
+                  {cashPdfData?.totalAfterDiscount
+                    ? "Rs." + cashPdfData?.totalAfterDiscount
+                    : "--"}
+                </div>
               </div>
-              <div className="text-s  font-bold font-serif text-gray-600 ml-2">
-                {cashPdfData?.totalAfterDiscount
-                  ? "Rs." + cashPdfData?.totalAfterDiscount
-                  : "--"}
-              </div>
-              </div>
-                        
-              
             </div>
             <div className="flex">
-            <div className="">
+              <div className="">
+                <div className="text-s text-right font-serif  text-gray-800 font-serif">
+                  Towards
+                </div>
+              </div>
+              <div className="">
+                <div className="text-s font-serif  text-gray-800 font-serif">
+                  :
+                </div>
+              </div>
+              <div className="">
+                <div className="text-s font-serif text-gray-600 ml-2">
+                  Settlement
+                </div>
+              </div>
+            </div>
+          </div> */} 
+          <hr className="mt-4 mb-2 text-gray-900 h-0.5 bg-gray-700" />
+           <div className="flex justify-between mt-4">
+            <div className="flex gap-8">
+              <div>
+                 <div className="text-s text-left font-serif   text-gray-800 font-serif">
+                  Received Amount
+                 </div>
+                 <div className=" text-s text-left font-serif   text-gray-800 font-serif">
+                  Against Bill No. 
+                </div>
+                <div className=" text-s text-left font-serif   text-gray-800 font-serif">
+                  Payment Mode 
+                </div>
+                <div className="text-s text-left font-serif   text-gray-800 font-serif">
+                  Net Amount received against this bill 
+                </div>
+              </div>
+              <div>
+                <div> : </div>
+                <div> : </div>
+                <div> : </div>
+                <div> : </div>
+              </div>
+              <div>
+                <div className="text-s  font-bold font-serif text-gray-600 ml-2">
+                  Rs. {payment?.paymentlist?.paymentAmount / 100}
+                </div>
+                <div className="text-s  font-serif font-bold text-gray-600 ml-2">
+                  {invoiceData?.invoiceDisplayId}
+                </div>
+                <div className="text-s  font-serif font-bold text-gray-600 ml-2">
+                  {payment?.paymentlist?.paymentMethod}
+                </div>
+                <div className="text-s  font-bold font-serif text-gray-600 ml-2">
+                  {cashPdfData?.totalAfterDiscount
+                    ? "Rs." + cashPdfData?.totalAfterDiscount
+                    : "--"}
+                </div>
+              </div>
+            </div>
+            <div className="mr-8 flex gap-8">
               <div className="text-s text-right font-serif  text-gray-800 font-serif">
-                Towards
-              </div>
+                  Towards
+                </div>
+                <div> : </div>
+                <div className="text-s font-serif text-gray-600 ml-2"> Settlement </div>
             </div>
-            <div className="">
-              <div className="text-s font-serif  text-gray-800 font-serif">
-                :
-              </div>
-            </div>
-            <div className="">
-              <div className="text-s font-serif text-gray-600 ml-2">
-                Settlement
-              </div>
-            </div>
-            </div>
-          </div>
-          
+           </div>
+
           <div className="flex justify-between mt-4">
-            <div>
-              <span className=" text-gray-black font-serif text-s">
-                Received with thanks:
+            <div className="flex gap-8">
+              <div>
+               <span className=" text-gray-black font-serif text-s"> Received with thanks</span>
+              </div>
+              <div> : </div>
+              <div>
+                <span className="pl-3 text-s font-serif">
+                {inWords(payment?.paymentlist?.paymentAmount / 100)}
               </span>
-              <span className="pl-3 text-s font-serif">
-                {inWords(payment?.paymentlist?.paymentAmount/100)}
-              </span>
+              </div>
             </div>
             <div className="">
               <span className="font-semibold text-gray-black font-serif text-xs">
-                 Signature
+                Signature
               </span>
               <span className="pl-3 text-xs font-serif">
                 (
