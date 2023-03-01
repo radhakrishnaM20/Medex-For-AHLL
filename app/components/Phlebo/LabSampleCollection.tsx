@@ -778,10 +778,15 @@ function LabSampleCollection() {
                                   ) : null}
                                 </div>
                               )}
-
-                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.sampleId}
-                              </td>
+                              {contest?.sampleId ? (
+                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                  {contest?.sampleId}
+                                </td>
+                              ) : (
+                                <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                                  --
+                                </td>
+                              )}
 
                               {/* <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleId !== null ? (
@@ -807,7 +812,7 @@ function LabSampleCollection() {
                                   </button>
                                 </td>
                               ) : (
-                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                                   --
                                 </td>
                               )}
