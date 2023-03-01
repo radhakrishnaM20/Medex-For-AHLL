@@ -455,7 +455,7 @@ function LabSampleCollection() {
 
         <div className="bg-surface">
           <div className="border-b border-gray-200 px-4 py-4">
-            <div className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-x-8 gap-y-8 place-items-center sm:grid-cols-3">
               <div className="sm:col-span-1">
                 <h1 className="text-lg  p-2  font-semibold text-gray-900">
                   Lab Sample Collection
@@ -562,6 +562,17 @@ function LabSampleCollection() {
                   ) : null}
                 </div>
               </div>
+
+              <div className="sm:col-span-1">
+              <button
+                        // onClick={() => saveSubstatus()}
+                        type="button"
+                        // onClick={createOrder}
+                        className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      >
+                        Save Substatus
+                      </button>
+              </div>
             </div>
           </div>
           {/* <PaginationAndFilter
@@ -574,7 +585,7 @@ function LabSampleCollection() {
           /> */}
         </div>
         {loading && <Loader />}
-        <div className="flex flex-col  max-h-[53rem]  overflow-y-auto">
+        <div className="flex flex-col  max-h-[51.3rem]  overflow-y-auto">
           <div>
             <div
               className="-my-2 overflow-x-auto"
@@ -587,7 +598,7 @@ function LabSampleCollection() {
                       <tr>
                         <th
                           scope="col"
-                          className="px-3 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           <input
                             id=""
@@ -600,44 +611,44 @@ function LabSampleCollection() {
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Sno
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Test Name
                         </th>
 
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider "
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider "
                         >
                           Sample Type
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Department
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Status
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Sub-status
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Sample Id
                         </th>
@@ -649,13 +660,13 @@ function LabSampleCollection() {
                         </th> */}
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Print
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Consent Form
                         </th>
@@ -665,7 +676,7 @@ function LabSampleCollection() {
                       {currentPostInPage?.length
                         ? currentPostInPage.map((contest: any, idx: any) => (
                             <tr key={idx}>
-                              <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
+                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.status == "cancelled" ||
                                 contest?.status == "sample collected" ? (
                                   <input
@@ -693,23 +704,23 @@ function LabSampleCollection() {
                                   />
                                 )}
                               </td>
-                              <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                              <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                 {(currentPage - 1) * postPerPage + (idx + 1)}
                               </td>
 
-                              <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
+                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.testName}
                               </td>
-                              <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
+                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleType}
                               </td>
                               {/* <td className="whitespace-nowrap  text- px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.phone}
                             </td> */}
-                              <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.department}
                               </td>
-                              <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
+                              <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
                                 <span
                                   className={
                                     contest?.status === "sample collected"
@@ -726,7 +737,7 @@ function LabSampleCollection() {
                                   {contest?.status}
                                 </span>
                               </td>
-                              {contest?.status=="pending"?<td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                              {contest?.status=="pending"?<td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                 <div className="ml-1 mt-1">
                                 <select 
                                 className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -738,7 +749,7 @@ function LabSampleCollection() {
                                 </select>
                                 </div>
                               </td>:null }
-                              {contest?.status=="cancelled"?<td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                              {contest?.status=="cancelled"?<td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               <div className="ml-1 mt-1">
                                 <select 
                                 className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -750,13 +761,13 @@ function LabSampleCollection() {
                                 </select>
                                 </div>
                               </td>: null }
-                              {contest?.status=="sample collected"?<td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                              {contest?.status=="sample collected"?<td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               <div className="ml-1 mt-1">
                                completed
                                 </div>
                               </td>: null }
                               
-                              <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleId}
                               </td>
 
@@ -773,7 +784,7 @@ function LabSampleCollection() {
                                 )}
                               </td> */}
                               {contest?.sampleId !== null ? (
-                                <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                   <button
                                     type="button"
                                     className="bg-gray-200 text-gray-900 text-sm font-small px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
@@ -784,14 +795,14 @@ function LabSampleCollection() {
                                   </button>
                                 </td>
                               ) : (
-                                <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                   --
                                 </td>
                               )}
 
                               {contest?.isConsentRequired ? (
                                 contest?.consentDocumentUrl ? (
-                                  <td className="whitespace-nowrap text-center px-3 pl-16 py-4 text-sm text-gray-500">
+                                  <td className="whitespace-nowrap text-left px-3 pl-16 py-4 text-sm text-gray-500">
                                     <button>
                                       <a
                                         className="underline pt-2"
@@ -804,12 +815,12 @@ function LabSampleCollection() {
                                   </td>
                                 ) : (
                                   <td
-                                    className="whitespace-nowrap text-center px-3 pl-16 py-4 text-sm text-gray-500"
+                                    className="whitespace-nowrap text-left px-3 pl-16 py-4 text-sm text-gray-500"
                                     onClick={() => consentForm(contest)}
                                   >
                                     <a
                                       href="#"
-                                      className="text-center text-primary-600 hover:text-primary-900"
+                                      className="text-left text-primary-600 hover:text-primary-900"
                                     >
                                       <svg
                                         className="h-6 w-6"
@@ -823,7 +834,7 @@ function LabSampleCollection() {
                                   </td>
                                 )
                               ) : (
-                                <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                   N/A
                                 </td>
                               )}
