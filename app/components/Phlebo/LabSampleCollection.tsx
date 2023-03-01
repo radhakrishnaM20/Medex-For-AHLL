@@ -104,10 +104,13 @@ function LabSampleCollection() {
 
       let testSamples;
       testSamples = allSamples.filter(
-        (items: any) => items?.sampleId === null && !items?.isCombinedTest && items?.status=="pending"
+        (items: any) =>
+          items?.sampleId === null &&
+          !items?.isCombinedTest &&
+          items?.status == "pending"
       );
       testSamples.map((items: any) => (items.checked = true));
-      console.log(testSamples,"testsamples")
+      console.log(testSamples, "testsamples");
       setSelectedTests(testSamples);
     } else {
       checked = false;
@@ -293,9 +296,8 @@ function LabSampleCollection() {
     console.log(body, "body of cancelsamples api");
     console.log(getOrders, "getOrders");
     setSelectedTests([]);
-     AllTestSamples();
-     AllTestSamples();
-    
+    AllTestSamples();
+    AllTestSamples();
   };
 
   console.log(consentSample, "AllTestSamples after bloburl");
@@ -572,7 +574,7 @@ function LabSampleCollection() {
           /> */}
         </div>
         {loading && <Loader />}
-        <div className="flex flex-col  max-h-[51.5rem]  overflow-y-auto">
+        <div className="flex flex-col  max-h-[53rem]  overflow-y-auto">
           <div>
             <div
               className="-my-2 overflow-x-auto"
@@ -626,6 +628,12 @@ function LabSampleCollection() {
                           className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Status
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
+                        >
+                          Sub-status
                         </th>
                         <th
                           scope="col"
@@ -718,6 +726,36 @@ function LabSampleCollection() {
                                   {contest?.status}
                                 </span>
                               </td>
+                              {contest?.status=="pending"?<td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                                <div className="ml-1 mt-1">
+                                <select 
+                                className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                 name="substatus" id="substatus">
+                                <option value="Select Substatus">Select Substatus</option>
+                                  <option value="Customer didnot turn up">Customer absent</option>
+                                  <option value="Customer Biologically not ready">Customer not ready</option>
+                                  <option value="Machine Issue">Machine Issue</option>
+                                </select>
+                                </div>
+                              </td>:null }
+                              {contest?.status=="cancelled"?<td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                              <div className="ml-1 mt-1">
+                                <select 
+                                className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                 name="substatus" id="substatus">
+                                <option value="Select Substatus">Select Substatus</option>
+                                  <option value="Customer Consented">Consent not given</option>
+                                  <option value="Machine/Equipment Down">Equipment Down</option>
+                                  {/* <option value="Machine Issue">Machine Issue</option> */}
+                                </select>
+                                </div>
+                              </td>: null }
+                              {contest?.status=="sample collected"?<td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                              <div className="ml-1 mt-1">
+                               completed
+                                </div>
+                              </td>: null }
+                              
                               <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleId}
                               </td>
