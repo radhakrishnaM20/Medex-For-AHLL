@@ -312,10 +312,10 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   </div>
                   <div className="text-s font-serif">
                     {getAgeFromEpoch(
-                      dateNew(invoiceData?.customerInfo?.dobInEpoch)
+                      dateNew(cashPdfData?.customerInfo?.dobInEpoch)
                     )
                       ? getAgeFromEpoch(
-                          dateNew(invoiceData?.customerInfo?.dobInEpoch)
+                          dateNew(cashPdfData?.customerInfo?.dobInEpoch)
                         )
                       : "--"}{" "}
                     /{" "}
@@ -515,23 +515,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             </div>
             </div>
             }
-            {/* <div className="flex">
-            <div className="">
-              <div className="text-s text-right font-serif  text-gray-800 font-serif">
-                Towards
-              </div>
-            </div>
-            <div className="">
-              <div className="text-s font-serif  text-gray-800 font-serif">
-                :
-              </div>
-            </div>
-            <div className="">
-              <div className="text-s font-serif text-gray-600 ml-2">
-                Settlement
-              </div>
-            </div>
-            </div> */}
+            
           </div>
           
           <div className="flex justify-between mt-4">
