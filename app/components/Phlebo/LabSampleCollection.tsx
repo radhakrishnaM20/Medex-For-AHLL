@@ -323,29 +323,6 @@ function LabSampleCollection() {
     // AllTestSamples();
   };
 
-  // const cancelledSubStatus = (e: any, item: any) => {
-  //   let body: any = {};
-  //   console.log(e.target.value, item, "substatus");
-  //   body = {
-  //     status: item?.status,
-  //     subStatus: e.target.value,
-  //   };
-  //   // console.log(body, "body of cancelsamples api");
-  //   phleboservice
-  //     .cancelSample(body, item?.sampleCollectionItemId)
-  //     .then((response: any) => {})
-  //     .catch((err) => {
-  //       const message = `Error Updating fulfillment status`;
-  //       // toast.error(message);
-  //     });
-
-  //   console.log(body, "body of cancelsamples api");
-  //   console.log(getOrders, "getOrders");
-  //   setSelectedTests([]);
-  //   // AllTestSamples();
-  //   // AllTestSamples();
-  // };
-
   const saveSubstatus = () => {
     AllTestSamples();
   };
@@ -483,14 +460,6 @@ function LabSampleCollection() {
           // consentItem={consentForms}
           consentSample={consentSample}
         >
-          {/* <div className="bg-background shadow overflow-scroll sm:rounded-lg">
-          <div className="px-4 py-4">
-            <h2 className="text-md leading-6 font-large  text-gray-900">
-              Patient Consent Form
-            </h2>
-          </div>
-
-        </div> */}
           <div className="bg-background shadow sm:rounded-lg">
             <iframe
               id="consentFormFrame"
@@ -511,55 +480,6 @@ function LabSampleCollection() {
                   Lab Sample Collection
                 </h1>
               </div>
-
-              {/* <div className="sm:col-span-1">
-                <dt className="text-sm font-medium text-gray-500"></dt>
-                <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex"></dd>
-              </div> */}
-
-              {/* <div> */}
-              {/* {selectedTests.length > 0 ? (
-                <div className="; sm:col-span-1">
-                  <button
-                    onClick={() => cancelSamples}
-                    type="button"
-                    // onClick={createOrder}
-                    className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-red-700 bg-red-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
-                  >
-                    Cancel Tests
-                  </button>
-                </div>
-              ) : null} */}
-
-              {/* {selectedTests.length > 0 ? (
-                <div className="position:fixed; sm:col-span-1">
-                  <button
-                    onClick={() => settingBarcodeId()}
-                    type="button"
-                    // onClick={createOrder}
-                    className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                  >
-                    Generate Barcode
-                  </button>
-                </div>
-              ) : null} */}
-
-              {/* {selectedTests.sampleId !== "null" ? (
-                <div className=" sm:col-span-1">
-                 
-
-                  <button
-                    type="button"
-                    // onClick={createOrder}
-                    onClick={printAll}
-                    className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                  >
-                    Print Barcodes
-                  </button>
-                 
-                </div>
-              ) : null} */}
-              {/* </div> */}
 
               <div class="flex items-center justify-right">
                 <div
@@ -768,9 +688,7 @@ function LabSampleCollection() {
                               <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleType}
                               </td>
-                              {/* <td className="whitespace-nowrap  text- px-3 py-4 text-sm text-gray-500">
-                              {contest?.customerInfo?.phone}
-                            </td> */}
+
                               <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.department}
                               </td>
@@ -849,7 +767,6 @@ function LabSampleCollection() {
                                           <option value="Machine/Equipment Down">
                                             Equipment Down
                                           </option>
-                                          {/* <option value="Machine Issue">Machine Issue</option> */}
                                         </select>
                                       </div>
                                     </td>
@@ -861,11 +778,7 @@ function LabSampleCollection() {
                                   ) : null}
                                 </div>
                               )}
-                              {/* 
-                               <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                             {contest?.[0]?.statusLog?.[2]?.subStatus}
-                             {console.log(contest?.statusLog?.[2]?.subStatus,"substatus")}
-                              </td> */}
+
                               <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleId}
                               </td>
