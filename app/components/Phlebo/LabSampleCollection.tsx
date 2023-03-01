@@ -300,7 +300,7 @@ function LabSampleCollection() {
     AllTestSamples();
   };
 
-  const pendingSubStatus = (e: any, item: any) => {
+  const updatingSubStatus = (e: any, item: any) => {
     let body: any = {};
     console.log(e.target.value, item, "substatus");
     body = {
@@ -323,28 +323,28 @@ function LabSampleCollection() {
     // AllTestSamples();
   };
 
-  const cancelledSubStatus = (e: any, item: any) => {
-    let body: any = {};
-    console.log(e.target.value, item, "substatus");
-    body = {
-      status: item?.status,
-      subStatus: e.target.value,
-    };
-    // console.log(body, "body of cancelsamples api");
-    phleboservice
-      .cancelSample(body, item?.sampleCollectionItemId)
-      .then((response: any) => {})
-      .catch((err) => {
-        const message = `Error Updating fulfillment status`;
-        // toast.error(message);
-      });
+  // const cancelledSubStatus = (e: any, item: any) => {
+  //   let body: any = {};
+  //   console.log(e.target.value, item, "substatus");
+  //   body = {
+  //     status: item?.status,
+  //     subStatus: e.target.value,
+  //   };
+  //   // console.log(body, "body of cancelsamples api");
+  //   phleboservice
+  //     .cancelSample(body, item?.sampleCollectionItemId)
+  //     .then((response: any) => {})
+  //     .catch((err) => {
+  //       const message = `Error Updating fulfillment status`;
+  //       // toast.error(message);
+  //     });
 
-    console.log(body, "body of cancelsamples api");
-    console.log(getOrders, "getOrders");
-    setSelectedTests([]);
-    // AllTestSamples();
-    // AllTestSamples();
-  };
+  //   console.log(body, "body of cancelsamples api");
+  //   console.log(getOrders, "getOrders");
+  //   setSelectedTests([]);
+  //   // AllTestSamples();
+  //   // AllTestSamples();
+  // };
 
   const saveSubstatus = () => {
     AllTestSamples();
@@ -793,12 +793,13 @@ function LabSampleCollection() {
                               </td>
                               {contest?.statusLog[contest?.statusLog.length - 1]
                                 .subStatus ? (
-                                  <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.statusLog[
-                                  contest?.statusLog?.length - 1
-                                ].subStatus}
-                              </td>
-                                
+                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                  {
+                                    contest?.statusLog[
+                                      contest?.statusLog?.length - 1
+                                    ].subStatus
+                                  }
+                                </td>
                               ) : (
                                 <div>
                                   {contest?.status == "pending" ? (
@@ -809,7 +810,7 @@ function LabSampleCollection() {
                                           name="substatus"
                                           id="substatus"
                                           onChange={(e) =>
-                                            pendingSubStatus(e, contest)
+                                            updatingSubStatus(e, contest)
                                           }
                                         >
                                           <option value="Select Substatus">
@@ -836,7 +837,7 @@ function LabSampleCollection() {
                                           name="substatus"
                                           id="substatus"
                                           onChange={(e) =>
-                                            cancelledSubStatus(e, contest)
+                                            updatingSubStatus(e, contest)
                                           }
                                         >
                                           <option value="Select Substatus">
