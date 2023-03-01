@@ -92,9 +92,9 @@ function Pagination({
           <div>
             <p className="text-sm text-gray-700">
               Showing {"  "}
-              <span className="font-bold text-primary-800">1</span>
+              <span className="font-bold text-primary-800">{((currentPage - 1) * postPerPage) + 1}</span>
               {"  "} to {"  "}
-              <span className="font-bold text-primary-800">10</span>
+              <span className="font-bold text-primary-800">{currentPage * postPerPage}</span>
               {"  "} of {"  "}
               <span className="font-bold text-primary-800">{totalPosts}</span>
               {"  "} results{"  "}
