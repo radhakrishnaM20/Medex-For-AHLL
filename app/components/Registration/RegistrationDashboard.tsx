@@ -2531,6 +2531,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               type="text"
                               name="babyOf"
                               pattern="[A-Za-z\\s]*"
+                              maxlength="50"
                               disabled={disabled}
                               id="babyOf"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -2564,6 +2565,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               type="text"
                               name="firstName"
+                              maxlength="50"
                               pattern="^[a-zA-Z' ]*$"
                               maxLength="50"
                               onChangeCapture={(e) => getPatientName(e)}
@@ -2633,6 +2635,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               type="text"
                               name="middleName"
                               pattern="^[a-zA-Z' ]*$"
+                              maxlength="50"
                               id="middleName"
                               onChangeCapture={(e) => getMiddlename(e)}
                               // onChange={(e) => {
@@ -2667,6 +2670,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               type="text"
                               name="middleName"
                               pattern="^[a-zA-Z' ]*$"
+                              maxlength="50"
                               id="middleName"
                               disabled={disabled}
                               onChangeCapture={(e) => getMiddlename(e)}
@@ -2702,8 +2706,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               type="text"
                               pattern="^[a-zA-Z' ]*$"
+                              maxlength="50"
                               name="lastName"
-                              maxLength="12"
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Last Name"
@@ -2730,7 +2734,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               type="text"
                               pattern="^[a-zA-Z' ]*$"
                               name="lastName"
-                              maxLength="12"
+                              maxlength="50"
                               disabled={disabled}
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3526,6 +3530,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
                               id="email-address"
                               autoComplete="email"
+                              maxlength="50"
                               placeholder="Email"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               onChange={(e) => {
@@ -3559,6 +3564,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
                               disabled={disabled}
                               id="email-address"
+                              maxlength="50"
                               autoComplete="email"
                               placeholder="Email"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3639,6 +3645,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             value={field?.value}
                             {...setSearchLocation(field?.value)}
                             id="location"
+                            maxlength="250"
                             type="text"
                             name="location"
                             autoComplete="location"
@@ -3673,6 +3680,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         <Combobox.Input
                           id="pincode"
                           name="pincode"
+                          maxlength="6"
                           required
                           type="text"
                           placeholder="pincode"
@@ -4114,6 +4122,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 id="location"
                                 {...setSearchPermanentLocation(field?.value)}
                                 type="text"
+                                maxlength="50"
                                 name="location"
                                 autoComplete="location"
                                 placeholder="Location"
@@ -4134,7 +4143,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 {...setSearchPermanentLocation(field?.value)}
                                 id="location"
                                 type="text"
-
+                                maxlength="50"
                                 name="location"
                                 autoComplete="location"
                                 placeholder="Location"
@@ -4472,167 +4481,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </Combobox.Options>
                         </Combobox>
                       </div>}
-                      {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="pincode"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Pin code<span className="text-red-700">*</span>
-                        </label>
-
-                        <Combobox
-                          onChange={(item: any) => {
-                            onSelectedPincodePermanent(item);
-                          }}
-                          value={selectedPermanentAddress?.pincode?.toString()}
-                        >
-                          <Combobox.Input
-                            id="pincode"
-                            name="pincode"
-                            type="text"
-                            maxLength={6}
-                            placeholder="pincode"
-                            onChange={(e: any) =>
-                              getAddressByPincodePermanentAddress(e)
-                            }
-                            pattern="^(\s*[0-9]+\s*)+$"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                          <Combobox.Options className="overflow-y-auto h-80">
-                            {locationData?.map((item: any, idx: any) => (
-                              <Combobox.Option
-                                key={idx}
-                                value={item}
-                                className={({ active }) =>
-                                  classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                    active
-                                      ? "bg-indigo-600 text-white"
-                                      : "text-gray-900"
-                                  )
-                                }
-                              >
-                                {({ active, selected }) => (
-                                  <>
-                                    <li>
-                                      <div className="flex overflow-x-auto">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            localityName:{" "}
-                                            <span className="text-sm">
-                                              {item?.localityName}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            officeName:{" "}
-                                            <span className="text-sm">
-                                              {item?.officeName}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            subDistrict:{" "}
-                                            <span className="text-sm">
-                                              {item?.subDistrict}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            district:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.district}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            state:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.state}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            pincode:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.pincode}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    {selected && (
-                                      <span
-                                        className={classNames(
-                                          "absolute inset-y-0 right-0 flex items-center pr-4",
-                                          active
-                                            ? "text-white"
-                                            : "text-indigo-600"
-                                        )}
-                                      ></span>
-                                    )}
-                                  </>
-                                )}
-                              </Combobox.Option>
-                            ))}
-                          </Combobox.Options>
-                        </Combobox>
-                      </div> */}
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="area"
@@ -5265,12 +5113,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         <div className="mt-6 ml-4 md:col-span-1 ">
                           <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                             <div className="flex items-center">
-
-
                             </div>
                             <div className="flex items-center">
-
-
                             </div>
                           </div>
                         </div>
@@ -5291,6 +5135,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     {...field}
                                     id="passportNumber"
                                     type="text"
+                                    maxlength="30"
                                     name="passportNumber"
                                     autoComplete="passportNumber"
                                     value={field.value}
@@ -5362,6 +5207,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     {...field}
                                     id="addressAsPerPassportNumber"
                                     type="text"
+                                    maxlength="300"
                                     name="addressAsPerPassportNumber"
                                     //pattern="^[0-9]+$"
                                     autoComplete="addressAsPerPassportNumber"
@@ -5497,6 +5343,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     {...field}
                                     id="accompaniedBy"
                                     type="text"
+                                    maxlength="50"
                                     name="accompaniedBy"
                                     autoComplete="accompaniedBy"
                                     pattern="^[a-zA-Z]+$"
@@ -5524,6 +5371,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     {...field}
                                     id="policeBatchNumber"
                                     type="text"
+                                    maxlength="50"
                                     name="policeBatchNumber"
                                     //pattern="^[a-zA-Z]+$"
                                     value={field.value}
@@ -5550,6 +5398,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     {...field}
                                     id="additionalIformation"
                                     type="text"
+                                    maxlength="150"
                                     name="additionalIformation"
                                     //pattern="^[a-zA-Z]+$"
                                     value={field.value}
@@ -6010,6 +5859,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="nextToKinName"
                             type="text"
                             name="nextToKinName"
+                            maxlength="50"
                             autoComplete="nextToKinName"
                             pattern="^[a-zA-Z]+$"
                             placeholder="Kin Name"
@@ -6034,6 +5884,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="nextToKinRelation"
                             type="text"
+                            maxlength="50"
                             name="nextToKinRelation"
                             pattern="^[a-zA-Z]+$"
                             autoComplete="nextToKinRelation"
@@ -6059,6 +5910,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="nextToKinPhoneNo"
                             type="text"
+                            maxlength="10"
                             name="nextToKinPhoneNo"
                             pattern="^[0-9]+$"
                             autoComplete="nextToKinPhoneNo"
@@ -6084,6 +5936,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="nextToKinAddress"
                             type="text"
+                            maxlength="300"
                             name="nextToKinAddress"
                             autoComplete="nextToKinAddress"
                             placeholder="Kin Address"
