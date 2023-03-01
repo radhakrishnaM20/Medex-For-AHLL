@@ -282,7 +282,7 @@ function LabSampleCollection() {
       // });
       body = {
         status: "cancelled",
-        subStatus: "user not available",
+        // subStatus: "user not available",
       };
       console.log(body, "body of cancelsamples api");
       phleboservice
@@ -297,6 +297,56 @@ function LabSampleCollection() {
     console.log(getOrders, "getOrders");
     setSelectedTests([]);
     AllTestSamples();
+    AllTestSamples();
+  };
+
+  const pendingSubStatus = (e: any, item: any) => {
+    let body: any = {};
+    console.log(e.target.value, item, "substatus");
+    body = {
+      status: item?.status,
+      subStatus: e.target.value,
+    };
+    // console.log(body, "body of cancelsamples api");
+    phleboservice
+      .cancelSample(body, item?.sampleCollectionItemId)
+      .then((response: any) => {})
+      .catch((err) => {
+        const message = `Error Updating fulfillment status`;
+        // toast.error(message);
+      });
+
+    console.log(body, "body of cancelsamples api");
+    console.log(getOrders, "getOrders");
+    setSelectedTests([]);
+    // AllTestSamples();
+    // AllTestSamples();
+  };
+
+  const cancelledSubStatus = (e: any, item: any) => {
+    let body: any = {};
+    console.log(e.target.value, item, "substatus");
+    body = {
+      status: item?.status,
+      subStatus: e.target.value,
+    };
+    // console.log(body, "body of cancelsamples api");
+    phleboservice
+      .cancelSample(body, item?.sampleCollectionItemId)
+      .then((response: any) => {})
+      .catch((err) => {
+        const message = `Error Updating fulfillment status`;
+        // toast.error(message);
+      });
+
+    console.log(body, "body of cancelsamples api");
+    console.log(getOrders, "getOrders");
+    setSelectedTests([]);
+    // AllTestSamples();
+    // AllTestSamples();
+  };
+
+  const saveSubstatus = () => {
     AllTestSamples();
   };
 
@@ -564,14 +614,14 @@ function LabSampleCollection() {
               </div>
 
               <div className="sm:col-span-1">
-              <button
-                        // onClick={() => saveSubstatus()}
-                        type="button"
-                        // onClick={createOrder}
-                        className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                      >
-                        Save Substatus
-                      </button>
+                <button
+                  onClick={() => saveSubstatus()}
+                  type="button"
+                  // onClick={createOrder}
+                  className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                >
+                  Save Substatus
+                </button>
               </div>
             </div>
           </div>
@@ -676,6 +726,10 @@ function LabSampleCollection() {
                       {currentPostInPage?.length
                         ? currentPostInPage.map((contest: any, idx: any) => (
                             <tr key={idx}>
+                              {console.log(
+                                currentPostInPage,
+                                "currentPostInPage"
+                              )}
                               <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.status == "cancelled" ||
                                 contest?.status == "sample collected" ? (
@@ -737,36 +791,80 @@ function LabSampleCollection() {
                                   {contest?.status}
                                 </span>
                               </td>
-                              {contest?.status=="pending"?<td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                <div className="ml-1 mt-1">
-                                <select 
-                                className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                 name="substatus" id="substatus">
-                                <option value="Select Substatus">Select Substatus</option>
-                                  <option value="Customer didnot turn up">Customer absent</option>
-                                  <option value="Customer Biologically not ready">Customer not ready</option>
-                                  <option value="Machine Issue">Machine Issue</option>
-                                </select>
+                              {contest?.statusLog[contest?.statusLog.length - 1]
+                                .subStatus ? (
+                                  <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                {contest?.statusLog[
+                                  contest?.statusLog?.length - 1
+                                ].subStatus}
+                              </td>
+                                
+                              ) : (
+                                <div>
+                                  {contest?.status == "pending" ? (
+                                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                      <div className="ml-1 mt-1">
+                                        <select
+                                          className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                          name="substatus"
+                                          id="substatus"
+                                          onChange={(e) =>
+                                            pendingSubStatus(e, contest)
+                                          }
+                                        >
+                                          <option value="Select Substatus">
+                                            Select Substatus
+                                          </option>
+                                          <option value="Customer didnot turn up">
+                                            Customer absent
+                                          </option>
+                                          <option value="Customer Biologically not ready">
+                                            Customer not ready
+                                          </option>
+                                          <option value="Machine Issue">
+                                            Machine Issue
+                                          </option>
+                                        </select>
+                                      </div>
+                                    </td>
+                                  ) : null}
+                                  {contest?.status == "cancelled" ? (
+                                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                      <div className="ml-1 mt-1">
+                                        <select
+                                          className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                          name="substatus"
+                                          id="substatus"
+                                          onChange={(e) =>
+                                            cancelledSubStatus(e, contest)
+                                          }
+                                        >
+                                          <option value="Select Substatus">
+                                            Select Substatus
+                                          </option>
+                                          <option value="Customer Consented">
+                                            Consent was given
+                                          </option>
+                                          <option value="Machine/Equipment Down">
+                                            Equipment Down
+                                          </option>
+                                          {/* <option value="Machine Issue">Machine Issue</option> */}
+                                        </select>
+                                      </div>
+                                    </td>
+                                  ) : null}
+                                  {contest?.status == "sample collected" ? (
+                                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                      <div className="ml-1 mt-1">completed</div>
+                                    </td>
+                                  ) : null}
                                 </div>
-                              </td>:null }
-                              {contest?.status=="cancelled"?<td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                              <div className="ml-1 mt-1">
-                                <select 
-                                className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                 name="substatus" id="substatus">
-                                <option value="Select Substatus">Select Substatus</option>
-                                  <option value="Customer Consented">Consent not given</option>
-                                  <option value="Machine/Equipment Down">Equipment Down</option>
-                                  {/* <option value="Machine Issue">Machine Issue</option> */}
-                                </select>
-                                </div>
-                              </td>: null }
-                              {contest?.status=="sample collected"?<td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                              <div className="ml-1 mt-1">
-                               completed
-                                </div>
-                              </td>: null }
-                              
+                              )}
+                              {/* 
+                               <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                             {contest?.[0]?.statusLog?.[2]?.subStatus}
+                             {console.log(contest?.statusLog?.[2]?.subStatus,"substatus")}
+                              </td> */}
                               <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleId}
                               </td>
