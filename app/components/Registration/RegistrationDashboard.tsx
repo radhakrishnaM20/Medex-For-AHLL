@@ -1620,7 +1620,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         };
 
 
-        if (yearAge > 3) {
+        if (yearAge >= 3) {
           setIsThreeYearsOlder(true);
           setAgeDay(dateAge);
           setAgeMonth(monthAge);
@@ -2966,7 +2966,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age is years"
-                                    disabled={disabled}
+                                    disabled={disabled || babyField}
+                                    max={new Date()}
                                     id="age"
                                     onChange={(e: any) => {
                                       (e.target.value) <= 125 ? (setAgeYear(e.target.value),
