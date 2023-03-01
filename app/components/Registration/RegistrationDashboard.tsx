@@ -1555,7 +1555,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const diffYears = Math.floor(diffMonths / 12);
 
     setAgeDay(diffDays);
-    setAgeMonth(diffMonths);
+    // setAgeMonth(diffMonths);
     setAgeYear(0);
     setIsDateAuthentic(true)
   };
@@ -1625,8 +1625,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         let TotalDays = Math.ceil(difference / (1000 * 3600 * 24));
         
         console.log(date_1,date_2,difference,-(TotalDays),'date calculatkion')
+        console.log(monthAge,'age on months')
 
-        if((-(TotalDays)) <90 ) {
+        if((-(TotalDays)) <=90 ) {
               let age= -1 * TotalDays
               setAgeDay(age)
               setAgeMonth()
@@ -1647,14 +1648,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           getMonthsForBelowThreeYears(dob);
           // dateAge = 0;
           setAgeDay(dateAge);
+          console.log('omint in conditino',monthAge)
           console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", dateAge)
 
-          monthAge = yearAge * 12 + monthAge;
-          console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", monthAge)
-          setAgeMonth(monthAge);
-          setAgeYear(0);
-          setIsDateAuthentic(true);
-          return;
+
+
+         const  monthBelowThirtySix = yearAge * 12 + monthAge;
+
+         if(monthBelowThirtySix<=36){
+
+           console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", monthAge)
+           setAgeMonth(monthBelowThirtySix);
+           setAgeYear(0);
+           setIsDateAuthentic(true);
+           return;
+          }else{
+            setAgeMonth(monthAge);
+            setAgeYear(yearAge);
+            setIsDateAuthentic(true);
+            return;
+
+         }
+          
         }
       }
     }
@@ -2959,6 +2974,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </>
                     )
                     )}
+                    {console.log(babyField,'baby field status')}
                     {babyField ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
@@ -3046,7 +3062,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //       : 0
                                       // }
                                       value={!ageMonth ? '' : ageMonth}
-                                    />
+                                      // value={!ageMonth ? '' : ageMonth}
+                                      />
                                   </div>
                                 )}
                                 name="age"
