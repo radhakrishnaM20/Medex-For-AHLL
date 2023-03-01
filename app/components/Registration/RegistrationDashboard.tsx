@@ -1619,8 +1619,25 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           days: dateAge
         };
 
+        let date_1 = new Date(dob);
+        let date_2 = new Date();
+        let difference = date_1.getTime() - date_2.getTime();
+        let TotalDays = Math.ceil(difference / (1000 * 3600 * 24));
+        
+        console.log(date_1,date_2,difference,-(TotalDays),'date calculatkion')
 
-        if (yearAge > 3) {
+        if((-(TotalDays)) <90 ) {
+              let age= -1 * TotalDays
+              setAgeDay(age)
+              setAgeMonth()
+                  
+                      setIsThreeYearsOlder(false);
+                      getMonthsForBelowThreeYears(dob);
+                      // dateAge = 0;
+
+                      setIsDateAuthentic(true);
+                      return;
+        }else if (yearAge > 3) {
           setIsThreeYearsOlder(true);
           setAgeDay(dateAge);
           setAgeMonth(monthAge);
