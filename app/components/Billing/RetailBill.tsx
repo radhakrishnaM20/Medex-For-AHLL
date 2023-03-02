@@ -2625,12 +2625,7 @@ const RetailBill = () => {
             />
             </div>
 
-            {apiSchemaData?.status === MedexOrderStatus.CLOSED ? 
-            <GenericDocUpload
-            ApiData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
-            /> : null  
-            }
+           
 
           <div>
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
