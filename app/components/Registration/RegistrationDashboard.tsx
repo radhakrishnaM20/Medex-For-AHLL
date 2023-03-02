@@ -453,9 +453,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
   const cancelButtonFun = () => {
     if (router?.query?.prismUHId) {
-      router.push(`/ customer / ${schemaData.medexUID}`);
+      router.push(`/customer/${schemaData.medexUID}`);
     } else {
-      router.push(`/ home`);
+      router.push(`/home`);
     }
   };
 
@@ -1135,7 +1135,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
-        setRoute(`/ customer / ${medexUID} `);
+        setRoute(`/customer/${medexUID}`);
       } else {
         generateUHID(prismPreference);
         if (schemaData?.appUserInfo?.firstName?.length) {
@@ -1555,7 +1555,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const diffYears = Math.floor(diffMonths / 12);
 
     setAgeDay(diffDays);
-    setAgeMonth(diffMonths);
+    // setAgeMonth(diffMonths);
     setAgeYear(0);
     setIsDateAuthentic(true)
   };
@@ -1574,9 +1574,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     else {
       let nowEpoch = moment(new Date().toISOString().slice(0, 16)).unix();
+      console.log("nowEpoch",nowEpoch)
       let DeathDateTime = moment(dob).unix();
+      console.log("DeathDate",DeathDateTime)
       if (nowEpoch < DeathDateTime) {
         setTitleDatavalue("Future dates are not allowed");
+        DeathDateTime = null;
+        nowEpoch = null;
         setOpen(true);
       }
       else {
@@ -1619,8 +1623,26 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           days: dateAge
         };
 
+        let date_1 = new Date(dob);
+        let date_2 = new Date();
+        let difference = date_1.getTime() - date_2.getTime();
+        let TotalDays = Math.ceil(difference / (1000 * 3600 * 24));
+        
+        console.log(date_1,date_2,difference,-(TotalDays),'date calculatkion')
+        console.log(monthAge,'age on months')
 
-        if (yearAge >= 3) {
+        if((-(TotalDays)) <=90 ) {
+              let age= -1 * TotalDays
+              setAgeDay(age)
+              setAgeMonth()
+                  
+                      setIsThreeYearsOlder(false);
+                      getMonthsForBelowThreeYears(dob);
+                      // dateAge = 0;
+
+                      setIsDateAuthentic(true);
+                      return;
+        }else if (yearAge > 3) {
           setIsThreeYearsOlder(true);
           setAgeDay(dateAge);
           setAgeMonth(monthAge);
@@ -1630,14 +1652,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           getMonthsForBelowThreeYears(dob);
           // dateAge = 0;
           setAgeDay(dateAge);
+          console.log('omint in conditino',monthAge)
           console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", dateAge)
 
-          monthAge = yearAge * 12 + monthAge;
-          console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", monthAge)
-          setAgeMonth(monthAge);
-          setAgeYear(0);
-          setIsDateAuthentic(true);
-          return;
+
+
+         const  monthBelowThirtySix = yearAge * 12 + monthAge;
+
+         if(monthBelowThirtySix<=36){
+
+           console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", monthAge)
+           setAgeMonth(monthBelowThirtySix);
+           setAgeYear(0);
+           setIsDateAuthentic(true);
+           return;
+          }else{
+            setAgeMonth(monthAge);
+            setAgeYear(yearAge);
+            setIsDateAuthentic(true);
+            return;
+
+         }
+          
         }
       }
     }
@@ -2141,6 +2177,31 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
   console.log(isDateAuthentic, "hbdtdthshtd")
 
+  const getValidMobileNumber = () => {
+    var regex = /^[0-9]*$/;
+    let isValid = regex.test(router?.query?.userPhoneNumber
+      ? router?.query?.userPhoneNumber
+      : schemaData?.appUserInfo?.mobileNumber);
+    if (isValid === true) {
+      return router?.query?.userPhoneNumber
+        ? router?.query?.userPhoneNumber
+        : schemaData?.appUserInfo?.mobileNumber
+    } else {
+      getValidUHIDNumber()
+    }
+  }
+  const getValidUHIDNumber = () => {
+    var regex = /^[a-zA-Z0-9.]*$/;
+    let isValid = regex.test(router?.query?.prismUhid
+      ? router?.query?.prismUhid
+      : schemaData?.prismUhid);
+    if (isValid === true) {
+      return router?.query?.prismUhid
+        ? router?.query?.prismUhid
+        : schemaData?.prismUHID
+    }
+  }
+
   const AgeValidationFunForMonth = (e: any) => {
     setOpen(false)
     if (e.target.value <= 12) {
@@ -2148,11 +2209,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       calculateDOBByMonth(e);
 
 
-      if (ageYear <= 124 && e.target.value <= 12) {
-        ageYear <= 124 && e.target.value <= 12 ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
-          setOpen(true), setAgeDay(0))
-      } else {
-        if (ageYear <= 125 && e.target.value >= 0) {
+      if (ageYear <= 124 && e.target.value <= 12 && ageDay >= 0 ) {
+        ageYear <= 124 && e.target.value <= 12 && ageDay >= 0 ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+          setOpen(true))
+      } else if (ageYear <= 125 && e.target.value >= 0 && ageDay >= 0) {
           setAgeMonth(0)
           setAgeDay(0)
           setTitleDatavalue("You cannot enter month value")
@@ -2165,7 +2225,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           setOpen(true)
 
         }
-      }
+        
+        
+        if (ageYear <= 124 && ageDay >= 31 && e.target.value >= 11) {
+          // setAgeMonth(e.target.value)
+          // setAgeDay(0)
+          setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year")
+          setOpen(true)
+
+        }
+        
+      
     }
     else {
       setTitleDatavalue("Months should not be more then 12"),
@@ -2175,32 +2245,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   }
 
-  const getValidMobileNumber = () => {
-    var regex = /^[0-9]*$/;
-    let isValid = regex.test(router?.query?.userPhoneNumber
-      ? router?.query?.userPhoneNumber
-      : schemaData?.appUserInfo?.mobileNumber);
-      if(isValid===true)
-      {
-        return router?.query?.userPhoneNumber
-        ? router?.query?.userPhoneNumber
-        : schemaData?.appUserInfo?.mobileNumber
-      }else{
-        getValidUHIDNumber()
-      }
-  }
-  const getValidUHIDNumber = () => {
-    var regex = /^[a-zA-Z0-9.]*$/;
-    let isValid = regex.test(router?.query?.prismUhid
-      ? router?.query?.prismUhid
-      : schemaData?.prismUhid);
-      if(isValid===true)
-      {
-        return router?.query?.prismUhid
-        ? router?.query?.prismUhid
-        : schemaData?.prismUHID
-      }
-  }
+
 
   const AgeValidationFunForDay = (e: any) => {
     setOpen(false)
@@ -2231,6 +2276,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setAgeDay(0)
 
       }
+      //  if (ageYear <= 124 && ageMonth >= 11 && e.target.value >= 31) {
+      //   setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
+      //   setOpen(true)
+      //   setAgeDay(0)
+
+      // }
 
 
     } else {
@@ -2760,6 +2811,67 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
                     {router?.query?.prismUHId ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <div className="flex justify-between w-full">
+                          <div className="flex-col">
+                            <label
+                              htmlFor="date-of-birth"
+                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            >
+                              Date of Birth
+                              <span className="text-red-700">*</span>
+                            </label>
+                            <Controller
+                              render={({ field }) => (
+                                <input
+                                  {...field}
+                                  type="date"
+                                  name="dobInEpoch"
+                                  disabled={disabled}
+                                  id="dateEnd"
+                                  max={new Date().toISOString().split("T")[0]}
+                                  onChange={(e) => {
+                                    e.target.value <= new Date() ? (getAge(e.target.value),
+                                      setIsDateAuthentic(true),
+                                      setGeneralDetails({
+                                        ...generalDetails,
+                                        dob: e.target.value,
+                                        dobInEpoch: moment(
+                                          e.target.value
+                                        ).unix(),
+                                      })) : (setTitleDatavalue("Future dates are not allowed"),
+                                        setOpen(true));
+                                    field.onChange(
+                                      moment(e.target.value).unix()
+                                    );
+                                  }}
+
+                                  value={dateValue}
+                                  onBlur={(e) => AgeValidationFun(e)}
+                                  className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                />
+                              )}
+                              name="dobInEpoch"
+                              control={control}
+                              rules={{ required: true }}
+                            />
+                            {errors.dobInEpoch &&
+                              errors.dobInEpoch.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-sm pt-3"
+                                >
+                                  Date of Birth is required
+                                </p>
+                              )}
+                          </div>
+                          <div className="flex-col">
+                            <input className="ml-4" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
+                          </div>
+                        </div>
+                      </div>
+                    ) : (newDateSelected ? (
+                      <>
+                        <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                           <div className="flex justify-between w-full">
                             <div className="flex-col">
                               <label
@@ -2769,17 +2881,21 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 Date of Birth
                                 <span className="text-red-700">*</span>
                               </label>
+
                               <Controller
                                 render={({ field }) => (
                                   <input
                                     {...field}
                                     type="date"
                                     name="dobInEpoch"
+                                    value={dateValue}
                                     disabled={disabled}
+                                    //id="dobInEpoch"
                                     id="dateEnd"
                                     max={new Date().toISOString().split("T")[0]}
                                     onChange={(e) => {
-                                      e.target.value <= new Date() ? (getAge(e.target.value),
+                                      // CalculateDOB(e.target.value),
+                                      getAge(e.target.value),
                                         setIsDateAuthentic(true),
                                         setGeneralDetails({
                                           ...generalDetails,
@@ -2787,24 +2903,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           dobInEpoch: moment(
                                             e.target.value
                                           ).unix(),
-                                        })) : (setTitleDatavalue("Future dates are not allowed"),
-                                          setOpen(true));
-                                      field.onChange(
-                                        moment(e.target.value).unix()
-                                      );
+                                        }),
+                                        setNewDateSelected(false)
                                     }}
-
-                                    value={dateValue}
                                     onBlur={(e) => AgeValidationFun(e)}
                                     className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                   />
                                 )}
                                 name="dobInEpoch"
                                 control={control}
-                                rules={{ required: true }}
+                                rules={{ required: dateValue ? false : true }}
                               />
-                              {errors.dobInEpoch &&
-                                errors.dobInEpoch.type === "required" && (
+                              {errors.dateValue &&
+                                errors.dateValue.type === "required" && (
                                   <p
                                     role="alert"
                                     className="text-red-500 text-sm pt-3"
@@ -2817,134 +2928,75 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <input className="ml-4" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
                             </div>
                           </div>
-                      </div>
-                    ) : (newDateSelected ? (
-                      <>
-                        <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <div className="flex justify-between w-full">
-                              <div className="flex-col">
-                                <label
-                                  htmlFor="date-of-birth"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Date of Birth
-                                  <span className="text-red-700">*</span>
-                                </label>
-
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="date"
-                                      name="dobInEpoch"
-                                      value={dateValue}
-                                      disabled={disabled}
-                                      //id="dobInEpoch"
-                                      id="dateEnd"
-                                      max={new Date().toISOString().split("T")[0]}
-                                      onChange={(e) => {
-                                        // CalculateDOB(e.target.value),
-                                        getAge(e.target.value),
-                                          setIsDateAuthentic(true),
-                                          setGeneralDetails({
-                                            ...generalDetails,
-                                            dob: e.target.value,
-                                            dobInEpoch: moment(
-                                              e.target.value
-                                            ).unix(),
-                                          }),
-                                          setNewDateSelected(false)
-                                      }}
-                                      onBlur={(e) => AgeValidationFun(e)}
-                                      className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    />
-                                  )}
-                                  name="dobInEpoch"
-                                  control={control}
-                                  rules={{ required: dateValue ? false : true }}
-                                />
-                                {errors.dateValue &&
-                                  errors.dateValue.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-sm pt-3"
-                                    >
-                                      Date of Birth is required
-                                    </p>
-                                  )}
-                              </div>
-                              <div className="flex-col">
-                                <input className="ml-4" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
-                              </div>
-                            </div>
                         </div>
                       </>
                     ) : (
                       <>
                         <div className="relative  col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <div className="flex justify-between w-full">
-                              <div className="flex-col">
-                                <label
-                                  htmlFor="date-of-birth"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Date of Birth
-                                  <span className="text-red-700">*</span>
-                                </label>
+                          <div className="flex justify-between w-full">
+                            <div className="flex-col">
+                              <label
+                                htmlFor="date-of-birth"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Date of Birth
+                                <span className="text-red-700">*</span>
+                              </label>
 
-                                <Controller
-                                  render={({ field }) => (
+                              <Controller
+                                render={({ field }) => (
 
-                                    <input
-                                      {...field}
-                                      type="date"
-                                      name="dobInEpoch"
-                                      //value={dateValue}
-                                      //id="dobInEpoch"
-                                      required
-                                      id="dateEnd"
-                                      disabled={disabled}
-                                      max={new Date().toISOString().split("T")[0]}
-                                      onChange={(e) => {
-                                        getAge(e.target.value),
-                                          setIsDateAuthentic(true),
-                                          setGeneralDetails({
-                                            ...generalDetails,
-                                            dob: e.target.value,
-                                            dobInEpoch: moment(
-                                              e.target.value
-                                            ).unix(),
-                                          })
+                                  <input
+                                    {...field}
+                                    type="date"
+                                    name="dobInEpoch"
+                                    //value={dateValue}
+                                    //id="dobInEpoch"
+                                    required
+                                    id="dateEnd"
+                                    disabled={disabled}
+                                    max={new Date().toISOString().split("T")[0]}
+                                    onChange={(e) => {
+                                      getAge(e.target.value),
+                                        setIsDateAuthentic(true),
+                                        setGeneralDetails({
+                                          ...generalDetails,
+                                          dob: e.target.value,
+                                          dobInEpoch: moment(
+                                            e.target.value
+                                          ).unix(),
+                                        })
 
-                                        //  field.value = { dateValue }
-                                      }}
-                                      onBlur={(e) => AgeValidationFun(e)}
-                                      //  
-                                      className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    />
-                                  )}
-                                  name="dobInEpoch"
-                                  control={control}
-                                  rules={{ required: dateValue ? false : true }}
-                                />
-                                {errors.dateValue &&
-                                  errors.dateValue.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-sm pt-3"
-                                    >
-                                      Date of Birth is required
-                                    </p>
-                                  )}
-                              </div>
-                              <div className="flex-col">
-                                <input className="" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
-                              </div>
+                                      //  field.value = { dateValue }
+                                    }}
+                                    onBlur={(e) => AgeValidationFun(e)}
+                                    //  
+                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )}
+                                name="dobInEpoch"
+                                control={control}
+                                rules={{ required: dateValue ? false : true }}
+                              />
+                              {errors.dateValue &&
+                                errors.dateValue.type === "required" && (
+                                  <p
+                                    role="alert"
+                                    className="text-red-500 text-sm pt-3"
+                                  >
+                                    Date of Birth is required
+                                  </p>
+                                )}
                             </div>
+                            <div className="flex-col">
+                              <input className="" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
+                            </div>
+                          </div>
                         </div>
                       </>
                     )
                     )}
+                    {console.log(babyField,'baby field status')}
                     {babyField ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
@@ -3033,7 +3085,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //       : 0
                                       // }
                                       value={!ageMonth ? '' : ageMonth}
-                                    />
+                                      // value={!ageMonth ? '' : ageMonth}
+                                      />
                                   </div>
                                 )}
                                 name="age"
@@ -3071,8 +3124,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //     calculateDOBByDay(e);
                                       // }}
                                       onChange={(e: any) => {
-                                        e.target.value <= 30 ? (setAgeDay(e.target.value),
-                                          calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 30"),
+                                        e.target.value <= 90 ? (setAgeDay(e.target.value),
+                                          calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 90"),
                                             setOpen(true))
                                       }}
                                       id="age"
@@ -3596,11 +3649,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               </button>
                             </div>
 
-                            : (
+                            : schemaData?.appUserInfo?.communication.isEmailVerified ? (
 
                               schemaData?.appUserInfo?.communication?.isEmailVerified !== false && router?.query?.prismUHId ?
                                 <p className="text-xs py-3 text-lime-500">Verified Email</p>
-                                : null)
+                                : null) : null
                         }
                         {errors.emailId &&
                           errors.emailId.type === "required" && (

@@ -1,3 +1,8 @@
+
+const PrescribedInfo={
+  doctorId:"",
+  doctorName:""
+}
 export const ordersSchema = {
   orderDisplayId: "",
   clientId: "",
@@ -96,6 +101,8 @@ export const ordersSchema = {
     },
   
   payments: [],
+  prescribedInfo:PrescribedInfo,
+
   supportedDocuments: [],
   orderType: "",
   medexorderId: "",
