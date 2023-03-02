@@ -454,9 +454,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
   const cancelButtonFun = () => {
     if (router?.query?.prismUHId) {
-      router.push(`/ customer / ${schemaData.medexUID}`);
+      router.push(`/customer/${schemaData.medexUID}`);
     } else {
-      router.push(`/ home`);
+      router.push(`/home`);
     }
   };
 
@@ -1136,7 +1136,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
-        setRoute(`/ customer / ${medexUID} `);
+        setRoute(`/customer/${medexUID}`);
       } else {
         generateUHID(prismPreference);
         if (schemaData?.appUserInfo?.firstName?.length) {
@@ -2874,7 +2874,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     );
                                   }}
 
-                                  value={dateValue? dateValue:''}
+                                  value={dateValue}
                                   onBlur={(e) => AgeValidationFun(e)}
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
@@ -2917,16 +2917,23 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     {...field}
                                     type="date"
                                     name="dobInEpoch"
-                                    value={dateValue ? dateValue : '' }
+                                    value={dateValue}
                                     disabled={disabled}
                                     //id="dobInEpoch"
                                     id="dateEnd"
                                     max={new Date().toISOString().split("T")[0]}
                                     onChange={(e) => {
-
                                       // CalculateDOB(e.target.value),
-                                      getAge(e.target.value)
-
+                                      getAge(e.target.value),
+                                        setIsDateAuthentic(true),
+                                        setGeneralDetails({
+                                          ...generalDetails,
+                                          dob: e.target.value,
+                                          dobInEpoch: moment(
+                                            e.target.value
+                                          ).unix(),
+                                        }),
+                                        setNewDateSelected(false)
                                     }}
                                     onBlur={(e) => AgeValidationFun(e)}
                                     className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -2979,10 +2986,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     disabled={disabled}
                                     max={new Date().toISOString().split("T")[0]}
                                     onChange={(e) => {
-                                      // alert(e.target.value),
+                                      getAge(e.target.value),
+                                        setIsDateAuthentic(true),
+                                        setGeneralDetails({
+                                          ...generalDetails,
+                                          dob: e.target.value,
+                                          dobInEpoch: moment(
+                                            e.target.value
+                                          ).unix(),
+                                        })
 
-                                      // CalculateDOB(e.target.value),
-                                      getAge(e.target.value)
+                                      //  field.value = { dateValue }
                                     }}
                                     onBlur={(e) => AgeValidationFun(e)}
                                     //  
@@ -3664,11 +3678,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               </button>
                             </div>
 
-                            : (
+                            : schemaData?.appUserInfo?.communication.isEmailVerified ? (
 
                               schemaData?.appUserInfo?.communication?.isEmailVerified !== false && router?.query?.prismUHId ?
                                 <p className="text-xs py-3 text-lime-500">Verified Email</p>
-                                : null)
+                                : null) : null
                         }
                         {errors.emailId &&
                           errors.emailId.type === "required" && (
