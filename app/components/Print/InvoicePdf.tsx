@@ -319,7 +319,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                 <div>:</div>
               </div>
               <div>
-                <div className="text-s capitalize font-serif">
+                <div className="text-s overflow-x-hidden capitalize font-serif">
                   {invoiceData?.customerInfo?.fullName
                     ? invoiceData?.customerInfo?.fullName
                     : "--"}
