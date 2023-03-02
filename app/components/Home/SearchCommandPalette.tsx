@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/rules-of-hooks */
 /* eslint-disable react/no-unknown-property */
 //@ts-nocheck
 
@@ -32,7 +33,6 @@ export const SearchCommandPalette = ({
   displayuserDetails
 }: any) => {
   const [query, setQuery] = useState("");
-
   const [open, setOpen] = useState(true);
   const [usersData, setUsersData] = useState([]);
   const [DpPhoto, SetDpPhoto] = useState();
@@ -50,9 +50,6 @@ export const SearchCommandPalette = ({
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [newRegistrationBtn, setNewRegistrationBtn] = useState(false);
   const router = useRouter();
-
-  console.log(router.query, 'router')
-  console.log("ssssssssssssssssssssssssss", primaryUser);
 
   const searchingHandler = async (event) => {
     setQuery(event.target.value);
@@ -205,6 +202,7 @@ export const SearchCommandPalette = ({
   const setRelationshipValue = (e: any) => {
     setRelation(e.target.value);
   }
+
   const goBackToDashboard = async (familyMember: any) => {
     //  setShow(false)
       if (primaryUser?.medexUID !== familyMember?.medexUID) {
@@ -255,16 +253,8 @@ export const SearchCommandPalette = ({
 
   }
 
-
-  // console.log(router,'router')
-
   const keyPressHandler = (e) => {
     e.preventDefault();
-
-    // if(event.key === 'Enter'){
-
-    // }
-    // alert(e);
   };
 
   return (
@@ -274,7 +264,7 @@ export const SearchCommandPalette = ({
         as={Fragment}
         afterLeave={() => setQuery("")}
         appear
-      >
+       >
         <Dialog as="div" className="relative z-10" onClose={() => close()}>
           <Transition.Child
             as={Fragment}
@@ -284,10 +274,9 @@ export const SearchCommandPalette = ({
             leave="ease-in duration-200"
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
-          >
+           >
             <div className="fixed inset-0 bg-gray-500 bg-opacity-25 transition-opacity" />
           </Transition.Child>
-
           <div className="fixed inset-0 z-10 overflow-y-auto p-4 sm:p-6 md:p-20">
             <Transition.Child
               as={Fragment}
@@ -443,7 +432,6 @@ export const SearchCommandPalette = ({
                                         <button
                                           type="button"
                                           onClick={(e) => {
-
                                             Router.push({
                                               pathname: "/Registrations/registrationDashboard",
                                               query: { userPhoneNumber: phnNumber, relation: relation, medexUID: primaryUser.medexUID },
@@ -766,7 +754,7 @@ export const SearchCommandPalette = ({
                   <div className="mt-5 sm:mt-6">
                     <button
                       type="button"
-                      className="inline-flex justify-center w-96 mx-12 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
+                      className="inline-flex justify-center w-80 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
                       onClick={() => {
                         setNoUserDialog(false);
                         Router.push({
