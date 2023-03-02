@@ -38,7 +38,7 @@ const BillAddItem = ({
   const [lastId, setLastId] = useState({ lastIndex: 0 });
   const [tempId, setTempId] = useState({ tempIndex: 0 });
   const [subFilterData, setSubFilterData] = useState<any>([]);
-  const [limit, setLimit] = useState(8);
+  const [limit, setLimit] = useState(20);
   const [loading, setLoading] = useState(false);
   const [searchKey, setSearchKey] = useState("");
 
@@ -85,9 +85,11 @@ const BillAddItem = ({
       //   .map((search) => search.item);
 
       setSkuFilterList(rateCardListDataHandler?.data?.skus);
-      setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20));
+      setSubFilterData([...subFilterData, ...rateCardListDataHandler?.data?.skus?.slice(0, (limit ? limit : 20))]);
+      setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
+      // setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20));
 
-      console.log(rateCardListDataHandler?.data?.skus, skuFilterList?.length,subFilterData?.length, "skuCode");
+      console.log(rateCardListDataHandler?.data?.skus,skuFilterList, skuFilterList?.length,subFilterData?.length, "skuCode");
       // setSubFilterData([
       //   ...subFilterData,
       //   ...rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20),
