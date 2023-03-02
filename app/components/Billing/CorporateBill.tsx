@@ -154,7 +154,7 @@ const CorporateBill = () => {
           medexOrder?.referralInfo?.contactInfo?.address;
 
         apiSchemaFormat.employerInfo = medexOrder?.employerInfo;
-        // apiSchemaData.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
+        apiSchemaData.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
 
         apiSchemaFormat.agreementInfo.agreementId =
           medexOrder?.agreementInfo?.agreementId;
