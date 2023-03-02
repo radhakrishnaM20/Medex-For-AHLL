@@ -44,8 +44,8 @@ const BillAddItem = ({
 
   let isEditable = apiData?.status
     ? apiData?.status === MedexOrderStatus.CLOSED ||
-      apiData?.status === MedexOrderStatus.PENDING ||
-      apiData?.status === MedexOrderStatus.CANCELLED
+    apiData?.status === MedexOrderStatus.PENDING ||
+    apiData?.status === MedexOrderStatus.CANCELLED
     : false;
 
   // const SkuList = async (e: any) => {
@@ -60,6 +60,7 @@ const BillAddItem = ({
 
   const preferenceList = async (e: any) => {
     // e.preventDefault();
+    // skuFilterList=[];
     setSkuFilterList([]);
     setSubFilterData([])
     setLoading(true)
@@ -74,6 +75,7 @@ const BillAddItem = ({
       const rateCardListDataHandler: any =
         await ratecardService.rateCardSkuByText(rateCardIdList, "", "", e);
       console.log(rateCardListDataHandler?.data?.skus, "skuCode");
+
       // const usingFuse = new Fuse(rateCardListDataHandler?.data?.skus, {
       //   keys: ["sku.skuCode", "sku.skuName"],
       //   includeScore: false,
@@ -83,11 +85,12 @@ const BillAddItem = ({
       //   .map((search) => search.item);
 
       setSkuFilterList(rateCardListDataHandler?.data?.skus);
-      setSubFilterData([
-        ...subFilterData,
-        ...rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20),
-      ]);
-     
+      setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20));
+      // setSubFilterData([
+      //   ...subFilterData,
+      //   ...rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20),
+      // ]);
+
     }
 
     setLoading(false)
@@ -108,31 +111,31 @@ const BillAddItem = ({
     } else {
       tableItemData
         ? tableItemData.map((res: any, idx: any) => {
-            console.log(res?.itemId, items?.skuId, `add another`);
-            compareId = res?.itemId;
+          console.log(res?.itemId, items?.skuId, `add another`);
+          compareId = res?.itemId;
 
-            //console.log(res?.itemId === items?.itemInfo?.itemId , res?.rateCardId===items?.rateCardId , apiData?.orderType===MedexOrderType.RETAIL,"Retail");
-            if (
-              res?.itemId === items?.skuId &&
-              res?.rateCardId === items?.rateCardId
-            ) {
-              itemStatus = true;
-              const delconfirm = confirm(
-                "Are you sure want to Add Another ...!"
-              );
-              if (delconfirm) {
-                tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-              }
-            } else if (res?.itemId === items.skuId) {
-              itemStatus = true;
-              const delconfirm = confirm(
-                "Are you sure want to Add Another ...!"
-              );
-              if (delconfirm) {
-                tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
-              }
+          //console.log(res?.itemId === items?.itemInfo?.itemId , res?.rateCardId===items?.rateCardId , apiData?.orderType===MedexOrderType.RETAIL,"Retail");
+          if (
+            res?.itemId === items?.skuId &&
+            res?.rateCardId === items?.rateCardId
+          ) {
+            itemStatus = true;
+            const delconfirm = confirm(
+              "Are you sure want to Add Another ...!"
+            );
+            if (delconfirm) {
+              tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
             }
-          })
+          } else if (res?.itemId === items.skuId) {
+            itemStatus = true;
+            const delconfirm = confirm(
+              "Are you sure want to Add Another ...!"
+            );
+            if (delconfirm) {
+              tableItemData[idx].quantity = tableItemData[idx].quantity + 1;
+            }
+          }
+        })
         : null;
       if (!itemStatus) {
         const group: any = {
@@ -257,10 +260,10 @@ const BillAddItem = ({
     console.log(lastId, tempId?.tempIndex, "arrow");
   };
   const saerchingSkuFromSearchBar = (e: any) => {
-    if (e.target.value) {
+    if (e.target.value?.length > 2) {
       preferenceList(e.target.value);
     }
-    if(e.target.value.length<1){
+    if (e.target.value.length < 1) {
       setSkuFilterList([])
       setSubFilterData([])
     }
@@ -274,15 +277,15 @@ const BillAddItem = ({
           Search and Add an Item
         </h3>
         <div className="relative col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
-          
-            <input
-              type="text"
-              placeholder="Search by items..."
-              className="border pl-4 w-96 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-              onChange={(e: any) => saerchingSkuFromSearchBar(e)}
-              value={searchKey}
-            />
-          
+
+          <input
+            type="text"
+            placeholder="Search by items..."
+            className="border pl-4 w-96 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+            onChange={(e: any) => saerchingSkuFromSearchBar(e)}
+            value={searchKey}
+          />
+
           {loading ? <Loader loading={loading} /> : null}
           {subFilterData?.length ? (
             <div
@@ -317,29 +320,29 @@ const BillAddItem = ({
                 <table className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 ">
                   <thead></thead>
                   <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl ">
-                   
+
                     {subFilterData?.map((item: any, index: any) => {
-                      if(item?.sku?.packageCategory==='corporate' ){
+                      if (item?.sku?.packageCategory === 'corporate') {
                         null
-                      }else{
+                      } else {
                         return <tr
-                        key={index}
-                        onClick={() => addFilteredItems(item)}
-                        className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
-                      >
-                        <td className="pb-2 ml-4 tracking-wide pl-4 ">
-                          <div>
-                            <p>
-                              {item?.sku?.skuName
-                                ? item?.sku?.skuName
-                                : item?.skuName}
-                            </p>
-                            <p>
-                              {item?.rateCardName ? item?.rateCardName : null}
-                            </p>
-                          </div>
-                        </td>
-                      </tr>
+                          key={index}
+                          onClick={() => addFilteredItems(item)}
+                          className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
+                        >
+                          <td className="pb-2 ml-4 tracking-wide pl-4 ">
+                            <div>
+                              <p>
+                                {item?.sku?.skuName
+                                  ? item?.sku?.skuName
+                                  : item?.skuName}
+                              </p>
+                              <p>
+                                {item?.rateCardName ? item?.rateCardName : null}
+                              </p>
+                            </div>
+                          </td>
+                        </tr>
                       }
                     })}
                   </tbody>
