@@ -58,12 +58,12 @@ const GenericDocUpload = ({
         className="underline text-blue-800 mr-2 cursor-pointer ml-5"
         onClick={() => uploadHandler() }
         >Upload Generic Documents</button>
+    {ApiData?.genericDocumentsUpload?.length > 0 ? (
       <div
         className="mt-2 p-2 w-full ml-2"
         onMouseEnter={() => setShowDocuments(true)}
         onMouseLeave={() => setShowDocuments(false)}
       >
-        {ApiData?.genericDocumentsUpload?.length > 0 ? (
           <div className="sm:col-span-1 -ml-9 w-full pl-9 pt-2">
             <div className="sm:col-span-3">
               <dt className="text-sm font-medium text-gray-500">
@@ -116,8 +116,9 @@ const GenericDocUpload = ({
               </div>
             </div>
           </div>
-        ) : null}
       </div>
+              ) : null}
+
       <div>
         <GenericDocUploadDialogbox 
         showUploadDialog = {showUploadDialog}
