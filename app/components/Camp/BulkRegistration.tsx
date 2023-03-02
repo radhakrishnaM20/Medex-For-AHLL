@@ -178,13 +178,13 @@ function BulkRegistration() {
       </h1>
       <div className="md:flex md:items-center mb-6 ml-10">
         <button
-          className="md:w-1/3 ml-40 mr-20  bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5"
+          className=" ml-40 mr-20  bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5"
           onClick={() => exportToCSV()}
         >
-          Download Format
+          Download Camp Sample Format
         </button>
         <button
-          className=" md:w-1/3  bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5"
+          className=" bg-shadow-md bg-green-900 text-white p-2  text-center font-bold mb-5"
           onClick={() => exportToCSV()}
         >
           Agreement Format

@@ -455,12 +455,12 @@ function LeadsDashboard(medexUid: any) {
                       >
                         Prescribed Doctor
                       </th>
-                      {/* <th
+                       <th
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Department
-                      </th> */}
+                      </th> 
                       <th
                         scope="col"
                         className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -524,11 +524,11 @@ function LeadsDashboard(medexUid: any) {
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.careProviderInfo?.fullName
                               ? res?.careProviderInfo?.fullName
-                              : "--"}
+                              : "Not Available"}
                           </td>
-                          {/* <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.Departmnet}
-                          </td> */}
+                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.Departmnet ? res?.Department : "Not Available"}
+                          </td> 
                           <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {moment(res?.preferedTime * 1000).format(
                               "HH:MM DD MM YYYY"

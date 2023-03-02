@@ -523,8 +523,9 @@ const CreditNotePdf = ({
                 </tr>
               </tbody>
             </table>
-            <div className="flex mt-6">
-              <div className="">
+            <div className="flex m-2">
+              <div className="flex">
+              <div className="ml-4">
                 <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
                   Total Amount
                 </div>
@@ -540,11 +541,7 @@ const CreditNotePdf = ({
                   :
                 </div>
               </div>
-              {/* {creditNote?.lineItems?.map((item: any, index: number) => (
-                  item?.itemId === (selectedCreditNoteItemId ?  selectedCreditNoteItemId :localStorage?.creditNoteItemId)
-
-                  ? */}
-              <div className="ml-2">
+              <div className="">
                 <div className="text-s text-right font-serif text-gray-600 ml-4">
                   {creditNote?.totalAmount ? creditNote?.totalAmount : "--"}
                 </div>
@@ -553,9 +550,7 @@ const CreditNotePdf = ({
                   {/* {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"} */}
                 </div>
               </div>
-
-              {/* :null
-           ))}    */}
+              </div>
             </div>
           </div>
           <div className="flex justify-between mt-10">
