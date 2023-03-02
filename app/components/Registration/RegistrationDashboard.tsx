@@ -2599,7 +2599,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               name="firstName"
                               maxlength="50"
                               pattern="^[a-zA-Z' ]*$"
-                              maxLength="50"
                               onChangeCapture={(e) => getPatientName(e)}
                               id="firstName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3564,7 +3563,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
                               id="email-address"
                               autoComplete="email"
-                              maxlength="50"
+                              maxlength="75"
                               placeholder="Email"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               onChange={(e) => {
@@ -3598,7 +3597,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
                               disabled={disabled}
                               id="email-address"
-                              maxlength="50"
+                              maxlength="75"
                               autoComplete="email"
                               placeholder="Email"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3679,7 +3678,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             value={field?.value}
                             {...setSearchLocation(field?.value)}
                             id="location"
-                            maxlength="250"
+                            maxlength="150"
                             type="text"
                             name="location"
                             autoComplete="location"
@@ -4156,7 +4155,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 id="location"
                                 {...setSearchPermanentLocation(field?.value)}
                                 type="text"
-                                maxlength="50"
+                                maxlength="150"
                                 name="location"
                                 autoComplete="location"
                                 placeholder="Location"
@@ -5241,9 +5240,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     {...field}
                                     id="addressAsPerPassportNumber"
                                     type="text"
-                                    maxlength="300"
+                                    maxlength="150"
                                     name="addressAsPerPassportNumber"
-                                    //pattern="^[0-9]+$"
                                     autoComplete="addressAsPerPassportNumber"
                                     value={field.value}
                                     placeholder="Address as per Passport"
@@ -5330,10 +5328,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                                 <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                                               </svg>
                                               <span className="pl-2 text-xs">Add Documents for International Customer</span>
-
-
-
-
                                               <input
                                                 type="file"
                                                 className="hidden"
@@ -5407,7 +5401,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     type="text"
                                     maxlength="50"
                                     name="policeBatchNumber"
-                                    //pattern="^[a-zA-Z]+$"
                                     value={field.value}
                                     autoComplete="policeBatchNumber"
                                     placeholder="Police batch number"
@@ -5970,7 +5963,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="nextToKinAddress"
                             type="text"
-                            maxlength="300"
+                            maxlength="150"
                             name="nextToKinAddress"
                             autoComplete="nextToKinAddress"
                             placeholder="Kin Address"
@@ -5996,6 +5989,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="mothersName"
                             type="text"
                             name="mothersName"
+                            maxLength="50"
                             placeholder="Mother's Maiden Name"
                             // pattern="^[a-zA-Z]+$"
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -6041,7 +6035,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           id="Sponsor"
                           name="Sponsor"
                           type="text"
-                          //maxLength={6}
                           placeholder="Sponsor"
                           onChange={(e: any) => filteringSerachForEmployer(e)}
                           className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
