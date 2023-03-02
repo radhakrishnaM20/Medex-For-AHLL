@@ -6,6 +6,8 @@ import moment from "moment";
 import GenericDocUpload from "./GenericDocUpload";
 import GenericDocumentsUpload from "./GenericDocumentsUpload";
 import ordersService from "../../services/orders.service";
+// import AlertMesseages from "../Camp/SingleRegistration";
+import DailogBox from "./DailogBox";
 
 const GenericDocUploadDialogbox = ({
     showUploadDialog,
@@ -15,9 +17,22 @@ const GenericDocUploadDialogbox = ({
 }: any) => {
 
     const [genericDocs, setGenericDocs] = useState([]); 
+    const [showAlert, setShowAlert] = useState(false);
+    const [alertMessage, setAlertMessage] = useState("");
 
     const submitHandler = () => {
-        ApiData.genericDocumentsUpload = genericDocs
+        if(genericDocs.length <= 0){
+            setShowAlert(true)
+            setAlertMessage("Please select documents.")
+        }
+        if (ApiData?.genericDocumentsUpload.length === 0) {
+            ApiData.genericDocumentsUpload = genericDocs
+        }
+        else{
+            genericDocs.map((doc: any) => {
+                ApiData.genericDocumentsUpload.push(doc)  
+            })
+        }
         setApiSchemaData(ApiData)
         setShowUploadDialog(false)
         updateOrderInfo()
@@ -25,7 +40,7 @@ const GenericDocUploadDialogbox = ({
 
     const updateOrderInfo = async () => {
         console.log (ApiData?.orderId,ApiData, "check data while call")
-        // ordersService.updateOrdersData(ApiData?.orderId, ApiData)
+        ordersService.createOrdersData(ApiData)
     }
     
     // ApiData.sponsorInfo = sponsorSchema
@@ -87,7 +102,15 @@ const GenericDocUploadDialogbox = ({
                         </Transition.Child>
                     </div>
                 </div>
+
+                {/* <DailogBox
+                open={showAlert}
+                setOpen={setShowAlert}
+                message={alertMessage}
+                /> */}
+
             </Dialog>
+           
         </Transition.Root>
     );
 };

@@ -63,12 +63,12 @@ const GenericDocUpload = ({
               <div className="py-2">
                 <table className="">
                   <tbody className="divide-y divide-gray-200 bg-white">
-                    {genericDocs?.map((uploadedFile: any) => (
+                    {ApiData?.genericDocumentsUpload?.map((uploadedFile: any) => (
                       <tr key={uploadedFile?.documentName}>
                         {/* <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                         {uploadedFile?.documentFor}
                       </td> */}
-                        <td className="w-8 px-3 py-4 text-sm text-gray-500">
+                        <td className="w-8 px-3 py-1 text-sm text-gray-500">
                           <div className="flex">
                             <PaperClipIcon
                               className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
