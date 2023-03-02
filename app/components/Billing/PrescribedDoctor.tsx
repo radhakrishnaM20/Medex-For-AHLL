@@ -58,8 +58,8 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
    
     setFilteredData([]);
   };
-  
 
+  console.log(ApiData,`context232`)
   return (
     <div className="grid grid-cols-4 py-4 px-4 border-b">
       <p className="col-span-1 text-lg pt-3">
@@ -71,7 +71,14 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
       
           <div className="sm:col-span-2">
             <Combobox
-              
+               disabled={
+                ApiData?.status === MedexOrderStatus.PENDING ||
+                ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
+                (ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.OPEN) ||
+                ApiData?.status === MedexOrderStatus.CLOSED ||
+                ApiData?.status === MedexOrderStatus.CANCELLED ||
+                disabled
+              }
               as="div"
               value={ApiData?.prescribedInfo?.doctorName}
               onChange={(context: any) => doctorResulthandler(context)}
