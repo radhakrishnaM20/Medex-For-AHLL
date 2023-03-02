@@ -54,6 +54,9 @@ class CONFIG {
         discounts: {
           getDiscountPlanInfo: "discount/plans/"
         },
+        doctors: {
+          getDoctors: "resources/facility"
+        },
         ratecards: {
           skuByTextWithRateCard: "ratecards/skus/search",
           allRateCardSkus: "ratecards",
