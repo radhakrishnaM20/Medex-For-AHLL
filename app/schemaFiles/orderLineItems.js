@@ -82,7 +82,6 @@ export const lineItemsSchema ={
     departmentId: '',
     departmentName: '', 
    },
-  
   taxAmount: 0,
   taxAfterDiscount: 0,
   netValue: 0,
