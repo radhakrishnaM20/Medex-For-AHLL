@@ -3106,8 +3106,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //     calculateDOBByDay(e);
                                       // }}
                                       onChange={(e: any) => {
-                                        e.target.value <= 30 ? (setAgeDay(e.target.value),
-                                          calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 30"),
+                                        e.target.value <= 90 ? (setAgeDay(e.target.value),
+                                          calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 90"),
                                             setOpen(true))
                                       }}
                                       id="age"
