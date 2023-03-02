@@ -735,10 +735,10 @@ function LabSampleCollection() {
                                             Select Substatus
                                           </option>
                                           <option value="Customer didnot turn up">
-                                            Customer absent
+                                          Customer Did not Turn-Up
                                           </option>
                                           <option value="Customer Biologically not ready">
-                                            Customer not ready
+                                          Customer Biologically Not ready
                                           </option>
                                           <option value="Machine Issue">
                                             Machine Issue
@@ -762,10 +762,10 @@ function LabSampleCollection() {
                                             Select Substatus
                                           </option>
                                           <option value="Customer Consented">
-                                            Consent was given
+                                          Customer Consented
                                           </option>
                                           <option value="Machine/Equipment Down">
-                                            Equipment Down
+                                          Machine / Equipment Down
                                           </option>
                                         </select>
                                       </div>
@@ -773,7 +773,7 @@ function LabSampleCollection() {
                                   ) : null}
                                   {contest?.status == "sample collected" ? (
                                     <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                      <div className="ml-1 mt-1">completed</div>
+                                      Completed
                                     </td>
                                   ) : null}
                                 </div>
