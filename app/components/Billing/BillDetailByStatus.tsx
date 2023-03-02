@@ -81,8 +81,6 @@ function OpenBill() {
   const [toDateFilter, setToDateFilter] = useState(
     addDays(state?.[0]?.endDate, 0).toLocaleDateString()
   );
-
-  console.log(fromDateFilter, toDateFilter, "from and to initial call");
   const selectionRange = {
     startDate: new Date(),
     endDate: new Date(),
@@ -109,19 +107,11 @@ function OpenBill() {
       passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
       toUnix = passingToDate + 86399;
     }
-    console.log(
-      fromUnix,
-      toUnix,
-      fromDateFilter,
-      toDateFilter,
-      `toDateFiltertoDateFilter`
-    );
     const orderStatus = await ordersService.getOrderList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       dateFilters?.from,
       dateFilters?.to
     );
-    console.log(orderStatus, `orderStatusorderStatus`);
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     setOrderDataByFilter(orderStatus?.data?.orders);
     setGetDataFromDates(orderStatus?.data?.orders);
@@ -207,7 +197,6 @@ function OpenBill() {
     setFromDateFilter(fromDate);
     setToDateFilter(toDate);
     setDisplayDatePicker(false);
-    console.log(fromDate, toDate, item, "setting to date");
   };
 
   //============================filtering order by status============================
@@ -283,21 +272,16 @@ function OpenBill() {
       });
     }
   };
-  console.log(currentPost, "all data");
 
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log("onDatechange.........");
-    console.log({ dates });
     setSelectedDateRanges(dates);
     // remove filter and close calendar if there were no dates selected
     if (!dates) {
-      console.log("Daterange filter removed");
       setOpenCalendar(false);
       setDateFilters({});
     }
   };
   const onDaterangeCancel = () => {
-    console.log("Api last used date ranges:", dateFilters);
     setOpenCalendar(false);
     // setting api last used date ranges in calendar UI accordingly
     if (!dateFilters.from || !dateFilters.to) {
@@ -314,14 +298,12 @@ function OpenBill() {
   const addDateFilter = () => {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
-      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
       const dateFilters = {
         from: dates[0].startOf("day").unix(),
         to: dates[1].endOf("day").unix(),
       };
       setDateFilters(dateFilters);
     } else {
-      console.log("Daterange filter removed");
       setDateFilters({});
     }
     setOpenCalendar(false);
@@ -596,7 +578,7 @@ function OpenBill() {
                                 dateNew(contest?.openInfo?.openedAt)
                               : ""}
                           </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                          <td className="text-left px-6 py-4 text-left text-sm text-gray-500">
                             {contest?.customerInfo?.fullName}
                           </td>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
@@ -713,7 +695,6 @@ function OpenBill() {
                     : currentPost
                     ? currentPost.map((contest: any, idx: any) => (
                         <tr key={idx}>
-                          {console.log("open bill order list1", contest)}
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>

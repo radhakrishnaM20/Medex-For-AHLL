@@ -57,13 +57,8 @@ export default function Slider({
     }
   };
 
-  console.log(inclusions, "inclusions");
-
   const skuList = async () => {
     const skuData = await skuservice.getSkudata();
-
-    console.log(skuData?.data, `skuData`);
-
     skuData?.data?.sku.filter((items: any) => {
       if (items.skuType === Sku_Type.ITEM) filteredSku.push(items);
     });
@@ -98,8 +93,6 @@ export default function Slider({
       pathname: "/print/printPackage",
       query: { orderId: orderId },
     });
-
-    // console.log(exchangeToken, orderId, "isthisorderIdandauthtokencoming")
   };
 
   return (
@@ -132,7 +125,7 @@ export default function Slider({
                   leaveFrom="translate-x-0"
                   leaveTo="translate-x-full"
                 >
-                  <Dialog.Panel className="pointer-events-auto w-screen max-w-3xl ">
+                  <Dialog.Panel className="pointer-events-auto w-screen max-w-2xl ">
                     <div className="flex h-full flex-col w-full overflow-y-scroll bg-white shadow-xl">
                       <div className="bg-surface py-4 px-4 sm:px-6">
                         <div className="flex items-center justify-between">
@@ -193,7 +186,7 @@ export default function Slider({
                           </div>
                         </div>
                       </div>
-                      <div className="relative mt-6 flex-1 px-4 sm:px-6">
+                      <div className="relative flex-1">
                         {/* Replace with your content */}
                         {/* <ViewRateCardItems
                         tableItemData={tableItemData}
