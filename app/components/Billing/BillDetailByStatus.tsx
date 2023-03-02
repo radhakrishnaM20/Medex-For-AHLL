@@ -231,12 +231,12 @@ function OpenBill() {
       allDataFromStatus.length ? allDataFromStatus : storeAllData,
       {
         keys: [
-          "customerInfo.fullName",
-          "customerInfo.phone",
-          "customerInfo.email",
-          "visitDisplayId",
+          // "customerInfo.fullName",
+          // "customerInfo.phone",
+          // "customerInfo.email",
+          // "visitDisplayId",
           "orderDisplayId",
-          "customerInfo.appUserDisplayId"
+          // "customerInfo.appUserDisplayId"
         ],
         includeScore: false,
       }

@@ -18,7 +18,10 @@ const cancellationInfo = {
   approverId: "",
   processedAt: 0,
 }
-
+const PrescribedInfo={
+  doctorId:"",
+  doctorName:""
+}
 const inclusionsSchema = {
 
 }
@@ -82,7 +85,7 @@ export const lineItemsSchema ={
     departmentId: '',
     departmentName: '', 
    },
-  
+   prescribedInfo:PrescribedInfo,
   taxAmount: 0,
   taxAfterDiscount: 0,
   netValue: 0,
