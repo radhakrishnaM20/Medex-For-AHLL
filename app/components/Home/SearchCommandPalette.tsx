@@ -354,9 +354,9 @@ export const SearchCommandPalette = ({
                                               width="20px"
                                               height="20px"
                                               alt="22"
-                                              className="h-6 w-6 flex-none rounded-full"
+                                              className="h-6 w-6 ml-6 flex-none rounded-full"
                                             />
-                                            <span className="ml-3 flex-auto truncate">
+                                            <span className="ml-3 break-all flex-auto  ">
                                               {person?.fullName ||
                                                 person?.firstName +
                                                 " " +
@@ -364,7 +364,7 @@ export const SearchCommandPalette = ({
                                             </span>
                                             {active && (
                                               <ChevronRightIcon
-                                                className="ml-3 h-5 w-5 flex-none text-gray-400"
+                                                className="ml-8 h-5 w-5 flex-none text-gray-400"
                                                 aria-hidden="true"
                                               />
                                             )}
