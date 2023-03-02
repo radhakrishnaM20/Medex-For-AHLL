@@ -1555,7 +1555,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const diffYears = Math.floor(diffMonths / 12);
 
     setAgeDay(diffDays);
-    setAgeMonth(diffMonths);
+    // setAgeMonth(diffMonths);
     setAgeYear(0);
     setIsDateAuthentic(true)
   };
@@ -1574,9 +1574,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     else {
       let nowEpoch = moment(new Date().toISOString().slice(0, 16)).unix();
+      console.log("nowEpoch",nowEpoch)
       let DeathDateTime = moment(dob).unix();
+      console.log("DeathDate",DeathDateTime)
       if (nowEpoch < DeathDateTime) {
         setTitleDatavalue("Future dates are not allowed");
+        DeathDateTime = null;
+        nowEpoch = null;
         setOpen(true);
       }
       else {
@@ -1619,8 +1623,26 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           days: dateAge
         };
 
+        let date_1 = new Date(dob);
+        let date_2 = new Date();
+        let difference = date_1.getTime() - date_2.getTime();
+        let TotalDays = Math.ceil(difference / (1000 * 3600 * 24));
+        
+        console.log(date_1,date_2,difference,-(TotalDays),'date calculatkion')
+        console.log(monthAge,'age on months')
 
-        if (yearAge >= 3) {
+        if((-(TotalDays)) <=90 ) {
+              let age= -1 * TotalDays
+              setAgeDay(age)
+              setAgeMonth()
+                  
+                      setIsThreeYearsOlder(false);
+                      getMonthsForBelowThreeYears(dob);
+                      // dateAge = 0;
+
+                      setIsDateAuthentic(true);
+                      return;
+        }else if (yearAge > 3) {
           setIsThreeYearsOlder(true);
           setAgeDay(dateAge);
           setAgeMonth(monthAge);
@@ -1630,14 +1652,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           getMonthsForBelowThreeYears(dob);
           // dateAge = 0;
           setAgeDay(dateAge);
+          console.log('omint in conditino',monthAge)
           console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", dateAge)
 
-          monthAge = yearAge * 12 + monthAge;
-          console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", monthAge)
-          setAgeMonth(monthAge);
-          setAgeYear(0);
-          setIsDateAuthentic(true);
-          return;
+
+
+         const  monthBelowThirtySix = yearAge * 12 + monthAge;
+
+         if(monthBelowThirtySix<=36){
+
+           console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", monthAge)
+           setAgeMonth(monthBelowThirtySix);
+           setAgeYear(0);
+           setIsDateAuthentic(true);
+           return;
+          }else{
+            setAgeMonth(monthAge);
+            setAgeYear(yearAge);
+            setIsDateAuthentic(true);
+            return;
+
+         }
+          
         }
       }
     }
@@ -2141,40 +2177,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
   console.log(isDateAuthentic, "hbdtdthshtd")
 
-  const AgeValidationFunForMonth = (e: any) => {
-    setOpen(false)
-    if (e.target.value <= 12) {
-      setAgeMonth(e.target.value);
-      calculateDOBByMonth(e);
-
-
-      if (ageYear <= 124 && e.target.value <= 12) {
-        ageYear <= 124 && e.target.value <= 12 ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
-          setOpen(true), setAgeDay(0))
-      } else {
-        if (ageYear <= 125 && e.target.value >= 0) {
-          setAgeMonth(0)
-          setAgeDay(0)
-          setTitleDatavalue("You cannot enter month value")
-          setOpen(true)
-
-        } else if (ageYear <= 125 && ageDay >= 0) {
-          setAgeMonth(0)
-          setAgeDay(0)
-          setTitleDatavalue("You cannot enter day value")
-          setOpen(true)
-
-        }
-      }
-    }
-    else {
-      setTitleDatavalue("Months should not be more then 12"),
-        setOpen(true)
-    }
-
-
-  }
-
   const getValidMobileNumber = () => {
     var regex = /^[0-9]*$/;
     let isValid = regex.test(router?.query?.userPhoneNumber
@@ -2199,6 +2201,51 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         : schemaData?.prismUHID
     }
   }
+
+  const AgeValidationFunForMonth = (e: any) => {
+    setOpen(false)
+    if (e.target.value <= 12) {
+      setAgeMonth(e.target.value);
+      calculateDOBByMonth(e);
+
+
+      if (ageYear <= 124 && e.target.value <= 12 && ageDay >= 0 ) {
+        ageYear <= 124 && e.target.value <= 12 && ageDay >= 0 ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+          setOpen(true))
+      } else if (ageYear <= 125 && e.target.value >= 0 && ageDay >= 0) {
+          setAgeMonth(0)
+          setAgeDay(0)
+          setTitleDatavalue("You cannot enter month value")
+          setOpen(true)
+
+        } else if (ageYear <= 125 && ageDay >= 0) {
+          setAgeMonth(0)
+          setAgeDay(0)
+          setTitleDatavalue("You cannot enter day value")
+          setOpen(true)
+
+        }
+        
+        
+        if (ageYear <= 124 && ageDay >= 31 && e.target.value >= 11) {
+          // setAgeMonth(e.target.value)
+          // setAgeDay(0)
+          setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year")
+          setOpen(true)
+
+        }
+        
+      
+    }
+    else {
+      setTitleDatavalue("Months should not be more then 12"),
+        setOpen(true)
+    }
+
+
+  }
+
+
 
   const AgeValidationFunForDay = (e: any) => {
     setOpen(false)
@@ -2229,6 +2276,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setAgeDay(0)
 
       }
+      //  if (ageYear <= 124 && ageMonth >= 11 && e.target.value >= 31) {
+      //   setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
+      //   setOpen(true)
+      //   setAgeDay(0)
+
+      // }
 
 
     } else {
@@ -2943,6 +2996,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </>
                     )
                     )}
+                    {console.log(babyField,'baby field status')}
                     {babyField ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
@@ -3031,7 +3085,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //       : 0
                                       // }
                                       value={!ageMonth ? '' : ageMonth}
-                                    />
+                                      // value={!ageMonth ? '' : ageMonth}
+                                      />
                                   </div>
                                 )}
                                 name="age"
@@ -3069,8 +3124,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //     calculateDOBByDay(e);
                                       // }}
                                       onChange={(e: any) => {
-                                        e.target.value <= 30 ? (setAgeDay(e.target.value),
-                                          calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 30"),
+                                        e.target.value <= 90 ? (setAgeDay(e.target.value),
+                                          calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 90"),
                                             setOpen(true))
                                       }}
                                       id="age"
