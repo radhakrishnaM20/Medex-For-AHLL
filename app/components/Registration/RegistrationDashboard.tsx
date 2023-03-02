@@ -453,9 +453,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
   const cancelButtonFun = () => {
     if (router?.query?.prismUHId) {
-      router.push(`/ customer / ${schemaData.medexUID}`);
+      router.push(`/customer/${schemaData.medexUID}`);
     } else {
-      router.push(`/ home`);
+      router.push(`/home`);
     }
   };
 
@@ -1135,7 +1135,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
-        setRoute(`/ customer / ${medexUID} `);
+        setRoute(`/customer/${medexUID}`);
       } else {
         generateUHID(prismPreference);
         if (schemaData?.appUserInfo?.firstName?.length) {
