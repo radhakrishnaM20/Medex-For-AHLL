@@ -430,7 +430,22 @@ function OpenBill() {
                 <option value="open">Open</option>
                 <option value="pending">Pending</option>
                 <option value="Cancellation_In_Progress">
-                  Pending Cancellation
+                  Pending Cancellation 
+                </option>
+                <option value="emi_approval_in_progress">
+                  EMI Approval
+                </option>
+                <option value="Cancellation_Request_Rejected">
+                 Cancellation Rejected
+                </option>
+                <option value="Discount_In_Progress">
+                Discount Pending
+                </option>
+                <option value="Value_Transfer_In_Progress">
+                Value Transfer Pending
+                </option>
+                <option value="Cancellation_Request_Rejected">
+                 Cancellation Rejected
                 </option>
                 <option value="cancelled">Cancelled</option>
                 <option value="closed">Closed</option>
