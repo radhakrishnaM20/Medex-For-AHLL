@@ -1574,9 +1574,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     else {
       let nowEpoch = moment(new Date().toISOString().slice(0, 16)).unix();
+      console.log("nowEpoch",nowEpoch)
       let DeathDateTime = moment(dob).unix();
+      console.log("DeathDate",DeathDateTime)
       if (nowEpoch < DeathDateTime) {
         setTitleDatavalue("Future dates are not allowed");
+        DeathDateTime = null;
+        nowEpoch = null;
         setOpen(true);
       }
       else {
@@ -2173,40 +2177,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
   console.log(isDateAuthentic, "hbdtdthshtd")
 
-  const AgeValidationFunForMonth = (e: any) => {
-    setOpen(false)
-    if (e.target.value <= 12) {
-      setAgeMonth(e.target.value);
-      calculateDOBByMonth(e);
-
-
-      if (ageYear <= 124 && e.target.value <= 12) {
-        ageYear <= 124 && e.target.value <= 12 ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
-          setOpen(true), setAgeDay(0))
-      } else {
-        if (ageYear <= 125 && e.target.value >= 0) {
-          setAgeMonth(0)
-          setAgeDay(0)
-          setTitleDatavalue("You cannot enter month value")
-          setOpen(true)
-
-        } else if (ageYear <= 125 && ageDay >= 0) {
-          setAgeMonth(0)
-          setAgeDay(0)
-          setTitleDatavalue("You cannot enter day value")
-          setOpen(true)
-
-        }
-      }
-    }
-    else {
-      setTitleDatavalue("Months should not be more then 12"),
-        setOpen(true)
-    }
-
-
-  }
-
   const getValidMobileNumber = () => {
     var regex = /^[0-9]*$/;
     let isValid = regex.test(router?.query?.userPhoneNumber
@@ -2233,6 +2203,51 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         : schemaData?.prismUHID
       }
   }
+
+  const AgeValidationFunForMonth = (e: any) => {
+    setOpen(false)
+    if (e.target.value <= 12) {
+      setAgeMonth(e.target.value);
+      calculateDOBByMonth(e);
+
+
+      if (ageYear <= 124 && e.target.value <= 12 && ageDay >= 0 ) {
+        ageYear <= 124 && e.target.value <= 12 && ageDay >= 0 ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+          setOpen(true))
+      } else if (ageYear <= 125 && e.target.value >= 0 && ageDay >= 0) {
+          setAgeMonth(0)
+          setAgeDay(0)
+          setTitleDatavalue("You cannot enter month value")
+          setOpen(true)
+
+        } else if (ageYear <= 125 && ageDay >= 0) {
+          setAgeMonth(0)
+          setAgeDay(0)
+          setTitleDatavalue("You cannot enter day value")
+          setOpen(true)
+
+        }
+        
+        
+        if (ageYear <= 124 && ageDay >= 31 && e.target.value >= 11) {
+          // setAgeMonth(e.target.value)
+          // setAgeDay(0)
+          setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year")
+          setOpen(true)
+
+        }
+        
+      
+    }
+    else {
+      setTitleDatavalue("Months should not be more then 12"),
+        setOpen(true)
+    }
+
+
+  }
+
+
 
   const AgeValidationFunForDay = (e: any) => {
     setOpen(false)
@@ -2263,6 +2278,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setAgeDay(0)
 
       }
+      //  if (ageYear <= 124 && ageMonth >= 11 && e.target.value >= 31) {
+      //   setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
+      //   setOpen(true)
+      //   setAgeDay(0)
+
+      // }
 
 
     } else {
