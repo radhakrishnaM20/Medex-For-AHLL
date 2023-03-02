@@ -93,15 +93,7 @@ const BillAddItem = ({
         tempItemsFromRateCard = itemsFromRateCard;
         setFilterData(tempItemsFromRateCard);
         return;
-
       }
-
-
-    
-      
-      
-
-
     // });
 
     // setFilterData(newSkuSchema);
@@ -566,7 +558,7 @@ const BillAddItem = ({
             </form>
             {loading ? <Loader loading={loading} /> : null}
             {subFilterData?.length ?
-              <div id="divScroller" style={{ height: 150 }} className="absolute z-50 inset-30 m-auto overflow-y-scroll w-80">
+              <div id="divScroller" style={{ height: 150 }} className="absolute z-10 inset-30 m-auto overflow-y-scroll w-80">
                 <InfiniteScroll
                   dataLength={subFilterData?.length}
                   next={fetchMore}
