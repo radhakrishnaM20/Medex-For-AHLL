@@ -86,6 +86,8 @@ export const ordersSchema = {
       upiId: "",
     },
   },
+  
+  genericDocumentsUpload : [],
 
   RefundPatientDepositAmount: {
     refundPatientDepositAmount: 0,

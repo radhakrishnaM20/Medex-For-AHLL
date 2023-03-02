@@ -52,6 +52,7 @@ import PostBillDiscountDetails from "./PostBillDiscountDetails";
 import BillAddDoctors from '../../components/Billing/BillAddDoctors';
 import { PatientTypeTags } from "../../models/medexUser";
 import CheckoutPrint from "../Print/CheckoutPrint";
+import GenericDocUpload from "./GenericDocUpload";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -207,6 +208,8 @@ const RetailBill = () => {
           medexOrder?.employerInfo?.employerAddress;
         apiSchemaFormat.employerInfo.employeeId =
           medexOrder?.employerInfo?.employeeId;
+        
+        // apiSchemaData.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
 
         apiSchemaFormat.agreementInfo.agreementId =
           medexOrder?.agreementInfo?.agreementId;
@@ -2620,12 +2623,14 @@ const RetailBill = () => {
               ApiData={apiSchemaData}
               setApiSchemaData={setApiSchemaData}
             />
+            </div>
 
-
-          </div>
-
-          {console.log(itemsFromRateCard, "itemsFromRateCarditemsFromRateCard")}
-
+            {apiSchemaData?.status === MedexOrderStatus.CLOSED ? 
+            <GenericDocUpload
+            ApiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            /> : null  
+            }
 
           <div>
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
