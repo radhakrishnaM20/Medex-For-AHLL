@@ -74,7 +74,7 @@ const BillAddItem = ({
       });
       const rateCardListDataHandler: any =
         await ratecardService.rateCardSkuByText(rateCardIdList, "", "", e);
-      console.log(rateCardListDataHandler?.data?.skus, "skuCode");
+      
 
       // const usingFuse = new Fuse(rateCardListDataHandler?.data?.skus, {
       //   keys: ["sku.skuCode", "sku.skuName"],
@@ -86,6 +86,8 @@ const BillAddItem = ({
 
       setSkuFilterList(rateCardListDataHandler?.data?.skus);
       setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20));
+
+      console.log(rateCardListDataHandler?.data?.skus, skuFilterList?.length,subFilterData?.length, "skuCode");
       // setSubFilterData([
       //   ...subFilterData,
       //   ...rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20),
