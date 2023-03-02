@@ -13,7 +13,8 @@ const GenericDocUploadDialogbox = ({
     showUploadDialog,
     setShowUploadDialog,
     ApiData,
-    setApiSchemaData
+    setApiSchemaData,
+    updateOrderInfo,
 }: any) => {
 
     const [genericDocs, setGenericDocs] = useState([]); 
@@ -38,10 +39,7 @@ const GenericDocUploadDialogbox = ({
         updateOrderInfo()
     }
 
-    const updateOrderInfo = async () => {
-        console.log (ApiData?.orderId,ApiData, "check data while call")
-        ordersService.createOrdersData(ApiData)
-    }
+    
     
     // ApiData.sponsorInfo = sponsorSchema
     return (

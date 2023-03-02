@@ -7,6 +7,7 @@ import { nanoid } from "nanoid";
 import { PaperClipIcon } from "@heroicons/react/outline";
 import Loader from "./Loader";
 import GenericDocUploadDialogbox from "./GenericDocUploadDialogbox";
+import ordersService from "../../services/orders.service";
 
 const GenericDocUpload = ({
 
@@ -28,14 +29,22 @@ const GenericDocUpload = ({
   const deleteDocs = async (uploadedFile: any) => {
     setLoading(true);
     console.log(uploadedFile, `uploadedFile123`);
-    let newBlobUrl = genericDocs?.filter(
+    let newBlobUrl = ApiData?.genericDocumentsUpload?.filter(
       (value: any) => value.url !== uploadedFile.url
     );
     console.log(newBlobUrl, `newBlobUrl`);
-    setGenericDocs(newBlobUrl);
+    ApiData.genericDocumentsUpload = newBlobUrl
+    setApiSchemaData(ApiData)
+    // setGenericDocs(newBlobUrl);
     setLoading(false);
     // apiData.supportedDocuments = newBlobUrl;
+    updateOrderInfo();
   };
+
+  const updateOrderInfo = async () => {
+    console.log (ApiData?.orderId,ApiData, "check data while call")
+    ordersService.createOrdersData(ApiData)
+    }
 
   const uploadHandler = () => {
     setShowUploadDialog(true)
@@ -115,6 +124,7 @@ const GenericDocUpload = ({
         setShowUploadDialog = {setShowUploadDialog}
         ApiData = {ApiData}
         setApiSchemaData = {setApiSchemaData}
+        updateOrderInfo = {updateOrderInfo}
         />
       </div>
     </div>
