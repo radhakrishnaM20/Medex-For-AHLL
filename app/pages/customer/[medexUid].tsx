@@ -24,7 +24,7 @@ import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import Reports from "../../components/Billing/Reports";
 import AppointmentPanel from "../../components/Appointments/appointementsPanel";
-import SearchCommandPalette from "../../components/Home/SearchCommandPalette"
+import SearchCommandPalette from "../../components/Home/SearchCommandPalette";
 import CustomerFeedbackSlider from "../../components/CustomerDashboard/CustomerFeedbackSlider";
 import { darkButtonStyle } from "@novu/shared";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
@@ -38,7 +38,7 @@ class TabNames {
   static Wallet = "Wallet";
   static Appointments = "Appointments";
   static Reports = "Reports";
-  static PatientDeposit = "Patient Deposit"
+  static PatientDeposit = "Patient Deposit";
 }
 
 export default function MedexUid() {
@@ -123,40 +123,41 @@ export default function MedexUid() {
   const [patientActionButtons, setPatientActionButtons] = useState([]);
   const [familyTag, setFamilyTag] = useState(false);
   const [searchField, setSearchField] = useState(true);
-  const [show, setShow] = useState(false)
-  const [primaryUser, setPrimaryUser] = useState<any>({ medexUID: null, uhId: null, fullName: null })
+  const [show, setShow] = useState(false);
+  const [primaryUser, setPrimaryUser] = useState<any>({
+    medexUID: null,
+    uhId: null,
+    fullName: null,
+  });
   const [showFeedbackSlider, setShowFeedbackSlider] = useState<any>();
   //******Get Corporate Data API**********//
-const [ relationshipList, setFamilyRelationlist] = useState([])
+  const [relationshipList, setFamilyRelationlist] = useState([]);
   const getCorporateInfo = async () => {
     const corpInfo = await sponsorsService.getEmployers();
     const result = JSON.parse(JSON.stringify(corpInfo));
     SetCorporateInfo(result.data.employers);
-    console.log("result :: ", result);
   };
   const handleChangeFiles1 = (event: any) => {
     setcorpempFile(event.target.files[0]);
     setIsSelected1(true);
   };
   const router = useRouter();
-  console.log(router, "router");
 
   const displayuserDetails = async () => {
     const medexUID = router?.query?.medexUid;
     // alert(medexUID);
     const medexUserData = await usersService.getMedexUser(medexUID);
-    console.log(medexUserData, "mdexUserData");
     setMedexUser(medexUserData);
 
-    if (medexUserData?.employerInfo?.employerId === null || medexUserData?.employerInfo?.employerId === undefined || medexUserData?.employerInfo?.employerId === '') {
+    if (
+      medexUserData?.employerInfo?.employerId === null ||
+      medexUserData?.employerInfo?.employerId === undefined ||
+      medexUserData?.employerInfo?.employerId === ""
+    ) {
       SetOtype(MedexOrderType.RETAIL);
-      console.log(MedexOrderType.RETAIL, "orderType123")
     } else {
       SetOtype(MedexOrderType.CORPORATE_AGREEMENT);
-      console.log(MedexOrderType.CORPORATE_AGREEMENT, "orderType123");
     }
-    console.log("primaryUseeeeeeeeeeeeeeeeeeeeeee", primaryUser)
-  
 
     SetAppUserId(medexUserData?.appUserId);
     SetAppUserDisplayId(medexUserData?.appUserDisplayId);
@@ -169,7 +170,6 @@ const [ relationshipList, setFamilyRelationlist] = useState([])
     SetDob(medexUserData?.appUserInfo?.dobInEpoch);
     SetGender(medexUserData?.appUserInfo?.gender);
     SetMnumber(medexUserData?.appUserInfo?.mobileNumber);
-    console.log(medexUserData, `medexUserData?.appUserInfo?.mobileNumber`);
     SetAltnumber(medexUserData?.appUserInfo?.alternativeMobileNumber);
     SetKinname(medexUserData?.appUserInfo?.personalInfo?.relativeName);
     SetKinrelation(medexUserData?.appUserInfo?.personalInfo?.relationType);
@@ -191,12 +191,10 @@ const [ relationshipList, setFamilyRelationlist] = useState([])
     // setCustomerType(medexUserData?.appUserInfo?.fdeFeedback);
     SetDpPhoto(
       medexUserData?.appUserInfo?.dp ||
-      medexUserData?.appUserInfo?.capturePicture
-    );
-    console.log(medexUserData, "validating date");
+        medexUserData?.appUserInfo?.capturePicture
+    );;
     const patage = medexUserData?.appUserInfo?.age?.toString().split(",");
     SetAge(patage?.[0]);
-    console.log("age:" + Age);
     SetMonths("Years" || patage[1]);
     SetPrisamuhid(medexUserData?.prismUHID);
     setRegistrationInfo({
@@ -206,34 +204,26 @@ const [ relationshipList, setFamilyRelationlist] = useState([])
       registrationFeeStatus:
         medexUserData?.registrationInfo?.registrationFeeStatus,
     });
-
-
-    console.log(medexUserData, "medexUser?.appUserId");
     let primaryFamily = {
       medexUID: medexUID,
       uhId: AppUserDisplayId,
-      fullName: PTitle + " " + FName + " " + MName + " " + LName
-    }
-    console.log("fffffffffffffffffffffffffffffffffff", primaryFamily)
-    setPrimaryUser(primaryFamily)
-
-    familyRelationData(primaryFamily)
+      fullName: PTitle + " " + FName + " " + MName + " " + LName,
+    };
+    setPrimaryUser(primaryFamily);
+    familyRelationData(primaryFamily);
   };
 
   function SearchModalViewHandler() {
-    console.log("medexUser", medexUser.medexUID)
+    setShow(true);
+    setFamilyTag(true);
     let primaryFamily = {
       medexUID: medexUID,
       uhId: AppUserDisplayId,
-      fullName: PTitle + " " + FName + " " + MName + " " + LName
-    }
-    console.log("fffffffffffffffffffffffffffffffffff", primaryFamily)
-    setPrimaryUser(primaryFamily)
+      fullName: PTitle + " " + FName + " " + MName + " " + LName,
+    };
+    setPrimaryUser(primaryFamily);
     setSearchField(!searchField);
-    setShow(true);
-    setFamilyTag(true)
   }
-
 
   useEffect(() => {
     displayuserDetails();
@@ -244,23 +234,16 @@ const [ relationshipList, setFamilyRelationlist] = useState([])
     // getPatientDeathButtonsFromPreference();
   }, [router]);
 
-
-  const familyRelationData = async(primaryUser:any)=>{
-    console.log('calling function')
-    console.log(primaryUser?.medexUID,'primaryUser?.medexUID')
+  const familyRelationData = async (primaryUser: any) => {
     const memberExist = await iamService.getFamilyTags(primaryUser?.medexUID);
+    let arr: any = [];
 
-    console.log("Member Exist", memberExist);
-    let arr:any = []
-
-    memberExist?.data?.familyTag?.family?.map((ele:any) => {
-      let name = {name:ele.fullName};
-      arr.push(name)
+    memberExist?.data?.familyTag?.family?.map((ele: any) => {
+      let name = { name: ele.fullName };
+      arr.push(name);
     });
-    console.log("arr",arr)
-    
-    setFamilyRelationlist(arr)
-  }
+    setFamilyRelationlist(arr);
+  };
 
   // useEffect(() => {
   //   displayuserDetails()
@@ -268,17 +251,15 @@ const [ relationshipList, setFamilyRelationlist] = useState([])
 
   // console.log(customerType,"CustomerType updating...!");
   const Placeorder = async (e: any) => {
-    console.log(e.value, "E in custom button click");
     let flowName = e.value;
-    console.log(flowName, "values of flow");
     let employerInfo: any = null;
     if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
       employerInfo = medexUser?.employerInfo;
     }
     // console.log(medexUser?.employerInfo?.employerId !== null || medexUser?.employerInfo?.employerId !== undefined || medexUser?.employerInfo?.employerId !== "" , "emp id check")
     medexUser?.employerInfo?.employerId !== null ||
-      medexUser?.employerInfo?.employerId !== undefined ||
-      medexUser?.employerInfo?.employerId !== ""
+    medexUser?.employerInfo?.employerId !== undefined ||
+    medexUser?.employerInfo?.employerId !== ""
       ? (employerInfo = medexUser?.employerInfo)
       : null;
     let billingObject = {
@@ -314,7 +295,6 @@ const [ relationshipList, setFamilyRelationlist] = useState([])
       });
     } else {
       const visitdetails = await ordersService.PatientNewVisit(billingObject);
-      console.log(visitdetails, "VisitDetailssss");
       if (flowName === MedexOrderType.DEPOSIT) {
         Router.push({
           pathname: "/Deposits/createDeposit",
@@ -334,10 +314,8 @@ const [ relationshipList, setFamilyRelationlist] = useState([])
         );
       }
       if (flowName === MedexOrderType.ADD_DEPOSIT) {
-        setShowPatientDeposit(true)
+        setShowPatientDeposit(true);
       }
-
-
     }
   };
   const getAgeFromEpoch = (date: any) => {
@@ -361,7 +339,6 @@ const [ relationshipList, setFamilyRelationlist] = useState([])
     );
     const ButtonsFromPreference = getScopes?.preferenceInfo.buttons;
     setPreferenceButtons(getScopes?.preferenceInfo.buttons);
-    console.log(ButtonsFromPreference, `getScopesFromPreference`)
   };
 
   const getPatientActionsFromPreference = async () => {
@@ -370,7 +347,6 @@ const [ relationshipList, setFamilyRelationlist] = useState([])
     );
     const ButtonsFromPreference = getScopes?.preferenceInfo.buttons;
     setPatientActionButtons(getScopes?.preferenceInfo.buttons);
-    console.log(ButtonsFromPreference, `getPatientActionsFromPreference`);
   };
 
   const getTabsFromPreference = async () => {
@@ -378,7 +354,6 @@ const [ relationshipList, setFamilyRelationlist] = useState([])
       PREFERENCE_TYPES.CUSTOMER_DASHBOARD_TABS
     );
     const tabsFromPreference = getScopes?.preferenceInfo.tabs;
-    console.log(tabsFromPreference, `getTabsFromPreference`);
 
     tabs?.map((chkTabs: any) => {
       for (let i = 0; i < tabsFromPreference?.length; i++) {
@@ -435,8 +410,8 @@ const [ relationshipList, setFamilyRelationlist] = useState([])
   };
 
   const clearData = (e: any) => {
-    setMedexUser([])
-  }
+    setMedexUser([]);
+  };
   const renderSelectedTab = () => {
     const selectedTab = tabs.find((t: any) => t.current && t.isActive === true);
     switch (selectedTab?.name) {
@@ -495,18 +470,17 @@ const [ relationshipList, setFamilyRelationlist] = useState([])
                       Family Members
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
-                      {<select
-                        id="relationdata"
-                        name="relationdata"
-                        className="block w-full rounded-md border-gray-300 focus:border-primary-500 focus:ring-primary-500"
-                      >{console.log("relationshiplst",relationshipList)}
-                      {relationshipList?.map((ele:any)=>(
-                        <option> {ele.name}</option>
-                      )
-
-                      )}
-                      
-                      </select>}
+                      {
+                        <select
+                          id="relationdata"
+                          name="relationdata"
+                          className="block w-full rounded-md border-gray-300 focus:border-primary-500 focus:ring-primary-500"
+                        >
+                          {relationshipList?.map((ele: any, idx: any) => (
+                            <option key={idx}> {ele.name}</option>
+                          ))}
+                        </select>
+                      }
                     </dd>
                   </div>
                 </dl>
@@ -637,17 +611,15 @@ onClick={clearData}>
   const classNameForPaidPayment = "bg-surface border-b";
   const classNameForPendingPayment = "bg-yellow-200 border-b";
 
-
-
   const addDepositHandler = () => {
-    setShowPatientDeposit(true)
+    setShowPatientDeposit(true);
     // Router.push({
     //   pathname: "/billing/patientDeposit",
     //   query: { medexUID: medexUID },
     // });
-  }
+  };
   return (
-    <div className="max-h-screen overflow-y-scroll">
+    <div className="max-h-screen">
       <div className="bg-background h-full w-full">
         {
           // console.log(medexUser, 'medex user data i any')
@@ -656,7 +628,7 @@ onClick={clearData}>
           className={
             medexUser?.registrationInfo?.registrationFeeStatus ===
               "COLLECTED" ||
-              medexUser?.registrationInfo?.registrationFeeStatus ===
+            medexUser?.registrationInfo?.registrationFeeStatus ===
               "NOT_REQUIRED"
               ? classNameForPaidPayment
               : classNameForPendingPayment
@@ -681,13 +653,13 @@ onClick={clearData}>
                 {/* {(FName + " " + LName) || name} */}
                 {FName
                   ? PTitle +
-                  " " +
-                  FName +
-                  " " +
-                  " " +
-                  (MName ? MName : "") +
-                  " " +
-                  LName
+                    " " +
+                    FName +
+                    " " +
+                    " " +
+                    (MName ? MName : "") +
+                    " " +
+                    LName
                   : name}
               </dd>
               <div className="relative flex items-start grid grid-cols-6">
@@ -695,7 +667,7 @@ onClick={clearData}>
                 {medexUser?.appUserInfo?.fdeFeedback?.map(
                   (feedbackType: any, idx: any) =>
                     feedbackType?.title === PatientTypeTags.GREEDY &&
-                      feedbackType?.isChecked === true ? (
+                    feedbackType?.isChecked === true ? (
                       <>
                         <div
                           className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -721,8 +693,9 @@ onClick={clearData}>
                             src="/customerType/arrogant.png"
                             alt="AHLL"
                           />
-                          <div className="opacity-0 group-hover:opacity-100 duration-300 absolute inset-x-0 bottom-2 flex justify-center items-baseline text-m align-text-bottom text-black font-semibold">ARROGANT</div>
-
+                          <div className="opacity-0 group-hover:opacity-100 duration-300 absolute inset-x-0 bottom-2 flex justify-center items-baseline text-m align-text-bottom text-black font-semibold">
+                            ARROGANT
+                          </div>
                         </div>
                       </div>
                     ) : null
@@ -743,7 +716,7 @@ onClick={clearData}>
                       </div>
                     </>
                   ) : medexUser?.appUserInfo?.identificationDetails
-                    ?.isCustomerDomestic ? (
+                      ?.isCustomerDomestic ? (
                     <>
                       <div
                         className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -773,23 +746,21 @@ onClick={clearData}>
                     </div>
                   </>
                 ) : null}
-                {
-                  medexUser?.appUserInfo?.identificationDetails
-                    ?.isCustomerVip ? (
-                    <div className="flex-shrink-0 flex items-center">
-                      <div
-                        className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                        data-tip="VIP"
-                      >
-                        <img
-                          className="h-6 w-8 px-1 mr-8"
-                          src="/customerType/vip.png"
-                          alt="AHLL"
-                        />
-                      </div>
+                {medexUser?.appUserInfo?.identificationDetails
+                  ?.isCustomerVip ? (
+                  <div className="flex-shrink-0 flex items-center">
+                    <div
+                      className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                      data-tip="VIP"
+                    >
+                      <img
+                        className="h-6 w-8 px-1 mr-8"
+                        src="/customerType/vip.png"
+                        alt="AHLL"
+                      />
                     </div>
-                  ) : null
-                }
+                  </div>
+                ) : null}
               </div>
             </div>
             <div className="sm:col-span-2">
@@ -804,125 +775,123 @@ onClick={clearData}>
                 Age | Gender
               </dt>
               <dd className="mt-1 text-sm text-onSurface capitalize">
-
                 {dobInEpochToAge(dateNew(Dob))} | {Gender}
               </dd>
             </div>
             <div className="sm:col-span-2 flex justify-items-center ml-[3rem] mt-2">
               {patientActionButtons
                 ? patientActionButtons.map((butons: any, idx: any) => (
-                  <div key={idx}>
-                    {patientActionButtonTypes?.edit === butons ? (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() =>
-                          router.push({
-                            pathname: `/Registrations/registrationDashboard`,
-                            query: {
-                              prismUHId: Prisamuhid,
-                              editStatus: true,
-                            },
-                          })
-                        }
-                        className="w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-4 w-4 ml-2"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          strokeWidth={2}
+                    <div key={idx}>
+                      {patientActionButtonTypes?.edit === butons ? (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() =>
+                            router.push({
+                              pathname: `/Registrations/registrationDashboard`,
+                              query: {
+                                prismUHId: Prisamuhid,
+                                editStatus: true,
+                              },
+                            })
+                          }
+                          className="w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
                         >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                          />
-                        </svg>
-                        <span className="px-3">
-                          {patientActionButtonTitles(butons)}
-                        </span>
-                      </button>
-                    ) : null}
-                    {medexUser?.deactivatedInfo
-                      ?.deactivatedAt ? null : patientActionButtonTypes?.deactivate ===
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-4 w-4 ml-2"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                            />
+                          </svg>
+                          <span className="px-3">
+                            {patientActionButtonTitles(butons)}
+                          </span>
+                        </button>
+                      ) : null}
+                      {medexUser?.deactivatedInfo
+                        ?.deactivatedAt ? null : patientActionButtonTypes?.deactivate ===
                         butons ? (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          router.push({
-                            pathname: `/Registrations/patientDeath`,
-                            query: {
-                              medexUid: medexUID,
-                            },
-                          })
-                        }
-                        className="ml-4 w-[6.5rem] h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                      >
-
-
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-4 w-4 ml-2"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          strokeWidth={2}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            router.push({
+                              pathname: `/Registrations/patientDeath`,
+                              query: {
+                                medexUid: medexUID,
+                              },
+                            })
+                          }
+                          className="ml-4 w-[6.5rem] h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
                         >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                          />
-                        </svg>
-                        <span className="ml-1 mr-1">
-                          {patientActionButtonTitles(butons)}
-                        </span>
-                      </button>
-                    ) : (
-                      ""
-                    )}
-                    {patientActionButtonTypes?.add_member === butons ? (
-                      <button
-                        type="button"
-                        onClick={SearchModalViewHandler}
-                        className="ml-4 w-28 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                      >
-                        <SearchCommandPalette
-                          show={show}
-                          setShow={setShow}
-                          setSearchField={setSearchField}
-                          familyTag={familyTag}
-                          setFamilyTag={setFamilyTag}
-                          primaryUser={primaryUser}
-                          displayuserDetails={displayuserDetails}
-                        />
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-4 w-4 ml-2"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          strokeWidth={2}
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-4 w-4 ml-2"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                            />
+                          </svg>
+                          <span className="ml-1 mr-1">
+                            {patientActionButtonTitles(butons)}
+                          </span>
+                        </button>
+                      ) : (
+                        ""
+                      )}
+                      {patientActionButtonTypes?.add_member === butons ? (
+                        <button
+                          type="button"
+                          onClick={() => SearchModalViewHandler()}
+                          className="ml-4 w-28 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
                         >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                          />
-                        </svg>
-                        <span className="ml-1 mr-1">
-                          {patientActionButtonTitles(butons)}
-                        </span>
-                      </button>
-                    ) : (
-                      ""
-                    )}
-                  </div>
-                ))
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-4 w-4 ml-2"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                            />
+                          </svg>
+                          <span className="ml-1 mr-1">
+                            {patientActionButtonTitles(butons)}
+                          </span>
+                        </button>
+                      ) : (
+                        ""
+                      )}
+                    </div>
+                  ))
                 : null}
+
+              <SearchCommandPalette
+                show={show}
+                setShow={setShow}
+                setSearchField={setSearchField}
+                familyTag={familyTag}
+                setFamilyTag={setFamilyTag}
+                primaryUser={primaryUser}
+                displayuserDetails={displayuserDetails}
+              />
 
               {/* {
                 medexUser?.deactivatedInfo?.deactivatedAt ? null : (
@@ -1001,13 +970,13 @@ onClick={clearData}>
             <h3 className="text-lg font-medium leading-6 col-span-2 text-gray-900 ml-2 inline-block align-middle">
               Customer Dashboard
             </h3>
-
             <div className="flex justify-items-end gap-x-1.5 ml-[2rem] mt-2 ">
               {medexUser?.deactivatedInfo?.deactivatedAt
                 ? null
                 : preferenceButtons
-                  ? preferenceButtons.map((butons: any, idx: any) => (
-                    butons === MedexOrderType?.CORPORATE_AGREEMENT && Otype === MedexOrderType?.CORPORATE_AGREEMENT ? (
+                ? preferenceButtons.map((butons: any, idx: any) =>
+                    butons === MedexOrderType?.CORPORATE_AGREEMENT &&
+                    Otype === MedexOrderType?.CORPORATE_AGREEMENT ? (
                       <button
                         key={idx}
                         value={butons}
@@ -1017,22 +986,21 @@ onClick={clearData}>
                         className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-1 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                       >
                         {medexOrderTypeDisplayName(butons)}
-                        {console.log(butons, Otype, "orderType1234")}
-                      </button>) :
-
-                      (butons !== MedexOrderType?.CORPORATE_AGREEMENT) ?
-                        <button
-                          key={idx}
-                          value={butons}
-                          onClick={(e) => {
-                            Placeorder(e.target);
-                          }}
-                          className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-1 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                        >
-                          {medexOrderTypeDisplayName(butons)}
-                        </button> : null
-                  ))
-                  : null}
+                      </button>
+                    ) : butons !== MedexOrderType?.CORPORATE_AGREEMENT ? (
+                      <button
+                        key={idx}
+                        value={butons}
+                        onClick={(e) => {
+                          Placeorder(e.target);
+                        }}
+                        className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-1 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                      >
+                        {medexOrderTypeDisplayName(butons)}
+                      </button>
+                    ) : null
+                  )
+                : null}
 
               {/* <button
               className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 P-2 px-1 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
@@ -1089,17 +1057,15 @@ onClick={clearData}>
           </div> */}
         </div>
 
-        {showPatientDeposit ?
-          // <PatientDeposit/> 
+        {showPatientDeposit ? (
+          // <PatientDeposit/>
           <div className="mb-3">
             <PatientDeposit
               medexUser={medexUser}
-            // getPatientData={getPatientData}x
+              // getPatientData={getPatientData}x
             />
           </div>
-          :
-          null
-        }
+        ) : null}
         <div className="mx-auto h-full bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
           <div className="col-span-8 sm:col-span-8 lg:col-span-8">
             <div className="text-left" style={{ minHeight: "350px" }}>

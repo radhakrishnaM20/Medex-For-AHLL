@@ -5,7 +5,7 @@
     let medexUID = params.get("medexUID");
     let token = params.get("token")
     // const params = new URLSearchParams(document.location.search);
-    console.log(medexUID, token,`params`)
+    console.log(medexUID, token, `params`)
     //   const orderId = params.get("orderId");
     // const medexUID = params.get("medexUID");
 
@@ -14,8 +14,8 @@
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
 <script>
     function myFunction(status) {
-        
-        console.log(token,`token123`)
+
+        console.log(token, `token123`)
         document.getElementById('buttonsInfo').style.display = 'none'
         let body = {
             isEmailVerified: true
@@ -27,7 +27,9 @@
                 "Content-type": "application/json",
                 "Authorization": 'Bearer' + " " + token,
             },
-            body,
+            dataType: 'json',
+            data: JSON.stringify(body),
+            
 
             success: function (data) {
                 if (data?.code === 1) {
