@@ -37,6 +37,7 @@ function LabSampleCollection() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
   const router = useRouter();
   let orderDisplayId = router?.query?.orderDisplayId;
 
@@ -867,16 +868,27 @@ function LabSampleCollection() {
         </div>
       </div>
 
-      <div id="printAllBarcodes" className="hidden">
+      <div id="printAllBarcodes" 
+      className="hidden"
+      >
         {printSamplesArray.map((contest: any) =>
           contest?.sampleId !== null ? (
             <div className="p-16 m-16">
-              <div id={contest?.sampleId} className="  h-12  scale-75  ">
+              <div id={contest?.sampleId} className="  h-12  scale-75 ">
+              <div >
                 <Barcode
-                  options={"height:50px , width:10 "}
+                  height= '100' 
+                  width = '2'
+                  text = {"336759821|"?.concat(contest?.sampleId)?.concat("|894765205")}
+                  // ("#barcode", "Hello", {
+                  //   text: "Hi!"
+                  // });
+                  id={contest?.sampleId} className="  h-12  scale-75 "
                   value={contest?.sampleId}
                 />
-                <div class=" basis-1/2 justify-center">
+
+                </div>
+                <div class="pl-12 basis-1/2 justify-center">
                   <div class="basis-1/2">
                     <div class="text-xs">
                       {contest?.customerInfo?.appUserDisplayId}
@@ -897,6 +909,7 @@ function LabSampleCollection() {
                     </div>
                   </div>
                 </div>
+                
                 <br></br>
                 <br></br>
                 <br></br>
