@@ -24,6 +24,7 @@ const GenericDocUploadDialogbox = ({
     const submitHandler = () => {
         console.log(genericDocs, "check docs")
         if(genericDocs.length <= 0){
+            console.log(genericDocs.length, "check length")
             setShowAlert(true)
             setAlertMessage("Please select documents.")
         }
@@ -55,6 +56,7 @@ const GenericDocUploadDialogbox = ({
     
     // ApiData.sponsorInfo = sponsorSchema
     return (
+        <>
         <Transition.Root show={showUploadDialog} as={Fragment}>
             <Dialog as="div" className="relative z-10" onClose={setShowUploadDialog}>
                 <Transition.Child
@@ -110,20 +112,23 @@ const GenericDocUploadDialogbox = ({
                                         Submit
                                     </button>
                                 </div>
+                               
+
                             </Dialog.Panel>
                         </Transition.Child>
                     </div>
                 </div>
 
-                {/* <DailogBox
-                open={showAlert}
-                setOpen={setShowAlert}
-                message={alertMessage}
-                /> */}
-
+                
             </Dialog>
            
         </Transition.Root>
+        <DailogBox
+            open={showAlert}
+            setOpen={setShowAlert}
+            titleDataValue={alertMessage}
+            />
+        </>
     );
 };
 export default GenericDocUploadDialogbox;
