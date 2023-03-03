@@ -70,17 +70,17 @@ const GenericDocumentsUpload = ({
   };XSLTProcessor
 
   return (
-    <div className="border-t border-gray-200 space-y-3 py-1">
+    <div className="space-y-3 py-1">
       <div
         className="mt-2 p-2 w-full ml-2"
         onMouseEnter={() => setShowDocuments(true)}
         onMouseLeave={() => setShowDocuments(false)}
       >
         <p className="text-sm font-medium text-gray-500 -mt-3">
-          Upload Documents.
+          Upload Documents
         </p>
         <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-          <label className="w-44 flex flex-col items-center  bg-white text-blue rounded-lg shadow-sm tracking-wide uppercase border border-blue cursor-pointer ">
+          <label className="w-44 flex flex-col items-center bg-white text-blue rounded-lg shadow-sm tracking-wide uppercase border border-blue cursor-pointer ">
             <svg
               className="w-6 h-6"
               fill="currentColor"
@@ -93,7 +93,7 @@ const GenericDocumentsUpload = ({
             <input
               type="file"
               className="hidden"
-              defaultValue={genericDocs}
+            //   defaultValue={genericDocs}
               onChange={(e) => fileHandler(e)}
             />
           </label>
@@ -118,7 +118,7 @@ const GenericDocumentsUpload = ({
                         {/* <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                         {uploadedFile?.documentFor}
                       </td> */}
-                        <td className="w-8 px-3 py-4 text-sm text-gray-500">
+                        <td className="px-3 py-4 text-sm text-gray-500">
                           <div className="flex">
                             <PaperClipIcon
                               className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"

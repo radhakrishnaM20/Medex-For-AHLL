@@ -62,13 +62,10 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   console.log(ApiData,`context232`)
   return (
     <div className="grid grid-cols-4 py-4 px-4 border-b">
-      <p className="col-span-1 text-lg pt-3">
+      <p className="col-span-1 text-lg pt-1">
         Prescribed / Advised Doctor:
       </p>
       <div className="col-span-3 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start">
-        
-       
-      
           <div className="sm:col-span-2">
             <Combobox
                disabled={
