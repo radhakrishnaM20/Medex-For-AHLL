@@ -55,7 +55,7 @@ const GenericDocUpload = ({
   return (
     <div className="border-t border-gray-200 space-y-3 py-1">
         <button 
-        className="underline text-blue-800 mr-2 cursor-pointer ml-5"
+        className="underline text-blue-800 mr-2 cursor-pointer ml-5 mt-2"
         onClick={() => uploadHandler() }
         >Upload Generic Documents</button>
     {ApiData?.genericDocumentsUpload?.length > 0 ? (
@@ -65,11 +65,11 @@ const GenericDocUpload = ({
         onMouseLeave={() => setShowDocuments(false)}
       >
           <div className="sm:col-span-1 -ml-9 w-full pl-9 pt-2">
-            <div className="sm:col-span-3">
-              <dt className="text-sm font-medium text-gray-500">
+            <div className="sm:col-span-3 flex">
+              <div className="text-sm font-medium text-gray-500">
                 Uploaded Documents: 
-              </dt>
-              <div className="py-2">
+              </div>
+              <div className="ml-6 -mt-1">
                 <table className="">
                   <tbody className="divide-y divide-gray-200 bg-white">
                     {ApiData?.genericDocumentsUpload?.map((uploadedFile: any) => (
@@ -77,7 +77,7 @@ const GenericDocUpload = ({
                         {/* <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                         {uploadedFile?.documentFor}
                       </td> */}
-                        <td className="w-8 px-3 py-1 text-sm text-gray-500">
+                        <td className="px-3 py-1 text-sm text-gray-500">
                           <div className="flex">
                             <PaperClipIcon
                               className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
@@ -95,7 +95,7 @@ const GenericDocUpload = ({
                               <a href="#">
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
-                                  className="h-6 w-6 fill-error"
+                                  className="h-6 w-6 fill-error ml-1"
                                   viewBox="0 0 20 20"
                                 >
                                   <path

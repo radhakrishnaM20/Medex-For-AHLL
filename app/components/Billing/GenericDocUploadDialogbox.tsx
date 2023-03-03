@@ -87,7 +87,9 @@ const GenericDocUploadDialogbox = ({
                             leaveFrom="opacity-100 translate-y-0 sm:scale-100"
                             leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                         >
-                            <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-full sm:p-6">
+                            
+                            <Dialog.Panel className="w-96 overflow-y-scroll relative bg-white rounded-lg pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-full">
+                                <div className="bg-surface w-full py-4 pl-5">Upload Documents</div>
                                 <div>
                                     <div className="mt-3 text-center sm:mt-5">
                                         <Dialog.Title
@@ -105,11 +107,11 @@ const GenericDocUploadDialogbox = ({
                                         </Dialog.Title>
                                     </div>
                                 </div>
-                                <div className="mt-5 ml-5 sm:mt-6">
+                                <div className="mt-5 ml-5 sm:mt-6 mr-5">
                                     <button
                                         type="button"
                                         className=
-                                            "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                            "w-full mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                         onClick={() => submitHandler() }
                                     >
                                         Submit
