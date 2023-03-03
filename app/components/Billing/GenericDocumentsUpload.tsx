@@ -67,7 +67,7 @@ const GenericDocumentsUpload = ({
     setGenericDocs(newBlobUrl);
     setLoading(false);
     // apiData.supportedDocuments = newBlobUrl;
-  };
+  };XSLTProcessor
 
   return (
     <div className="border-t border-gray-200 space-y-3 py-1">

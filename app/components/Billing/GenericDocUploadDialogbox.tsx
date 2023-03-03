@@ -22,22 +22,41 @@ const GenericDocUploadDialogbox = ({
     const [alertMessage, setAlertMessage] = useState("");
 
     const submitHandler = () => {
-        if(genericDocs.length <= 0){
-            setShowAlert(true)
-            setAlertMessage("Please select documents.")
+        console.log(genericDocs, "check docs")
+        // if(genericDocs.length <= 0){
+        //     setShowAlert(true)
+        //     setAlertMessage("Please select documents.")
+        // }
+        const docs: any = [];
+         genericDocs.map((doc: any) => {
+            // let genericDocSchema = {
+            //     url: doc?.url,
+            //     documentName: doc?.documentName,
+            // }
+            docs.push({
+                url: doc?.url,
+                documentName: doc?.documentName,
+            }) 
+            // genericDocSchema = {
+            //     url: "",
+            //     documentName: "",
+            // } 
+        })
+
+        if(ApiData?.genericDocumentsUpload?.length > 0 ){
+            docs?.map((doc: any)=> {
+                ApiData?.genericDocumentsUpload?.push(doc)
+            } )
         }
-        if (ApiData?.genericDocumentsUpload.length === 0) {
-            ApiData.genericDocumentsUpload = genericDocs
+        else {
+            ApiData.genericDocumentsUpload = docs;
         }
-        else{
-            genericDocs.map((doc: any) => {
-                ApiData.genericDocumentsUpload.push(doc)  
-            })
-        }
+        console.log(ApiData, "check docs2" )
         setApiSchemaData(ApiData)
         setShowUploadDialog(false)
         updateOrderInfo()
     }
+    
 
     
     

@@ -42,8 +42,8 @@ const GenericDocUpload = ({
   };
 
   const updateOrderInfo = async () => {
-    console.log (ApiData?.orderId,ApiData, "check data while call")
-    ordersService.createOrdersData(ApiData)
+    console.log (ApiData, "check data while call")
+    await ordersService.createOrdersData(ApiData)
     }
 
   const uploadHandler = () => {
