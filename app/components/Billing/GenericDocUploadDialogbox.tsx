@@ -23,24 +23,16 @@ const GenericDocUploadDialogbox = ({
 
     const submitHandler = () => {
         console.log(genericDocs, "check docs")
-        // if(genericDocs.length <= 0){
-        //     setShowAlert(true)
-        //     setAlertMessage("Please select documents.")
-        // }
+        if(genericDocs.length <= 0){
+            setShowAlert(true)
+            setAlertMessage("Please select documents.")
+        }
         const docs: any = [];
          genericDocs.map((doc: any) => {
-            // let genericDocSchema = {
-            //     url: doc?.url,
-            //     documentName: doc?.documentName,
-            // }
             docs.push({
                 url: doc?.url,
                 documentName: doc?.documentName,
             }) 
-            // genericDocSchema = {
-            //     url: "",
-            //     documentName: "",
-            // } 
         })
 
         if(ApiData?.genericDocumentsUpload?.length > 0 ){
@@ -55,6 +47,7 @@ const GenericDocUploadDialogbox = ({
         setApiSchemaData(ApiData)
         setShowUploadDialog(false)
         updateOrderInfo()
+        setGenericDocs([])
     }
     
 
