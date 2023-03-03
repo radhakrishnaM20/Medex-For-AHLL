@@ -250,12 +250,12 @@ function LabSampleCollection() {
     AllTestSamples();
   };
 
-  const updateSamples = async () => {
+  const updateSamples = async (url) => {
     let body: any = [];
 
     // consentSample.map((contest: any) => {
     body = {
-      consentDocumentUrl: consentFormBloburl,
+      consentDocumentUrl: url,
     };
 
     // });
@@ -269,7 +269,8 @@ function LabSampleCollection() {
         // toast.error(message);
       });
     console.log(body, "bodyyy");
-    await AllTestSamples();
+    AllTestSamples();
+    AllTestSamples();
     console.log(getOrders, "getOrders");
   };
 
@@ -381,22 +382,13 @@ function LabSampleCollection() {
   console.log(finalConsentTemplate, "consentTemplate");
 
   const acceptConsent = async () => {
-    // console.log("signatureURL",signatureURL);
+
     let consentFormFrame = document.getElementById("consentFormFrame");
     let frameContent =
       "<!DOCTYPE html>" +
       consentFormFrame.contentWindow.document.documentElement.innerHTML +
       "</html>";
     console.log("frameContent", frameContent);
-
-    // let objreplace=finalConsentTemplate.replace(new RegExp('<img id="sig-image"  />'),match=>{return `' <img id="sig-image" src=${signatureURL} />'`})
-    // const data = {
-    //   photoid: "123",
-    //   thumbnailWidth: 65,
-    //   thumbnailHeight: 65,
-    //   file: objreplace,
-    // };
-    // console.log(objreplace,"objreplace");
 
     const data = {
       photoid: "123",
@@ -407,14 +399,16 @@ function LabSampleCollection() {
     const uploadResult = await blobService.uploadDocStringToBlob(frameContent);
     console.log("uploadResult", uploadResult);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    setBlobUrl(result.data.data.blobUrl);
-    console.log(result.data.data.blobUrl, "result.data.data.blobUrl");
-    console.log(blobUrl, "blobUrl");
+    // setBlobUrl(result.data.data.blobUrl); 
+  
     setConsentFormBloburl(result.data.data.blobUrl);
+    console.log(result.data.data.blobUrl, "result.data.data.blobUrl");
+    console.log(consentFormBloburl, "ConsentFormBloburl");
+    console.log(blobUrl, "blobUrl");
+    updateSamples(result.data.data.blobUrl);
     AllTestSamples();
-    updateSamples();
   };
-  console.log(consentFormBloburl, "ConsentFormBloburl");
+ 
   const onClosed = (e: any) => {
     // SetConsentAcceptCheck(true);
     setPatientConsentModal(false);
