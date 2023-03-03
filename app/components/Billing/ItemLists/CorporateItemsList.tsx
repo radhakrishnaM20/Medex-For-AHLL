@@ -10,9 +10,13 @@ import AlertMesseages from "../AlertMesseages";
 import Slider from "../slider";
 import TaxModal from "../TaxModal";
 import { useAppSelector } from "../../../redux/hooks";
+import { Printer } from "heroicons-react";
 import CustomAttributes from "../customAtrributesSlider";
 import TrackApprovalsSlider from "../TrackApprovalsSlider";
 import ordersService from "../../../services/orders.service";
+import Router from "next/router";
+import router, { useRouter } from "next/router";
+
 
 let corpTaxAmountSum = 0;
 
@@ -480,6 +484,16 @@ const CorporateItemsList = ({
     setItemSelectedForValueTransfer(true);
     console.log(tempTableItemData, "data in getValueTransferredPackage");
   };
+
+  console.log(ApiData,"njndcjooo")
+
+  const PrintAllPackages = () => { 
+    router.push({
+      pathname: "/print/printAllPackagesCorporate",
+      query: { orderId: ApiData?.orderId },
+    });
+  }
+
   return (
     <>
       <div className="flex flex-col border p-4">
@@ -511,12 +525,20 @@ const CorporateItemsList = ({
 
                     {ApiData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? (
+                      <>
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        PACKAGE NAME
+                        PACKAGE NAME 
+                        {ApiData?.status === MedexOrderStatus.NEW ? null : 
+                        <span>
+                        <Printer
+                        onClick={() => PrintAllPackages()}
+                        ></Printer>
+                      </span>}
                       </th>
+                       </>
                     ) : null}
                     {ApiData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
