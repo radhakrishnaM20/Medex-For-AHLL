@@ -93,7 +93,7 @@ const GenericDocumentsUpload = ({
             <input
               type="file"
               className="hidden"
-              defaultValue={genericDocs}
+            //   defaultValue={genericDocs}
               onChange={(e) => fileHandler(e)}
             />
           </label>
