@@ -95,6 +95,7 @@ function OpenBill() {
   const getData = async (fromDateFilter: any, toDateFilter: any) => {
     setLoading(true);
     setOrderDataByFilter([]);
+
     let fromUnix;
     let passingToDate;
     let toUnix;
@@ -113,6 +114,8 @@ function OpenBill() {
       dateFilters?.to
     );
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+
+   
     setOrderDataByFilter(orderStatus?.data?.orders);
     setGetDataFromDates(orderStatus?.data?.orders);
     setStoreAllData(orderStatus?.data?.orders);
@@ -123,6 +126,7 @@ function OpenBill() {
       console.log(error.message);
     }
     setLoading(false);
+    console.log(orderDataByFilter?.length, "orderdatalength");
   };
 
   const paginationOrder = (e: any) => {
@@ -173,7 +177,7 @@ function OpenBill() {
     setCurrentPage(pageNumber),
       setDisablePrevious(false),
       setDisableNext(false),
-      pageNumber * postPerPage >= orderDataByFilter.length
+      pageNumber * postPerPage >= orderDataByFilter?.length
         ? setDisableNext(true)
         : setDisableNext(false),
       pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
@@ -181,7 +185,7 @@ function OpenBill() {
 
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
-  let currentPostInPage = orderDataByFilter.slice(
+  let currentPostInPage = orderDataByFilter?.slice(
     indexOfFirstPost,
     indexOfLastPost
   );
@@ -255,7 +259,7 @@ function OpenBill() {
     setSelectedDateRanges(
       DEFAULT_DATE_RANGE
     );
-    
+
     getData(dateFilters?.from, fromDateFilter?.to);
     setAllDataFromStatus([]);
     setCurrentPage(1);
@@ -430,19 +434,19 @@ function OpenBill() {
                 <option value="open">Open</option>
                 <option value="pending">Pending</option>
                 <option value="Cancellation_In_Progress">
-                  Pending Cancellation 
+                  Pending Cancellation
                 </option>
                 <option value="emi_approval_in_progress">
                   EMI Approval
                 </option>
                 <option value="Cancellation_Request_Rejected">
-                 Cancellation Rejected
+                  Cancellation Rejected
                 </option>
                 <option value="Discount_In_Progress">
-                Discount Pending
+                  Discount Pending
                 </option>
                 <option value="Value_Transfer_In_Progress">
-                Value Transfer Pending
+                  Value Transfer Pending
                 </option>
                 {/* <option value="Cancellation_Request_Rejected">
                  Cancellation Rejected
@@ -582,45 +586,45 @@ function OpenBill() {
                       </td>
                     </tr>
                   )}
-                  {currentPostInPage.length
-                    ? currentPostInPage.map((contest: any, idx: any) => (
-                        <tr key={idx}>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {(currentPage - 1) * postPerPage + (idx + 1)}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderDisplayId}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.visitDisplayId}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.customerInfo?.appUserDisplayId}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.openInfo?.openedAt
-                              ? // mapOrderDate(contest?.openInfo?.openedAt)
-                                dateNew(contest?.openInfo?.openedAt)
-                              : ""}
-                          </td>
-                          <td className="text-left px-6 py-4 text-left text-sm text-gray-500">
-                            {contest?.customerInfo?.fullName}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                            {contest?.customerInfo?.phone}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                            {contest?.totalAfterDiscount
-                              ? contest?.totalAfterDiscount
-                              : contest?.totalAmount}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                            {contest?.orderType === "corporate_agreement"
-                              ? "Corporate Agreement"
-                              : contest?.orderType}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
-                            {/* <span className="bg-red-100 text-red-800 text-sm font-semibold mr-2 px-2.5 py-0.5 rounded dark:bg-red-200 dark:text-red-900">
+                  {currentPostInPage?.length
+                    ? currentPostInPage?.map((contest: any, idx: any) => (
+                      <tr key={idx}>
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {(currentPage - 1) * postPerPage + (idx + 1)}
+                        </td>
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.orderDisplayId}
+                        </td>
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.visitDisplayId}
+                        </td>
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.customerInfo?.appUserDisplayId}
+                        </td>
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.openInfo?.openedAt
+                            ? // mapOrderDate(contest?.openInfo?.openedAt)
+                            dateNew(contest?.openInfo?.openedAt)
+                            : ""}
+                        </td>
+                        <td className="text-left px-6 py-4 text-left text-sm text-gray-500">
+                          {contest?.customerInfo?.fullName}
+                        </td>
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                          {contest?.customerInfo?.phone}
+                        </td>
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                          {contest?.totalAfterDiscount
+                            ? contest?.totalAfterDiscount
+                            : contest?.totalAmount}
+                        </td>
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
+                          {contest?.orderType === "corporate_agreement"
+                            ? "Corporate Agreement"
+                            : contest?.orderType}
+                        </td>
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
+                          {/* <span className="bg-red-100 text-red-800 text-sm font-semibold mr-2 px-2.5 py-0.5 rounded dark:bg-red-200 dark:text-red-900">
                       <tr key={idx}>
                         <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {(currentPage - 1) * postPerPage + (idx + 1)}
