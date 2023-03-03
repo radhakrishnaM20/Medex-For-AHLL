@@ -2257,8 +2257,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
 
       if (ageYear <= 124 && ageDay >= 31 && e.target.value >= 11) {
-        // setAgeMonth(e.target.value)
-        // setAgeDay(0)
+         setAgeMonth(0)
+         setAgeDay(0)
         setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year")
         setOpen(true)
 
