@@ -129,7 +129,6 @@ const FulfillmentDetails = () => {
     //     pathname: '/billing/viewBills',
     //     query: { orderId: fulfillment.orderInfo?.orderId }
     // })
-    console.log(fulfillment, `fulfillmentfulfillment`);
     if (
       MedexOrderType.CORPORATE_AGREEMENT === fulfillment?.orderInfo?.orderType
     ) {
@@ -161,7 +160,7 @@ const FulfillmentDetails = () => {
   };
 
   return (
-    <div>
+    <div className="overflow-y-scroll h-screen">
       <div className="flex justify-between items-center h-20 bg-surface mb-10">
         <div className="lg:ml-6 text-2xl flex font-bold">Item Fulfillment</div>
         <div className="flex mr-4">
@@ -183,7 +182,7 @@ const FulfillmentDetails = () => {
           </button>
         </div>
       </div>
-     <div className="bg-white -mt-4 px-4 py-4 sm:px-6 rounded-lg shadow-md max-h-[47rem] overflow-y-auto">
+     <div className="bg-white -mt-4 px-4 py-4 sm:px-6 rounded-lg shadow-md">
         {fulfillment ? (
           <div className="mb-4 border bg-white rounded-lg -m-4 shadow-md">
             <div className="text-lg leading-6 font-bold text-gray-900 pl-3 pt-2">
@@ -452,8 +451,6 @@ const FulfillmentDetails = () => {
            
           </div>
         ) : null}
-
-        {console.log(fulfillment,`fulfillmentfulfillment`)}
         <div className="mb-4 border bg-white rounded-lg -m-4 mt-1 shadow-md">
           <div className="flex justify-between mr-4 mb-4 mt-2">
             <div className="text-lg leading-6 font-bold text-gray-900 mt-2 pl-3">
@@ -510,7 +507,7 @@ const FulfillmentDetails = () => {
           </div>
         </div>
         {fulfillment?.facilityInfo ? (
-          <div className="mb-24 border bg-white rounded-lg -m-4 mt-1 shadow-md">
+          <div className="lg:mb-10 border bg-white rounded-lg -m-4 mt-1 shadow-md">
             <h3 className="text-lg leading-6 font-bold text-gray-900 mr-4 mb-4 mt-2 pl-3">
               Facility Details
             </h3>

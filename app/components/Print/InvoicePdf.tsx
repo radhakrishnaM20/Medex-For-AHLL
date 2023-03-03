@@ -37,7 +37,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     const data = ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
-        console.log(response?.data?.invoice, "invoice data1");
         setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
@@ -51,9 +50,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         authToken
       )
       .then((response: any) => {
-        console.log(response, `paymentlist`);
         setOrdersData(response?.data?.order);
-        console.log(ordersData, "cashPdfDatacashPdfData");
       })
       .catch((err) => {
         console.log(err);
@@ -62,7 +59,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
       .then((headerLogoPref: any) => {
-        console.log("headerlogores", headerLogoPref);
         setHeadePref(headerLogoPref);
       })
       .catch((err) => {
@@ -72,7 +68,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
       .then((footerContentPref: any) => {
-        console.log("footerContentPref", footerContentPref);
         setFooterContentPref(footerContentPref);
       })
       .catch((err) => {
@@ -92,8 +87,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     let billing = blobService
       .sendWindowurl(windowUrl)
       .then((response: any) => {
-        console.log(response, "this is the response");
-
         const paymentlist = invoiceData?.payments;
         // ?.find(
         //   (paymentlist: any) => paymentlist?.paymentId === paymentId
@@ -108,8 +101,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
           setLoading(false);
         }
         setPayment({ ...response?.data?.order, paymentlist });
-
-        console.log(paymentlist, "response?.data?.order");
       })
       .catch((err) => console.log(err.message));
     //setOpen(false)
@@ -191,27 +182,19 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   if (invoiceData?.payments) {
     localTotalPaidAmount = invoiceData?.payments?.reduce(
       (accumulator: any, item: any) => {
-        console.log(
-          Number(accumulator) + Number(item?.paymentAmount / 100),
-          "accumulator"
-        );
         return Number(accumulator) + Number(item?.paymentAmount / 100);
       },
       0
     );
   }
-  console.log(localTotalPaidAmount, "tempTotalPaidAmount");
 
   useEffect(() => {
-    console.log("2ND use effect......");
     //getAgeFromEpoch();
     let hasTaxItemsCount = 0;
     let isTaxFoundForAnyItem = false;
     const invoiceItems = invoiceData?.lineItems || [];
     for (const lineItem of invoiceItems) {
-      console.log("For Line Item", lineItem?.itemId);
       for (const tax of lineItem?.taxGroup?.taxes || []) {
-        console.log("Current Tax Object", tax);
         if (tax?.taxPercentage > 0) {
           isTaxFoundForAnyItem = true;
           hasTaxItemsCount++;
@@ -269,14 +252,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
       return age;
     }
   };
-
-  console.log(epochAge, "thisaGE");
-  console.log("Invoice Data", invoiceData);
-  //console.log((new Date(invoiceData?.createdAt).getMilliseconds()),"bshytfffsrooogsb")
-  console.log(
-    Math.floor(new Date(invoiceData?.createdAt).getTime() / 1000.0),
-    "bshytfffsrooogsb"
-  );
 
   return (
     <>
@@ -768,7 +743,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         ? invoiceData?.totalAmount
                         : "--"}
                     </div>
-                    {console.log(ApiData, invoiceData, "data for rederint")}
                     {ApiData?.payments || invoiceData?.payments ? (
                       <div className="text-xs text-right font-serif text-gray-600 ml-4">
                         {invoiceData?.totalAmount - localTotalPaidAmount}
@@ -815,8 +789,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                   {inWords(localTotalPaidAmount)}
                 </span>
               )}
-
-              {console.log(ApiData, "api data in prits")}
             </div>
             <div className="text-xs font-serif">
               <span className="font-semibold text-xs text-gray-800 font-serif">
