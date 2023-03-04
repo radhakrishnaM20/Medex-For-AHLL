@@ -239,7 +239,8 @@ const PrintAllPackagesRetail = () => {
                   ? item?.itemName
                   : "--"}
               </div>
-              <table className="w-full">
+              { item?.inclusions?.length ? 
+                <table className="w-full">
                 <thead className="p-4 border-t-2 border-b-2 border-gray-800">
                   <tr>
                     <th className="font-semibold font-serif text-xs pt-1">
@@ -269,9 +270,12 @@ const PrintAllPackagesRetail = () => {
                                  : "--"}
                              </td>
                            </tr>
-                    ))}
+                    ))} 
                 </tbody>
               </table>
+                : "No Inclusions Availble"
+              }
+           
             </div>
           ))}
         </div>
