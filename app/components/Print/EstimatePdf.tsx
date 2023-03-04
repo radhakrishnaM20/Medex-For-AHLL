@@ -238,11 +238,11 @@ console.log(estimateData,`estimateData`)
       <div className="m-2 pl-3 bg-white">
         <div className="flex justify-between">
           <img
-            className="h-32 lg:-ml-16"
+            className="h-24 lg:-ml-16"
             src={headerPref?.preferenceInfo?.leftHeaderLogo}
           />
           <img
-            className="w-80 h-32 lg:-mr-10"
+            className="w-64 h-24 lg:-mr-10"
             src={headerPref?.preferenceInfo?.rightHeaderLogo}
           />
         </div>
@@ -316,14 +316,14 @@ console.log(estimateData,`estimateData`)
                 <div className="font-semibold text-xs font-serif">
                   Emp No/Auth Code
                 </div>
-                      
+                <div className="font-semibold text-xs font-serif">Prescribed Doctor</div>  
               </div>
               <div>
                 <div className="font-serif font-semibold text-xs">:</div>
                 <div className="font-serif font-semibold text-xs">:</div>
                 <div  className="font-serif font-semibold text-xs">:</div>
                 <div  className="font-serif font-semibold text-xs">:</div>
-                     
+                <div  className="font-serif font-semibold text-xs">:</div>
               </div>
               <div>
                 <div className="text-xs font-serif">
@@ -346,6 +346,11 @@ console.log(estimateData,`estimateData`)
                   {" "}
                   {estimateData?.employerInfo?.employeeId
                     ? estimateData?.employerInfo?.employeeId
+                    : "--"}
+                </div>
+                <div className="text-xs font-serif">
+                  {estimateData?.prescribedInfo?.doctorName
+                    ? estimateData?.prescribedInfo?.doctorName
                     : "--"}
                 </div>
               </div>
