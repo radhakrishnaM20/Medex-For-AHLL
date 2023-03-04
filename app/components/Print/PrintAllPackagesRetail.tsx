@@ -274,43 +274,6 @@ const PrintAllPackagesRetail = () => {
               </table>
             </div>
           ))}
-          {/* <div>
-            <table className="w-full">
-              <thead className="p-4 border-t-2 border-b-2 border-gray-800">
-                <tr>
-                  <th className="font-semibold font-serif text-xs pt-1">Sno.</th>
-                  <th className="font-semibold font-serif text-xs pt-1">
-                    Service Type/Service Name
-                  </th>
-                  <th className="font-semibold font-serif text-xs pt-1">
-                    Department
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-onSecondary bg-white">
-                {ordersData?.lineItems?.map((item: any, index: number) =>
-                  item?.itemId === localStorage?.retailPackageItemId 
-                    ? item?.inclusions?.map((contest: any, idx: any) => (
-                        <tr key={idx}>
-                          <td className="pt-3 text-xs font-serif text-center">
-                            {idx + 1}
-                          </td>
-                          {console.log(item, "thisistheitem")}
-                          <td className="pt-3 text-xs font-serif text-center">
-                            {contest?.itemName ? contest?.itemName : "--"}
-                          </td>
-                          <td className="pt-3 text-s font-serif text-center">
-                            {contest?.departmentInfo?.departmentName
-                              ? contest?.departmentInfo?.departmentName
-                              : "--"}
-                          </td>
-                        </tr>
-                      ))
-                    : null
-                )}
-              </tbody>
-            </table>
-          </div> */}
         </div>
       </div>
       <div></div>

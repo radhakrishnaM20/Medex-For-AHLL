@@ -237,49 +237,6 @@ const PrintAllPackageCorporate = () => {
               </div>
             </div>
           </div>
-          {/* <div>
-            <div className="font-serif font-semibold text-xs">
-              Package Name :{" "}
-            </div>
-            <div className="text-xs capitalize font-serif">
-              {ordersData?.lineItems?.[0]?.itemName
-                ? ordersData?.lineItems?.[0]?.itemName
-                : "--"}
-            </div>
-            <table className="w-full">
-              <thead className="p-4 border-t-2 border-b-2 border-gray-800">
-                <tr>
-                  <th className="font-semibold font-serif text-xs pt-1">
-                    Sno.
-                  </th>
-                  <th className="font-semibold font-serif text-xs pt-1">
-                    Service Type/Service Name
-                  </th>
-                  <th className="font-semibold font-serif text-xs pt-1">
-                    Department
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-onSecondary bg-white">
-                {ordersData?.lineItems?.map((item: any, index: number) => (
-                  <tr key={index}>
-                    <td className="pt-3 text-xs font-serif text-center">
-                      {index + 1}
-                    </td>
-                    {console.log(item, "thisistheitem")}
-                    <td className="pt-3 text-xs font-serif text-center">
-                      {item?.itemName ? item?.itemName : "--"}
-                    </td>
-                    <td className="pt-3 text-xs font-serif text-center">
-                      {item?.departmentInfo?.departmentName
-                        ? item?.departmentInfo?.departmentName
-                        : "--"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div> */}
           {ordersData?.lineItems?.map((item: any, index: number) => (
               <div>
               <div className="font-serif font-semibold text-xs">
