@@ -237,7 +237,7 @@ const BillActionCenter = ({
       setOpenCancelRemarks(true);
       setPrintInvoice(false);
     } else {
-      setTitleDatavalue("Please Select Any Items For Cancelling ...!");
+      setTitleDatavalue("Please Select Items For Cancelling...");
       setOpen(true);
       return;
     }
@@ -2314,6 +2314,13 @@ const BillActionCenter = ({
               : 0,
         },
       };
+
+      if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app") {
+        data.baseUrlRoute = "approvalEmail.html"
+      } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
+        data.baseUrlRoute = "approvalEmailDemo.html"
+      }
+
       console.log(data, "data passing to email in else");
       console.log(ApiData, "api data for value transfer");
       if (tempApiData?.lineItems?.length > 0) {

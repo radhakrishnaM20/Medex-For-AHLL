@@ -619,7 +619,7 @@ onClick={clearData}>
     // });
   };
   return (
-    <div className="max-h-screen overflow-y-scroll">
+    <div className="max-h-screen">
       <div className="bg-background h-full w-full">
         {
           // console.log(medexUser, 'medex user data i any')
@@ -970,7 +970,6 @@ onClick={clearData}>
             <h3 className="text-lg font-medium leading-6 col-span-2 text-gray-900 ml-2 inline-block align-middle">
               Customer Dashboard
             </h3>
-
             <div className="flex justify-items-end gap-x-1.5 ml-[2rem] mt-2 ">
               {medexUser?.deactivatedInfo?.deactivatedAt
                 ? null
