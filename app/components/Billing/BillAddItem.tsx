@@ -557,7 +557,8 @@ const BillAddItem = ({
               />
             </form>
             {loading ? <Loader loading={loading} /> : null}
-            {subFilterData?.length ?
+            {console.log(searchKey,searchKey?.length,'search key data')}
+            {subFilterData?.length  && searchKey?.length>0 ?
               <div id="divScroller" style={{ height: 150 }} className="absolute z-10 inset-30 m-auto overflow-y-scroll w-80">
                 <InfiniteScroll
                   dataLength={subFilterData?.length}
