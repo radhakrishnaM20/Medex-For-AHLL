@@ -59,9 +59,9 @@ const Mainbody = () => {
   const [content, setContent] = useState<any>(false);
   const [selectedTrackingItem, setSelectedTrackingItem] = useState<any>();
   const [showTrackingModal, setShowTrackingModal] = useState(false);
-  const [userSearch, setUserSearch] = useState("");
+  const [userSearch, setUserSearch] = useState(null);
   const [status,setStatus]=useState("")
-  const [uhid, setUhid] = useState("")
+  const [uhid, setUhid] = useState(null)
   const count = useRef(1);
 
   let filters: any = {};
@@ -210,6 +210,7 @@ const Mainbody = () => {
         console.log(message, err);
         toast.error(message);
       });
+      console.log(statusFilter, userSearch, dateFilters,"orderdatalength");
   };
 
   const UpdateOrder = () => {
@@ -311,16 +312,27 @@ const Mainbody = () => {
   const clearFilter = () => {
     setStatusFilter(null)
     setStatus("")
-    setDateFilters({});
-    filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
-    filters["limit"] = Constants.ITEMS_PER_PAGE;
-    filters["appUserDisplayId"] = "";
-    fulfillmentService.getFulfillments(filters).then((res: any) => {
-      console.log(res, `fulfillmentService123`);
-      setFulfillments(res?.data?.fulfillments ?? []);
-      setTotalFulfillments(res?.data?.totalDocs);
-      setStatusCounts(res?.data?.statusCounts);
-    });
+    setUserSearch(null);
+    setUhid(null);
+    // setDateFilters({});
+    setDateFilters(
+      {
+        from: DEFAULT_DATE_RANGE[0].unix(),
+        to: DEFAULT_DATE_RANGE[1].unix(),
+      }
+    )
+    setSelectedDateRanges(
+      DEFAULT_DATE_RANGE
+    );
+    // filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
+    // filters["limit"] = Constants.ITEMS_PER_PAGE;
+    // filters["appUserDisplayId"] = "";
+    // fulfillmentService.getFulfillments(filters).then((res: any) => {
+    //   console.log(res, `fulfillmentService123`);
+    //   setFulfillments(res?.data?.fulfillments ?? []);
+    //   setTotalFulfillments(res?.data?.totalDocs);
+    //   setStatusCounts(res?.data?.statusCounts);
+    // });
   }
 
   return (
@@ -601,7 +613,7 @@ const Mainbody = () => {
                     <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
                       {item?.fulfillmentDisplayId}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                    <td className="px-6 py-4 break-words text-left text-sm text-gray-500">
                       {item?.customerInfo?.appUserInfo?.title+ " "+ item?.customerInfo?.appUserInfo?.firstName + (item?.customerInfo?.appUserInfo?.middleName ?  " " + item?.customerInfo?.appUserInfo?.middleName+ " " : "") + " " + item?.customerInfo?.appUserInfo?.lastName}
                     </td>
                     <td className="px-6  whitespace-nowrap py-4 text-left text-sm text-gray-500">
