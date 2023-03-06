@@ -41,7 +41,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
       return;
     }
     const result: any = data?.filter((res: any) =>
-      res?.firstName.toLowerCase().includes(searchedValue?.toLowerCase())
+      res?.firstName.toLowerCase().includes(e.target.value?.toLowerCase())
     );
     console.log(result, `result123123`)
     setFilteredData(result);

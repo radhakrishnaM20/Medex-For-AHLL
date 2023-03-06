@@ -173,7 +173,7 @@ function OpenBill() {
     setCurrentPage(pageNumber),
       setDisablePrevious(false),
       setDisableNext(false),
-      pageNumber * postPerPage >= orderDataByFilter.length
+      pageNumber * postPerPage >= orderDataByFilter?.length
         ? setDisableNext(true)
         : setDisableNext(false),
       pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
@@ -216,30 +216,37 @@ function OpenBill() {
   //================================filtering order by name/number/email ===============================
   const filterOrderByName = (e: any) => {
     setPatientName(e.target.value);
+   if(e.target.value.length > 0){
     const usingFuse = new Fuse(
-      allDataFromStatus.length ? allDataFromStatus : storeAllData,
+      storeAllData,   
       {
+        useExtendedSearch: true,
         keys: [
-          // "customerInfo.fullName",
-          // "customerInfo.phone",
-          // "customerInfo.email",
-          // "visitDisplayId",
+          "customerInfo.fullName",
+          "customerInfo.phone",
+          "customerInfo.email",
+          "visitDisplayId",
           "orderDisplayId",
-          // "customerInfo.appUserDisplayId"
+          "customerInfo.appUserDisplayId"
         ],
-        includeScore: false,
       }
-    );
-    let result = usingFuse.search(e.target.value).map((search) => search.item);
-    setOrderDataByFilter(
-      result.length
-        ? result
-        : allDataFromStatus.length
-          ? allDataFromStatus
-          : storeAllData
-    );
+    );  
+  
+    let result = usingFuse.search((`^${e.target.value}`)).map((search) => search.item);
+    
+    setOrderDataByFilter([...result]);
+    
+  }else{
+      setOrderDataByFilter(
+         allDataFromStatus.length
+            ? allDataFromStatus
+            : storeAllData
+      );
+    }
+    paginate(1);
+    console.log(e.target.value,`allDataFromStatus`)
   };
-
+console.log(orderDataByFilter,`OrderDataByFilter`)
   //====================================clearing the filter ===============================
   const clearFilter = () => {
     setOrderDataByFilter([]);
