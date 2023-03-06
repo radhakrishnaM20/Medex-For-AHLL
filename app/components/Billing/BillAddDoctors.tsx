@@ -15,6 +15,7 @@ import VisitDetails from "./VisitDetails";
 import SelectVisit from "./SelectVisit";
 import ConsultationForm from "./ConsultationForm";
 import SelectedDoctotVisitDetailPopUp from "./SelectedDoctorVisitDetailPopUp";
+import AlertMesseages from "./AlertMesseages";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -49,6 +50,7 @@ const BillAddDoctors = ({
   setOpen,
   open,
   ApiData,
+  tableItemData,
   itemsFromRateCard,
   setItemsFromRateCard,
 }: any) => {
@@ -67,6 +69,8 @@ const BillAddDoctors = ({
   const [activeDoctorTariffPlan, setActiveDoctorTariffPlan] = useState([]);
   const [visitData, setVisitData] = useState({});
   const [openSelectDoctorPopUp,setOpenSelectDoctorPopUp]=useState(false)
+  const [alertMessage, setAlertMessage] = useState("");
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [openVisit, setOpenVisit] = useState(false);
 
   useEffect(() => {
@@ -121,7 +125,23 @@ const BillAddDoctors = ({
   };
 
   const addDoctorDetails = (item: any,getDocsFromSearch:any) => {
-    console.log
+
+    let bookingAppointmentTwice=false
+    
+    tableItemData?.map((tableItem:any)=>{
+      console.log(tableItem.itemId,item?.doctorId ,tableItem?.rateCardInfo?.rateCardId,item?.rateCardId        ,'checking values of doc')
+      if(tableItem.itemId===item?.doctorId && tableItem?.careProviderInfo?.specialityInfo?.specialityId===item?.specialityInfo?.specialityId){
+        bookingAppointmentTwice=true
+      }
+    })
+
+    if(bookingAppointmentTwice){
+      setQuery('')
+      setAlertMessage('cannot book same appointment twice with same doctor')
+      setAlertMessageStatus(true)
+      return;
+    }
+
     item.rateCardId=getDocsFromSearch?.[0]?.doctorRateCardId;
     item.rateCardName=getDocsFromSearch?.[0]?.doctorRateCardName;
     
@@ -144,6 +164,7 @@ const BillAddDoctors = ({
       item?.speciality ? item?.speciality : item?.specialityInfo?.specialityName
     );
     setSelectedDoctorDetails(item);
+    setQuery('')
     checkVisitType(item);
     setOpenSelectDoctorPopUp(true)
   };
@@ -179,13 +200,14 @@ const BillAddDoctors = ({
               className=" w-80 "
               as="div"
               value={
-                selectedDoctorDetails
-                  ? `${selectedDoctorDetails?.doctorName} -${
-                      selectedDoctorDetails?.speciality
-                        ? selectedDoctorDetails?.speciality
-                        : selectedDoctorDetails?.specialityInfo?.specialityName
-                    }`
-                  : ""
+                // selectedDoctorDetails
+                //   ? `${selectedDoctorDetails?.doctorName} -${
+                //       selectedDoctorDetails?.speciality
+                //         ? selectedDoctorDetails?.speciality
+                //         : selectedDoctorDetails?.specialityInfo?.specialityName
+                //     }`
+                //   : ""
+                query
               }
               onChange={(item: any) => {
                 addDoctorDetails(item, getDocsFromSearch);
@@ -316,6 +338,9 @@ const BillAddDoctors = ({
           />
         ) : null}
       </div>
+      <AlertMesseages 
+        open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage}
+      />
     </>
   );
 };
