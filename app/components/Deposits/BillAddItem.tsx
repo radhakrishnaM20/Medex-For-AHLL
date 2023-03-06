@@ -290,7 +290,7 @@ const BillAddItem = ({
           />
 
           {loading ? <Loader loading={loading} /> : null}
-          {subFilterData?.length ? (
+          {subFilterData?.length && searchKey?.length>0 ? (
             <div
               id="divScroller"
               style={{ height: 150 }}
