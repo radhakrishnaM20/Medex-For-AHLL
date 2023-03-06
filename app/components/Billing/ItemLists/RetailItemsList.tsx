@@ -17,6 +17,8 @@ import iamService from "../../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../../constants";
 import ordersService from "../../../services/orders.service";
 import ParameterSlider from "../parameterSlider";
+import { Printer } from "heroicons-react";
+import router from "next/router";
 
 let corpTaxAmountSum = 0;
 
@@ -338,6 +340,13 @@ const RetailItemsList = ({
     setTableItemData(tempTableItemData);
   };
 
+  const PrintAllPackages = () => {
+    router.push({
+      pathname: "/print/printAllPackagesRetail",
+      query: { orderId: ApiData?.orderId },
+    });
+  }
+
   return (
     <>
       <div className="flex flex-col border p-4">
@@ -376,6 +385,12 @@ const RetailItemsList = ({
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         ITEM DETAILS
+                        {ApiData?.status === MedexOrderStatus.NEW ? null : 
+                        <span>
+                        <Printer
+                        onClick={() => PrintAllPackages()}
+                        ></Printer>
+                      </span>}
                       </th>
                     )}
 

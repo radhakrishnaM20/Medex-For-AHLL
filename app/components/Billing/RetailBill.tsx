@@ -52,6 +52,7 @@ import PostBillDiscountDetails from "./PostBillDiscountDetails";
 import BillAddDoctors from '../../components/Billing/BillAddDoctors';
 import { PatientTypeTags } from "../../models/medexUser";
 import CheckoutPrint from "../Print/CheckoutPrint";
+import GenericDocUpload from "./GenericDocUpload";
 import PrescribedDoctor from "./PrescribedDoctor";
 
 const RetailBill = () => {
@@ -208,6 +209,8 @@ const RetailBill = () => {
           medexOrder?.employerInfo?.employerAddress;
         apiSchemaFormat.employerInfo.employeeId =
           medexOrder?.employerInfo?.employeeId;
+        
+        apiSchemaData.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
 
         apiSchemaFormat.agreementInfo.agreementId =
           medexOrder?.agreementInfo?.agreementId;
@@ -803,7 +806,7 @@ const RetailBill = () => {
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}},
                             {{customerEmail}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAdress}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAddress}}</td>
                     </tr>
                 </tbody>
             </table>
@@ -2633,9 +2636,15 @@ const RetailBill = () => {
               ApiData={apiSchemaData}
               setApiSchemaData={setApiSchemaData}
             />
+            </div>
+            {apiSchemaData?.status === MedexOrderStatus.CLOSED ? 
+            <GenericDocUpload
+            ApiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            /> : null  
+            }
 
-
-          </div>
+           
           <div className="flex">
             <PrescribedDoctor
 
