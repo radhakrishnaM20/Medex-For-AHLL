@@ -77,7 +77,7 @@ export default function Slider({
                         </div>
                       </div>
                     </div>
-                    <div className="relative mt-6 flex-1 px-4 sm:px-6">
+                    <div className="relative mt-6 -mr-10 sm:px-4">
                       {/* Replace with your content */}
                       {/* <ViewRateCardItems
                         tableItemData={tableItemData}
