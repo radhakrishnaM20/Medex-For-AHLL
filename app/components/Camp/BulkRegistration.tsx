@@ -12,6 +12,7 @@ import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import usersService from "../../services/users.service";
 import { MedexRegistrationStatus } from "../../models/MedexOrder";
+import moment from "moment";
 
 // import resume from '../assets/data/resume.pdf';
 
@@ -113,16 +114,18 @@ function BulkRegistration() {
           ageDay: "",
           ageMonth: "",
           ageYear: "",
-          dobInEpoch: "",
+          dobInEpoch: moment(
+            list[i].DateOfBirth
+          ).unix(),
           gender: list[i].Gender,
           dob: list[i].DateOfBirth,
-          bloodGroup: "",
+          bloodGroup: list[i].BloodGroup,
           WorkSector: "",
           citizenship: "",
           incomeGroup: "",
           isCurrentAddressPermanent: true,
-          isConsentGiven: "",
-          isDateAuthentic: "",
+          isConsentGiven: true,
+          isDateAuthentic: true,
           communication: {
             emailId: list[i].Email,
           }
@@ -133,11 +136,11 @@ function BulkRegistration() {
           area: list[i].Area,
           city: list[i].City,
           state: list[i].State,
-          country: "",
-          pincode: "",
+          country: list[i].Country,
+          pincode:  list[i].pincode,
         };
         schemaEmployerInfo = {
-          employerName: "",
+          employerName: list[i].AgreementName,
           employeeId: list[i].EmpCode,
           employerId: "",
           documents: "",
@@ -279,22 +282,25 @@ function BulkRegistration() {
         "PackageName",
         "CenterName",
         "Salutation",
+        "Gender",
         "FirstName",
         "MiddleName",
         "LastName",
         "DateOfBirth",
-        "Gender",
         "PhoneNo",
-        "Address",
+        "Email",
+        "Pincode",
         "Area",
         "City",
         "State",
-        "Email",
+        "Country",
+        "AddressProof",
         "EmpCode",
         "Department",
         "Height",
         "Weight",
         "BloodPressure",
+        "BloodGroup"
       ],
     ];
     const ws = XLSX.utils.aoa_to_sheet(table);
@@ -303,6 +309,7 @@ function BulkRegistration() {
     XLSX.writeFile(wb, "sampleExcelSheet.xlsx");
   };
   return (
+    <div className="max-h-[49rem] overflow-y-scroll">
     <div className="m-10 w-auto h-auto">
       <h1 className="bg-shadow-md bg-green-900 text-white p-6  h-20 text-center text-2xl  font-bold mb-20">
         Camp Activity
@@ -440,6 +447,12 @@ function BulkRegistration() {
                         scope="col"
                         className="text-sm font-medium text-white px-6 py-4"
                       >
+                        Gender
+                      </th>
+                      <th
+                        scope="col"
+                        className="text-sm font-medium text-white px-6 py-4"
+                      >
                         FirstName
                       </th>
                       <th
@@ -460,12 +473,7 @@ function BulkRegistration() {
                       >
                         Date Of Birth
                       </th>
-                      <th
-                        scope="col"
-                        className="text-sm font-medium text-white px-6 py-4"
-                      >
-                        Gender
-                      </th>
+                      
                       <th
                         scope="col"
                         className="text-sm font-medium text-white px-6 py-4"
@@ -476,8 +484,14 @@ function BulkRegistration() {
                         scope="col"
                         className="text-sm font-medium text-white px-6 py-4"
                       >
+                        Email
+                      </th>
+                      <th
+                        scope="col"
+                        className="text-sm font-medium text-white px-6 py-4"
+                      >
                         {/* 'Address', 'Area', 'City', 'State', 'Email', 'EmpCode', 'Department', 'Height', 'Weight', 'Blood Pressure  */}
-                        Address
+                        Pincode
                       </th>
                       <th
                         scope="col"
@@ -501,7 +515,13 @@ function BulkRegistration() {
                         scope="col"
                         className="text-sm font-medium text-white px-6 py-4"
                       >
-                        Email
+                        Country
+                      </th>
+                      <th
+                        scope="col"
+                        className="text-sm font-medium text-white px-6 py-4"
+                      >
+                        Address Proof
                       </th>
                       <th
                         scope="col"
@@ -537,6 +557,12 @@ function BulkRegistration() {
                         scope="col"
                         className="text-sm font-medium text-white px-6 py-4"
                       >
+                        Blood Group
+                      </th>
+                      <th
+                        scope="col"
+                        className="text-sm font-medium text-white px-6 py-4"
+                      >
                         Action
                       </th>
                     </tr>
@@ -561,6 +587,9 @@ function BulkRegistration() {
                           {item.Salutation}
                         </td>
                         <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                          {item.Gender}
+                        </td>
+                        <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
                           {item.FirstName}
                         </td>
                         <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
@@ -573,13 +602,13 @@ function BulkRegistration() {
                           {item.DateOfBirth}
                         </td>
                         <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                          {item.Gender}
-                        </td>
-                        <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
                           {item.PhoneNo}
                         </td>
                         <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                          {item.Address}
+                          {item.Email}
+                        </td>
+                        <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                          {item.Pincode}
                         </td>
                         <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
                           {item.Area}
@@ -592,7 +621,7 @@ function BulkRegistration() {
                           {item.State}
                         </td>
                         <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                          {item.Email}
+                          {item.Country}
                         </td>
                         <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
                           {item.EmpCode}
@@ -608,6 +637,9 @@ function BulkRegistration() {
                         </td>
                         <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
                           {item.BloodPressure}
+                        </td>
+                        <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                          {item.BloodGroup}
                         </td>
                         <td className="text-sm text-gray-500 text-center  font-light ">
                           <div
@@ -648,6 +680,7 @@ function BulkRegistration() {
         setOpen={setAlertMessageStatus}
         message={alertMessage}
       />
+    </div>
     </div>
   );
 }
