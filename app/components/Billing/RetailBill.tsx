@@ -806,7 +806,7 @@ const RetailBill = () => {
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}},
                             {{customerEmail}}</td>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAdress}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAddress}}</td>
                     </tr>
                 </tbody>
             </table>
