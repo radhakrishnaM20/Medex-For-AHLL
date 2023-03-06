@@ -867,22 +867,22 @@ function LabSampleCollection() {
       >
         {printSamplesArray.map((contest: any) =>
           contest?.sampleId !== null ? (
-            <div className="p-16 m-16">
-              <div id={contest?.sampleId} className="  h-12  scale-75 ">
-              <div >
+            <div className="pb-40">
+              <div id={contest?.sampleId} className="h-6  scale-25 ">
+              <div className="text-xxs">
                 <Barcode
-                  height= '100' 
+                  height= '50' 
                   width = '2'
                   text = {"336759821|"?.concat(contest?.sampleId)?.concat("|")?.concat(contest?.orderInfo?.orderDisplayId)}
                   // ("#barcode", "Hello", {
                   //   text: "Hi!"
                   // });
-                  id={contest?.sampleId} className="  h-12  scale-75 "
+                  id={contest?.sampleId} className="h-6 scale-25 "
                   value={contest?.sampleId}
                 />
 
                 </div>
-                <div class="pl-12 basis-1/2 justify-center">
+                <div class="pl-8 basis-1/2 justify-center">
                   <div class="basis-1/2">
                     <div class="text-xs">
                       {contest?.customerInfo?.appUserDisplayId}
@@ -904,10 +904,8 @@ function LabSampleCollection() {
                   </div>
                 </div>
                 
-                <br></br>
-                <br></br>
-                <br></br>
-                <br></br>
+         
+                
               </div>
             </div>
           ) : (
