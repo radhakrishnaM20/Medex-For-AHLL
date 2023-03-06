@@ -1230,7 +1230,7 @@ const OrderStatus = () => {
     switch (selectedTab.name) {
       case TabNames.ORDERS_STATISTICS:
         return (
-          <div className="max-h-[50rem] overflow-y-scroll">
+          <div className="h-screen overflow-y-scroll">
             <div className="w-full">
               <div className="flex mt-2 py-5 w-96 ">
                 <h5 className="self-center text-gray-900 text-base text-gray-600 leading-tight font-medium mb-2 ml-3">
@@ -1529,7 +1529,7 @@ const OrderStatus = () => {
         );
       case TabNames.CASH_ACKNOWLEDGE:
         return (
-          <div className="max-h-[46rem] overflow-y-scroll">
+          <div className="h-screen overflow-y-scroll">
             <div className="grid grid-cols-2 gap-4">
             <div className="bg-white border shadow-md rounded m-2">
               <div className="font-semibold text-md text-gray-800 ml-2">Cash Denominations </div>
