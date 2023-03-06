@@ -2691,6 +2691,7 @@ const RetailBill = () => {
                 open={openConsultation}
                 setOpen={setOpenConsultation}
                 open={openConsultation}
+                tableItemData={tableItemData}
               />
             ) : null}
           </div>
