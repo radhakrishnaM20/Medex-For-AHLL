@@ -10,9 +10,13 @@ import AlertMesseages from "../AlertMesseages";
 import Slider from "../slider";
 import TaxModal from "../TaxModal";
 import { useAppSelector } from "../../../redux/hooks";
+import { Printer } from "heroicons-react";
 import CustomAttributes from "../customAtrributesSlider";
 import TrackApprovalsSlider from "../TrackApprovalsSlider";
 import ordersService from "../../../services/orders.service";
+import Router from "next/router";
+import router, { useRouter } from "next/router";
+
 
 let corpTaxAmountSum = 0;
 
@@ -480,6 +484,16 @@ const CorporateItemsList = ({
     setItemSelectedForValueTransfer(true);
     console.log(tempTableItemData, "data in getValueTransferredPackage");
   };
+
+  console.log(ApiData,"njndcjooo")
+
+  const PrintAllPackages = () => { 
+    router.push({
+      pathname: "/print/printAllPackagesCorporate",
+      query: { orderId: ApiData?.orderId },
+    });
+  }
+
   return (
     <>
       <div className="flex flex-col border p-4">
@@ -511,12 +525,20 @@ const CorporateItemsList = ({
 
                     {ApiData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? (
+                      <>
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        PACKAGE NAME
+                        PACKAGE NAME 
+                        {ApiData?.status === MedexOrderStatus.NEW ? null : 
+                        <span>
+                        <Printer
+                        onClick={() => PrintAllPackages()}
+                        ></Printer>
+                      </span>}
                       </th>
+                       </>
                     ) : null}
                     {ApiData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
@@ -648,11 +670,12 @@ const CorporateItemsList = ({
                     ApiData?.totalPaidAmount == "0" ? (
                       <th
                       scope="col"
-                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      className="ml-6 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         VALUE TRANSFER
-                      </th>
+                      </th> 
                     ) : null}
+                    <th></th>
                   </tr>
                 </thead>
                 <tbody className="bg-onPrimary divide-y divide-gray-200">
@@ -782,7 +805,7 @@ const CorporateItemsList = ({
                                   : "px-2 py-4 whitespace-nowrap text-md text-gray-500"
                               }
                               // "px-2 py-4 whitespace-nowrap text-sm text-gray-500"
-                            >
+                             >
                               {contest?.status}
                             </td>
                           ) : (
@@ -1135,13 +1158,13 @@ const CorporateItemsList = ({
                           ApiData?.orderType ===
                             MedexOrderType?.CORPORATE_AGREEMENT &&
                           ApiData?.totalPaidAmount == "0" ? (
-                            <td className=" item-center">
+                            <td className="item-center">
                               <input
                                 id="default-radio-1"
                                 type="radio"
                                 value=""
                                 name="default-radio"
-                                className="-mt-1 w-4 h-4 ml-10 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                                 defaultChecked={
                                   contest.valueTransfer ===
                                   ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED

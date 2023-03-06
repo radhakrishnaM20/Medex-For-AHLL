@@ -1529,7 +1529,7 @@ const OrderStatus = () => {
         );
       case TabNames.CASH_ACKNOWLEDGE:
         return (
-          <div className="overflow-y-scroll max-h-[50rem]">
+          <div className="max-h-[46rem] overflow-y-scroll">
             <div className="grid grid-cols-2 gap-4">
             <div className="bg-white border shadow-md rounded m-2">
               <div className="font-semibold text-md text-gray-800 ml-2">Cash Denominations </div>
@@ -1840,7 +1840,7 @@ const OrderStatus = () => {
               <div className="col-span-2 min-h-full lg:mb-20">
                 <div className="my-0 mx-4">
                   <div className="flex flex-col">
-                    <div className="overflow-y-scroll overflow-x-auto sm:-mx-6 lg:-mx-11 mb-6">
+                    <div className="overflow-x-auto sm:-mx-6 lg:-mx-11 mb-6">
                       <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
                         <div className="m-2">
                           <p className="text-xl font-bold text-gray-600">

@@ -54,6 +54,9 @@ class CONFIG {
         discounts: {
           getDiscountPlanInfo: "discount/plans/"
         },
+        doctors: {
+          getDoctors: "resources/facility"
+        },
         ratecards: {
           skuByTextWithRateCard: "ratecards/skus/search",
           allRateCardSkus: "ratecards",
@@ -230,6 +233,7 @@ class CONFIG {
           collectSample: "lab-sample-collection/collect-sample",
           transferSample: "lab-sample-collection/transfer-sample",
           update:"lab-sample-collection",
+          cancelSample:"lab-sample-collection"
         },
         discretionaryDiscount:{
           getTotalDiscountGiverForThisMonth:'discretionaryDiscount/getDiscretionaryDiscountForThisMonth'

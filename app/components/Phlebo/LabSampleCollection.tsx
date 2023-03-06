@@ -14,6 +14,7 @@ import Handlebars from "handlebars";
 import blobService from "../../services/blob.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import iamService from "../../services/iam.service";
+// import { dateNew } from "../Billing/ReUsableFunctions";
 // import {ReactToPrint} from 'react-to-print';
 
 function LabSampleCollection() {
@@ -29,23 +30,28 @@ function LabSampleCollection() {
   const [patientConsentModal, setPatientConsentModal] = useState(false);
   const [blobUrl, setBlobUrl] = useState({});
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
+  const [printAllBarcodesArray, setPrintAllBarcodesArray] = useState([]);
   // const [allNotChecked,setAllNotChecked] = useState(false)
 
   // console.log(allNotChecked,"allNotChecked");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
   const router = useRouter();
   let orderDisplayId = router?.query?.orderDisplayId;
 
   const printAll = () => {
+    // printArray();
     const printContents = document.getElementById("printAllBarcodes").innerHTML;
+
     const originalContents = document.body.innerHTML;
     document.body.innerHTML = printContents;
     window.print();
     document.body.innerHTML = originalContents;
     location.reload();
   };
+
   const printOne = (sampleId) => {
     const printContents = document.getElementById(sampleId).innerHTML;
     const originalContents = document.body.innerHTML;
@@ -98,8 +104,14 @@ function LabSampleCollection() {
       setSelectAll(true);
 
       let testSamples;
-      testSamples = allSamples.filter((items: any) => items?.sampleId === null);
+      testSamples = allSamples.filter(
+        (items: any) =>
+          items?.sampleId === null &&
+          !items?.isCombinedTest &&
+          items?.status == "pending"
+      );
       testSamples.map((items: any) => (items.checked = true));
+      console.log(testSamples, "testsamples");
       setSelectedTests(testSamples);
     } else {
       checked = false;
@@ -208,6 +220,8 @@ function LabSampleCollection() {
         }
       }
       setSelectedTests([...selectedTests]);
+
+      console.log(printAllBarcodesArray, "printAllBarcodesArray");
     });
 
     setGetOrders([...selectedTests]);
@@ -236,12 +250,12 @@ function LabSampleCollection() {
     AllTestSamples();
   };
 
-  const updateSamples = async () => {
+  const updateSamples = async (url) => {
     let body: any = [];
 
     // consentSample.map((contest: any) => {
     body = {
-      consentDocumentUrl: consentFormBloburl,
+      consentDocumentUrl: url,
     };
 
     // });
@@ -255,8 +269,64 @@ function LabSampleCollection() {
         // toast.error(message);
       });
     console.log(body, "bodyyy");
-    await AllTestSamples();
+    AllTestSamples();
+    AllTestSamples();
     console.log(getOrders, "getOrders");
+  };
+
+  const cancelSamples = async () => {
+    console.log("hello");
+    let body: any = {};
+    selectedTests.map((contest: any) => {
+      // body.push({
+      //   sampleCollectionItemId: contest?.sampleCollectionItemId,
+      //   sampleId: cupdateSamplesontest?.sampleId,
+      // });
+      body = {
+        status: "cancelled",
+        // subStatus: "user not available",
+      };
+      console.log(body, "body of cancelsamples api");
+      phleboservice
+        .cancelSample(body, contest?.sampleCollectionItemId)
+        .then((response: any) => {})
+        .catch((err) => {
+          const message = `Error Updating fulfillment status`;
+          // toast.error(message);
+        });
+    });
+    console.log(body, "body of cancelsamples api");
+    console.log(getOrders, "getOrders");
+    setSelectedTests([]);
+    AllTestSamples();
+    AllTestSamples();
+  };
+
+  const updatingSubStatus = (e: any, item: any) => {
+    let body: any = {};
+    console.log(e.target.value, item, "substatus");
+    body = {
+      status: item?.status,
+      subStatus: e.target.value,
+    };
+    // console.log(body, "body of cancelsamples api");
+    phleboservice
+      .cancelSample(body, item?.sampleCollectionItemId)
+      .then((response: any) => {})
+      .catch((err) => {
+        const message = `Error Updating fulfillment status`;
+        // toast.error(message);
+      });
+
+    console.log(body, "body of cancelsamples api");
+    console.log(getOrders, "getOrders");
+    setSelectedTests([]);
+    // AllTestSamples();
+    // AllTestSamples();
+  };
+
+  const saveSubstatus = () => {
+    AllTestSamples();
   };
 
   console.log(consentSample, "AllTestSamples after bloburl");
@@ -266,6 +336,7 @@ function LabSampleCollection() {
     setPatientConsentModal(true);
 
     setConsentSample(sampleInConsent);
+    AllTestSamples();
   };
 
   // const Print = () =>{
@@ -311,22 +382,13 @@ function LabSampleCollection() {
   console.log(finalConsentTemplate, "consentTemplate");
 
   const acceptConsent = async () => {
-    // console.log("signatureURL",signatureURL);
+
     let consentFormFrame = document.getElementById("consentFormFrame");
     let frameContent =
       "<!DOCTYPE html>" +
       consentFormFrame.contentWindow.document.documentElement.innerHTML +
       "</html>";
     console.log("frameContent", frameContent);
-
-    // let objreplace=finalConsentTemplate.replace(new RegExp('<img id="sig-image"  />'),match=>{return `' <img id="sig-image" src=${signatureURL} />'`})
-    // const data = {
-    //   photoid: "123",
-    //   thumbnailWidth: 65,
-    //   thumbnailHeight: 65,
-    //   file: objreplace,
-    // };
-    // console.log(objreplace,"objreplace");
 
     const data = {
       photoid: "123",
@@ -337,13 +399,16 @@ function LabSampleCollection() {
     const uploadResult = await blobService.uploadDocStringToBlob(frameContent);
     console.log("uploadResult", uploadResult);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    setBlobUrl(result.data.data.blobUrl);
-    console.log(result.data.data.blobUrl, "result.data.data.blobUrl");
+    // setBlobUrl(result.data.data.blobUrl); 
+  
     setConsentFormBloburl(result.data.data.blobUrl);
+    console.log(result.data.data.blobUrl, "result.data.data.blobUrl");
+    console.log(consentFormBloburl, "ConsentFormBloburl");
+    console.log(blobUrl, "blobUrl");
+    updateSamples(result.data.data.blobUrl);
     AllTestSamples();
-    updateSamples();
   };
-  console.log(consentFormBloburl, "ConsentFormBloburl");
+ 
   const onClosed = (e: any) => {
     // SetConsentAcceptCheck(true);
     setPatientConsentModal(false);
@@ -356,6 +421,19 @@ function LabSampleCollection() {
     setPatientConsentModal(false);
     setConsentForms(false);
   };
+
+  // const printArray =()=>{
+  let printSamplesArray = [];
+  currentPostInPage.map((item: any) => {
+    const filter = printSamplesArray.filter(
+      (e) => e.sampleId === item.sampleId
+    );
+    if (filter.length == 0) printSamplesArray.push(item);
+    // setPrintAllBarcodesArray(printSamplesArray);
+    console.log(printSamplesArray, "printSamplesArray");
+    // return printSamplesArray;
+  });
+  // };
 
   useEffect(() => {
     templateFunc();
@@ -377,14 +455,6 @@ function LabSampleCollection() {
           // consentItem={consentForms}
           consentSample={consentSample}
         >
-          {/* <div className="bg-background shadow overflow-scroll sm:rounded-lg">
-          <div className="px-4 py-4">
-            <h2 className="text-md leading-6 font-large  text-gray-900">
-              Patient Consent Form
-            </h2>
-          </div>
-
-        </div> */}
           <div className="bg-background shadow sm:rounded-lg">
             <iframe
               id="consentFormFrame"
@@ -399,51 +469,75 @@ function LabSampleCollection() {
 
         <div className="bg-surface">
           <div className="border-b border-gray-200 px-4 py-4">
-            <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
+            <div className="grid grid-cols-1 gap-x-8 gap-y-8 place-items-center sm:grid-cols-3">
               <div className="sm:col-span-1">
                 <h1 className="text-lg  p-2  font-semibold text-gray-900">
                   Lab Sample Collection
                 </h1>
               </div>
 
-              <div className="sm:col-span-1">
-                <dt className="text-sm font-medium text-gray-500"></dt>
-                <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex"></dd>
-              </div>
-
-              {selectedTests.length > 0 ? (
-                <div className="position:fixed; sm:col-span-1">
-                  <button
-                    onClick={() => settingBarcodeId()}
-                    type="button"
-                    // onClick={createOrder}
-                    className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                  >
-                    Generate Barcode
-                  </button>
-                </div>
-              ) : null}
-
-              {selectedTests.sampleId !== "null" ? (
-                <div className=" sm:col-span-1">
-                  {/* <ReactToPrint
+              <div class="flex items-center justify-right">
+                <div
+                  className="inline-flex  transition duration-150 ease-in-out hover:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)] focus:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)] active:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)]"
+                  role="toolbar"
+                >
+                  {selectedTests.length > 0 ? (
+                    <div className="position:fixed; sm:col-span-1">
+                      <button
+                        onClick={() => settingBarcodeId()}
+                        type="button"
+                        // onClick={createOrder}
+                        className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      >
+                        Generate Barcode
+                      </button>
+                    </div>
+                  ) : null}
+                  {selectedTests.sampleId !== "null" ? (
+                    <div className=" sm:col-span-1">
+                      {/* <ReactToPrint
                   trigger = {()=> */}
 
-                  <button
-                    type="button"
-                    // onClick={createOrder}
-                    onClick={printAll}
-                    className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                  >
-                    Print Barcodes
-                  </button>
-                  {/* }
+                      <button
+                        type="button"
+                        // onClick={createOrder}
+                        onClick={printAll}
+                        className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      >
+                        Print Barcodes
+                      </button>
+                      {/* }
                   content = {()=>componentRef}
                   documentTitle='new doc'
                   pageStyle = "print"
                   /> */}
+                    </div>
+                  ) : null}
+                  {selectedTests.length > 0 ? (
+                    <div className="sm:col-span-1">
+                      <button
+                        onClick={() => cancelSamples()}
+                        type="button"
+                        // onClick={createOrder}
+                        className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-red-700 bg-red-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                      >
+                        Cancel Tests
+                      </button>
+                    </div>
+                  ) : null}
                 </div>
-              ) : null}
+              </div>
+
+              <div className="sm:col-span-1">
+                <button
+                  onClick={() => saveSubstatus()}
+                  type="button"
+                  // onClick={createOrder}
+                  className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                >
+                  Save Substatus
+                </button>
+              </div>
             </div>
           </div>
           {/* <PaginationAndFilter
@@ -456,7 +550,7 @@ function LabSampleCollection() {
           /> */}
         </div>
         {loading && <Loader />}
-        <div className="flex flex-col  max-h-[51.5rem]  overflow-y-auto">
+        <div className="flex flex-col  max-h-[51.3rem]  overflow-y-auto">
           <div>
             <div
               className="-my-2 overflow-x-auto"
@@ -469,51 +563,57 @@ function LabSampleCollection() {
                       <tr>
                         <th
                           scope="col"
-                          className="px-3 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           <input
                             id=""
                             type="checkbox"
                             value=""
-                            className="w-4 h-4 text-blue-600  border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                            className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                             onChange={(e: any) => checkAll(e, getOrders)}
-                            // checked={allNotChecked}
+                            // checkedcheckAll={allNotChecked}
                           />
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Sno
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Test Name
                         </th>
 
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider "
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider "
                         >
                           Sample Type
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Department
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Status
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                        >
+                          Sub-status
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Sample Id
                         </th>
@@ -525,13 +625,13 @@ function LabSampleCollection() {
                         </th> */}
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Print
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                         >
                           Consent Form
                         </th>
@@ -541,8 +641,13 @@ function LabSampleCollection() {
                       {currentPostInPage?.length
                         ? currentPostInPage.map((contest: any, idx: any) => (
                             <tr key={idx}>
-                              <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
-                                {contest?.sampleId ? (
+                              {console.log(
+                                currentPostInPage,
+                                "currentPostInPage"
+                              )}
+                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                                {contest?.status == "cancelled" ||
+                                contest?.status == "sample collected" ? (
                                   <input
                                     id="default-checkbox"
                                     type="checkbox"
@@ -559,7 +664,7 @@ function LabSampleCollection() {
                                     id="default-checkbox"
                                     type="checkbox"
                                     value=""
-                                    className="w-4 h-4 text-blue-600  border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                    className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                                     onChange={(e: any) => checkOne(e, contest)}
                                     // disabled={selectedTests?.sampleId}
                                     // defaultChecked={selectedTests?.sampleId}
@@ -568,23 +673,21 @@ function LabSampleCollection() {
                                   />
                                 )}
                               </td>
-                              <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                              <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                 {(currentPage - 1) * postPerPage + (idx + 1)}
                               </td>
 
-                              <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
+                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.testName}
                               </td>
-                              <td className="whitespace-nowrap  text-center px-3 py-4 text-sm text-gray-500">
+                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleType}
                               </td>
-                              {/* <td className="whitespace-nowrap  text- px-3 py-4 text-sm text-gray-500">
-                              {contest?.customerInfo?.phone}
-                            </td> */}
-                              <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+
+                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.department}
                               </td>
-                              <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
+                              <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
                                 <span
                                   className={
                                     contest?.status === "sample collected"
@@ -601,9 +704,84 @@ function LabSampleCollection() {
                                   {contest?.status}
                                 </span>
                               </td>
-                              <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                                {contest?.sampleId}
-                              </td>
+                              {contest?.statusLog[contest?.statusLog.length - 1]
+                                .subStatus ? (
+                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                  {
+                                    contest?.statusLog[
+                                      contest?.statusLog?.length - 1
+                                    ].subStatus
+                                  }
+                                </td>
+                              ) : (
+                                <div>
+                                  {contest?.status == "pending" ? (
+                                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                      <div className="ml-1 mt-1">
+                                        <select
+                                          className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                          name="substatus"
+                                          id="substatus"
+                                          onChange={(e) =>
+                                            updatingSubStatus(e, contest)
+                                          }
+                                        >
+                                          <option value="Select Substatus">
+                                            Select Substatus
+                                          </option>
+                                          <option value="Customer didnot turn up">
+                                          Customer Did not Turn-Up
+                                          </option>
+                                          <option value="Customer Biologically not ready">
+                                          Customer Biologically Not ready
+                                          </option>
+                                          <option value="Machine Issue">
+                                            Machine Issue
+                                          </option>
+                                        </select>
+                                      </div>
+                                    </td>
+                                  ) : null}
+                                  {contest?.status == "cancelled" ? (
+                                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                      <div className="ml-1 mt-1">
+                                        <select
+                                          className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                          name="substatus"
+                                          id="substatus"
+                                          onChange={(e) =>
+                                            updatingSubStatus(e, contest)
+                                          }
+                                        >
+                                          <option value="Select Substatus">
+                                            Select Substatus
+                                          </option>
+                                          <option value="Customer Consented">
+                                          Customer Consented
+                                          </option>
+                                          <option value="Machine/Equipment Down">
+                                          Machine / Equipment Down
+                                          </option>
+                                        </select>
+                                      </div>
+                                    </td>
+                                  ) : null}
+                                  {contest?.status == "sample collected" ? (
+                                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                      Completed
+                                    </td>
+                                  ) : null}
+                                </div>
+                              )}
+                              {contest?.sampleId ? (
+                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                  {contest?.sampleId}
+                                </td>
+                              ) : (
+                                <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                                  --
+                                </td>
+                              )}
 
                               {/* <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleId !== null ? (
@@ -618,7 +796,7 @@ function LabSampleCollection() {
                                 )}
                               </td> */}
                               {contest?.sampleId !== null ? (
-                                <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                   <button
                                     type="button"
                                     className="bg-gray-200 text-gray-900 text-sm font-small px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
@@ -636,7 +814,7 @@ function LabSampleCollection() {
 
                               {contest?.isConsentRequired ? (
                                 contest?.consentDocumentUrl ? (
-                                  <td className="whitespace-nowrap text-center px-3 pl-16 py-4 text-sm text-gray-500">
+                                  <td className="whitespace-nowrap text-left px-3 pl-16 py-4 text-sm text-gray-500">
                                     <button>
                                       <a
                                         className="underline pt-2"
@@ -649,12 +827,12 @@ function LabSampleCollection() {
                                   </td>
                                 ) : (
                                   <td
-                                    className="whitespace-nowrap text-center px-3 pl-16 py-4 text-sm text-gray-500"
+                                    className="whitespace-nowrap text-left px-3 pl-16 py-4 text-sm text-gray-500"
                                     onClick={() => consentForm(contest)}
                                   >
                                     <a
                                       href="#"
-                                      className="text-center text-primary-600 hover:text-primary-900"
+                                      className="text-left text-primary-600 hover:text-primary-900"
                                     >
                                       <svg
                                         className="h-6 w-6"
@@ -668,7 +846,7 @@ function LabSampleCollection() {
                                   </td>
                                 )
                               ) : (
-                                <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                   N/A
                                 </td>
                               )}
@@ -684,16 +862,27 @@ function LabSampleCollection() {
         </div>
       </div>
 
-      <div id="printAllBarcodes" className="hidden">
-        {currentPostInPage.map((contest: any) =>
+      <div id="printAllBarcodes" 
+      className="hidden"
+      >
+        {printSamplesArray.map((contest: any) =>
           contest?.sampleId !== null ? (
             <div className="p-16 m-16">
-              <div id={contest?.sampleId} className="  h-12  scale-75  ">
+              <div id={contest?.sampleId} className="  h-12  scale-75 ">
+              <div >
                 <Barcode
-                  options={"height:50px , width:10 "}
+                  height= '100' 
+                  width = '2'
+                  text = {"336759821|"?.concat(contest?.sampleId)?.concat("|894765205")}
+                  // ("#barcode", "Hello", {
+                  //   text: "Hi!"
+                  // });
+                  id={contest?.sampleId} className="  h-12  scale-75 "
                   value={contest?.sampleId}
                 />
-                <div class=" basis-1/2 justify-center">
+
+                </div>
+                <div class="pl-12 basis-1/2 justify-center">
                   <div class="basis-1/2">
                     <div class="text-xs">
                       {contest?.customerInfo?.appUserDisplayId}
@@ -701,19 +890,20 @@ function LabSampleCollection() {
                   </div>
                   <div class="basis-1/2">
                     <div class="text-xs">
-                      {contest?.sampleType}
-                      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                      {contest?.sampleType} -
+                      {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
                       {contest?.department}
                     </div>
                   </div>
                   <div class="basis-1/2">
                     <div class="text-xs">
-                      {contest?.customerInfo?.fullName}
-                      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                      {contest?.customerInfo?.fullName} -
+                      {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
                       {contest?.customerInfo?.gender}
                     </div>
                   </div>
                 </div>
+                
                 <br></br>
                 <br></br>
                 <br></br>

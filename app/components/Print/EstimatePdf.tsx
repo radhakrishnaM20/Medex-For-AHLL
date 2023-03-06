@@ -213,9 +213,9 @@ console.log(estimateData,`estimateData`)
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
         monthAge == -1 ? 11 : monthAge 
-      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
   }
@@ -233,26 +233,23 @@ console.log(estimateData,`estimateData`)
     );
   }
 
-  const classNameForPrint = "pt-3 text-center pl-5 text-s font-serif";
-  const classNameForDownload = "pt-3 text-left pl-5 text-s font-serif";
-
   return (
     <>
       <div className="m-2 pl-3 bg-white">
         <div className="flex justify-between">
           <img
-            className="h-32 lg:-ml-16"
+            className="h-24 lg:-ml-16"
             src={headerPref?.preferenceInfo?.leftHeaderLogo}
           />
           <img
-            className="w-80 h-32 lg:-mr-10"
+            className="w-64 h-24 lg:-mr-10"
             src={headerPref?.preferenceInfo?.rightHeaderLogo}
           />
         </div>
         <div className="border border-gray-900"></div>
         <div className="flex flex-col">
           <div className="flex-col ">
-            <div className="absolute  h-16 w-16  scale-50">
+            <div className="absolute  h-4 w-4  scale-50">
               <Barcode
                 option={"height:50"}
                 value={estimateData?.customerInfo?.appUserDisplayId}
@@ -267,41 +264,41 @@ console.log(estimateData,`estimateData`)
         </div>
         <div className="">
           <div className="mt-6 flex justify-between">
-            <div className="flex gap-8">
+            <div className="flex gap-4">
               <div className="">
-                <div className="font-semibold text-s font-serif">Name</div>
-                <div className="font-serif font-semibold text-s">
+                <div className="font-semibold text-xs font-serif">Name</div>
+                <div className="font-serif font-semibold text-xs">
                   Age/Gender
                 </div>
-                <div className="font-serif font-semibold text-s">
+                <div className="font-serif font-semibold text-xs">
                   Contact No.
                 </div>
-                <div className="font-serif font-semibold text-s">Address</div>
+                <div className="font-serif font-semibold text-xs">Address</div>
               </div>
               <div>
-                <div>:</div>
-                <div>:</div>
-                <div>:</div>
-                <div>:</div>
+                <div className="font-serif font-semibold text-xs">:</div>
+                <div className="font-serif font-semibold text-xs">:</div>
+                <div className="font-serif font-semibold text-xs">:</div>
+                <div className="font-serif font-semibold text-xs">:</div>
               </div>
               <div>
-                <div className="text-s capitalize font-serif">
+                <div className="text-xs capitalize font-serif">
                   {estimateData?.customerInfo?.fullName
                     ? estimateData?.customerInfo?.fullName
                     : "--"}
                 </div>
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {getAgeFromEpoch(dateNew(estimateData?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(estimateData?.customerInfo?.dobInEpoch)) : "--"} /{" "}
                   {estimateData?.customerInfo?.gender
                     ? estimateData?.customerInfo?.gender
                     : "--"}{" "}
                 </div>
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {estimateData?.customerInfo?.phone
                     ? estimateData?.customerInfo?.phone
                     : "--"}
                 </div>
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {" "}
                   {estimateData?.customerInfo?.address
                     ? estimateData?.customerInfo?.address
@@ -309,78 +306,79 @@ console.log(estimateData,`estimateData`)
                 </div>
               </div>
             </div>
-            <div className="mr-8 flex gap-8">
+            <div className="mr-8 flex gap-4">
               <div>
-                <div className="font-serif font-semibold text-s">UHID</div>
-                <div className="font-semibold text-s font-serif">
+                <div className="font-serif font-semibold text-xs">UHID</div>
+                <div className="font-semibold text-xs font-serif">
                   Referred by
                 </div>
-                <div className="font-semibold text-s font-serif">Center</div>
-                <div className="font-semibold text-s font-serif">
+                <div className="font-semibold text-xs font-serif">Center</div>
+                <div className="font-semibold text-xs font-serif">
                   Emp No/Auth Code
                 </div>
-                      
+                <div className="font-semibold text-xs font-serif">Prescribed Doctor</div>  
               </div>
               <div>
-                <div>:</div>
-                <div>:</div>
-                <div>:</div>
-                
-                <div>:</div>
-                     
+                <div className="font-serif font-semibold text-xs">:</div>
+                <div className="font-serif font-semibold text-xs">:</div>
+                <div  className="font-serif font-semibold text-xs">:</div>
+                <div  className="font-serif font-semibold text-xs">:</div>
+                <div  className="font-serif font-semibold text-xs">:</div>
               </div>
               <div>
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {estimateData?.customerInfo?.appUserDisplayId
                     ? estimateData?.customerInfo?.appUserDisplayId
                     : "--"}
                 </div>
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {" "}
                   {estimateData?.referralInfo?.referralType == "Doctor"
                     ? estimateData?.referralInfo?.referralName
                     : "Self"}
                 </div>
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {estimateData?.facilityInfo?.facilityName
                     ? estimateData?.facilityInfo?.facilityName
                     : "--"}
                 </div>
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {" "}
                   {estimateData?.employerInfo?.employeeId
                     ? estimateData?.employerInfo?.employeeId
+                    : "--"}
+                </div>
+                <div className="text-xs font-serif">
+                  {estimateData?.prescribedInfo?.doctorName
+                    ? estimateData?.prescribedInfo?.doctorName
                     : "--"}
                 </div>
               </div>
             </div>
           </div>
           <div>
-            <table className="w-full">
-              <thead className="p-4 border-t-2 border-b-2 border-gray-800">
+            <table className="w-full mt-3">
+              <thead className=" border-t-2 border-b-2 border-gray-800">
                 <tr>
-                  <th className="font-semibold font-serif text-s pt-1">#</th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className="font-semibold font-serif text-xs pt-1">#</th>
+                  <th className="  font-semibold text-xs font-serif">
                     Department
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className=" font-semibold text-xs font-serif">
                     Description of Service
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className=" font-semibold text-xs font-serif">
                     SAC Code
                   </th>
-                  {/* <th className="pl-5 font-semibold text-s font-serif">
-                    Item Details
-                  </th> */}
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className=" font-semibold text-xs font-serif">
                     Unit Price
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className=" font-semibold text-xs font-serif">
                     Quatity
                   </th>
                   {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className=" font-semibold text-xs font-serif">
                     Discount Amount
                   </th>
                   )}
@@ -388,17 +386,17 @@ console.log(estimateData,`estimateData`)
                       MedexOrderType.CORPORATE_AGREEMENT ? (
                       <th
                         scope="col"
-                        className="pl-5 font-semibold text-s font-serif"
+                        className=" font-semibold text-xs font-serif"
                       >
                         Sponsored Amount (Percent)
                       </th>
                     ) : null}
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className=" font-semibold text-xs font-serif">
                   Gross Value
                   </th>
                   
-                  <th className="pl-5 font-semibold text-s font-serif">Tax</th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className=" font-semibold text-xs font-serif">Tax</th>
+                  <th className=" font-semibold text-xs font-serif">
                     Net Value
                   </th>
                 </tr>
@@ -406,59 +404,50 @@ console.log(estimateData,`estimateData`)
               <tbody>
                 {estimateData?.lineItems?.map((item: any, index: number) => (
                   <tr key={index}>
-                    <td className=" text-s font-serif text-center">
+                    <td className=" text-xs font-serif text-center">
                       {index + 1}
                     </td>
-                    <td className=" text-s text-center font-serif">
+                    <td className=" text-xs text-center font-serif">
                       {item?.departmentInfo?.departmentName
                         ? item?.departmentInfo?.departmentName
                         : "--"}
                     </td>
-                    <td className="break-all text-s text-center font-serif">
+                    <td className="break-all text-xs text-center font-serif">
                       {item?.itemName ? item?.itemName : "--"}
                     </td>
-                    <td className="text-center flex-start pt-3 text-s font-serif">
+                    <td className="text-center flex-start pt-3 text-xs font-serif">
                       {item?.group?.sacNumber ? item?.group?.sacNumber : "--"}
                     </td>
-                    {/* <td
-                      className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
-                    >
-                      {item?.itemName ? item?.itemName : "--"}
-                    </td> */}
-                    <td className="pt-3 text-center text-s font-serif">
+                    <td className="pt-3 text-center text-xs font-serif">
                       {item?.unitPrice ? item?.unitPrice : "--"}
                     </td>
-                    <td className="pt-3 text-center text-s font-serif">
+                    <td className="pt-3 text-center text-xs font-serif">
                       {item?.quantity ? item?.quantity : "--"}
                     </td>
                   
                     {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null :(
-                    <td className="text-center pl-5 pt-3 text-s font-serif">
+                    <td className="text-center  pt-3 text-xs font-serif">
                         {item?.discountInfo?.discount ? Math.round(item?.price - item?.priceAfterDiscount) : "--"}
                     </td>
                       )}
                     {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <td className="text-center pl-4 pt-3 text-s font-serif">
+                        <td className="text-center  pt-3 text-xs font-serif">
                         {item?.sponsorshipAmount}<span>({item?.sponsorshipInfo?.sponsorship}%)</span>
                         </td> 
                       ): null
                       }
-                        <td className="pt-3 pl-4 text-center text-s font-serif">
+                        <td className="pt-3 text-center text-xs font-serif">
                       {item?.unitPrice * item?.quantity
                         ? (Math.round(item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price))
                         : "--"}
                     </td>
-                    <td className="text-center pl-5 pt-3 text-s font-serif">
+                    <td className="text-center pt-3 text-xs font-serif">
                     
                       {(item?.taxAfterDiscount? Math.round(item?.taxAfterDiscount) : "--")}
                     </td>
-                    <td className="pt-3 text-center text-s font-serif pl-5">
+                    <td className="pt-3 text-center text-xs font-serif">
                     {item?.totalAfterDiscount>=0
                                 ? Math.round(item.totalAfterDiscount)
                                 : item?.netValue
@@ -474,129 +463,133 @@ console.log(estimateData,`estimateData`)
             <div className="flex justify-between mt-10">
               <div>
                 <div className="flex">
-                  <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-2 border-gray-800">
+                  <div className="font-serif border-t-2 pt-2 font-bold text-xs border-b-2 ml-3 pr-1 border-gray-800">
                     S.NO
                   </div>
-                  <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-10 border-gray-800">
+                  <div className="font-serif border-t-2 pt-2 font-bold text-xs border-b-2 ml-3 pr-8 border-gray-800">
                     Bill Paid
                   </div>
-                  <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-20 border-gray-800">
+                  <div className="font-serif border-t-2 pt-2 font-bold text-xs border-b-2 ml-3 pr-20 border-gray-800">
                     Payment Mode
                   </div>
-                  <div className="font-serif border-t-2 pt-2 font-bold text-s border-b-2 ml-3 pr-4 border-gray-800">
+                  <div className="font-serif border-t-2 pt-2 font-bold text-xs border-b-2 ml-3 pr-3 border-gray-800">
                     Payment Status
                   </div>
                 </div>
                 {estimateData?.payments?.map((item: any, index: number) => (
                   <div key={index} className="flex mt-2">
-                    <div className=" font-serif ml-6 w-14 text-s">
+                    <div className=" font-serif ml-6 w-14 text-xs">
                       {index + 1}
                     </div>
-                    <div className=" font-serif	w-36 text-s">
+                    <div className=" font-serif	w-28 text-xs">
                       {item?.paymentAmount / 100
                         ? item?.paymentAmount / 100
                         : "--"}
                     </div>
-                    <div className=" font-serif w-36 text-s">
+                    <div className=" font-serif w-32 text-xs">
                       {item?.paymentMethod ? item?.paymentMethod : "--"}
                     </div>
-                    <div className="font-serif pl-8 text-s">
+                    <div className="font-serif text-xs">
                       {item?.paymentStatus ? item?.paymentStatus : "--"}
                     </div>
                   </div>
                 ))}
               </div>
-              <div className="flex mt-4">
+              <div className="flex m-2">
+                <div className="flex">
                 <div className="ml-4">
-                  <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
+                  <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
                     Total Amount
                   </div>
-                  <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
+                  <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
                     Amount Paid
                   </div>
-                  <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
+                  <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
                     Amount Due
                   </div>
                 </div>
                 <div className="ml-2">
-                  <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+                  <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
                     :
                   </div>
-                  <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+                  <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
                     :
                   </div>
-                  <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+                  <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
                     :
                   </div>
                 </div>
                 <div className="">
-                  <div className="text-s text-right font-serif text-gray-600 ml-4">
+                  <div className="text-xs text-right font-serif text-gray-600 ml-4">
                     {estimateData?.totalAmount
                       ? estimateData?.totalAmount
                       : "--"}
                   </div>
-                  <div className="text-s text-right font-serif text-gray-600 ml-4">
+                  <div className="text-xs text-right font-serif text-gray-600 ml-4">
                     {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                   </div>
-                  <div className="text-s text-right font-serif text-gray-600 ml-4">
+                  <div className="text-xs text-right font-serif text-gray-600 ml-4">
                     {estimateData?.totalAmount - localTotalPaidAmount
                       ? estimateData?.totalAmount - localTotalPaidAmount
                       : "--"}
                   </div>
                 </div>
+                </div>
               </div>
             </div>
           ) : (
-            <div className="flex justify-end mt-3">
-              <div className="">
-                <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
+            <div className="flex justify-end m-2">
+              <div className="flex">
+              <div className="ml-4">
+                <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
                   Total Amount
                 </div>
                 {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
-                <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
                   Sponsored Amount
                 </div>
                       ): null}
                 {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
                   Total Discount
                 </div>
                       )}
-                <div className="text-s text-left  font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-xs text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                   Amount To Pay
                 </div>
               </div>
               <div className="ml-2">
-                <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
                   :
                 </div>
-                <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
                   :
                 </div>
-                <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
                   :
                 </div>
               </div>
               <div className="">
-                <div className="text-s text-right font-serif text-gray-600 ml-4">
+                <div className="text-xs text-right font-serif text-gray-600 ml-4">
                   {estimateData?.totalAmount ? estimateData?.totalAmount : "--"}
                 </div>
                 {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <div className="text-s text-right font-serif text-gray-600 ml-4">{estimateData?.totalAmount - estimateData?.customerToPay}</div>
+                        <div className="text-xs text-right font-serif text-gray-600 ml-4">{estimateData?.totalAmount - estimateData?.customerToPay}</div>
                         ):null}
                 {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                <div className="text-s text-right font-serif text-gray-600 ml-4">
+                <div className="text-xs text-right font-serif text-gray-600 ml-4">
                   {estimateData?.totalAmount - estimateData?.customerToPay }
                 </div>
                       )}
-                <div className="text-s text-right font-serif text-gray-600 ml-4">
+                <div className="text-xs text-right font-serif text-gray-600 ml-4">
                   {estimateData?.customerToPay}
                 </div>
               </div>
+            </div>
             </div>
           )}
           {loading ? (
@@ -606,10 +599,10 @@ console.log(estimateData,`estimateData`)
           ) : null}
           <div className="flex justify-between mt-4">
             <div>
-              <span className="font-bold text-gray-800 font-serif text-s">
+              <span className="font-bold text-gray-800 font-serif text-xs">
                 Amount in Rupees:
               </span>
-              <span className="pl-2 text-s font-serif">
+              <span className="pl-2 text-xs font-serif">
                 {inWords(estimateData?.customerToPay)}
               </span>
             </div>
@@ -627,11 +620,11 @@ console.log(estimateData,`estimateData`)
             </div>
           </div>
         </div>
-        <div className="border-t-2 border-gray-800 mt-16">
+        <div className="border-t-2 border-gray-800 mt-8">
           <div className="font-semibold text-md text-gray-900 font-serif pt-4"></div>
           <div>
             <Markup
-              className="text-[11px] "
+              className="text-[10px]"
               content={footerContentPref?.preferenceInfo?.footer}
             />
           </div>

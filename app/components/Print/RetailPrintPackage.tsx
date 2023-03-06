@@ -134,8 +134,10 @@ const RetailPrintPackage = () => {
                 <div className="font-serif font-semibold text-s">Address</div>
 
                 <div className="font-serif font-semibold text-s">plan</div>
+                <div className="font-serif font-semibold text-s">Package Name</div>
               </div>
               <div className="">
+                <div>:</div>
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
@@ -155,6 +157,11 @@ const RetailPrintPackage = () => {
                 <div className="text-s capitalize font-serif">
                   {ordersData?.agreementInfo?.agreementName
                     ? ordersData?.agreementInfo?.agreementName
+                    : "--"}
+                </div>
+                <div className="text-s capitalize font-serif">
+                  {ordersData?.lineItems?.[0]?.itemName
+                    ? ordersData?.lineItems?.[0]?.itemName
                     : "--"}
                 </div>
               </div>

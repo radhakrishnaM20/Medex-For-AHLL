@@ -93,15 +93,7 @@ const BillAddItem = ({
         tempItemsFromRateCard = itemsFromRateCard;
         setFilterData(tempItemsFromRateCard);
         return;
-
       }
-
-
-    
-      
-      
-
-
     // });
 
     // setFilterData(newSkuSchema);
@@ -121,7 +113,7 @@ const BillAddItem = ({
     if (serviceSubGroup) {
       data["subGroup"] = serviceSubGroup;
     }
-    if (e.length > 0) {
+    if (e?.length > 0) {
       data["textOrCode"] = e;
     }
     console.log("body for sku", data);
@@ -338,7 +330,7 @@ const BillAddItem = ({
             keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
             includeScore: false,
           });
-          const result: any = usingFuse.search(e).map((search) => search.item);
+          const result: any = usingFuse.search(e).map((search) => search?.item);
 
           setFilterData(result);
           return;
@@ -458,7 +450,10 @@ const BillAddItem = ({
     }
     setSubFilterData([])
     setFilterData([])
+    setSearchKey('')
   }
+
+  console.log('search keuy',searchKey)
 
   const settingAllRateCard = async () => {
     const getRateCardSku = await ratecardService.rateCardSkuByText(
@@ -558,11 +553,13 @@ const BillAddItem = ({
                 className="border pl-4 w-80 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                 onChange={(e: any) => saerchingSkuFromSearchBar(e)}
                 value={searchKey}
+                autoComplete="off"
               />
             </form>
             {loading ? <Loader loading={loading} /> : null}
-            {subFilterData?.length ?
-              <div id="divScroller" style={{ height: 150 }} className="absolute z-50 inset-30 m-auto overflow-y-scroll">
+            {console.log(searchKey,searchKey?.length,'search key data')}
+            {subFilterData?.length  && searchKey?.length>0 ?
+              <div id="divScroller" style={{ height: 150 }} className="absolute z-10 inset-30 m-auto overflow-y-scroll w-80">
                 <InfiniteScroll
                   dataLength={subFilterData?.length}
                   next={fetchMore}
@@ -581,14 +578,12 @@ const BillAddItem = ({
                 >
                   <table className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 ">
                     <thead>
-
                     </thead>
-                    <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl ">
+                    <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl">
                       {subFilterData?.map((user: any, index: any) => (
                         <tr key={index} onClick={() => addItemToItemList(user)}
                           className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
                         >
-
                           <td className="pb-2 ml-4 tracking-wide pl-4 ">
                             <div>
                               <p>

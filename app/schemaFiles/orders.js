@@ -1,3 +1,8 @@
+
+const PrescribedInfo={
+  doctorId:"",
+  doctorName:""
+}
 export const ordersSchema = {
   orderDisplayId: "",
   clientId: "",
@@ -86,7 +91,18 @@ export const ordersSchema = {
       upiId: "",
     },
   },
+  
+  genericDocumentsUpload : [],
+
+  RefundPatientDepositAmount: {
+    refundPatientDepositAmount: 0,
+    refundedAt: 0 ,
+    refundIssuedBy: "string",
+    },
+  
   payments: [],
+  prescribedInfo:PrescribedInfo,
+
   supportedDocuments: [],
   orderType: "",
   medexorderId: "",

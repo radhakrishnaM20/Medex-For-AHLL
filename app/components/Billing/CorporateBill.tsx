@@ -31,6 +31,7 @@ import checkoutService from "../../services/checkout.service";
 import ordersService from "../../services/orders.service";
 import fulfillmentService from "../../services/fulfillment.service";
 import TableList from "../fullfillments/tableItems";
+import GenericDocUpload from "./GenericDocUpload";
 
 const CorporateBill = () => {
   const router = useRouter();
@@ -153,6 +154,7 @@ const CorporateBill = () => {
           medexOrder?.referralInfo?.contactInfo?.address;
 
         apiSchemaFormat.employerInfo = medexOrder?.employerInfo;
+        apiSchemaData.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
 
         apiSchemaFormat.agreementInfo.agreementId =
           medexOrder?.agreementInfo?.agreementId;
@@ -187,6 +189,9 @@ const CorporateBill = () => {
           medexOrder?.cancelInfo?.description;
 
         apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
+
+        apiSchemaFormat.refundPatientDepositInfo = medexOrder?.refunrefundPatientDepositInfo
+
         apiSchemaFormat.valueTransferInfo = medexOrder?.valueTransferInfo;
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
@@ -201,9 +206,6 @@ const CorporateBill = () => {
               orderData(router.query.orderId);
             }, 1000);
           }
-        
-        
-        
 
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
@@ -257,6 +259,8 @@ const CorporateBill = () => {
         apiSchemaFormat.referralInfo.contactInfo.address = "";
         apiSchemaFormat.referralInfo.contactInfo.email = "";
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber = "";
+
+        apiSchemaData.genericDocumentsUpload = [],
 
         apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
@@ -987,6 +991,16 @@ const CorporateBill = () => {
             setApiSchemaData={setApiSchemaData}
           />
 
+          {apiSchemaData?.status === MedexOrderStatus.CLOSED ? 
+            <GenericDocUpload
+            ApiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            /> 
+            
+            : null  
+          }
+          
+
           <BillCoorporate
             apiData={apiSchemaData}
             setTableItemData={setTableItemData}
@@ -1060,6 +1074,7 @@ const CorporateBill = () => {
                   fulfillmentData={fulfillmentData}
                   orderData={orderData}
                   orderId={router.query.orderId}
+                  
                 />
               )}
             </div>

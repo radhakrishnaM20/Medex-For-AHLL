@@ -36,6 +36,9 @@ import { CookieStore } from "@auth0/nextjs-auth0/dist/auth0-session";
 import ordersService from "../../services/orders.service";
 import * as fs from 'fs';
 
+import DatePicker from 'react-datepicker';
+import "react-datepicker/dist/react-datepicker.css";
+
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
   const {
@@ -74,6 +77,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [rationCardValidation, setRationCardValidation] = useState("0");
   const [voterIdValidation, setVoterIdValidation] = useState("0");
   const [userGender, setGender] = useState("");
+  const [noIdDisabled, setNoIdDisabled] = useState(false);
   const [aadharValidationMessage, setAadharValidationMessage] = useState("");
   const [addressValue, setAddressValue] = useState();
   const [deleteDocStatusForInternationalCustomerType, setDeleteDocStatusForInternationalCustomerType] = useState(false);
@@ -148,7 +152,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [isCustomerMlc, setIsCustomerMlc] = useState(false);
   const [isCustomerDomestic, setIsCustomerDomestic] = useState(true);
   const [isCustomerVip, setIsCustomerVip] = useState(false);
-  const [isThreeYearsOlder, setIsThreeYearsOlder] = useState(false)
+  const [isThreeYearsOlder, setIsThreeYearsOlder] = useState(false);
+  const [dateVisible, setDateVisible] = useState(null)
   const [ageDay, setAgeDay] = useState<any>();
   const [ageMonth, setAgeMonth] = useState<any>();
   const [ageYear, setAgeYear] = useState<any>();
@@ -161,6 +166,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [clearSponsorDetails, setClearSponsorDetails] = useState(false);
   const [isConsentGiven, setIsConsentGiven] = useState(false);
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
+  const [showIdentificationNumber, setShowIdentificationNumber] =
+    useState(true);
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
 
   let personalInfo;
@@ -170,14 +177,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let schemaGeneralDetails;
   let permanentAddress;
   let tempSchemaData;
-
+  var date:any;
   let state: any;
   let bs64: any;
   //const [phoneNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
 
 
-  let dateValue: any;
+  let dateValue: any = new Date();
   var birthDate: any;
 
   function displayUrl() {
@@ -381,7 +388,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         centerName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       },
     };
-    sendEmail(schemaPassing?.appUserInfo?.communication.emailId, medexUID)
+    if (router?.query?.userPhoneNumber) {
+      sendEmail(schemaPassing?.appUserInfo?.communication.emailId, medexUID)
+    }
     communicationService.sendSMS(smsSchema);
     setMedexUID(medexUID);
     settingRoutesAfterRegistration(medexUID);
@@ -420,7 +429,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     var data: any = {
       medexUID: medexUID ? medexUID : schemaData?.medexUID,
-      authToken:token
+      authToken: token
     }
     let template = Handlebars.compile(emailTemplate);
 
@@ -445,9 +454,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
   const cancelButtonFun = () => {
     if (router?.query?.prismUHId) {
-      router.push(`/ customer / ${schemaData.medexUID}`);
+      router.push(`/customer/${schemaData.medexUID}`);
     } else {
-      router.push(`/ home`);
+      router.push(`/home`);
     }
   };
 
@@ -714,7 +723,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       incomeGroup: e.incomeGroup,
       isCurrentAddressPermanent: true,
       isConsentGiven: isConsentGiven,
-      isDateAuthentic:isDateAuthentic,
+      isDateAuthentic: isDateAuthentic,
       consentFormUrl: consentFormBloburl,
       communication: {
         emailId: e.emailId,
@@ -772,7 +781,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (schemaData.appUserInfo.fdeFeedback) {
       fdeFeedback = schemaData.appUserInfo.fdeFeedback
     }
-    if(schemaData.appUserInfo.consentFormUrl){
+    if (schemaData.appUserInfo.consentFormUrl) {
       consentFormUrl = schemaData.appUserInfo.consentFormUrl
     }
 
@@ -1127,7 +1136,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
-        setRoute(`/ customer / ${medexUID} `);
+        setRoute(`/customer/${medexUID}`);
       } else {
         generateUHID(prismPreference);
         if (schemaData?.appUserInfo?.firstName?.length) {
@@ -1161,7 +1170,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       employerNameId.name = "";
       employerNameId.id = "";
     }
-     if (e.employerId == "none" && e.employerName == "none") {
+    if (e.employerId == "none" && e.employerName == "none") {
       schemaEmployerInfo = {
         employerName: '',
         employeeId: '',
@@ -1507,7 +1516,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             : null,
         documents:
           editStatus === "true" ? schemaData?.employerInfo?.documents : null,
-          consentFormUrl:
+        consentFormUrl:
           editStatus === "true" ? schemaData?.appUserInfo?.consentFormUrl : null,
       });
       if (schemaData?.appUserInfo?.title == "Baby") {
@@ -1547,7 +1556,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const diffYears = Math.floor(diffMonths / 12);
 
     setAgeDay(diffDays);
-    setAgeMonth(diffMonths);
+    // setAgeMonth(diffMonths);
     setAgeYear(0);
     setIsDateAuthentic(true)
   };
@@ -1561,72 +1570,141 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const getAge = (dob: any) => {
     var currentDate = new Date(dob);
+    console.log("currrentDate",currentDate.toLocaleDateString())
+    console.log("curren", moment.unix(dob).format("DD/MM/YYYY"));
+    
     if (dob == null || dob == '') {
       return false;
     }
     else {
-
-      var diffYears = currentDate.getFullYear();
-      var diffMonths = currentDate.getMonth();
-      var diffDays = currentDate.getDate();
-
-      var now = new Date();
-      var currentYear = now.getFullYear();
-      var currentMonth = now.getMonth();
-      var currentDay = now.getDate();
-
-
-      let yearAge = currentYear - diffYears;
-
-
-      if (currentMonth >= diffMonths)
-
-        var monthAge = currentMonth - diffMonths;
+      let nowEpoch = moment(new Date().toISOString().slice(0, 16)).unix();
+      console.log("nowEpoch", nowEpoch)
+      var DeathDateTime = moment(dob).unix();
+      console.log(`moment.unix(dob).format("DD/MM/YYYY")`,moment.unix(DeathDateTime).format("DD/MM/YYYY"))
+      // setDateVisible(DeathDateTime)
+      let newDate = moment.unix(DeathDateTime).format("DD/MM/YYYY")
+      console.log("DeathDate", newDate)
+      
+      if (nowEpoch < DeathDateTime) {
+        
+        var now = new Date();
+        var currentYear = now.getFullYear();
+        console.log("curreY",currentYear)
+        var currentMonth = now.getMonth();
+        console.log("currM",currentMonth)
+        var currentDay = now.getDate();
+        console.log("currD",currentDay)
+    
+        setAgeYear(currentYear)
+        setAgeMonth(currentMonth)
+        setAgeDay(currentDay);
+        setTitleDatavalue("Future dates are not allowed");
+        setOpen(true);
+    }
       else {
-        yearAge--;
-        var monthAge = 12 + currentMonth - diffMonths;
-      }
+        var diffYears = currentDate.getFullYear();
+        var diffMonths = currentDate.getMonth();
+        var diffDays = currentDate.getDate();
+
+        var now = new Date();
+        var currentYear = now.getFullYear();
+        var currentMonth = now.getMonth();
+        var currentDay = now.getDate();
 
 
-      if (currentDay >= diffDays)
-        var dateAge = currentDay - diffDays;
-      else {
-        monthAge--;
-        var dateAge = 31 + currentDay - diffDays;
+        let yearAge = currentYear - diffYears;
 
-        if (monthAge < 0) {
+
+        if (currentMonth >= diffMonths)
+
+          var monthAge = currentMonth - diffMonths;
+        else {
           yearAge--;
+          var monthAge = 12 + currentMonth - diffMonths;
+        }
+
+
+        if (currentDay >= diffDays)
+          var dateAge = currentDay - diffDays;
+        else {
+          monthAge--;
+          var dateAge = 31 + currentDay - diffDays;
+
+          if (monthAge < 0) {
+            yearAge--;
+          }
+        }
+        //group the age in a single variable  
+        let age: any = {
+          years: yearAge,
+          months: monthAge,
+          days: dateAge
+        };
+
+        let date_1 = new Date(dob);
+        let date_2 = new Date();
+        let difference = date_1.getTime() - date_2.getTime();
+        let TotalDays = Math.ceil(difference / (1000 * 3600 * 24));
+
+        console.log(date_1, date_2, difference, -(TotalDays), 'date calculatkion')
+        console.log(monthAge, 'age on months')
+
+        if ((-(TotalDays)) <= 90) {
+          let age = -1 * TotalDays
+          setAgeDay(age)
+          setAgeMonth()
+
+          setIsThreeYearsOlder(false);
+          getMonthsForBelowThreeYears(dob);
+          // dateAge = 0;
+
+          setIsDateAuthentic(true);
+          return;
+        } else if (yearAge > 3) {
+          setIsThreeYearsOlder(true);
+          setAgeDay(dateAge);
+          setAgeMonth(monthAge);
+          setAgeYear(yearAge);
+        } else {
+          setIsThreeYearsOlder(false);
+          getMonthsForBelowThreeYears(dob);
+          // dateAge = 0;
+          setAgeDay(dateAge);
+          console.log('omint in conditino', monthAge)
+          console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", dateAge)
+
+
+
+          const monthBelowThirtySix = yearAge * 12 + monthAge;
+
+          if (monthBelowThirtySix <= 36) {
+
+            console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", monthAge)
+            setAgeMonth(monthBelowThirtySix);
+            setAgeYear(0);
+            setIsDateAuthentic(true);
+            return;
+          } else {
+            setAgeMonth(monthAge);
+            setAgeYear(yearAge);
+            setIsDateAuthentic(true);
+            return;
+
+          }
+
         }
       }
-      //group the age in a single variable  
-      let age: any = {
-        years: yearAge,
-        months: monthAge,
-        days: dateAge
-      };
-
-
-      if (yearAge > 3) {
-        setIsThreeYearsOlder(true);
-        setAgeDay(dateAge);
-        setAgeMonth(monthAge);
-        setAgeYear(yearAge);
-      } else {
-        setIsThreeYearsOlder(false);
-        getMonthsForBelowThreeYears(dob);
-        // dateAge = 0;
-        setAgeDay(dateAge);
-        console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", dateAge)
-
-        monthAge = yearAge * 12 + monthAge;
-        console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", monthAge)
-        setAgeMonth(monthAge);
-        setAgeYear(0);
-        setIsDateAuthentic(true);
-        return;
-      }
-
     }
+
+    // setIsDateAuthentic(true),
+    // setGeneralDetails({
+    //   ...generalDetails,
+    //   dob: e.target.value,
+    //   dobInEpoch: moment(
+    //     e.target.value
+    //   ).unix(),
+    // }),
+    // setNewDateSelected(false)
   }
 
   console.log(isThreeYearsOlder, 'isThreeYearsOlder')
@@ -1677,8 +1755,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   function validateAadharNumber(e: any) {
     setAadharProofValidation(`${e.target.value.length} /12`);
     if (
-     e.target.value.length != 12 || e.target.value.startsWith("0") ||
-     e.target.value.startsWith("1")
+      e.target.value.length != 12 || e.target.value.startsWith("0") ||
+      e.target.value.startsWith("1")
     ) {
       //isValidAadhar=false;
       setValidateIdentificationNumber(false)
@@ -1748,19 +1826,24 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const addressValidation = (e: any) => {
     setAddressValue(e.target.value);
+    // e.target.value == "Passport" ||
     if (
       e.target.value == "Driving License" ||
       e.target.value == "Ration Card" ||
       e.target.value == "Pan Card" ||
       e.target.value == "Passport" ||
-      e.target.value == "Passport" ||
       e.target.value == "Voter ID" ||
       e.target.value == "Aadhar Number"
     ) {
+      setNoIdDisabled(false);
+      console.log(control._fields.identifierNumber, "aadharProofValidation1111");
       setValidateIdentificationNumber(false);
+      setShowIdentificationNumber(false);
       return;
     } else if (e.target.value == "No ID Proof Available") {
+      setNoIdDisabled(true);
       setValidateIdentificationNumber(true);
+      setShowIdentificationNumber(true);
       return;
     }
   };
@@ -1769,6 +1852,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     validateAadharNumber(e);
 
     if (addressValue == "No ID Proof Available") {
+      setNoIdDisabled(true);
       validateNoIdProof(e);
     }
 
@@ -1851,9 +1935,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   function validateNoIdProof(e: any) {
     if (e == "No ID Proof Available") {
       setValidateIdentificationNumber(false);
+      setNoIdDisabled(true);
       return;
     } else {
       setValidateIdentificationNumber(true);
+      setNoIdDisabled(false);
       return;
     }
   }
@@ -1923,13 +2009,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const SponsorClear = () => {
     setClearSponsorDetails(true);
   }
- const [consentTemplate,setConsentTemplate] = useState("")
+  const [consentTemplate, setConsentTemplate] = useState("")
   const templateFunc = async () => {
     const res = await iamService.getPreferenceByPreferenceType("REGISTRATION_CONCENT_FORM")
     setConsentTemplate(res?.preferenceInfo?.template)
   }
 
-let signatureURL=''
+  let signatureURL = ''
 
 
 
@@ -1943,9 +2029,9 @@ let signatureURL=''
     customerSignature: schemaData?.appUserInfo?.firstName
 
   };
-  
-  
-  
+
+
+
   console.log(data, "data")
   const template: any = Handlebars.compile(consentTemplate);
 
@@ -1954,11 +2040,11 @@ let signatureURL=''
 
   const acceptConsent = async () => {
 
-    console.log("signatureURL",signatureURL);
+    console.log("signatureURL", signatureURL);
     let consentFormFrame = document.getElementById("consentFormFrame");
-    let frameContent = "<!DOCTYPE html>"+consentFormFrame.contentWindow.document.documentElement.innerHTML+"</html>";
-    console.log("frameContent",frameContent);
-    
+    let frameContent = "<!DOCTYPE html>" + consentFormFrame.contentWindow.document.documentElement.innerHTML + "</html>";
+    console.log("frameContent", frameContent);
+
     // let objreplace=finalConsentTemplate.replace(new RegExp('<img id="sig-image"  />'),match=>{return `' <img id="sig-image" src=${signatureURL} />'`})
     // const data = {
     //   photoid: "123",
@@ -1975,13 +2061,13 @@ let signatureURL=''
       file: frameContent,
     };
     const uploadResult = await blobService.uploadDocStringToBlob(frameContent);
-    console.log('uploadResult',uploadResult)
+    console.log('uploadResult', uploadResult)
     const result = JSON.parse(JSON.stringify(uploadResult));
     setBlobUrl(result.data.data.blobUrl);
     console.log(result.data.data.blobUrl, "result.data.data.blobUrl")
     setConsentFormBloburl(result.data.data.blobUrl);
   }
-console.log("consentFormBloburl", consentFormBloburl)
+  console.log("consentFormBloburl", consentFormBloburl)
   const submitHide = (e: any) => {
     console.log(e.target.checked, "sxdcfg");
     if (e.target.checked) {
@@ -2073,14 +2159,15 @@ console.log("consentFormBloburl", consentFormBloburl)
 
   useEffect(() => {
 
-    if (ageYear?.length || ageMonth?.length || ageDay?.length) {
+    if (ageYear?.length && ageMonth?.length && ageDay?.length) {
+      console.log("inside useeffect", ageYear, ageMonth, ageDay)
       setNewDateSelected(true)
       CalculateDOB()
       setAuthenticatedDOB(false)
     } else {
       setAuthenticatedDOB(true)
     }
-    
+
     //}
 
   }, [ageYear, ageMonth, ageDay])
@@ -2100,15 +2187,137 @@ console.log("consentFormBloburl", consentFormBloburl)
   }
 
   const AgeValidationFun = (e: any) => {
-    e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 124 && ageMonth <= 12 && ageDay <= 364) ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
+    // let nowEpoch = moment(new Date().toISOString().slice(0, 16)).unix();
+    // let DeathDateTime = moment(e.target.value).unix();
+    // if (nowEpoch < DeathDateTime) {
+    //   setTitleDatavalue("Future dates are not allowed");
+    //   setOpen(true);
+    // }
+    // else {
+    e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 124 && ageMonth <= 12 && ageDay <= 364) ? ageYear : (setTitleDatavalue("Years should not be more then 125 or Future dates are not allowed"),
       setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
+    // }
+
   }
 
   const dateAuthentic = () => {
     setIsDateAuthentic(!isDateAuthentic);
-    setAgeYear(0),setAgeMonth(0),setAgeDay(0)
+    setAgeYear(0), setAgeMonth(0), setAgeDay(0)
   }
   console.log(isDateAuthentic, "hbdtdthshtd")
+
+  const getValidMobileNumber = () => {
+    var regex = /^[0-9]*$/;
+    let isValid = regex.test(router?.query?.userPhoneNumber
+      ? router?.query?.userPhoneNumber
+      : schemaData?.appUserInfo?.mobileNumber);
+    if (isValid === true) {
+      return router?.query?.userPhoneNumber
+        ? router?.query?.userPhoneNumber
+        : schemaData?.appUserInfo?.mobileNumber
+    } else {
+      getValidUHIDNumber()
+    }
+  }
+  const getValidUHIDNumber = () => {
+    var regex = /^[a-zA-Z0-9.]*$/;
+    let isValid = regex.test(router?.query?.prismUhid
+      ? router?.query?.prismUhid
+      : schemaData?.prismUhid);
+    if (isValid === true) {
+      return router?.query?.prismUhid
+        ? router?.query?.prismUhid
+        : schemaData?.prismUHID
+    }
+  }
+
+  const AgeValidationFunForMonth = (e: any) => {
+    setOpen(false)
+    if (e.target.value <= 12) {
+      setAgeMonth(e.target.value);
+      calculateDOBByMonth(e);
+
+
+      if (ageYear <= 124 && e.target.value <= 12 && ageDay >= 0) {
+        ageYear <= 124 && e.target.value <= 12 && ageDay >= 0 ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+          setOpen(true))
+      } else if (ageYear <= 125 && e.target.value >= 0 && ageDay >= 0) {
+        setAgeMonth(0)
+        setAgeDay(0)
+        setTitleDatavalue("You cannot enter month value")
+        setOpen(true)
+
+      } else if (ageYear <= 125 && ageDay >= 0) {
+        setAgeMonth(0)
+        setAgeDay(0)
+        setTitleDatavalue("You cannot enter day value")
+        setOpen(true)
+
+      }
+
+
+      if (ageYear <= 124 && ageDay >= 31 && e.target.value >= 11) {
+         setAgeMonth(0)
+         setAgeDay(0)
+        setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year")
+        setOpen(true)
+
+      }
+
+
+    }
+    else {
+      setTitleDatavalue("Months should not be more then 12"),
+        setOpen(true)
+    }
+
+
+  }
+
+
+
+  const AgeValidationFunForDay = (e: any) => {
+    setOpen(false)
+
+    if (e.target.value <= 31) {
+      console.log(e.target.value, 'value of day')
+      console.log(ageYear, ageMonth, e.target.value, 'month year value')
+      setAgeDay(e.target.value)
+      calculateDOBByDay(e)
+      if (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31) {
+        ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31 ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+          setOpen(true), setAgeDay(0))
+      } else if (ageYear <= 125 && ageMonth >= 0 && e.target.value >= 0) {
+        setAgeMonth(0)
+        setAgeDay(0)
+        setTitleDatavalue("You cannot enter day value")
+        setOpen(true)
+      } else if (ageYear <= 125 && e.target.value >= 0) {
+        setAgeMonth(0)
+        setAgeDay(0)
+        setTitleDatavalue("You cannot enter day value")
+        setOpen(true)
+
+
+      } else if (ageYear <= 124 && ageMonth <= 12 && e.target.value >= 0) {
+        setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
+        setOpen(true)
+        setAgeDay(0)
+
+      }
+      //  if (ageYear <= 124 && ageMonth >= 11 && e.target.value >= 31) {
+      //   setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
+      //   setOpen(true)
+      //   setAgeDay(0)
+
+      // }
+
+
+    } else {
+      setTitleDatavalue("Days should not be more then 31"),
+        setOpen(true)
+    }
+  }
 
 
   return (
@@ -2142,7 +2351,7 @@ console.log("consentFormBloburl", consentFormBloburl)
       </div>
       {/* } */}
 
-      <div className="max-h-[49rem] overflow-y-scroll">
+      <div className="flex flex-col h-screen overflow-scroll ">
         <div>
 
         </div>
@@ -2402,6 +2611,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               type="text"
                               name="babyOf"
                               pattern="[A-Za-z\\s]*"
+                              maxlength="50"
                               disabled={disabled}
                               id="babyOf"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -2435,8 +2645,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                               {...field}
                               type="text"
                               name="firstName"
-                              pattern="[A-Za-z\\s]*"
-                              maxLength="50"
+                              maxlength="50"
+                              pattern="^[a-zA-Z' ]*$"
                               onChangeCapture={(e) => getPatientName(e)}
                               id="firstName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -2464,7 +2674,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 {...field}
                                 type="text"
                                 name="firstName"
-                                pattern="[A-Za-z\\s]*"
+                                pattern="^[a-zA-Z' ]*$"
                                 maxLength="50"
                                 onChangeCapture={(e) => getPatientName(e)}
                                 disabled={disabled}
@@ -2503,7 +2713,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                               {...field}
                               type="text"
                               name="middleName"
-                              pattern="[A-Za-z\\s]*"
+                              pattern="^[a-zA-Z' ]*$"
+                              maxlength="50"
                               id="middleName"
                               onChangeCapture={(e) => getMiddlename(e)}
                               // onChange={(e) => {
@@ -2537,7 +2748,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                               {...field}
                               type="text"
                               name="middleName"
-                              pattern="[A-Za-z\\s]*"
+                              pattern="^[a-zA-Z' ]*$"
+                              maxlength="50"
                               id="middleName"
                               disabled={disabled}
                               onChangeCapture={(e) => getMiddlename(e)}
@@ -2572,9 +2784,9 @@ console.log("consentFormBloburl", consentFormBloburl)
                             <input
                               {...field}
                               type="text"
-                              pattern="[A-Za-z\\s]*"
+                              pattern="^[a-zA-Z' ]*$"
+                              maxlength="50"
                               name="lastName"
-                              maxLength="12"
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Last Name"
@@ -2599,9 +2811,9 @@ console.log("consentFormBloburl", consentFormBloburl)
                             <input
                               {...field}
                               type="text"
-                              pattern="[A-Za-z\\s]*"
+                              pattern="^[a-zA-Z' ]*$"
                               name="lastName"
-                              maxLength="12"
+                              maxlength="50"
                               disabled={disabled}
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -2625,11 +2837,11 @@ console.log("consentFormBloburl", consentFormBloburl)
                       </div>
                     )}
 
-{router?.query?.prismUHId ? (
+
+                    {router?.query?.prismUHId ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-6 gap-6">
-                        <div className="flex"> 
-                          <div className="col-span-6 sm:col-span-6">
+                        <div className="flex justify-between w-full">
+                          <div className="flex-col">
                             <label
                               htmlFor="date-of-birth"
                               className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -2647,22 +2859,23 @@ console.log("consentFormBloburl", consentFormBloburl)
                                   id="dateEnd"
                                   max={new Date().toISOString().split("T")[0]}
                                   onChange={(e) => {
-                                    getAge(e.target.value),
-                                    setIsDateAuthentic(true),
+                                    e.target.value <= new Date() ? (getAge(e.target.value),
+                                      setIsDateAuthentic(true),
                                       setGeneralDetails({
                                         ...generalDetails,
                                         dob: e.target.value,
                                         dobInEpoch: moment(
                                           e.target.value
                                         ).unix(),
-                                      });
+                                      })) : (setTitleDatavalue("Future dates are not allowed"),
+                                        setOpen(true));
                                     field.onChange(
                                       moment(e.target.value).unix()
                                     );
                                   }}
 
                                   value={dateValue}
-                                  onBlur={(e)=>AgeValidationFun(e)}
+                                  onBlur={(e) => AgeValidationFun(e)}
                                   className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
                               )}
@@ -2680,145 +2893,139 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 </p>
                               )}
                           </div>
-                          <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
-                              <input className="ml-4" checked={isDateAuthentic} type="checkbox"/>
-                            </div>
-                            </div>
+                          <div className="flex-col">
+                            <input className="ml-4" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
+                          </div>
                         </div>
                       </div>
                     ) : (newDateSelected ? (
-                        <>
-                      <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-6 gap-6">
-                          <div className="flex">
-                          <div className="col-span-6 sm:col-span-6"  >
-                            <label
-                              htmlFor="date-of-birth"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Date of Birth
-                              <span className="text-red-700">*</span>
-                            </label>
+                      <>
+                        <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                          <div className="flex justify-between w-full">
+                            <div className="flex-col">
+                              <label
+                                htmlFor="date-of-birth"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Date of Birth
+                                <span className="text-red-700">*</span>
+                              </label>
 
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="date"
-                                  name="dobInEpoch"
-                                  value={dateValue}
-                                  disabled={disabled}
-                                  //id="dobInEpoch"
-                                  id="dateEnd"
-                                  max={new Date().toISOString().split("T")[0]}
-                                  onChange={(e) => {
-                                    // CalculateDOB(e.target.value),
-                                    getAge(e.target.value),
-                                    setIsDateAuthentic(true),
-                                      setGeneralDetails({
-                                        ...generalDetails,
-                                        dob: e.target.value,
-                                        dobInEpoch: moment(
-                                          e.target.value
-                                        ).unix(),
-                                      }),
-                                      setNewDateSelected(false)
-                                  }}
-                                  onBlur={(e) => AgeValidationFun(e)}
-                                  className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                />
-                              )}
-                              name="dobInEpoch"
-                              control={control}
-                              rules={{ required: dateValue ? false : true }}
-                            />
-                            {errors.dateValue &&
-                              errors.dateValue.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-sm pt-3"
-                                >
-                                  Date of Birth is required
-                                </p>
-                              )}
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    type="date"
+                                    name="dobInEpoch"
+                                    value={dateValue}
+                                    disabled={disabled}
+                                    //id="dobInEpoch"
+                                    id="dateEnd"
+                                    max={new Date().toISOString().split("T")[0]}
+                                    onChange={(e) => {
+                                      // CalculateDOB(e.target.value),
+                                      getAge(e.target.value),
+                                        setIsDateAuthentic(true),
+                                        setGeneralDetails({
+                                          ...generalDetails,
+                                          dob: e.target.value,
+                                          dobInEpoch: moment(
+                                            e.target.value
+                                          ).unix(),
+                                        }),
+                                        setNewDateSelected(false)
+                                    }}
+                                    onBlur={(e) => AgeValidationFun(e)}
+                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )}
+                                name="dobInEpoch"
+                                control={control}
+                                rules={{ required: dateValue ? false : true }}
+                              />
+                              {errors.dateValue &&
+                                errors.dateValue.type === "required" && (
+                                  <p
+                                    role="alert"
+                                    className="text-red-500 text-sm pt-3"
+                                  >
+                                    Date of Birth is required
+                                  </p>
+                                )}
+                            </div>
+                            <div className="flex-col">
+                              <input className="ml-4" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
+                            </div>
                           </div>
-                          <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
-                              <input className="ml-4" checked={isDateAuthentic}  type="checkbox"/>
-                            </div>
-                            </div>
                         </div>
-                      
-                      </div>
                       </>
                     ) : (
                       <>
-                      <div className="relative  col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-6 gap-6 ">
-                        <div className="flex">
-                          <div className="col-span-6 sm:col-span-6"  >
-                            <label
-                              htmlFor="date-of-birth"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Date of Birth
-                              <span className="text-red-700">*</span>
-                            </label>
+                        <div className="relative  col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                          <div className="flex justify-between w-full">
+                            <div className="flex-col">
+                              <label
+                                htmlFor="date-of-birth"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                              >
+                                Date of Birth
+                                <span className="text-red-700">*</span>
+                              </label>
 
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="date"
-                                  name="dobInEpoch"
-                                  //value={dateValue}
-                                  //id="dobInEpoch"
-                                  required
-                                  id="dateEnd"
-                                  disabled={disabled}
-                                  max={new Date().toISOString().split("T")[0]}
-                                  onChange={(e) => {
-                                    getAge(e.target.value),
-                                    setIsDateAuthentic(true)
-                                      setGeneralDetails({
-                                        ...generalDetails,
-                                        dob: e.target.value,
-                                        dobInEpoch: moment(
-                                          e.target.value
-                                        ).unix(),
+                              <Controller
+                                render={({ field }) => (
 
-                                      });
+                                  <input
+                                    {...field}
+                                    type="date"
+                                    name="dobInEpoch"
+                                    //value={dateValue}
+                                    //id="dobInEpoch"
+                                    required
+                                    id="dateEnd"
+                                    disabled={disabled}
+                                    max={new Date().toISOString().split("T")[0]}
+                                    onChange={(e) => {
+                                      getAge(e.target.value),
+                                        setIsDateAuthentic(true),
+                                        setGeneralDetails({
+                                          ...generalDetails,
+                                          dob: e.target.value,
+                                          dobInEpoch: moment(
+                                            e.target.value
+                                          ).unix(),
+                                        })
 
-                                    //  field.value = { dateValue }
-                                  }}
-                                  onBlur={(e)=>AgeValidationFun(e)}
-                                  //  
-                                  className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                />
-                              )}
-                              name="dobInEpoch"
-                              control={control}
-                              rules={{ required: dateValue ? false : true }}
-                            />
-                            {errors.dateValue &&
-                              errors.dateValue.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-sm pt-3"
-                                >
-                                  Date of Birth is required
-                                </p>
-                              )}
-                          </div>
-                          <div className="grid grid-cols-6 gap-6 flex-1 pt-1 pl-40">
-                              <input className="" onClick={()=>{dateAuthentic()}} checked={isDateAuthentic} type="checkbox"/>
+                                      //  field.value = { dateValue }
+                                    }}
+                                    onBlur={(e) => AgeValidationFun(e)}
+                                    //  
+                                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )}
+                                name="dobInEpoch"
+                                control={control}
+                                rules={{ required: dateValue ? false : true }}
+                              />
+                              {errors.dateValue &&
+                                errors.dateValue.type === "required" && (
+                                  <p
+                                    role="alert"
+                                    className="text-red-500 text-sm pt-3"
+                                  >
+                                    Date of Birth is required
+                                  </p>
+                                )}
                             </div>
+                            <div className="flex-col">
+                              <input className="" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
+                            </div>
+                          </div>
                         </div>
-                        </div>
-                       
-                      </div>
                       </>
                     )
                     )}
+                    {console.log(babyField, 'baby field status')}
                     {babyField ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
@@ -2839,7 +3046,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age is years"
-                                    disabled={disabled}
+                                    disabled={disabled || babyField}
+                                    max={new Date()}
                                     id="age"
                                     onChange={(e: any) => {
                                       (e.target.value) <= 125 ? (setAgeYear(e.target.value),
@@ -2906,6 +3114,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                       //       : 0
                                       // }
                                       value={!ageMonth ? '' : ageMonth}
+                                    // value={!ageMonth ? '' : ageMonth}
                                     />
                                   </div>
                                 )}
@@ -2944,8 +3153,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                                       //     calculateDOBByDay(e);
                                       // }}
                                       onChange={(e: any) => {
-                                        e.target.value <= 30 ? (setAgeDay(e.target.value),
-                                          calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 30"),
+                                        e.target.value <= 90 ? (setAgeDay(e.target.value),
+                                          calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 90"),
                                             setOpen(true))
                                       }}
                                       id="age"
@@ -2998,7 +3207,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                     type="text"
                                     name="age"
                                     maxLength={3}
-                                    disabled={disabled}
+                                    disabled={disabled || isDateAuthentic}
                                     placeholder="Age is years"
                                     //disabled={disabled ? disabled : true}
                                     id="age"
@@ -3046,18 +3255,14 @@ console.log("consentFormBloburl", consentFormBloburl)
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={disabled}
+                                      disabled={disabled || isDateAuthentic}
                                       //disabled={disabled ? disabled : true}
                                       maxLength={2}
                                       // onChange={(e: any) => {
                                       //   setAgeMonth(e.target.value),
                                       //     calculateDOBByMonth(e);
                                       // }}
-                                      onChange={(e: any) => {
-                                        e.target.value <= 36 ? (setAgeMonth(e.target.value),
-                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Months should not be more then 36"),
-                                            setOpen(true))
-                                      }}
+                                      onChange={(e) => AgeValidationFunForMonth(e)}
                                       id="age"
                                       className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3099,18 +3304,14 @@ console.log("consentFormBloburl", consentFormBloburl)
                                       type="text"
                                       //disabled={disabled ? disabled : true}
                                       name="age"
-                                      disabled={disabled}
+                                      disabled={disabled || isDateAuthentic}
                                       maxLength={2}
                                       placeholder="Age in Days"
                                       // onChange={(e: any) => {
                                       //   setAgeDay(e.target.value),
                                       //     calculateDOBByDay(e);
                                       // }}
-                                      onChange={(e: any) => {
-                                        e.target.value <= 90 ? (setAgeDay(e.target.value),
-                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Days should not be more then 90"),
-                                            setOpen(true))
-                                      }}
+                                      onChange={(e) => AgeValidationFunForDay(e)}
                                       id="age"
                                       className="block w-24	 placeholder:text-xs ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3161,7 +3362,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age in years"
-                                    disabled={disabled}
+                                    disabled={disabled || isDateAuthentic}
                                     id="age"
                                     onChange={(e: any) => {
                                       e.target.value <= 125 ? (setAgeYear(e.target.value),
@@ -3207,19 +3408,15 @@ console.log("consentFormBloburl", consentFormBloburl)
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled}
-                                      maxLength={2}
+                                      disabled={disabled || isDateAuthentic}
+                                      // maxLength={2}
                                       placeholder="Age in Months"
                                       // onChange={(e: any) => {
                                       //   setAgeMonth(e.target.value),
                                       //     calculateDOBByMonth(e);
                                       // }}
 
-                                      onChange={(e: any) => {
-                                        e.target.value <= 36 ? (setAgeMonth(e.target.value),
-                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Months should not be more then 36"),
-                                            setOpen(true))
-                                      }}
+                                      onChange={(e) => AgeValidationFunForMonth(e)}
                                       id="age"
                                       className="block w-24	 ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder:text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3260,18 +3457,14 @@ console.log("consentFormBloburl", consentFormBloburl)
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled}
+                                      disabled={disabled || isDateAuthentic}
                                       maxLength={2}
                                       placeholder="Age in Days"
                                       // onChange={(e: any) => {
                                       //   setAgeDay(e.target.value),
                                       //     calculateDOBByDay(e);
                                       // }}
-                                      onChange={(e: any) => {
-                                        e.target.value <= 90 ? (setAgeDay(e.target.value),
-                                          calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 90"),
-                                            setOpen(true))
-                                      }}
+                                      onChange={(e) => AgeValidationFunForDay(e)}
                                       id="age"
                                       className="block w-24	 ml-2 h-10 placeholder:text-xs border-gray-300 rounded-md p-0 text-gray-900 placeholder-text-xs placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
@@ -3354,11 +3547,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                             id="mobileNumber"
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             placeholder="Mobile Number"
-                            value={
-                              router?.query?.userPhoneNumber
-                                ? router?.query?.userPhoneNumber
-                                : schemaData?.appUserInfo?.mobileNumber
-                            }
+                            value={getValidMobileNumber()}
                           />
                         )}
                         name="mobileNumber"
@@ -3389,6 +3578,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                             id="mobileNumber"
                             maxLength={10}
                             autoComplete="mobileNumber"
+                            placeholder="Mobile Number"
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             onChange={(e) => {
                               setGeneralDetails({
@@ -3421,6 +3611,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
                               id="email-address"
                               autoComplete="email"
+                              maxlength="75"
                               placeholder="Email"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               onChange={(e) => {
@@ -3454,6 +3645,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                               pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
                               disabled={disabled}
                               id="email-address"
+                              maxlength="75"
                               autoComplete="email"
                               placeholder="Email"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3475,6 +3667,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                         {
                           schemaData?.appUserInfo?.communication.isEmailVerified === false ?
                             <div className="relative  h-10   px-3 py-2 shadow-sm ">
+                              <span className="text-xs px-2 text-red-500">Email not Verified</span>
+
                               <button
                                 type="button"
                                 onClick={() => sendEmail(schemaData?.appUserInfo?.communication.emailId)}
@@ -3483,7 +3677,12 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 Resend
                               </button>
                             </div>
-                            : null
+
+                            : schemaData?.appUserInfo?.communication.isEmailVerified ? (
+
+                              schemaData?.appUserInfo?.communication?.isEmailVerified !== false && router?.query?.prismUHId ?
+                                <p className="text-xs py-3 text-lime-500">Verified Email</p>
+                                : null) : null
                         }
                         {errors.emailId &&
                           errors.emailId.type === "required" && (
@@ -3527,6 +3726,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                             value={field?.value}
                             {...setSearchLocation(field?.value)}
                             id="location"
+                            maxlength="150"
                             type="text"
                             name="location"
                             autoComplete="location"
@@ -3552,24 +3752,22 @@ console.log("consentFormBloburl", consentFormBloburl)
                       >
                         Pin code<span className="text-red-700">*</span>
                       </label>
-
-
                       <Combobox
                         onChange={(item: any) => {
                           onSelectedPincode(item);
                         }}
                         value={selectedAddress?.pincode?.toString()}
                       >
-
                         <Combobox.Input
                           id="pincode"
                           name="pincode"
+                          maxlength="6"
                           required
                           type="text"
-                          maxLength={6}
                           placeholder="pincode"
                           onChange={(e: any) => getAddressByPincode(e)}
                           pattern="^(\s*[0-9]+\s*)+$"
+                          // pattern="/^(\d{4}|\d{6})$/"
                           className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         />
                         <Combobox.Options className="overflow-y-auto h-80">
@@ -3579,10 +3777,10 @@ console.log("consentFormBloburl", consentFormBloburl)
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-50 rounded-md z-50",
                                   active
-                                    ? "hover:bg-indigo-600 text-white bg-gray-200"
-                                    : "text-gray-900 bg-gray-200"
+                                    ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                    : "text-gray-900 bg-gray-50"
                                 )
                               }
                             >
@@ -3737,12 +3935,12 @@ console.log("consentFormBloburl", consentFormBloburl)
                               key={idx}
                               value={item}
                               className={({ active }) =>
-                              classNames(
-                                "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                active
-                                  ? "hover:bg-indigo-600 text-white bg-gray-200"
-                                  : "text-gray-900 bg-gray-200"
-                              )
+                                classNames(
+                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  active
+                                    ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                    : "text-gray-900 bg-gray-50"
+                                )
                               }
                             >
                               {({ active, selected }) => (
@@ -4005,6 +4203,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 id="location"
                                 {...setSearchPermanentLocation(field?.value)}
                                 type="text"
+                                maxlength="150"
                                 name="location"
                                 autoComplete="location"
                                 placeholder="Location"
@@ -4025,7 +4224,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 {...setSearchPermanentLocation(field?.value)}
                                 id="location"
                                 type="text"
-
+                                maxlength="50"
                                 name="location"
                                 autoComplete="location"
                                 placeholder="Location"
@@ -4071,335 +4270,11 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 key={idx}
                                 value={item}
                                 className={({ active }) =>
-                                classNames(
-                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                  active
-                                    ? "hover:bg-indigo-600 text-white bg-gray-200"
-                                    : "text-gray-900 bg-gray-200"
-                                )
-                                }
-                              >
-                                {({ active, selected }) => (
-                                  <>
-                                    <li>
-                                      <div className="flex overflow-x-auto">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            localityName:{" "}
-                                            <span className="text-sm">
-                                              {item?.localityName}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            officeName:{" "}
-                                            <span className="text-sm">
-                                              {item?.officeName}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            subDistrict:{" "}
-                                            <span className="text-sm">
-                                              {item?.subDistrict}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            district:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.district}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            state:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.state}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            pincode:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.pincode}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    {selected && (
-                                      <span
-                                      className={classNames(
-                                        "absolute inset-y-0 right-0 flex items-center pr-4",
-                                        active
-                                          ? "text-white"
-                                          : "text-indigo-600"
-                                      )}
-                                    ></span>
-                                    )}
-                                  </>
-                                )}
-                              </Combobox.Option>
-                            ))}
-                          </Combobox.Options>
-                        </Combobox>
-                      </div> : <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="pincode"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Pin code<span className="text-red-700">*</span>
-                        </label>
-
-                        <Combobox
-                          onChange={(item: any) => {
-                            onSelectedPincodePermanent(item);
-                          }}
-                          value={selectedPermanentAddress?.pincode?.toString()}
-                        >
-                          <Combobox.Input
-                            id="pincode"
-                            name="pincode"
-                            required
-                            type="text"
-                            maxLength={6}
-                            placeholder="pincode"
-                            onChange={(e: any) =>
-                              getAddressByPincodePermanentAddress(e)
-                            }
-                            pattern="^(\s*[0-9]+\s*)+$"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                          <Combobox.Options className="overflow-y-auto h-80">
-                            {locationData?.map((item: any, idx: any) => (
-                              <Combobox.Option
-                                key={idx}
-                                value={item}
-                                className={({ active }) =>
-                                classNames(
-                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                  active
-                                    ? "hover:bg-indigo-600 text-white bg-gray-200"
-                                    : "text-gray-900 bg-gray-200"
-                                )
-                                }
-                              >
-
-                                
-                                {({ active, selected }) => (
-                                  <>
-                                    <li>
-                                      <div className="flex overflow-x-auto">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            localityName:{" "}
-                                            <span className="text-sm">
-                                              {item?.localityName}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            officeName:{" "}
-                                            <span className="text-sm">
-                                              {item?.officeName}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            subDistrict:{" "}
-                                            <span className="text-sm">
-                                              {item?.subDistrict}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            district:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.district}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            state:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.state}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    <li>
-                                      <div className="flex overflow-x-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          <div className="text-sm pl-2 pt-2">
-                                            pincode:{" "}
-                                            <span className="text-sm p-2">
-                                              {item?.pincode}
-                                            </span>
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    {selected && (
-                                      <span
-                                        className={classNames(
-                                          "absolute inset-y-0 right-0 flex items-center pr-4",
-                                          active
-                                            ? "text-white"
-                                            : "text-indigo-600"
-                                        )}
-                                      ></span>
-                                    )}
-                                  </>
-                                )}
-                              </Combobox.Option>
-                            ))}
-                          </Combobox.Options>
-                        </Combobox>
-                      </div>}
-                      {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="pincode"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Pin code<span className="text-red-700">*</span>
-                        </label>
-
-                        <Combobox
-                          onChange={(item: any) => {
-                            onSelectedPincodePermanent(item);
-                          }}
-                          value={selectedPermanentAddress?.pincode?.toString()}
-                        >
-                          <Combobox.Input
-                            id="pincode"
-                            name="pincode"
-                            type="text"
-                            maxLength={6}
-                            placeholder="pincode"
-                            onChange={(e: any) =>
-                              getAddressByPincodePermanentAddress(e)
-                            }
-                            pattern="^(\s*[0-9]+\s*)+$"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
-                          <Combobox.Options className="overflow-y-auto h-80">
-                            {locationData?.map((item: any, idx: any) => (
-                              <Combobox.Option
-                                key={idx}
-                                value={item}
-                                className={({ active }) =>
                                   classNames(
-                                    "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                     active
-                                      ? "bg-indigo-600 text-white"
-                                      : "text-gray-900"
+                                      ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                      : "text-gray-900 bg-gray-50"
                                   )
                                 }
                               >
@@ -4523,7 +4398,170 @@ console.log("consentFormBloburl", consentFormBloburl)
                             ))}
                           </Combobox.Options>
                         </Combobox>
-                      </div> */}
+                      </div> : <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="pincode"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Pin code<span className="text-red-700">*</span>
+                        </label>
+
+                        <Combobox
+                          onChange={(item: any) => {
+                            onSelectedPincodePermanent(item);
+                          }}
+                          value={selectedPermanentAddress?.pincode?.toString()}
+                        >
+                          <Combobox.Input
+                            id="pincode"
+                            name="pincode"
+                            required
+                            type="text"
+                            maxLength={6}
+                            placeholder="pincode"
+                            onChange={(e: any) =>
+                              getAddressByPincodePermanentAddress(e)
+                            }
+                            pattern="^(\s*[0-9]+\s*)+$"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                          <Combobox.Options className="overflow-y-auto h-80">
+                            {locationData?.map((item: any, idx: any) => (
+                              <Combobox.Option
+                                key={idx}
+                                value={item}
+                                className={({ active }) =>
+                                  classNames(
+                                    "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    active
+                                      ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                      : "text-gray-900 bg-gray-50"
+                                  )
+                                }
+                              >
+
+
+                                {({ active, selected }) => (
+                                  <>
+                                    <li>
+                                      <div className="flex overflow-x-auto">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            localityName:{" "}
+                                            <span className="text-sm">
+                                              {item?.localityName}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            officeName:{" "}
+                                            <span className="text-sm">
+                                              {item?.officeName}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            subDistrict:{" "}
+                                            <span className="text-sm">
+                                              {item?.subDistrict}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            district:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.district}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            state:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.state}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    <li>
+                                      <div className="flex overflow-x-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm pl-2 pt-2">
+                                            pincode:{" "}
+                                            <span className="text-sm p-2">
+                                              {item?.pincode}
+                                            </span>
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    {selected && (
+                                      <span
+                                        className={classNames(
+                                          "absolute inset-y-0 right-0 flex items-center pr-4",
+                                          active
+                                            ? "text-white"
+                                            : "text-indigo-600"
+                                        )}
+                                      ></span>
+                                    )}
+                                  </>
+                                )}
+                              </Combobox.Option>
+                            ))}
+                          </Combobox.Options>
+                        </Combobox>
+                      </div>}
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="area"
@@ -4556,12 +4594,12 @@ console.log("consentFormBloburl", consentFormBloburl)
                                 key={idx}
                                 value={item}
                                 className={({ active }) =>
-                                classNames(
-                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                  active
-                                    ? "hover:bg-indigo-600 text-white bg-gray-200"
-                                    : "text-gray-900 bg-gray-200"
-                                )
+                                  classNames(
+                                    "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                    active
+                                      ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                      : "text-gray-900 bg-gray-50"
+                                  )
                                 }
                               >
                                 {({ active, selected }) => (
@@ -4895,121 +4933,132 @@ console.log("consentFormBloburl", consentFormBloburl)
                           </p>
                         )}
                     </div>
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="mobileNumber"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Identification Number
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="text"
+
+                    {
+                      showIdentificationNumber === false ? (
+                        <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                          <label
+                            htmlFor="identificationNumber"
+                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                          >
+                            Identification Number
+                          </label>
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                type="text"
+                                name="IdentificationNumber"
+                                id="IdentificationNumber"
+                                placeholder="Identification Number"
+                                onChangeCapture={(e) => addressCheck(e)}
+                                autoComplete="IdentificationNumber"
+                                className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              />
+                            )}
                             name="IdentificationNumber"
                             id="IdentificationNumber"
+                            disabled={noIdDisabled}
                             placeholder="Identification Number"
                             onChangeCapture={(e) => addressCheck(e)}
                             autoComplete="IdentificationNumber"
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            control={control}
+                            rules={{ required: false }}
                           />
-                        )}
-                        name="IdentificationNumber"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                      {addressValue == "Aadhar Number" ? (
-                        <div>
-                          <div className="text-slate-400 pt-3 text-sm text-right">
-                            {aadharProofValidation}
-                          </div>
-                          <div
-                            className={
-                              aadharValidationMessage == "Valid Aadhar Number"
-                                ? "text-green-600 text-sm text"
-                                : "text-red-400 text-sm text"
-                            }
-                          >
-                            {aadharValidationMessage}
-                          </div>
+                          {addressValue == "Aadhar Number" ? (
+                            <div>
+                              <div className="text-slate-400 pt-3 text-sm text-right">
+                                {aadharProofValidation}
+                              </div>
+                              <div
+                                className={
+                                  aadharValidationMessage == "Valid Aadhar Number"
+                                    ? "text-green-600 text-sm text"
+                                    : "text-red-400 text-sm text"
+                                }
+                              >
+                                {aadharValidationMessage}
+                              </div>
+                            </div>
+                          ) : null}
+                          {addressValue == "Driving License" ? (
+                            <div>
+                              <div className="pt-3 text-slate-400 text-sm text-right">
+                                {drivingLicense}
+                              </div>
+                              <div
+                                className={
+                                  dLValidationMessage ==
+                                    "Valid Driving Licence Formate"
+                                    ? "text-green-600 text-sm text"
+                                    : "text-red-400 text-sm text"
+                                }
+                              >
+                                {dLValidationMessage}
+                              </div>
+                            </div>
+                          ) : null}
+                          {addressValue == "Pan Card" ? (
+                            <div>
+                              <div className="pt-3 text-slate-400 text-sm text-right">
+                                {panCardValidation}
+                              </div>
+                              <div
+                                className={
+                                  panCardValidationMessage ==
+                                    "Valid Pan Card Formate"
+                                    ? "text-green-600 text-sm text"
+                                    : "text-red-400 text-sm text"
+                                }
+                              >
+                                {panCardValidationMessage}
+                              </div>
+                            </div>
+                          ) : null}
+                          {addressValue == "Passport" ? (
+                            <div>
+                              <div className="pt-3 text-slate-400 text-sm text-right">
+                                {passportValidation}
+                              </div>
+                              <div
+                                className={
+                                  passportValidationMessage ==
+                                    "Valid Passport Format"
+                                    ? "text-green-600 text-sm text"
+                                    : "text-red-400 text-sm text"
+                                }
+                              >
+                                {passportValidationMessage}
+                              </div>
+                            </div>
+                          ) : null}
+                          {addressValue == "Ration Card" ? (
+                            <div>
+                              <div className="pt-3 text-slate-400 text-sm text-right">
+                                {rationCardValidation}
+                              </div>
+                              <div
+                                className={
+                                  rationCardMessage == "Valid Ration Card Format"
+                                    ? "text-green-600 text-sm text"
+                                    : "text-red-400 text-sm text"
+                                }
+                              >
+                                {rationCardMessage}
+                              </div>
+                            </div>
+                          ) : null}
+                          {addressValue == "Voter ID" ? (
+                            <div>
+                              <div className="pt-3 text-slate-400 text-sm text-right">
+                                {voterIdValidation}
+                              </div>
+                            </div>
+                          ) : null}
                         </div>
-                      ) : null}
-                      {addressValue == "Driving License" ? (
-                        <div>
-                          <div className="pt-3 text-slate-400 text-sm text-right">
-                            {drivingLicense}
-                          </div>
-                          <div
-                            className={
-                              dLValidationMessage ==
-                                "Valid Driving Licence Formate"
-                                ? "text-green-600 text-sm text"
-                                : "text-red-400 text-sm text"
-                            }
-                          >
-                            {dLValidationMessage}
-                          </div>
-                        </div>
-                      ) : null}
-                      {addressValue == "Pan Card" ? (
-                        <div>
-                          <div className="pt-3 text-slate-400 text-sm text-right">
-                            {panCardValidation}
-                          </div>
-                          <div
-                            className={
-                              panCardValidationMessage ==
-                                "Valid Pan Card Formate"
-                                ? "text-green-600 text-sm text"
-                                : "text-red-400 text-sm text"
-                            }
-                          >
-                            {panCardValidationMessage}
-                          </div>
-                        </div>
-                      ) : null}
-                      {addressValue == "Passport" ? (
-                        <div>
-                          <div className="pt-3 text-slate-400 text-sm text-right">
-                            {passportValidation}
-                          </div>
-                          <div
-                            className={
-                              passportValidationMessage ==
-                                "Valid Passport Format"
-                                ? "text-green-600 text-sm text"
-                                : "text-red-400 text-sm text"
-                            }
-                          >
-                            {passportValidationMessage}
-                          </div>
-                        </div>
-                      ) : null}
-                      {addressValue == "Ration Card" ? (
-                        <div>
-                          <div className="pt-3 text-slate-400 text-sm text-right">
-                            {rationCardValidation}
-                          </div>
-                          <div
-                            className={
-                              rationCardMessage == "Valid Ration Card Format"
-                                ? "text-green-600 text-sm text"
-                                : "text-red-400 text-sm text"
-                            }
-                          >
-                            {rationCardMessage}
-                          </div>
-                        </div>
-                      ) : null}
-                      {addressValue == "Voter ID" ? (
-                        <div>
-                          <div className="pt-3 text-slate-400 text-sm text-right">
-                            {voterIdValidation}
-                          </div>
-                        </div>
-                      ) : null}
-                    </div>
+                      ) : null
+                    }
                   </div>
                 </div>
               </div>
@@ -5145,12 +5194,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                         <div className="mt-6 ml-4 md:col-span-1 ">
                           <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                             <div className="flex items-center">
-
-
                             </div>
                             <div className="flex items-center">
-
-
                             </div>
                           </div>
                         </div>
@@ -5171,6 +5216,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                     {...field}
                                     id="passportNumber"
                                     type="text"
+                                    maxlength="30"
                                     name="passportNumber"
                                     autoComplete="passportNumber"
                                     value={field.value}
@@ -5242,8 +5288,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                                     {...field}
                                     id="addressAsPerPassportNumber"
                                     type="text"
+                                    maxlength="150"
                                     name="addressAsPerPassportNumber"
-                                    //pattern="^[0-9]+$"
                                     autoComplete="addressAsPerPassportNumber"
                                     value={field.value}
                                     placeholder="Address as per Passport"
@@ -5330,10 +5376,6 @@ console.log("consentFormBloburl", consentFormBloburl)
                                                 <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                                               </svg>
                                               <span className="pl-2 text-xs">Add Documents for International Customer</span>
-
-
-
-
                                               <input
                                                 type="file"
                                                 className="hidden"
@@ -5377,6 +5419,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                     {...field}
                                     id="accompaniedBy"
                                     type="text"
+                                    maxlength="50"
                                     name="accompaniedBy"
                                     autoComplete="accompaniedBy"
                                     pattern="^[a-zA-Z]+$"
@@ -5404,8 +5447,8 @@ console.log("consentFormBloburl", consentFormBloburl)
                                     {...field}
                                     id="policeBatchNumber"
                                     type="text"
+                                    maxlength="50"
                                     name="policeBatchNumber"
-                                    //pattern="^[a-zA-Z]+$"
                                     value={field.value}
                                     autoComplete="policeBatchNumber"
                                     placeholder="Police batch number"
@@ -5430,6 +5473,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                                     {...field}
                                     id="additionalIformation"
                                     type="text"
+                                    maxlength="150"
                                     name="additionalIformation"
                                     //pattern="^[a-zA-Z]+$"
                                     value={field.value}
@@ -5890,6 +5934,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                             id="nextToKinName"
                             type="text"
                             name="nextToKinName"
+                            maxlength="50"
                             autoComplete="nextToKinName"
                             pattern="^[a-zA-Z]+$"
                             placeholder="Kin Name"
@@ -5914,6 +5959,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                             {...field}
                             id="nextToKinRelation"
                             type="text"
+                            maxlength="50"
                             name="nextToKinRelation"
                             pattern="^[a-zA-Z]+$"
                             autoComplete="nextToKinRelation"
@@ -5939,6 +5985,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                             {...field}
                             id="nextToKinPhoneNo"
                             type="text"
+                            maxlength="10"
                             name="nextToKinPhoneNo"
                             pattern="^[0-9]+$"
                             autoComplete="nextToKinPhoneNo"
@@ -5964,6 +6011,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                             {...field}
                             id="nextToKinAddress"
                             type="text"
+                            maxlength="150"
                             name="nextToKinAddress"
                             autoComplete="nextToKinAddress"
                             placeholder="Kin Address"
@@ -5989,6 +6037,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                             id="mothersName"
                             type="text"
                             name="mothersName"
+                            maxLength="50"
                             placeholder="Mother's Maiden Name"
                             // pattern="^[a-zA-Z]+$"
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -6034,7 +6083,6 @@ console.log("consentFormBloburl", consentFormBloburl)
                           id="Sponsor"
                           name="Sponsor"
                           type="text"
-                          //maxLength={6}
                           placeholder="Sponsor"
                           onChange={(e: any) => filteringSerachForEmployer(e)}
                           className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -6045,12 +6093,12 @@ console.log("consentFormBloburl", consentFormBloburl)
                               key={idx}
                               value={item}
                               className={({ active }) =>
-                              classNames(
-                                "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                active
-                                  ? "hover:bg-indigo-600 text-white bg-gray-200"
-                                  : "text-gray-900 bg-gray-200"
-                              )
+                                classNames(
+                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  active
+                                    ? "hover:bg-indigo-600 text-white bg-gray-200"
+                                    : "text-gray-900 bg-gray-200"
+                                )
                               }
                             >
                               {({ active, selected }) => (
@@ -6248,7 +6296,7 @@ console.log("consentFormBloburl", consentFormBloburl)
 
                   {consentFormBloburl ? (
 
-                    
+
 
                     <div className="float-right">
                       {/* <div className="flex mt-4">
@@ -6271,18 +6319,13 @@ console.log("consentFormBloburl", consentFormBloburl)
                       </button>
                     </div> */}
 
-                    {router?.query?.prismUHId ?  
-                    <a className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
-                    :  
-                    <a className="underline" href={consentFormBloburl} target="_blank">View consent form</a> }
-
-                     
+                      {router?.query?.prismUHId ?
+                        <a className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
+                        :
+                        <a className="underline" href={consentFormBloburl} target="_blank">View consent form</a>}
 
                     </div>
                   ) : ""}
-
-
-
                 </div>
                 :
                 <div className="flow-root ">
@@ -6319,42 +6362,40 @@ console.log("consentFormBloburl", consentFormBloburl)
                     </p>
                   </div>
 
-                  
+
 
                   <div className="float-right">
                     {schemaData?.appUserInfo?.consentFormUrl ? "bgfhd" :
-                     <div className="flex mt-4">
-                     <DocumentTextIcon
-                       className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                       aria-hidden="true"
-                     />
-                     <a
-                       // href={
-                       //   schemaData?.employerInfo.documents?.[0]?.url
-                       // }
-                       target="_blank"
-                       rel="noreferrer"
-                     >
+                      <div className="flex mt-4">
+                        <DocumentTextIcon
+                          className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                          aria-hidden="true"
+                        />
+                        <a
+                          // href={
+                          //   schemaData?.employerInfo.documents?.[0]?.url
+                          // }
+                          target="_blank"
+                          rel="noreferrer"
+                        >
 
-                     </a>
-                     <button
-                       onClick={() => setPatientConsentModal(true)}
-                       type="button"
-                     >
-                       Consent Form
-                     </button>
-                   </div>
+                        </a>
+                        <button
+                          onClick={() => setPatientConsentModal(true)}
+                          type="button"
+                        >
+                          Consent Form
+                        </button>
+                      </div>
                     }
-
-     
 
                   </div>
 
 
-                  
+
                 </div>
               }
-               {/* {submitButtonHide && consentFormBloburl ? 
+              {/* {submitButtonHide && consentFormBloburl ? 
                          <div className="float-right">
                           <a
                           href={
@@ -6367,7 +6408,7 @@ console.log("consentFormBloburl", consentFormBloburl)
                         </a>
                         </div> : null   } */}
             </div>
-           
+
           </div>
 
 
