@@ -104,9 +104,9 @@ const PrintAllPackagesRetail = () => {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
         monthAge == -1 ? 11 : monthAge 
-      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
   };
@@ -115,11 +115,11 @@ const PrintAllPackagesRetail = () => {
     <div className="flex flex-col h-screen overflow-scroll m-2 pl-3 bg-onPrimary">
       <div className="flex justify-between">
         <img
-          className="h-32 lg:-ml-16"
+          className="h-24 lg:-ml-16"
           src={headerPref?.preferenceInfo?.leftHeaderLogo}
         />
         <img
-          className="w-80 h-32 lg:-mr-10"
+          className="w-64 h-24 lg:-mr-10"
           src={headerPref?.preferenceInfo?.rightHeaderLogo}
         />
       </div>
@@ -127,7 +127,7 @@ const PrintAllPackagesRetail = () => {
       <div className="p-6 pt-6">
         <div className="p-2 border-2 border-secondary-700">
           <div className="flex justify-between">
-            <div className="flex gap-6">
+            <div className="flex gap-2">
               <div className="">
                 <div className="font-semibold text-xs font-serif">Name</div>
 
@@ -162,7 +162,7 @@ const PrintAllPackagesRetail = () => {
                 
               </div>
             </div>
-            <div className="flex gap-6">
+            <div className="flex gap-2">
               <div>
                 <div className="font-serif font-semibold text-xs">Age</div>
                 <div className="font-serif font-semibold text-xs">sex</div>
@@ -183,11 +183,12 @@ const PrintAllPackagesRetail = () => {
               </div>
             </div>
             <div className=" border-r-2 border-onSecondary"></div>
-            <div className=" flex pr-16 gap-6">
+            <div className=" flex gap-2">
+              
               <div className="">
                 <div className="font-semibold text-xs font-serif">UHID</div>
                 {/* <div className="flex-col p-0">
-                  <div className="  h-16 w-16  scale-50  ">
+                  <div className=" h-4 w-4  scale-50  ">
                     <Barcode
                       options={"height:30px"}
                       value={ordersData?.customerInfo?.appUserDisplayId}
@@ -195,7 +196,7 @@ const PrintAllPackagesRetail = () => {
                   </div>
                 </div> */}
 
-                <div className="font-serif font-semibold text-xs">OP Number</div>
+                <div className="font-serif font-semibold text-xs">OP No.</div>
 
                 <div className="font-serif font-semibold text-xs">Bill No.</div>
                 <div className="font-serif font-semibold text-xs">Date</div>
