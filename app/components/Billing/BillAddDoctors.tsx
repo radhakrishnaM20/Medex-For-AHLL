@@ -137,7 +137,7 @@ const BillAddDoctors = ({
 
     if(bookingAppointmentTwice){
       setQuery('')
-      setAlertMessage('cannot book same appointment twice')
+      setAlertMessage('cannot book same appointment twice with same doctor')
       setAlertMessageStatus(true)
       return;
     }
