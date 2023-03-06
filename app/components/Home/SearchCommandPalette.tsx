@@ -15,7 +15,7 @@ import moment from "moment";
 import { dateNewr, dateNewc, dateNew } from "../Billing/ReUsableFunctions";
 import { useAppSelector } from "../../redux/hooks";
 
-import MedexUid from "../../pages/customer/[medexUid]";
+// import MedexUid from "../../pages/customer/[medexUid]";
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
@@ -51,6 +51,8 @@ export const SearchCommandPalette = ({
   const [newRegistrationBtn, setNewRegistrationBtn] = useState(false);
   const router = useRouter();
 
+  console.log(router.query, 'router')
+  console.log("ssssssssssssssssssssssssss", primaryUser)
   const searchingHandler = async (event) => {
     setQuery(event.target.value);
     setSearchMno(event.target.value);
@@ -113,26 +115,34 @@ export const SearchCommandPalette = ({
   const setPatientJSONData = async (uhid: any) => {
     // setOpen(true);
     const medexUser = await usersService.getUserByUHID(uhid);
-   if(!familyTag)
-   {
-    if (medexUser) {
-      Router.push(`/customer/${medexUser.medexUID}`);
+    console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmmm", medexUser);
+    if (!familyTag) {
+      if (medexUser) {
+        Router.push(`/customer/${medexUser.medexUID}`);
+      } else {
+        setSelectedUhid(uhid);
+        setNoUserDialog(true);
+        console.log("setNoUserDialog", setNoUserDialog)
+      }
     } else {
-      setSelectedUhid(uhid);
-      setNoUserDialog(true);
+      console.log("medexUID1111111111111111111111111111", medexUser)
+      setFamilyMemberdata(medexUser);
+
+      goBackToDashboard(medexUser)
+      if (familyTag) {
+        Router.push(`/customer/${primaryUser?.medexUID}`);
+      }
+
     }
-   } else{
-    setFamilyMemberdata(medexUser);
-  
-    goBackToDashboard(medexUser)
-    if(familyTag)
-    {
-      Router.push(`/customer/${primaryUser?.medexUID}`);
-    } 
-   }   
-      setShow(false)
+
+
+
+    setShow(false)
+
+
   };
   const close = () => {
+    console.log("close------------", false)
     setShow(false);
   };
   const loggedInUser: any = useAppSelector(
@@ -222,9 +232,15 @@ export const SearchCommandPalette = ({
           fullName: primaryUser?.fullName,
           family: familyTag
         }
-        const objfamily = await iamService.postFamilyTags({ ...familySchema });
-      }else{
+        const objfamily = await iamService.postFamilyTags({ ...familySchema }).then(() => displayuserDetails());
+        console.log("family tagging", objfamily)
+        setAlertMessage("You Added Family Member Successfully"),
+          setAlertMessageStatus(true)
+      } else {
+        console.log(memberExist.data, 'memberExist.family')
         const familyTag = [...memberExist.data.familyTag.family]
+
+        console.log("familyTag", familyTag)
 
         const addFamilyMember = {
           medexUID: familyMember?.medexUID,
@@ -232,20 +248,35 @@ export const SearchCommandPalette = ({
           fullName: (familyMember?.appUserInfo?.title === undefined ? ' ' : familyMember?.appUserInfo?.title) + " " + (familyMember?.appUserInfo?.firstName === undefined ? ' ' : familyMember?.appUserInfo?.firstName) + " " + (familyMember?.appUserInfo?.middleName === undefined ? ' ' : familyMember?.appUserInfo?.middleName) + " " + (familyMember?.appUserInfo?.lastName === undefined ? ' ' : familyMember?.appUserInfo?.lastName),
           relation: relation
         }
-        familyTag.push(addFamilyMember)
-        let familySchema = {
-          medexUID: primaryUser?.medexUID,
-          appUserDisplayId: primaryUser?.uhId,
-          fullName: primaryUser?.fullName,
-          family: familyTag
-        }
-        const objfamily = await iamService.postFamilyTags({ ...familySchema })
-      }
 
-      setAlertMessage("You Added Family Member Successfully"),
-      setAlertMessageStatus(true)
-     
-    }    
+        let objectExistsInArray = false;
+
+        for (const obj of familyTag) {
+          if (JSON.stringify(obj?.fullName) === JSON.stringify(addFamilyMember?.fullName)) {
+            objectExistsInArray = true;
+            break;
+          }
+        }
+
+        if (objectExistsInArray) {
+          setAlertMessage("Family Member Already Exist"),
+            setAlertMessageStatus(true)
+        } else {
+          familyTag.push(addFamilyMember)
+          let familySchema = {
+            medexUID: primaryUser?.medexUID,
+            appUserDisplayId: primaryUser?.uhId,
+            fullName: primaryUser?.fullName,
+            family: familyTag
+          }
+
+          const objfamily = await iamService.postFamilyTags({ ...familySchema }).then(() => displayuserDetails())
+          console.log("family tagging", objfamily)
+          setAlertMessage("You Added Family Member Successfully"),
+            setAlertMessageStatus(true)
+        }
+      }
+    }
     else {
       setAlertMessage("You cannot tag yourself")
       setAlertMessageStatus(true);
@@ -253,8 +284,16 @@ export const SearchCommandPalette = ({
 
   }
 
+
+  // console.log(router,'router')
+
   const keyPressHandler = (e) => {
     e.preventDefault();
+
+    // if(event.key === 'Enter'){
+
+    // }
+    // alert(e);
   };
 
   return (
@@ -264,7 +303,7 @@ export const SearchCommandPalette = ({
         as={Fragment}
         afterLeave={() => setQuery("")}
         appear
-       >
+      >
         <Dialog as="div" className="relative z-10" onClose={() => close()}>
           <Transition.Child
             as={Fragment}
@@ -274,9 +313,10 @@ export const SearchCommandPalette = ({
             leave="ease-in duration-200"
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
-           >
+          >
             <div className="fixed inset-0 bg-gray-500 bg-opacity-25 transition-opacity" />
           </Transition.Child>
+
           <div className="fixed inset-0 z-10 overflow-y-auto p-4 sm:p-6 md:p-20">
             <Transition.Child
               as={Fragment}
@@ -287,89 +327,78 @@ export const SearchCommandPalette = ({
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <div className="fixed inset-0 bg-gray-500 bg-opacity-25 transition-opacity" />
-            </Transition.Child>
+              <Dialog.Panel className="mx-auto max-w-3xl transform divide-y divide-gray-100 overflow-hidden rounded-xl bg-white shadow-2xl ring-1 ring-black ring-opacity-5 transition-all">
+                <Combobox onChange={(person) => console.log(person)}>
+                  {({ activeOption }) => (
+                    <>
+                      <div className="relative">
+                        <SearchIcon
+                          className="pointer-events-none absolute top-3.5 left-4 h-5 w-5 text-gray-400"
+                          aria-hidden="true"
+                        />
+                        <Combobox.Input
+                          className="h-12 w-full border-0 bg-transparent pl-11 pr-4 text-gray-800 placeholder-gray-400 focus:ring-0 sm:text-sm"
+                          placeholder="Enter Mobile Number or UHID of the Customer"
+                          onChange={(event) => searchingHandler(event)}
+                        />
+                      </div>
+                      {console.log(activeOption, "activeOption")}
 
-            <div className="fixed inset-0 z-10 overflow-y-auto p-4 sm:p-6 md:p-20">
-              <Transition.Child
-                as={Fragment}
-                enter="ease-out duration-300"
-                enterFrom="opacity-0 scale-95"
-                enterTo="opacity-100 scale-100"
-                leave="ease-in duration-200"
-                leaveFrom="opacity-100 scale-100"
-                leaveTo="opacity-0 scale-95"
-              >
-                <Dialog.Panel className="mx-auto max-w-3xl transform divide-y divide-gray-100 overflow-hidden rounded-xl bg-white shadow-2xl ring-1 ring-black ring-opacity-5 transition-all">
-                  <Combobox onChange={(person) => console.log(person)}>
-                    {({ activeOption }) => (
-                      <>
-                        <div className="relative">
-                          <SearchIcon
-                            className="pointer-events-none absolute top-3.5 left-4 h-5 w-5 text-gray-400"
-                            aria-hidden="true"
-                          />
-                          <Combobox.Input
-                            className="h-12 w-full border-0 bg-transparent pl-11 pr-4 text-gray-800 placeholder-gray-400 focus:ring-0 sm:text-sm"
-                            placeholder="Enter Mobile Number or UHID of the Customer"
-                            onChange={(event) => searchingHandler(event)}
-                          />
-                        </div>
-                        {(query !== "" || usersData.length > 0) && (
-                          <Combobox.Options
-                            as="div"
-                            static
-                            hold
-                            className="flex divide-x divide-gray-100 justify-center"
-                          >
-                            <div className="">
-                              <div
-                                className={classNames(
-                                  "max-h-65 min-w-0 flex-auto scroll-py-4 overflow-y-auto overscroll-none pr-4 py-4",
-                                  activeOption && "sm:h-96"
-                                )}
-                              >
-                                {/* {query === '' && (
+                      {(query !== "" || usersData.length > 0) && (
+                        <Combobox.Options
+                          as="div"
+                          static
+                          hold
+                          className="flex divide-x divide-gray-100 justify-center"
+                        >
+                          <div className="">
+                            <div
+                              className={classNames(
+                                "max-h-65 min-w-0 flex-auto scroll-py-4 overflow-y-auto overscroll-none pr-4 py-4",
+                                activeOption && "sm:h-96"
+                              )}
+                            >
+                              {/* {query === '' && (
                             <h2 className="mt-2 mb-4 text-xs font-semibold text-gray-500">Recent searches</h2>
                           )} */}
-                                <div className="text-sm text-gray-700">
-                                  {(query === "" ? [] : usersData).map(
-                                    (person) => (
-                                      <Combobox.Option
-                                        as="div"
-                                        key={person.uhid}
-                                        onKeyPress={(e) => keyPressHandler(e)}
-                                        value={person}
-                                        className={({ active }) =>
-                                          classNames(
-                                            "flex cursor-default select-none items-center rounded-md p-2",
-                                            active && "w-72 bg-secondary-200 hover:text-base hover:text-black text-secondary-700"
-                                          )
-                                        }
-                                      >
-                                       {({ active }) => (
-                                          <>
-                                            <img
-                                              src={person?.dp ? person?.dp : "../images/df.png"}
-                                              width="20px"
-                                              height="20px"
-                                              alt="22"
-                                              className="h-6 w-6 ml-6 flex-none rounded-full"
+                              <div className="mx-2 text-sm text-gray-700 ">
+                                {(query === "" ? [] : usersData).map(
+                                  (person) => (
+                                    <Combobox.Option
+                                      as="div"
+                                      key={person.uhid}
+                                      onKeyPress={(e) => keyPressHandler(e)}
+                                      value={person}
+                                      className={({ active }) =>
+                                        classNames(
+                                          "flex cursor-default select-none items-center rounded-md p-2",
+                                          active && "bg-secondary-200 hover:text-base hover:text-black text-secondary-700"
+                                        )
+                                      }
+                                    >
+                                      {({ active }) => (
+                                        <>
+                                          <img
+                                            src={person?.dp ? person?.dp : "../images/df.png"}
+                                            width="20px"
+                                            height="20px"
+                                            alt="22"
+                                            className="h-6 w-6 flex-none rounded-full"
+                                          />
+                                          <span className="ml-3 flex-auto truncate">
+                                            {person?.fullName ||
+                                              person?.firstName +
+                                              " " +
+                                              person?.lastName}
+                                          </span>
+                                          {active && (
+                                            <ChevronRightIcon
+                                              className="ml-3 h-5 w-5 flex-none text-gray-400"
+                                              aria-hidden="true"
                                             />
-                                            <span className="ml-3 break-all flex-auto  ">
-                                              {person?.fullName ||
-                                                person?.firstName +
-                                                " " +
-                                                person?.lastName}
-                                            </span>
-                                            {active && (
-                                              <ChevronRightIcon
-                                                className="ml-8 h-5 w-5 flex-none text-gray-400"
-                                                aria-hidden="true"
-                                              />
-                                            )}
-                                          </>
-                                        )}
+                                          )}
+                                        </>
+                                      )}
                                     </Combobox.Option>
                                   )
                                 )}
@@ -377,61 +406,68 @@ export const SearchCommandPalette = ({
                             </div>
 
                             {usersData?.length ? (
-                              newRegistrationBtn === false ? (
-                                <div className="min-w-10 px-14 mb-5">
-                                  <button
-                                    type="button"
-                                    onClick={addnewpatient}
-                                    className="mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                              <div className="min-w-10 px-14 mb-5">
+                                {/* <div>
+                                <div
+                                  className="flex items-center justify-center "
+                                  style={{ minHeight: "55px" }}
+                                ></div>
+                              </div> */}
+                                <button
+                                  type="button"
+                                  onClick={addnewpatient}
+                                  className="mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                >
+                                  <svg
+                                    className="-ml-1 mr-2 h-5 w-5"
+                                    x-description="Heroicon name: solid/plus"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="0 0 20 20"
+                                    fill="currentColor"
+                                    aria-hidden="true"
                                   >
-                                    <svg
-                                      className="-ml-1 mr-2 h-5 w-5"
-                                      x-description="Heroicon name: solid/plus"
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      viewBox="0 0 20 20"
-                                      fill="currentColor"
-                                      aria-hidden="true"
-                                    >
-                                      <path
-                                        fillRule="evenodd"
-                                        d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                                        clipRule="evenodd"
-                                      ></path>
-                                    </svg>
-                                    Register New Customer
-                                  </button>
-                                </div>) : ""
+                                    <path
+                                      fillRule="evenodd"
+                                      d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                      clipRule="evenodd"
+                                    ></path>
+                                  </svg>
+                                  Register New Customer
+                                </button>
+                              </div>
                             ) : (
                               ""
                             )}
 
-                              {dataFound === false &&
-                                usersData.length == 0 &&
-                                searchedValue.length == 10 ? (
-                                <div>
-                                  <div className="bg-white px-2 rounded-lg mb-5 ">
-                                    <div className="text-center">
-                                      No Details Found With Given Search Criteria
-                                      <div className="mt-6">
-                                        {
-                                          familyTag ?
-                                            <select
-                                              onChange={setRelationshipValue}
-                                              className="max-w-sm mb-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                            >
-                                              <option >Relation</option>
-                                              {
-                                                relationship?.sort()?.map((relation: any, index: any) => (
+                            {dataFound === false &&
+                              usersData.length == 0 &&
+                              searchedValue.length == 10 ? (
+                              <div>
+                                <div className="bg-white px-2 rounded-lg mb-5 ">
+                                  <div className="text-center">
+                                    No Details Found With Given Search Criteria
+                                    <div className="mt-6">
+                                      {
+                                        familyTag ?
+                                          <select
+                                            onChange={setRelationshipValue}
+                                            className="max-w-sm mb-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                          >
+                                            {console.log("relations", relationship)}
+                                            <option >Relation</option>
+                                            {
+                                              relationship?.sort()?.map((relation: any, index: any) => (
 
                                                 <option key={index} value={relation}>{relation}</option>
                                               ))
                                             }
                                           </select> : null
                                       }
-                                      {familyTag ? newRegistrationBtn === false ? (
+                                      {familyTag ?
                                         <button
                                           type="button"
                                           onClick={(e) => {
+
                                             Router.push({
                                               pathname: "/Registrations/registrationDashboard",
                                               query: { userPhoneNumber: phnNumber, relation: relation, medexUID: primaryUser.medexUID },
@@ -456,8 +492,8 @@ export const SearchCommandPalette = ({
                                             ></path>
                                           </svg>
                                           Register New Customer
-                                        </button>) : "" :
-                                        newRegistrationBtn === false ? (<button
+                                        </button> :
+                                        <button
                                           type="button"
                                           onClick={addnewpatient}
 
@@ -478,118 +514,18 @@ export const SearchCommandPalette = ({
                                             ></path>
                                           </svg>
                                           Register New Customer
-                                        </button>) : ""
+                                        </button>
                                       }
                                     </div>
                                   </div>
                                 </div>
-                                </div>
-                              ) : (
-                                ""
-                              )}
-                            </div>
-                            {activeOption && (
-                              <div className="hidden text-secondary-700  hover:text-black h-full w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
-                                <div className="flex-none p-6 text-center">
-                                  <img
-                                    src={activeOption?.dp ? activeOption?.dp : "../images/df.png"}
-                                    width="40px"
-                                    height="40px"
-                                    alt=""
-                                    className="mx-auto h-16 w-16 rounded-full"
-                                  />cd <applet></applet>
-                                  <h2 className="mt-3 font-semibold text-gray-900">
-                                    {activeOption?.fullName ||
-                                      activeOption?.firstName +
-                                      " " +
-                                      activeOption?.lastName}
-                                  </h2>
-                                  <p className="text-sm leading-6 text-gray-500">
-                                    {activeOption.role}
-                                  </p>
-                                </div>
-                                <div className="flex flex-auto flex-col justify-between p-6  h-[18.5rem]">
-                                  <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-gray-700">
-                                    <dt className="col-end-1 font-semibold text-gray-900">
-                                      D.O.B
-                                    </dt>
-                                    <dd className="truncate"> 
-                                    { dateNew(moment(activeOption?.dob).unix())}                                    
-                                    </dd>
-                                    <dt className="col-end-1 font-semibold text-gray-900">
-                                      Phone
-                                    </dt>
-                                    <dd>{activeOption?.mobileNumber}</dd>
-
-                                    <dt className="col-end-1 font-semibold text-gray-900">
-                                      Email
-                                    </dt>
-                                    <dd className="truncate">
-                                      <a
-                                        href={`mailto:${activeOption.appUserInfo?.email}`}
-                                        className="text-primary-600 underline"
-                                      >
-                                        {activeOption?.email}
-                                      </a>
-                                    </dd>
-                                    <dt className="col-end-1 font-semibold text-gray-900">
-                                      UHID
-                                    </dt>
-                                    <dd>{activeOption?.uhid}</dd>
-                                    {
-                                      familyTag ?
-                                        <>
-                                          <dt className="col-end-1 font-semibold text-gray-900">
-                                            Relation
-                                          </dt>
-                                          <dd>
-                                            <select
-                                              required
-                                              id="incomeGroup"
-                                              name="incomeGroup"
-                                              autoComplete="incomeGroup"
-                                              onClick={(e) => setRelation(e.target.value)}
-                                              className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                            >
-                                              <option >Relation</option>
-                                              {
-                                                relationship?.sort()?.map((relation: any, index: any) => (
-
-                                                  <option key={index} value={relation}>{relation}</option>
-                                                ))
-                                              }
-                                            </select>
-                                          </dd>
-                                        </> : null}                            
-                                  </dl>
-                                  {
-                                    !familyTag ? <button
-                                      type="button"
-                                      className="align-bottom w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                      onClick={(e) => {
-                                        setPatientJSONData(activeOption?.uhid);
-                                        setShow(false);
-                                        setUsersData([]);
-                                      }}
-                                    >
-                                      View Profile
-                                    </button> : null}
-                                  {familyTag ?
-                                    <button
-                                      type="button"
-                                      className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                      onClick={
-                                        (e) => setPatientJSONData(activeOption?.uhid)}
-                                    >
-                                      Tag Family
-                                    </button> : null
-                                  }
-
-                                </div>
                               </div>
-                            ) }
-                          {/* </div> */}
-                          {/* {activeOption && (
+                            ) : (
+                              ""
+                            )}
+                          </div>
+                          {console.log(activeOption, "activeOption")}
+                          {activeOption && (
                             <div className="hidden text-secondary-700  hover:text-black h-full w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
                               <div className="flex-none p-6 text-center">
                                 <img
@@ -609,7 +545,7 @@ export const SearchCommandPalette = ({
                                   {activeOption.role}
                                 </p>
                               </div>
-                              <div className="flex flex-auto flex-col justify-between p-6  h-[18.5rem]">
+                              <div className="flex flex-auto flex-col justify-between p-6">
                                 <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-gray-700">
                                   <dt className="col-end-1 font-semibold text-gray-900">
                                     D.O.B
@@ -661,12 +597,11 @@ export const SearchCommandPalette = ({
                                             }
                                           </select>
                                         </dd>
-                                      </> : null}
-                                </dl>
+                                      </> : null}                                </dl>
                                 {
                                   !familyTag ? <button
                                     type="button"
-                                    className="align-bottom w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                    className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                     onClick={(e) => {
                                       setPatientJSONData(activeOption?.uhid);
                                       setShow(false);
@@ -688,7 +623,7 @@ export const SearchCommandPalette = ({
 
                               </div>
                             </div>
-                          )} */}
+                          )}
                         </Combobox.Options>
                       )}
 
@@ -706,7 +641,6 @@ export const SearchCommandPalette = ({
                 </Combobox>
               </Dialog.Panel>
             </Transition.Child>
-          </div>
           </div>
         </Dialog>
       </Transition.Root>
@@ -754,7 +688,7 @@ export const SearchCommandPalette = ({
                   <div className="mt-5 sm:mt-6">
                     <button
                       type="button"
-                      className="inline-flex justify-center w-80 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
+                      className="inline-flex justify-center w-96 mx-12 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
                       onClick={() => {
                         setNoUserDialog(false);
                         Router.push({
