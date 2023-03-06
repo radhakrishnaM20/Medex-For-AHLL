@@ -873,7 +873,7 @@ function LabSampleCollection() {
                 <Barcode
                   height= '100' 
                   width = '2'
-                  text = {"336759821|"?.concat(contest?.sampleId)?.concat("|894765205")}
+                  text = {"336759821|"?.concat(contest?.sampleId)?.concat("|")?.concat(contest?.orderInfo?.orderDisplayId)}
                   // ("#barcode", "Hello", {
                   //   text: "Hi!"
                   // });
