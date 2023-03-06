@@ -276,12 +276,11 @@ console.log(rateCardListDataHandler,`rateCardListDataHandler`)
   };
   return (
     <div className="border-t bg-white">
-      <div className="p-4">
-        <h3 className="text-lg leading-6 font-medium text-gray-900">
+      <div className="p-4 flex">
+        <h3 className="text-lg leading-6 w-80 pt-2 font-medium text-gray-900">
           Search and Add an Item
         </h3>
         <div className="relative col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
-
           <input
             type="text"
             placeholder="Search by items..."
@@ -291,7 +290,7 @@ console.log(rateCardListDataHandler,`rateCardListDataHandler`)
           />
 
           {loading ? <Loader loading={loading} /> : null}
-          {subFilterData?.length ? (
+          {subFilterData?.length && searchKey?.length>0 ? (
             <div
               id="divScroller"
               style={{ height: 150 }}

@@ -29,6 +29,7 @@ const { RangePicker } = DatePicker;
 
 const moment = require("moment");
 
+let totalOrderscount = 0;
 function OpenBill() {
   const router = useRouter();
   let billStatus: any;
@@ -114,6 +115,7 @@ function OpenBill() {
     );
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     setOrderDataByFilter(orderStatus?.data?.orders);
+    totalOrderscount=orderStatus?.data?.orders?.length;
     setGetDataFromDates(orderStatus?.data?.orders);
     setStoreAllData(orderStatus?.data?.orders);
     try {
@@ -123,6 +125,7 @@ function OpenBill() {
       console.log(error.message);
     }
     setLoading(false);
+    console.log(orderDataByFilter?.length,totalOrderscount,fromDateFilter,toDateFilter,"orderdatalength");
   };
 
   const paginationOrder = (e: any) => {
@@ -153,7 +156,7 @@ function OpenBill() {
         ? loggedInUser?.facilites?.facilityId
         : loggedInUser?.decodedTokenInfo?.facility?.facilityId
     ) {
-      getData(dateFilters);
+      getData(dateFilters?.from,dateFilters?.to);
     }
   }, [
     loggedInUser?.facilites?.facilityId
@@ -173,10 +176,11 @@ function OpenBill() {
     setCurrentPage(pageNumber),
       setDisablePrevious(false),
       setDisableNext(false),
-      pageNumber * postPerPage >= orderDataByFilter?.length
+      pageNumber * postPerPage >= totalOrderscount
         ? setDisableNext(true)
         : setDisableNext(false),
       pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
+      //orderDataByFilter.length
   };
 
   let indexOfLastPost = currentPage * postPerPage;
@@ -253,6 +257,7 @@ console.log(orderDataByFilter,`OrderDataByFilter`)
     setOrderStatus("none");
     setPatientName("");
     setPhoneNumber("");
+    // console.log(DEFAULT_DATE_RANGE[0],DEFAULT_DATE_RANGE[1],"orderdatalength1");
     setDateFilters(
       {
         from: DEFAULT_DATE_RANGE[0].unix(),
@@ -263,7 +268,7 @@ console.log(orderDataByFilter,`OrderDataByFilter`)
       DEFAULT_DATE_RANGE
     );
     
-    getData(dateFilters?.from, fromDateFilter?.to);
+    // getData(dateFilters?.from, fromDateFilter?.to);
     setAllDataFromStatus([]);
     setCurrentPage(1);
   };

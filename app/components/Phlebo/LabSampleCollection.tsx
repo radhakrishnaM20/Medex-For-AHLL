@@ -37,6 +37,7 @@ function LabSampleCollection() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
   const router = useRouter();
   let orderDisplayId = router?.query?.orderDisplayId;
 
@@ -249,12 +250,12 @@ function LabSampleCollection() {
     AllTestSamples();
   };
 
-  const updateSamples = async () => {
+  const updateSamples = async (url) => {
     let body: any = [];
 
     // consentSample.map((contest: any) => {
     body = {
-      consentDocumentUrl: consentFormBloburl,
+      consentDocumentUrl: url,
     };
 
     // });
@@ -268,7 +269,8 @@ function LabSampleCollection() {
         // toast.error(message);
       });
     console.log(body, "bodyyy");
-    await AllTestSamples();
+    AllTestSamples();
+    AllTestSamples();
     console.log(getOrders, "getOrders");
   };
 
@@ -380,22 +382,13 @@ function LabSampleCollection() {
   console.log(finalConsentTemplate, "consentTemplate");
 
   const acceptConsent = async () => {
-    // console.log("signatureURL",signatureURL);
+
     let consentFormFrame = document.getElementById("consentFormFrame");
     let frameContent =
       "<!DOCTYPE html>" +
       consentFormFrame.contentWindow.document.documentElement.innerHTML +
       "</html>";
     console.log("frameContent", frameContent);
-
-    // let objreplace=finalConsentTemplate.replace(new RegExp('<img id="sig-image"  />'),match=>{return `' <img id="sig-image" src=${signatureURL} />'`})
-    // const data = {
-    //   photoid: "123",
-    //   thumbnailWidth: 65,
-    //   thumbnailHeight: 65,
-    //   file: objreplace,
-    // };
-    // console.log(objreplace,"objreplace");
 
     const data = {
       photoid: "123",
@@ -406,14 +399,16 @@ function LabSampleCollection() {
     const uploadResult = await blobService.uploadDocStringToBlob(frameContent);
     console.log("uploadResult", uploadResult);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    setBlobUrl(result.data.data.blobUrl);
-    console.log(result.data.data.blobUrl, "result.data.data.blobUrl");
-    console.log(blobUrl, "blobUrl");
+    // setBlobUrl(result.data.data.blobUrl); 
+  
     setConsentFormBloburl(result.data.data.blobUrl);
+    console.log(result.data.data.blobUrl, "result.data.data.blobUrl");
+    console.log(consentFormBloburl, "ConsentFormBloburl");
+    console.log(blobUrl, "blobUrl");
+    updateSamples(result.data.data.blobUrl);
     AllTestSamples();
-    updateSamples();
   };
-  console.log(consentFormBloburl, "ConsentFormBloburl");
+ 
   const onClosed = (e: any) => {
     // SetConsentAcceptCheck(true);
     setPatientConsentModal(false);
@@ -735,10 +730,10 @@ function LabSampleCollection() {
                                             Select Substatus
                                           </option>
                                           <option value="Customer didnot turn up">
-                                            Customer absent
+                                          Customer Did not Turn-Up
                                           </option>
                                           <option value="Customer Biologically not ready">
-                                            Customer not ready
+                                          Customer Biologically Not ready
                                           </option>
                                           <option value="Machine Issue">
                                             Machine Issue
@@ -762,10 +757,10 @@ function LabSampleCollection() {
                                             Select Substatus
                                           </option>
                                           <option value="Customer Consented">
-                                            Consent was given
+                                          Customer Consented
                                           </option>
                                           <option value="Machine/Equipment Down">
-                                            Equipment Down
+                                          Machine / Equipment Down
                                           </option>
                                         </select>
                                       </div>
@@ -773,7 +768,7 @@ function LabSampleCollection() {
                                   ) : null}
                                   {contest?.status == "sample collected" ? (
                                     <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                      <div className="ml-1 mt-1">completed</div>
+                                      Completed
                                     </td>
                                   ) : null}
                                 </div>
@@ -867,16 +862,27 @@ function LabSampleCollection() {
         </div>
       </div>
 
-      <div id="printAllBarcodes" className="hidden">
+      <div id="printAllBarcodes" 
+      className="hidden"
+      >
         {printSamplesArray.map((contest: any) =>
           contest?.sampleId !== null ? (
             <div className="p-16 m-16">
-              <div id={contest?.sampleId} className="  h-12  scale-75  ">
+              <div id={contest?.sampleId} className="  h-12  scale-75 ">
+              <div >
                 <Barcode
-                  options={"height:50px , width:10 "}
+                  height= '100' 
+                  width = '2'
+                  text = {"336759821|"?.concat(contest?.sampleId)?.concat("|894765205")}
+                  // ("#barcode", "Hello", {
+                  //   text: "Hi!"
+                  // });
+                  id={contest?.sampleId} className="  h-12  scale-75 "
                   value={contest?.sampleId}
                 />
-                <div class=" basis-1/2 justify-center">
+
+                </div>
+                <div class="pl-12 basis-1/2 justify-center">
                   <div class="basis-1/2">
                     <div class="text-xs">
                       {contest?.customerInfo?.appUserDisplayId}
@@ -897,6 +903,7 @@ function LabSampleCollection() {
                     </div>
                   </div>
                 </div>
+                
                 <br></br>
                 <br></br>
                 <br></br>
