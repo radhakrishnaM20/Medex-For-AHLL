@@ -919,34 +919,26 @@ function LabSampleCollection() {
       <div id="printAllBarcodes" className="hidden">
         {databyOrderId?.orderData && printAllBarcodesArray?.map((contest: any) =>
           contest?.sampleId !== null ? (
-            <div className="p-16 m-16">
-              <div id={contest?.sampleId} className="  h-12  scale-75 ">
-                {console.log(
-                  databyOrderId?.orderData?.visitDisplayId
+            <div className="pb-40">
+              <div id={contest?.sampleId} className="h-6  scale-25 ">
+              <div className="text-xxs">
+                <Barcode
+                  height= '50' 
+                  width = '2'
+                  text={databyOrderId?.orderData?.visitDisplayId
                     ?.concat("|")
                     ?.concat(contest?.sampleId)
                     ?.concat("|")
-                    ?.concat(databyOrderId?.orderData?.invoiceInfo?.invoiceDisplayId),
-                  "databyOrderId123"
-                )}
-                <div>
-                  <Barcode
-                    height="100"
-                    width="2"
-                    text={databyOrderId?.orderData?.visitDisplayId
-                      ?.concat("|")
-                      ?.concat(contest?.sampleId)
-                      ?.concat("|")
-                      ?.concat(databyOrderId?.orderData?.invoiceInfo?.invoiceDisplayId)}
-                    // ("#barcode", "Hello", {
-                    //   text: "Hi!"
-                    // });
-                    id={contest?.sampleId}
-                    className="  h-12  scale-75 "
-                    value={contest?.sampleId}
-                  />
+                    ?.concat(databyOrderId?.orderData?.invoiceInfo?.invoiceDisplayId)}
+                  // ("#barcode", "Hello", {
+                  //   text: "Hi!"
+                  // });
+                  id={contest?.sampleId} className="h-6 scale-25 "
+                  value={contest?.sampleId}
+                />
+
                 </div>
-                <div class="pl-12 basis-1/2 justify-center">
+                <div class="pl-8 basis-1/2 justify-center">
                   <div class="basis-1/2">
                     <div class="text-xs">
                       {contest?.customerInfo?.appUserDisplayId}
@@ -967,11 +959,9 @@ function LabSampleCollection() {
                     </div>
                   </div>
                 </div>
-
-                <br></br>
-                <br></br>
-                <br></br>
-                <br></br>
+                
+         
+                
               </div>
             </div>
           ) : (
