@@ -183,7 +183,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let bs64: any;
   //const [phoneNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
-
+  const [identificatioinNumber,setIdentificatioinNumber]=useState('')
 
   let dateValue: any = new Date();
   var birthDate: any;
@@ -1839,13 +1839,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let value:any
 
   const addressValidation = (e: any) => {
-    // value =  document.getElementById("IdentificationNumber")
-  //  value.innerHTML = ""
-  // var el = document.getElementById("IdentificationNumber");
-  //   if(el){
-  //     el.value=""
-  //     doEvent( el, 'input' );
-  //   }
+    setIdentificatioinNumber('')
     setAddressValue(e.target.value);
     // e.target.value == "Passport" ||
     if (
@@ -1870,6 +1864,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const addressCheck = (e: any) => {
+    setIdentificatioinNumber(e.target.value)
     validateAadharNumber(e);
 
     if (addressValue == "No ID Proof Available") {
@@ -5053,6 +5048,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 type="text"
                                 name="IdentificationNumber"
                                 id="IdentificationNumber"
+                                value={identificatioinNumber}
                                 placeholder="Identification Number"
                                 onChangeCapture={(e) => addressCheck(e)}
                                 autoComplete="IdentificationNumber"
