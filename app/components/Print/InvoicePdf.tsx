@@ -504,7 +504,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                     <td className=" text-xs break-all text-center font-serif">
                       {item?.departmentInfo?.departmentName
                         ? item?.departmentInfo?.departmentName
-                        : item?.careProviderInfo?.specialityInfo?.specialityName}
+                        : item?.careProviderInfo?.specialityInfo?.specialityName || "Registration"}
                     </td>
                     <td className=" text-xs break-all text-center font-serif">
                       {item?.itemName ? item?.itemName : "--"}
