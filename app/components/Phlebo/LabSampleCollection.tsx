@@ -14,6 +14,7 @@ import Handlebars from "handlebars";
 import blobService from "../../services/blob.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import iamService from "../../services/iam.service";
+import ordersService from "../../services/orders.service";
 // import { dateNew } from "../Billing/ReUsableFunctions";
 // import {ReactToPrint} from 'react-to-print';
 
@@ -31,6 +32,7 @@ function LabSampleCollection() {
   const [blobUrl, setBlobUrl] = useState({});
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
   const [printAllBarcodesArray, setPrintAllBarcodesArray] = useState([]);
+  const [databyOrderId, setDataByOrderId] = useState({orderData:null});
   // const [allNotChecked,setAllNotChecked] = useState(false)
 
   // console.log(allNotChecked,"allNotChecked");
@@ -43,12 +45,14 @@ function LabSampleCollection() {
 
   const printAll = () => {
     // printArray();
-    const printContents = document.getElementById("printAllBarcodes").innerHTML;
 
-    const originalContents = document.body.innerHTML;
+    const printContents = document.getElementById("printAllBarcodes").innerHTML;
+    // alert(JSON.stringify(printContents));
+    console.log(printContents, "printContents");
+    // const originalContents = document.body.innerHTML;
     document.body.innerHTML = printContents;
     window.print();
-    document.body.innerHTML = originalContents;
+    // document.body.innerHTML = originalContents;
     location.reload();
   };
 
@@ -70,11 +74,16 @@ function LabSampleCollection() {
       filter
     );
     console.log(
-      labSampleCollection?.data?.sampleCollectionItems,
+      labSampleCollection?.data?.sampleCollectionItems?.[0]?.orderInfo?.orderId,
       `labSampleCollection`
     );
     setGetOrders(labSampleCollection?.data?.sampleCollectionItems);
     setOrderDataByFilter(labSampleCollection?.data?.sampleCollectionItems);
+    ordersByOrderId(
+      labSampleCollection?.data?.sampleCollectionItems?.[0]?.orderInfo?.orderId,
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    );
+
     console.log(
       labSampleCollection?.data?.sampleCollectionItems,
       "getting deposit data"
@@ -84,10 +93,24 @@ function LabSampleCollection() {
 
   const indexOfLastPost = currentPage * postPerPage;
   const indexOfFirstPost = indexOfLastPost - postPerPage;
-  const currentPostInPage = orderDataByFilter.slice(
+  const currentPostInPage = orderDataByFilter?.slice(
     indexOfFirstPost,
     indexOfLastPost
   );
+  console.log(
+    getOrders?.[0]?.orderInfo?.orderId,
+    "getOrders?.orderInfo?.orderId"
+  );
+
+  const ordersByOrderId = async (orderId, facilityId) => {
+    const res = await ordersService.getOrderByOrderId(
+      orderId,
+      facilityId
+      // authToken
+    );
+    setDataByOrderId({...databyOrderId,orderData:res?.data?.order});
+    console.log(res?.data?.order, printAllBarcodesArray, "databyOrderId");
+  };
 
   // const filteredArr = currentPostInPage.reduce((acc, current) => {
   //   return acc.find(item => item.sampleId === current.sampleId);
@@ -201,7 +224,6 @@ function LabSampleCollection() {
         } else {
           selItems.sampleId = barcodeExist[0]?.sampleId;
         }
-
         // selItems.sampleId=barcodeExist[0]?.sampleId;
         // for(let j=0;j<barcodeExist?.length;j++){
 
@@ -221,6 +243,21 @@ function LabSampleCollection() {
       }
       setSelectedTests([...selectedTests]);
 
+      orderDataByFilter?.map((item: any) => {
+        const filter = printAllBarcodesArray?.filter(
+          (e) => e.sampleId === item.sampleId
+        );
+        if (filter.length == 0) {
+          printAllBarcodesArray.push(item);
+        }
+        // return printSamplesArray;
+      });
+      setPrintAllBarcodesArray(printAllBarcodesArray);
+      console.log(
+        printAllBarcodesArray,
+        currentPostInPage,
+        "printAllBarcodesArray"
+      );
       console.log(printAllBarcodesArray, "printAllBarcodesArray");
     });
 
@@ -270,7 +307,7 @@ function LabSampleCollection() {
       });
     console.log(body, "bodyyy");
     AllTestSamples();
-    AllTestSamples();
+    // AllTestSamples();
     console.log(getOrders, "getOrders");
   };
 
@@ -382,7 +419,6 @@ function LabSampleCollection() {
   console.log(finalConsentTemplate, "consentTemplate");
 
   const acceptConsent = async () => {
-
     let consentFormFrame = document.getElementById("consentFormFrame");
     let frameContent =
       "<!DOCTYPE html>" +
@@ -399,8 +435,8 @@ function LabSampleCollection() {
     const uploadResult = await blobService.uploadDocStringToBlob(frameContent);
     console.log("uploadResult", uploadResult);
     const result = JSON.parse(JSON.stringify(uploadResult));
-    // setBlobUrl(result.data.data.blobUrl); 
-  
+    // setBlobUrl(result.data.data.blobUrl);
+
     setConsentFormBloburl(result.data.data.blobUrl);
     console.log(result.data.data.blobUrl, "result.data.data.blobUrl");
     console.log(consentFormBloburl, "ConsentFormBloburl");
@@ -408,7 +444,7 @@ function LabSampleCollection() {
     updateSamples(result.data.data.blobUrl);
     AllTestSamples();
   };
- 
+
   const onClosed = (e: any) => {
     // SetConsentAcceptCheck(true);
     setPatientConsentModal(false);
@@ -422,23 +458,41 @@ function LabSampleCollection() {
     setConsentForms(false);
   };
 
-  // const printArray =()=>{
-  let printSamplesArray = [];
-  currentPostInPage.map((item: any) => {
-    const filter = printSamplesArray.filter(
-      (e) => e.sampleId === item.sampleId
-    );
-    if (filter.length == 0) printSamplesArray.push(item);
-    // setPrintAllBarcodesArray(printSamplesArray);
-    console.log(printSamplesArray, "printSamplesArray");
-    // return printSamplesArray;
+  // // const printArray =()=>{
+  // let printSamplesArray = [];
+
+  // currentPostInPage.map((item: any) => {
+  //   const filter = printSamplesArray.filter(
+  //     (e) => e.sampleId === item.sampleId
+  //   );
+  //   if (filter.length == 0) printSamplesArray.push(item);
+  //   // setPrintAllBarcodesArray(printSamplesArray);
+  //   console.log(printSamplesArray, "printSamplesArray");
+  //   // return printSamplesArray;
+  // });
+  // // };
+
+  const sampleObj = orderDataByFilter?.filter(
+    (items) =>
+      !printAllBarcodesArray?.some((bar) => bar.sampleId === items.sampleId)
+  );
+  sampleObj?.map((samples) => {
+    printAllBarcodesArray.push(samples);
   });
-  // };
+ 
+  console.log(
+    printAllBarcodesArray,
+    orderDataByFilter,databyOrderId,
+    "printAllBarcodesArray"
+  );
 
   useEffect(() => {
     templateFunc();
     AllTestSamples();
-  }, [orderDisplayId]);
+
+    setPrintAllBarcodesArray(printAllBarcodesArray);
+    // ordersByOrderId();
+  }, [orderDisplayId, loggedInUser,printAllBarcodesArray]);
 
   return (
     <>
@@ -730,10 +784,10 @@ function LabSampleCollection() {
                                             Select Substatus
                                           </option>
                                           <option value="Customer didnot turn up">
-                                          Customer Did not Turn-Up
+                                            Customer Did not Turn-Up
                                           </option>
                                           <option value="Customer Biologically not ready">
-                                          Customer Biologically Not ready
+                                            Customer Biologically Not ready
                                           </option>
                                           <option value="Machine Issue">
                                             Machine Issue
@@ -757,10 +811,10 @@ function LabSampleCollection() {
                                             Select Substatus
                                           </option>
                                           <option value="Customer Consented">
-                                          Customer Consented
+                                            Customer Consented
                                           </option>
                                           <option value="Machine/Equipment Down">
-                                          Machine / Equipment Down
+                                            Machine / Equipment Down
                                           </option>
                                         </select>
                                       </div>
@@ -862,27 +916,29 @@ function LabSampleCollection() {
         </div>
       </div>
 
-      <div id="printAllBarcodes" 
-      className="hidden"
-      >
-        {printSamplesArray.map((contest: any) =>
+      <div id="printAllBarcodes" className="hidden">
+        {databyOrderId?.orderData && printAllBarcodesArray?.map((contest: any) =>
           contest?.sampleId !== null ? (
-            <div className="p-16 m-16">
-              <div id={contest?.sampleId} className="  h-12  scale-75 ">
-              <div >
+            <div className="pb-40">
+              <div id={contest?.sampleId} className="h-6  scale-25 ">
+              <div className="text-xxs">
                 <Barcode
-                  height= '100' 
+                  height= '50' 
                   width = '2'
-                  text = {"336759821|"?.concat(contest?.sampleId)?.concat("|894765205")}
+                  text={databyOrderId?.orderData?.visitDisplayId
+                    ?.concat("|")
+                    ?.concat(contest?.sampleId)
+                    ?.concat("|")
+                    ?.concat(databyOrderId?.orderData?.invoiceInfo?.invoiceDisplayId)}
                   // ("#barcode", "Hello", {
                   //   text: "Hi!"
                   // });
-                  id={contest?.sampleId} className="  h-12  scale-75 "
+                  id={contest?.sampleId} className="h-6 scale-25 "
                   value={contest?.sampleId}
                 />
 
                 </div>
-                <div class="pl-12 basis-1/2 justify-center">
+                <div class="pl-8 basis-1/2 justify-center">
                   <div class="basis-1/2">
                     <div class="text-xs">
                       {contest?.customerInfo?.appUserDisplayId}
@@ -904,10 +960,8 @@ function LabSampleCollection() {
                   </div>
                 </div>
                 
-                <br></br>
-                <br></br>
-                <br></br>
-                <br></br>
+         
+                
               </div>
             </div>
           ) : (
