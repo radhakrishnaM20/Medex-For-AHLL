@@ -104,9 +104,9 @@ const RetailPrintPackage = () => {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
         monthAge == -1 ? 11 : monthAge 
-      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
   };
@@ -115,11 +115,11 @@ const RetailPrintPackage = () => {
     <div className="flex flex-col h-screen overflow-scroll m-2 pl-3 bg-onPrimary">
       <div className="flex justify-between">
         <img
-          className="h-32 lg:-ml-16"
+          className="h-24 lg:-ml-16"
           src={headerPref?.preferenceInfo?.leftHeaderLogo}
         />
         <img
-          className="w-80 h-32 lg:-mr-10"
+          className="w-64 h-24 lg:-mr-10"
           src={headerPref?.preferenceInfo?.rightHeaderLogo}
         />
       </div>
@@ -127,59 +127,59 @@ const RetailPrintPackage = () => {
       <div className="p-6 pt-6">
         <div className="p-2 border-2 border-secondary-700">
           <div className="flex justify-between">
-            <div className="flex gap-6">
+            <div className="flex gap-2">
               <div className="">
-                <div className="font-semibold text-s font-serif">Name</div>
+                <div className="font-semibold text-xs font-serif">Name</div>
 
-                <div className="font-serif font-semibold text-s">Address</div>
+                <div className="font-serif font-semibold text-xs">Address</div>
 
-                <div className="font-serif font-semibold text-s">plan</div>
-                <div className="font-serif font-semibold text-s">Package Name</div>
+                <div className="font-serif font-semibold text-xs">plan</div>
+                <div className="font-serif font-semibold text-xs">Package Name</div>
               </div>
               <div className="">
-                <div>:</div>
-                <div>:</div>
-                <div>:</div>
-                <div>:</div>
+                <div className="font-serif font-semibold text-xs">:</div>
+                <div className="font-serif font-semibold text-xs">:</div>
+                <div className="font-serif font-semibold text-xs">:</div>
+                <div className="font-serif font-semibold text-xs">:</div>
               </div>
               <div>
-                <div className="text-s capitalize font-serif">
+                <div className="text-xs capitalize font-serif">
                     {console.log(ordersData, "fullName")}
                   {ordersData?.customerInfo?.fullName
                     ? ordersData?.customerInfo?.fullName
                     : "--"}
                 </div>
-                <div className="text-s capitalize font-serif">
+                <div className="text-xs capitalize font-serif">
                   {ordersData?.customerInfo?.address
                     ? ordersData?.customerInfo?.address
                     : "--"}
                 </div>
-                <div className="text-s capitalize font-serif">
+                <div className="text-xs capitalize font-serif">
                   {ordersData?.agreementInfo?.agreementName
                     ? ordersData?.agreementInfo?.agreementName
                     : "--"}
                 </div>
-                <div className="text-s capitalize font-serif">
+                <div className="text-xs capitalize font-serif">
                   {ordersData?.lineItems?.[0]?.itemName
                     ? ordersData?.lineItems?.[0]?.itemName
                     : "--"}
                 </div>
               </div>
             </div>
-            <div className="flex gap-6">
+            <div className="flex  gap-2">
               <div>
-                <div className="font-serif font-semibold text-s">Age</div>
-                <div className="font-serif font-semibold text-s">sex</div>
+                <div className="font-serif font-semibold text-xs">Age</div>
+                <div className="font-serif font-semibold text-xs">sex</div>
               </div>
               <div>
-                <div>:</div>
-                <div>:</div>
+                <div className="font-serif font-semibold text-xs">:</div>
+                <div className="font-serif font-semibold text-xs">:</div>
               </div>
               <div>
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {getAgeFromEpoch(dateNew(ordersData?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(ordersData?.customerInfo?.dobInEpoch)) : "--"}
                 </div>
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {ordersData?.customerInfo?.gender
                     ? ordersData?.customerInfo?.gender
                     : "--"}
@@ -187,9 +187,9 @@ const RetailPrintPackage = () => {
               </div>
             </div>
             <div className=" border-r-2 border-onSecondary"></div>
-            <div className=" flex pr-16 gap-6">
+            <div className=" flex gap-2">
               <div className="">
-                <div className="font-semibold text-s font-serif">UHID</div>
+                <div className="font-semibold text-xs font-serif">UHID</div>
                 {/* <div className="flex-col p-0">
                   <div className="  h-16 w-16  scale-50  ">
                     <Barcode
@@ -199,35 +199,35 @@ const RetailPrintPackage = () => {
                   </div>
                 </div> */}
 
-                <div className="font-serif font-semibold text-s">OP Number</div>
+                <div className="font-serif font-semibold text-xs">OP No.</div>
 
-                <div className="font-serif font-semibold text-s">Bill No.</div>
-                <div className="font-serif font-semibold text-s">Date</div>
+                <div className="font-serif font-semibold text-xs">Bill No.</div>
+                <div className="font-serif font-semibold text-xs">Date</div>
               </div>
               <div className="">
-                <div>:</div>
-                <div>:</div>
-                <div>:</div>
-                <div>:</div>
+                <div className="font-serif font-semibold text-xs">:</div>
+                <div className="font-serif font-semibold text-xs">:</div>
+                <div className="font-serif font-semibold text-xs">:</div>
+                <div className="font-serif font-semibold text-xs">:</div>
               </div>
               <div>
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {ordersData?.customerInfo?.appUserDisplayId
                     ? ordersData?.customerInfo?.appUserDisplayId
                     : "--"}
                 </div>
 
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {ordersData?.customerInfo?.opNumer
                     ? ordersData?.customerInfo?.opNumer
                     : "--"}
                 </div>
-                <div className="text-s font-ser if">
+                <div className="text-xs font-ser if">
                   {invoiceData?.invoiceDisplayId
                     ? invoiceData?.invoiceDisplayId
                     : "--"}
                 </div>
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {ordersData?.openInfo?.openedAt ? moment.unix(ordersData?.openInfo?.openedAt).format(' MMM Do, YYYY, h:mm A') : "--"}
                 </div>
               </div>
@@ -237,11 +237,11 @@ const RetailPrintPackage = () => {
             <table className="w-full">
               <thead className="p-4 border-t-2 border-b-2 border-gray-800">
                 <tr>
-                  <th className="font-semibold font-serif text-s pt-1">Sno.</th>
-                  <th className="font-semibold font-serif text-s pt-1">
+                  <th className="font-semibold font-serif text-xs pt-1">Sno.</th>
+                  <th className="font-semibold font-serif text-xs pt-1">
                     Service Type/Service Name
                   </th>
-                  <th className="font-semibold font-serif text-s pt-1">
+                  <th className="font-semibold font-serif text-xs pt-1">
                     Department
                   </th>
                 </tr>
@@ -251,14 +251,14 @@ const RetailPrintPackage = () => {
                   item?.itemId === localStorage?.retailPackageItemId 
                     ? item?.inclusions?.map((contest: any, idx: any) => (
                         <tr key={idx}>
-                          <td className="pt-3 text-s font-serif text-center">
+                          <td className="pt-3 text-xs font-serif text-center">
                             {idx + 1}
                           </td>
                           {console.log(item, "thisistheitem")}
-                          <td className="pt-3 text-s font-serif text-center">
+                          <td className="pt-3 text-xs font-serif text-center">
                             {contest?.itemName ? contest?.itemName : "--"}
                           </td>
-                          <td className="pt-3 text-s font-serif text-center">
+                          <td className="pt-3 text-xs font-serif text-center">
                             {contest?.departmentInfo?.departmentName
                               ? contest?.departmentInfo?.departmentName
                               : "--"}

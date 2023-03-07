@@ -369,11 +369,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                   Referred by
                 </div>
                 <div className="font-semibold text-xs font-serif">Center</div>
-                {/* {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <div className="font-semibold text-xs font-serif">
-                          Rate Plan
-                        </div>): null} */}
+                <div className="font-semibold text-xs font-serif">Prescribed Doctor</div>
                 {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
                 <div className="font-semibold text-xs font-serif">
@@ -382,6 +378,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                       ) : null}
               </div>
               <div>
+                <div className="font-serif font-semibold text-xs">:</div>
                 <div className="font-serif font-semibold text-xs">:</div>
                 <div className="font-serif font-semibold text-xs">:</div>
                 <div className="font-serif font-semibold text-xs">:</div>
@@ -413,6 +410,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                 <div className="text-xs font-serif">
                   {invoiceData?.facilityInfo?.facilityName
                     ? invoiceData?.facilityInfo?.facilityName
+                    : "--"}
+                </div>
+                <div className="text-xs font-serif">
+                  {ordersData?.prescribedInfo?.doctorName
+                    ? ordersData?.prescribedInfo?.doctorName
                     : "--"}
                 </div>
                 {ordersData?.orderType ===

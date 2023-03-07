@@ -69,7 +69,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
             )}{" "}
             | {customerDetails?.customerInfo?.gender})
           </dd>
-          <div className="relative flex items-start grid grid-cols-9">
+          <div className="relative flex items-start grid grid-cols-9 ml-2">
             {customerType?.map((feedbackType: any) =>
               feedbackType?.title === PatientTypeTags.GREEDY ? (
                 <>

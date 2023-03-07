@@ -103,9 +103,9 @@ const PrintAllPackageCorporate = () => {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
         monthAge == -1 ? 11 : monthAge
-      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
   };
@@ -114,11 +114,11 @@ const PrintAllPackageCorporate = () => {
     <div className="flex flex-col h-screen overflow-scroll m-2 pl-3 bg-onPrimary">
       <div className="flex justify-between">
         <img
-          className="h-32 lg:-ml-16"
+          className="h-24 lg:-ml-16"
           src={headerPref?.preferenceInfo?.leftHeaderLogo}
         />
         <img
-          className="w-80 h-32 lg:-mr-10"
+          className="w-64 h-24 lg:-mr-10"
           src={headerPref?.preferenceInfo?.rightHeaderLogo}
         />
       </div>
@@ -126,7 +126,7 @@ const PrintAllPackageCorporate = () => {
       <div className="p-6 pt-6">
         <div className="p-2 border-2 border-secondary-700">
           <div className="flex justify-between">
-            <div className="flex gap-6">
+            <div className="flex gap-2">
               <div className="">
                 <div className="font-semibold text-xs font-serif">Name</div>
 
@@ -138,7 +138,7 @@ const PrintAllPackageCorporate = () => {
                 <div className="font-serif font-semibold text-xs">:</div>
                 <div className="font-serif font-semibold text-xs">:</div>
                 <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs"></div>
+                <div className="font-serif font-semibold text-xs">:</div>
               </div>
               <div>
                 <div className="text-xs capitalize font-serif">
@@ -158,7 +158,7 @@ const PrintAllPackageCorporate = () => {
                 </div>
               </div>
             </div>
-            <div className="flex gap-6">
+            <div className="flex gap-2">
               <div>
                 <div className="font-serif font-semibold text-xs">Age</div>
                 <div className="font-serif font-semibold text-xs">sex</div>
@@ -185,7 +185,7 @@ const PrintAllPackageCorporate = () => {
               </div>
             </div>
             <div className=" border-r-2 border-onSecondary"></div>
-            <div className=" flex pr-16 gap-6">
+            <div className=" flex gap-2">
               <div className="">
                 <div className="font-semibold text-xs font-serif">UHID</div>
                 {/* <div className="flex-col p-0">
@@ -198,7 +198,7 @@ const PrintAllPackageCorporate = () => {
                 </div> */}
 
                 <div className="font-serif font-semibold text-xs">
-                  OP Number
+                  OP No.
                 </div>
 
                 <div className="font-serif font-semibold text-xs">Bill No.</div>
@@ -237,49 +237,6 @@ const PrintAllPackageCorporate = () => {
               </div>
             </div>
           </div>
-          {/* <div>
-            <div className="font-serif font-semibold text-xs">
-              Package Name :{" "}
-            </div>
-            <div className="text-xs capitalize font-serif">
-              {ordersData?.lineItems?.[0]?.itemName
-                ? ordersData?.lineItems?.[0]?.itemName
-                : "--"}
-            </div>
-            <table className="w-full">
-              <thead className="p-4 border-t-2 border-b-2 border-gray-800">
-                <tr>
-                  <th className="font-semibold font-serif text-xs pt-1">
-                    Sno.
-                  </th>
-                  <th className="font-semibold font-serif text-xs pt-1">
-                    Service Type/Service Name
-                  </th>
-                  <th className="font-semibold font-serif text-xs pt-1">
-                    Department
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-onSecondary bg-white">
-                {ordersData?.lineItems?.map((item: any, index: number) => (
-                  <tr key={index}>
-                    <td className="pt-3 text-xs font-serif text-center">
-                      {index + 1}
-                    </td>
-                    {console.log(item, "thisistheitem")}
-                    <td className="pt-3 text-xs font-serif text-center">
-                      {item?.itemName ? item?.itemName : "--"}
-                    </td>
-                    <td className="pt-3 text-xs font-serif text-center">
-                      {item?.departmentInfo?.departmentName
-                        ? item?.departmentInfo?.departmentName
-                        : "--"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div> */}
           {ordersData?.lineItems?.map((item: any, index: number) => (
               <div>
               <div className="font-serif font-semibold text-xs">

@@ -15,6 +15,7 @@ import VisitDetails from "./VisitDetails";
 import SelectVisit from "./SelectVisit";
 import ConsultationForm from "./ConsultationForm";
 import SelectedDoctotVisitDetailPopUp from "./SelectedDoctorVisitDetailPopUp";
+import AlertMesseages from "./AlertMesseages";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -49,6 +50,7 @@ const BillAddDoctors = ({
   setOpen,
   open,
   ApiData,
+  tableItemData,
   itemsFromRateCard,
   setItemsFromRateCard,
 }: any) => {
@@ -67,6 +69,8 @@ const BillAddDoctors = ({
   const [activeDoctorTariffPlan, setActiveDoctorTariffPlan] = useState([]);
   const [visitData, setVisitData] = useState({});
   const [openSelectDoctorPopUp,setOpenSelectDoctorPopUp]=useState(false)
+  const [alertMessage, setAlertMessage] = useState("");
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [openVisit, setOpenVisit] = useState(false);
 
   useEffect(() => {
@@ -121,7 +125,23 @@ const BillAddDoctors = ({
   };
 
   const addDoctorDetails = (item: any,getDocsFromSearch:any) => {
-    console.log
+
+    let bookingAppointmentTwice=false
+    
+    tableItemData?.map((tableItem:any)=>{
+      console.log(tableItem.itemId,item?.doctorId ,tableItem?.rateCardInfo?.rateCardId,item?.rateCardId        ,'checking values of doc')
+      if(tableItem.itemId===item?.doctorId && tableItem?.careProviderInfo?.specialityInfo?.specialityId===item?.specialityInfo?.specialityId){
+        bookingAppointmentTwice=true
+      }
+    })
+
+    if(bookingAppointmentTwice){
+      setQuery('')
+      setAlertMessage('cannot book same appointment twice with same doctor')
+      setAlertMessageStatus(true)
+      return;
+    }
+
     item.rateCardId=getDocsFromSearch?.[0]?.doctorRateCardId;
     item.rateCardName=getDocsFromSearch?.[0]?.doctorRateCardName;
     
@@ -144,6 +164,7 @@ const BillAddDoctors = ({
       item?.speciality ? item?.speciality : item?.specialityInfo?.specialityName
     );
     setSelectedDoctorDetails(item);
+    setQuery('')
     checkVisitType(item);
     setOpenSelectDoctorPopUp(true)
   };
@@ -179,16 +200,17 @@ const BillAddDoctors = ({
               className=" w-80 "
               as="div"
               value={
-                selectedDoctorDetails
-                  ? `${selectedDoctorDetails?.doctorName} -${
-                      selectedDoctorDetails?.speciality
-                        ? selectedDoctorDetails?.speciality
-                        : selectedDoctorDetails?.specialityInfo?.specialityName
-                    }`
-                  : ""
+                // selectedDoctorDetails
+                //   ? `${selectedDoctorDetails?.doctorName} -${
+                //       selectedDoctorDetails?.speciality
+                //         ? selectedDoctorDetails?.speciality
+                //         : selectedDoctorDetails?.specialityInfo?.specialityName
+                //     }`
+                //   : ""
+                query
               }
               onChange={(item: any) => {
-                addDoctorDetails(item,getDocsFromSearch);
+                addDoctorDetails(item, getDocsFromSearch);
               }}
             >
               <div className="w-100 relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
@@ -221,69 +243,77 @@ const BillAddDoctors = ({
                   </svg>
                 </Combobox.Button> */}
                 <ul>
-                  {getDocsFromSearch && (
-                    <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                      {getDocsFromSearch?.map((items: any, idx) =>
-                        items?.doctorTariffs?.map((item: any) => (
-                          <Combobox.Option
-                            key={idx}
-                            value={item}
-                            className={({ active }) =>
-                              classNames(
-                                "relative  cursor-default select-none py-2 pl-3 pr-9",
-                                active
-                                  ? "bg-indigo-600 text-white"
-                                  : "text-gray-900"
-                              )
-                            }
-                          >
-                            {({ active, selected }) => (
-                              <>
-                                <li>
-                                  <div className="flex  overflow-y-auto ">
-                                    <span
-                                      className={classNames(
-                                        "truncate",
-                                        selected && "font-semibold"
-                                      )}
-                                    >
-                                      {console.log(
-                                        item,
-                                        "doc info in dropdown"
-                                      )}
-                                      <div className="text-sm">
-                                        {item?.doctorName} -{" "}
-                                        {item?.speciality
-                                          ? item?.speciality
-                                          : item?.specialityInfo
-                                              ?.specialityName}
-                                        {/* <p className="text-xs">
-                                                    {item?.skuCode}
-                                                  </p> */}
-                                      </div>
-                                    </span>
-                                  </div>
-                                </li>
-                                {selected && (
-                                  <span
-                                    className={classNames(
-                                      "absolute inset-y-0 right-0 flex items-center pr-4",
-                                      active ? "text-white" : "text-indigo-600"
-                                    )}
-                                  >
-                                    <CheckIcon
-                                      className="h-5 w-5"
-                                      aria-hidden="true"
-                                    />
-                                  </span>
-                                )}
-                              </>
-                            )}
-                          </Combobox.Option>
-                        ))
-                      )}
-                    </Combobox.Options>
+                  {console.log(
+                    getDocsFromSearch,
+                    "getDocsFromSearch in dr sesarch"
                   )}
+                  {getDocsFromSearch?.length > 0
+                    ? getDocsFromSearch && (
+                        <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                          {getDocsFromSearch?.map((items: any, idx) =>
+                            items?.doctorTariffs?.map((item: any) => (
+                              <Combobox.Option
+                                key={idx}
+                                value={item}
+                                className={({ active }) =>
+                                  classNames(
+                                    "relative  cursor-default select-none py-2 pl-3 pr-9",
+                                    active
+                                      ? "bg-indigo-600 text-white"
+                                      : "text-gray-900"
+                                  )
+                                }
+                              >
+                                {({ active, selected }) => (
+                                  <>
+                                    <li>
+                                      <div className="flex  overflow-y-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          {console.log(
+                                            item,
+                                            "doc info in dropdown"
+                                          )}
+                                          <div className="text-sm">
+                                            {item?.doctorName} -{" "}
+                                            {item?.speciality
+                                              ? item?.speciality
+                                              : item?.specialityInfo
+                                                  ?.specialityName}
+                                            {/* <p className="text-xs">
+                                  {item?.skuCode}
+                                </p> */}
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    {selected && (
+                                      <span
+                                        className={classNames(
+                                          "absolute inset-y-0 right-0 flex items-center pr-4",
+                                          active
+                                            ? "text-white"
+                                            : "text-indigo-600"
+                                        )}
+                                      >
+                                        <CheckIcon
+                                          className="h-5 w-5"
+                                          aria-hidden="true"
+                                        />
+                                      </span>
+                                    )}
+                                  </>
+                                )}
+                              </Combobox.Option>
+                            ))
+                          )}
+                        </Combobox.Options>
+                      )
+                    : null}
                 </ul>
               </div>
             </Combobox>
@@ -296,7 +326,7 @@ const BillAddDoctors = ({
           searchItemFrom={searchItemFrom}
           // rateCardName={selectedRateCard?.rateCardName}
         />
-         {selectedDoctorDetails?.doctorId ? (
+        {selectedDoctorDetails?.doctorId ? (
           <SelectedDoctotVisitDetailPopUp
             open={openSelectDoctorPopUp}
             setOpen={setOpenSelectDoctorPopUp}
@@ -306,11 +336,11 @@ const BillAddDoctors = ({
             consultationData={consultationData}
             onItemSelected={onItemSelected}
           />
-        ) : (
-          null
-        )}
-        
+        ) : null}
       </div>
+      <AlertMesseages 
+        open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage}
+      />
     </>
   );
 };

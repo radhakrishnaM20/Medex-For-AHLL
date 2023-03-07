@@ -399,12 +399,98 @@ const CreditNotePdf = ({
             </div>
           </div>
           <div>
+          <table className="w-full mt-2">
+              <thead className=" border-t-2 border-b-2 border-gray-800">
+                <tr>
+                  <th className="font-semibold text-xs font-serif">S.NO</th>
+                  <th className=" font-semibold text-xs font-serif">
+                    Total Item Details
+                  </th>
+                  <th className=" font-semibold text-xs font-serif">
+                    Unit Price
+                  </th>
+                  <th className=" font-semibold text-xs font-serif">
+                    Quantity
+                  </th>
+                  <th className=" font-semibold text-xs font-serif">
+                    Price
+                  </th>
+                  <th className=" font-semibold text-xs font-serif">
+                    Amount After Discount
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {ordersData?.lineItems?.map((item: any, index: number) => (
+                  //item?.itemId === (selectedCreditNoteItemId ?  selectedCreditNoteItemId :localStorage?.creditNoteItemId)
+
+                  <tr key={index}>
+                    <td
+                       className={
+                        router.query.authToken
+                          ? classNameForPrint
+                          : classNameForDownload
+                      }
+                    >
+                      {index + 1}
+                    </td>
+                    <td
+                       className={
+                        router.query.authToken
+                          ? classNameForPrint
+                          : classNameForDownload
+                      }
+                    >
+                      {item?.itemName ? item?.itemName : "--"}
+                    </td>
+                    <td
+                       className={
+                        router.query.authToken
+                          ? classNameForPrint
+                          : classNameForDownload
+                      }
+                    >
+                      {item?.unitPrice ? item?.unitPrice : "--"}
+                    </td>
+                    <td
+                       className={
+                        router.query.authToken
+                          ? classNameForPrint
+                          : classNameForDownload
+                      }
+                    >
+                      {item?.quantity ? item?.quantity : "--"}
+                    </td>
+                    <td
+                       className={
+                        router.query.authToken
+                          ? classNameForPrint
+                          : classNameForDownload
+                      }
+                    >
+                      {item?.price ? item?.price : "--"}
+                    </td>
+                    <td
+                      className={
+                        router.query.authToken
+                          ? classNameForPrint
+                          : classNameForDownload
+                      }
+                    >
+                      {item?.totalAfterDiscount
+                        ? Math.round(item?.totalAfterDiscount)
+                        : "--"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
             <table className="w-full mt-2">
               <thead className=" border-t-2 border-b-2 border-gray-800">
                 <tr>
                   <th className="font-semibold text-xs font-serif">S.NO</th>
                   <th className=" font-semibold text-xs font-serif">
-                    Item Details
+                    Cancelled Item Details
                   </th>
                   <th className=" font-semibold text-xs font-serif">
                     Unit Price

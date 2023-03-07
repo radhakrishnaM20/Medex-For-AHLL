@@ -338,7 +338,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             fullName: (schemaPassing?.appUserInfo?.title === undefined ? " " : schemaPassing?.appUserInfo?.title) + " " + (schemaPassing?.appUserInfo?.firstName === undefined ? " " : schemaPassing?.appUserInfo?.firstName) + " " + (schemaPassing?.appUserInfo?.middleName === undefined ? " " : schemaPassing?.appUserInfo?.middleName) + " " + (schemaPassing?.appUserInfo?.lastName === undefined ? " " : schemaPassing?.appUserInfo?.lastName),
             relation: router?.query?.relation
           }
-          familyTag.push(addFamilyMember)
+          if(addFamilyMember.medexUID === memberExist?.data?.familyTag?.family.medexID)
+          {
+            setAlertMessage("Family Member already added")
+            setAlertMessageStatus(true);
+          }else{
+            familyTag.push(addFamilyMember)
+          }
+          
           let familySchema = {
             medexUID: patient?.medexUID,
             appUserDisplayId: patient?.appUserDisplayId,
@@ -356,7 +363,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             fullName: (schemaPassing?.appUserInfo?.title === undefined ? " " : schemaPassing?.appUserInfo?.title) + " " + (schemaPassing?.appUserInfo?.firstName === undefined ? " " : schemaPassing?.appUserInfo?.firstName) + " " + (schemaPassing?.appUserInfo?.middleName === undefined ? " " : schemaPassing?.appUserInfo?.middleName) + " " + (schemaPassing?.appUserInfo?.lastName === undefined ? " " : schemaPassing?.appUserInfo?.lastName),
             relation: router?.query?.relation
           }
-          familyTag.push(addFamilyMember)
+          if(addFamilyMember.medexUID === memberExist?.data?.familyTag?.family.medexID)
+          {
+            setAlertMessage("Family Member already added")
+            setAlertMessageStatus(true);
+          }else{
+            familyTag.push(addFamilyMember)
+          }
           let familySchema = {
             medexUID: patient?.medexUID,
             appUserDisplayId: patient?.appUserDisplayId,
