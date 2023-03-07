@@ -596,7 +596,7 @@ const RetailItemsList = ({
                             )}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {isEditable && (
+                            {isEditable && !contest?.careProviderInfo?.careProviderId && (
                               <button
                                 type="button"
                                 disabled={
@@ -618,7 +618,7 @@ const RetailItemsList = ({
 
                             {tableItemData?.[idx]?.quantity}
 
-                            {isEditable && (
+                            {isEditable && !contest?.careProviderInfo?.careProviderId && (
                               <button
                                 type="button"
                                 disabled={

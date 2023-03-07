@@ -203,33 +203,33 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
         monthAge == -1 ? 11 : monthAge 
-      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
   };
 
-  const classNameForPrint = "text-center text-s text font-serif";
-  const classNameForDownload = "text-left pl-6 text-s text font-serif";
+  const classNameForPrint = "text-center text-xs text font-serif";
+  const classNameForDownload = "text-left pl-6 text-xs text font-serif";
 
   return (
     <>
       <div className="m-2 pl-3 bg-white">
         <div className="flex justify-between">
           <img
-            className="h-32 lg:-ml-16"
+            className="h-24 lg:-ml-16"
             src={headerPref?.preferenceInfo?.leftHeaderLogo}
           />
           <img
-            className="w-80 h-32 lg:-mr-10"
+            className="w-64 h-24 lg:-mr-10"
             src={headerPref?.preferenceInfo?.rightHeaderLogo}
           />
         </div>
         <div className="border border-gray-900"></div>
         <div className="flex flex-col">
           <div className="flex-col">
-            <div className="absolute  h-16 w-16  scale-50">
+            <div className="absolute  h-4 w-4  scale-50">
               <Barcode
                 options={"height:30px"}
                 value={creditNoteData?.customerInfo?.appUserDisplayId}
@@ -244,70 +244,70 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
         </div>
         <div className="pt-6">
           <div className="flex justify-between">
-            <div className="flex gap-8">
+            <div className="flex gap-4">
               <div className="">
-                <div className="font-semibold text-s font-serif">Name</div>
-                <div className="font-serif font-semibold text-s">
+                <div className="font-semibold text-xs font-serif">Name</div>
+                <div className="font-serif font-semibold text-xs">
                   Age/Gender
                 </div>
-                <div className="font-serif font-semibold text-s">
+                <div className="font-serif font-semibold text-xs">
                   Contact No.
                 </div>
-                <div className="font-serif font-semibold text-s">Address</div>
-                <div className="font-serif font-semibold text-s">UHID</div>
+                <div className="font-serif font-semibold text-xs">Address</div>
+                <div className="font-serif font-semibold text-xs">UHID</div>
+              </div>
+              <div className="font-serif font-semibold text-xs">
+                <div>:</div>
+                <div>:</div>
+                <div>:</div>
+                <div>:</div>
+                <div>:</div>
               </div>
               <div>
-                <div>:</div>
-                <div>:</div>
-                <div>:</div>
-                <div>:</div>
-                <div>:</div>
-              </div>
-              <div>
-                <div className="text-s capitalize font-serif">
+                <div className="text-xs capitalize font-serif">
                   {creditNoteData?.customerInfo?.fullName
                     ? creditNoteData?.customerInfo?.fullName
                     : "--"}
                 </div>
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {getAgeFromEpoch(dateNew(creditNoteData?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(creditNoteData?.customerInfo?.dobInEpoch)) : "0"} /{" "}
                   {creditNoteData?.customerInfo?.gender
                     ? creditNoteData?.customerInfo?.gender
                     : "--"}{" "}
                 </div>
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {creditNoteData?.customerInfo?.phone
                     ? creditNoteData?.customerInfo?.phone
                     : "--"}
                 </div>
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {" "}
                   {creditNoteData?.customerInfo?.address
                     ? creditNoteData?.customerInfo?.address
                     : "--"}
                 </div>
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {creditNoteData?.customerInfo?.appUserDisplayId
                     ? creditNoteData?.customerInfo?.appUserDisplayId
                     : "--"}
                 </div>
               </div>
             </div>
-            <div className="mr-8 flex gap-8">
+            <div className=" flex gap-4">
               <div>
-                <div className="font-semibold text-s font-serif">Bill No.</div>
-                <div className="font-semibold text-s font-serif">
+                <div className="font-semibold text-xs font-serif">Bill No.</div>
+                <div className="font-semibold text-xs font-serif">
                   Created Date
                 </div>
-                <div className="font-semibold text-s font-serif">
+                <div className="font-semibold text-xs font-serif">
                   Referred by
                 </div>
-                <div className="font-semibold text-s font-serif">Center</div>
-                <div className="font-semibold text-s font-serif">
+                <div className="font-semibold text-xs font-serif">Center</div>
+                <div className="font-semibold text-xs font-serif">
                   Emp No/Auth Code
                 </div>
               </div>
-              <div>
+              <div className="font-serif font-semibold text-xs">
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
@@ -315,30 +315,30 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                 <div>:</div>
               </div>
               <div>
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {creditNoteData?.creditNoteDisplayId
                     ? creditNoteData?.creditNoteDisplayId
                     : "--"}
                 </div>
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {dateNew(creditNoteData?.createdAt)
                     ? moment
                         .unix(creditNoteData?.createdAt)
                         .format(" MMM Do, YYYY, h:mm A")
                     : "--"}
                 </div>
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {" "}
                   {creditNoteData?.referralInfo?.referralType == "Doctor"
                     ? creditNoteData?.referralInfo?.referralName
                     : "Self"}
                 </div>
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {creditNoteData?.facilityInfo?.facilityName
                     ? creditNoteData?.facilityInfo?.facilityName
                     : "--"}
                 </div>
-                <div className="text-s font-serif">
+                <div className="text-xs font-serif">
                   {" "}
                   {ordersData?.employerInfo?.employeeId
                     ? ordersData?.employerInfo?.employeeId
@@ -351,20 +351,20 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
             <table className="w-full">
               <thead className=" border-t-2 border-b-2 border-gray-800">
                 <tr>
-                  <th className="font-semibold text-s font-serif">S.NO</th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className="font-semibold text-xs font-serif">S.NO</th>
+                  <th className="pl-5 font-semibold text-xs font-serif">
                     Item Details
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className="pl-5 font-semibold text-xs font-serif">
                     Unit Price
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className="pl-5 font-semibold text-xs font-serif">
                     Quantity
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className="pl-5 font-semibold text-xs font-serif">
                     Price
                   </th>
-                  <th className="pl-5 font-semibold text-s font-serif">
+                  <th className="pl-5 font-semibold text-xs font-serif">
                     Amount After Discount
                   </th>
                 </tr>
@@ -436,31 +436,31 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
           <div className="flex justify-between mt-6">
             <div>
               <div className="flex">
-                <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 pr-4 border-gray-800">
+                <div className="border-t-2 pt-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-2 border-gray-800">
                   Client Type
                 </div>
-                <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 pr-20 border-gray-800">
+                <div className="border-t-2 pt-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-20 border-gray-800">
                   Name
                 </div>
-                {/* <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
+                {/* <div className="border-t-2 pt-2 font-semibold font-serif text-xs border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
                   Refund Mode
                 </div> */}
-                <div className="border-t-2 pt-2 font-semibold font-serif text-s border-b-2 ml-3 pr-4 border-gray-800">
+                <div className="border-t-2 pt-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-4 border-gray-800">
                   Amount
                 </div>
               </div>
               <div className="flex mt-2">
-                <div className=" ml-4 pl-1 w-24 font-serif text-s text-start">
+                <div className=" ml-4 pl-1 w-18 font-serif text-xs text-start">
                   {creditNoteData?.creditTo?.clientType
                     ? creditNoteData?.creditTo?.clientType
                     : "--"}
                 </div>
-                <div className="pl-5 w-32  font-serif text-s text-start">
+                <div className="pl-7 w-32  font-serif text-xs text-start">
                   {creditNoteData?.creditTo?.name
                     ? creditNoteData?.creditTo?.name
                     : "--"}
                 </div>
-                <div className="pl-4 text-s font-serif text-right">
+                <div className="pl-6 text-xs font-serif text-right">
                   {creditNoteData?.totalAmount
                     ? creditNoteData?.totalAmount
                     : "--"}
@@ -469,24 +469,24 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
             </div>
             <div className="flex mt-6">
               <div className="ml-2">
-                <div className="text-s text-left  font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-xs text-left  font-serif font-bold  text-gray-800 font-serif">
                   Total Amount
                 </div>
-                <div className="text-s text-left  font-serif font-bold  text-gray-800 font-serif">
-                  Final Amount
+                <div className="text-xs text-left  font-serif font-bold  text-gray-800 font-serif">
+                Refundable Amount
                 </div>
-                <div className="text-s text-left font-serif font-bold  text-gray-800 font-serif">
-                  Refundable Amount
+                <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">
+                  Final Amount
                 </div>
               </div>
               <div className="ml-2">
-                <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
                   :
                 </div>
-                <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
                   :
                 </div>
-                <div className="text-s font-serif font-bold  text-gray-800 font-serif">
+                <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
                   :
                 </div>
               </div>
@@ -495,19 +495,19 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
 
                   ? */}
               <div className="ml-2">
-                <div className="text-s text-right font-serif text-gray-600 ml-4">
-                  {creditNoteData?.totalAmount
-                    ? creditNoteData?.totalAmount
+                <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                  {ordersData?.totalAfterDiscount
+                    ? ordersData?.totalAfterDiscount
                     : "--"}
                 </div>
-                <div className="text-s text-right font-serif text-gray-600 ml-4">
+                <div className="text-xs text-right font-serif text-gray-600 ml-4">
                   {creditNoteData?.creditAmount
                     ? (Math.round(creditNoteData?.creditAmount))
                     : "--"}
                   {/* {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"} */}
                 </div>
-                <div className="text-s text-right font-serif text-gray-600 ml-4">
-                  {Math.round(creditNoteData?.totalAmount - creditNoteData?.creditAmount)}
+                <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                  {Math.round(ordersData?.totalAfterDiscount - creditNoteData?.creditAmount)}
                 </div>
               </div>
 
@@ -517,21 +517,21 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
           </div>
           <div className="flex justify-between mt-10">
             <div>
-              <span className="font-semibold text-gray-black font-serif text-s">
+              <span className="font-semibold text-gray-black font-serif text-xs">
                 Credited Amount in Rupees:
               </span>
-              <span className="pl-3 text-s font-serif">
+              <span className="pl-3 text-xs font-serif">
                 {inWords(Math.round(creditNoteData?.creditAmount))}
               </span>
             </div>
-            <div className="text-s font-serif">
+            <div className="text-xs font-serif">
               <span className="font-semibold text-gray-black font-serif text-xs">
                 Authorized Signature
               </span>
               <span className="pl-3 text-xs font-serif">
                 (
-                {creditNoteData?.metaInfo?.user_metadata?.fullName
-                  ? creditNoteData?.metaInfo?.user_metadata?.fullName
+                {ordersData?.metaInfo?.user_metadata?.fullName
+                  ? ordersData?.metaInfo?.user_metadata?.fullName
                   : "--"}
                 )
               </span>
@@ -543,12 +543,12 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
             ) : null}
           </div>
         </div>
-        <div className="mt-4 border-t-2 border-gray-800 mt-16">
-          <div className="font-semibold text-xs text-gray-900 font-serif pt-4">
+        <div className="border-t-2 border-gray-800 mt-4">
+          <div className="font-semibold text-xs text-gray-900 font-serif">
             {" "}
           </div>
           <Markup
-            className="text-[11px] px-2"
+            className="text-[10px] px-2"
             content={footerContentPref?.preferenceInfo?.footer}
           />
         </div>
