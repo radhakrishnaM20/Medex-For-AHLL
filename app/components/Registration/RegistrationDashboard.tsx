@@ -35,7 +35,6 @@ import { Result } from "antd";
 import { CookieStore } from "@auth0/nextjs-auth0/dist/auth0-session";
 import ordersService from "../../services/orders.service";
 import * as fs from 'fs';
-
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 
@@ -158,13 +157,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [ageMonth, setAgeMonth] = useState<any>();
   const [ageYear, setAgeYear] = useState<any>();
   const [alternateNumberValidationMessage, setAlternateNumberValidationMessage] = useState();
-  const [nameValidationMessage, setNameValidationMessage] = useState();
+  const [fNameValidationMessage, setFNameValidationMessage] = useState();
+  const [mNameValidationMessage, setMNameValidationMessage] = useState();
+  const [lNameValidationMessage, setLNameValidationMessage] = useState();
   const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
   const [newDateSelected, setNewDateSelected] = useState(false);
   const [authenticatedDOB, setAuthenticatedDOB] = useState(false)
   const [clearSponsorDetails, setClearSponsorDetails] = useState(false);
   const [isConsentGiven, setIsConsentGiven] = useState(false);
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
+  const [identificationTextField, setIdentificationTextField] = useState();
   const [showIdentificationNumber, setShowIdentificationNumber] =
     useState(true);
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
@@ -1746,7 +1748,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     if (
       e?.target?.value == "Dr" ||
-      e?.target?.value == "Master" ||
       e?.target?.value == "Baby"
     ) {
       generalDetails.gender = "";
@@ -1835,8 +1836,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return inv[c];
     }
   }
+  let value:any
 
   const addressValidation = (e: any) => {
+    // value =  document.getElementById("IdentificationNumber")
+  //  value.innerHTML = ""
+  // var el = document.getElementById("IdentificationNumber");
+  //   if(el){
+  //     el.value=""
+  //     doEvent( el, 'input' );
+  //   }
     setAddressValue(e.target.value);
     // e.target.value == "Passport" ||
     if (
@@ -2341,15 +2350,40 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
-  const NameValidation = (e : any) => {
+  const FNameValidation = (e : any) => {
     //const regex = /^[0-9\b]+$/;
-    const regex = /^[0-9]*$/
+    //const regex = /^[a-zA-Z' ]*$/
+    const regex = /^([^0-9]*)$/
 
     if (e.target.value === "" || regex.test(e.target.value)){
-      setNameValidationMessage("Numbers Not Allowed");
+      setFNameValidationMessage("");
     }
     else{
-      setNameValidationMessage("");
+      setFNameValidationMessage("Numbers Not Allowed");
+    }
+  }
+  const LNameValidation = (e : any) => {
+    //const regex = /^[0-9\b]+$/;
+    //const regex = /^[a-zA-Z' ]*$/
+    const regex = /^([^0-9]*)$/
+
+    if (e.target.value === "" || regex.test(e.target.value)){
+      setLNameValidationMessage("");
+    }
+    else{
+      setLNameValidationMessage("Numbers Not Allowed");
+    }
+  }
+  const MNameValidation = (e : any) => {
+    //const regex = /^[0-9\b]+$/;
+    //const regex = /^[a-zA-Z' ]*$/
+    const regex = /^([^0-9]*)$/
+
+    if (e.target.value === "" || regex.test(e.target.value)){
+      setMNameValidationMessage("");
+    }
+    else{
+      setMNameValidationMessage("Numbers Not Allowed");
     }
   }
 
@@ -2578,6 +2612,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     key={gender}
                                     className="flex items-center"
                                   >
+                                    {console.log(userGender,'userGender')}
                                     <input
                                       {...field}
                                       id={gender}
@@ -2681,8 +2716,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               name="firstName"
                               maxlength="50"
                               pattern="^[a-zA-Z' ]*$"
-                              onInput={(e) =>  NameValidation(e)}
-                              onChangeCapture={(e) => 
+                              onChangeCapture={(e) =>  FNameValidation(e)}
+                              onInput={(e) => 
                                 getPatientName(e)
                               }
                               id="firstName"
@@ -2695,7 +2730,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           rules={{ required: false }}
                         />
                          {<div className="text-red-500 pt-3 text-sm">
-                        {nameValidationMessage}
+                        {fNameValidationMessage}
                       </div>}
                       </div>
                     ) : (
@@ -2716,8 +2751,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 name="firstName"
                                 pattern="^[a-zA-Z' ]*$"
                                 maxLength="50"
-                                onInput={(e) =>  NameValidation(e)}
-                                onChangeCapture={(e) => 
+                                onChangeCapture={(e) =>  FNameValidation(e)}
+                                onInput={(e) => 
                                   getPatientName(e)
                                 }
                                 disabled={disabled}
@@ -2740,7 +2775,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               </p>
                             )}
                             {<div className="text-red-500 pt-3 text-sm">
-                        {nameValidationMessage}
+                        {fNameValidationMessage}
                       </div>}
                         </div>
                       </>
@@ -2762,8 +2797,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               pattern="^[a-zA-Z' ]*$"
                               maxlength="50"
                               id="middleName"
-                              onInput={(e) =>  NameValidation(e)}
-                              onChangeCapture={(e) => 
+                              onChangeCapture={(e) =>  MNameValidation(e)}
+                              onInput={(e) => 
                                 getMiddlename(e)}
                               // onChange={(e) => {
                               //   setGeneralDetails({
@@ -2782,7 +2817,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           rules={{ required: false }}
                         />
                         {<div className="text-red-500 pt-3 text-sm">
-                        {nameValidationMessage}
+                        {mNameValidationMessage}
                       </div>}
                       </div>
                     ) : (
@@ -2803,8 +2838,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               maxlength="50"
                               id="middleName"
                               disabled={disabled}
-                              onInput={(e) =>  NameValidation(e)}
-                              onChangeCapture={(e) => 
+                              onChangeCapture={(e) =>  MNameValidation(e)}
+                              onInput={(e) => 
                                 getMiddlename(e)}
                               // onChange={(e) => {
                               //   setGeneralDetails({
@@ -2823,7 +2858,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           rules={{ required: false }}
                         />
                         {<div className="text-red-500 pt-3 text-sm">
-                        {nameValidationMessage}
+                        {mNameValidationMessage}
                       </div>}
                       </div>
                     )}
@@ -2846,8 +2881,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Last Name"
-                              onInput={(e) =>  NameValidation(e)}
-                              onChangeCapture={(e) => 
+                              onChangeCapture={(e) =>  LNameValidation(e)}
+                              onInput={(e) => 
                                 getLastName(e)}
                             />
                           )}
@@ -2856,7 +2891,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           rules={{ required: false }}
                         />
                         {<div className="text-red-500 pt-3 text-sm">
-                        {nameValidationMessage}
+                        {lNameValidationMessage}
                       </div>}
                       </div>
                     ) : (
@@ -2879,8 +2914,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Last Name"
-                              onInput={(e) =>  NameValidation(e)}
-                              onChangeCapture={(e) => 
+                              onChangeCapture={(e) =>   LNameValidation(e)}
+                              onInput={(e) => 
                                 getLastName(e)}
                             />
                           )}
@@ -2898,7 +2933,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </p>
                           )}
                           {<div className="text-red-500 pt-3 text-sm">
-                        {nameValidationMessage}
+                        {lNameValidationMessage}
                       </div>}
                       </div>
                     )}
