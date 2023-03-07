@@ -157,9 +157,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [ageDay, setAgeDay] = useState<any>();
   const [ageMonth, setAgeMonth] = useState<any>();
   const [ageYear, setAgeYear] = useState<any>();
-  const [yearDob, setYearDob] = useState();
-  const [monthDob, setMonthDob] = useState();
-  const [dateDob, setDateDob] = useState();
+  const [alternateNumberValidationMessage, setAlternateNumberValidationMessage] = useState();
+  const [nameValidationMessage, setNameValidationMessage] = useState();
   const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
   const [newDateSelected, setNewDateSelected] = useState(false);
   const [authenticatedDOB, setAuthenticatedDOB] = useState(false)
@@ -338,7 +337,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             fullName: (schemaPassing?.appUserInfo?.title === undefined ? " " : schemaPassing?.appUserInfo?.title) + " " + (schemaPassing?.appUserInfo?.firstName === undefined ? " " : schemaPassing?.appUserInfo?.firstName) + " " + (schemaPassing?.appUserInfo?.middleName === undefined ? " " : schemaPassing?.appUserInfo?.middleName) + " " + (schemaPassing?.appUserInfo?.lastName === undefined ? " " : schemaPassing?.appUserInfo?.lastName),
             relation: router?.query?.relation
           }
-          familyTag.push(addFamilyMember)
+          if(addFamilyMember.medexUID === memberExist?.data?.familyTag?.family.medexID)
+          {
+            setAlertMessage("Family Member already added")
+            setAlertMessageStatus(true);
+          }else{
+            familyTag.push(addFamilyMember)
+          }
+          
           let familySchema = {
             medexUID: patient?.medexUID,
             appUserDisplayId: patient?.appUserDisplayId,
@@ -356,7 +362,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             fullName: (schemaPassing?.appUserInfo?.title === undefined ? " " : schemaPassing?.appUserInfo?.title) + " " + (schemaPassing?.appUserInfo?.firstName === undefined ? " " : schemaPassing?.appUserInfo?.firstName) + " " + (schemaPassing?.appUserInfo?.middleName === undefined ? " " : schemaPassing?.appUserInfo?.middleName) + " " + (schemaPassing?.appUserInfo?.lastName === undefined ? " " : schemaPassing?.appUserInfo?.lastName),
             relation: router?.query?.relation
           }
-          familyTag.push(addFamilyMember)
+          if(addFamilyMember.medexUID === memberExist?.data?.familyTag?.family.medexID)
+          {
+            setAlertMessage("Family Member already added")
+            setAlertMessageStatus(true);
+          }else{
+            familyTag.push(addFamilyMember)
+          }
           let familySchema = {
             medexUID: patient?.medexUID,
             appUserDisplayId: patient?.appUserDisplayId,
@@ -2319,6 +2331,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
+  const MobileNumberValidation = (e : any) => {
+    const regex = /^[0-9\b]+$/;
+    if (e.target.value === "" || regex.test(e.target.value)){
+      setAlternateNumberValidationMessage("");
+    }
+    else{
+      setAlternateNumberValidationMessage("Please Enter only Numbers");
+    }
+  }
+
+  const NameValidation = (e : any) => {
+    //const regex = /^[0-9\b]+$/;
+    const regex = /^[0-9]*$/
+
+    if (e.target.value === "" || regex.test(e.target.value)){
+      setNameValidationMessage("Numbers Not Allowed");
+    }
+    else{
+      setNameValidationMessage("");
+    }
+  }
+
 
   return (
     <>
@@ -2647,7 +2681,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               name="firstName"
                               maxlength="50"
                               pattern="^[a-zA-Z' ]*$"
-                              onChangeCapture={(e) => getPatientName(e)}
+                              onInput={(e) =>  NameValidation(e)}
+                              onChangeCapture={(e) => 
+                                getPatientName(e)
+                              }
                               id="firstName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="First Name"
@@ -2657,6 +2694,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: false }}
                         />
+                         {<div className="text-red-500 pt-3 text-sm">
+                        {nameValidationMessage}
+                      </div>}
                       </div>
                     ) : (
                       <>
@@ -2676,7 +2716,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 name="firstName"
                                 pattern="^[a-zA-Z' ]*$"
                                 maxLength="50"
-                                onChangeCapture={(e) => getPatientName(e)}
+                                onInput={(e) =>  NameValidation(e)}
+                                onChangeCapture={(e) => 
+                                  getPatientName(e)
+                                }
                                 disabled={disabled}
                                 id="firstName"
                                 className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -2696,6 +2739,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 First Name is required
                               </p>
                             )}
+                            {<div className="text-red-500 pt-3 text-sm">
+                        {nameValidationMessage}
+                      </div>}
                         </div>
                       </>
                     )}
@@ -2716,7 +2762,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               pattern="^[a-zA-Z' ]*$"
                               maxlength="50"
                               id="middleName"
-                              onChangeCapture={(e) => getMiddlename(e)}
+                              onInput={(e) =>  NameValidation(e)}
+                              onChangeCapture={(e) => 
+                                getMiddlename(e)}
                               // onChange={(e) => {
                               //   setGeneralDetails({
                               //     ...generalDetails,
@@ -2733,6 +2781,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: false }}
                         />
+                        {<div className="text-red-500 pt-3 text-sm">
+                        {nameValidationMessage}
+                      </div>}
                       </div>
                     ) : (
                       <div className="relative h-10  rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -2752,7 +2803,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               maxlength="50"
                               id="middleName"
                               disabled={disabled}
-                              onChangeCapture={(e) => getMiddlename(e)}
+                              onInput={(e) =>  NameValidation(e)}
+                              onChangeCapture={(e) => 
+                                getMiddlename(e)}
                               // onChange={(e) => {
                               //   setGeneralDetails({
                               //     ...generalDetails,
@@ -2769,6 +2822,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: false }}
                         />
+                        {<div className="text-red-500 pt-3 text-sm">
+                        {nameValidationMessage}
+                      </div>}
                       </div>
                     )}
                     {babyField ? (
@@ -2790,13 +2846,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Last Name"
-                              onChangeCapture={(e) => getLastName(e)}
+                              onInput={(e) =>  NameValidation(e)}
+                              onChangeCapture={(e) => 
+                                getLastName(e)}
                             />
                           )}
                           name="lastName"
                           control={control}
                           rules={{ required: false }}
                         />
+                        {<div className="text-red-500 pt-3 text-sm">
+                        {nameValidationMessage}
+                      </div>}
                       </div>
                     ) : (
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -2818,7 +2879,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Last Name"
-                              onChangeCapture={(e) => getLastName(e)}
+                              onInput={(e) =>  NameValidation(e)}
+                              onChangeCapture={(e) => 
+                                getLastName(e)}
                             />
                           )}
                           name="lastName"
@@ -2834,6 +2897,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               Last Name is required
                             </p>
                           )}
+                          {<div className="text-red-500 pt-3 text-sm">
+                        {nameValidationMessage}
+                      </div>}
                       </div>
                     )}
 
@@ -3207,7 +3273,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     type="text"
                                     name="age"
                                     maxLength={3}
-                                    disabled={disabled || isDateAuthentic}
+                                    disabled={disabled || isDateAuthentic ? disabled : true}
                                     placeholder="Age is years"
                                     //disabled={disabled ? disabled : true}
                                     id="age"
@@ -3255,7 +3321,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={disabled || isDateAuthentic ? disabled : true}
                                       //disabled={disabled ? disabled : true}
                                       maxLength={2}
                                       // onChange={(e: any) => {
@@ -3304,7 +3370,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       type="text"
                                       //disabled={disabled ? disabled : true}
                                       name="age"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={disabled || isDateAuthentic ? disabled : true}
                                       maxLength={2}
                                       placeholder="Age in Days"
                                       // onChange={(e: any) => {
@@ -3362,7 +3428,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age in years"
-                                    disabled={disabled || isDateAuthentic}
+                                    disabled={disabled || isDateAuthentic ? disabled : true}
                                     id="age"
                                     onChange={(e: any) => {
                                       e.target.value <= 125 ? (setAgeYear(e.target.value),
@@ -3408,7 +3474,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={disabled || isDateAuthentic ? disabled : true}
                                       // maxLength={2}
                                       placeholder="Age in Months"
                                       // onChange={(e: any) => {
@@ -3457,7 +3523,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={disabled || isDateAuthentic ? disabled : true}
                                       maxLength={2}
                                       placeholder="Age in Days"
                                       // onChange={(e: any) => {
@@ -3581,6 +3647,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             placeholder="Mobile Number"
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             onChange={(e) => {
+                              MobileNumberValidation(e),
                               setGeneralDetails({
                                 ...generalDetails,
                                 altMobileNumber: e.target.value,
@@ -3593,6 +3660,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
+                      {<div className="text-red-500 pt-3 text-sm">
+                        {alternateNumberValidationMessage}
+                      </div>}
                     </div>
                     {babyField ? (
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">

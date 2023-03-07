@@ -201,9 +201,9 @@ const CheckoutPrint = ({}: any) => {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
         monthAge == -1 ? 11 : monthAge 
-      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
   };
@@ -445,7 +445,7 @@ const CheckoutPrint = ({}: any) => {
                   </div>
                 </tr>
                 <tr>
-                  <div className="font-serif pl-10  pt-2 font-bold text-xs  ml-3 pr-20 ">
+                  <div className="font-serif  pt-2 font-bold text-xs  ml-3 pr-20 ">
                     Payment Mode
                   </div>
                 </tr>

@@ -524,9 +524,9 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                       {index + 1}
                     </td>
                     <td className=" text-xs text-center font-serif">
-                      {item?.departmentInfo?.departmentName
+                    {item?.departmentInfo?.departmentName
                         ? item?.departmentInfo?.departmentName
-                        : "--"}
+                        : item?.careProviderInfo?.specialityInfo?.specialityName || "Registration"}
                     </td>
                     <td className="break-all text-xs text-center font-serif">
                       {item?.itemName ? item?.itemName : "--"}

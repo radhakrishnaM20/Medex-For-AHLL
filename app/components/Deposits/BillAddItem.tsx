@@ -75,7 +75,7 @@ const BillAddItem = ({
       const rateCardListDataHandler: any =
         await ratecardService.rateCardSkuByText(rateCardIdList, "", "", e);
       
-
+console.log(rateCardListDataHandler,`rateCardListDataHandler`)
       // const usingFuse = new Fuse(rateCardListDataHandler?.data?.skus, {
       //   keys: ["sku.skuCode", "sku.skuName"],
       //   includeScore: false,
