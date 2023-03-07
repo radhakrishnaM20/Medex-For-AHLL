@@ -23,6 +23,27 @@ function ClientRequirement({
 
     setClientRequirementData(tempManPower);
   };
+
+  const clientRequirementArr = [
+    {value:"Dust Bins- small"},
+    {value:"DustBins-Big"},
+    {value:"Refrigerator"},
+    {value:"Chairs"},
+    {value:"Tables"},
+    {value:"Beds"},
+    {value:"Water dispenser"},
+    {value:"24 Amps socket(X-ray &USG)"},
+    {value:"One time entry pass"},
+    {value:"WiFi access"},
+    {value:"HK Manpower"},
+    {value:"Supervisons/ Co-ordinators"},
+    {value:"Breakfast"},
+    {value:"Lunch"},
+    {value:"Refreshments(11 AM & 4 PM )"},
+    {value:"24 AMPS(X-RAY & USG)"},
+    {value:"Transportation"},
+  ];
+
   const deleteFromTable=(item:any,idx:any)=>{
     setClientRequirementData(clientRequirementData.filter((v:any, i:any) => i !== idx));
   }
@@ -47,9 +68,12 @@ function ClientRequirement({
                     (clientRequirementData.clientRequirement = e.target.value)
                   }
                 >
-                  <option value="New Mexico"> New Mexico</option>
-                  <option value="Missouri">Missouri</option>
-                  <option value="Texas">Texas</option>
+                  <option value="Select" hidden>Select</option>
+                  {clientRequirementArr?.map((list: any, idx: any) => (
+                    <option key={idx} value={list.value}>
+                      {list.value}
+                    </option>
+                  ))}
                 </select>
                 <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
                   <svg
