@@ -127,14 +127,14 @@ const PrintPackage = () => {
       <div className="p-6 pt-6">
         <div className="p-2 border-2 border-secondary-700">
           <div className="flex justify-between">
-            <div className="flex gap-2">
+            <div className="flex gap-1">
               <div className="">
                 <div className="font-semibold text-xs font-serif">Name</div>
 
                 <div className="font-serif font-semibold text-xs">Address</div>
 
                 <div className="font-serif font-semibold text-xs">plan</div>
-                <div className="font-serif font-semibold text-xs">Package Name</div>
+                <div className="font-serif font-semibold text-xs">Package</div>
               </div>
               <div className="font-serif font-semibold text-xs">
                 <div>:</div>
@@ -148,24 +148,24 @@ const PrintPackage = () => {
                     ? ordersData?.customerInfo?.fullName
                     : "--"}
                 </div>
-                <div className="text-xs capitalize font-serif">
+                <div className="text-xs break-all capitalize font-serif">
                   {ordersData?.customerInfo?.address
                     ? ordersData?.customerInfo?.address
                     : "--"}
                 </div>
-                <div className="text-xs capitalize font-serif">
+                <div className="text-xs break-all lowercase font-serif">
                   {ordersData?.agreementInfo?.agreementName
                     ? ordersData?.agreementInfo?.agreementName
                     : "--"}
                 </div>
-                <div className="text-xs capitalize font-serif">
+                <div className="text-xs break-all lowercase font-serif">
                   {ordersData?.lineItems?.[0]?.itemName
                     ? ordersData?.lineItems?.[0]?.itemName
                     : "--"}
                 </div>
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-1">
               <div>
                 <div className="font-serif font-semibold text-xs">Age</div>
                 <div className="font-serif font-semibold text-xs">sex</div>
@@ -186,7 +186,7 @@ const PrintPackage = () => {
               </div>
             </div>
             <div className=" border-r-2 border-onSecondary"></div>
-            <div className=" flex gap-2">
+            <div className=" flex gap-1">
               <div className="">
                 <div className="font-semibold text-xs font-serif">UHID</div>
                 {/* <div className="flex-col p-0">
@@ -261,6 +261,9 @@ const PrintPackage = () => {
                             {contest?.departmentInfo?.departmentName
                               ? contest?.departmentInfo?.departmentName
                               : "--"}
+                          </td>
+                          <td className="pt-3 text-xs font-serif text-center">
+                            <input type="checkbox"/>
                           </td>
                         </tr>
                       ))
