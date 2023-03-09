@@ -14,6 +14,8 @@ import Select from "react-select";
 import { Item } from "rc-menu";
 import campService from "../../services/camp.service";
 import { dateNew, dateNewc, dateNewr } from "../Billing/ReUsableFunctions";
+import Loader from "../../components/Billing/Loader";
+import XLSX from 'xlsx';
 
 function CreateCamp() {
   const router: any = useRouter();
@@ -34,6 +36,7 @@ function CreateCamp() {
   const [fromDate, setFromDate] = useState<any>();
   const [toDate, setToDate] = useState<any>();
   const [dobForShow, setDobForShow] = useState<any>();
+  const [dobToShow, setDobToShow] = useState<any>();
   const [dobForShowTwo, setDobForShowTwo] = useState<any>();
   const [selectedCorporateInfo, setSelectedCorporateInfo] = useState({
     employerId: "",
@@ -41,7 +44,8 @@ function CreateCamp() {
   });
   const [regionValue, setRegionValue] = useState("");
   const [region, SetRegion] = useState({});
-  const [selectedAgreementName, setSelectedAgreementName] = useState();
+  const [loading, setLoading] = useState(false);
+  const [selectedAgreementName, setSelectedAgreementName] = useState<any>();
   const [agreementDetails, setAgreementDetails] = useState([]);
   const [selectedFacilities, setSelectedFacilities] = useState([]);
   const [selectedPackageList, setSelectedPackageList] = useState([]);
@@ -54,6 +58,30 @@ function CreateCamp() {
   const [editFeature, setEditFeature] = useState<any>(true);
   const [startDateFromEdit, SetStartDateFromEdit] = useState<any>();
   const [endDateFromEdit, SetEndDateFromEdit] = useState<any>();
+  const [formData, setFormData] = useState([{
+    campName: '',
+    fromDate: '',
+    dob: '',
+    toDate: '',
+    campLocation: '',
+    campSize: '',
+    performingCentre: [],
+    region: {}, 
+    corporateInfo: [],
+    agreementInfo: [],
+    packageInfo: [],
+    corporateSpoc: [],
+    ahllSpoc: [],
+    manPower: [],
+    equipment: [],
+    material: [],
+    clientRequirement: [],
+
+  }]);
+
+  let tempdata:any = [];
+let  JSONTOExcelData:any;
+
 
   const {
     handleSubmit,
@@ -133,10 +161,10 @@ function CreateCamp() {
   const setDataByCampId = (data: any) => {
     console.log(data, "naiomi campbell");
 
-    const fromDateInDateFormat= dateNewc(new Date(data?.fromDate))
+    const fromDateInDateFormat = dateNewc(new Date(data?.fromDate))
     setDobForShow(fromDateInDateFormat)
-    
-    console.log(fromDateInDateFormat,'fromDateInDateFormat')
+
+    console.log(fromDateInDateFormat, 'fromDateInDateFormat')
     setSchemaDataForCamp(data);
     setGetManPowerData(data.mapPower);
     setGetMaterialData(data.material);
@@ -204,6 +232,7 @@ function CreateCamp() {
   console.log(corporateSpocList, "corporateSpocList");
 
   const handleAgreementName = (selectedAgreement: any) => {
+    setLoading(true);
     console.log(selectedAgreement, "selectedAgreement");
     const tempAgreementDetails: any = [];
     selectedAgreement?.map((agreement: any) => {
@@ -224,6 +253,7 @@ function CreateCamp() {
   console.log(agreementDetails, "agreement details");
 
   const handlePackageName = (selectedPackageList: any) => {
+
     let packageInfo = {
       agreementInfo: {},
       package: {},
@@ -239,18 +269,24 @@ function CreateCamp() {
       packageInfo.sponsorshipPercent = packageDetails.sponsorshipPercent;
       tempSelectedPacakge.push(packageInfo);
     });
+    console.log("tempSelectedPacakge", tempSelectedPacakge)
 
     setSelectedPackageInfo(tempSelectedPacakge);
-
     console.log(selectedPackageList, "selectedPackageList");
     setSelectedPackageList(selectedPackageList || []);
   };
 
-  const dobFun = (e: any) =>{
-    setDobForShow(e.target.value);
-    console.log(e.target.value,"thisfromthebottom")
+  const toDobFun = (e: any) => {
+    setDobToShow(e.target.value);
+    console.log(e.target.value, "thisfromthebottom")
   }
-  const dobFuntwo = (e: any) =>{
+
+  const fromDobFun = (e: any) => {
+    setDobForShow(e.target.value);
+    console.log(e.target.value, "thisfromthebottom")
+  }
+
+  const dobFuntwo = (e: any) => {
     setDobForShowTwo(e.target.value);
   }
   console.log(dobForShow, "setDobForShow")
@@ -263,10 +299,12 @@ function CreateCamp() {
     setToDate(toDateInUnix);
     console.log(fromDateInUnix, toDateInUnix, "unix date formats");
 
+  
+
     const tempCreateCampSchema = {
       campName: e.campName,
       fromDate: fromDateInUnix,
-      dob:dobForShow,
+      dob: dobForShow,
       toDate: toDateInUnix,
       campLocation: e.campLocation,
       campSize: e.campSize,
@@ -283,14 +321,92 @@ function CreateCamp() {
       clientRequirement: getClientRequirement,
     };
 
-    createCamp(tempCreateCampSchema);
-    console.log(e, "value from form");
-    console.log(tempCreateCampSchema, "tempCreateCampSchema");
-  };
+    setFormData([{
+      campName: e.campName,
+      fromDate: fromDateInUnix,
+      dob: dobForShow,
+      toDate: toDateInUnix,
+      campLocation: e.campLocation,
+      campSize: e.campSize,
+      performingCentre: selectedFacilities,
+      region: region,
+      corporateInfo: e?.selectedCorporateInfo?.employerName,
+      agreementInfo: selectedAgreementName,
+      packageInfo: selectedPackageInfo,
+      corporateSpoc: selectedCorporateSpoc,
+      ahllSpoc: selectedAhllSpoc,
+      manPower: getManPowerData,
+      equipment: getEquipmentData,
+      material: getMaterialData,
+      clientRequirement: getClientRequirement
+    }])
 
+   tempdata = formData;
+   console.log("tempdata",tempdata[0])
+  //  for(let i = 0; i< tempdata.length;i++)
+  //  {
+ console.log("rrrrrr",tempdata[0]?.performingCentre[0]?.facilityName)
+ JSONTOExcelData = [
+     {
+       campName: tempdata[0]?.campName,
+       fromDate: tempdata[0]?.fromDate,
+       dob: tempdata[0]?.dob,
+       toDate: tempdata[0]?.toDate,
+       campLocation: tempdata[0]?.campLocation,
+       campSize: tempdata[0]?.campSize,
+       performingCentre: tempdata[0]?.performingCentre[0]?.facilityName,
+       region: tempdata[0]?.region?.value,
+      //  corporateInfo: tempdata[0]?.corporateInfo?.employerName,
+       agreementInfo: tempdata[0]?.agreementInfo[0]?.agreementName,
+       packageInfo: tempdata[0]?.packageInfo[0]?.package?.skuName,
+       corporateSpoc: tempdata[0]?.corporateSpoc?.value,
+       ahllSpoc: tempdata[0]?.ahllSpoc?.value,
+       manPower: tempdata[0]?.manPower[0]?.manPower,
+       equipment: tempdata[0]?.equipment[0]?.equipment,
+       material: tempdata[0]?.material[0]?.material,
+       clientRequirement: tempdata[0]?.clientRequirement[0]?.clientRequirement,
+     }]
+     console.log("dhsiufhigfhdsw",JSONTOExcelData)
+   
+    //  createCamp(tempCreateCampSchema)
+     exportToExcel(JSONTOExcelData);
+  }
+
+
+   
+    
+  const exportToExcel = (data:any)=> {
+    console.log("inside export excel func",data)
+        const worksheet:any = XLSX.utils.json_to_sheet(data);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Data');
+        const range = XLSX.utils.decode_range(worksheet['!ref']);
+        range.s.r = 0;
+        range.s.c = 0;
+        worksheet['!ref'] = XLSX.utils.encode_range(range);
+        worksheet['!autofilter'] = { ref: XLSX.utils.encode_range(range) };
+        XLSX.writeFile(workbook, 'dataArrr.xlsx');
+      }
+  
+
+
+  useEffect(()=>{})
   const createCamp = async (campBody: any) => {
     await campService.createCAmp(campBody);
+    // exportToExcel(JSONTOExcelData);
   };
+
+
+
+console.log("formdata",formData)
+
+
+
+ 
+  
+  
+
+  // console.log("formData", formData)
 
   const getCampCreationData = async (existingCampData: any) => {
     const schemaDataForCamp = existingCampData;
@@ -365,7 +481,7 @@ function CreateCamp() {
                     name="campName"
                     type="text"
                     disabled={!editFeature}
-                    placeholder="Jane"
+                    placeholder="Camp Name"
                   />
                 )}
                 name="campName"
@@ -391,7 +507,7 @@ function CreateCamp() {
                     name="fromDate"
                     type="date"
                     value={dobForShow}
-                    onChangeCapture={(e) => {dobFun(e)}}
+                    onChangeCapture={(e) => { fromDobFun(e) }}
                     disabled={!editFeature}
                   />
                 )}
@@ -417,8 +533,8 @@ function CreateCamp() {
                     id="toDate"
                     name="toDate"
                     type="date"
-                    onChangeCapture={(e) => {dobFuntwo(e)}}
-                    value={dobForShow}
+                    onChangeCapture={(e) => { toDobFun(e) }}
+                    value={dobToShow}
                     placeholder="Camp To Date"
                     disabled={!editFeature}
                   />
@@ -667,6 +783,7 @@ function CreateCamp() {
                     id="packageName"
                     name="packageName"
                     isDisabled={!editFeature}
+                    isLoading={loading}
                     value={selectedPackageList}
                     getOptionLabel={(option: any) => option.package?.skuName}
                     getOptionValue={(option) => option.package?.skuId}
@@ -687,6 +804,11 @@ function CreateCamp() {
                 control={control}
                 rules={{ required: false }}
               />
+              {/* {loading ? (
+                <div className="mb-8 ml-4">
+                  <Loader />
+                </div>
+              ) : null} */}
               {errors.packageName && errors.packageName.type === "required" && (
                 <p role="alert" className="text-red-500 text-xs italic">
                   Package Name is required
@@ -797,8 +919,7 @@ function CreateCamp() {
 
         <div className="flex justify-end mb-4">
           <button className="bg-blue-500 mb-10 hover:bg-blue-600 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded"
-          onClick={() => router.push("./allCamp")}
-          >
+            >
             Create Camp
           </button>
         </div>
