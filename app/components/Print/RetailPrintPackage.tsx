@@ -263,6 +263,9 @@ const RetailPrintPackage = () => {
                               ? contest?.departmentInfo?.departmentName
                               : "--"}
                           </td>
+                          <td className="pt-3 text-xs font-serif text-center">
+                            <input type="checkbox"/>
+                          </td>
                         </tr>
                       ))
                     : null
