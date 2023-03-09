@@ -273,7 +273,8 @@ export default function CreateDeposit() {
           (Number(tableItemData?.[0]?.netValue) * Number(tableItemData?.[0]?.quantity)) == 
           Number(partialAmount)) || tableItemData?.[0]?.itemType === "item" || 
           tableItemData?.[0]?.itemType === "sku" || tableItemData?.[0]?.itemType === "service" ||
-          tableItemData?.[0]?.itemType === "custom" || tableItemData?.[0]?.itemType === "consultation"
+          tableItemData?.[0]?.itemType === "custom" || tableItemData?.[0]?.itemType === "consultation" || 
+          (tableItemData?.[0]?.itemType === "package" && tableItemData?.[0]?.isFullAmountApplicable !== true)
            ) {
           if (visitId) {
           console.log(paymentOrderCreate, `apiSchemaData`);

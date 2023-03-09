@@ -171,8 +171,9 @@ const navigation = [
 ];
 const secondaryNavigation = [
   { name: "Settings", href: "/resource/profile", icon: CogIcon },
-  { name: "Help", href: "#", icon: QuestionMarkCircleIcon },
-  { name: "Privacy", href: "#", icon: ShieldCheckIcon },
+  // please donot remove the below lines of code as they might be required later.
+  // { name: "Help", href: "/resource/help", icon: QuestionMarkCircleIcon },
+  // { name: "Privacy", href: "/resource/privacy", icon: ShieldCheckIcon },
 ];
 
 function classNames(...classes: any) {
