@@ -410,7 +410,7 @@ console.log(estimateData,`estimateData`)
                     <td className=" text-xs text-center font-serif">
                       {item?.departmentInfo?.departmentName
                         ? item?.departmentInfo?.departmentName
-                        : "--"}
+                        : "Registration"}
                     </td>
                     <td className="break-all text-xs text-center font-serif">
                       {item?.itemName ? item?.itemName : "--"}

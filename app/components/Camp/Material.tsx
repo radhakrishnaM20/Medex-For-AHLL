@@ -20,6 +20,27 @@ function Material({ getMaterialData, setGetMaterialData }: any) {
     setMaterialData(tempManPower);
   };
 
+  const materialArr = [
+    {value:"Tubes(GEL/EDTA)"},
+    {value:"Needles"},
+    {value:"Urine Containers"},
+    {value:"Dustbin Covers"},
+    {value:"Ecg Papers"},
+    {value:"PFT-White Papers"},
+    {value:"PFT-Mouth Pices"},
+    {value:"Opthal Format"},
+    {value:"Audio Format"},
+    {value:"USG-White paper"},
+    {value:"Pens"},
+    {value:"Dispo Beds sheets"},
+    {value:"Dustbins - small"},
+    {value:"Dustbins - big"},
+    {value:"Refrigerator"},
+    {value:"Chairs"},
+    {value:"Tables"},
+    {value:"Beds"},
+    {value:"Water Dispenser"}
+  ];
   const deleteFromTable=(item:any,idx:any)=>{
     setMaterialData(materialData.filter((v:any, i:any) => i !== idx));
   }
@@ -45,9 +66,15 @@ function Material({ getMaterialData, setGetMaterialData }: any) {
                     (materialData.material = e.target.value)
                   }
                 >
-                  <option value="New Mexico"> New Mexico</option>
-                  <option value="Missouri">Missouri</option>
-                  <option value="Texas">Texas</option>
+                  <option value="Select" hidden >Select</option>
+                  {console.log(materialArr, "materialArr")}
+                  {materialArr?.map((list: any, idx:any)=>(
+                    <option key={idx} value={list.value}>
+                      {list.value}
+                      {console.log(list,"you left me like a wrecking ball")}
+                    </option>
+                  ))}
+
                 </select>
                 <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
                   <svg

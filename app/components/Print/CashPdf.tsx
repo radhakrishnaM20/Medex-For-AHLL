@@ -346,7 +346,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   <div className="text-xs  font-serif">
                     {cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName
                       ? cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName
-                      : "--"}
+                      : cashPdfData?.lineItems?.[1]?.rateCardInfo?.rateCardName || "--"
+                      }
                   </div>
                   {cashPdfData?.orderType ===
                   MedexOrderType.CORPORATE_AGREEMENT ? (

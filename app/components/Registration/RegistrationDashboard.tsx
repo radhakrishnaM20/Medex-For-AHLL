@@ -35,7 +35,6 @@ import { Result } from "antd";
 import { CookieStore } from "@auth0/nextjs-auth0/dist/auth0-session";
 import ordersService from "../../services/orders.service";
 import * as fs from 'fs';
-
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 
@@ -157,15 +156,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [ageDay, setAgeDay] = useState<any>();
   const [ageMonth, setAgeMonth] = useState<any>();
   const [ageYear, setAgeYear] = useState<any>();
-  const [yearDob, setYearDob] = useState();
-  const [monthDob, setMonthDob] = useState();
-  const [dateDob, setDateDob] = useState();
+  const [alternateNumberValidationMessage, setAlternateNumberValidationMessage] = useState();
+  const [fNameValidationMessage, setFNameValidationMessage] = useState();
+  const [mNameValidationMessage, setMNameValidationMessage] = useState();
+  const [lNameValidationMessage, setLNameValidationMessage] = useState();
   const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
   const [newDateSelected, setNewDateSelected] = useState(false);
   const [authenticatedDOB, setAuthenticatedDOB] = useState(false)
   const [clearSponsorDetails, setClearSponsorDetails] = useState(false);
   const [isConsentGiven, setIsConsentGiven] = useState(false);
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
+  const [identificationTextField, setIdentificationTextField] = useState();
   const [showIdentificationNumber, setShowIdentificationNumber] =
     useState(true);
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
@@ -182,7 +183,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let bs64: any;
   //const [phoneNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
-
+  const [identificatioinNumber,setIdentificatioinNumber]=useState('')
 
   let dateValue: any = new Date();
   var birthDate: any;
@@ -1747,7 +1748,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     if (
       e?.target?.value == "Dr" ||
-      e?.target?.value == "Master" ||
       e?.target?.value == "Baby"
     ) {
       generalDetails.gender = "";
@@ -1836,8 +1836,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return inv[c];
     }
   }
+  let value:any
 
   const addressValidation = (e: any) => {
+    setIdentificatioinNumber('')
     setAddressValue(e.target.value);
     // e.target.value == "Passport" ||
     if (
@@ -1862,6 +1864,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const addressCheck = (e: any) => {
+    setIdentificatioinNumber(e.target.value)
     validateAadharNumber(e);
 
     if (addressValue == "No ID Proof Available") {
@@ -2332,6 +2335,53 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
+  const MobileNumberValidation = (e : any) => {
+    const regex = /^[0-9\b]+$/;
+    if (e.target.value === "" || regex.test(e.target.value)){
+      setAlternateNumberValidationMessage("");
+    }
+    else{
+      setAlternateNumberValidationMessage("Please Enter only Numbers");
+    }
+  }
+
+  const FNameValidation = (e : any) => {
+    //const regex = /^[0-9\b]+$/;
+    //const regex = /^[a-zA-Z' ]*$/
+    const regex = /^([^0-9]*)$/
+
+    if (e.target.value === "" || regex.test(e.target.value)){
+      setFNameValidationMessage("");
+    }
+    else{
+      setFNameValidationMessage("Numbers Not Allowed");
+    }
+  }
+  const LNameValidation = (e : any) => {
+    //const regex = /^[0-9\b]+$/;
+    //const regex = /^[a-zA-Z' ]*$/
+    const regex = /^([^0-9]*)$/
+
+    if (e.target.value === "" || regex.test(e.target.value)){
+      setLNameValidationMessage("");
+    }
+    else{
+      setLNameValidationMessage("Numbers Not Allowed");
+    }
+  }
+  const MNameValidation = (e : any) => {
+    //const regex = /^[0-9\b]+$/;
+    //const regex = /^[a-zA-Z' ]*$/
+    const regex = /^([^0-9]*)$/
+
+    if (e.target.value === "" || regex.test(e.target.value)){
+      setMNameValidationMessage("");
+    }
+    else{
+      setMNameValidationMessage("Numbers Not Allowed");
+    }
+  }
+
 
   return (
     <>
@@ -2557,6 +2607,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     key={gender}
                                     className="flex items-center"
                                   >
+                                    {console.log(userGender,'userGender')}
                                     <input
                                       {...field}
                                       id={gender}
@@ -2660,7 +2711,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               name="firstName"
                               maxlength="50"
                               pattern="^[a-zA-Z' ]*$"
-                              onChangeCapture={(e) => getPatientName(e)}
+                              onChangeCapture={(e) =>  FNameValidation(e)}
+                              onInput={(e) => 
+                                getPatientName(e)
+                              }
                               id="firstName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="First Name"
@@ -2670,6 +2724,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: false }}
                         />
+                         {<div className="text-red-500 pt-3 text-sm">
+                        {fNameValidationMessage}
+                      </div>}
                       </div>
                     ) : (
                       <>
@@ -2689,7 +2746,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 name="firstName"
                                 pattern="^[a-zA-Z' ]*$"
                                 maxLength="50"
-                                onChangeCapture={(e) => getPatientName(e)}
+                                onChangeCapture={(e) =>  FNameValidation(e)}
+                                onInput={(e) => 
+                                  getPatientName(e)
+                                }
                                 disabled={disabled}
                                 id="firstName"
                                 className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -2709,6 +2769,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 First Name is required
                               </p>
                             )}
+                            {<div className="text-red-500 pt-3 text-sm">
+                        {fNameValidationMessage}
+                      </div>}
                         </div>
                       </>
                     )}
@@ -2729,7 +2792,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               pattern="^[a-zA-Z' ]*$"
                               maxlength="50"
                               id="middleName"
-                              onChangeCapture={(e) => getMiddlename(e)}
+                              onChangeCapture={(e) =>  MNameValidation(e)}
+                              onInput={(e) => 
+                                getMiddlename(e)}
                               // onChange={(e) => {
                               //   setGeneralDetails({
                               //     ...generalDetails,
@@ -2746,6 +2811,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: false }}
                         />
+                        {<div className="text-red-500 pt-3 text-sm">
+                        {mNameValidationMessage}
+                      </div>}
                       </div>
                     ) : (
                       <div className="relative h-10  rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -2765,7 +2833,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               maxlength="50"
                               id="middleName"
                               disabled={disabled}
-                              onChangeCapture={(e) => getMiddlename(e)}
+                              onChangeCapture={(e) =>  MNameValidation(e)}
+                              onInput={(e) => 
+                                getMiddlename(e)}
                               // onChange={(e) => {
                               //   setGeneralDetails({
                               //     ...generalDetails,
@@ -2782,6 +2852,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: false }}
                         />
+                        {<div className="text-red-500 pt-3 text-sm">
+                        {mNameValidationMessage}
+                      </div>}
                       </div>
                     )}
                     {babyField ? (
@@ -2803,13 +2876,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Last Name"
-                              onChangeCapture={(e) => getLastName(e)}
+                              onChangeCapture={(e) =>  LNameValidation(e)}
+                              onInput={(e) => 
+                                getLastName(e)}
                             />
                           )}
                           name="lastName"
                           control={control}
                           rules={{ required: false }}
                         />
+                        {<div className="text-red-500 pt-3 text-sm">
+                        {lNameValidationMessage}
+                      </div>}
                       </div>
                     ) : (
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -2831,7 +2909,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Last Name"
-                              onChangeCapture={(e) => getLastName(e)}
+                              onChangeCapture={(e) =>   LNameValidation(e)}
+                              onInput={(e) => 
+                                getLastName(e)}
                             />
                           )}
                           name="lastName"
@@ -2847,10 +2927,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               Last Name is required
                             </p>
                           )}
+                          {<div className="text-red-500 pt-3 text-sm">
+                        {lNameValidationMessage}
+                      </div>}
                       </div>
                     )}
-
-
                     {router?.query?.prismUHId ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="flex justify-between w-full">
@@ -3220,7 +3301,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     type="text"
                                     name="age"
                                     maxLength={3}
-                                    disabled={disabled || isDateAuthentic}
+                                    disabled={disabled || isDateAuthentic ? disabled : true}
                                     placeholder="Age is years"
                                     //disabled={disabled ? disabled : true}
                                     id="age"
@@ -3268,7 +3349,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={disabled || isDateAuthentic ? disabled : true}
                                       //disabled={disabled ? disabled : true}
                                       maxLength={2}
                                       // onChange={(e: any) => {
@@ -3317,7 +3398,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       type="text"
                                       //disabled={disabled ? disabled : true}
                                       name="age"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={disabled || isDateAuthentic ? disabled : true}
                                       maxLength={2}
                                       placeholder="Age in Days"
                                       // onChange={(e: any) => {
@@ -3375,7 +3456,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age in years"
-                                    disabled={disabled || isDateAuthentic}
+                                    disabled={disabled || isDateAuthentic ? disabled : true}
                                     id="age"
                                     onChange={(e: any) => {
                                       e.target.value <= 125 ? (setAgeYear(e.target.value),
@@ -3421,7 +3502,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={disabled || isDateAuthentic ? disabled : true}
                                       // maxLength={2}
                                       placeholder="Age in Months"
                                       // onChange={(e: any) => {
@@ -3470,7 +3551,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={disabled || isDateAuthentic ? disabled : true}
                                       maxLength={2}
                                       placeholder="Age in Days"
                                       // onChange={(e: any) => {
@@ -3594,6 +3675,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             placeholder="Mobile Number"
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             onChange={(e) => {
+                              MobileNumberValidation(e),
                               setGeneralDetails({
                                 ...generalDetails,
                                 altMobileNumber: e.target.value,
@@ -3606,6 +3688,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
+                      {<div className="text-red-500 pt-3 text-sm">
+                        {alternateNumberValidationMessage}
+                      </div>}
                     </div>
                     {babyField ? (
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -4963,6 +5048,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 type="text"
                                 name="IdentificationNumber"
                                 id="IdentificationNumber"
+                                value={identificatioinNumber}
                                 placeholder="Identification Number"
                                 onChangeCapture={(e) => addressCheck(e)}
                                 autoComplete="IdentificationNumber"
