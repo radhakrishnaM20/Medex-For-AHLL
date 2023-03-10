@@ -171,8 +171,9 @@ const navigation = [
 ];
 const secondaryNavigation = [
   { name: "Settings", href: "/resource/profile", icon: CogIcon },
-  { name: "Help", href: "#", icon: QuestionMarkCircleIcon },
-  { name: "Privacy", href: "#", icon: ShieldCheckIcon },
+  // please donot remove the below lines of code as they might be required later.
+  // { name: "Help", href: "/resource/help", icon: QuestionMarkCircleIcon },
+  // { name: "Privacy", href: "/resource/privacy", icon: ShieldCheckIcon },
 ];
 
 function classNames(...classes: any) {
@@ -705,7 +706,6 @@ function MedeXAppShell({
                           <SearchIcon className="h-5 w-5" aria-hidden="true" />
                         </div>
                         <input
-                          disabled={true}
                           id="search-field"
                           className="block w-full h-full pl-8 pr-3 py-2 border-transparent text-gray-900 placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-0 focus:border-transparent sm:text-sm"
                           placeholder="Search for Customer by Mobile Number or UHID"
