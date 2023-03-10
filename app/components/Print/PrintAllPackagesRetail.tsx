@@ -45,8 +45,8 @@ const PrintAllPackagesRetail = () => {
       .catch((err) => {
         console.log(err);
       });
-      //setOrdersData(orderdata?.data?.order)
-      console.log(orderdata, "getInvoiceByOrderIdwithToken")
+    //setOrdersData(orderdata?.data?.order)
+    console.log(orderdata, "getInvoiceByOrderIdwithToken");
     const data = ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
@@ -69,7 +69,6 @@ const PrintAllPackagesRetail = () => {
   }, []);
   console.log(authToken, orderId, "isthisorderIdandauthtokencoming");
   console.log(ordersData, "thisistheordersData");
-
 
   const getAgeFromEpoch = (dob: any) => {
     let monthAge: any;
@@ -105,7 +104,7 @@ const PrintAllPackagesRetail = () => {
         }
       }
       let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
-        monthAge == -1 ? 11 : monthAge 
+        monthAge == -1 ? 11 : monthAge
       }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
@@ -134,17 +133,15 @@ const PrintAllPackagesRetail = () => {
                 <div className="font-serif font-semibold text-xs">Address</div>
 
                 <div className="font-serif font-semibold text-xs">plan</div>
-               
               </div>
               <div className="">
                 <div className="font-serif font-semibold text-xs">:</div>
                 <div className="font-serif font-semibold text-xs">:</div>
                 <div className="font-serif font-semibold text-xs">:</div>
-             
               </div>
               <div>
                 <div className="text-xs capitalize font-serif">
-                    {console.log(ordersData, "fullName")}
+                  {console.log(ordersData, "fullName")}
                   {ordersData?.customerInfo?.fullName
                     ? ordersData?.customerInfo?.fullName
                     : "--"}
@@ -159,7 +156,6 @@ const PrintAllPackagesRetail = () => {
                     ? ordersData?.agreementInfo?.agreementName
                     : "--"}
                 </div>
-                
               </div>
             </div>
             <div className="flex gap-2">
@@ -173,7 +169,13 @@ const PrintAllPackagesRetail = () => {
               </div>
               <div>
                 <div className="text-xs font-serif">
-                  {getAgeFromEpoch(dateNew(ordersData?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(ordersData?.customerInfo?.dobInEpoch)) : "--"}
+                  {getAgeFromEpoch(
+                    dateNew(ordersData?.customerInfo?.dobInEpoch)
+                  )
+                    ? getAgeFromEpoch(
+                        dateNew(ordersData?.customerInfo?.dobInEpoch)
+                      )
+                    : "--"}
                 </div>
                 <div className="text-xs font-serif">
                   {ordersData?.customerInfo?.gender
@@ -184,7 +186,6 @@ const PrintAllPackagesRetail = () => {
             </div>
             <div className=" border-r-2 border-onSecondary"></div>
             <div className=" flex gap-2">
-              
               <div className="">
                 <div className="font-semibold text-xs font-serif">UHID</div>
                 {/* <div className="flex-col p-0">
@@ -225,58 +226,63 @@ const PrintAllPackagesRetail = () => {
                     : "--"}
                 </div>
                 <div className="text-xs font-serif">
-                  {ordersData?.openInfo?.openedAt ? moment.unix(ordersData?.openInfo?.openedAt).format(' MMM Do, YYYY, h:mm A') : "--"}
+                  {ordersData?.openInfo?.openedAt
+                    ? moment
+                        .unix(ordersData?.openInfo?.openedAt)
+                        .format(" MMM Do, YYYY, h:mm A")
+                    : "--"}
                 </div>
               </div>
             </div>
           </div>
           {ordersData?.lineItems?.map((item: any, index: number) => (
-              <div>
+            <div>
               <div className="font-serif font-semibold text-xs">
                 Package Name :{" "}
               </div>
               <div className="text-xs capitalize font-serif">
-                {item?.itemName
-                  ? item?.itemName
-                  : "--"}
+                {item?.itemName ? item?.itemName : "--"}
               </div>
-              { item?.inclusions?.length ? 
+              {item?.inclusions?.length ? (
                 <table className="w-full">
-                <thead className="p-4 border-t-2 border-b-2 border-gray-800">
-                  <tr>
-                    <th className="font-semibold font-serif text-xs pt-1">
-                      Sno.
-                    </th>
-                    <th className="font-semibold font-serif text-xs pt-1">
-                      Service Type/Service Name
-                    </th>
-                    <th className="font-semibold font-serif text-xs pt-1">
-                      Department
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-onSecondary bg-white">
+                  <thead className="p-4 border-t-2 border-b-2 border-gray-800">
+                    <tr>
+                      <th className="font-semibold font-serif text-xs pt-1">
+                        Sno.
+                      </th>
+                      <th className="font-semibold font-serif text-xs pt-1">
+                        Service Type/Service Name
+                      </th>
+                      <th className="font-semibold font-serif text-xs pt-1">
+                        Department
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-onSecondary bg-white">
                     {item?.inclusions?.map((context: any, idx: any) => (
-                             <tr key={index}>
-                             <td className="pt-3 text-xs font-serif text-center">
-                               {idx + 1}
-                             </td>
-                             {console.log(item, "thisistheitem")}
-                             <td className="pt-3 text-xs font-serif text-center">
-                               {context?.itemName? context?.itemName : "--"}
-                             </td>
-                             <td className="pt-3 text-xs font-serif text-center">
-                               {context?.departmentInfo?.departmentName
-                                 ? context?.departmentInfo?.departmentName
-                                 : "--"}
-                             </td>
-                           </tr>
-                    ))} 
-                </tbody>
-              </table>
-                : "No Inclusions Availble"
-              }
-           
+                      <tr key={index}>
+                        <td className="pt-3 text-xs font-serif text-center">
+                          {idx + 1}
+                        </td>
+                        {console.log(item, "thisistheitem")}
+                        <td className="pt-3 text-xs font-serif text-center">
+                          {context?.itemName ? context?.itemName : "--"}
+                        </td>
+                        <td className="pt-3 text-xs font-serif text-center">
+                          {context?.departmentInfo?.departmentName
+                            ? context?.departmentInfo?.departmentName
+                            : "--"}
+                        </td>
+                        <td className="pt-3 text-xs font-serif text-center">
+                          <input type="checkbox" />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                "No Inclusions Availble"
+              )}
             </div>
           ))}
         </div>
