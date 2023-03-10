@@ -602,7 +602,8 @@ const RetailItemsList = ({
                                 disabled={
                                   ApiData?.orderType ===
                                     MedexOrderType?.CUSTOM &&
-                                    ApiData?.status == MedexOrderStatus.OPEN
+                                    ApiData?.status == MedexOrderStatus.OPEN 
+                                    || contest?.itemType === Sku_Type.REGISTRATION
                                     ? true
                                     : false
                                 }
@@ -624,7 +625,8 @@ const RetailItemsList = ({
                                 disabled={
                                   ApiData?.orderType ===
                                     MedexOrderType?.CUSTOM &&
-                                    ApiData?.status == MedexOrderStatus.OPEN
+                                    ApiData?.status == MedexOrderStatus.OPEN 
+                                    || contest?.itemType === Sku_Type.REGISTRATION
                                     ? true
                                     : false
                                 }

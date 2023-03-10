@@ -511,7 +511,7 @@ const RetailBill = () => {
         if (
           medexOrder?.data?.ahllVisit?.registrationInfo &&
           medexOrder?.data?.ahllVisit?.registrationInfo
-            ?.registrationFeeStatus === "PENDING_PAYMENT"
+            ?.registrationFeeStatus === "PENDING_PAYMENT" && tableItemData.length === 0
         ) {
           let lineItemsSchema = {
             aggrementInfo: {
@@ -585,6 +585,9 @@ const RetailBill = () => {
           console.log(lineItemsSchema, "testLineItemsSchema");
           tableItemData.push(lineItemsSchema);
           setTableItemData([...tableItemData]);
+        }
+        else {
+          
         }
 
         apiSchemaFormat.orderDisplayId = "";
