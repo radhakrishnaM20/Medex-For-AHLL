@@ -248,6 +248,10 @@ function ApplyDiscount({
   const getDiscountPlan = async (item: any) => {
     setIsSelectedDiscretionaryDiscount(false);
     const getPlan = await iamService.getDiscountPlanInfo(item?.planId);
+    if(!getPlan?.data?.discountPlan){
+      setAlertMessage('Discount not available ')
+      setOpen(true)
+    }
     console.log(getPlan?.data?.discountPlan, "discount info from preference");
     if (
       getPlan?.data?.discountPlan?.planCategory ==
