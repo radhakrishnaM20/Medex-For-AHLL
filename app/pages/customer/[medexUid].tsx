@@ -1127,6 +1127,7 @@ onClick={clearData}>
           </div>
         </div>
       </div>
+      
 
       <CustomerFeedbackSlider
         show={showFeedbackSlider}
