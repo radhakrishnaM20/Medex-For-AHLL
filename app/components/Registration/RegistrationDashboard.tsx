@@ -2194,8 +2194,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //   setOpen(true);
     // }
     // else {
-    e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 124 && ageMonth <= 12 && ageDay <= 364) ? ageYear : (setTitleDatavalue("Years should not be more then 125 or Future dates are not allowed"),
-      setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
+    (ageYear <= 124 && ageMonth <= 12 && ageDay <= 31) ? ageYear : (setTitleDatavalue("Years should not be more then 125 or Future dates are not allowed"),
+      setOpen(true), setAgeYear(0), setAgeMonth(0), setAgeDay(0)) 
     // }
 
   }
@@ -2231,6 +2231,57 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
+  // const AgeValidationFunForMonth = (e: any) => {
+  //   setOpen(false)
+  //   if (e.target.value <= 12) {
+  //     setAgeMonth(e.target.value);
+  //     calculateDOBByMonth(e);
+
+
+  //     if (ageYear <= 124 && e.target.value <= 12) {
+  //       e.target.value ? !ageMonth ? '' : (ageYear <= 124 && e.target.value <= 12) ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+  //         setOpen(true), e.target.value = '', setAgeMonth(0)) : ''
+  //     } else{
+  //       if (ageYear <= 125 && e.target.value >= 0 && ageDay >= 0) {
+  //         setAgeMonth(0)
+  //         setAgeDay(0)
+  //         setTitleDatavalue("You cannot enter month value")
+  //         setOpen(true)
+  
+  //       } if (ageYear <= 125 && ageDay >= 0) {
+  //         setAgeMonth(0)
+  //         setAgeDay(0)
+  //         setTitleDatavalue("You cannot enter day value")
+  //         setOpen(true)
+  
+  //       }
+  
+  //      if (ageYear >= 124 &&  e.target.value >= 12) {
+  //         setAgeMonth(e.target.value)
+  //          setAgeDay(0)
+  //         setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year")
+  //         setOpen(true)
+  
+  //       }
+  
+  
+  //       if (ageYear <= 124 && ageDay <= 31 && e.target.value <= 11) {
+  //         setAgeYear(0)
+  //         setAgeMonth(e.target.value)
+  //          setAgeDay(0)
+  //         setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year")
+  //         setOpen(true)
+  //       }
+  //     }
+  //   }
+  //   else {
+  //     setTitleDatavalue("Months should not be more then 12"),
+  //       setOpen(true)
+  //   }
+
+
+  // }
+
   const AgeValidationFunForMonth = (e: any) => {
     setOpen(false)
     if (e.target.value <= 12) {
@@ -2238,33 +2289,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       calculateDOBByMonth(e);
 
 
-      if (ageYear <= 124 && e.target.value <= 12 && ageDay >= 0) {
-        ageYear <= 124 && e.target.value <= 12 && ageDay >= 0 ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
-          setOpen(true))
-      } else if (ageYear <= 125 && e.target.value >= 0 && ageDay >= 0) {
-        setAgeMonth(0)
-        setAgeDay(0)
-        setTitleDatavalue("You cannot enter month value")
-        setOpen(true)
-
-      } else if (ageYear <= 125 && ageDay >= 0) {
-        setAgeMonth(0)
-        setAgeDay(0)
-        setTitleDatavalue("You cannot enter day value")
-        setOpen(true)
-
+      if (ageYear <= 124 && e.target.value <= 12) {
+        e.target.value ? !ageMonth ? '' : (ageYear <= 124 && e.target.value <= 12) ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+          setOpen(true), e.target.value = '', setAgeMonth(0)) : ''
+      } else {
+        if (ageYear <= 125 && e.target.value > 0) {
+          setTitleDatavalue("You cannot enter month value")
+          setOpen(true)
+          setAgeDay(0)
+          return
+        }
       }
-
-
-      if (ageYear <= 124 && ageDay >= 31 && e.target.value >= 11) {
-        // setAgeMonth(e.target.value)
-        // setAgeDay(0)
-        setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year")
-        setOpen(true)
-
-      }
-
-
     }
     else {
       setTitleDatavalue("Months should not be more then 12"),
@@ -2275,6 +2310,46 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
 
 
+  // const AgeValidationFunForDay = (e: any) => {
+  //   setOpen(false)
+
+  //   if (e.target.value <= 31) {
+  //     console.log(e.target.value, 'value of day')
+  //     console.log(ageYear, ageMonth, e.target.value, 'month year value')
+  //     setAgeDay(e.target.value)
+  //     calculateDOBByDay(e)
+  //     if (ageYear <= 124 && ageMonth <= 12 ) {
+  //       ageYear <= 124 && ageMonth <= 12  ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+  //         setOpen(true), setAgeDay(0))
+  //     } else{
+  //       if (ageYear <= 125 && ageMonth > 0 && e.target.value > 0) {
+  //         setAgeMonth(0)
+  //         setAgeDay(0)
+  //         setTitleDatavalue("You cannot enter day value")
+  //         setOpen(true)
+        
+  //       } 
+  //       if (ageYear <= 124 && ageMonth <= 12 && e.target.value > 0) {
+  //         setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
+  //         setOpen(true)
+  //         setAgeDay(0)
+  
+  //       }
+  //     }
+     
+  //     //  if (ageYear <= 124 && ageMonth >= 11 && e.target.value >= 31) {
+  //     //   setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
+  //     //   setOpen(true)
+  //     //   setAgeDay(0)
+
+  //     // }
+
+
+  //   } else {
+  //     setTitleDatavalue("Days should not be more then 31"),
+  //       setOpen(true)
+  //   }
+  // }
 
   const AgeValidationFunForDay = (e: any) => {
     setOpen(false)
@@ -2284,35 +2359,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       console.log(ageYear, ageMonth, e.target.value, 'month year value')
       setAgeDay(e.target.value)
       calculateDOBByDay(e)
-      if (ageYear <= 124 && ageMonth <= 12 && e.target.value <= 31) {
-        ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31 ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
-          setOpen(true), setAgeDay(0))
-      } else if (ageYear <= 124 && ageMonth <= 12  && e.target.value >= 0) {
-        setAgeMonth(0)
-        setAgeDay(0)
-        setTitleDatavalue("You cannot enter day value")
-        setOpen(true)
-      
-      } else if (ageYear >= 125 && ageMonth >= 0 && e.target.value >= 0) {
-        setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
-        setOpen(true)
-        setAgeDay(0)
-
+      if (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31) {
+        e.target.value ? !ageDay ? '' : (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31) ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+          setOpen(true), e.target.value = '', setAgeDay(0)) : ''
+      } else {
+        if (ageYear <= 125 && ageMonth > 0 && e.target.value > 0) {
+          setTitleDatavalue("You cannot enter day value")
+          setOpen(true)
+          setAgeDay(0)
+          return
+        }
+        if (ageYear <= 124 && ageMonth <= 12 && e.target.value > 0) {
+          setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
+          setOpen(true)
+          setAgeDay(0)
+          return
+        }
       }
-      //  if (ageYear <= 124 && ageMonth >= 11 && e.target.value >= 31) {
-      //   setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
-      //   setOpen(true)
-      //   setAgeDay(0)
-
-      // }
-
-
     } else {
       setTitleDatavalue("Days should not be more then 31"),
         setOpen(true)
     }
   }
-
 
   return (
     <>
