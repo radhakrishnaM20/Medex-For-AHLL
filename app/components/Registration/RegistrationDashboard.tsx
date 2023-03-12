@@ -2297,6 +2297,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           setTitleDatavalue("You cannot enter month value")
           setOpen(true)
           setAgeDay(0)
+          setAgeMonth(0)
           return
         }
       }
@@ -2363,7 +2364,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         e.target.value ? !ageDay ? '' : (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31) ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
           setOpen(true), e.target.value = '', setAgeDay(0)) : ''
       } else {
-        if (ageYear <= 125 && ageMonth > 0 && e.target.value > 0) {
+        if (ageYear <= 125 && e.target.value >= 0) {
           setTitleDatavalue("You cannot enter day value")
           setOpen(true)
           setAgeDay(0)
