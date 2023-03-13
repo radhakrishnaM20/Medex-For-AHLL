@@ -23,20 +23,12 @@ import { useAppSelector } from "../../redux/hooks";
 import communicationService from "../../services/communication.service";
 import usersService from "../../services/users.service";
 import sponsorsService from "../../services/sponsors.service";
-import axios from "axios";
-import MedexCombobox from "../../utilities/combobox";
 import { Combobox } from "@headlessui/react";
 import { MedexRegistrationStatus } from "../../models/MedexOrder";
 import Fuse from "fuse.js";
-import { Field } from "rc-field-form";
 import Handlebars from "handlebars";
 import PatientConsentFormModal from "./PatientConsentFormModal"
-import { Result } from "antd";
-import { CookieStore } from "@auth0/nextjs-auth0/dist/auth0-session";
 import ordersService from "../../services/orders.service";
-import * as fs from 'fs';
-
-import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
@@ -160,12 +152,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [yearDob, setYearDob] = useState();
   const [monthDob, setMonthDob] = useState();
   const [dateDob, setDateDob] = useState();
+  const [alternateNumberValidationMessage, setAlternateNumberValidationMessage] = useState();
+  const [fNameValidationMessage, setFNameValidationMessage] = useState();
+  const [mNameValidationMessage, setMNameValidationMessage] = useState();
+  const [lNameValidationMessage, setLNameValidationMessage] = useState();
+  const [identificatioinNumber,setIdentificatioinNumber]=useState('')
   const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
   const [newDateSelected, setNewDateSelected] = useState(false);
   const [authenticatedDOB, setAuthenticatedDOB] = useState(false)
   const [clearSponsorDetails, setClearSponsorDetails] = useState(false);
   const [isConsentGiven, setIsConsentGiven] = useState(false);
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
+  const [employeeIdForSponsor, setEmployeeIdForSponsor] = useState(false);
   const [showIdentificationNumber, setShowIdentificationNumber] =
     useState(true);
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
@@ -1171,6 +1169,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       employerNameId.id = "";
     }
     if (e.employerId == "none" && e.employerName == "none") {
+      setEmployeeIdForSponsor(false);
       schemaEmployerInfo = {
         employerName: '',
         employeeId: '',
@@ -1181,6 +1180,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       };
     }
     else {
+      setEmployeeIdForSponsor(true)
       employerNameId.name = e?.employerName;
       employerNameId.id = e.employerId;
       let tempSchemaData = { ...schemaData };
@@ -1301,9 +1301,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       if (schemaData?.appUserInfo?.title == "Dr") {
         setGender(schemaData?.appUserInfo?.gender);
       }
-      if (schemaData?.appUserInfo?.title == "Master") {
-        setGender(schemaData?.appUserInfo?.gender);
-      }
+      // if (schemaData?.appUserInfo?.title == "Master") {
+      //   setGender(schemaData?.appUserInfo?.gender);
+      // }
 
 
       //setGender(schemaData?.appUserInfo?.gender);
@@ -1734,7 +1734,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     if (
       e?.target?.value == "Dr" ||
-      e?.target?.value == "Master" ||
       e?.target?.value == "Baby"
     ) {
       generalDetails.gender = "";
@@ -1824,7 +1823,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
+  let value:any
+
   const addressValidation = (e: any) => {
+    setIdentificatioinNumber('')
     setAddressValue(e.target.value);
     // e.target.value == "Passport" ||
     if (
@@ -1849,6 +1851,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const addressCheck = (e: any) => {
+    setIdentificatioinNumber(e.target.value)
     validateAadharNumber(e);
 
     if (addressValue == "No ID Proof Available") {
@@ -1995,6 +1998,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const filteringSerachForEmployer = (e: any) => {
+    setEmployeeIdForSponsor(true);
     const usingFuse = new Fuse(storeSponsorList, {
       keys: ["employerName"],
       includeScore: false,
@@ -2310,6 +2314,53 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       setTitleDatavalue("Days should not be more then 31"),
         setOpen(true)
+    }
+  }
+
+  const MobileNumberValidation = (e : any) => {
+    const regex = /^[0-9\b]+$/;
+    if (e.target.value === "" || regex.test(e.target.value)){
+      setAlternateNumberValidationMessage("");
+    }
+    else{
+      setAlternateNumberValidationMessage("Please Enter only Numbers");
+    }
+  }
+
+  const FNameValidation = (e : any) => {
+    //const regex = /^[0-9\b]+$/;
+    //const regex = /^[a-zA-Z' ]*$/
+    const regex = /^([^0-9]*)$/
+
+    if (e.target.value === "" || regex.test(e.target.value)){
+      setFNameValidationMessage("");
+    }
+    else{
+      setFNameValidationMessage("Numbers Not Allowed");
+    }
+  }
+  const LNameValidation = (e : any) => {
+    //const regex = /^[0-9\b]+$/;
+    //const regex = /^[a-zA-Z' ]*$/
+    const regex = /^([^0-9]*)$/
+
+    if (e.target.value === "" || regex.test(e.target.value)){
+      setLNameValidationMessage("");
+    }
+    else{
+      setLNameValidationMessage("Numbers Not Allowed");
+    }
+  }
+  const MNameValidation = (e : any) => {
+    //const regex = /^[0-9\b]+$/;
+    //const regex = /^[a-zA-Z' ]*$/
+    const regex = /^([^0-9]*)$/
+
+    if (e.target.value === "" || regex.test(e.target.value)){
+      setMNameValidationMessage("");
+    }
+    else{
+      setMNameValidationMessage("Numbers Not Allowed");
     }
   }
 
@@ -2641,7 +2692,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               name="firstName"
                               maxlength="50"
                               pattern="^[a-zA-Z' ]*$"
-                              onChangeCapture={(e) => getPatientName(e)}
+                              onChangeCapture={(e) =>  FNameValidation(e)}
+                              onInput={(e) => 
+                                getPatientName(e)
+                              }
                               id="firstName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="First Name"
@@ -2651,6 +2705,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: false }}
                         />
+                        {<div className="text-red-500 pt-3 text-sm">
+                        {fNameValidationMessage}
+                      </div>}
                       </div>
                     ) : (
                       <>
@@ -2670,22 +2727,29 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 name="firstName"
                                 pattern="^[a-zA-Z' ]*$"
                                 maxLength="50"
-                                onChangeCapture={(e) => getPatientName(e)}
+                                onChangeCapture={(e) =>  FNameValidation(e)}
+                                onInput={(e) => 
+                                  getPatientName(e)
+                                }
                                 disabled={disabled}
                                 id="firstName"
                                 className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 placeholder="First Name"
                               />
+                              
                             )}
                             name="firstName"
                             control={control}
                             rules={{ required: true }}
                           />
+                          {<div className="text-red-500 pt-3 text-sm">
+                        {fNameValidationMessage}
+                      </div>}
                           {errors.firstName &&
                             errors.firstName.type === "required" && (
                               <p
                                 role="alert"
-                                className="text-red-500 text-sm pt-3"
+                                className="text-red-500 text-sm"
                               >
                                 First Name is required
                               </p>
@@ -2710,7 +2774,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               pattern="^[a-zA-Z' ]*$"
                               maxlength="50"
                               id="middleName"
-                              onChangeCapture={(e) => getMiddlename(e)}
+                              onChangeCapture={(e) =>  MNameValidation(e)}
+                              onInput={(e) => 
+                                getMiddlename(e)}
                               // onChange={(e) => {
                               //   setGeneralDetails({
                               //     ...generalDetails,
@@ -2727,6 +2793,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: false }}
                         />
+                            {<div className="text-red-500 pt-3 text-sm">
+                        {mNameValidationMessage}
+                      </div>}
                       </div>
                     ) : (
                       <div className="relative h-10  rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -2746,7 +2815,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               maxlength="50"
                               id="middleName"
                               disabled={disabled}
-                              onChangeCapture={(e) => getMiddlename(e)}
+                              onChangeCapture={(e) =>  MNameValidation(e)}
+                              onInput={(e) => 
+                                getMiddlename(e)}
                               // onChange={(e) => {
                               //   setGeneralDetails({
                               //     ...generalDetails,
@@ -2763,6 +2834,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: false }}
                         />
+                            {<div className="text-red-500 pt-3 text-sm">
+                        {mNameValidationMessage}
+                      </div>}
                       </div>
                     )}
                     {babyField ? (
@@ -2784,13 +2858,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Last Name"
-                              onChangeCapture={(e) => getLastName(e)}
+                              onChangeCapture={(e) =>  LNameValidation(e)}
+                              onInput={(e) => 
+                                getLastName(e)}
                             />
                           )}
                           name="lastName"
                           control={control}
                           rules={{ required: false }}
                         />
+                           {<div className="text-red-500 pt-3 text-sm">
+                        {lNameValidationMessage}
+                      </div>}
                       </div>
                     ) : (
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -2812,18 +2891,23 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Last Name"
-                              onChangeCapture={(e) => getLastName(e)}
+                              onChangeCapture={(e) =>  LNameValidation(e)}
+                              onInput={(e) => 
+                                getLastName(e)}
                             />
                           )}
                           name="lastName"
                           control={control}
                           rules={{ required: true }}
                         />
+                           {<div className="text-red-500 pt-3 text-sm">
+                        {lNameValidationMessage}
+                      </div>}
                         {errors.lastName &&
                           errors.lastName.type === "required" && (
                             <p
                               role="alert"
-                              className="text-red-500 text-sm pt-3"
+                              className="text-red-500 text-sm"
                             >
                               Last Name is required
                             </p>
@@ -3575,6 +3659,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             placeholder="Mobile Number"
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             onChange={(e) => {
+                              MobileNumberValidation(e),
                               setGeneralDetails({
                                 ...generalDetails,
                                 altMobileNumber: e.target.value,
@@ -3587,6 +3672,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
+                      {<div className="text-red-500 pt-3 text-sm">
+                        {alternateNumberValidationMessage}
+                      </div>} 
                     </div>
                     {babyField ? (
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -4944,6 +5032,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 type="text"
                                 name="IdentificationNumber"
                                 id="IdentificationNumber"
+                                value={identificatioinNumber}
                                 placeholder="Identification Number"
                                 onChangeCapture={(e) => addressCheck(e)}
                                 autoComplete="IdentificationNumber"
@@ -6090,7 +6179,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 classNames(
                                   "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
                                   active
-                                    ? "hover:bg-indigo-600 text-white bg-gray-200"
+                                    ? "hover:bg-indigo-600 text-gray-900 bg-gray-200"
                                     : "text-gray-900 bg-gray-200"
                                 )
                               }
@@ -6115,12 +6204,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           ))}
                         </Combobox.Options>
                       </Combobox>
-
-                      {/* <p className="text-sm text-secondary-600 hover:text-secondary-900 pt-4 cursor-pointer"
-                          onClick={() => RemoveSponsorDetails()}
-                        >
-                          Clear Sponsor
-                        </p> */}
                     </div>
 
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -6153,12 +6236,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                    {console.log(employeeIdForSponsor, "employeeIdForSponsor")}
+                    {employeeIdForSponsor ?  <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="EmployeeId"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
                         Employee Id/Reference Id
+                        <span className="text-red-700">*</span>
                       </label>
                       <Controller
                         render={({ field }) => (
@@ -6174,9 +6259,45 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         )}
                         name="EmployeeId"
                         control={control}
-                        rules={{ required: false }}
+                        rules={{ required: true }}
                       />
-                    </div>
+                      {errors.EmployeeId &&
+                                errors.EmployeeId.type === "required" && (
+                                  <p
+                                    role="alert"
+                                    className="text-red-500 text-sm pt-3"
+                                  >
+                                    Employee Id is required
+                                  </p>
+                                )}
+                    </div> 
+                  : 
+                  <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                  <label
+                    htmlFor="EmployeeId"
+                    className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                  >
+                    Employee Id/Reference Id
+                  </label>
+                  <Controller
+                    render={({ field }) => (
+                      <input
+                        {...field}
+                        type="text"
+                        name="EmployeeId"
+                        id="EmployeeId"
+                        placeholder="EmployeeId"
+                        autoComplete="EmployeeId"
+                        className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                      />
+                    )}
+                    name="EmployeeId"
+                    control={control}
+                    rules={{ required: false }}
+                  />
+                </div>  
+                  }
+                   
                     <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
                       <label
                         htmlFor="documentName"
