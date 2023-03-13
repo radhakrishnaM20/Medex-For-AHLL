@@ -149,10 +149,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [ageDay, setAgeDay] = useState<any>();
   const [ageMonth, setAgeMonth] = useState<any>();
   const [ageYear, setAgeYear] = useState<any>();
-  const [alternateNumberValidationMessage, setAlternateNumberValidationMessage] = useState();
-  const [fNameValidationMessage, setFNameValidationMessage] = useState();
-  const [mNameValidationMessage, setMNameValidationMessage] = useState();
-  const [lNameValidationMessage, setLNameValidationMessage] = useState();
+  const [yearDob, setYearDob] = useState();
+  const [monthDob, setMonthDob] = useState();
+  const [dateDob, setDateDob] = useState();
   const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
   const [newDateSelected, setNewDateSelected] = useState(false);
   const [authenticatedDOB, setAuthenticatedDOB] = useState(false)
@@ -176,7 +175,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let bs64: any;
   //const [phoneNumber, setPhnNumber] = useState<any>();
   const webcamRef = useRef<Webcam>(null);
-  const [identificatioinNumber,setIdentificatioinNumber]=useState('')
+
 
   let dateValue: any = new Date();
   var birthDate: any;
@@ -332,14 +331,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             fullName: (schemaPassing?.appUserInfo?.title === undefined ? " " : schemaPassing?.appUserInfo?.title) + " " + (schemaPassing?.appUserInfo?.firstName === undefined ? " " : schemaPassing?.appUserInfo?.firstName) + " " + (schemaPassing?.appUserInfo?.middleName === undefined ? " " : schemaPassing?.appUserInfo?.middleName) + " " + (schemaPassing?.appUserInfo?.lastName === undefined ? " " : schemaPassing?.appUserInfo?.lastName),
             relation: router?.query?.relation
           }
-          if(addFamilyMember.medexUID === memberExist?.data?.familyTag?.family.medexID)
-          {
-            setAlertMessage("Family Member already added")
-            setAlertMessageStatus(true);
-          }else{
-            familyTag.push(addFamilyMember)
-          }
-          
+          familyTag.push(addFamilyMember)
           let familySchema = {
             medexUID: patient?.medexUID,
             appUserDisplayId: patient?.appUserDisplayId,
@@ -357,13 +349,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             fullName: (schemaPassing?.appUserInfo?.title === undefined ? " " : schemaPassing?.appUserInfo?.title) + " " + (schemaPassing?.appUserInfo?.firstName === undefined ? " " : schemaPassing?.appUserInfo?.firstName) + " " + (schemaPassing?.appUserInfo?.middleName === undefined ? " " : schemaPassing?.appUserInfo?.middleName) + " " + (schemaPassing?.appUserInfo?.lastName === undefined ? " " : schemaPassing?.appUserInfo?.lastName),
             relation: router?.query?.relation
           }
-          if(addFamilyMember.medexUID === memberExist?.data?.familyTag?.family.medexID)
-          {
-            setAlertMessage("Family Member already added")
-            setAlertMessageStatus(true);
-          }else{
-            familyTag.push(addFamilyMember)
-          }
+          familyTag.push(addFamilyMember)
           let familySchema = {
             medexUID: patient?.medexUID,
             appUserDisplayId: patient?.appUserDisplayId,
@@ -1743,6 +1729,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     if (
       e?.target?.value == "Dr" ||
+      e?.target?.value == "Master" ||
       e?.target?.value == "Baby"
     ) {
       generalDetails.gender = "";
@@ -1831,10 +1818,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return inv[c];
     }
   }
-  let value:any
 
   const addressValidation = (e: any) => {
-    setIdentificatioinNumber('')
     setAddressValue(e.target.value);
     // e.target.value == "Passport" ||
     if (
@@ -1859,7 +1844,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const addressCheck = (e: any) => {
-    setIdentificatioinNumber(e.target.value)
     validateAadharNumber(e);
 
     if (addressValue == "No ID Proof Available") {
@@ -2269,8 +2253,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
 
       if (ageYear <= 124 && ageDay >= 31 && e.target.value >= 11) {
-         setAgeMonth(0)
-         setAgeDay(0)
+        // setAgeMonth(e.target.value)
+        // setAgeDay(0)
         setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year")
         setOpen(true)
 
@@ -2296,22 +2280,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       console.log(ageYear, ageMonth, e.target.value, 'month year value')
       setAgeDay(e.target.value)
       calculateDOBByDay(e)
-      if (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31) {
+      if (ageYear <= 124 && ageMonth <= 12 && e.target.value <= 31) {
         ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31 ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
           setOpen(true), setAgeDay(0))
-      } else if (ageYear <= 125 && ageMonth >= 0 && e.target.value >= 0) {
+      } else if (ageYear <= 124 && ageMonth <= 12  && e.target.value >= 0) {
         setAgeMonth(0)
         setAgeDay(0)
         setTitleDatavalue("You cannot enter day value")
         setOpen(true)
-      } else if (ageYear <= 125 && e.target.value >= 0) {
-        setAgeMonth(0)
-        setAgeDay(0)
-        setTitleDatavalue("You cannot enter day value")
-        setOpen(true)
-
-
-      } else if (ageYear <= 124 && ageMonth <= 12 && e.target.value >= 0) {
+      
+      } else if (ageYear >= 125 && ageMonth >= 0 && e.target.value >= 0) {
         setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
         setOpen(true)
         setAgeDay(0)
@@ -2328,53 +2306,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       setTitleDatavalue("Days should not be more then 31"),
         setOpen(true)
-    }
-  }
-
-  const MobileNumberValidation = (e : any) => {
-    const regex = /^[0-9\b]+$/;
-    if (e.target.value === "" || regex.test(e.target.value)){
-      setAlternateNumberValidationMessage("");
-    }
-    else{
-      setAlternateNumberValidationMessage("Please Enter only Numbers");
-    }
-  }
-
-  const FNameValidation = (e : any) => {
-    //const regex = /^[0-9\b]+$/;
-    //const regex = /^[a-zA-Z' ]*$/
-    const regex = /^([^0-9]*)$/
-
-    if (e.target.value === "" || regex.test(e.target.value)){
-      setFNameValidationMessage("");
-    }
-    else{
-      setFNameValidationMessage("Numbers Not Allowed");
-    }
-  }
-  const LNameValidation = (e : any) => {
-    //const regex = /^[0-9\b]+$/;
-    //const regex = /^[a-zA-Z' ]*$/
-    const regex = /^([^0-9]*)$/
-
-    if (e.target.value === "" || regex.test(e.target.value)){
-      setLNameValidationMessage("");
-    }
-    else{
-      setLNameValidationMessage("Numbers Not Allowed");
-    }
-  }
-  const MNameValidation = (e : any) => {
-    //const regex = /^[0-9\b]+$/;
-    //const regex = /^[a-zA-Z' ]*$/
-    const regex = /^([^0-9]*)$/
-
-    if (e.target.value === "" || regex.test(e.target.value)){
-      setMNameValidationMessage("");
-    }
-    else{
-      setMNameValidationMessage("Numbers Not Allowed");
     }
   }
 
@@ -2603,7 +2534,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     key={gender}
                                     className="flex items-center"
                                   >
-                                    {console.log(userGender,'userGender')}
                                     <input
                                       {...field}
                                       id={gender}
@@ -2707,10 +2637,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               name="firstName"
                               maxlength="50"
                               pattern="^[a-zA-Z' ]*$"
-                              onChangeCapture={(e) =>  FNameValidation(e)}
-                              onInput={(e) => 
-                                getPatientName(e)
-                              }
+                              onChangeCapture={(e) => getPatientName(e)}
                               id="firstName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="First Name"
@@ -2720,9 +2647,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: false }}
                         />
-                         {<div className="text-red-500 pt-3 text-sm">
-                        {fNameValidationMessage}
-                      </div>}
                       </div>
                     ) : (
                       <>
@@ -2742,10 +2666,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 name="firstName"
                                 pattern="^[a-zA-Z' ]*$"
                                 maxLength="50"
-                                onChangeCapture={(e) =>  FNameValidation(e)}
-                                onInput={(e) => 
-                                  getPatientName(e)
-                                }
+                                onChangeCapture={(e) => getPatientName(e)}
                                 disabled={disabled}
                                 id="firstName"
                                 className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -2765,9 +2686,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 First Name is required
                               </p>
                             )}
-                            {<div className="text-red-500 pt-3 text-sm">
-                        {fNameValidationMessage}
-                      </div>}
                         </div>
                       </>
                     )}
@@ -2788,9 +2706,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               pattern="^[a-zA-Z' ]*$"
                               maxlength="50"
                               id="middleName"
-                              onChangeCapture={(e) =>  MNameValidation(e)}
-                              onInput={(e) => 
-                                getMiddlename(e)}
+                              onChangeCapture={(e) => getMiddlename(e)}
                               // onChange={(e) => {
                               //   setGeneralDetails({
                               //     ...generalDetails,
@@ -2807,9 +2723,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: false }}
                         />
-                        {<div className="text-red-500 pt-3 text-sm">
-                        {mNameValidationMessage}
-                      </div>}
                       </div>
                     ) : (
                       <div className="relative h-10  rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -2829,9 +2742,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               maxlength="50"
                               id="middleName"
                               disabled={disabled}
-                              onChangeCapture={(e) =>  MNameValidation(e)}
-                              onInput={(e) => 
-                                getMiddlename(e)}
+                              onChangeCapture={(e) => getMiddlename(e)}
                               // onChange={(e) => {
                               //   setGeneralDetails({
                               //     ...generalDetails,
@@ -2848,9 +2759,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: false }}
                         />
-                        {<div className="text-red-500 pt-3 text-sm">
-                        {mNameValidationMessage}
-                      </div>}
                       </div>
                     )}
                     {babyField ? (
@@ -2872,18 +2780,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Last Name"
-                              onChangeCapture={(e) =>  LNameValidation(e)}
-                              onInput={(e) => 
-                                getLastName(e)}
+                              onChangeCapture={(e) => getLastName(e)}
                             />
                           )}
                           name="lastName"
                           control={control}
                           rules={{ required: false }}
                         />
-                        {<div className="text-red-500 pt-3 text-sm">
-                        {lNameValidationMessage}
-                      </div>}
                       </div>
                     ) : (
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -2905,9 +2808,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Last Name"
-                              onChangeCapture={(e) =>   LNameValidation(e)}
-                              onInput={(e) => 
-                                getLastName(e)}
+                              onChangeCapture={(e) => getLastName(e)}
                             />
                           )}
                           name="lastName"
@@ -2923,11 +2824,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               Last Name is required
                             </p>
                           )}
-                          {<div className="text-red-500 pt-3 text-sm">
-                        {lNameValidationMessage}
-                      </div>}
                       </div>
                     )}
+
+
                     {router?.query?.prismUHId ? (
                       <div className="relative col-span-6 h-10  sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="flex justify-between w-full">
@@ -3117,167 +3017,167 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     )}
                     {console.log(babyField, 'baby field status')}
                     {babyField ? (
-                      <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-3 gap-6">
-                          {/* age */}
-                          <div className="flex -ml-3">
-                            <div className="col-span-6 sm:col-span-6 w-40 ">
-                              <label
-                                htmlFor="age"
-                                className="absolute -top-1 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                              >
-                                Years<span className="text-red-700">*</span>
-                              </label>
-                              <Controller
-                                render={({ field }) => (
-                                  <input
-                                    {...field}
-                                    type="text"
-                                    name="age"
-                                    maxLength={3}
-                                    placeholder="Age is years"
-                                    disabled={disabled || babyField}
-                                    max={new Date()}
-                                    id="age"
-                                    onChange={(e: any) => {
-                                      (e.target.value) <= 125 ? (setAgeYear(e.target.value),
-                                        calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
-                                          setOpen(true))
-                                    }}
+                       <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
+                       <div className="grid grid-cols-3 gap-6">
+                         {/* age */}
+                         <div className="flex -ml-3">
+                           <div className="col-span-6 sm:col-span-6 w-40 ">
+                             <label
+                               htmlFor="age"
+                               className="absolute -top-1 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                             >
+                               Years<span className="text-red-700">*</span>
+                             </label>
+                             <Controller
+                               render={({ field }) => (
+                                 <input
+                                   {...field}
+                                   type="text"
+                                   name="age"
+                                   maxLength={3}
+                                   placeholder="Age is years"
+                                   disabled={(disabled && babyField) ? disabled : true, isDateAuthentic }
+                                   max={new Date()}
+                                   id="age"
+                                   onChange={(e: any) => {
+                                     (e.target.value) <= 125 ? (setAgeYear(e.target.value),
+                                       calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
+                                         setOpen(true))
+                                   }}
 
-                                    className="block w-24	 placeholder:text-xs border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    // value={
-                                    //   ageYear >= 3 ? ageYear : 0
-                                    // }
-                                    value={!ageYear ? '' : ageYear}
-                                  // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
-                                  //   setOpen(true))}
-                                  // value={!ageYear ? '' : ageYear}
-                                  />
-                                )}
-                                name="age"
-                                control={control}
-                                rules={{ required: false }}
-                              />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-sm pt-3"
-                                >
-                                  Year is required
-                                </p>
-                              )}
-                            </div>
-                            <div className="w-40 col-span-6 sm:col-span-6 w-30">
-                              <label
-                                htmlFor="age"
-                                className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                              >
-                                Months<span className="text-red-700">*</span>
-                              </label>
-                              <Controller
-                                render={({ field }) => (
-                                  <div className="flex">
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      placeholder="Age in Months"
-                                      name="age"
-                                      disabled={disabled}
-                                      maxLength={2}
-                                      // onChange={(e: any) => {
-                                      //   setAgeMonth(e.target.value),
-                                      //     calculateDOBByMonth(e);
-                                      // }}
-                                      onChange={(e: any) => {
-                                        e.target.value <= 36 ? (setAgeMonth(e.target.value),
-                                          calculateDOBByMonth(e)) : (setTitleDatavalue("Months should not be more then 36"),
-                                            setOpen(true))
-                                      }}
-                                      id="age"
-                                      className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      // value={
-                                      //   ageYear > 3
-                                      //     ? ageMonth
-                                      //     : ageMonth >= 3 && ageYear < 3
-                                      //       ? ageMonth 
-                                      //       : 0
-                                      // }
-                                      value={!ageMonth ? '' : ageMonth}
-                                    // value={!ageMonth ? '' : ageMonth}
-                                    />
-                                  </div>
-                                )}
-                                name="age"
-                                control={control}
-                                rules={{ required: false }}
-                              />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-sm pt-3"
-                                >
-                                  Month is required
-                                </p>
-                              )}
-                            </div>
-                            <div className="w-40 col-span-6 sm:col-span-6 w-24">
-                              <label
-                                htmlFor="age"
-                                className="absolute -top-1 ml-2 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                              >
-                                Days<span className="text-red-700">*</span>
-                              </label>
-                              <Controller
-                                render={({ field }) => (
-                                  <div className="flex">
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      disabled={disabled}
-                                      name="age"
-                                      maxLength={2}
-                                      placeholder="Age in Days"
-                                      // onChange={(e: any) => {
-                                      //   setAgeDay(e.target.value),
-                                      //     calculateDOBByDay(e);
-                                      // }}
-                                      onChange={(e: any) => {
-                                        e.target.value <= 90 ? (setAgeDay(e.target.value),
-                                          calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 90"),
-                                            setOpen(true))
-                                      }}
-                                      id="age"
-                                      className="block w-24	 placeholder:text-xs ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      // value={
-                                      //   ageYear > 3
-                                      //     ? 0
-                                      //     : ageMonth >= 3 && ageYear < 3
-                                      //       ? ageDay - ageMonth * 30 
-                                      //       : ageDay > 0 && ageYear < 3
-                                      //         ? ageDay 
-                                      //         : 0
-                                      // }
-                                      value={!ageDay ? '' : ageDay}
-                                    />
-                                  </div>
-                                )}
-                                name="age"
-                                control={control}
-                                rules={{ required: false }}
-                              />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-sm pt-3"
-                                >
-                                  Day is required
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
+                                   className="block w-24	 placeholder:text-xs border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                   // value={
+                                   //   ageYear >= 3 ? ageYear : 0
+                                   // }
+                                   value={ageYear ? 0 : ''}
+                                 // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
+                                 //   setOpen(true))}
+                                 // value={!ageYear ? '' : ageYear}
+                                 />
+                               )}
+                               name="age"
+                               control={control}
+                               rules={{ required: false }}
+                             />
+                             {errors.age && errors.age.type === "required" && (
+                               <p
+                                 role="alert"
+                                 className="text-red-500 text-sm pt-3"
+                               >
+                                 Year is required
+                               </p>
+                             )}
+                           </div>
+                           <div className="w-40 col-span-6 sm:col-span-6 w-30">
+                             <label
+                               htmlFor="age"
+                               className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                             >
+                               Months<span className="text-red-700">*</span>
+                             </label>
+                             <Controller
+                               render={({ field }) => (
+                                 <div className="flex">
+                                   <input
+                                     {...field}
+                                     type="text"
+                                     placeholder="Age in Months"
+                                     name="age"
+                                     disabled={disabled ? disabled : true, isDateAuthentic}
+                                     maxLength={2}
+                                     // onChange={(e: any) => {
+                                     //   setAgeMonth(e.target.value),
+                                     //     calculateDOBByMonth(e);
+                                     // }}
+                                     onChange={(e: any) => {
+                                       e.target.value <= 36 ? (setAgeMonth(e.target.value),
+                                         calculateDOBByMonth(e)) : (setTitleDatavalue("Months should not be more then 36"),
+                                           setOpen(true))
+                                     }}
+                                     id="age"
+                                     className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                     // value={
+                                     //   ageYear > 3
+                                     //     ? ageMonth
+                                     //     : ageMonth >= 3 && ageYear < 3
+                                     //       ? ageMonth 
+                                     //       : 0
+                                     // }
+                                     value={!ageMonth ? '' : ageMonth}
+                                   // value={!ageMonth ? '' : ageMonth}
+                                   />
+                                 </div>
+                               )}
+                               name="age"
+                               control={control}
+                               rules={{ required: false }}
+                             />
+                             {errors.age && errors.age.type === "required" && (
+                               <p
+                                 role="alert"
+                                 className="text-red-500 text-sm pt-3"
+                               >
+                                 Month is required
+                               </p>
+                             )}
+                           </div>
+                           <div className="w-40 col-span-6 sm:col-span-6 w-24">
+                             <label
+                               htmlFor="age"
+                               className="absolute -top-1 ml-2 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                             >
+                               Days<span className="text-red-700">*</span>
+                             </label>
+                             <Controller
+                               render={({ field }) => (
+                                 <div className="flex">
+                                   <input
+                                     {...field}
+                                     type="text"
+                                     disabled={disabled ? disabled : true, isDateAuthentic}
+                                     name="age"
+                                     maxLength={2}
+                                     placeholder="Age in Days"
+                                     // onChange={(e: any) => {
+                                     //   setAgeDay(e.target.value),
+                                     //     calculateDOBByDay(e);
+                                     // }}
+                                     onChange={(e: any) => {
+                                       e.target.value <= 90 ? (setAgeDay(e.target.value),
+                                         calculateDOBByDay(e)) : (setTitleDatavalue("Days should not be more then 90"),
+                                           setOpen(true))
+                                     }}
+                                     id="age"
+                                     className="block w-24	 placeholder:text-xs ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                     // value={
+                                     //   ageYear > 3
+                                     //     ? 0
+                                     //     : ageMonth >= 3 && ageYear < 3
+                                     //       ? ageDay - ageMonth * 30 
+                                     //       : ageDay > 0 && ageYear < 3
+                                     //         ? ageDay 
+                                     //         : 0
+                                     // }
+                                     value={!ageDay ? '' : ageDay}
+                                   />
+                                 </div>
+                               )}
+                               name="age"
+                               control={control}
+                               rules={{ required: false }}
+                             />
+                             {errors.age && errors.age.type === "required" && (
+                               <p
+                                 role="alert"
+                                 className="text-red-500 text-sm pt-3"
+                               >
+                                 Day is required
+                               </p>
+                             )}
+                           </div>
+                         </div>
+                       </div>
+                     </div>
                     ) : isThreeYearsOlder ?
                       <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
@@ -3297,7 +3197,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     type="text"
                                     name="age"
                                     maxLength={3}
-                                    disabled={disabled || isDateAuthentic ? disabled : true}
+                                    disabled={disabled || isDateAuthentic}
                                     placeholder="Age is years"
                                     //disabled={disabled ? disabled : true}
                                     id="age"
@@ -3345,7 +3245,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic ? disabled : true}
+                                      disabled={disabled || isDateAuthentic}
                                       //disabled={disabled ? disabled : true}
                                       maxLength={2}
                                       // onChange={(e: any) => {
@@ -3394,7 +3294,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       type="text"
                                       //disabled={disabled ? disabled : true}
                                       name="age"
-                                      disabled={disabled || isDateAuthentic ? disabled : true}
+                                      disabled={disabled || isDateAuthentic}
                                       maxLength={2}
                                       placeholder="Age in Days"
                                       // onChange={(e: any) => {
@@ -3452,7 +3352,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age in years"
-                                    disabled={disabled || isDateAuthentic ? disabled : true}
+                                    disabled={disabled || isDateAuthentic}
                                     id="age"
                                     onChange={(e: any) => {
                                       e.target.value <= 125 ? (setAgeYear(e.target.value),
@@ -3498,7 +3398,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic ? disabled : true}
+                                      disabled={disabled || isDateAuthentic}
                                       // maxLength={2}
                                       placeholder="Age in Months"
                                       // onChange={(e: any) => {
@@ -3547,7 +3447,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic ? disabled : true}
+                                      disabled={disabled || isDateAuthentic}
                                       maxLength={2}
                                       placeholder="Age in Days"
                                       // onChange={(e: any) => {
@@ -3671,7 +3571,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             placeholder="Mobile Number"
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             onChange={(e) => {
-                              MobileNumberValidation(e),
                               setGeneralDetails({
                                 ...generalDetails,
                                 altMobileNumber: e.target.value,
@@ -3684,9 +3583,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
-                      {<div className="text-red-500 pt-3 text-sm">
-                        {alternateNumberValidationMessage}
-                      </div>}
                     </div>
                     {babyField ? (
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -5044,7 +4940,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 type="text"
                                 name="IdentificationNumber"
                                 id="IdentificationNumber"
-                                value={identificatioinNumber}
                                 placeholder="Identification Number"
                                 onChangeCapture={(e) => addressCheck(e)}
                                 autoComplete="IdentificationNumber"
