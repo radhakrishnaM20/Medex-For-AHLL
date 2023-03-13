@@ -1767,6 +1767,34 @@ const BillActionCenter = ({
         approvalHierarchyId = res?.data?.approvalHierarchyLog;
       });
 
+      var data: any = {
+        customerName: ApiData?.customerInfo?.fullName,
+        customerGender: ApiData?.customerInfo?.gender,
+        customerUhid: ApiData?.customerInfo?.appUserDisplayId,
+        customerMobile: ApiData?.customerInfo?.phone,
+        customerEmail: ApiData?.customerInfo?.email,
+        customerAdress: ApiData?.customerInfo?.address,
+        email: approverEmailId,
+        approvalHierarchyId: approvalHierarchyId,
+        approvalLog: [],
+        baseUrlRoute: "",
+
+        orderInfo: {
+          orderID: ApiData?.orderId,
+          orderDisplayID: ApiData?.orderDisplayId,
+          orderType: ApiData?.orderType,
+          orderStatus: ApiData?.status,
+
+          valueTransferLineItems: [],
+
+          lineItems: [],
+
+          totalAmount: ApiData?.totalAmount,
+          amountSponsored: ApiData?.employerToPay,
+        },
+      };
+
+
       let valueTransferSource = ` <!DOCTYPE html>
       <html>      
        <body>
@@ -1935,36 +1963,11 @@ const BillActionCenter = ({
        
       </html>`;
 
-      var data: any = {
-        customerName: ApiData?.customerInfo?.fullName,
-        customerGender: ApiData?.customerInfo?.gender,
-        customerUhid: ApiData?.customerInfo?.appUserDisplayId,
-        customerMobile: ApiData?.customerInfo?.phone,
-        customerEmail: ApiData?.customerInfo?.email,
-        customerAdress: ApiData?.customerInfo?.address,
-        email: approverEmailId,
-        approvalHierarchyId: approvalHierarchyId,
-        approvalLog: [],
-        baseUrlRoute: "",
-
-        orderInfo: {
-          orderID: ApiData?.orderId,
-          orderDisplayID: ApiData?.orderDisplayId,
-          orderType: ApiData?.orderType,
-          orderStatus: ApiData?.status,
-
-          valueTransferLineItems: [],
-
-          lineItems: [],
-
-          totalAmount: ApiData?.totalAmount,
-          amountSponsored: ApiData?.employerToPay,
-        },
-      };
-
+      console.log(process.env.NEXT_PUBLIC_AUTH0_ORIGIN ,"process.env.NEXT_PUBLIC_AUTH0_ORIGIN ")
       if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app") {
         data.baseUrlRoute = "approvalEmail.html"
       } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
+        console.log('setting the data for base url')
         data.baseUrlRoute = "approvalEmailDemo.html"
       }
 
@@ -2081,6 +2084,56 @@ const BillActionCenter = ({
         approvalHierarchyId = res?.data?.approvalHierarchyLog;
       });
 
+      var data: any = {
+        customerName: ApiData?.customerInfo?.fullName,
+        customerAge: ApiData?.customerInfo?.age,
+        customerGender: ApiData?.customerInfo?.gender,
+        customerUhid: ApiData?.customerInfo?.appUserDisplayId,
+        customerMobile: ApiData?.customerInfo?.phone,
+        customerEmail: ApiData?.customerInfo?.email,
+        customerAdress: ApiData?.customerInfo?.address,
+        email: approverEmailId,
+        approvalHierarchyId: approvalHierarchyId,
+        approvalLog: [],
+
+        orderInfo: {
+          orderID: ApiData?.orderId,
+          orderDisplayID: ApiData?.orderDisplayId,
+          orderType: ApiData?.orderType,
+          orderStatus: ApiData?.status,
+          billNo: invoiceApiData?.invoiceDisplayId,
+
+          cancellationReason: ApiData?.cancelInfo?.cancelReason,
+          cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
+
+          valueTransferLineItems: [],
+
+          lineItems: [],
+
+          totalAmount: ApiData?.totalAmount,
+          afterDiscountAmount: ApiData?.totalAfterDiscount,
+          amountSponsored: ApiData?.employerToPay,
+          amountPaid: ApiData?.totalPaidAmount,
+          amountDue: ApiData?.customerToPay,
+          refundableAmount: ApiData?.refundableAmount,
+          taxAmount: ApiData?.taxAfterDiscount
+            ? ApiData?.taxAfterDiscount
+            : ApiData?.taxAmount
+              ? ApiData?.taxAmount
+              : 0,
+        },
+      };
+
+
+      
+
+      if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app") {
+        data.baseUrlRoute = "approvalEmail.html"
+      } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
+        data.baseUrlRoute = "approvalEmailDemo.html"
+      }
+
+
       let valueTransferSource = ` <!DOCTYPE html>
       <html>
         <script>
@@ -2102,7 +2155,7 @@ const BillActionCenter = ({
       
        <body>
        <div style="float: right; margin-right:10px; margin-top:20px">
-       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
        border: none;
         color: white;
         padding: 10px 25px;
@@ -2259,7 +2312,7 @@ const BillActionCenter = ({
       </table>
         
           <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
           border: none;
            color: white;
            padding: 10px 25px;
@@ -2274,52 +2327,6 @@ const BillActionCenter = ({
        </body>
        
       </html>`;
-
-      var data: any = {
-        customerName: ApiData?.customerInfo?.fullName,
-        customerAge: ApiData?.customerInfo?.age,
-        customerGender: ApiData?.customerInfo?.gender,
-        customerUhid: ApiData?.customerInfo?.appUserDisplayId,
-        customerMobile: ApiData?.customerInfo?.phone,
-        customerEmail: ApiData?.customerInfo?.email,
-        customerAdress: ApiData?.customerInfo?.address,
-        email: approverEmailId,
-        approvalHierarchyId: approvalHierarchyId,
-        approvalLog: [],
-
-        orderInfo: {
-          orderID: ApiData?.orderId,
-          orderDisplayID: ApiData?.orderDisplayId,
-          orderType: ApiData?.orderType,
-          orderStatus: ApiData?.status,
-          billNo: invoiceApiData?.invoiceDisplayId,
-
-          cancellationReason: ApiData?.cancelInfo?.cancelReason,
-          cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
-
-          valueTransferLineItems: [],
-
-          lineItems: [],
-
-          totalAmount: ApiData?.totalAmount,
-          afterDiscountAmount: ApiData?.totalAfterDiscount,
-          amountSponsored: ApiData?.employerToPay,
-          amountPaid: ApiData?.totalPaidAmount,
-          amountDue: ApiData?.customerToPay,
-          refundableAmount: ApiData?.refundableAmount,
-          taxAmount: ApiData?.taxAfterDiscount
-            ? ApiData?.taxAfterDiscount
-            : ApiData?.taxAmount
-              ? ApiData?.taxAmount
-              : 0,
-        },
-      };
-
-      if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app") {
-        data.baseUrlRoute = "approvalEmail.html"
-      } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
-        data.baseUrlRoute = "approvalEmailDemo.html"
-      }
 
       console.log(data, "data passing to email in else");
       console.log(ApiData, "api data for value transfer");

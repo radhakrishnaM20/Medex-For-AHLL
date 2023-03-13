@@ -245,6 +245,10 @@ class CONFIG {
           campByCampId:"camp/campDetailsByCampId",
           getAgreementsByCampId:"camp/agreementsByCampId"
         },
+        radiology:{
+          createRadiologyOrder:'Radiology/create',
+          getRadiologyOrders:'Radiology/getAllRadiologyOrders',
+        }
 
 
       }
