@@ -730,13 +730,13 @@ function MedeXAppShell({
               </div>
             </div>
 
-            <main className="flex-1 overflow-scroll w-full">{children}</main>
+            <main className="flex-1 w-full">{children}</main>
           </Popover>
         </div>
       </div>
     </div>
   ) : (
-    <main className="w-full flex-1 overflow-scroll">{children}</main>
+    <main className="w-full flex-1">{children}</main>
   );
 }
 
