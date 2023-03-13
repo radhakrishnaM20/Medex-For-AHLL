@@ -2152,8 +2152,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
 
 
-  const CalculateDOB = () => {
-    console.log("inside  calculateDOB")
+  const CalculateDOB = (ageYear,ageMonth,ageDay) => {
+
+    console.log("inside  calculateDOB",ageYear,ageMonth,ageDay)
     birthDate = moment().subtract(ageYear, 'years').subtract(ageMonth, 'month').subtract(ageDay, 'days')
     setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix() });
     const date = dateNewc(
@@ -2171,10 +2172,26 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (ageYear?.length && ageMonth?.length && ageDay?.length) {
       console.log("inside useeffect", ageYear, ageMonth, ageDay)
       setNewDateSelected(true)
-      CalculateDOB()
+      CalculateDOB(ageYear,ageMonth,ageDay)
       setAuthenticatedDOB(false)
     } else {
       setAuthenticatedDOB(true)
+    }
+    if(ageDay==90 ){
+      console.log('coning in conditon of if')
+      const year=new Date().getFullYear()
+      console.log(year,'year in inf')
+
+      //minus 90 days from this month and date get the month result
+
+
+
+      setAgeMonth(0)
+      setAgeYear(0)
+
+      CalculateDOB(0,1,5)
+
+
     }
 
     //}
@@ -2366,12 +2383,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (e.target.value <= 90) {
       const daysValues = e.target.value;
       console.log("dddddd", daysValues);
-      if (daysValues <= 90) {
+
         let monthValue = 0
         // setAgeMonth(monthValue);
         setAgeDay(daysValues);
         // setAgeYear(0);
-      }
+
       // else {
       //   const monthsValues = Math.floor(daysValues / 30);
       //   console.log("dddddd", monthsValues)
