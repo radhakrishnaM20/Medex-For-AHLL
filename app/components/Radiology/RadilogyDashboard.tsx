@@ -4,6 +4,7 @@ import { paginateIndex } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import Fuse from "fuse.js";
 import router from 'next/router'
+import radiologyService from "../../services/radiology.service";
 
 function RadilogyDashboard() {
   const [loading, setLoading] = useState(false);
@@ -36,6 +37,8 @@ function RadilogyDashboard() {
   );
 
 
+
+
   const mapOrderDate = (orderDate: any) => {
     let ts: any = orderDate;
 
@@ -55,7 +58,7 @@ function RadilogyDashboard() {
 
   const filterOrderByName = (e: any,searchKey:string) => {
 
-    if(searchKey=="labNumber"){
+    if(searchKey=="mrNumber"){
         setLabNumber(e.target.value)
     }else{
         setPatientName(e.target.value)
@@ -92,313 +95,17 @@ function RadilogyDashboard() {
     setRadiologyDataByFilter(radiologyData)
   }
 
-  const tempRadiologyCollection: any = [
-    {
-      radiologyItemId: "456",
-      status: "open",
-      orderInfo: {
-        orderId: "8234234asf9",
-        orderDisplayId: 545242,
-        orderType: {
-          RETAIL: "retail",
-        },
-        orderClosedAt: 2342424523,
-      },
-      visitId: "e343242423",
-      labNumber:23423423,
-      fulfillmentId: "234234nl234234",
-      fulfillmentDisplayId: 2342342,
-      clientId: 2342342,
-      facilityInfo: {
-        facilityId: 23423423,
-        facilityName: "Kondapur Facility",
-        facilityType: "Kondapur",
-      },
-      customerInfo: {
-        medexUID: "medex-342342",
-        appUserId: "app-101",
-        appUserDisplayId: 23423423,
-        fullName: "Anusha",
-        dobInEpoch: 23423423,
-        gender: "Male",
-        email: "niteshtagadghar3@gmail.com",
-        phone: 8431185185,
-        address: "Hyderabad",
-        uhid: "234234nlk",
-      },
-      createdAt: 1678356485,
-      sku: {
-        itemId: "sku|b9b2e3dc-c7e8-478c-bb76-a7f20f2d5aae",
-        itemName: "INTRA_ORALPERIAPICAL_RADIOGRAPH",
-        itemCode: "RADIOGRAPHY - INTRA ORAL PERIAPICAL",
-        itemDescription: "radiology",
-        itemType: "radiology",
-        serviceType: "radiology",
-        sampleTypeInfo: {
-          sampleTypeId: "",
-          sampleTypeName: "",
-        },
-        departmentInfo: {
-          departmentId: "department|ce7810f0-3d05-49e9-bc91-ea2981ae366a",
-          departmentName: "Dental",
-        },
-        isHomeCollection: false,
-        inclusions: [],
-        status: "created",
-        statusLog: [],
-        unitPrice: 200,
-        price: 200,
-        priceAfterDiscount: 200,
-        quantity: 1,
-        group: {
-          groupId: "medex_sku_group|7613744b-0add-4310-8e8c-7ce5050d375b",
-          groupName: "Dental Procedure",
-          sacNumber: "",
-        },
-        subGroup: {
-          subGroupId:
-            "medex_sku_sub_group|49dc2bab-0f3f-4819-a814-26e4f6a8ad47",
-          subGroupName: "DENTAL XRAY",
-        },
-        isConsentRequired: false,
-        isCombinedTest: false,
-        remarks: "remarks",
-        isCancelled: false, // Remove this, As we are maintaining status for each line item
-        rateCardInfo: {
-          rateCardId: "medex_rateCard|55e6dfb5-e973-4564-b7e4-e70c50b627d0",
-          rateCardName: "Kondapur ratecard",
-        },
-        careProviderInfo: {
-          careProviderId: "",
-          careProviderName: "",
-          specialityInfo: {
-            specialityId: "",
-            specialityName: "",
-          },
-          visitType: "new",
-        },
-        discountInfo: {
-          isDiscountApplicable: false,
-          discountPercent: 0,
-        },
-        targetFacilityInfo: {
-          facilityId: "medex_facility|ea8105fb-69a4-4d8a-956e-dd8c15129d9b",
-          facilityName: "Kondapur",
-        },
-        checked: false,
-        taxAmount: 0,
-        taxAfterDiscount: 0,
-        netValue: 200, //total amount including tax ,without discount.
-        totalAfterDiscount: 200, //total amount including tax, with discount.
-      },
-      notes: "notes",
-    },
-    {
-      radiologyItemId: "456",
-      status: "open",
-      orderInfo: {
-        orderId: "8234234asf9",
-        orderDisplayId: 545242,
-        orderType: {
-          RETAIL: "retail",
-        },
-        orderClosedAt: 2342424523,
-      },
-      visitId: "e343242423",
-      labNumber:234234255,
-      fulfillmentId: "234234nl234234",
-      fulfillmentDisplayId: 2342342,
-      clientId: 2342342,
-      facilityInfo: {
-        facilityId: 23423423,
-        facilityName: "Kondapur Facility",
-        facilityType: "Kondapur",
-      },
-      customerInfo: {
-        medexUID: "medex-342342",
-        appUserId: "app-101",
-        appUserDisplayId: 23423423,
-        fullName: "Nitesh Tagadghar",
-        dobInEpoch: 23423423,
-        gender: "Male",
-        email: "niteshtagadghar3@gmail.com",
-        phone: 8431185185,
-        address: "Hyderabad",
-        uhid: "234234nlk",
-      },
-      createdAt: 1678356485,
-      sku: {
-        itemId: "sku|b9b2e3dc-c7e8-478c-bb76-a7f20f2d5aae",
-        itemName: "INTRA_ORALPERIAPICAL_RADIOGRAPH",
-        itemCode: "RADIOGRAPHY - INTRA ORAL PERIAPICAL",
-        itemDescription: "radiology",
-        itemType: "radiology",
-        serviceType: "radiology",
-        sampleTypeInfo: {
-          sampleTypeId: "",
-          sampleTypeName: "",
-        },
-        departmentInfo: {
-          departmentId: "department|ce7810f0-3d05-49e9-bc91-ea2981ae366a",
-          departmentName: "Dental",
-        },
-        isHomeCollection: false,
-        inclusions: [],
-        status: "created",
-        statusLog: [],
-        unitPrice: 200,
-        price: 200,
-        priceAfterDiscount: 200,
-        quantity: 1,
-        group: {
-          groupId: "medex_sku_group|7613744b-0add-4310-8e8c-7ce5050d375b",
-          groupName: "Dental Procedure",
-          sacNumber: "",
-        },
-        subGroup: {
-          subGroupId:
-            "medex_sku_sub_group|49dc2bab-0f3f-4819-a814-26e4f6a8ad47",
-          subGroupName: "DENTAL XRAY",
-        },
-        isConsentRequired: false,
-        isCombinedTest: false,
-        remarks: "remarks",
-        isCancelled: false, // Remove this, As we are maintaining status for each line item
-        rateCardInfo: {
-          rateCardId: "medex_rateCard|55e6dfb5-e973-4564-b7e4-e70c50b627d0",
-          rateCardName: "Kondapur ratecard",
-        },
-        careProviderInfo: {
-          careProviderId: "",
-          careProviderName: "",
-          specialityInfo: {
-            specialityId: "",
-            specialityName: "",
-          },
-          visitType: "new",
-        },
-        discountInfo: {
-          isDiscountApplicable: false,
-          discountPercent: 0,
-        },
-        targetFacilityInfo: {
-          facilityId: "medex_facility|ea8105fb-69a4-4d8a-956e-dd8c15129d9b",
-          facilityName: "Kondapur",
-        },
-        checked: false,
-        taxAmount: 0,
-        taxAfterDiscount: 0,
-        netValue: 200, //total amount including tax ,without discount.
-        totalAfterDiscount: 200, //total amount including tax, with discount.
-      },
-      notes: "notes",
-    },
-    {
-      radiologyItemId: "456",
-      status: "open",
-      orderInfo: {
-        orderId: "8234234asf9",
-        orderDisplayId: 545242,
-        orderType: {
-          RETAIL: "retail",
-        },
-        orderClosedAt: 2342424523,
-      },
-      visitId: "e343242423",
-      labNumber:90882734,
-      fulfillmentId: "234234nl234234",
-      fulfillmentDisplayId: 2342342,
-      clientId: 2342342,
-      facilityInfo: {
-        facilityId: 23423423,
-        facilityName: "Kondapur Facility",
-        facilityType: "Kondapur",
-      },
-      customerInfo: {
-        medexUID: "medex-342342",
-        appUserId: "app-101",
-        appUserDisplayId: 23423423,
-        fullName: "Rajat",
-        dobInEpoch: 23423423,
-        gender: "Male",
-        email: "niteshtagadghar3@gmail.com",
-        phone: 8431185185,
-        address: "Hyderabad",
-        uhid: "234234nlk",
-      },
-      createdAt: 1678356485,
-      sku: {
-        itemId: "sku|b9b2e3dc-c7e8-478c-bb76-a7f20f2d5aae",
-        itemName: "INTRA_ORALPERIAPICAL_RADIOGRAPH",
-        itemCode: "RADIOGRAPHY - INTRA ORAL PERIAPICAL",
-        itemDescription: "radiology",
-        itemType: "radiology",
-        serviceType: "radiology",
-        sampleTypeInfo: {
-          sampleTypeId: "",
-          sampleTypeName: "",
-        },
-        departmentInfo: {
-          departmentId: "department|ce7810f0-3d05-49e9-bc91-ea2981ae366a",
-          departmentName: "Dental",
-        },
-        isHomeCollection: false,
-        inclusions: [],
-        status: "created",
-        statusLog: [],
-        unitPrice: 200,
-        price: 200,
-        priceAfterDiscount: 200,
-        quantity: 1,
-        group: {
-          groupId: "medex_sku_group|7613744b-0add-4310-8e8c-7ce5050d375b",
-          groupName: "Dental Procedure",
-          sacNumber: "",
-        },
-        subGroup: {
-          subGroupId:
-            "medex_sku_sub_group|49dc2bab-0f3f-4819-a814-26e4f6a8ad47",
-          subGroupName: "DENTAL XRAY",
-        },
-        isConsentRequired: false,
-        isCombinedTest: false,
-        remarks: "remarks",
-        isCancelled: false, // Remove this, As we are maintaining status for each line item
-        rateCardInfo: {
-          rateCardId: "medex_rateCard|55e6dfb5-e973-4564-b7e4-e70c50b627d0",
-          rateCardName: "Kondapur ratecard",
-        },
-        careProviderInfo: {
-          careProviderId: "",
-          careProviderName: "",
-          specialityInfo: {
-            specialityId: "",
-            specialityName: "",
-          },
-          visitType: "new",
-        },
-        discountInfo: {
-          isDiscountApplicable: false,
-          discountPercent: 0,
-        },
-        targetFacilityInfo: {
-          facilityId: "medex_facility|ea8105fb-69a4-4d8a-956e-dd8c15129d9b",
-          facilityName: "Kondapur",
-        },
-        checked: false,
-        taxAmount: 0,
-        taxAfterDiscount: 0,
-        netValue: 200, //total amount including tax ,without discount.
-        totalAfterDiscount: 200, //total amount including tax, with discount.
-      },
-      notes: "notes",
-    },
-    
-  ];
+
+
+  const getRadiologyOrders=async()=>{
+    const getCollection=await radiologyService.getRadiologyOrders()
+    console.log(getCollection?.data?.getCollection,'getCollection')
+    setRadiologyDataByFilter(getCollection?.data?.getCollection)
+    setRadiologyData(getCollection?.data?.getCollection)
+  }
 
   useEffect(() => {
-    setRadiologyDataByFilter(tempRadiologyCollection);
-    setRadiologyData(tempRadiologyCollection)
+    getRadiologyOrders()
   }, []);
 
   const routeToRadiology=()=>{
@@ -428,7 +135,7 @@ function RadilogyDashboard() {
             <input
               value={labNumber}
               className="max-w-sm w-80 focus:ring-primary-500 r h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              onChange={(e) => filterOrderByName(e,"labNumber")}
+              onChange={(e) => filterOrderByName(e,"mrNumber")}
               type="text"
             />
           </div>
@@ -531,11 +238,12 @@ function RadilogyDashboard() {
                 {currentPostInPage?.length &&
                   currentPostInPage?.map((item: any, idx: any) => (
                     <tr key={idx}>
+                      {console.log(item,'item details')}
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.labNumber}
+                        {item?.mrNumber}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item.visitId}

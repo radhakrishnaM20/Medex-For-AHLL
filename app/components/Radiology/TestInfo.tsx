@@ -1,6 +1,14 @@
 import React from "react";
 
 function TestInfo() {
+  const conductionStatus = [
+    "Patient Arrived",
+    "Conduction completed",
+    "Scheduled for transcriptionist",
+    "Report in Progress",
+    "Report Completed",
+    "Validated",
+  ];
   return (
     <div>
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
@@ -29,12 +37,14 @@ function TestInfo() {
                       id=""
                       className="z-10 cursor-pointer  bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
                     >
-                      <option value="" hidden>
+                      <option value=""  hidden>
                         Select
                       </option>
-                      <option value="">1</option>
-                      <option value="">2</option>
-                      <option value="">3</option>
+                      {conductionStatus?.map((status:any)=>
+                         <option >
+                         {status}
+                       </option>
+                      )}
                     </select>
                   </td>
                 </tr>
@@ -48,7 +58,7 @@ function TestInfo() {
                       className="z-10 cursor-pointer  bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
                     >
                       <option value="" hidden>
-                        Select
+                        Select Template
                       </option>
                       <option value="">1</option>
                       <option value="">2</option>
@@ -61,7 +71,6 @@ function TestInfo() {
           </div>
         </div>
       </div>
-     
     </div>
   );
 }
