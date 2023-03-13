@@ -152,6 +152,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [yearDob, setYearDob] = useState();
   const [monthDob, setMonthDob] = useState();
   const [dateDob, setDateDob] = useState();
+  const [alternateNumberValidationMessage, setAlternateNumberValidationMessage] = useState();
+  const [fNameValidationMessage, setFNameValidationMessage] = useState();
+  const [mNameValidationMessage, setMNameValidationMessage] = useState();
+  const [lNameValidationMessage, setLNameValidationMessage] = useState();
+  const [identificatioinNumber,setIdentificatioinNumber]=useState('')
   const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
   const [newDateSelected, setNewDateSelected] = useState(false);
   const [authenticatedDOB, setAuthenticatedDOB] = useState(false)
@@ -1296,9 +1301,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       if (schemaData?.appUserInfo?.title == "Dr") {
         setGender(schemaData?.appUserInfo?.gender);
       }
-      if (schemaData?.appUserInfo?.title == "Master") {
-        setGender(schemaData?.appUserInfo?.gender);
-      }
+      // if (schemaData?.appUserInfo?.title == "Master") {
+      //   setGender(schemaData?.appUserInfo?.gender);
+      // }
 
 
       //setGender(schemaData?.appUserInfo?.gender);
@@ -1729,7 +1734,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     if (
       e?.target?.value == "Dr" ||
-      e?.target?.value == "Master" ||
       e?.target?.value == "Baby"
     ) {
       generalDetails.gender = "";
@@ -1819,7 +1823,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
+  let value:any
+
   const addressValidation = (e: any) => {
+    setIdentificatioinNumber('')
     setAddressValue(e.target.value);
     // e.target.value == "Passport" ||
     if (
@@ -1844,6 +1851,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const addressCheck = (e: any) => {
+    setIdentificatioinNumber(e.target.value)
     validateAadharNumber(e);
 
     if (addressValue == "No ID Proof Available") {
@@ -2309,6 +2317,53 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
+  const MobileNumberValidation = (e : any) => {
+    const regex = /^[0-9\b]+$/;
+    if (e.target.value === "" || regex.test(e.target.value)){
+      setAlternateNumberValidationMessage("");
+    }
+    else{
+      setAlternateNumberValidationMessage("Please Enter only Numbers");
+    }
+  }
+
+  const FNameValidation = (e : any) => {
+    //const regex = /^[0-9\b]+$/;
+    //const regex = /^[a-zA-Z' ]*$/
+    const regex = /^([^0-9]*)$/
+
+    if (e.target.value === "" || regex.test(e.target.value)){
+      setFNameValidationMessage("");
+    }
+    else{
+      setFNameValidationMessage("Numbers Not Allowed");
+    }
+  }
+  const LNameValidation = (e : any) => {
+    //const regex = /^[0-9\b]+$/;
+    //const regex = /^[a-zA-Z' ]*$/
+    const regex = /^([^0-9]*)$/
+
+    if (e.target.value === "" || regex.test(e.target.value)){
+      setLNameValidationMessage("");
+    }
+    else{
+      setLNameValidationMessage("Numbers Not Allowed");
+    }
+  }
+  const MNameValidation = (e : any) => {
+    //const regex = /^[0-9\b]+$/;
+    //const regex = /^[a-zA-Z' ]*$/
+    const regex = /^([^0-9]*)$/
+
+    if (e.target.value === "" || regex.test(e.target.value)){
+      setMNameValidationMessage("");
+    }
+    else{
+      setMNameValidationMessage("Numbers Not Allowed");
+    }
+  }
+
 
   return (
     <>
@@ -2637,7 +2692,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               name="firstName"
                               maxlength="50"
                               pattern="^[a-zA-Z' ]*$"
-                              onChangeCapture={(e) => getPatientName(e)}
+                              onChangeCapture={(e) =>  FNameValidation(e)}
+                              onInput={(e) => 
+                                getPatientName(e)
+                              }
                               id="firstName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="First Name"
@@ -2647,6 +2705,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: false }}
                         />
+                        {<div className="text-red-500 pt-3 text-sm">
+                        {fNameValidationMessage}
+                      </div>}
                       </div>
                     ) : (
                       <>
@@ -2666,17 +2727,24 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 name="firstName"
                                 pattern="^[a-zA-Z' ]*$"
                                 maxLength="50"
-                                onChangeCapture={(e) => getPatientName(e)}
+                                onChangeCapture={(e) =>  FNameValidation(e)}
+                                onInput={(e) => 
+                                  getPatientName(e)
+                                }
                                 disabled={disabled}
                                 id="firstName"
                                 className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 placeholder="First Name"
                               />
+                              
                             )}
                             name="firstName"
                             control={control}
                             rules={{ required: true }}
                           />
+                          {<div className="text-red-500 pt-3 text-sm">
+                        {fNameValidationMessage}
+                      </div>}
                           {errors.firstName &&
                             errors.firstName.type === "required" && (
                               <p
@@ -2706,7 +2774,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               pattern="^[a-zA-Z' ]*$"
                               maxlength="50"
                               id="middleName"
-                              onChangeCapture={(e) => getMiddlename(e)}
+                              onChangeCapture={(e) =>  MNameValidation(e)}
+                              onInput={(e) => 
+                                getMiddlename(e)}
                               // onChange={(e) => {
                               //   setGeneralDetails({
                               //     ...generalDetails,
@@ -2723,6 +2793,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: false }}
                         />
+                            {<div className="text-red-500 pt-3 text-sm">
+                        {mNameValidationMessage}
+                      </div>}
                       </div>
                     ) : (
                       <div className="relative h-10  rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -2742,7 +2815,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               maxlength="50"
                               id="middleName"
                               disabled={disabled}
-                              onChangeCapture={(e) => getMiddlename(e)}
+                              onChangeCapture={(e) =>  MNameValidation(e)}
+                              onInput={(e) => 
+                                getMiddlename(e)}
                               // onChange={(e) => {
                               //   setGeneralDetails({
                               //     ...generalDetails,
@@ -2759,6 +2834,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: false }}
                         />
+                            {<div className="text-red-500 pt-3 text-sm">
+                        {mNameValidationMessage}
+                      </div>}
                       </div>
                     )}
                     {babyField ? (
@@ -2780,13 +2858,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Last Name"
-                              onChangeCapture={(e) => getLastName(e)}
+                              onChangeCapture={(e) =>  LNameValidation(e)}
+                              onInput={(e) => 
+                                getLastName(e)}
                             />
                           )}
                           name="lastName"
                           control={control}
                           rules={{ required: false }}
                         />
+                           {<div className="text-red-500 pt-3 text-sm">
+                        {lNameValidationMessage}
+                      </div>}
                       </div>
                     ) : (
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -2808,13 +2891,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               id="lastName"
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Last Name"
-                              onChangeCapture={(e) => getLastName(e)}
+                              onChangeCapture={(e) =>  LNameValidation(e)}
+                              onInput={(e) => 
+                                getLastName(e)}
                             />
                           )}
                           name="lastName"
                           control={control}
                           rules={{ required: true }}
                         />
+                           {<div className="text-red-500 pt-3 text-sm">
+                        {lNameValidationMessage}
+                      </div>}
                         {errors.lastName &&
                           errors.lastName.type === "required" && (
                             <p
@@ -3571,6 +3659,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             placeholder="Mobile Number"
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             onChange={(e) => {
+                              MobileNumberValidation(e),
                               setGeneralDetails({
                                 ...generalDetails,
                                 altMobileNumber: e.target.value,
@@ -3583,6 +3672,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
+                      {<div className="text-red-500 pt-3 text-sm">
+                        {alternateNumberValidationMessage}
+                      </div>} 
                     </div>
                     {babyField ? (
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -4940,6 +5032,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 type="text"
                                 name="IdentificationNumber"
                                 id="IdentificationNumber"
+                                value={identificatioinNumber}
                                 placeholder="Identification Number"
                                 onChangeCapture={(e) => addressCheck(e)}
                                 autoComplete="IdentificationNumber"
