@@ -25,8 +25,8 @@ console.log(router?.query?.radiologyTestId,'router details')
   return (
     <div>
         <CustomerInfo radiologyData={radiologyData}/>
-        <TestInfo />
-        <ActionCentre />
+        <TestInfo radiologyData={radiologyData} />
+        <ActionCentre radiologyData={radiologyData}/>
     </div>
   )
 }
