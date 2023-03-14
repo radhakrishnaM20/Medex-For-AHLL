@@ -255,6 +255,15 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.cashRestrictByPatientId}/${patientId}`,
     });
   }
+
+  createTemplate(data: any){
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.createTemplate}`,
+      data
+    });
+
+  }
 }
   const ordersService = new OrdersService();
 export default ordersService;

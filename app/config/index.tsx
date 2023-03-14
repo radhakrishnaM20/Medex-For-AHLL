@@ -245,6 +245,9 @@ class CONFIG {
           campByCampId:"camp/campDetailsByCampId",
           getAgreementsByCampId:"camp/agreementsByCampId"
         },
+        specialityTemplates:{
+          createTemplate:'radiology/createTemplate',
+        },
 
 
       }

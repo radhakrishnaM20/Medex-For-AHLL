@@ -52,7 +52,6 @@ export const SearchCommandPalette = ({
   const router = useRouter();
 
   console.log(router.query, 'router')
-  console.log("ssssssssssssssssssssssssss", primaryUser)
   const searchingHandler = async (event) => {
     setQuery(event.target.value);
     setSearchMno(event.target.value);
@@ -187,7 +186,6 @@ export const SearchCommandPalette = ({
       ? phnNumber
       : null);
     if (isValid === true) {
-
       Router.push({
         pathname: "/Registrations/registrationDashboard",
         query: { userPhoneNumber: phnNumber },

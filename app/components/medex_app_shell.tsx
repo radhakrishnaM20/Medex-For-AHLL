@@ -33,6 +33,7 @@ import {
   CashIcon,
   ShieldCheckIcon,
   PlusIcon,
+  ClipboardListIcon,
 } from "@heroicons/react/outline";
 import { SearchIcon, SelectorIcon } from "@heroicons/react/solid";
 import { useRouter } from "next/router";
@@ -167,6 +168,13 @@ const navigation = [
     icon: CollectionOutline,
     current: false,
     value: "deposits",
+  },
+  {
+    name: "Speciality Templates",
+    href: "",
+    icon: ClipboardListIcon,
+    current: false,
+    value: "specialityTemplate",
   },
 ];
 const secondaryNavigation = [
@@ -526,6 +534,7 @@ function MedeXAppShell({
                           </a>
                         </Link>
                       ))}
+                      
                     </div>
                     <div className="mt-6 pt-6">
                       <div className="px-2 space-y-1">
