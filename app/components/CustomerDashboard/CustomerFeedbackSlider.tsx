@@ -39,6 +39,22 @@ export default function CustomerFeedbackSlider({
       isChecked: false,
       //   current: false,
     },
+    {
+      id: PatientTypeTags.HAPPY,
+      title: PatientTypeTags.HAPPY,
+      description: "Happy customer",
+      src: "/customerType/happy.png",
+      isChecked: false,
+      //   current: false,
+    },
+    {
+      id: PatientTypeTags.RICH,
+      title: PatientTypeTags.RICH,
+      description: "Happy customer",
+      src: "/customerType/rich.png",
+      isChecked: false,
+      //   current: false,
+    },
   ];
 
   const [selectedFeedback, setSelectedFeedback] = useState([]);
