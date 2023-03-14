@@ -1655,52 +1655,54 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
         console.log(date_1, date_2, difference, -(TotalDays), 'date calculatkion')
         console.log(monthAge, 'age on months')
+        if (babyField) {
 
-        if ((-(TotalDays)) <= 90) {
-          console.log("inside if condition", TotalDays)
-          let age = -1 * TotalDays
-          setAgeDay(age)
-          setAgeMonth(0)
+          if ((-(TotalDays)) <= 90) {
+            console.log("inside if condition", TotalDays)
+            let age = -1 * TotalDays
+            setAgeDay(age)
+            setAgeMonth(0)
 
-          setIsThreeYearsOlder(false);
-          getMonthsForBelowThreeYears(dob);
-          // dateAge = 0;
+            setIsThreeYearsOlder(false);
+            getMonthsForBelowThreeYears(dob);
+            // dateAge = 0;
 
-          setIsDateAuthentic(true);
-          return;
-        }
-        else if (yearAge >= 3) {
-          setIsThreeYearsOlder(true);
-          setAgeDay(dateAge);
-          setAgeMonth(monthAge);
-          setAgeYear(yearAge);
-        } else {
-          setIsThreeYearsOlder(false);
-          getMonthsForBelowThreeYears(dob);
-          // dateAge = 0;
-          setAgeDay(dateAge);
-          console.log('omint in conditino', monthAge)
-          console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", dateAge)
-
-
-
-          const monthBelowThirtySix = yearAge * 12 + monthAge;
-
-          if (monthBelowThirtySix <= 36) {
-
-            console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", monthAge)
-            setAgeMonth(monthBelowThirtySix);
-            setAgeYear(0);
             setIsDateAuthentic(true);
             return;
-          } else {
+          }
+          else if (yearAge >= 3) {
+            setIsThreeYearsOlder(true);
+            setAgeDay(dateAge);
             setAgeMonth(monthAge);
             setAgeYear(yearAge);
-            setIsDateAuthentic(true);
-            return;
+          } else {
+            setIsThreeYearsOlder(false);
+            getMonthsForBelowThreeYears(dob);
+            // dateAge = 0;
+            setAgeDay(dateAge);
+            console.log('omint in conditino', monthAge)
+            console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", dateAge)
+
+
+
+            const monthBelowThirtySix = yearAge * 12 + monthAge;
+
+            if (monthBelowThirtySix <= 36) {
+
+              console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", monthAge)
+              setAgeMonth(monthBelowThirtySix);
+              setAgeYear(0);
+              setIsDateAuthentic(true);
+              return;
+            } else {
+              setAgeMonth(monthAge);
+              setAgeYear(yearAge);
+              setIsDateAuthentic(true);
+              return;
+
+            }
 
           }
-
         }
       }
     }
@@ -2177,6 +2179,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAuthenticatedDOB(true)
     }
 
+    
+
     //}
 
   }, [ageYear, ageMonth, ageDay])
@@ -2283,45 +2287,36 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   }
 
-  // const babyFieldAgeMonth = (e: any) => {
-  //   setOpen(false)
-  //   if (e.target.value <= 36) {
-  //     const monthsValues = Math.floor(e.target.value / 30);
-  //     console.log("dddddd", monthsValues)
-  //     const remainingDays = e.target.value % 30;
-  //     console.log("ddddd", remainingDays)
-  //     if (e.target.value <= 90) {
-  //       console.log("inside if condition", e.target.value)
-  //       // let age = -1 * TotalDays
-  //       if(e.target.value < 4 )
-  //       {
-  //         setAgeDay(e.target.value * 30)
-  //           setAgeMonth(0)
-  //       }else{
-  //         if(e.target.value >= 3)
-  //         {
-  //           setAgeMonth(e.target.value)
-  //           let dayRemaing = e.target.value ;
-  //           setAgeDay(dayRemaing);
-  //         }
-          
-  //       }
-        
-  //     }
-  //     // else if (e.target.value >= 3*30) {
-  //     //   setIsThreeYearsOlder(true);
-  //     //   setAgeDay(remainingDays);
-  //     //   setAgeMonth(monthsValues);
-  //     //   setAgeYear(0);
-  //     // }
+  const babyFieldAgeMonth = (months: any, days: any) => {
+    setOpen(false)
+    if (months <= 36) {
      
-
-  //   }
-  //   else {
-  //     setTitleDatavalue("Months should not be more then 36"),
-  //       setOpen(true)
-  //   }
-  // }
+      let totalMonths = months;
+      if (months > 3 && totalMonths <= 36) {
+        // totalMonths++;
+        console.log("totalmmmmm",months)
+        setAgeMonth(months)
+      } else if (totalMonths > 36) {
+        totalMonths = 36;
+        setAgeMonth(totalMonths)
+      }
+      else if (months <= 3) {
+        totalMonths = totalMonths * 30  ;
+        setAgeDay(totalMonths);
+        // setAgeMonth(0);
+        CalculateDOB();
+      }
+      // return totalMonths;
+      console.log("tmonth", totalMonths)
+      // setAgeYear(0);
+    
+  
+    }
+    else {
+      setTitleDatavalue("Months should not be more then 36"),
+        setOpen(true)
+    }
+  }
 
   const AgeValidationFunForDay = (e: any) => {
     setOpen(false)
@@ -2360,32 +2355,26 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
-  // const babyFieldAgeDay = (e: any) => {
-  //   setOpen(false)
+  const babyFieldAgeDay = (months: any, days: any) => {
+    setOpen(false)
 
-  //   if (e.target.value <= 90) {
-  //     const daysValues = e.target.value;
-  //     console.log("dddddd", daysValues);
-  //     if (daysValues <= 90) {
-  //       let monthValue = 0
-  //       // setAgeMonth(monthValue);
-  //       setAgeDay(daysValues);
-  //       // setAgeYear(0);
-  //     }
-  //     // else {
-  //     //   const monthsValues = Math.floor(daysValues / 30);
-  //     //   console.log("dddddd", monthsValues)
-  //     //   const remainingDays = daysValues % 30;
-  //     //   setAgeDay(remainingDays);
-  //     //   setAgeMonth(monthsValues);
-  //     //   setAgeYear(0);
-  //     // }
-
-  //   } else {
-  //     setTitleDatavalue("Days should not be more then 90"),
-  //       setOpen(true)
-  //   }
-  // }
+    if (days <= 90) {
+     
+      let totalDays = days;
+      if (days > 90) {
+        totalDays = 90;
+        setAgeDay(totalDays);
+      }else if(days <= 90){
+        setAgeDay(totalDays );
+      }
+      console.log("tdays", totalDays);
+     
+      CalculateDOB();
+    } else {
+      setTitleDatavalue("Days should not be more then 90"),
+        setOpen(true)
+    }
+  }
   return (
     <>
       <PatientConsentFormModal
@@ -3165,7 +3154,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //   setAgeMonth(e.target.value),
                                       //     calculateDOBByMonth(e);
                                       // }}
-                                      onChange={(e) => babyFieldAgeMonth(e)}
+                                      onChange={(e) => {babyFieldAgeMonth(e.target.value, ageDay)}}
 
 
                                       id="age"
@@ -3216,7 +3205,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //   setAgeDay(e.target.value),
                                       //     calculateDOBByDay(e);
                                       // }}
-                                      onChange={(e) => babyFieldAgeDay(e)}
+                                      onChange={(e) => {babyFieldAgeDay(ageMonth, e.target.value)}}
                                       id="age"
                                       className="block w-24	 placeholder:text-xs ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
