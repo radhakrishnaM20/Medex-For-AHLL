@@ -782,6 +782,8 @@ onClick={clearData}>
                   ? patientActionButtons.map((butons: any, idx: any) => (
                       <div key={idx}>
                         {patientActionButtonTypes?.edit === butons ? (
+                          <>
+                          {medexUser?.deactivatedInfo?.deactivatedAt ? null : (
                           <button
                             key={idx}
                             type="button"
@@ -795,7 +797,7 @@ onClick={clearData}>
                               })
                             }
                             className="w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                          >
+                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               className="h-4 w-4 ml-2"
@@ -814,6 +816,8 @@ onClick={clearData}>
                               {patientActionButtonTitles(butons)}
                             </span>
                           </button>
+                          )}
+                          </>
                         ) : null}
                         {medexUser?.deactivatedInfo
                           ?.deactivatedAt ? null : patientActionButtonTypes?.deactivate ===
@@ -829,7 +833,7 @@ onClick={clearData}>
                               })
                             }
                             className="ml-4 w-[6.5rem] h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                          >
+                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               className="h-4 w-4 ml-2"
@@ -851,6 +855,8 @@ onClick={clearData}>
                         ) : (
                           ""
                         )}
+                        {medexUser?.deactivatedInfo?.deactivatedAt ? null : (
+                        <>
                         {patientActionButtonTypes?.add_member === butons ? (
                           <button
                             type="button"
@@ -875,8 +881,10 @@ onClick={clearData}>
                               {patientActionButtonTitles(butons)}
                             </span>
                           </button>
-                        ) : (
+                         ) : (
                           ""
+                        )}
+                        </>
                         )}
                       </div>
                     ))

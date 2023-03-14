@@ -731,7 +731,7 @@ console.log("formdata",formData)
           </div>
           <div className="flex flex-wrap -mx-3 mb-2 mt-4">
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
-              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2 data-te-select-label-ref">
                 Agreement Name
               </label>
               <Controller
@@ -748,15 +748,15 @@ console.log("formdata",formData)
                     getOptionValue={(option) => option.agreementId}
                     isMulti
                     placeholder="Agreement Name"
-                    styles={{
-                      control: (baseStyles, state) => ({
-                        ...baseStyles,
-                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
-                        height: state.isFocused ? "44px" : "44px",
-                        cursor: state.isFocused ? "pointer" : "pointer",
-                      }),
-                    }}
-                    className="w-full "
+                    // styles={{
+                    //   control: (baseStyles, state) => ({
+                    //     ...baseStyles,
+                    //     backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                    //     height: state.isFocused ? "44px" : "44px",
+                    //     cursor: state.isFocused ? "pointer" : "pointer",
+                    //   }),
+                    // }}
+                    className="w-full data-te-select-init multiple"
                   />
                 )}
                 name="agreementName"
@@ -771,7 +771,7 @@ console.log("formdata",formData)
                 )}
             </div>
             <div className="w-full md:w-1/2 px-3 mb-6 md:mb-0">
-              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+              <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2 data-te-select-label-ref">
                 Package Name
               </label>
               <Controller
@@ -789,15 +789,15 @@ console.log("formdata",formData)
                     getOptionValue={(option) => option.package?.skuId}
                     isMulti
                     placeholder="Package Name"
-                    styles={{
-                      control: (baseStyles, state) => ({
-                        ...baseStyles,
-                        backgroundColor: state.isFocused ? "white" : "#e5e7eb",
-                        height: state.isFocused ? "44px" : "44px",
-                        cursor: state.isFocused ? "pointer" : "pointer",
-                      }),
-                    }}
-                    className="w-full "
+                    // styles={{
+                    //   control: (baseStyles, state) => ({
+                    //     ...baseStyles,
+                    //     backgroundColor: state.isFocused ? "white" : "#e5e7eb",
+                    //     height: state.isFocused ? "44px" : "44px",
+                    //     cursor: state.isFocused ? "pointer" : "pointer",
+                    //   }),
+                    // }}
+                    className="w-full data-te-select-init multiple"
                   />
                 )}
                 name="packageName"
