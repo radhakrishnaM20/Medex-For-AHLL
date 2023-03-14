@@ -336,7 +336,7 @@ const Mainbody = () => {
   }
 
   return (
-    <div className="-mt-6 h-screen">
+    <div className="h-screen">
       <div className="p-4 pt-8 bg-surface">
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">

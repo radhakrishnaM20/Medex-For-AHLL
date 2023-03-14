@@ -49,7 +49,10 @@ export const SearchCommandPalette = ({
   const [relation, setRelation] = useState("");
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [newRegistrationBtn, setNewRegistrationBtn] = useState(false);
+  const [searchByUHID, setSearchByUHID] = useState(false);
+
   const router = useRouter();
+
 
   console.log(router.query, 'router')
   console.log("ssssssssssssssssssssssssss", primaryUser)
@@ -76,6 +79,8 @@ export const SearchCommandPalette = ({
         users?.data?.user?.appUserInfo?.capturePicture ||
         "../images/df.png"
       );
+
+      setSearchByUHID(false)
     }
     else
       if (event.target.value.length > 10) {
@@ -96,6 +101,7 @@ export const SearchCommandPalette = ({
           users?.data?.user?.appUserInfo?.capturePicture ||
           "../images/df.png"
         );
+        setSearchByUHID(true)
       }
     var regex = /^[0-9]*$/;
     let isValid = regex.test(event.target.value
@@ -133,13 +139,10 @@ export const SearchCommandPalette = ({
         Router.push(`/customer/${primaryUser?.medexUID}`);
       }
 
+
+
     }
-
-
-
     setShow(false)
-
-
   };
   const close = () => {
     console.log("close------------", false)
@@ -405,7 +408,7 @@ export const SearchCommandPalette = ({
                               </div>
                             </div>
 
-                            {usersData?.length ? (
+                            {usersData?.length > 0 && searchByUHID === false ? (
                               <div className="min-w-10 px-14 mb-5">
                                 {/* <div>
                                 <div

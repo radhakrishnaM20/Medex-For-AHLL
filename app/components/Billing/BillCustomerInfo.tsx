@@ -71,33 +71,20 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           </dd>
           <div className="relative flex items-start grid grid-cols-9 ml-2">
             {customerType?.map((feedbackType: any) =>
-              feedbackType?.title === PatientTypeTags.GREEDY ? (
+              customerType.length ?
                 <>
                   <div
                     className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                    data-tip="Greedy"
+                    data-tip={feedbackType?.id}
                   >
                     <img
-                      className="h-6 w-auto mt-1"
-                      src="/customerType/greedy.png"
+                      className="h-8 w-auto mt-1"
+                      src={feedbackType?.src}
                       alt="AHLL"
                     />
                   </div>
                 </>
-              ) : feedbackType?.title === PatientTypeTags.ARROGANT ? (
-                <div className="flex-shrink-0 flex items-center">
-                  <div
-                    className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                    data-tip="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Arrogant"
-                  >
-                    <img
-                      className="h-6 w-auto mt-1"
-                      src="/customerType/arrogant.png"
-                      alt="AHLL"
-                    />
-                  </div>
-                </div>
-              ) : null
+                : null
             )}
             <div>
               {customerDetails?.customerInfo?.appUserInfo?.identificationDetails
@@ -108,7 +95,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
                     data-tip="International"
                   >
                     <img
-                      className="h-6 w-auto px-1 mt-1"
+                      className="h-8 w-auto px-1 mt-1"
                       src="/customerType/international.png"
                       alt="AHLL"
                     />
