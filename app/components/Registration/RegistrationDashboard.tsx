@@ -3168,7 +3168,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //   setAgeMonth(e.target.value),
                                       //     calculateDOBByMonth(e);
                                       // }}
-                                      onChange={(e) => {babyFieldAgeMonth(e.target.value, ageDay),CalculateDOBForBaby(0,e.target.value,0)}}
+                                      onChange={(e) => {babyFieldAgeMonth(e.target.value, ageDay),CalculateDOBForBaby(0,e.target.value,ageDay)}}
 
 
                                       id="age"
@@ -3180,7 +3180,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //       ? ageMonth 
                                       //       : 0
                                       // }
-                                      value={(ageMonth*30) == 90 ? 0 :  ageMonth}
+                                      value={(ageMonth*30) == 90 ? '' :  ageMonth}
                                     // value={!ageMonth ? '' : ageMonth}
                                     />
                                   </div>
@@ -3219,7 +3219,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //   setAgeDay(e.target.value),
                                       //     calculateDOBByDay(e);
                                       // }}
-                                      onChange={(e) => {babyFieldAgeDay(ageMonth, e.target.value),CalculateDOBForBaby(0,0,e.target.value)}}
+                                      onChange={(e) => {babyFieldAgeDay(ageMonth, e.target.value),CalculateDOBForBaby(0,ageMonth,e.target.value)}}
                                       id="age"
                                       className="block w-24	 placeholder:text-xs ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
