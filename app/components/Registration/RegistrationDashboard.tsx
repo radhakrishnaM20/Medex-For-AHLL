@@ -2308,7 +2308,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         // totalMonths++;
         console.log("totalmmmmm",months)
         setAgeMonth(months)
-        CalculateDOBForBaby(0,months,days);
+       
       } else if (totalMonths > 36) {
         totalMonths = 36;
         setAgeMonth(totalMonths)
@@ -2317,12 +2317,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         totalMonths = totalMonths * 30  ;
         setAgeDay(totalMonths);
         // setAgeMonth(0);
-        CalculateDOBForBaby(0,0,totalMonths);
+       
       }
       // return totalMonths;
       console.log("tmonth", totalMonths)
       // setAgeYear(0);
-      CalculateDOBForBaby(0,totalMonths,0);
+     
   
     }
     else {
@@ -2382,7 +2382,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         
       }
       console.log("tdays", totalDays);
-      CalculateDOBForBaby(0,0,totalDays);
+  
     } else {
       setTitleDatavalue("Days should not be more then 90"),
         setOpen(true)
@@ -3128,7 +3128,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     // value={
                                     //   ageYear >= 3 ? ageYear : 0
                                     // }
-                                    value={ageYear ? 0 : ''}
+                                    value={ageYear <= 3 ? 0 :ageYear}
                                   // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
                                   //   setOpen(true))}
                                   // value={!ageYear ? '' : ageYear}
@@ -3180,7 +3180,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //       ? ageMonth 
                                       //       : 0
                                       // }
-                                      value={(ageMonth*30) == 90 ? '' :  ageMonth}
+                                      value={ageMonth <= 3 ? 0 :  ageMonth}
                                     // value={!ageMonth ? '' : ageMonth}
                                     />
                                   </div>
