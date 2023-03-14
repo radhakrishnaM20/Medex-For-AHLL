@@ -108,8 +108,9 @@ function RadilogyDashboard() {
     getRadiologyOrders()
   }, []);
 
-  const routeToRadiology=()=>{
-    router.push('./radiology')
+  const routeToRadiology=(radiologyTestId:any)=>{
+    router.query.radiologyTestId=radiologyTestId
+    router.push(`./radiology?radiologyTestId=${radiologyTestId}`)
   }
 
 
@@ -262,9 +263,10 @@ function RadilogyDashboard() {
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
                         <div
-                          onClick={routeToRadiology}
+                          onClick={()=>routeToRadiology(item?.radiologyTestId)}
                           className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible "
                         >
+                        {console.log(item,'searcing for radiologyTestId')}
                           <a
                             href="#"
                             className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"

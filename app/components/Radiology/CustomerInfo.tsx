@@ -1,6 +1,7 @@
 import React from 'react'
 
-function CustomerInfo() {
+function CustomerInfo(radiologyData:any) {
+    console.log(radiologyData,radiologyData?.radiologyData?.mrNumber,'radiologyData in customer info')
   return (
     <div>
           <div className="border-b border-gray-200 px-4 py-6">
@@ -33,19 +34,20 @@ function CustomerInfo() {
         </div>
         <div>
             <div>
-            234234
+            {radiologyData?.radiologyData?.mrNumber ? radiologyData?.radiologyData?.mrNumber : "--"}
+            {/* 234234 */}
             </div>
             <div>
-            2342342
+            {radiologyData?.radiologyData?.visitId ? radiologyData?.radiologyData?.visitId : "--"}
             </div>
             <div>
             03/03/2023
             </div>
             <div>
-             Kondapur Clinics
+            {radiologyData?.radiologyData?.ratePlan ? radiologyData?.radiologyData?.ratePlan : "--"}
             </div>
             <div>
-           No
+            {radiologyData?.radiologyData?.sku?.isHomeCollection ? "Yes" : "No"}
             </div>
         </div>
         </div>
@@ -68,15 +70,15 @@ function CustomerInfo() {
             <div>:</div>
            
         </div>
-        <div>
+        <div> 
             <div>
-            Nitesh Tagadghar
+                {radiologyData?.radiologyData?.customerInfo?.fullName ?radiologyData?.radiologyData?.customerInfo?.fullName:'--'}
             </div>
             <div>
-            Radiology
+            {radiologyData?.radiologyData?.sku?.departmentInfo?.departmentName ? radiologyData?.radiologyData?.sku?.departmentInfo?.departmentName: '--' }
             </div>
             <div>
-            Uday
+            {radiologyData?.radiologyData?.referredBy?radiologyData?.radiologyData?.referredBy:"--"}
             </div>
             
         </div>
@@ -96,7 +98,7 @@ function CustomerInfo() {
         </div>
         <div>
             <div>
-                Madhavi
+            {radiologyData?.radiologyData?.doctor?radiologyData?.radiologyData?.doctor:"--"}
             </div>
             
         </div>
