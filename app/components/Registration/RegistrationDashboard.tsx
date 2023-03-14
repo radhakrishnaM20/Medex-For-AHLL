@@ -160,6 +160,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [yearDob, setYearDob] = useState();
   const [monthDob, setMonthDob] = useState();
   const [dateDob, setDateDob] = useState();
+  const [alternateNumberValidationMessage, setAlternateNumberValidationMessage] = useState();
+  const [fNameValidationMessage, setFNameValidationMessage] = useState();
+  const [mNameValidationMessage, setMNameValidationMessage] = useState();
+  const [lNameValidationMessage, setLNameValidationMessage] = useState();
+  //const [babyNameValidationM, setBabyNameValidation] = useState()
+  const [identificatioinNumber,setIdentificatioinNumber]=useState('')
   const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
   const [newDateSelected, setNewDateSelected] = useState(false);
   const [authenticatedDOB, setAuthenticatedDOB] = useState(false)
@@ -2388,6 +2394,48 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setOpen(true)
     }
   }
+
+  const FNameValidation = (e : any) => {
+    //const regex = /^[0-9\b]+$/;
+    //const regex = /^[a-zA-Z' ]*$/
+    const regex = /^([^0-9]*)$/
+
+    if (e.target.value === "" || regex.test(e.target.value)){
+      setFNameValidationMessage("");
+    }
+    else{
+      setFNameValidationMessage("Numbers Not Allowed");
+      // setAlertMessage("Numbers are not allowed");
+      // setAlertMessageStatus(true);
+      // return;
+    }
+  }
+  const LNameValidation = (e : any) => {
+    //const regex = /^[0-9\b]+$/;
+    //const regex = /^[a-zA-Z' ]*$/
+    const regex = /^([^0-9]*)$/
+
+    if (e.target.value === "" || regex.test(e.target.value)){
+      setLNameValidationMessage("");
+    }
+    else{
+      setLNameValidationMessage("Numbers Not Allowed");
+    }
+  }
+  const MNameValidation = (e : any) => {
+    //const regex = /^[0-9\b]+$/;
+    //const regex = /^[a-zA-Z' ]*$/
+    const regex = /^([^0-9]*)$/
+
+    if (e.target.value === "" || regex.test(e.target.value)){
+      setMNameValidationMessage("");
+    }
+    else{
+      setMNameValidationMessage("Numbers Not Allowed");
+    }
+  }
+
+
   return (
     <>
       <PatientConsentFormModal
@@ -2670,7 +2718,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           htmlFor="BabyOf"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
                         >
-                          Baby of<span className="text-red-700">*</span>
+                          Baby's parent Name<span className="text-red-700">*</span>
                         </label>
                         <Controller
                           render={({ field }) => (
@@ -3968,7 +4016,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </Combobox.Options>
                       </Combobox>
                     </div>
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                    {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="area"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -4126,6 +4174,39 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           ))}
                         </Combobox.Options>
                       </Combobox>
+                    </div> */}
+                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="area"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Area<span className="text-red-700">*</span>
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            value={selectedAddress?.district || field?.value}
+                            {...setSearchArea(
+                              selectedAddress?.district || field?.value
+                            )}
+                            id="area"
+                            type="text"
+                            name="area"
+                            autoComplete="area"
+                            placeholder="area"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                        )}
+                        name="area"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {errors.city && errors.city.type === "required" && (
+                        <p role="alert" className="text-red-500 text-sm pt-3">
+                          area is required
+                        </p>
+                      )}
                     </div>
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -4235,6 +4316,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   <h3 className="text-lg font-medium leading-6 text-gray-900">
                     PERMANENT ADDRESS DETAILS
                   </h3>
+                  {console.log(addressChecked, "addressChecked")}
                   <div className="p-1 shadow-md">
                     <input
                       onClick={(e) => addressHide(e)}
@@ -4625,7 +4707,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </Combobox.Options>
                         </Combobox>
                       </div>}
-                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      {/* <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="area"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -4785,7 +4867,40 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             ))}
                           </Combobox.Options>
                         </Combobox>
-                      </div>
+                      </div> */}
+                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="area"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Area<span className="text-red-700">*</span>
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            value={selectedPermanentAddress?.district || field?.value}
+                            {...setSearchPermanentArea(
+                              selectedAddress?.district || field?.value
+                            )}
+                            id="area"
+                            type="text"
+                            name="area"
+                            autoComplete="area"
+                            placeholder="area"
+                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          />
+                        )}
+                        name="area"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {errors.city && errors.city.type === "required" && (
+                        <p role="alert" className="text-red-500 text-sm pt-3">
+                          area is required
+                        </p>
+                      )}
+                    </div>
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="city"
