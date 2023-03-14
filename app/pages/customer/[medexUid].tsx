@@ -660,43 +660,26 @@ onClick={clearData}>
                     : name}
                 </dd>
                 <div className="relative flex items-start grid grid-cols-6">
-                  {/* {console.log("customer type handling", customerType, medexUser?.appUserInfo?.fdeFeedback)} */}
+                  {console.log("customer type handling", medexUser?.appUserInfo?.fdeFeedback)}
                   {medexUser?.appUserInfo?.fdeFeedback?.map(
                     (feedbackType: any, idx: any) =>
-                      feedbackType?.title === PatientTypeTags.GREEDY &&
-                      feedbackType?.isChecked === true ? (
+                      feedbackType?.isChecked === true ? 
                         <>
                           <div
                             className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                            data-tip="Greedy"
+                            data-tip={feedbackType?.id}
                           >
                             <img
                               key={idx}
                               className="h-6 w-8 px-1"
-                              src="/customerType/greedy.png"
+                              src={feedbackType?.src}
                               alt="AHLL"
                             />
                           </div>
                         </>
-                      ) : feedbackType?.title === PatientTypeTags.ARROGANT &&
-                        feedbackType?.isChecked === true ? (
-                        <div className="flex-shrink-0 flex items-center">
-                          <div
-                            className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                            data-tip="Arrogant"
-                          >
-                            <img
-                              className="h-6 w-8 px-1"
-                              src="/customerType/arrogant.png"
-                              alt="AHLL"
-                            />
-                            <div className="opacity-0 group-hover:opacity-100 duration-300 absolute inset-x-0 bottom-2 flex justify-center items-baseline text-m align-text-bottom text-black font-semibold">
-                              ARROGANT
-                            </div>
-                          </div>
-                        </div>
-                      ) : null
-                  )}
+                        : null
+                      ) 
+                  }
                   <div>
                     {medexUser?.appUserInfo?.identificationDetails
                       ?.isCustomerInternational ? (
