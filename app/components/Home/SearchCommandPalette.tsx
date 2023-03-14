@@ -534,7 +534,7 @@ export const SearchCommandPalette = ({
                                   height="40px"
                                   alt=""
                                   className="mx-auto h-16 w-16 rounded-full"
-                                />cd <applet></applet>
+                                /> <applet></applet>
                                 <h2 className="mt-3 font-semibold text-gray-900">
                                   {activeOption?.fullName ||
                                     activeOption?.firstName +
