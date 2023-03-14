@@ -266,6 +266,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       incomeGroup: "",
       isCurrentAddressPermanent: true,
       isConsentGiven: isConsentGiven,
+      addressChecked: addressChecked,
       isDateAuthentic: isDateAuthentic,
       communication: {
         emailId: "",
@@ -637,6 +638,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       isCustomerDomestic: isCustomerDomestic,
       isCustomerInternational: isCustomerInternational,
       isCustomerVip: isCustomerVip,
+      addressChecked:addressChecked,
       isCustomerMlc: isCustomerMlc,
       docsForMlcCustomer: docsUrlForMlcCustomerType,
       docsForVipCustomer: docsUrlForVipCustomerType
@@ -729,6 +731,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       incomeGroup: e.incomeGroup,
       isCurrentAddressPermanent: true,
       isConsentGiven: isConsentGiven,
+      addressChecked: addressChecked,
       isDateAuthentic: isDateAuthentic,
       consentFormUrl: consentFormBloburl,
       communication: {
@@ -1273,6 +1276,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setIsCustomerInternational(schemaData?.appUserInfo?.identificationDetails?.isCustomerInternational);
       setIsCustomerMlc(schemaData?.appUserInfo?.identificationDetails?.isCustomerMlc);
       setIsCustomerVip(schemaData?.appUserInfo?.identificationDetails?.isCustomerVip);
+      setAddressChecked(schemaData?.appUserInfo?.addressChecked)
       setIsConsentGiven(schemaData?.appUserInfo?.isConsentGiven);
       setIsDateAuthentic(schemaData?.appUserInfo?.isDateAuthentic);
       setDocsUrlForInternationalCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForInterationalCustomer)
