@@ -19,6 +19,12 @@ class RadiologyService{
             url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.getRadiologyOrders}`
           });
     }
+    getRadiologyByRadiologyTestId(radiologyTestId:string){
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.getRadiologyByRadiologyTestId}/${radiologyTestId}`
+          });
+    }
 }
 
 const radiologyService= new RadiologyService()

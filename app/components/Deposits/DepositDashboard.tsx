@@ -60,11 +60,10 @@ function DepositDashboard() {
           />
         </div>
         {loading && <Loader />}
-        <div className="flex flex-col max-h-[48.5rem] overflow-y-auto">
+        <div className="flex flex-col max-h-[48.5rem] overflow-y-auto scrollbar-hide">
           <div>
             <div
-              className="-my-2 overflow-x-auto"
-              style={{ maxHeight: "76vh" }}
+              className="-my-2 overflow-x-auto scrollbar-hide mb-5"
             >
               <div className="inline-block min-w-full py-2 align-middle md:px-1">
                 <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">

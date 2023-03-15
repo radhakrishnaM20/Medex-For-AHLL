@@ -160,7 +160,7 @@ const FulfillmentDetails = () => {
   };
 
   return (
-    <div className="overflow-y-scroll h-screen">
+    <div className="overflow-y-auto scrollbar-hide h-screen">
       <div className="flex justify-between items-center h-20 bg-surface mb-10">
         <div className="lg:ml-6 text-2xl flex font-bold">Item Fulfillment</div>
         <div className="flex mr-4">
@@ -258,7 +258,7 @@ const FulfillmentDetails = () => {
             </div>
             <div className="grid grid-cols-4 gap-4 pl-3 mb-2">
               <div className="font-semibold text-md text-gray-500">Name:</div>
-              <div className="font-normal text-md text-gray-800">
+              <div className="font-normal text-md text-gray-800 break-words">
                 {fulfillment?.itemInfo?.itemName
                   ? fulfillment?.itemInfo?.itemName
                   : "--"}
