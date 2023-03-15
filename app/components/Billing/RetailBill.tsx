@@ -2681,7 +2681,6 @@ const RetailBill = () => {
               />
             ) : null}
           </div>
-
           <div>
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
