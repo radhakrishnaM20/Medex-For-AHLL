@@ -1644,9 +1644,11 @@ const RetailBill = () => {
     let updatedTableItemData = []
 
     for (let i = 0; i < tempTableItemData.length; i++) {
-      const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(tempTableItemData[i]?.rateCardInfo?.rateCardId, tempTableItemData[i]?.itemId);
-      console.log(getSkuData, i, 'getSkuDatagetSkuData')
-      updatedTableItemData.push(getSkuData?.data?.ratecardSku)
+      if(tempTableItemData[i]?.itemType!==Sku_Type.REGISTRATION){
+        const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(tempTableItemData[i]?.rateCardInfo?.rateCardId, tempTableItemData[i]?.itemId);
+        console.log(getSkuData, i, 'getSkuDatagetSkuData')
+        updatedTableItemData.push(getSkuData?.data?.ratecardSku)
+      }
     }
 
     tempTableItemData?.map((presentItem: any) => {
@@ -1655,6 +1657,9 @@ const RetailBill = () => {
           if (updatedItem?.sku?.isDiscountApplicable && updatedItem?.sku?.discountPercent >= 0) {
             presentItem.discountInfo.discountType = DiscountType.PERCENTAGE
             presentItem.discountInfo.discount = updatedItem?.sku?.discountPercent
+            presentItem.priceAfterDiscount=updatedItem?.sku?.unitPrice*updatedItem?.sku?.quantity - ((updatedItem?.sku?.unitPrice*updatedItem?.sku?.quantity) * updatedItem?.sku?.discountPercent /100 )
+            presentItem.totalAfterDiscount=(updatedItem?.sku?.unitPrice*updatedItem?.sku?.quantity - ((updatedItem?.sku?.unitPrice*updatedItem?.sku?.quantity) * updatedItem?.sku?.discountPercent /100 ) )+ updatedItem?.sku?.taxAmount
+            
 
           }
         }
@@ -2625,7 +2630,7 @@ const RetailBill = () => {
         <div className="border-b">
           <BillCustomerInfo customerDetails={apiSchemaData} />
         </div>
-        <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
+        <div className="flex-1 overflow-y-auto scrollbar-hide overflow-x-hidden mb-12">
 
 
           {apiSchemaData?.employerInfo?.employerId === null ||
