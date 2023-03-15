@@ -285,6 +285,7 @@ function OpenBill() {
       setDisplayOrderDetails(tempData);
       setAllDataFromStatus(tempData);
     }
+    paginate(1);
   };
 
   console.log(allDataFromStatus, orderDataByFilter, "allDataFromStatus");
