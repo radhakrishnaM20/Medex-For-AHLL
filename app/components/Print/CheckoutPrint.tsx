@@ -496,6 +496,9 @@ const CheckoutPrint = ({}: any) => {
                 <div className="text-xs text-left  font-serif font-bold  text-gray-800 font-serif">
                   Total Amount
                 </div>
+                <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
+                  Total After Discount
+                  </div>
                 <div className="text-xs text-left  font-serif font-bold  text-gray-800 font-serif">
                   Amount Paid
                 </div>
@@ -513,17 +516,23 @@ const CheckoutPrint = ({}: any) => {
                 <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
                   :
                 </div>
+                <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
+                  :
+                </div>
               </div>
               <div className="">
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
                   {paymentsData?.totalAmount ? paymentsData?.totalAmount : "--"}
                 </div>
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                    {paymentsData?.totalAfterDiscount ? paymentsData?.totalAfterDiscount : "--"}
+                  </div>
+                <div className="text-xs text-right font-serif text-gray-600 ml-4">
                   {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                 </div>
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                  {paymentsData?.totalAmount - localTotalPaidAmount
-                    ? paymentsData?.totalAmount - localTotalPaidAmount
+                  {paymentsData?.totalAfterDiscount - localTotalPaidAmount
+                    ? paymentsData?.totalAfterDiscount - localTotalPaidAmount
                     : "--"}
                 </div>
               </div>
