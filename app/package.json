@@ -1,7 +1,7 @@
 {
   "name": "app",
   "private": true,
-  "version": "1.1.572",
+  "version": "1.1.575",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
@@ -62,6 +62,7 @@
     "rxjs": "^7.5.6",
     "sheetjs-style": "^0.15.8",
     "styled-components": "^5.3.3",
+    "tailwind-scrollbar-hide": "^1.1.7",
     "uuidv4": "^6.2.12",
     "xlsx": "^0.18.5"
   },

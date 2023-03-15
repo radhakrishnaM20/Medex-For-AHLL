@@ -32,7 +32,7 @@ const HomePage = () => {
     return (
         <>
             <div className="bg-background h-full">
-                <main className="pb-8">
+                <main className="pb-8 overflow-y-auto scrollbar-hide">
                     {/* Welcome panel */}
                     <WelcomePanel/>
                     <div className="max-w-3xl mx-auto py-4 px-4 lg:max-w-7xl">
@@ -45,7 +45,7 @@ const HomePage = () => {
                                 <ActionsPanel/>
 
                                 {/* Announcements */}
-                                <section aria-labelledby="announcements-title" className="overflow-y-auto">
+                                <section aria-labelledby="announcements-title" className="overflow-y-auto scrollbar-hide">
                                     <div className="rounded-lg bg-white overflow-hidden border">
                                         <div className="p-6">
                                             <h2 className="text-lg font-extrabold text-gray-900" id="announcements-title">
@@ -83,7 +83,7 @@ const HomePage = () => {
                             </div>
 
                             {/* Right column */}
-                            <div className="grid grid-cols-1 gap-4  max-h-[45rem] overflow-y-auto">
+                            <div className="grid grid-cols-1 gap-4  max-h-[45rem] overflow-y-auto scrollbar-hide">
                                 {/* Recent Orders */}
                                 <RecentOrders/>
                                 <RecentLeads/>
