@@ -26,8 +26,9 @@ function DepositDashboard() {
     console.log(getAllDeposits?.data?.depositData, "getting deposit data");
     setLoading(false);
   };
-  const router = useRouter();
 
+  const router = useRouter();
+ 
   const indexOfLastPost = currentPage * postPerPage;
   const indexOfFirstPost = indexOfLastPost - postPerPage;
   const currentPostInPage = orderDataByFilter.slice(
@@ -38,6 +39,15 @@ function DepositDashboard() {
   useEffect(() => {
     AllDeposits();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+
+  const searchKeyForDeposit=[
+  "customerInfo.fullName",
+  "customerInfo.phone",
+  "customerInfo.email",
+  "customerInfo.appUserDisplayId",
+  "depositDisplayId"
+
+]
 
   return (
     <>
@@ -50,6 +60,9 @@ function DepositDashboard() {
               </h1>
             </div>
           </div>
+          <div>
+
+
           <PaginationAndFilter
             getOrders={getOrders}
             orderDataByFilter={orderDataByFilter}
@@ -57,7 +70,9 @@ function DepositDashboard() {
             currentPage={currentPage}
             setCurrentPage={setCurrentPage}
             postPerPage={postPerPage}
+            searchKeys={searchKeyForDeposit}
           />
+          </div>
         </div>
         {loading && <Loader />}
         <div className="flex flex-col max-h-[48.5rem] overflow-y-auto">
@@ -93,6 +108,12 @@ function DepositDashboard() {
                           className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider "
                         >
                           Customer Name
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider "
+                        >
+                          Customer UHID
                         </th>
                         <th
                           scope="col"
@@ -145,6 +166,7 @@ function DepositDashboard() {
                               <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                 {(currentPage - 1) * postPerPage + (idx + 1)}
                               </td>
+                              {console.log(contest,'contest')}
                               <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.depositDisplayId}
                               </td>
@@ -153,6 +175,9 @@ function DepositDashboard() {
                               </td>
                               <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.customerInfo?.fullName}
+                              </td>
+                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                                {contest?.customerInfo?.appUserDisplayId}
                               </td>
                               {/* <td className="whitespace-nowrap  text- px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.phone}
