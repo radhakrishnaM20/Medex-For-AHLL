@@ -417,8 +417,8 @@ export default function MedexUid() {
     switch (selectedTab?.name) {
       case TabNames.CUSTOMER_DETAILS:
         return (
-          <div className="grid grid-cols-4">
-            <div className="bg-white shadow overflow-hidden mb-4 col-span-4">
+          <div className="grid grid-cols-4 overflow-y-auto scrollbar-hide">
+            <div className="bg-white shadow mb-4 col-span-4">
               <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
                 <dl className="sm:divide-y sm:divide-gray-200">
                   <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
@@ -486,9 +486,8 @@ export default function MedexUid() {
                 </dl>
               </div>
             </div>
-
             {Otype === MedexOrderType.CORPORATE_AGREEMENT ? (
-              <div className="bg-white shadow overflow-hidden sm:rounded-lg col-span-4">
+              <div className="bg-white shadow sm:rounded-lg col-span-4">
                 <div className="px-4 py-5 sm:px-6">
                   <h3 className="text-lg leading-6 font-medium text-gray-900">
                     Sponsor Information
@@ -496,10 +495,6 @@ export default function MedexUid() {
                   <p className="mt-1 max-w-2xl text-sm text-gray-500">
                     Customer can avail packages sponsored by the Employer.
                   </p>
-                  {/* <button className=" mt-5 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-onClick={clearData}>
-                    Clear Sponsor Data
-                  </button> */}
                 </div>
                 <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
                   <dl className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-">
@@ -619,7 +614,7 @@ onClick={clearData}>
     // });
   };
   return (
-    <div className="max-h-screen">
+    <div className="max-h-screen scrollbar-hide overflow-y-auto">
       <div className="bg-background h-full w-full">
         <div
           className={
@@ -1021,7 +1016,7 @@ onClick={clearData}>
             />
           </div>
         ) : null}
-        <div className="mx-auto h-full bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
+        <div className="mx-auto h-full bg-background  grid grid-cols-8 gap-6 mb-4">
           <div className="col-span-8 sm:col-span-8 lg:col-span-8 w-full">
             <div className="text-left" style={{ minHeight: "350px" }}>
               <div>
@@ -1054,7 +1049,7 @@ onClick={clearData}>
                           tab.current
                             ? "text-gray-900"
                             : "text-gray-500 hover:text-gray-700",
-                          "group relative min-w-0 flex-1 overflow-hidden bg-white py-4 px-4 text-sm font-medium text-center hover:bg-gray-50 focus:z-10"
+                          "group relative min-w-0 flex-1 bg-white py-4 px-4 text-sm font-medium text-center hover:bg-gray-50 focus:z-10"
                         )}
                         aria-current={tab.current ? "page" : undefined}
                       >
