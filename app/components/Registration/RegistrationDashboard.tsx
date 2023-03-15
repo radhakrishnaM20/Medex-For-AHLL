@@ -3181,7 +3181,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     // value={
                                     //   ageYear >= 3 ? ageYear : 0
                                     // }
-                                    value={ageYear <= 3 ? 0 :ageYear}
+                                    value={ageYear <= 3 ? (setAgeMonth(ageYear*12),0) :ageYear}
                                   // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
                                   //   setOpen(true))}
                                   // value={!ageYear ? '' : ageYear}
