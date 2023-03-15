@@ -919,8 +919,8 @@ function LabSampleCollection() {
       <div id="printAllBarcodes" className="hidden">
         {databyOrderId?.orderData && printAllBarcodesArray?.map((contest: any) =>
           contest?.sampleId !== null ? (
-            <div className="pb-40">
-              <div id={contest?.sampleId} className="h-6  scale-25 ">
+            <div className="pb-36">
+              <div id={contest?.sampleId} className="h-6  scale-35 ">
               <div className="text-xxs">
                 <Barcode
                   height= '50' 
@@ -964,9 +964,8 @@ function LabSampleCollection() {
                 
               </div>
             </div>
-          ) : (
-            <div></div>
-          )
+          ) : 
+          null
         )}
       </div>
     </>
