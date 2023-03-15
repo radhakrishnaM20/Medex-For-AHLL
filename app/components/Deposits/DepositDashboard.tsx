@@ -7,6 +7,7 @@ import PaginationAndFilter from "../Billing/PaginationAndFilter";
 import { useAppSelector } from "../../redux/hooks";
 import { medexOrderStatusDisplayName } from "../../models/MedexOrder";
 import SearchFilters from "./SearchFilters";
+import SearchFilter from "./SearchFilters";
 
 function DepositDashboard() {
   const [getOrders, setGetOrders] = useState([]);
@@ -54,7 +55,7 @@ function DepositDashboard() {
       <div className="w-full">
         
         <div>
-          <PaginationAndFilter
+          <SearchFilter
             getOrders={getOrders}
             orderDataByFilter={orderDataByFilter}
             setOrderDataByFilter={setOrderDataByFilter}
