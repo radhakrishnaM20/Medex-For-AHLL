@@ -496,10 +496,10 @@ export default function MedexUid() {
                   <p className="mt-1 max-w-2xl text-sm text-gray-500">
                     Customer can avail packages sponsored by the Employer.
                   </p>
-                  {/* <button className=" mt-5 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                  <button className=" mt-5 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
 onClick={clearData}>
                     Clear Sponsor Data
-                  </button> */}
+                  </button>
                 </div>
                 <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
                   <dl className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-">
@@ -660,43 +660,26 @@ onClick={clearData}>
                     : name}
                 </dd>
                 <div className="relative flex items-start grid grid-cols-6">
-                  {/* {console.log("customer type handling", customerType, medexUser?.appUserInfo?.fdeFeedback)} */}
+                  {console.log("customer type handling", medexUser?.appUserInfo?.fdeFeedback)}
                   {medexUser?.appUserInfo?.fdeFeedback?.map(
                     (feedbackType: any, idx: any) =>
-                      feedbackType?.title === PatientTypeTags.GREEDY &&
-                      feedbackType?.isChecked === true ? (
+                      feedbackType?.isChecked === true ? 
                         <>
                           <div
                             className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                            data-tip="Greedy"
+                            data-tip={feedbackType?.id}
                           >
                             <img
                               key={idx}
                               className="h-6 w-8 px-1"
-                              src="/customerType/greedy.png"
+                              src={feedbackType?.src}
                               alt="AHLL"
                             />
                           </div>
                         </>
-                      ) : feedbackType?.title === PatientTypeTags.ARROGANT &&
-                        feedbackType?.isChecked === true ? (
-                        <div className="flex-shrink-0 flex items-center">
-                          <div
-                            className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                            data-tip="Arrogant"
-                          >
-                            <img
-                              className="h-6 w-8 px-1"
-                              src="/customerType/arrogant.png"
-                              alt="AHLL"
-                            />
-                            <div className="opacity-0 group-hover:opacity-100 duration-300 absolute inset-x-0 bottom-2 flex justify-center items-baseline text-m align-text-bottom text-black font-semibold">
-                              ARROGANT
-                            </div>
-                          </div>
-                        </div>
-                      ) : null
-                  )}
+                        : null
+                      ) 
+                  }
                   <div>
                     {medexUser?.appUserInfo?.identificationDetails
                       ?.isCustomerInternational ? (
@@ -782,6 +765,8 @@ onClick={clearData}>
                   ? patientActionButtons.map((butons: any, idx: any) => (
                       <div key={idx}>
                         {patientActionButtonTypes?.edit === butons ? (
+                          <>
+                          {medexUser?.deactivatedInfo?.deactivatedAt ? null : (
                           <button
                             key={idx}
                             type="button"
@@ -795,7 +780,7 @@ onClick={clearData}>
                               })
                             }
                             className="w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                          >
+                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               className="h-4 w-4 ml-2"
@@ -814,6 +799,8 @@ onClick={clearData}>
                               {patientActionButtonTitles(butons)}
                             </span>
                           </button>
+                          )}
+                          </>
                         ) : null}
                         {medexUser?.deactivatedInfo
                           ?.deactivatedAt ? null : patientActionButtonTypes?.deactivate ===
@@ -829,7 +816,7 @@ onClick={clearData}>
                               })
                             }
                             className="ml-4 w-[6.5rem] h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                          >
+                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               className="h-4 w-4 ml-2"
@@ -851,6 +838,8 @@ onClick={clearData}>
                         ) : (
                           ""
                         )}
+                        {medexUser?.deactivatedInfo?.deactivatedAt ? null : (
+                        <>
                         {patientActionButtonTypes?.add_member === butons ? (
                           <button
                             type="button"
@@ -875,8 +864,10 @@ onClick={clearData}>
                               {patientActionButtonTitles(butons)}
                             </span>
                           </button>
-                        ) : (
+                         ) : (
                           ""
+                        )}
+                        </>
                         )}
                       </div>
                     ))

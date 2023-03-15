@@ -125,7 +125,7 @@ export default function Slider({
                   leaveFrom="translate-x-0"
                   leaveTo="translate-x-full"
                 >
-                  <Dialog.Panel className="pointer-events-auto w-screen max-w-2xl ">
+                  <Dialog.Panel className="pointer-events-auto w-screen max-w-2xl">
                     <div className="flex h-full flex-col w-full overflow-y-scroll bg-white shadow-xl">
                       <div className="bg-surface py-4 px-4 sm:px-6">
                         <div className="flex items-center justify-between">

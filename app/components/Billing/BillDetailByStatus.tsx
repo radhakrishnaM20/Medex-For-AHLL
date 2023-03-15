@@ -342,7 +342,7 @@ console.log(orderDataByFilter,`OrderDataByFilter`)
 
   return (
     <>
-      <div className="-mt-6 h-screen">
+      <div className="w-full h-screen">
         <div className="p-4 pt-8 bg-surface pb-4">
           <div className="flex">
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -508,9 +508,8 @@ console.log(orderDataByFilter,`OrderDataByFilter`)
             ""
           )}
         </div>
-        
-        <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
-          <div className="py-2 align-middle sm:px-6 lg:px-8">
+        <div className="-my-2 pb-12">
+          <div className="py-2 align-middle">
             <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
               <table className="w-full p-2 m-1 divide-gray-200">
                 <thead className="w-full bg-gray-100">

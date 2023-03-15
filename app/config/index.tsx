@@ -249,6 +249,11 @@ class CONFIG {
           createTemplate:'radiology/createTemplate',
           getTemplatesList:'radiology/templatesList',
         },
+        radiology:{
+          createRadiologyOrder:'Radiology/create',
+          getRadiologyOrders:'Radiology/getAllRadiologyOrders',
+          getRadiologyByRadiologyTestId:'Radiology/getRadiologyByRadiologyTestId'
+        }
 
 
       }
