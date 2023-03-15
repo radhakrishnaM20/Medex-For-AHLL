@@ -2628,7 +2628,7 @@ const RetailBill = () => {
         <div className="border-b">
           <BillCustomerInfo customerDetails={apiSchemaData} />
         </div>
-        <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
+        <div className="flex-1 overflow-y-auto scrollbar-hide overflow-x-hidden mb-12">
 
 
           {apiSchemaData?.employerInfo?.employerId === null ||
