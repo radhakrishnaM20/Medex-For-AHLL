@@ -247,6 +247,7 @@ class CONFIG {
         },
         specialityTemplates:{
           createTemplate:'radiology/createTemplate',
+          getTemplatesList:'radiology/templatesList',
         },
 
 

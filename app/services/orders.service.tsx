@@ -262,8 +262,15 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.createTemplate}`,
       data
     });
-
   }
+
+  getTemplatesList(startDate: any , endDate: any){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.updateApprovals}?startEpoch=${startDate}&endEpoch=${endDate}`
+    })
+  }
+
 }
   const ordersService = new OrdersService();
 export default ordersService;

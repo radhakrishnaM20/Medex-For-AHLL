@@ -1,7 +1,13 @@
 import React from "react";
 import ordersService from "../../services/orders.service";
+import { useEffect } from "react";
 
 export const MapTemplates = () => {
+
+    useEffect(() => {
+
+    },[])
+
   return (
     <div>
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12 ">
