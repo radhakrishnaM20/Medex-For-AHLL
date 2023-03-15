@@ -1644,9 +1644,11 @@ const RetailBill = () => {
     let updatedTableItemData = []
 
     for (let i = 0; i < tempTableItemData.length; i++) {
-      const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(tempTableItemData[i]?.rateCardInfo?.rateCardId, tempTableItemData[i]?.itemId);
-      console.log(getSkuData, i, 'getSkuDatagetSkuData')
-      updatedTableItemData.push(getSkuData?.data?.ratecardSku)
+      if(tempTableItemData[i]?.itemType!==Sku_Type.REGISTRATION){
+        const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(tempTableItemData[i]?.rateCardInfo?.rateCardId, tempTableItemData[i]?.itemId);
+        console.log(getSkuData, i, 'getSkuDatagetSkuData')
+        updatedTableItemData.push(getSkuData?.data?.ratecardSku)
+      }
     }
 
     tempTableItemData?.map((presentItem: any) => {
