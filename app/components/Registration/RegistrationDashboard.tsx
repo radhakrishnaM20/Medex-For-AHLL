@@ -2201,10 +2201,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAuthenticatedDOB(true)
     }
 
-    if (ageYear?.length || ageMonth?.length || ageDay?.length) {
+    if(ageYear?.length || ageMonth?.length || ageDay?.length)
+    {
       CalculateDOBForBaby(ageYear,ageMonth,ageDay)
+     
     }
-    //}
 
   }, [ageYear, ageMonth, ageDay])
   console.log(ageMonth, 'month age from edit')
@@ -3172,7 +3173,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     id="age"
                                     onChange={(e: any) => {
                                       (e.target.value) <= 125 ? (setAgeYear(e.target.value),
-                                      CalculateDOBForBaby(e.target.value,0,0),
+                                      // CalculateDOBForBaby(ageYear,ageMonth,ageDay),
                                         calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
                                           setOpen(true))
                                     }}
@@ -3181,7 +3182,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     // value={
                                     //   ageYear >= 3 ? ageYear : 0
                                     // }
-                                    value={ageYear <= 3 ? (setAgeMonth(ageYear*12),0) :ageYear}
+                                    value={ageYear <= 3 ? 0 :ageYear}
                                   // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
                                   //   setOpen(true))}
                                   // value={!ageYear ? '' : ageYear}
@@ -3221,19 +3222,21 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //   setAgeMonth(e.target.value),
                                       //     calculateDOBByMonth(e);
                                       // }}
-                                      onChange={(e) => {babyFieldAgeMonth(e.target.value, ageDay),CalculateDOBForBaby(0,e.target.value,0)}}
+                                      onChange={(e) => {babyFieldAgeMonth(e.target.value, ageDay)
+                                        // CalculateDOBForBaby(ageYear,e.target.value,ageDay)
+                                      }}
 
 
                                       id="age"
                                       className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      // value={
-                                      //   ageYear > 3
-                                      //     ? ageMonth
-                                      //     : ageMonth >= 3 && ageYear < 3
-                                      //       ? ageMonth 
-                                      //       : 0
-                                      // }
-                                      value={ageMonth <= 3 ? 0 :  ageMonth}
+                                      value={
+                                        ageYear > 3
+                                          ? ageMonth
+                                          : ageMonth >= 3 && ageYear < 3
+                                            ? ageMonth 
+                                            : 0
+                                      }
+                                      // value={ageMonth <= 3 ? 0 :  ageMonth}
                                     // value={!ageMonth ? '' : ageMonth}
                                     />
                                   </div>
@@ -3272,7 +3275,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //   setAgeDay(e.target.value),
                                       //     calculateDOBByDay(e);
                                       // }}
-                                      onChange={(e) => {babyFieldAgeDay(ageMonth, e.target.value),CalculateDOBForBaby(0,0,e.target.value)}}
+                                      onChange={(e) => {babyFieldAgeDay(ageMonth, e.target.value)
+                                        // CalculateDOBForBaby(ageYear,ageMonth,e.target.value)
+                                      }}
                                       id="age"
                                       className="block w-24	 placeholder:text-xs ml-2 h-10 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
