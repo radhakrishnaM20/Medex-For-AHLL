@@ -2,20 +2,26 @@ import React from 'react'
 import { useState } from 'react';
 import Fuse from 'fuse.js';
 import Pagination from './Pagination';
-function PaginationAndFilter({ getOrders, orderDataByFilter, setOrderDataByFilter, currentPage, setCurrentPage, postPerPage }: any) {
+function PaginationAndFilter({ getOrders, orderDataByFilter, setOrderDataByFilter, currentPage, setCurrentPage, postPerPage,searchKeys }: any) {
     const [patientName, setPatientName] = useState("");
     const [disablePrevious, setDisablePrevious] = useState(false);
     const [disableNext, setDisableNext] = useState(false);
+    const keys=[
+        "customerInfo.fullName",
+        "customerInfo.phone",
+        "customerInfo.email",
+    ]
+
 
 
     const filterOrderByName = (e: any) => {
+        let filterSearchKeys=keys
+        if(searchKeys?.length){
+            filterSearchKeys=searchKeys
+        }
         setPatientName(e.target.value);
         const usingFuse = new Fuse(getOrders, {
-            keys: [
-                "customerInfo.fullName",
-                "customerInfo.phone",
-                "customerInfo.email",
-            ],
+            keys: filterSearchKeys,
             includeScore: false,
         });
         let result: any = usingFuse
