@@ -21,6 +21,7 @@ import { Combobox } from "@headlessui/react";
 import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
 import discretionaryDiscountService from '../../services/discretionaryDiscount.service'
+import { Sku_Type } from "../../models/MedexSku";
 
 function ApplyDiscount({
   discountInfo,
@@ -246,6 +247,24 @@ function ApplyDiscount({
   };
 
   const getDiscountPlan = async (item: any) => {
+
+
+    let itemsInTable=false
+
+    tableItemData?.map((item:any)=>{
+      if(item?.itemType!==Sku_Type.REGISTRATION){
+        itemsInTable=true
+      }
+    })
+
+
+    if(!itemsInTable){
+      document.getElementsByName("randomComboBoxUnique")[0].value = "";
+      setAlertMessage('No Items In Table')
+      setOpen(true)
+      return
+    }
+
     setIsSelectedDiscretionaryDiscount(false);
     const getPlan = await iamService.getDiscountPlanInfo(item?.planId);
     if(!getPlan?.data?.discountPlan){

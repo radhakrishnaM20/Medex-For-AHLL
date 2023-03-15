@@ -15,6 +15,11 @@ const EmiApprovalDashboard = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const postPerPage = 10;
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
+  const searchKeys=[
+    "customerInfo.fullName",
+    "customerInfo.phone",
+    "customerInfo.email",
+]
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -66,6 +71,7 @@ const EmiApprovalDashboard = () => {
         currentPage={currentPage}
         setCurrentPage={setCurrentPage}
         postPerPage={postPerPage}
+        searchKeys={searchKeys}
       />
 
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">

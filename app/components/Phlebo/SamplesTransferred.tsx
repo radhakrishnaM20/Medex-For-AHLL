@@ -87,6 +87,11 @@ export const SamplesTransferred = () => {
     indexOfFirstPost,
     indexOfLastPost
   );
+  const searchKeys=[
+    "customerInfo.fullName",
+    "customerInfo.phone",
+    "customerInfo.email",
+]
 
   console.log("hhhhhhhh", currentPostInPage?.[0]);
 
@@ -100,6 +105,7 @@ export const SamplesTransferred = () => {
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
           postPerPage={postPerPage}
+          searchKeys={searchKeys}
         />
       </div>
 
