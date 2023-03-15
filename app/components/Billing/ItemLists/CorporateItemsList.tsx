@@ -528,15 +528,20 @@ const CorporateItemsList = ({
                       <>
                       <th
                         scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                        className="px-2 py-3 flex mt-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        PACKAGE NAME 
+                        PACKAGE NAME
                         {ApiData?.status === MedexOrderStatus.NEW ? null : 
-                        <span>
-                        <Printer
-                        onClick={() => PrintAllPackages()}
-                        ></Printer>
-                      </span>}
+                           <span className="flex">
+                           <div
+                             className="relative before:z-10 before:absolute before:left-4/5 before:-top-2 before:w-max before:max-w-xs before:-translate-x-4/5 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/4 after:-top-3 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                             data-tip="All Inclusions"
+                           >
+                           <Printer
+                             onClick={() => PrintAllPackages()}
+                           ></Printer>
+                           </div>
+                         </span>}
                       </th>
                        </>
                     ) : null}
