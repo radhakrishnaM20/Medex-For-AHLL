@@ -2197,7 +2197,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   useEffect(() => {
 
-    if (ageYear?.length && ageMonth?.length && ageDay?.length) {
+    if (ageYear?.length || ageMonth?.length || ageDay?.length) {
       console.log("inside useeffect", ageYear, ageMonth, ageDay)
       setNewDateSelected(true)
       CalculateDOB()
