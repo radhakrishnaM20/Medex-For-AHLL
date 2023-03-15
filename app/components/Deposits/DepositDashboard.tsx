@@ -6,6 +6,7 @@ import Loader from "../Billing/Loader";
 import PaginationAndFilter from "../Billing/PaginationAndFilter";
 import { useAppSelector } from "../../redux/hooks";
 import { medexOrderStatusDisplayName } from "../../models/MedexOrder";
+import SearchFilters from "./SearchFilters";
 
 function DepositDashboard() {
   const [getOrders, setGetOrders] = useState([]);
@@ -28,7 +29,7 @@ function DepositDashboard() {
   };
 
   const router = useRouter();
- 
+
   const indexOfLastPost = currentPage * postPerPage;
   const indexOfFirstPost = indexOfLastPost - postPerPage;
   const currentPostInPage = orderDataByFilter.slice(
@@ -40,29 +41,19 @@ function DepositDashboard() {
     AllDeposits();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
-  const searchKeyForDeposit=[
-  "customerInfo.fullName",
-  "customerInfo.phone",
-  "customerInfo.email",
-  "customerInfo.appUserDisplayId",
-  "depositDisplayId"
-
-]
+  const searchKeyForDeposit = [
+    "customerInfo.fullName",
+    "customerInfo.phone",
+    "customerInfo.email",
+    "customerInfo.appUserDisplayId",
+    "depositDisplayId",
+  ];
 
   return (
     <>
       <div className="w-full">
-        <div className="bg-surface">
-          <div className="sm:flex sm:items-center">
-            <div className="sm:flex-auto ml-4 pt-1">
-              <h1 className="text-xl font-semibold text-gray-900">
-                Deposits Dashboard
-              </h1>
-            </div>
-          </div>
-          <div>
-
-
+        
+        <div>
           <PaginationAndFilter
             getOrders={getOrders}
             orderDataByFilter={orderDataByFilter}
@@ -72,14 +63,12 @@ function DepositDashboard() {
             postPerPage={postPerPage}
             searchKeys={searchKeyForDeposit}
           />
-          </div>
         </div>
+
         {loading && <Loader />}
         <div className="flex flex-col max-h-[48.5rem] overflow-y-auto">
           <div>
-            <div
-              className="-my-2 overflow-x-auto mb-5"
-            >
+            <div className="-my-2 overflow-x-auto mb-5">
               <div className="inline-block min-w-full py-2 align-middle md:px-1">
                 <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                   <table className="min-w-full divide-y divide-gray-200">
@@ -166,7 +155,6 @@ function DepositDashboard() {
                               <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                 {(currentPage - 1) * postPerPage + (idx + 1)}
                               </td>
-                              {console.log(contest,'contest')}
                               <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.depositDisplayId}
                               </td>

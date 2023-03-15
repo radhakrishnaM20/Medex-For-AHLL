@@ -118,6 +118,38 @@ function OpenBill() {
     totalOrderscount=orderStatus?.data?.orders?.length;
     setGetDataFromDates(orderStatus?.data?.orders);
     setStoreAllData(orderStatus?.data?.orders);
+
+    if(patientName.length){
+      const usingFuse = new Fuse(
+        orderStatus?.data?.orders,   
+        {
+          useExtendedSearch: true,
+          keys: [
+            "customerInfo.fullName",
+            "customerInfo.phone",
+            "customerInfo.email",
+            "visitDisplayId",
+            "orderDisplayId",
+            "customerInfo.appUserDisplayId"
+          ],
+        }
+      );  
+    
+      let result = usingFuse.search((`^${patientName}`)).map((search) => search.item);
+      
+      setOrderDataByFilter([...result]);
+    }
+    if(orderStatus.length){
+      if (e.target.value !== "none") {
+        let tempData = orderStatus?.data?.orders.filter(
+          (orders: any) => orders?.status === e.target.value
+        );
+        setOrderDataByFilter(tempData);
+        setAllDataFromStatus(tempData);
+      }
+    }
+
+
     try {
       setLoading(true);
       setLoading(false);
@@ -219,8 +251,8 @@ function OpenBill() {
 
   //================================filtering order by name/number/email ===============================
   const filterOrderByName = (e: any) => {
-    setPatientName(e.target.value);
-   if(e.target.value.length > 0){
+    setPatientName(e);
+   if(e.length > 0){
     const usingFuse = new Fuse(
       storeAllData,   
       {
@@ -236,7 +268,7 @@ function OpenBill() {
       }
     );  
   
-    let result = usingFuse.search((`^${e.target.value}`)).map((search) => search.item);
+    let result = usingFuse.search((`^${e}`)).map((search) => search.item);
     
     setOrderDataByFilter([...result]);
     
@@ -248,7 +280,7 @@ function OpenBill() {
       );
     }
     paginate(1);
-    console.log(e.target.value,`allDataFromStatus`)
+    console.log(e,`allDataFromStatus`)
   };
 console.log(orderDataByFilter,`OrderDataByFilter`)
   //====================================clearing the filter ===============================
@@ -466,13 +498,13 @@ console.log(orderDataByFilter,`OrderDataByFilter`)
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
               <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                Filter By User
+                Filter By Customer
               </label>
               <input
                 placeholder="UHID/Bill No/Visit Id/Mobile No/Patient Name"
                 value={patientName}
                 className="max-w-sm w-80 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                onChange={(e) => filterOrderByName(e)}
+                onChange={(e) => filterOrderByName(e.target.value)}
                 type="text"
               />
             </div>
