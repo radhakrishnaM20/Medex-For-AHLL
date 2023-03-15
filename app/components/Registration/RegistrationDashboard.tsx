@@ -3232,7 +3232,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     // value={
                                     //   ageYear >= 3 ? ageYear : 0
                                     // }
-                                    value={ageYear <= 3 ? 0 :ageYear}
+                                    value={!ageYear ? 0 :ageYear}
                                   // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
                                   //   setOpen(true))}
                                   // value={!ageYear ? '' : ageYear}
@@ -3284,9 +3284,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           ? ageMonth
                                           : ageMonth >= 3 && ageYear < 3
                                             ? ageMonth 
-                                            : 0
+                                            : ageMonth
                                       }
-                                      // value={ageMonth <= 3 ? 0 :  ageMonth}
+                                      //  value={ageMonth <= 3 ? 0 :  ageMonth}
                                     // value={!ageMonth ? '' : ageMonth}
                                     />
                                   </div>
