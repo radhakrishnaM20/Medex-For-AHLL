@@ -25,7 +25,7 @@ function PaginationAndFilter({ getOrders, orderDataByFilter, setOrderDataByFilte
             includeScore: false,
         });
         let result: any = usingFuse
-            .search(e.target.value)
+            .search(`^${e.target.value}`)
             .map((search) => search.item);
         setOrderDataByFilter(
             result.length ? result : getOrders.length ? getOrders : null
