@@ -549,7 +549,7 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                     {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null :(
                     <td className="text-center text-xs font-serif">
-                        {item?.discountInfo?.discount? (item?.price - item?.priceAfterDiscount) : "--"}
+                        {item?.discountInfo?.discount? Math.round(item?.price - item?.priceAfterDiscount) : "--"}
                     </td>
                       )}
                     {ordersData?.orderType ===
