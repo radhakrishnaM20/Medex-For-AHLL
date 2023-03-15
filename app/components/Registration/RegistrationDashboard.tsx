@@ -1613,120 +1613,97 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setTitleDatavalue("Future dates are not allowed");
         setOpen(true);
       }
+    
       else {
-        var diffYears = currentDate.getFullYear();
-        var diffMonths = currentDate.getMonth();
-        var diffDays = currentDate.getDate();
-
-        var now = new Date();
-        var currentYear = now.getFullYear();
-        var currentMonth = now.getMonth();
-        var currentDay = now.getDate();
 
 
-        let yearAge = currentYear - diffYears;
+        if (babyField) {
+          const date1 = moment(dob);
+          console.log("date11111111", date1);
+          const date2 = moment(now);
+          console.log("date1111111112222222", date2)
 
+          const diff = date2.diff(date1);
 
-        if (currentMonth >= diffMonths + 1) {
-          var monthAge = currentMonth - diffMonths - 1;
-          console.log("monthage", monthAge)
-        }
+          const millisecondsPerDay = 1000 * 60 * 60 * 24;
+          const millisecondsPerMonth = millisecondsPerDay * 30;
+          const millisecondsPerYear = millisecondsPerDay * 365;
 
-        else {
-          yearAge--;
-          var monthAge = 12 + currentMonth - diffMonths - 1;
-          console.log("sssssss", monthAge)
-        }
+          var years = Math.floor(diff / millisecondsPerYear);
+          var months = Math.floor((diff % millisecondsPerYear) / millisecondsPerMonth);
+          var days = Math.floor(((diff % millisecondsPerYear) % millisecondsPerMonth) / millisecondsPerDay);
+          const duration = moment.duration(diff);
 
-
-        if (currentDay >= diffDays)
-          var dateAge = currentDay - diffDays;
-        else {
-          monthAge--;
-          var dateAge = 31 + currentDay - diffDays;
-
-          if (monthAge < 0) {
-            yearAge--;
-          }
-        }
-        //group the age in a single variable  
-        let age: any = {
-          years: yearAge,
-          months: monthAge,
-          days: dateAge
-        };
-
-        let date_1 = new Date(dob);
-        console.log("date111111", date_1)
-        let date_2 = new Date();
-        console.log("date222222", date_2)
-
-        let difference = date_1.getTime() - date_2.getTime();
-        let TotalDays = Math.ceil(difference / (1000 * 3600 * 24));
-
-        // const totalDays = inputMonths * 30; // convert months to days
-
-
-
-        console.log(date_1, date_2, difference, -(TotalDays), 'date calculatkion')
-        console.log(monthAge, 'age on months')
-
-        if ((-(TotalDays)) <= 90) {
-          console.log("inside if condition", TotalDays)
-          let age = -1 * TotalDays
-          setAgeDay(age)
-          setAgeMonth(0)
-
-          setIsThreeYearsOlder(false);
-          getMonthsForBelowThreeYears(dob);
-          // dateAge = 0;
-
-          setIsDateAuthentic(true);
-          return;
-        }
-        else if (yearAge >= 3) {
-          setIsThreeYearsOlder(true);
-          setAgeDay(dateAge);
-          setAgeMonth(monthAge);
-          setAgeYear(yearAge);
-        } else {
-          setIsThreeYearsOlder(false);
-          getMonthsForBelowThreeYears(dob);
-          // dateAge = 0;
-          setAgeDay(dateAge);
-          console.log('omint in conditino', monthAge)
-          console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", dateAge)
-
-
-
-          const monthBelowThirtySix = yearAge * 12 + monthAge;
-
-          if (monthBelowThirtySix <= 36) {
-
-            console.log("monthAgeeeeeeeeeeeeeeeeeeeeeeeeeee", monthAge)
-            setAgeMonth(monthBelowThirtySix);
+          if (years <= 3) {
+            months += years * 12;
+            years = 0;
+            setAgeMonth(months);
+            setAgeDay(0)
             setAgeYear(0);
-            setIsDateAuthentic(true);
-            return;
-          } else if (monthAge) {
-            setAgeMonth(monthAge);
-            console.log("dssfsssssssss", monthAge);
-            setAgeYear(yearAge);
-            console.log("dwsdwfefefefef", yearAge)
-            setIsDateAuthentic(true);
           }
-          else {
-            setAgeMonth(monthAge);
-            console.log("dssfsssssssss", monthAge);
-            setAgeYear(yearAge);
-            console.log("dwsdwfefefefef", yearAge)
-            setIsDateAuthentic(true);
-            return;
-
+          else if (years > 3) {
+            const years = duration.years();
+            setAgeYear(Math.round(years));
+            console.log("111111year", years);
+            const months = duration.months();
+            setAgeMonth(Math.round(months));
+            console.log("111111months", months);
+            const days = duration.days();
+            setAgeDay(Math.round(days))
+            console.log("11111days", days)
           }
 
+
+
+          if (months <= 3) {
+            days = months * 30;
+            setAgeDay(days);
+            setAgeMonth(0);
+          }
+          else if (months > 3) {
+            setAgeMonth(months);
+            setAgeDay(days)
+          }
+
+
+
+          console.log("yyyyyyyyy", years);
+          console.log("mmmmmmmmm", months);
+          console.log("dddddddddd", days)
+          // setAgeYear(years),
+          // setAgeMonth(months),
+          // setAgeDay(days)
+
+
+
+
+          // setAgeYear(Math.round(years));
+
+          // const months = duration.months();
+          // setAgeMonth(Math.round(months));
+          // console.log("111111months",months);
+          // const days = duration.days();
+          // setAgeDay(Math.round(days))
+          // console.log("11111days",days)
         }
+        else {
+          const date1 = moment(dob);
+          console.log("date11111111", date1);
+          const date2 = moment(now);
+          console.log("date1111111112222222", date2)
 
+          const diff = date2.diff(date1);
+          const duration = moment.duration(diff);
+          const years = duration.years();
+          setAgeYear(Math.round(years));
+          console.log("111111year", years);
+          const months = duration.months();
+          setAgeMonth(Math.round(months));
+          console.log("111111months", months);
+          const days = duration.days();
+          setAgeDay(Math.round(days))
+          console.log("11111days", days)
+        }
       }
     }
 
