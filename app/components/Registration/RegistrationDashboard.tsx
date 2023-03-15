@@ -2044,9 +2044,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
 
   console.log(consentTemplate, "consentTemplate12 ")
+  console.log(schemaData, "schemaData123 ")
 
   const data: any = {
-    customerFirstName: schemaData?.appUserInfo?.firstName,
+    customerFirstName: schemaData?.appUserInfo?.title + " " + schemaData?.appUserInfo?.firstName + " " + schemaData?.appUserInfo?.middleName + " " + schemaData?.appUserInfo?.lastName,
     customerLastName: schemaData?.appUserInfo?.lastName,
     customerMobile: schemaData?.appUserInfo?.mobileNumber,
     // customerEmail: schemaData?.appUserInfo?.communication?.emailId
