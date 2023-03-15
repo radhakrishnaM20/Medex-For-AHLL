@@ -165,7 +165,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [mNameValidationMessage, setMNameValidationMessage] = useState();
   const [lNameValidationMessage, setLNameValidationMessage] = useState();
   const [babyNameValidation, setBabyNameValidation] = useState();
-  const [identificatioinNumber,setIdentificatioinNumber]=useState('')
+  const [identificatioinNumber, setIdentificatioinNumber] = useState('')
   const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
   const [newDateSelected, setNewDateSelected] = useState(false);
   const [authenticatedDOB, setAuthenticatedDOB] = useState(false)
@@ -638,7 +638,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       isCustomerDomestic: isCustomerDomestic,
       isCustomerInternational: isCustomerInternational,
       isCustomerVip: isCustomerVip,
-      addressChecked:addressChecked,
+      addressChecked: addressChecked,
       isCustomerMlc: isCustomerMlc,
       docsForMlcCustomer: docsUrlForMlcCustomerType,
       docsForVipCustomer: docsUrlForVipCustomerType
@@ -1240,7 +1240,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     return generateUHID();
   };
 
-  let value:any
+  let value: any
 
   const getRegisteredData = async (patient: any) => {
     setLoading(false);
@@ -1627,12 +1627,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         let yearAge = currentYear - diffYears;
 
 
-        if (currentMonth >= diffMonths)
+        if (currentMonth >= diffMonths + 1) {
+          var monthAge = currentMonth - diffMonths - 1;
+          console.log("monthage", monthAge)
+        }
 
-          var monthAge = currentMonth - diffMonths;
         else {
           yearAge--;
-          var monthAge = 12 + currentMonth - diffMonths;
+          var monthAge = 12 + currentMonth - diffMonths - 1;
+          console.log("sssssss", monthAge)
         }
 
 
@@ -1705,9 +1708,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             setAgeYear(0);
             setIsDateAuthentic(true);
             return;
-          } else {
+          } else if (monthAge) {
             setAgeMonth(monthAge);
+            console.log("dssfsssssssss", monthAge);
             setAgeYear(yearAge);
+            console.log("dwsdwfefefefef", yearAge)
+            setIsDateAuthentic(true);
+          }
+          else {
+            setAgeMonth(monthAge);
+            console.log("dssfsssssssss", monthAge);
+            setAgeYear(yearAge);
+            console.log("dwsdwfefefefef", yearAge)
             setIsDateAuthentic(true);
             return;
 
@@ -2181,7 +2193,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   }
 
-  const CalculateDOBForBaby = (year:any,month:any,day:any) => {
+  const CalculateDOBForBaby = (year: any, month: any, day: any) => {
     console.log("inside  calculateDOB")
     birthDate = moment().subtract(year, 'years').subtract(month, 'month').subtract(day, 'days')
     setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix() });
@@ -2206,10 +2218,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAuthenticatedDOB(true)
     }
 
-    if(ageYear?.length || ageMonth?.length || ageDay?.length)
-    {
-      CalculateDOBForBaby(ageYear,ageMonth,ageDay)
-     
+    if (ageYear?.length || ageMonth?.length || ageDay?.length) {
+      CalculateDOBForBaby(ageYear, ageMonth, ageDay)
+
     }
 
   }, [ageYear, ageMonth, ageDay])
@@ -2319,28 +2330,29 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const babyFieldAgeMonth = (months: any, days: any) => {
     setOpen(false)
     if (months <= 36) {
-     
+
       let totalMonths = months;
       if (months > 3 && totalMonths <= 36) {
         // totalMonths++;
-        console.log("totalmmmmm",months)
+        console.log("totalmmmmm", months)
         setAgeMonth(months)
-       
-      } else if (totalMonths > 36) {
+
+      }
+      else if (totalMonths > 36) {
         totalMonths = 36;
         setAgeMonth(totalMonths)
       }
       else if (months <= 3) {
-        totalMonths = totalMonths * 30  ;
+        totalMonths = totalMonths * 30;
         setAgeDay(totalMonths);
         // setAgeMonth(0);
-       
+
       }
       // return totalMonths;
       console.log("tmonth", totalMonths)
       // setAgeYear(0);
-     
-  
+
+
     }
     else {
       setTitleDatavalue("Months should not be more then 36"),
@@ -2389,76 +2401,76 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setOpen(false)
 
     if (days <= 90) {
-     
+
       let totalDays = days;
       if (days > 90) {
         totalDays = 90;
         setAgeDay(totalDays);
-      }else if(days <= 90){
-        setAgeDay(totalDays );
-        
+      } else if (days <= 90) {
+        setAgeDay(totalDays);
+
       }
       console.log("tdays", totalDays);
-  
+
     } else {
       setTitleDatavalue("Days should not be more then 90"),
         setOpen(true)
     }
   }
-  const MobileNumberValidation = (e : any) => {
+  const MobileNumberValidation = (e: any) => {
     const regex = /^[0-9\b]+$/;
-    if (e.target.value === "" || regex.test(e.target.value)){
+    if (e.target.value === "" || regex.test(e.target.value)) {
       setAlternateNumberValidationMessage("");
     }
-    else{
+    else {
       setAlternateNumberValidationMessage("Please Enter only Numbers");
     }
   }
 
-  const BabyNameValidation = (e : any) => {
+  const BabyNameValidation = (e: any) => {
     const regex = /^([^0-9]*)$/
-    if (e.target.value === "" || regex.test(e.target.value)){
+    if (e.target.value === "" || regex.test(e.target.value)) {
       setBabyNameValidation("");
     }
-    else{
+    else {
       setBabyNameValidation("Numbers Not Allowed");
     }
-    
+
   }
 
-  const FNameValidation = (e : any) => {
+  const FNameValidation = (e: any) => {
     //const regex = /^[0-9\b]+$/;
     //const regex = /^[a-zA-Z' ]*$/
     const regex = /^([^0-9]*)$/
 
-    if (e.target.value === "" || regex.test(e.target.value)){
+    if (e.target.value === "" || regex.test(e.target.value)) {
       setFNameValidationMessage("");
     }
-    else{
+    else {
       setFNameValidationMessage("Numbers Not Allowed");
     }
   }
-  const LNameValidation = (e : any) => {
+  const LNameValidation = (e: any) => {
     //const regex = /^[0-9\b]+$/;
     //const regex = /^[a-zA-Z' ]*$/
     const regex = /^([^0-9]*)$/
 
-    if (e.target.value === "" || regex.test(e.target.value)){
+    if (e.target.value === "" || regex.test(e.target.value)) {
       setLNameValidationMessage("");
     }
-    else{
+    else {
       setLNameValidationMessage("Numbers Not Allowed");
     }
   }
-  const MNameValidation = (e : any) => {
+  const MNameValidation = (e: any) => {
     //const regex = /^[0-9\b]+$/;
     //const regex = /^[a-zA-Z' ]*$/
     const regex = /^([^0-9]*)$/
 
-    if (e.target.value === "" || regex.test(e.target.value)){
+    if (e.target.value === "" || regex.test(e.target.value)) {
       setMNameValidationMessage("");
     }
-    else{
+    else {
       setMNameValidationMessage("Numbers Not Allowed");
     }
   }
@@ -2772,9 +2784,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             This field is required
                           </p>
                         )}
-                          {<div className="text-red-500 pt-3 text-sm">
-                      {babyNameValidation}
-                    </div>}
+                        {<div className="text-red-500 pt-3 text-sm">
+                          {babyNameValidation}
+                        </div>}
                       </div>
                     ) : null}
 
@@ -2806,9 +2818,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: false }}
                         />
-                         {<div className="text-red-500 pt-3 text-sm">
-                        {fNameValidationMessage}
-                      </div>}
+                        {<div className="text-red-500 pt-3 text-sm">
+                          {fNameValidationMessage}
+                        </div>}
                       </div>
                     ) : (
                       <>
@@ -2840,9 +2852,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             control={control}
                             rules={{ required: true }}
                           />
-                           {<div className="text-red-500 pt-3 text-sm">
-                        {fNameValidationMessage}
-                      </div>}
+                          {<div className="text-red-500 pt-3 text-sm">
+                            {fNameValidationMessage}
+                          </div>}
                           {errors.firstName &&
                             errors.firstName.type === "required" && (
                               <p
@@ -2890,9 +2902,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: false }}
                         />
-                         {<div className="text-red-500 pt-3 text-sm">
-                        {mNameValidationMessage}
-                      </div>}
+                        {<div className="text-red-500 pt-3 text-sm">
+                          {mNameValidationMessage}
+                        </div>}
                       </div>
                     ) : (
                       <div className="relative h-10  rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -2930,9 +2942,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: false }}
                         />
-                         {<div className="text-red-500 pt-3 text-sm">
-                        {mNameValidationMessage}
-                      </div>}
+                        {<div className="text-red-500 pt-3 text-sm">
+                          {mNameValidationMessage}
+                        </div>}
                       </div>
                     )}
                     {babyField ? (
@@ -2962,9 +2974,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: false }}
                         />
-                         {<div className="text-red-500 pt-3 text-sm">
-                        {lNameValidationMessage}
-                      </div>}
+                        {<div className="text-red-500 pt-3 text-sm">
+                          {lNameValidationMessage}
+                        </div>}
                       </div>
                     ) : (
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -2994,9 +3006,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           control={control}
                           rules={{ required: true }}
                         />
-                         {<div className="text-red-500 pt-3 text-sm">
-                        {lNameValidationMessage}
-                      </div>}
+                        {<div className="text-red-500 pt-3 text-sm">
+                          {lNameValidationMessage}
+                        </div>}
                         {errors.lastName &&
                           errors.lastName.type === "required" && (
                             <p
@@ -3223,7 +3235,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     id="age"
                                     onChange={(e: any) => {
                                       (e.target.value) <= 125 ? (setAgeYear(e.target.value),
-                                      // CalculateDOBForBaby(ageYear,ageMonth,ageDay),
+                                        // CalculateDOBForBaby(ageYear,ageMonth,ageDay),
                                         calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
                                           setOpen(true))
                                     }}
@@ -3232,7 +3244,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     // value={
                                     //   ageYear >= 3 ? ageYear : 0
                                     // }
-                                    value={!ageYear ? 0 :ageYear}
+                                    value={!ageYear ? 0 : ageYear}
                                   // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
                                   //   setOpen(true))}
                                   // value={!ageYear ? '' : ageYear}
@@ -3267,27 +3279,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       placeholder="Age in Months"
                                       name="age"
                                       disabled={disabled ? disabled : true, isDateAuthentic}
-                                      maxLength={2}
+                                      // maxLength={2}
                                       // onChange={(e: any) => {
                                       //   setAgeMonth(e.target.value),
                                       //     calculateDOBByMonth(e);
                                       // }}
-                                      onChange={(e) => {babyFieldAgeMonth(e.target.value, ageDay)
+                                      onChange={(e) => {
+                                        babyFieldAgeMonth(e.target.value, ageDay)
                                         // CalculateDOBForBaby(ageYear,e.target.value,ageDay)
                                       }}
 
 
                                       id="age"
                                       className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      value={
-                                        ageYear > 3
-                                          ? ageMonth
-                                          : ageMonth >= 3 && ageYear < 3
-                                            ? ageMonth 
-                                            : ageMonth
-                                      }
+                                      // value={
+                                      //   ageYear > 3
+                                      //     ? ageMonth
+                                      //     : ageMonth >= 3 && ageYear < 3
+                                      //       ? ageMonth 
+                                      //       : ageMonth
+                                      // }
                                       //  value={ageMonth <= 3 ? 0 :  ageMonth}
-                                    // value={!ageMonth ? '' : ageMonth}
+                                      value={!ageMonth ? '' : ageMonth}
                                     />
                                   </div>
                                 )}
@@ -3325,7 +3338,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //   setAgeDay(e.target.value),
                                       //     calculateDOBByDay(e);
                                       // }}
-                                      onChange={(e) => {babyFieldAgeDay(ageMonth, e.target.value)
+                                      onChange={(e) => {
+                                        babyFieldAgeDay(ageMonth, e.target.value)
                                         // CalculateDOBForBaby(ageYear,ageMonth,e.target.value)
                                       }}
                                       id="age"
@@ -3753,10 +3767,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             onChange={(e) => {
                               MobileNumberValidation(e),
-                              setGeneralDetails({
-                                ...generalDetails,
-                                altMobileNumber: e.target.value,
-                              });
+                                setGeneralDetails({
+                                  ...generalDetails,
+                                  altMobileNumber: e.target.value,
+                                });
                               field.onChange(e.target.value);
                             }}
                           />
@@ -3765,7 +3779,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
-                         {<div className="text-red-500 pt-3 text-sm">
+                      {<div className="text-red-500 pt-3 text-sm">
                         {alternateNumberValidationMessage}
                       </div>}
                     </div>
@@ -4239,7 +4253,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </Combobox.Options>
                       </Combobox>
                     </div>
-                  
+
                     <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="city"
@@ -4903,7 +4917,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </Combobox.Options>
                         </Combobox>
                       </div>
-                   
+
                       <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="city"
@@ -6371,42 +6385,42 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: true }}
                       />
                       {errors.EmployeeId &&
-                                errors.EmployeeId.type === "required" && (
-                                  <p
-                                    role="alert"
-                                    className="text-red-500 text-sm pt-3"
-                                  >
-                                    EmployeeId is required
-                                  </p>
-                                )}
-                    </div>
-                  : 
-                  <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="EmployeeId"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Employee Id/Reference Id
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="text"
-                            name="EmployeeId"
-                            id="EmployeeId"
-                            placeholder="EmployeeId"
-                            autoComplete="EmployeeId"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
+                        errors.EmployeeId.type === "required" && (
+                          <p
+                            role="alert"
+                            className="text-red-500 text-sm pt-3"
+                          >
+                            EmployeeId is required
+                          </p>
                         )}
-                        name="EmployeeId"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                    </div>  
-                  }
-                    
+                    </div>
+                      :
+                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="EmployeeId"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Employee Id/Reference Id
+                        </label>
+                        <Controller
+                          render={({ field }) => (
+                            <input
+                              {...field}
+                              type="text"
+                              name="EmployeeId"
+                              id="EmployeeId"
+                              placeholder="EmployeeId"
+                              autoComplete="EmployeeId"
+                              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            />
+                          )}
+                          name="EmployeeId"
+                          control={control}
+                          rules={{ required: false }}
+                        />
+                      </div>
+                    }
+
                     <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
                       <label
                         htmlFor="documentName"
