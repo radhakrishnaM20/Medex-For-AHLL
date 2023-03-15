@@ -413,7 +413,7 @@ function LeadsDashboard(medexUid: any) {
         </div>
         <div className="px-2 py-5 sm:px-3 -mt-4">
           <div
-            className="-my-2 -mx-3 overflow-x-auto"
+            className="-my-2 -mx-3 overflow-x-auto scrollbar-hide"
             style={{ maxHeight: "800px" }}
           >
             <div className="inline-block min-w-full py-2 align-middle md:px-1">
