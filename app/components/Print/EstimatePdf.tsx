@@ -408,9 +408,9 @@ console.log(estimateData,`estimateData`)
                       {index + 1}
                     </td>
                     <td className=" text-xs text-center font-serif">
-                      {item?.departmentInfo?.departmentName
+                    {item?.departmentInfo?.departmentName
                         ? item?.departmentInfo?.departmentName
-                        : "Registration"}
+                        : item?.careProviderInfo?.specialityInfo?.specialityName || "Registration"}
                     </td>
                     <td className="break-all text-xs text-center font-serif">
                       {item?.itemName ? item?.itemName : "--"}
@@ -502,6 +502,9 @@ console.log(estimateData,`estimateData`)
                     Total Amount
                   </div>
                   <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
+                  Total After Discount
+                  </div>
+                  <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
                     Amount Paid
                   </div>
                   <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
@@ -509,6 +512,9 @@ console.log(estimateData,`estimateData`)
                   </div>
                 </div>
                 <div className="ml-2">
+                  <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
+                    :
+                  </div>
                   <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
                     :
                   </div>
@@ -526,11 +532,14 @@ console.log(estimateData,`estimateData`)
                       : "--"}
                   </div>
                   <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                    {estimateData?.totalAfterDiscount ? estimateData?.totalAfterDiscount : "--"}
+                  </div>
+                  <div className="text-xs text-right font-serif text-gray-600 ml-4">
                     {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                   </div>
                   <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                    {estimateData?.totalAmount - localTotalPaidAmount
-                      ? estimateData?.totalAmount - localTotalPaidAmount
+                    {estimateData?.totalAfterDiscount - localTotalPaidAmount
+                      ? estimateData?.totalAfterDiscount - localTotalPaidAmount
                       : "--"}
                   </div>
                 </div>
