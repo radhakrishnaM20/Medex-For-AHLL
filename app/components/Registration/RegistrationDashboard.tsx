@@ -6275,9 +6275,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               value={item}
                               className={({ active }) =>
                                 classNames(
-                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-200 rounded-md z-50",
                                   active
-                                    ? "hover:bg-indigo-600 text-white bg-gray-200"
+                                    ? "hover:bg-indigo-600 text-gray-900 bg-gray-200"
                                     : "text-gray-900 bg-gray-200"
                                 )
                               }
