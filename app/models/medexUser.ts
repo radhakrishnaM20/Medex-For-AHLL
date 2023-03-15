@@ -28,6 +28,8 @@ export class PatientTypeTags{
     static GREEDY = 'greedy';
     static MLC='mlc';
     static VIP='vip';
+    static HAPPY ='happy';
+    static RICH = 'rich';
 }
 
 

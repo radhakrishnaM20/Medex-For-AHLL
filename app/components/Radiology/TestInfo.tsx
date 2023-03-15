@@ -1,6 +1,6 @@
 import React from "react";
 
-function TestInfo() {
+function TestInfo({radiologyData}:any) {
   const conductionStatus = [
     "Patient Arrived",
     "Conduction completed",
@@ -9,6 +9,42 @@ function TestInfo() {
     "Report Completed",
     "Validated",
   ];
+
+  // const uploadDocuments = async (event: any) => {
+  //   // setLoading(true);
+  //   const file = event.target.files;
+  //   let reader = new FileReader();
+  //   reader.readAsDataURL(file[0]);
+  //   reader.onload = (e) => {
+  //     const imageData = { file: e.target?.result };
+  //     // setEmployeeDocuments(imageData);
+  //   };
+  //   const formData = new FormData();
+  //   formData.append("file", file[0]);
+  //   const photoid = nanoid();
+  //   const data = {
+  //     photoid: photoid,
+  //     thumbnailWidth: 65,
+  //     thumbnailHeight: 65,
+  //     file: formData,
+  //   };
+  //   const uploadResult = await blobService.uploadBlob(data);
+  //   const result = JSON.parse(JSON.stringify(uploadResult));
+  //   console.log(result, `blobyrll`);
+  //   setBlobUrl(result.data.data.blobUrl);
+  //   let passUrlToMedex = [
+  //     {
+  //       documentName: result?.data?.data?.extraInfo?.fileOriginalName,
+  //       url: result?.data?.data?.blobUrl,
+  //     },
+  //   ];
+  //   setPassUrlForMedex(passUrlToMedex);
+
+  //   apiSchemaData.discountInfo.documentsForDiscount = passUrlToMedex;
+  //   setApiSchemaData(apiSchemaData);
+  //   setLoading(false);
+  // };
+  console.log(radiologyData,'radiology data in test file')
   return (
     <div>
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
@@ -23,7 +59,7 @@ function TestInfo() {
               <tbody className="bg-onPrimary divide-y divide-gray-200">
                 <tr className="">
                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    Sku Nmae
+                    {radiologyData?.sku?.itemName}
                     <div className="mt-1">
                       <a className="text-blue-500 cursor-pointer">
                         Add Document
