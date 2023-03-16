@@ -2526,20 +2526,22 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
   }
 
   const clearData = () => {
-
+    setemployeeNumberRequired(false);
     setDeleteSponsor(true)
     setSelectedSponsor('')
 
-    employerNameId.name = "";
-      employerNameId.id = "";
+    // employerNameId.name = "";
+    //   employerNameId.id = "";
 
-      let tempSchemaData = { ...schemaData };
-      tempSchemaData.employerInfo.employerName = "";
-      tempSchemaData.employerInfo.employerId = "";
-      tempSchemaData.employerInfo.employeeId = "";
-      tempSchemaData.employerInfo.insurance = "";
-      console.log(tempSchemaData,'tempSchemaData after clear data')
-      setSchemaData(tempSchemaData);
+    //   let tempSchemaData = { ...schemaData };
+    //   tempSchemaData.employerInfo.employerName = "";
+    //   tempSchemaData.employerInfo.employerId = "";
+    //   tempSchemaData.employerInfo.employeeId = "";
+    //   tempSchemaData.employerInfo.insurance = "";
+    //   console.log(tempSchemaData,'tempSchemaData after clear data')
+    //   setSchemaData(tempSchemaData);
+
+      
 
   }
 
@@ -3791,8 +3793,10 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                           <input
                             {...field}
                             type="text"
-                            maxLength={10}
-                            pattern="^[0-9]+$"
+                            Length={10}
+                            required
+                            //pattern="^[0-9]+$"
+                            pattern="[1-9]{1}[0-9]{9}"
                             name="mobileNumber"
                             disabled={disabled}
                             id="mobileNumber"

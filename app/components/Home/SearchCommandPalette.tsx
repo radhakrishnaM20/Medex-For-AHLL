@@ -194,7 +194,7 @@ export const SearchCommandPalette = ({
       Router.push({
         pathname: "/Registrations/registrationDashboard",
         query: { userPhoneNumber: phnNumber },
-      }, '/Registrations/registrationDashboard');
+      });
     } else {
       getValidUHIDNumber();
     }
