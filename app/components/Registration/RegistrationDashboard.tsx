@@ -177,6 +177,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
   const [showIdentificationNumber, setShowIdentificationNumber] =
     useState(true);
+    const [deleteSponsor,setDeleteSponsor]=useState(false)
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
 
   let personalInfo;
@@ -667,7 +668,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         coPay: e.coPay,
         availableLimit: e.availableLimit,
       };
-    } else {
+    }
+    else{
       schemaEmployerInfo = {
         employerName: employerNameId.name,
         employeeId: e.EmployeeId,
@@ -684,6 +686,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         coPay: e.coPay,
         availableLimit: e.availableLimit,
       };
+    }
+
+    if(deleteSponsor){
+      schemaEmployerInfo.employerName=''
+      schemaEmployerInfo.employeeId=''
+      schemaEmployerInfo.employerId=''
+      schemaEmployerInfo.documents=[]
+      schemaEmployerInfo.insurance=''
     }
 
     // if(employerId == "none" && employerName == "none"){
@@ -2516,31 +2526,19 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
   }
 
   const clearData = () => {
-    // schemaEmployerInfo = {
-    //   employerName: '',
-    //   employeeId: '',
-    //   employerId: '',
-    //   documents: '',
-    //   insurance: '',
-    // };
 
-    // setSelectedSponsor("")
-    // let employerInfo = {
-    //   employerName: "",
-    //   employeeId: "",
-    //   employerId: "",
-    //   documents: [],
-    // }
-    // setEmployerInfo(employerInfo)
-
-    // e.employerId == "none" && e.employerName == "none"
+    setDeleteSponsor(true)
+    setSelectedSponsor('')
 
     employerNameId.name = "";
       employerNameId.id = "";
+
       let tempSchemaData = { ...schemaData };
       tempSchemaData.employerInfo.employerName = "";
       tempSchemaData.employerInfo.employerId = "";
       tempSchemaData.employerInfo.employeeId = "";
+      tempSchemaData.employerInfo.insurance = "";
+      console.log(tempSchemaData,'tempSchemaData after clear data')
       setSchemaData(tempSchemaData);
 
   }
@@ -6406,6 +6404,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                       <button
                       className=" text-xs underline"
                       onClick={() => clearData()}
+                      type="button"
                       >Clear Sponsor Data
                       </button>
                       )}
