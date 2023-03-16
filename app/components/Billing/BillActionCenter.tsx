@@ -2395,6 +2395,15 @@ const BillActionCenter = ({
     setCreditNoteModelPopup(true);
   };
 
+  const saveAsDraft=()=>{
+    if(apiSchemaData?.discountInfo?.isApprovalRequired){
+      setAlertMessage('This discount needs approval, clear the discount and save the order')
+      setAlertMessageStatus(true)
+      return
+    }
+    updateHandler()
+  }
+
   return (
     <>
       <DailogBox
@@ -2684,7 +2693,7 @@ const BillActionCenter = ({
                   //     )
                   <div>
                     <button
-                      onClick={updateHandler}
+                      onClick={saveAsDraft}
                       style={{
                         pointerEvents: "initial",
                       }}

@@ -36,6 +36,19 @@ export const ordersSchema = {
       address: "",
     }
   },
+  discountInfo:{
+    discountInfo: {
+      discountType:
+        '',
+      discountValue:
+        0,
+    },
+    discountStatus: '',
+    isApprovalRequired: false,
+    isDocumentsRequired: false,
+    planId: '',
+    planName: '',
+  },
 
   employerInfo: {
     employeeId: "",

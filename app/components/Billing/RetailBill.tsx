@@ -627,6 +627,7 @@ const RetailBill = () => {
         apiSchemaFormat.referralInfo.contactInfo.email = "";
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber = 0;
 
+        apiSchemaFormat.genericDocumentsUpload = [];
         apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
         let refundInfoSchema = {
@@ -645,6 +646,7 @@ const RetailBill = () => {
           medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
         apiSchemaFormat.employerInfo.employeeId =
           medexOrder?.data?.ahllVisit?.employerInfo?.employeeId;
+
 
         apiSchemaFormat.agreementInfo.agreementId = "";
         apiSchemaFormat.agreementInfo.agreementName = "";
@@ -2681,7 +2683,6 @@ const RetailBill = () => {
               />
             ) : null}
           </div>
-
           <div>
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
