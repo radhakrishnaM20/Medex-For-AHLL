@@ -1228,7 +1228,7 @@ const BillActionCenter = ({
           },
             0);
         });
-
+        return partialPayHandler();
         // no need to restrict the user before going to checkout as per business requirements --- Radhakrishna M
         
         // const getCancellationDate: any =
