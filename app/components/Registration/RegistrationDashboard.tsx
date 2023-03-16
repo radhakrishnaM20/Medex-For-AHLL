@@ -2847,7 +2847,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             errors.firstName.type === "required" && (
                               <p
                                 role="alert"
-                                className="text-red-500 text-xs pt-1"
+                                className="text-red-500 text-xs pt-1 -mt-3"
                               >
                                 First Name is required
                               </p>
@@ -3001,7 +3001,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           errors.lastName.type === "required" && (
                             <p
                               role="alert"
-                              className="text-red-500 text-xs pt-1"
+                              className="text-red-500 text-xs pt-1 -mt-3"
                             >
                               Last Name is required
                             </p>
@@ -6453,9 +6453,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     </div>
                     <div className="col-span-6 sm:col-span-3">
                       {
-                        <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                        <label className="mt-1 block flex border h-8 justify-center pt-1 cursor-pointer hover:bg-slate-100 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                           <svg
-                            className=" h-6"
+                            className="h-6 -mt-0.5"
                             fill="currentColor"
                             xmlns="http://www.w3.org/2000/svg"
                             viewBox="0 0 20 20"
@@ -6463,13 +6463,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                           </svg>
                           <span className="px-4 text-sm">Add Documents</span>
-
-
-
-
                           <input
                             type="file"
-                            className="hidden"
+                            className="hidden h-6 -mt-1"
                             onChange={(e) => uploadDocuments(e)}
                           />
                         </label>
