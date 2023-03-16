@@ -12,6 +12,11 @@ function PendingDiscountForPostBill() {
   const [currentPage, setCurrentPage] = useState(1);
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
   const postPerPage = 10;
+  const searchKeys=[
+    "customerInfo.fullName",
+    "customerInfo.phone",
+    "customerInfo.email",
+]
 
   const getOrdersData = async () => {
     setLoading(true);
@@ -51,6 +56,7 @@ function PendingDiscountForPostBill() {
         currentPage={currentPage}
         setCurrentPage={setCurrentPage}
         postPerPage={postPerPage}
+        searchKeys={searchKeys}
       />
 
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">

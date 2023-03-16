@@ -20,6 +20,11 @@ const CustomOrdersApproval = () => {
     (state: any) => state.loggedInUserInfo
   );
   const [loading, setLoading] = useState(false);
+  const searchKeys=[
+    "customerInfo.fullName",
+    "customerInfo.phone",
+    "customerInfo.email",
+]
 
   const getOrdersData = async () => {
     setLoading(true);
@@ -68,6 +73,7 @@ const CustomOrdersApproval = () => {
         currentPage={currentPage}
         setCurrentPage={setCurrentPage}
         postPerPage={postPerPage}
+        searchKeys={searchKeys}
       />
 
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">

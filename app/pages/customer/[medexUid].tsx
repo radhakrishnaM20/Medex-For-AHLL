@@ -417,8 +417,8 @@ export default function MedexUid() {
     switch (selectedTab?.name) {
       case TabNames.CUSTOMER_DETAILS:
         return (
-          <div className="grid grid-cols-4">
-            <div className="bg-white shadow overflow-hidden mb-4 col-span-4">
+          <div className="grid grid-cols-4 overflow-y-auto scrollbar-hide">
+            <div className="bg-white shadow mb-4 col-span-4">
               <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
                 <dl className="sm:divide-y sm:divide-gray-200">
                   <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
@@ -486,9 +486,8 @@ export default function MedexUid() {
                 </dl>
               </div>
             </div>
-
             {Otype === MedexOrderType.CORPORATE_AGREEMENT ? (
-              <div className="bg-white shadow overflow-hidden sm:rounded-lg col-span-4">
+              <div className="bg-white shadow sm:rounded-lg col-span-4">
                 <div className="px-4 py-5 sm:px-6">
                   <h3 className="text-lg leading-6 font-medium text-gray-900">
                     Sponsor Information
@@ -496,10 +495,13 @@ export default function MedexUid() {
                   <p className="mt-1 max-w-2xl text-sm text-gray-500">
                     Customer can avail packages sponsored by the Employer.
                   </p>
-                  <button className=" mt-5 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-onClick={clearData}>
-                    Clear Sponsor Data
-                  </button>
+                  {medexUser?.deactivatedInfo?.deactivatedAt ? null : (
+                    <button
+                      className=" mt-5 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                      onClick={clearData}
+                     >Clear Sponsor Data
+                    </button>
+                  )}
                 </div>
                 <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
                   <dl className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-">
@@ -619,7 +621,7 @@ onClick={clearData}>
     // });
   };
   return (
-    <div className="max-h-screen">
+    <div className="max-h-screen scrollbar-hide overflow-y-auto">
       <div className="bg-background h-full w-full">
         <div
           className={
@@ -660,10 +662,13 @@ onClick={clearData}>
                     : name}
                 </dd>
                 <div className="relative flex items-start grid grid-cols-6">
-                  {console.log("customer type handling", medexUser?.appUserInfo?.fdeFeedback)}
+                  {console.log(
+                    "customer type handling",
+                    medexUser?.appUserInfo?.fdeFeedback
+                  )}
                   {medexUser?.appUserInfo?.fdeFeedback?.map(
                     (feedbackType: any, idx: any) =>
-                      feedbackType?.isChecked === true ? 
+                      feedbackType?.isChecked === true ? (
                         <>
                           <div
                             className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -677,9 +682,8 @@ onClick={clearData}>
                             />
                           </div>
                         </>
-                        : null
-                      ) 
-                  }
+                      ) : null
+                  )}
                   <div>
                     {medexUser?.appUserInfo?.identificationDetails
                       ?.isCustomerInternational ? (
@@ -766,40 +770,41 @@ onClick={clearData}>
                       <div key={idx}>
                         {patientActionButtonTypes?.edit === butons ? (
                           <>
-                          {medexUser?.deactivatedInfo?.deactivatedAt ? null : (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() =>
-                              router.push({
-                                pathname: `/Registrations/registrationDashboard`,
-                                query: {
-                                  prismUHId: Prisamuhid,
-                                  editStatus: true,
-                                },
-                              })
-                            }
-                            className="w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                           >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-4 w-4 ml-2"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              strokeWidth={2}
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                              />
-                            </svg>
-                            <span className="px-3">
-                              {patientActionButtonTitles(butons)}
-                            </span>
-                          </button>
-                          )}
+                            {medexUser?.deactivatedInfo
+                              ?.deactivatedAt ? null : (
+                              <button
+                                key={idx}
+                                type="button"
+                                onClick={() =>
+                                  router.push({
+                                    pathname: `/Registrations/registrationDashboard`,
+                                    query: {
+                                      prismUHId: Prisamuhid,
+                                      editStatus: true,
+                                    },
+                                  })
+                                }
+                                className="w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                              >
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-4 w-4 ml-2"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                  strokeWidth={2}
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                                  />
+                                </svg>
+                                <span className="px-3">
+                                  {patientActionButtonTitles(butons)}
+                                </span>
+                              </button>
+                            )}
                           </>
                         ) : null}
                         {medexUser?.deactivatedInfo
@@ -816,7 +821,7 @@ onClick={clearData}>
                               })
                             }
                             className="ml-4 w-[6.5rem] h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                           >
+                          >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               className="h-4 w-4 ml-2"
@@ -839,35 +844,35 @@ onClick={clearData}>
                           ""
                         )}
                         {medexUser?.deactivatedInfo?.deactivatedAt ? null : (
-                        <>
-                        {patientActionButtonTypes?.add_member === butons ? (
-                          <button
-                            type="button"
-                            onClick={() => SearchModalViewHandler()}
-                            className="ml-4 w-28 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-4 w-4 ml-2"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              strokeWidth={2}
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                              />
-                            </svg>
-                            <span className="ml-1 mr-1">
-                              {patientActionButtonTitles(butons)}
-                            </span>
-                          </button>
-                         ) : (
-                          ""
-                        )}
-                        </>
+                          <>
+                            {patientActionButtonTypes?.add_member === butons ? (
+                              <button
+                                type="button"
+                                onClick={() => SearchModalViewHandler()}
+                                className="ml-4 w-28 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                              >
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-4 w-4 ml-2"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                  strokeWidth={2}
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                                  />
+                                </svg>
+                                <span className="ml-1 mr-1">
+                                  {patientActionButtonTitles(butons)}
+                                </span>
+                              </button>
+                            ) : (
+                              ""
+                            )}
+                          </>
                         )}
                       </div>
                     ))
@@ -1004,7 +1009,7 @@ onClick={clearData}>
             />
           </div>
         ) : null}
-        <div className="mx-auto h-full bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
+        <div className="mx-auto h-full bg-background  grid grid-cols-8 gap-6 mb-4">
           <div className="col-span-8 sm:col-span-8 lg:col-span-8 w-full">
             <div className="text-left" style={{ minHeight: "350px" }}>
               <div>
@@ -1037,7 +1042,7 @@ onClick={clearData}>
                           tab.current
                             ? "text-gray-900"
                             : "text-gray-500 hover:text-gray-700",
-                          "group relative min-w-0 flex-1 overflow-hidden bg-white py-4 px-4 text-sm font-medium text-center hover:bg-gray-50 focus:z-10"
+                          "group relative min-w-0 flex-1 bg-white py-4 px-4 text-sm font-medium text-center hover:bg-gray-50 focus:z-10"
                         )}
                         aria-current={tab.current ? "page" : undefined}
                       >

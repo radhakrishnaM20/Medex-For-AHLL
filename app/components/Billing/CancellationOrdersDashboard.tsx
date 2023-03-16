@@ -21,6 +21,11 @@ function CancellationOrdersDashboard() {
   const [postPerPage, setPostPerPage] = useState(10);
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
   const [loading, setLoading] = useState(false);
+  const searchKeys=[
+    "customerInfo.fullName",
+    "customerInfo.phone",
+    "customerInfo.email",
+]
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -80,6 +85,7 @@ function CancellationOrdersDashboard() {
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
           postPerPage={postPerPage}
+          searchKeys={searchKeys}
         />
       </div>
 

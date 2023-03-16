@@ -60,7 +60,7 @@ function OpenBill() {
   const [disableNext, setDisableNext] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
-
+  const [displayOrderDetails, setDisplayOrderDetails] = useState([]);
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
     to: DEFAULT_DATE_RANGE[1].unix(),
@@ -96,6 +96,7 @@ function OpenBill() {
   const getData = async (fromDateFilter: any, toDateFilter: any) => {
     setLoading(true);
     setOrderDataByFilter([]);
+    setDisplayOrderDetails([]);
     let fromUnix;
     let passingToDate;
     let toUnix;
@@ -108,16 +109,53 @@ function OpenBill() {
       passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
       toUnix = passingToDate + 86399;
     }
-    const orderStatus = await ordersService.getOrderList(
+    const orderData = await ordersService.getOrderList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       dateFilters?.from,
       dateFilters?.to
     );
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
-    setOrderDataByFilter(orderStatus?.data?.orders);
-    totalOrderscount=orderStatus?.data?.orders?.length;
-    setGetDataFromDates(orderStatus?.data?.orders);
-    setStoreAllData(orderStatus?.data?.orders);
+    setOrderDataByFilter(orderData?.data?.orders);
+    setDisplayOrderDetails(orderData?.data?.orders);
+    totalOrderscount = orderData?.data?.orders?.length;
+    setGetDataFromDates(orderData?.data?.orders);
+    setStoreAllData(orderData?.data?.orders);
+    setAllDataFromStatus(orderData?.data?.orders);
+
+    let tempOrderData = orderData?.data?.orders;
+
+    if (patientName.length) {
+      const usingFuse = new Fuse(orderData?.data?.orders, {
+        useExtendedSearch: true,
+        keys: [
+          "customerInfo.fullName",
+          "customerInfo.phone",
+          "customerInfo.email",
+          "visitDisplayId",
+          "orderDisplayId",
+          "customerInfo.appUserDisplayId",
+        ],
+      });
+
+      let result = usingFuse
+        .search(`^${patientName}`)
+        .map((search) => search.item);
+      setOrderDataByFilter([...result]);
+      setDisplayOrderDetails([...result]);
+      tempOrderData = [...result];
+    }
+    console.log(orderStatus, "order status data for status  value");
+    if (orderStatus.length) {
+      if (orderStatus !== "none") {
+        let tempData = tempOrderData.filter(
+          (orders: any) => orders?.status === orderStatus
+        );
+        console.log(tempData, orderStatus, "temp data on get data");
+        setDisplayOrderDetails(tempData);
+        setAllDataFromStatus(tempData);
+      }
+    }
+
     try {
       setLoading(true);
       setLoading(false);
@@ -125,7 +163,13 @@ function OpenBill() {
       console.log(error.message);
     }
     setLoading(false);
-    console.log(orderDataByFilter?.length,totalOrderscount,fromDateFilter,toDateFilter,"orderdatalength");
+    console.log(
+      orderDataByFilter?.length,
+      totalOrderscount,
+      fromDateFilter,
+      toDateFilter,
+      "orderdatalength"
+    );
   };
 
   const paginationOrder = (e: any) => {
@@ -156,7 +200,7 @@ function OpenBill() {
         ? loggedInUser?.facilites?.facilityId
         : loggedInUser?.decodedTokenInfo?.facility?.facilityId
     ) {
-      getData(dateFilters?.from,dateFilters?.to);
+      getData(dateFilters?.from, dateFilters?.to);
     }
   }, [
     loggedInUser?.facilites?.facilityId
@@ -165,12 +209,18 @@ function OpenBill() {
     dateFilters,
   ]);
 
+  useEffect(() => {
+    if (orderStatus === "none" || !patientName.length) {
+      getData(fromDateFilter, toDateFilter);
+    }
+  }, [orderStatus, patientName]);
+
   /*====================== Pagination Number Logic method Starts   ====================== */
   // Re usable Pagination code in ServiceByStatus Component this paginateIndex Function coming from ServieByStatus Component
   const currentPost = paginateIndex(
     currentPage,
     postPerPage,
-    orderDataByFilter
+    displayOrderDetails
   );
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber),
@@ -180,12 +230,12 @@ function OpenBill() {
         ? setDisableNext(true)
         : setDisableNext(false),
       pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
-      //orderDataByFilter.length
+    //orderDataByFilter.length
   };
 
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
-  let currentPostInPage = orderDataByFilter.slice(
+  let currentPostInPage = displayOrderDetails.slice(
     indexOfFirstPost,
     indexOfLastPost
   );
@@ -207,23 +257,44 @@ function OpenBill() {
 
   const filterOrderByStatus = (e: any) => {
     setOrderStatus(e.target.value);
-    if (e.target.value === "none") {
-      getData(fromDateFilter, toDateFilter);
-    }
-    let tempData = getDataFromDates.filter(
-      (orders: any) => orders?.status === e.target.value
+
+    let tempOrdersArray = [];
+    console.log(
+      patientName.length,
+      patientName,
+      "patient name in status check"
     );
-    setOrderDataByFilter(tempData);
-    setAllDataFromStatus(tempData);
+    if (patientName.length) {
+      tempOrdersArray = orderDataByFilter;
+    } else {
+      tempOrdersArray = storeAllData;
+    }
+    console.log(
+      tempOrdersArray,
+      orderDataByFilter,
+      storeAllData,
+      "all 3 arrays"
+    );
+
+    if (e.target.value !== "none") {
+      let tempData = tempOrdersArray.filter(
+        (orders: any) => orders?.status === e.target.value
+      );
+      console.log(tempData, "status data from temp data");
+      // setOrderDataByFilter(tempData);
+      setDisplayOrderDetails(tempData);
+      setAllDataFromStatus(tempData);
+    }
+    paginate(1);
   };
+
+  console.log(allDataFromStatus, orderDataByFilter, "allDataFromStatus");
 
   //================================filtering order by name/number/email ===============================
   const filterOrderByName = (e: any) => {
-    setPatientName(e.target.value);
-   if(e.target.value.length > 0){
-    const usingFuse = new Fuse(
-      storeAllData,   
-      {
+    setPatientName(e);
+    if (e.length > 0) {
+      const usingFuse = new Fuse(allDataFromStatus, {
         useExtendedSearch: true,
         keys: [
           "customerInfo.fullName",
@@ -231,43 +302,40 @@ function OpenBill() {
           "customerInfo.email",
           "visitDisplayId",
           "orderDisplayId",
-          "customerInfo.appUserDisplayId"
+          "customerInfo.appUserDisplayId",
         ],
-      }
-    );  
-  
-    let result = usingFuse.search((`^${e.target.value}`)).map((search) => search.item);
-    
-    setOrderDataByFilter([...result]);
-    
-  }else{
+      });
+
+      let result = usingFuse.search(`^${e}`).map((search) => search.item);
+
+      setOrderDataByFilter([...result]);
+      setDisplayOrderDetails([...result]);
+    } else {
       setOrderDataByFilter(
-         allDataFromStatus.length
-            ? allDataFromStatus
-            : storeAllData
+        allDataFromStatus.length ? allDataFromStatus : storeAllData
+      );
+      setDisplayOrderDetails(
+        allDataFromStatus.length ? allDataFromStatus : storeAllData
       );
     }
     paginate(1);
-    console.log(e.target.value,`allDataFromStatus`)
+    console.log(e, `allDataFromStatus`);
   };
-console.log(orderDataByFilter,`OrderDataByFilter`)
+  console.log(orderDataByFilter, `OrderDataByFilter`);
   //====================================clearing the filter ===============================
   const clearFilter = () => {
     setOrderDataByFilter([]);
+    setDisplayOrderDetails([]);
     setOrderStatus("none");
     setPatientName("");
     setPhoneNumber("");
     // console.log(DEFAULT_DATE_RANGE[0],DEFAULT_DATE_RANGE[1],"orderdatalength1");
-    setDateFilters(
-      {
-        from: DEFAULT_DATE_RANGE[0].unix(),
-        to: DEFAULT_DATE_RANGE[1].unix(),
-      }
-    )
-    setSelectedDateRanges(
-      DEFAULT_DATE_RANGE
-    );
-    
+    setDateFilters({
+      from: DEFAULT_DATE_RANGE[0].unix(),
+      to: DEFAULT_DATE_RANGE[1].unix(),
+    });
+    setSelectedDateRanges(DEFAULT_DATE_RANGE);
+
     // getData(dateFilters?.from, fromDateFilter?.to);
     setAllDataFromStatus([]);
     setCurrentPage(1);
@@ -442,22 +510,18 @@ console.log(orderDataByFilter,`OrderDataByFilter`)
                 <option value="open">Open</option>
                 <option value="pending">Pending</option>
                 <option value="Cancellation_In_Progress">
-                  Pending Cancellation 
+                  Pending Cancellation
                 </option>
-                <option value="emi_approval_in_progress">
-                  EMI Approval
-                </option>
+                <option value="emi_approval_in_progress">EMI Approval</option>
                 <option value="Cancellation_Request_Rejected">
-                 Cancellation Rejected
+                  Cancellation Rejected
                 </option>
-                <option value="Discount_In_Progress">
-                Discount Pending
-                </option>
+                <option value="Discount_In_Progress">Discount Pending</option>
                 <option value="Value_Transfer_In_Progress">
-                Value Transfer Pending
+                  Value Transfer Pending
                 </option>
                 <option value="Cancellation_Request_Rejected">
-                 Cancellation Rejected
+                  Cancellation Rejected
                 </option>
                 <option value="cancelled">Cancelled</option>
                 <option value="closed">Closed</option>
@@ -466,13 +530,13 @@ console.log(orderDataByFilter,`OrderDataByFilter`)
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
               <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                Filter By User
+                Filter By Customer
               </label>
               <input
                 placeholder="UHID/Bill No/Visit Id/Mobile No/Patient Name"
                 value={patientName}
                 className="max-w-sm w-80 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                onChange={(e) => filterOrderByName(e)}
+                onChange={(e) => filterOrderByName(e.target.value)}
                 type="text"
               />
             </div>
@@ -490,11 +554,11 @@ console.log(orderDataByFilter,`OrderDataByFilter`)
         </div>
 
         <div className="mt-3 relative">
-          {orderDataByFilter?.length >= 10 ? (
+          {displayOrderDetails?.length >= 10 ? (
             <div className="items-end ">
               <Pagination
                 postPerPage={postPerPage}
-                totalPosts={orderDataByFilter.length}
+                totalPosts={displayOrderDetails.length}
                 paginate={paginate}
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPage}
@@ -510,8 +574,8 @@ console.log(orderDataByFilter,`OrderDataByFilter`)
         </div>
         <div className="-my-2 pb-12">
           <div className="py-2 align-middle">
-            <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
-              <table className="w-full p-2 m-1 divide-gray-200">
+            <div className="overflow-x-scroll scrollbar-hide max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
+              <table className="w-full p-2 m-1 divide-gray-200 mb-12">
                 <thead className="w-full bg-gray-100">
                   <tr className="">
                     <th
@@ -632,142 +696,82 @@ console.log(orderDataByFilter,`OrderDataByFilter`)
                               : contest?.orderType}
                           </td>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
-                            {/* <span className="bg-red-100 text-red-800 text-sm font-semibold mr-2 px-2.5 py-0.5 rounded dark:bg-red-200 dark:text-red-900">
-                      <tr key={idx}>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {(currentPage - 1) * postPerPage + (idx + 1)}
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.orderDisplayId}
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.visitDisplayId}
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.customerInfo?.appUserDisplayId}
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.openInfo?.openedAt
-                            ? // mapOrderDate(contest?.openInfo?.openedAt)
-                            dateNew(contest?.openInfo?.openedAt)
-                            : ""}
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                          {contest?.customerInfo?.fullName}
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                          {contest?.customerInfo?.phone}
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                          {contest?.totalAfterDiscount
-                            ? contest?.totalAfterDiscount
-                            : contest?.totalAmount}
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                          {contest?.orderType === "corporate_agreement"
-                            ? "Corporate Agreement"
-                            : contest?.orderType}
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
-                          {/* <span className="bg-red-100 text-red-800 text-sm font-semibold mr-2 px-2.5 py-0.5 rounded dark:bg-red-200 dark:text-red-900">
-                            Cancellation in progress
-                           </span> */}
-                          <span
-                            className={
-                              contest?.status === MedexOrderStatus.OPEN
-                                ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                                : contest?.status === MedexOrderStatus.PENDING
+                            <span
+                              className={
+                                contest?.status === MedexOrderStatus.OPEN
+                                  ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                  : contest?.status === MedexOrderStatus.PENDING
                                   ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                                   : contest?.status === MedexOrderStatus.CLOSED
-                                    ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                    : contest?.status ===
-                                      MedexOrderStatus.CANCELLED
-                                      ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                      : contest?.status ===
-                                        MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                                        ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                        : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                            }
-                          >
-                            {medexOrderStatusDisplayName(contest?.status)}
-                          </span>
-                        </td>
-                        <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
-                          <div className="flex">
-                            {/* <div
+                                  ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                  : contest?.status ===
+                                    MedexOrderStatus.CANCELLED
+                                  ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                  : contest?.status ===
+                                    MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                                  ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                  : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                              }
+                            >
+                              {medexOrderStatusDisplayName(contest?.status)}
+                            </span>
+                          </td>
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
+                            <div className="flex">
+                              <div
+                                className="space-x-3 space-y-3"
                                 onClick={() => {
                                   routeHandler(contest);
                                 }}
-                               >
-                                <a
-                                  href="#"
-                                  className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out" title="Open Bill"
-                                >
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-6 w-6 hover:fill-slate-300 "
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                  >
-                                    <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                  </svg>
-                                </a>
-                              </div> */}
-                            <div
-                              className="space-x-3 space-y-3"
-                              onClick={() => {
-                                routeHandler(contest);
-                              }}
-                            >
-                              <div
-                                className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                data-tip="open bill"
                               >
-                                <a
-                                  href="#"
-                                  className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                                  title="Open Bill"
-                                >
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-6 w-6 hover:fill-slate-300 "
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                  >
-                                    <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                  </svg>
-                                </a>
-                              </div>
-                            </div>
-                            <div>
-                              <div className="space-x-3 space-y-3">
                                 <div
                                   className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                  data-tip="Track Approval"
+                                  data-tip="open bill"
                                 >
-                                  <button
-                                    className="-mt-[5px] ml-2"
-                                    onClick={(e) =>
-                                      showTrackApprovalsSlider(contest)
-                                    }
+                                  <a
+                                    href="#"
+                                    className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
+                                    title="Open Bill"
                                   >
-                                    <img
-                                      className="h-7 w-auto mt-1"
-                                      src="/images/viewApprovals.png"
-                                      alt="AHLL"
-                                    />
-                                  </button>
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      className="h-6 w-6 hover:fill-slate-300 "
+                                      fill="none"
+                                      viewBox="0 0 24 24"
+                                      stroke="currentColor"
+                                    >
+                                      <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                  </a>
+                                </div>
+                              </div>
+                              <div>
+                                <div className="space-x-3 space-y-3">
+                                  <div
+                                    className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                    data-tip="Track Approval"
+                                  >
+                                    <button
+                                      className="-mt-[5px] ml-2"
+                                      onClick={(e) =>
+                                        showTrackApprovalsSlider(contest)
+                                      }
+                                    >
+                                      <img
+                                        className="h-7 w-auto mt-1"
+                                        src="/images/viewApprovals.png"
+                                        alt="AHLL"
+                                      />
+                                    </button>
+                                  </div>
                                 </div>
                               </div>
                             </div>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
+                          </td>
+                        </tr>
+                      ))
                     : currentPost
-                      ? currentPost.map((contest: any, idx: any) => (
+                    ? currentPost.map((contest: any, idx: any) => (
                         <tr key={idx}>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                             {(currentPage - 1) * postPerPage + (idx + 1)}
@@ -883,7 +887,7 @@ console.log(orderDataByFilter,`OrderDataByFilter`)
                           ) : null}
                         </tr>
                       ))
-                      : null}
+                    : null}
                 </tbody>
               </table>
             </div>

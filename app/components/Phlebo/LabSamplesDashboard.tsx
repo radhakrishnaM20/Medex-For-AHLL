@@ -84,6 +84,11 @@ export const LabSamplesDashboard = () => {
     indexOfFirstPost,
     indexOfLastPost
   );
+  const searchKeys=[
+    "customerInfo.fullName",
+    "customerInfo.phone",
+    "customerInfo.email",
+]
 
   console.log("hhhhhhhh", currentPostInPage?.[0]);
 
@@ -97,6 +102,7 @@ export const LabSamplesDashboard = () => {
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
           postPerPage={postPerPage}
+          searchKeys={searchKeys}
         />
       </div>
 

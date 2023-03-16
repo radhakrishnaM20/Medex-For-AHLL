@@ -36,6 +36,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   const exchangeToken = localStorage.getItem("exchangeToken");
   console.log(router.query.authToken, "router details in prints");
 
+  let localTotalPaidAmount = 0;
+
   useEffect(() => {
     console.log(paymentIdDup, `paymentIdDup`);
     (async () => {
@@ -242,6 +244,17 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
 
   const classNameForPrint = "text-center text-xs text font-serif";
   const classNameForDownload = "text-left text-xs text font-serif";
+
+  if (cashPdfData?.payments) {
+    localTotalPaidAmount = cashPdfData?.payments?.reduce(
+      (accumulator: any, item: any) => {
+        return Number(accumulator) + Number(item?.paymentAmount / 100);
+      },
+      0
+    );
+  }
+
+  console.log(localTotalPaidAmount, "localTotalPaidAmount")
 
   return (
     <>
@@ -477,7 +490,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                         
               
             </div>
-            {payment?.paymentlist?.paymentAmount / 100  ==  cashPdfData?.totalAfterDiscount ? <div className="flex">
+            {localTotalPaidAmount === cashPdfData?.totalAfterDiscount  ? <div className="flex">
             <div className="">
               <div className="text-xs text-right font-serif  text-gray-800 font-serif">
                 Towards
@@ -515,7 +528,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             
           </div>
           
-          <div className="flex justify-between mt-4">
+          <div className="flex justify-between">
             <div>
               <span className=" text-gray-black font-serif text-xs">
                 Received with thanks:
@@ -543,7 +556,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             <Loader />
           </div>
         ) : null}
-        <div className="mt-4 border-t-2 border-gray-800 mt-8">
+        <div className="mt-4 border-t-2 border-gray-800 mt-6">
           <div className="font-semibold text-sm text-gray-900 font-serif pt-4">
             {" "}
           </div>
