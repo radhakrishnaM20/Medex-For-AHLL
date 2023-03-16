@@ -919,12 +919,17 @@ function LabSampleCollection() {
       <div id="printAllBarcodes" className="hidden">
         {databyOrderId?.orderData && printAllBarcodesArray?.map((contest: any) =>
           contest?.sampleId !== null ? (
-            <div className="pb-36">
-              <div id={contest?.sampleId} className="h-6  scale-35 ">
-              <div className="text-xxs">
+            <div class="mb-32 ">
+              <div id={contest?.sampleId} class="h-2 m-2"  >
+              <div className="">
                 <Barcode
-                  height= '50' 
-                  width = '2'
+                  height= '40'
+                  width={1.25}
+                  fontSize='8'
+                  marginLeft='4'
+                  marginTop='8'
+                  textAlign= "center"
+                  font= "monospace"
                   text={databyOrderId?.orderData?.visitDisplayId
                     ?.concat("|")
                     ?.concat(contest?.sampleId)
@@ -933,12 +938,11 @@ function LabSampleCollection() {
                   // ("#barcode", "Hello", {
                   //   text: "Hi!"
                   // });
-                  id={contest?.sampleId} className="h-6 scale-25 "
+                  id={contest?.sampleId} class="h-2 scale-15 "
                   value={contest?.sampleId}
                 />
-
                 </div>
-                <div class="pl-8 basis-1/2 justify-center">
+                <div class="basis-1 justify-center">
                   <div class="basis-1/2">
                     <div class="text-xs">
                       {contest?.customerInfo?.appUserDisplayId}
@@ -958,10 +962,7 @@ function LabSampleCollection() {
                       {contest?.customerInfo?.gender}
                     </div>
                   </div>
-                </div>
-                
-         
-                
+                </div>   
               </div>
             </div>
           ) : 
