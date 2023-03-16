@@ -2594,7 +2594,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             >
                               <option hidden>Select</option>
                               {salutionsTitles?.map((title: any, idx: any) => (
-                                <option key={idx} value={title}>
+                                <option key={idx} value={title} className="pl-4">
                                   {title}
                                 </option>
                               ))}
