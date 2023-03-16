@@ -264,7 +264,7 @@ const BillAddItem = ({
     console.log(lastId, tempId?.tempIndex, "arrow");
   };
   const saerchingSkuFromSearchBar = (e: any) => {
-    if (e.target.value?.length > 2) {
+    if (e.target.value?.length > 3) {
       preferenceList(e.target.value);
       
     }
