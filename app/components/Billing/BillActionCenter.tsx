@@ -109,7 +109,8 @@ const BillActionCenter = ({
   totalAmountForEmail,
   billInstructionsForValidation,
   authorityApproverForDiscretionary,
-  actionDisabled
+  actionDisabled,
+  discountInfo
 
 
 }: any) => {
@@ -2396,7 +2397,9 @@ const BillActionCenter = ({
   };
 
   const saveAsDraft=()=>{
-    if(apiSchemaData?.discountInfo?.isApprovalRequired){
+
+    console.log(discountInfo?.isApprovalRequired,'apiSchemaData?.discountInfo?.isApprovalRequired')
+    if(discountInfo?.isApprovalRequired){
       setAlertMessage('This discount needs approval, clear the discount and save the order')
       setAlertMessageStatus(true)
       return

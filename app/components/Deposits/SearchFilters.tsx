@@ -24,6 +24,7 @@ function SearchFilter({
   ];
 
   const filterOrderByName = (e: any) => {
+    console.log(e.target.value,'searching deposits')
     let tempOrdersArray=getOrders
     if(depositStatus.length && depositStatus!=='Select All'){
         tempOrdersArray=filterOrdersByStatus
@@ -33,13 +34,15 @@ function SearchFilter({
       filterSearchKeys = searchKeys;
     }
     setPatientName(e.target.value);
+
     const usingFuse = new Fuse(tempOrdersArray, {
-      keys: filterSearchKeys,
-      includeScore: false,
-    });
-    let result: any = usingFuse
-      .search(`^${e.target.value}`)
-      .map((search) => search.item);
+        useExtendedSearch: true,
+        keys: filterSearchKeys,
+      });
+
+      let result = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
+      paginate(1);
+      console.log(result,'result from fuse')
     setOrderDataByFilter(
       result.length ? result : getOrders.length ? getOrders : null
     );
@@ -48,7 +51,7 @@ function SearchFilter({
   const clearFilter = () => {
     setOrderDataByFilter(getOrders);
     setPatientName("");
-    // setCurrentPage(1);
+    setCurrentPage(1);
   };
 
   const paginate = (pageNumber: number) => {
