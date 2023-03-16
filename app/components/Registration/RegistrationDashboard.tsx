@@ -2557,8 +2557,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             >
                               <option hidden>Select</option>
                               {salutionsTitles?.map((title: any, idx: any) => (
-                                <option key={idx} value={title} className="pl-4">
-                                  {title}
+                                <option key={idx} value={title} className="ml-4">
+                                {title}
                                 </option>
                               ))}
                             </select>
@@ -2594,7 +2594,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             >
                               <option hidden>Select</option>
                               {salutionsTitles?.map((title: any, idx: any) => (
-                                <option key={idx} value={title} className="pl-4">
+                                <option key={idx} value={title} className="ml-4">
                                   {title}
                                 </option>
                               ))}
@@ -3687,9 +3687,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 className="block w-full h-6 -mt-1 border-0 p-0 text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               >
                                 <option hidden>Select Language</option>
-                                <option value="English" className="pl-4">English</option>
-                                <option value="Hindi" className="pl-4">Hindi</option>
-                                <option value="Telugu" className="pl-4">Telugu</option>
+                                <option value="English" className="ml-4">English</option>
+                                <option value="Hindi" className="ml-4">Hindi</option>
+                                <option value="Telugu" className="ml-4">Telugu</option>
                               </select>
                             )}
                             name="preferredLanguage"
@@ -5092,18 +5092,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             onChangeCapture={(e) => addressValidation(e)}
                             className="block w-full h-6 -mt-1 border-0 p-0 text-gray-500 text-sm placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
-                            <option hidden>SELECT</option>
-                            <option value="No ID Proof Available" className="pl-4">
+                            <option hidden className="pl-20">SELECT</option>
+                            <option value="No ID Proof Available" className="ml-4">
                               No ID Proof Available
                             </option>
-                            <option value="Aadhar Number" className="pl-4">Aadhar Number</option>
-                            <option value="Driving License" className="pl-4">
+                            <option value="Aadhar Number" className="ml-4">Aadhar Number</option>
+                            <option value="Driving License" className="ml-4">
                               Driving License
                             </option>
-                            <option value="Pan Card" className="pl-4">Pan Card</option>
-                            <option value="Passport" className="pl-4">Passport</option>
-                            <option value="Ration Card" className="pl-4">Ration Card</option>
-                            <option value="Voter ID" className="pl-4">Voter ID</option>
+                            <option value="Pan Card" className="ml-4">Pan Card</option>
+                            <option value="Passport" className="ml-4">Passport</option>
+                            <option value="Ration Card" className="ml-4">Ration Card</option>
+                            <option value="Voter ID" className="ml-4">Voter ID</option>
                           </select>
                         )}
                         name="addressProof"
@@ -5877,15 +5877,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             className="block w-full h-6 -mt-1 border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden >SELECT</option>
-                            <option value="Not applicable" className="pl-4">
+                            <option value="Not applicable" className="ml-4">
                               Not applicable
                             </option>
-                            <option value="Married" className="pl-4">Married</option>
-                            <option value="Unmarried" className="pl-4">Unmarried</option>
-                            <option value="Spouse Expired" className="pl-4">
+                            <option value="Married" className="ml-4">Married</option>
+                            <option value="Unmarried" className="ml-4">Unmarried</option>
+                            <option value="Spouse Expired" className="ml-4">
                               Spouse Expired
                             </option>
-                            <option value="Divorced" className="pl-4">Divorced</option>
+                            <option value="Divorced" className="ml-4">Divorced</option>
                           </select>
                         )}
                         name="MaritalStatus"
@@ -5910,25 +5910,25 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             className="block w-full h-6 -mt-1 border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden >SELECT</option>
-                            <option value="Clerical/Shop Owner" className="pl-4">
+                            <option value="Clerical/Shop Owner" className="ml-4">
                               Clerical/Shop Owner
                             </option>
-                            <option value="Semi Professional" className="pl-4">
+                            <option value="Semi Professional" className="ml-4">
                               Semi Professional
                             </option>
-                            <option value="Skilled Worker" className="pl-4">
+                            <option value="Skilled Worker" className="ml-4">
                               Skilled Worker
                             </option>
-                            <option value="Semi-Skilled Worker" className="pl-4">
+                            <option value="Semi-Skilled Worker" className="ml-4">
                               Semi-Skilled Worker
                             </option>
-                            <option value="Professional (white collar)" className="pl-4">
+                            <option value="Professional (white collar)" className="ml-4">
                               Professional (white collar)
                             </option>
-                            <option value="Unskilled Worker" className="pl-4">
+                            <option value="Unskilled Worker" className="ml-4">
                               Unskilled Worker
                             </option>
-                            <option value="Unemployed" className="pl-4">Unemployed</option>
+                            <option value="Unemployed" className="ml-4">Unemployed</option>
                           </select>
                         )}
                         name="occupation"
@@ -5954,10 +5954,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             className="block w-full h-6 -mt-1 border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden >SELECT</option>
-                            <option value="HIGH" className="pl-4">HIGH</option>
-                            <option value="MIDDLE" className="pl-4">MIDDLE</option>
-                            <option value="LOW" className="pl-4">LOW</option>
-                            <option value="BPL" className="pl-4">BPL</option>
+                            <option value="HIGH" className="ml-4">HIGH</option>
+                            <option value="MIDDLE" className="ml-4">MIDDLE</option>
+                            <option value="LOW" className="ml-4">LOW</option>
+                            <option value="BPL" className="ml-4">BPL</option>
                           </select>
                         )}
                         name="incomeGroup"
@@ -5982,22 +5982,22 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             className="block w-full h-6 -mt-1 border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden >SELECT</option>
-                            <option value="Graduate/Post Graduate" className="pl-4">
+                            <option value="Graduate/Post Graduate" className="ml-4">
                               Graduate/Post Graduate
                             </option>
-                            <option value="High School Certificate" className="pl-4">
+                            <option value="High School Certificate" className="ml-4">
                               High School Certificate
                             </option>
-                            <option value="Intermediate or Post high School Diploma" className="pl-4">
+                            <option value="Intermediate or Post high School Diploma" className="ml-4">
                               Intermediate or Post high School Diploma
                             </option>
-                            <option value="Middle School Certificate" className="pl-4">
+                            <option value="Middle School Certificate" className="ml-4">
                               Middle School Certificate
                             </option>
-                            <option value="Professional Degree" className="pl-4">
+                            <option value="Professional Degree" className="ml-4">
                               Professional Degree
                             </option>
-                            <option value="Primary School Certificate" className="pl-4">
+                            <option value="Primary School Certificate" className="ml-4">
                               Primary School Certificate
                             </option>
                           </select>
@@ -6024,15 +6024,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             className="block h-6 -mt-1 w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden >SELECT</option>
-                            <option value="Unknown" className="pl-4">Unknown</option>
-                            <option value="A+" className="pl-4">A+</option>
-                            <option value="A" className="pl-4">A</option>
-                            <option value="B+" className="pl-4">B+</option>
-                            <option value="B" className="pl-4">B-</option>
-                            <option value="AB+" className="pl-4">AB+</option>
-                            <option value="AB" className="pl-4">AB-</option>
-                            <option value="O+" className="pl-4">O+</option>
-                            <option value="O" className="pl-4">O-</option>
+                            <option value="Unknown" className="ml-4">Unknown</option>
+                            <option value="A+" className="ml-4">A+</option>
+                            <option value="A" className="ml-4">A</option>
+                            <option value="B+" className="ml-4">B+</option>
+                            <option value="B" className="ml-4">B-</option>
+                            <option value="AB+" className="ml-4">AB+</option>
+                            <option value="AB" className="ml-4">AB-</option>
+                            <option value="O+" className="ml-4">O+</option>
+                            <option value="O" className="ml-4">O-</option>
                           </select>
                         )}
                         name="bloodGroup"
@@ -6069,16 +6069,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <option value="Not applicable">
                               Not applicable
                             </option>
-                            <option value="Government" className="pl-4">Government</option>
-                            <option value="Health and medicine" className="pl-4">Health and medicine</option>
-                            <option value="Architecture and engineering" className="pl-4">Architecture and engineering</option>
-                            <option value="Arts, culture and entertainment" className="pl-4">Arts, culture and entertainment</option>
-                            <option value=" Business, management and administration" className="pl-4">
+                            <option value="Government" className="ml-4">Government</option>
+                            <option value="Health and medicine" className="ml-4">Health and medicine</option>
+                            <option value="Architecture and engineering" className="ml-4">Architecture and engineering</option>
+                            <option value="Arts, culture and entertainment" className="ml-4">Arts, culture and entertainment</option>
+                            <option value=" Business, management and administration" className="ml-4">
                               Business, management and administration
                             </option>
-                            <option value="Law and public policy" className="pl-4">Law and public policy</option>
-                            <option value=" Farming, fishing and forestry" className="pl-4"> Farming, fishing and forestry</option>
-                            <option value="Sales" className="pl-4">Sales</option>
+                            <option value="Law and public policy" className="ml-4">Law and public policy</option>
+                            <option value=" Farming, fishing and forestry" className="ml-4"> Farming, fishing and forestry</option>
+                            <option value="Sales" className="ml-4">Sales</option>
                           </select>
                         )}
                         name="WorkSector"
@@ -6330,7 +6330,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <option hidden>{"Select"}</option>
                             <option value="none">None</option>
                             {insuranceData?.map((list: any, idx: any) => (
-                              <option key={idx} value={list.insuranceName} className="pl-4">
+                              <option key={idx} value={list.insuranceName} className="ml-4">
                                 {list.insuranceName}
                               </option>
                             ))}
