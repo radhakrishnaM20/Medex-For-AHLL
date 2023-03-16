@@ -96,7 +96,7 @@ export const MapTemplates = () => {
           <button
             // onClick={() => mapHandler()}
             className="w-full inline-flex justify-center rounded-md border border-transparent 
-            shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 
+            shadow-sm px-4 py-2 bg-primary-500 text-base font-medium text-white hover:bg-primary-600 
             focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto 
             sm:text-sm"
           >
@@ -104,106 +104,7 @@ export const MapTemplates = () => {
           </button>
         </div>
       </div>
-      <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12 ">
-        <div className="py-2 align-middle sm:px-6 lg:px-8">
-          <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
-            <table className="w-full p-2 m-1 divide-gray-200">
-              <thead className="w-full bg-gray-100">
-                <tr className="">
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    S.No
-                  </th>
-
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Template Name
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Department Name
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Created At
-                  </th>
-
-                  <th
-                    colSpan={3}
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-onPrimary divide-y divide-gray-200">
-                {templateList?.length > 0 ?
-                (templateList?.map((temp: any, idx: any) => (
-                  <tr
-                  key={idx}
-                  >
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {idx + 1}
-                    </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {temp?.templateName}
-                    </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {temp?.departmentInfo?.departmentName}
-                    </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                     {temp?.metaInfo?.createdAt}
-                    </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
-                      <div className="flex">
-                        <div
-                          className="space-x-3 space-y-3"
-                          onClick={(template: any) => editTemplateHandler(temp)}
-                        >
-                          <div
-                            className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                            data-tip="Edit Template"
-                          >
-                            <a
-                              href="#"
-                              className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                              title="Edit"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-6 w-6 hover:fill-slate-300 "
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                              </svg>
-                            </a>
-                          </div>
-                        </div>
-                        <div></div>
-                      </div>
-                    </td>
-                  </tr>
-                ))) : 
-                <div className = "ml-5 pt-2">
-                 <p>No data</p> 
-                </div>
-                 }
-                
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+      
 
       <EditTemplateModal
       open = {showModal}

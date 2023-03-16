@@ -171,7 +171,7 @@ const navigation = [
   },
   {
     name: "Speciality Templates",
-    href: "",
+    href: "/specialityTemplates/templatesDashboard",
     icon: ClipboardListIcon,
     current: false,
     value: "specialityTemplate",
