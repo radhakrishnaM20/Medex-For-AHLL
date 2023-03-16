@@ -66,6 +66,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [storeSponsorList, setStoreSponsorList] = useState([]);
   const [prismUHID, setPrismUHID] = useState<any>("");
   const [editStatus] = useState(router.query?.editStatus);
+  const [sponsorsDetails, setSponsorsDetails] = useState();
   const [paymentPreference, setPayamentPreference] = useState<any>(null);
   const [prismPreference, setPrsimPreference] = useState<any>(null);
   const [schemaData, setSchemaData] = useState<any>({});
@@ -79,7 +80,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [noIdDisabled, setNoIdDisabled] = useState(false);
   const [aadharValidationMessage, setAadharValidationMessage] = useState("");
   const [passportValidationMessageForNri,setPassportValidationMessageForNri] = useState();
-  const [validatePassportNumber,setValidatePassportNumber] = useState(false);
+  const [validatePassportNumber,setValidatePassportNumber] = useState(true);
   const [addressValue, setAddressValue] = useState();
   const [deleteDocStatusForInternationalCustomerType, setDeleteDocStatusForInternationalCustomerType] = useState(false);
   const [deleteDocStatusForDomesticCustomerType, setDeleteDocStatusForDomesticCustomerType] = useState(false);
@@ -610,11 +611,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAlertMessageStatus(true);
       return;
     }
-    if(!validatePassportNumber){
-      setAlertMessage("Invalid Passport Number")
-      setAlertMessageStatus(true);
-      return;
-    }
+    // if(!validatePassportNumber){
+    //   setAlertMessage("Invalid Passport Number")
+    //   setAlertMessageStatus(true);
+    //   return;
+    // }
     console.log(e, 'value of form')
     console.log(docsUrlForInternationalCustomerType, "bdcygcjndocsUrlForInternationalCustomerType")
 
@@ -1179,9 +1180,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   console.log(salutionsTitles, "salutaionssalutaions");
 
   const employerIdInfo = (e: any) => {
+    setSponsorsDetails(e);
     console.log(e, "thdfdvvvvbdg")
     setSelectedSponsor(e.employerName);
     setDeleteDocStatus(false);
+
     if (selectedSponsor) {
       employerNameId.name = "";
       employerNameId.id = "";
@@ -1207,6 +1210,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setSchemaData(tempSchemaData);
     }
   };
+
+  //const clearData = () => {
+    // console.log(sponsorsDetails, "sponsorsDetails")
+    // sponsorsDetails?.employerId == "none" && sponsorsDetails?.employerName == "none"
+    // setemployeeNumberRequired(false)
+    // schemaEmployerInfo = {
+    //   employerName: '',
+    //   employeeId: '',
+    //   employerId: '',
+    //   documents: '',
+    //   insurance: '',
+    // };
+  //}
 
   const getDetailsByUhid = async (uhid: any) => {
     const patient = await usersService.getUserByUHID(uhid);
@@ -2025,6 +2041,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const filteringSerachForEmployer = (e: any) => {
+    setSponsorsDetails(e);
     setemployeeNumberRequired(true);
     const usingFuse = new Fuse(storeSponsorList, {
       keys: ["employerName"],
@@ -2222,18 +2239,29 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }, [ageYear, ageMonth, ageDay])
   console.log(ageMonth, 'month age from edit')
 
-  const RemoveSponsorDetails = () => {
-    setClearSponsorDetails(true);
-    setSelectedSponsor("")
-    let employerInfo = {
-      employerName: "",
-      employeeId: "",
-      employerId: "",
-      documents: []
-    }
-    setEmployerInfo(employerInfo)
+  // const clearData = () => {
+  //   setClearSponsorDetails(true);
+  //   setSelectedSponsor("")
+  //   let employerInfo = {
+  //     employerName: "",
+  //     employeeId: "",
+  //     employerId: "",
+  //     documents: []
+  //   }
+  //   setEmployerInfo(employerInfo)
+  //   console.log(employerInfo, "djwdbbbemployerInfo")
 
-  }
+  //   setemployeeNumberRequired(false)
+  //     schemaEmployerInfo = {
+  //       employerName: '',
+  //       employeeId: '',
+  //       employerId: '',
+  //       documents: '',
+  //       insurance: '',
+
+  //     };
+
+  // }
 
   const AgeValidationFun = (e: any) => {
     // let nowEpoch = moment(new Date().toISOString().slice(0, 16)).unix();
@@ -2268,6 +2296,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       getValidUHIDNumber()
     }
   }
+
+console.log(phoneNumber, "phoneNumberdqjwdibb")
+
   const getValidUHIDNumber = () => {
     var regex = /^[a-zA-Z0-9.]*$/;
     let isValid = regex.test(router?.query?.prismUhid
@@ -2482,6 +2513,36 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setPassportValidationMessageForNri("Invalid Passport Format");
       return;
     }
+  }
+
+  const clearData = () => {
+    // schemaEmployerInfo = {
+    //   employerName: '',
+    //   employeeId: '',
+    //   employerId: '',
+    //   documents: '',
+    //   insurance: '',
+    // };
+
+    // setSelectedSponsor("")
+    // let employerInfo = {
+    //   employerName: "",
+    //   employeeId: "",
+    //   employerId: "",
+    //   documents: [],
+    // }
+    // setEmployerInfo(employerInfo)
+
+    // e.employerId == "none" && e.employerName == "none"
+
+    employerNameId.name = "";
+      employerNameId.id = "";
+      let tempSchemaData = { ...schemaData };
+      tempSchemaData.employerInfo.employerName = "";
+      tempSchemaData.employerInfo.employerId = "";
+      tempSchemaData.employerInfo.employeeId = "";
+      setSchemaData(tempSchemaData);
+
   }
 
 
@@ -6341,12 +6402,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </Combobox.Options>
                       </Combobox>
 
-                      {/* <p className="text-sm text-secondary-600 hover:text-secondary-900 pt-4 cursor-pointer"
-                          onClick={() => RemoveSponsorDetails()}
-                        >
-                          Clear Sponsor
-                        </p> */}
-                    </div>
+                      {schemaData?.deactivatedInfo?.deactivatedAt ? null : (
+                      <button
+                      className=" text-xs underline"
+                      onClick={() => clearData()}
+                      >Clear Sponsor Data
+                      </button>
+                      )}
+                </div>
 
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
