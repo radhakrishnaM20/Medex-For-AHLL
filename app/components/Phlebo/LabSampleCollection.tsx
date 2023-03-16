@@ -942,21 +942,21 @@ function LabSampleCollection() {
                   value={contest?.sampleId}
                 />
                 </div>
-                <div class="basis-1 justify-center">
+                <div class="basis-1/2 h-4 justify-center">
                   <div class="basis-1/2">
-                    <div class="text-xs">
+                    <div class="text-[8px]">
                       {contest?.customerInfo?.appUserDisplayId}
                     </div>
                   </div>
                   <div class="basis-1/2">
-                    <div class="text-xs">
+                    <div class="text-[8px]">
                       {contest?.sampleType} -
                       {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
                       {contest?.department}
                     </div>
                   </div>
                   <div class="basis-1/2">
-                    <div class="text-xs">
+                    <div class="text-[8px]" >
                       {contest?.customerInfo?.fullName} -
                       {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
                       {contest?.customerInfo?.gender}
