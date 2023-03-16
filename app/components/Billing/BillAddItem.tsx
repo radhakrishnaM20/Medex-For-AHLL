@@ -329,10 +329,12 @@ const BillAddItem = ({
         if (serviceGroup == "Select All") {
           const usingFuse = new Fuse(itemsFromRateCard, {
             keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
-            includeScore: false,
+            includeScore: true,
+            useExtendedSearch: true,
           });
-          const result: any = usingFuse.search(e).map((search) => search?.item);
+          const result: any = usingFuse.search(`'${e}`).map((search) => search?.item);
 
+          console.log(result,"fuse result");
           setFilterData(result);
           return;
         }
@@ -373,10 +375,11 @@ const BillAddItem = ({
     console.log(newSkuSchema,'schema after group and subgroup')
         const usingFuse = new Fuse(newSkuSchema, {
           keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
-          includeScore: false,
+          includeScore: true,
+          useExtendedSearch: true,
         });
 
-        const result: any = usingFuse.search(e).map((search) => search.item);
+        const result: any = usingFuse.search(`'${e}`).map((search) => search.item);
         console.log(result,'result after group')
 
         setFilterData(result);
@@ -387,10 +390,11 @@ const BillAddItem = ({
 
       const usingFuse = new Fuse(itemsFromRateCard, {
         keys: ["sku.skuCode", "sku.skuName"],
-        includeScore: false,
+        includeScore: true,
+        useExtendedSearch: true,
       });
       const result: any = await usingFuse
-        .search(e)
+        .search(`'${e}`)
         .map((search) => search.item);
 
       setFilterData(result);
