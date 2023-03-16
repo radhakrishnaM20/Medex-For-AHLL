@@ -624,7 +624,7 @@ const BillAddItem = ({
                 <option value="">Select All</option>
                 {serviceGroups1
                   ? //@ts-ignore
-                  serviceGroups1?.map((res: any, idx: any) => {
+                  serviceGroups1?.sort((a:any,b:any)=>a?.skuGroupName?.localeCompare(b?.skuGroupName))?.map((res: any, idx: any) => {
                     return <option key={res?.skuGroupId} value={res?.skuGroupId}>{res?.skuGroupName}</option>;
                   })
                   : ""}
@@ -644,7 +644,7 @@ const BillAddItem = ({
                 </option>
                 {console.log(serviceSubGroups1, "option call")}
                 {serviceSubGroups1
-                  ? serviceSubGroups1.map((res: any, idx: any) => {
+                  ? serviceSubGroups1?.sort((a:any,b:any)=>a?.skuSubGroupName?.localeCompare(b?.skuSubGroupName))?.map((res: any, idx: any) => {
                     return (
                       <option key={idx} value={res?.skuSubGroupId}>
                         {res?.skuSubGroupName}
