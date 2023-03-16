@@ -264,10 +264,10 @@ class OrdersService {
     });
   }
 
-  getTemplatesList(startDate: any , endDate: any){
+  getTemplatesList(filter: any){
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplatesList}?startEpoch=${startDate}&endEpoch=${endDate}`
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplatesList}?${filter}`
     })
   }
 
