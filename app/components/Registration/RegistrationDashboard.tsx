@@ -1661,30 +1661,22 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             setAgeMonth(0);
           }
           else if (months > 3) {
-            setAgeMonth(months);
-            setAgeDay(days)
+            const duration = moment.duration(months, 'months');
+            if(months <= 36)
+            {
+              setAgeMonth(months);
+              setAgeDay(days)
+            }else if (months >= 36) {
+              const years = duration.as('years');
+              setAgeYear(Math.round(years));
+              const months = duration.months();
+              setAgeMonth(Math.round(months));
+              console.log("111111months", months);
+              const days = duration.days();
+              setAgeDay(Math.round(days))
+           
           }
-
-
-
-          console.log("yyyyyyyyy", years);
-          console.log("mmmmmmmmm", months);
-          console.log("dddddddddd", days)
-          // setAgeYear(years),
-          // setAgeMonth(months),
-          // setAgeDay(days)
-
-
-
-
-          // setAgeYear(Math.round(years));
-
-          // const months = duration.months();
-          // setAgeMonth(Math.round(months));
-          // console.log("111111months",months);
-          // const days = duration.days();
-          // setAgeDay(Math.round(days))
-          // console.log("11111days",days)
+        }
         }
         else {
           const date1 = moment(dob);
