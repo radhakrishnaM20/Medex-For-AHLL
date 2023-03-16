@@ -266,7 +266,7 @@ export default function MedexUid() {
       patientId: AppUserId,
       patientDetails: [
         {
-          patientName: PTitle + " " + FName + " " + LName,
+          patientName: PTitle + " " + FName + " "+MName +" "+ LName,
           mobileNo: Mnumber,
           emailId: Emailid,
           dobInEpoch: Dob,
