@@ -718,6 +718,7 @@ const RetailBill = () => {
     // apiSchemaData.status = MedexOrderStatus.OPEN;
     apiSchemaData.orderType = MedexOrderType.RETAIL;
     apiSchemaData.lineItems = tableItemData;
+    apiSchemaData.genericDocumentsUpload = [];
 
     if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount && (apiSchemaData.status == MedexOrderStatus.NEW || apiSchemaData.status == MedexOrderStatus.OPEN)) {
       apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount
