@@ -30,7 +30,7 @@ export const SearchCommandPalette = ({
   familyTag,
   setFamilyTag,
   primaryUser,
-  displayuserDetails
+  displayuserDetails,
 }: any) => {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(true);
@@ -45,7 +45,7 @@ export const SearchCommandPalette = ({
   const [relationship, setRelationship] = useState([]);
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
-  const [familyMemberData, setFamilyMemberdata] = useState('');
+  const [familyMemberData, setFamilyMemberdata] = useState("");
   const [relation, setRelation] = useState("");
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [newRegistrationBtn, setNewRegistrationBtn] = useState(false);
@@ -53,9 +53,8 @@ export const SearchCommandPalette = ({
 
   const router = useRouter();
 
-
-  console.log(router.query, 'router')
-  console.log("ssssssssssssssssssssssssss", primaryUser)
+  console.log(router.query, "router");
+  console.log("ssssssssssssssssssssssssss", primaryUser);
   const searchingHandler = async (event) => {
     setQuery(event.target.value);
     setSearchMno(event.target.value);
@@ -76,37 +75,31 @@ export const SearchCommandPalette = ({
 
       SetDpPhoto(
         users?.data?.user?.appUserInfo?.dp ||
-        users?.data?.user?.appUserInfo?.capturePicture ||
-        "../images/df.png"
-      );
-
-      setSearchByUHID(false)
-    }
-    else
-      if (event.target.value.length > 10) {
-        const users = await usersService.searchUserByUhid(
-          event.target.value
-        );
-        // const prismUhid = await iamService.GetPrismID(event.target.value);
-        setUsersData(users);
-        if (users.length >= 1) {
-          setDataFound(true);
-        }
-        if (users.length === 0) {
-          setDataFound(false);
-        }
-
-        SetDpPhoto(
-          users?.data?.user?.appUserInfo?.dp ||
           users?.data?.user?.appUserInfo?.capturePicture ||
           "../images/df.png"
-        );
-        setSearchByUHID(true)
+      );
+
+      setSearchByUHID(false);
+    } else if (event.target.value.length > 10) {
+      const users = await usersService.searchUserByUhid(event.target.value);
+      // const prismUhid = await iamService.GetPrismID(event.target.value);
+      setUsersData(users);
+      if (users.length >= 1) {
+        setDataFound(true);
       }
+      if (users.length === 0) {
+        setDataFound(false);
+      }
+
+      SetDpPhoto(
+        users?.data?.user?.appUserInfo?.dp ||
+          users?.data?.user?.appUserInfo?.capturePicture ||
+          "../images/df.png"
+      );
+      setSearchByUHID(true);
+    }
     var regex = /^[0-9]*$/;
-    let isValid = regex.test(event.target.value
-      ? event.target.value
-      : null);
+    let isValid = regex.test(event.target.value ? event.target.value : null);
     if (isValid === true) {
       setNewRegistrationBtn(false);
     } else {
@@ -128,24 +121,21 @@ export const SearchCommandPalette = ({
       } else {
         setSelectedUhid(uhid);
         setNoUserDialog(true);
-        console.log("setNoUserDialog", setNoUserDialog)
+        console.log("setNoUserDialog", setNoUserDialog);
       }
     } else {
-      console.log("medexUID1111111111111111111111111111", medexUser)
+      console.log("medexUID1111111111111111111111111111", medexUser);
       setFamilyMemberdata(medexUser);
 
-      goBackToDashboard(medexUser)
+      goBackToDashboard(medexUser);
       if (familyTag) {
         Router.push(`/customer/${primaryUser?.medexUID}`);
       }
-
-
-
     }
-    setShow(false)
+    setShow(false);
   };
   const close = () => {
-    console.log("close------------", false)
+    console.log("close------------", false);
     setShow(false);
   };
   const loggedInUser: any = useAppSelector(
@@ -154,43 +144,36 @@ export const SearchCommandPalette = ({
 
   useEffect(() => {
     relationMapping();
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId])
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   const relationMapping = async () => {
-    if(loggedInUser?.decodedTokenInfo){
-    const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.RELATIONS
-    );
-    
-    // const salutationsPreference = getScopes?.preferenceInfo.salutations;
-    setRelationship(getScopes?.preferenceInfo?.relations)}
+    if (loggedInUser?.decodedTokenInfo) {
+      const getScopes = await iamService.getPreferenceByPreferenceType(
+        PREFERENCE_TYPES.RELATIONS
+      );
 
+      // const salutationsPreference = getScopes?.preferenceInfo.salutations;
+      setRelationship(getScopes?.preferenceInfo?.relations);
+    }
   };
 
-  const getValidMobileNumber = () => {
-
-  }
+  const getValidMobileNumber = () => {};
   const getValidUHIDNumber = () => {
     var regex = /^[a-zA-Z0-9.]*$/;
-    let isValid = regex.test(phnNumber
-      ? phnNumber
-      : null);
+    let isValid = regex.test(phnNumber ? phnNumber : null);
     if (isValid === true) {
       setNewRegistrationBtn(true);
       // setTitleDatavalue(`No Data Found Against ${phnNumber}`)
       // setOpen(true)
     }
-  }
+  };
 
   const addnewpatient = async (e: any) => {
     setShow(false);
     setUsersData([]);
     var regex = /^[0-9]*$/;
-    let isValid = regex.test(phnNumber
-      ? phnNumber
-      : null);
+    let isValid = regex.test(phnNumber ? phnNumber : null);
     if (isValid === true) {
-
       Router.push({
         pathname: "/Registrations/registrationDashboard",
         query: { userPhoneNumber: phnNumber },
@@ -198,8 +181,6 @@ export const SearchCommandPalette = ({
     } else {
       getValidUHIDNumber();
     }
-
-
   };
 
   const addnewpatientRelation = async (e: any) => {
@@ -208,54 +189,87 @@ export const SearchCommandPalette = ({
     //Router.push(configService.getUsersRegisterAppUrl());
 
     Router.push(`/customer/${primaryUser?.medexUID}`);
-
   };
-
 
   const setRelationshipValue = (e: any) => {
     setRelation(e.target.value);
-  }
+  };
 
   const goBackToDashboard = async (familyMember: any) => {
     //  setShow(false)
-      if (primaryUser?.medexUID !== familyMember?.medexUID) {
-        const memberExist = await iamService.getFamilyTags(primaryUser?.medexUID);
-         if (memberExist.data.familyTag === null) {
-        const familyTag = []
+    if (primaryUser?.medexUID !== familyMember?.medexUID) {
+      const memberExist = await iamService.getFamilyTags(primaryUser?.medexUID);
+      if (memberExist.data.familyTag === null) {
+        const familyTag = [];
         const addFamilyMember = {
           medexUID: familyMember?.medexUID,
           appUserDisplayId: familyMember?.appUserDisplayId,
-          fullName: (familyMember?.appUserInfo?.title === undefined ? ' ' : familyMember?.appUserInfo?.title) + " " + (familyMember?.appUserInfo?.firstName === undefined ? ' ' : familyMember?.appUserInfo?.firstName) + " " + (familyMember?.appUserInfo?.middleName === undefined ? ' ' : familyMember?.appUserInfo?.middleName) + " " + (familyMember?.appUserInfo?.lastName === undefined ? ' ' : familyMember?.appUserInfo?.lastName),
-          relation: relation
-        }
-        familyTag.push(addFamilyMember)
+          fullName:
+            (familyMember?.appUserInfo?.title === undefined
+              ? " "
+              : familyMember?.appUserInfo?.title) +
+            " " +
+            (familyMember?.appUserInfo?.firstName === undefined
+              ? " "
+              : familyMember?.appUserInfo?.firstName) +
+            " " +
+            (familyMember?.appUserInfo?.middleName === undefined
+              ? " "
+              : familyMember?.appUserInfo?.middleName) +
+            " " +
+            (familyMember?.appUserInfo?.lastName === undefined
+              ? " "
+              : familyMember?.appUserInfo?.lastName),
+          relation: relation,
+        };
+        familyTag.push(addFamilyMember);
         let familySchema = {
           medexUID: primaryUser?.medexUID,
           appUserDisplayId: primaryUser?.uhId,
           fullName: primaryUser?.fullName,
-          family: familyTag
-        }
-        const objfamily = await iamService.postFamilyTags({ ...familySchema }).then(() => displayuserDetails());
-        console.log("family tagging", objfamily)
+          family: familyTag,
+        };
+        const objfamily = await iamService
+          .postFamilyTags({ ...familySchema })
+          .then(() => displayuserDetails());
+        console.log("family tagging", objfamily);
         setAlertMessage("You Added Family Member Successfully"),
-          setAlertMessageStatus(true)
+          setAlertMessageStatus(true);
       } else {
-        console.log(memberExist.data, 'memberExist.family')
-        const familyTag = [...memberExist.data.familyTag.family]
+        console.log(memberExist.data, "memberExist.family");
+        const familyTag = [...memberExist.data.familyTag.family];
 
-        console.log("familyTag", familyTag)
+        console.log("familyTag", familyTag);
 
         const addFamilyMember = {
           medexUID: familyMember?.medexUID,
           appUserDisplayId: familyMember?.appUserDisplayId,
-          fullName: (familyMember?.appUserInfo?.title === undefined ? ' ' : familyMember?.appUserInfo?.title) + " " + (familyMember?.appUserInfo?.firstName === undefined ? ' ' : familyMember?.appUserInfo?.firstName) + " " + (familyMember?.appUserInfo?.middleName === undefined ? ' ' : familyMember?.appUserInfo?.middleName) + " " + (familyMember?.appUserInfo?.lastName === undefined ? ' ' : familyMember?.appUserInfo?.lastName),
-          relation: relation
-        }
+          fullName:
+            (familyMember?.appUserInfo?.title === undefined
+              ? " "
+              : familyMember?.appUserInfo?.title) +
+            " " +
+            (familyMember?.appUserInfo?.firstName === undefined
+              ? " "
+              : familyMember?.appUserInfo?.firstName) +
+            " " +
+            (familyMember?.appUserInfo?.middleName === undefined
+              ? " "
+              : familyMember?.appUserInfo?.middleName) +
+            " " +
+            (familyMember?.appUserInfo?.lastName === undefined
+              ? " "
+              : familyMember?.appUserInfo?.lastName),
+          relation: relation,
+        };
 
         let objectExistsInArray = false;
 
         for (const obj of familyTag) {
-          if (JSON.stringify(obj?.fullName) === JSON.stringify(addFamilyMember?.fullName)) {
+          if (
+            JSON.stringify(obj?.fullName) ===
+            JSON.stringify(addFamilyMember?.fullName)
+          ) {
             objectExistsInArray = true;
             break;
           }
@@ -263,30 +277,29 @@ export const SearchCommandPalette = ({
 
         if (objectExistsInArray) {
           setAlertMessage("Family Member Already Exist"),
-            setAlertMessageStatus(true)
+            setAlertMessageStatus(true);
         } else {
-          familyTag.push(addFamilyMember)
+          familyTag.push(addFamilyMember);
           let familySchema = {
             medexUID: primaryUser?.medexUID,
             appUserDisplayId: primaryUser?.uhId,
             fullName: primaryUser?.fullName,
-            family: familyTag
-          }
+            family: familyTag,
+          };
 
-          const objfamily = await iamService.postFamilyTags({ ...familySchema }).then(() => displayuserDetails())
-          console.log("family tagging", objfamily)
+          const objfamily = await iamService
+            .postFamilyTags({ ...familySchema })
+            .then(() => displayuserDetails());
+          console.log("family tagging", objfamily);
           setAlertMessage("You Added Family Member Successfully"),
-            setAlertMessageStatus(true)
+            setAlertMessageStatus(true);
         }
       }
-    }
-    else {
-      setAlertMessage("You cannot tag yourself")
+    } else {
+      setAlertMessage("You cannot tag yourself");
       setAlertMessageStatus(true);
     }
-
-  }
-
+  };
 
   // console.log(router,'router')
 
@@ -357,7 +370,7 @@ export const SearchCommandPalette = ({
                           <div className="">
                             <div
                               className={classNames(
-                                "max-h-65 min-w-0 flex-auto scroll-py-4 overflow-y-auto overscroll-none pr-4 py-4",
+                                "max-h-65 min-w-0 w-80 ml-2 flex-auto scroll-py-4 overflow-y-auto overscroll-none pr-4 py-4 -ml-10",
                                 activeOption && "sm:h-96"
                               )}
                             >
@@ -375,14 +388,19 @@ export const SearchCommandPalette = ({
                                       className={({ active }) =>
                                         classNames(
                                           "flex cursor-default select-none items-center rounded-md p-2",
-                                          active && "bg-secondary-200 hover:text-base hover:text-black text-secondary-700"
+                                          active &&
+                                            "bg-secondary-200 hover:text-base hover:text-black text-secondary-700"
                                         )
                                       }
                                     >
                                       {({ active }) => (
                                         <>
                                           <img
-                                            src={person?.dp ? person?.dp : "../images/df.png"}
+                                            src={
+                                              person?.dp
+                                                ? person?.dp
+                                                : "../images/df.png"
+                                            }
                                             width="20px"
                                             height="20px"
                                             alt="22"
@@ -391,8 +409,8 @@ export const SearchCommandPalette = ({
                                           <span className="ml-3 flex-auto break-all">
                                             {person?.fullName ||
                                               person?.firstName +
-                                              " " +
-                                              person?.lastName}
+                                                " " +
+                                                person?.lastName}
                                           </span>
                                           {active && (
                                             <ChevronRightIcon
@@ -443,63 +461,52 @@ export const SearchCommandPalette = ({
                             )}
 
                             {dataFound === false &&
-                              usersData.length == 0 &&
-                              searchedValue.length == 10 ? (
+                            usersData.length == 0 &&
+                            searchedValue.length == 10 ? (
                               <div>
                                 <div className="bg-white px-2 rounded-lg mb-5 ">
                                   <div className="text-center">
                                     No Details Found With Given Search Criteria
                                     <div className="mt-6">
-                                      {
-                                        familyTag ?
-                                          <select
-                                            onChange={setRelationshipValue}
-                                            className="max-w-sm mb-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                          >
-                                            {console.log("relations", relationship)}
-                                            <option >Relation</option>
-                                            {
-                                              relationship?.sort()?.map((relation: any, index: any) => (
-
-                                                <option key={index} value={relation}>{relation}</option>
-                                              ))
-                                            }
-                                          </select> : null
-                                      }
-                                      {familyTag ?
+                                      {familyTag ? (
+                                        <select
+                                          onChange={setRelationshipValue}
+                                          className="max-w-sm mb-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                        >
+                                          {console.log(
+                                            "relations",
+                                            relationship
+                                          )}
+                                          <option>Relation</option>
+                                          {relationship
+                                            ?.sort()
+                                            ?.map(
+                                              (relation: any, index: any) => (
+                                                <option
+                                                  key={index}
+                                                  value={relation}
+                                                >
+                                                  {relation}
+                                                </option>
+                                              )
+                                            )}
+                                        </select>
+                                      ) : null}
+                                      {familyTag ? (
                                         <button
                                           type="button"
                                           onClick={(e) => {
-
                                             Router.push({
-                                              pathname: "/Registrations/registrationDashboard",
-                                              query: { userPhoneNumber: phnNumber, relation: relation, medexUID: primaryUser.medexUID },
+                                              pathname:
+                                                "/Registrations/registrationDashboard",
+                                              query: {
+                                                userPhoneNumber: phnNumber,
+                                                relation: relation,
+                                                medexUID: primaryUser.medexUID,
+                                              },
                                             });
-                                            addnewpatientRelation
+                                            addnewpatientRelation;
                                           }}
-
-                                          className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                        >
-                                          <svg
-                                            className="-ml-1 mr-2 h-5 w-5"
-                                            x-description="Heroicon name: solid/plus"
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            viewBox="0 0 20 20"
-                                            fill="currentColor"
-                                            aria-hidden="true"
-                                          >
-                                            <path
-                                              fillRule="evenodd"
-                                              d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                                              clipRule="evenodd"
-                                            ></path>
-                                          </svg>
-                                          Register New Customer
-                                        </button> :
-                                        <button
-                                          type="button"
-                                          onClick={addnewpatient}
-
                                           className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                         >
                                           <svg
@@ -518,7 +525,29 @@ export const SearchCommandPalette = ({
                                           </svg>
                                           Register New Customer
                                         </button>
-                                      }
+                                      ) : (
+                                        <button
+                                          type="button"
+                                          onClick={addnewpatient}
+                                          className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                        >
+                                          <svg
+                                            className="-ml-1 mr-2 h-5 w-5"
+                                            x-description="Heroicon name: solid/plus"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            viewBox="0 0 20 20"
+                                            fill="currentColor"
+                                            aria-hidden="true"
+                                          >
+                                            <path
+                                              fillRule="evenodd"
+                                              d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                              clipRule="evenodd"
+                                            ></path>
+                                          </svg>
+                                          Register New Customer
+                                        </button>
+                                      )}
                                     </div>
                                   </div>
                                 </div>
@@ -532,24 +561,29 @@ export const SearchCommandPalette = ({
                             <div className="hidden text-secondary-700  hover:text-black h-full w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
                               <div className="flex-none p-6 text-center">
                                 <img
-                                  src={activeOption?.dp ? activeOption?.dp : "../images/df.png"}
+                                  src={
+                                    activeOption?.dp
+                                      ? activeOption?.dp
+                                      : "../images/df.png"
+                                  }
                                   width="40px"
                                   height="40px"
                                   alt=""
                                   className="mx-auto h-16 w-16 rounded-full"
-                                /> <applet></applet>
+                                />{" "}
+                                <applet></applet>
                                 <h2 className="mt-3 font-semibold text-gray-900">
                                   {activeOption?.fullName ||
                                     activeOption?.firstName +
-                                    " " +
-                                    activeOption?.lastName}
+                                      " " +
+                                      activeOption?.lastName}
                                 </h2>
                                 <p className="text-sm leading-6 text-gray-500">
                                   {activeOption.role}
                                 </p>
                               </div>
                               <div className="flex flex-auto flex-col justify-between p-6">
-                                <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-gray-700">
+                                <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-gray-700 lg:mb-20">
                                   <dt className="col-end-1 font-semibold text-gray-900">
                                     D.O.B
                                   </dt>
@@ -560,7 +594,6 @@ export const SearchCommandPalette = ({
                                     Phone
                                   </dt>
                                   <dd>{activeOption?.mobileNumber}</dd>
-
                                   <dt className="col-end-1 font-semibold text-gray-900">
                                     Email
                                   </dt>
@@ -576,35 +609,44 @@ export const SearchCommandPalette = ({
                                     UHID
                                   </dt>
                                   <dd>{activeOption?.uhid}</dd>
-                                  {
-                                    familyTag ?
-                                      <>
-                                        <dt className="col-end-1 font-semibold text-gray-900">
-                                          Relation
-                                        </dt>
-                                        <dd>
-                                          <select
-                                            required
-                                            id="incomeGroup"
-                                            name="incomeGroup"
-                                            autoComplete="incomeGroup"
-                                            onClick={(e) => setRelation(e.target.value)}
-                                            className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                          >
-                                            <option >Relation</option>
-                                            {
-                                              relationship?.sort()?.map((relation: any, index: any) => (
-
-                                                <option key={index} value={relation}>{relation}</option>
-                                              ))
-                                            }
-                                          </select>
-                                        </dd>
-                                      </> : null}                                </dl>
-                                {
-                                  !familyTag ? <button
+                                   {familyTag ? (
+                                    <>
+                                      <dt className="col-end-1 font-semibold text-gray-900">
+                                        Relation
+                                      </dt>
+                                      <dd>
+                                        <select
+                                          required
+                                          id="incomeGroup"
+                                          name="incomeGroup"
+                                          autoComplete="incomeGroup"
+                                          onClick={(e) =>
+                                            setRelation(e.target.value)
+                                          }
+                                          className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                        >
+                                          <option>Relation</option>
+                                          {relationship
+                                            ?.sort()
+                                            ?.map(
+                                              (relation: any, index: any) => (
+                                                <option
+                                                  key={index}
+                                                  value={relation}
+                                                >
+                                                  {relation}
+                                                </option>
+                                              )
+                                            )}
+                                        </select>
+                                      </dd>
+                                    </>
+                                  ) : null}{" "}
+                                </dl>
+                                {!familyTag ? (
+                                  <button
                                     type="button"
-                                    className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                    className="w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                     onClick={(e) => {
                                       setPatientJSONData(activeOption?.uhid);
                                       setShow(false);
@@ -612,18 +654,19 @@ export const SearchCommandPalette = ({
                                     }}
                                   >
                                     View Profile
-                                  </button> : null}
-                                {familyTag ?
+                                  </button>
+                                ) : null}
+                                {familyTag ? (
                                   <button
                                     type="button"
                                     className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                    onClick={
-                                      (e) => setPatientJSONData(activeOption?.uhid)}
+                                    onClick={(e) =>
+                                      setPatientJSONData(activeOption?.uhid)
+                                    }
                                   >
                                     Tag Family
-                                  </button> : null
-                                }
-
+                                  </button>
+                                ) : null}
                               </div>
                             </div>
                           )}
@@ -691,7 +734,7 @@ export const SearchCommandPalette = ({
                   <div className="mt-5 sm:mt-6">
                     <button
                       type="button"
-                      className="inline-flex justify-center w-96 mx-12 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
+                      className="inline-flex justify-center w-80 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
                       onClick={() => {
                         setNoUserDialog(false);
                         Router.push({
@@ -717,4 +760,4 @@ export const SearchCommandPalette = ({
     </div>
   );
 };
-export default SearchCommandPalette
+export default SearchCommandPalette;

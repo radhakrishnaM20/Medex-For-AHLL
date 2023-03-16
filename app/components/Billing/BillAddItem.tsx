@@ -128,7 +128,8 @@ const BillAddItem = ({
       const list = await skuservice.skuDataByTextOrCode(e);
       console.log(list?.data?.skus, "data from text in console");
       setFilterData(list?.data?.skus);
-      setSubFilterData([...subFilterData, ...list?.data?.skus?.slice(0, (limit ? limit : 20))]);
+      setSubFilterData(list?.data?.skus?.sort((a:any,b:any)=>a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)))
+      // setSubFilterData([...subFilterData, ...list?.data?.skus?.slice(0, (limit ? limit : 20))]);
       setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
     }
 
@@ -328,10 +329,12 @@ const BillAddItem = ({
         if (serviceGroup == "Select All") {
           const usingFuse = new Fuse(itemsFromRateCard, {
             keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
-            includeScore: false,
+            includeScore: true,
+            useExtendedSearch: true,
           });
-          const result: any = usingFuse.search(e).map((search) => search?.item);
+          const result: any = usingFuse.search(`'${e}`).map((search) => search?.item);
 
+          console.log(result,"fuse result");
           setFilterData(result);
           return;
         }
@@ -372,10 +375,11 @@ const BillAddItem = ({
     console.log(newSkuSchema,'schema after group and subgroup')
         const usingFuse = new Fuse(newSkuSchema, {
           keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
-          includeScore: false,
+          includeScore: true,
+          useExtendedSearch: true,
         });
 
-        const result: any = usingFuse.search(e).map((search) => search.item);
+        const result: any = usingFuse.search(`'${e}`).map((search) => search.item);
         console.log(result,'result after group')
 
         setFilterData(result);
@@ -386,14 +390,16 @@ const BillAddItem = ({
 
       const usingFuse = new Fuse(itemsFromRateCard, {
         keys: ["sku.skuCode", "sku.skuName"],
-        includeScore: false,
+        includeScore: true,
+        useExtendedSearch: true,
       });
       const result: any = await usingFuse
-        .search(e)
+        .search(`'${e}`)
         .map((search) => search.item);
 
       setFilterData(result);
-      setSubFilterData([...subFilterData, ...result?.slice(0, limit ? limit : 20)]);
+      setSubFilterData(result?.sort((a:any,b:any)=>a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)))
+      // setSubFilterData([...subFilterData, ...result?.slice(0, limit ? limit : 20)]);
       console.log(result, "result from fuse");
     } else {
       setFilterData(itemsFromRateCard);

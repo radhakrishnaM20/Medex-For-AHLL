@@ -328,8 +328,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const medexUID = addUser?.medexUID;
 
     if (router?.query?.medexUID) {
-
-
       const patient = await usersService.getMedexUser(router?.query?.medexUID);
       let parentMedexID = patient?.medexUID;
       console.log("parent medexID", parentMedexID)
@@ -392,9 +390,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       phone: schemaPassing?.appUserInfo?.mobileNumber,
       templateId: "ahll_patient_registration",
       templateData: {
-        patientName:
+        patientName:schemaPassing?.appUserInfo?.middleName?
           schemaPassing?.appUserInfo?.firstName +
-          " " +
+          " " + schemaPassing?.appUserInfo?.middleName +" "+
+          schemaPassing?.appUserInfo?.lastName :schemaPassing?.appUserInfo?.firstName +
+          " " + 
           schemaPassing?.appUserInfo?.lastName,
         centerName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       },
@@ -2577,13 +2577,13 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
       </div>
       {/* } */}
 
-      <div className="flex flex-col h-screen overflow-scroll ">
+      <div className="flex flex-col h-screen overflow-scroll">
         <div>
         </div>
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="space-y-6 pb-8 container mt-4"
-        >
+          className="space-y-3 container mt-2"
+         >
           <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid mt-8 md:grid-cols-3 md:gap-2">
               <div className="md:col-span-1 lg:-mt-6">
@@ -2639,8 +2639,8 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                             >
                               <option hidden>Select</option>
                               {salutionsTitles?.map((title: any, idx: any) => (
-                                <option key={idx} value={title} className="pl-4">
-                                  {title}
+                                <option key={idx} value={title} className="ml-4">
+                                {title}
                                 </option>
                               ))}
                             </select>
@@ -2676,7 +2676,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                             >
                               <option hidden>Select</option>
                               {salutionsTitles?.map((title: any, idx: any) => (
-                                <option key={idx} value={title}>
+                                <option key={idx} value={title} className="ml-4">
                                   {title}
                                 </option>
                               ))}
@@ -2756,7 +2756,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                           )}
                       </div>
                     ) : (
-                      <div className="col-span-6 sm:col-span-3">
+                      <div className="col-span-6 sm:col-span-3 -mt-2">
                         <label className="text-base font-semibold text-gray-900">
                           Gender<span className="text-red-700">*</span>
                         </label>
@@ -2779,7 +2779,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                                       radioGroup="a"
                                       // defaultChecked={gender === schemaData?.appUserInfo?.gender}
                                       checked={gender === userGender}
-                                      className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                      className="h-4 w-4 border-gray-300 -mt-2 text-indigo-600 focus:ring-indigo-500"
                                       onChange={(e: any) => {
                                         setGeneralDetails({
                                           ...generalDetails,
@@ -2794,7 +2794,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
 
                                     <label
                                       htmlFor={gender}
-                                      className="ml-3 block text-sm font-medium text-gray-700 capitalize"
+                                      className="ml-3 -mt-2 block text-sm font-medium text-gray-700 capitalize"
                                     >
                                       {gender}
                                     </label>
@@ -3083,7 +3083,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                           errors.lastName.type === "required" && (
                             <p
                               role="alert"
-                              className="text-red-500 text-xs pt-1"
+                              className="text-red-500 text-xs pt-1 -mt-3"
                             >
                               Last Name is required
                             </p>
@@ -3596,8 +3596,8 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                           </div>
                         </div>
                       </div> :
-                      <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-3 gap-6" >
+                      <div className="relative col-span-6 h-10  -mt-2 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
+                        <div className="grid grid-cols-3 gap-6">
                           {/* age */}
                           <div className="flex -ml-3">
                             <div className="col-span-6 sm:col-span-6 w-40">
@@ -3769,9 +3769,9 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                                 className="block w-full h-6 -mt-1 border-0 p-0 text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               >
                                 <option hidden>Select Language</option>
-                                <option value="English" className="pl-4">English</option>
-                                <option value="Hindi" className="pl-4">Hindi</option>
-                                <option value="Telugu" className="pl-4">Telugu</option>
+                                <option value="English" className="ml-4">English</option>
+                                <option value="Hindi" className="ml-4">Hindi</option>
+                                <option value="Telugu" className="ml-4">Telugu</option>
                               </select>
                             )}
                             name="preferredLanguage"
@@ -3916,27 +3916,23 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                                 field.onChange(e.target.value);
                               }}
                             />
-
                           )}
-
                           name="emailId"
                           control={control}
                           rules={{ required: true }}
                         />
                         {
                           schemaData?.appUserInfo?.communication.isEmailVerified === false ?
-                            <div className="relative  h-10   px-3 py-2 shadow-sm ">
-                              <span className="text-xs px-2 text-red-500">Email not Verified</span>
-
+                            <div className="relative h-8 shadow-sm ">
+                              <span className="text-xs px-2 text-red-500 -mt-4">Email not Verified</span>
                               <button
                                 type="button"
                                 onClick={() => sendEmail(schemaData?.appUserInfo?.communication.emailId)}
-                                className="inline-flex mt-2 items-center rounded-md border border-transparent bg-indigo-600 px-3 py-2 text-sm font-medium leading-4 text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                                className="-mt-2 inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-1 py-1 text-xs leading-4 text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                               >
                                 Resend
                               </button>
                             </div>
-
                             : schemaData?.appUserInfo?.communication.isEmailVerified ? (
 
                               schemaData?.appUserInfo?.communication?.isEmailVerified !== false && router?.query?.prismUHId ?
@@ -3955,14 +3951,14 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
 
                       </div>
                     )}
-
                   </div>
                 </div>
               </div>
             </div>
           </div>
+
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6 -mb-4">
               <div className="md:col-span-1 lg:-mt-6">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   PRESENT ADDRESS DETAILS
@@ -3970,7 +3966,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
               </div>
               <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6 -mt-3">
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="location"
@@ -4164,7 +4160,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                         </Combobox.Options>
                       </Combobox>
                     </div>
-                    <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                    <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="area"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -4186,7 +4182,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                           maxLength={50}
                           placeholder="area"
                           onChange={(e: any) => getAddressByArea(e)}
-                          className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         />
                         <Combobox.Options className="overflow-y-auto h-80">
                           {locationData?.map((item: any, idx: any) => (
@@ -4429,13 +4425,12 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
           </div>
 
           <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6 -mb-4">
               <div className="md:col-span-3 lg:-mt-8">
                 <div className="flex justify-between">
                   <h3 className="text-lg font-medium leading-6 text-gray-900">
                     PERMANENT ADDRESS DETAILS
                   </h3>
-                  {console.log(addressChecked, "addressChecked")}
                   <div className="p-1 shadow-md">
                     <input
                       onClick={(e) => addressHide(e)}
@@ -4451,7 +4446,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
               <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
                   {hideParmanentAddress ? null : (
-                    <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                    <div className="grid grid-cols-9 gap-x-20 gap-y-6 -mt-3">
                       <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="location"
@@ -4826,7 +4821,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                           </Combobox.Options>
                         </Combobox>
                       </div>}
-                      <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="area"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -4850,7 +4845,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                               getAddressByAreaPermanentAddress(e)
                             }
                             // pattern="^(\s*[0-9]+\s*)+$"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                           <Combobox.Options className="overflow-y-auto h-80">
                             {locationData?.map((item: any, idx: any) => (
@@ -5148,6 +5143,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
               </div>
             </div>
           </div>
+
           <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1 lg:-mt-6">
@@ -5155,9 +5151,9 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                   IDENTIFICATION DETAILS
                 </h3>
               </div>
-              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
-                <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+              <div className="space-y-6 md:col-span-3 md:mt-0">
+                <div className="md:col-span-1 md:mt-0">
+                  <div className="grid grid-cols-9 gap-x-20 -mt-3">
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="addressProof"
@@ -5177,18 +5173,18 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                             onChangeCapture={(e) => addressValidation(e)}
                             className="block w-full h-6 -mt-1 border-0 p-0 text-gray-500 text-sm placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
-                            <option hidden>SELECT</option>
-                            <option value="No ID Proof Available" className="pl-4">
+                            <option hidden className="pl-20">SELECT</option>
+                            <option value="No ID Proof Available" className="ml-4">
                               No ID Proof Available
                             </option>
-                            <option value="Aadhar Number" className="pl-4">Aadhar Number</option>
-                            <option value="Driving License" className="pl-4">
+                            <option value="Aadhar Number" className="ml-4">Aadhar Number</option>
+                            <option value="Driving License" className="ml-4">
                               Driving License
                             </option>
-                            <option value="Pan Card" className="pl-4">Pan Card</option>
-                            <option value="Passport" className="pl-4">Passport</option>
-                            <option value="Ration Card" className="pl-4">Ration Card</option>
-                            <option value="Voter ID" className="pl-4">Voter ID</option>
+                            <option value="Pan Card" className="ml-4">Pan Card</option>
+                            <option value="Passport" className="ml-4">Passport</option>
+                            <option value="Ration Card" className="ml-4">Ration Card</option>
+                            <option value="Voter ID" className="ml-4">Voter ID</option>
                           </select>
                         )}
                         name="addressProof"
@@ -5334,16 +5330,17 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
               </div>
             </div>
           </div>
+
           <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1 lg:-mt-6">
-                <h3 className="text-lg font-medium leading-6 text-gray-900 pt-2">
+                <h3 className="text-lg font-medium leading-6 text-gray-900">
                   TYPE OF CUSTOMER
                 </h3>
               </div>
               <div className="space-y-6 md:col-span-3 md:mt-0 -mb-6">
                 <div className="mb-2 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6 -mt-3">
                     <div className="flex items-center">
                       <Controller
                         render={({ field }) => (
@@ -5472,7 +5469,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                       </div>
                       <div className="mt-4 space-y-6 md:col-span-3 ">
                         <div className="mt-4 md:col-span-1 ">
-                          <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                          <div className="grid grid-cols-9 gap-x-20 gap-y-6 -mt-4">
                             <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                               <label
                                 htmlFor="passportNumber"
@@ -5598,9 +5595,9 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                             <div>
                               <div className="">
                                 <div className="md:grid md:grid-cols-3 md:gap-6">
-                                  <div className="mt-6 space-y-6 md:col-span-3 ">
-                                    <div className="md:col-span-1 ">
-                                      <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                                  <div className="mt-6 space-y-6 md:col-span-3">
+                                    <div className="md:col-span-1">
+                                      <div className="grid grid-cols-9 gap-x-20 gap-y-6 -mt-8">
                                         <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
                                           <label
                                             htmlFor="customerTypeDocumentName"
@@ -5649,9 +5646,9 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                                             ) : null}
                                           </div>
                                         </div>
-                                        <div className="col-span-6 sm:col-span-3">
+                                        <div className="col-span-6 sm:col-span-3 lg:ml-[10.5rem]">
                                           {
-                                            <label className="mt-1 pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                            <label className="mt-1 pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                                               <svg
                                                 className=" h-6"
                                                 fill="currentColor"
@@ -5660,7 +5657,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                                               >
                                                 <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                                               </svg>
-                                              <span className="pl-2 text-xs">Add Documents for International Customer</span>
+                                              <span className="pl-2 pt-1 text-xs">Add Documents for International Customer</span>
                                               <input
                                                 type="file"
                                                 className="hidden"
@@ -5668,7 +5665,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                                               />
                                             </label>
                                           }
-                                        </div>
+                                        </div> 
                                         {loading ? (
                                           <div className="mb-8 ml-4">
                                             <Loader />
@@ -5826,7 +5823,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                                     ) : null}
                                   </div>
                                 </div>
-                                <div className=" col-span-6 sm:col-span-3">
+                                <div className=" col-span-6 sm:col-span-3 -mt-4">
                                   {
                                     <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                                       <svg
@@ -5911,7 +5908,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                                 ) : null}
                               </div>
                             </div>
-                            <div className=" col-span-6 sm:col-span-3">
+                            <div className=" col-span-6 sm:col-span-3 -mt-4">
                               {
                                 <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                                   <svg
@@ -5923,10 +5920,6 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                                     <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                                   </svg>
                                   <span className="pl-2 pt-1 text-xs">Add Documents for VIP Customer</span>
-
-
-
-
                                   <input
                                     type="file"
                                     className="hidden"
@@ -5950,6 +5943,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
 
             </div>
           </div>
+
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1 lg:-mt-6">
@@ -5957,9 +5951,9 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                   PERSONAL DETAILS
                 </h3>
               </div>
-              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
-                <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+              <div className="mt-2 space-y-6 md:col-span-3 md:mt-0">
+                <div className="mt-2 md:col-span-1 md:mt-0">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6 -mt-3">
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="MaritalStatus"
@@ -5977,15 +5971,15 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                             className="block w-full h-6 -mt-1 border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden >SELECT</option>
-                            <option value="Not applicable" className="pl-4">
+                            <option value="Not applicable" className="ml-4">
                               Not applicable
                             </option>
-                            <option value="Married" className="pl-4">Married</option>
-                            <option value="Unmarried" className="pl-4">Unmarried</option>
-                            <option value="Spouse Expired" className="pl-4">
+                            <option value="Married" className="ml-4">Married</option>
+                            <option value="Unmarried" className="ml-4">Unmarried</option>
+                            <option value="Spouse Expired" className="ml-4">
                               Spouse Expired
                             </option>
-                            <option value="Divorced" className="pl-4">Divorced</option>
+                            <option value="Divorced" className="ml-4">Divorced</option>
                           </select>
                         )}
                         name="MaritalStatus"
@@ -6010,25 +6004,25 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                             className="block w-full h-6 -mt-1 border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden >SELECT</option>
-                            <option value="Clerical/Shop Owner" className="pl-4">
+                            <option value="Clerical/Shop Owner" className="ml-4">
                               Clerical/Shop Owner
                             </option>
-                            <option value="Semi Professional" className="pl-4">
+                            <option value="Semi Professional" className="ml-4">
                               Semi Professional
                             </option>
-                            <option value="Skilled Worker" className="pl-4">
+                            <option value="Skilled Worker" className="ml-4">
                               Skilled Worker
                             </option>
-                            <option value="Semi-Skilled Worker" className="pl-4">
+                            <option value="Semi-Skilled Worker" className="ml-4">
                               Semi-Skilled Worker
                             </option>
-                            <option value="Professional (white collar)" className="pl-4">
+                            <option value="Professional (white collar)" className="ml-4">
                               Professional (white collar)
                             </option>
-                            <option value="Unskilled Worker" className="pl-4">
+                            <option value="Unskilled Worker" className="ml-4">
                               Unskilled Worker
                             </option>
-                            <option value="Unemployed" className="pl-4">Unemployed</option>
+                            <option value="Unemployed" className="ml-4">Unemployed</option>
                           </select>
                         )}
                         name="occupation"
@@ -6054,10 +6048,10 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                             className="block w-full h-6 -mt-1 border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden >SELECT</option>
-                            <option value="HIGH" className="pl-4">HIGH</option>
-                            <option value="MIDDLE" className="pl-4">MIDDLE</option>
-                            <option value="LOW" className="pl-4">LOW</option>
-                            <option value="BPL" className="pl-4">BPL</option>
+                            <option value="HIGH" className="ml-4">HIGH</option>
+                            <option value="MIDDLE" className="ml-4">MIDDLE</option>
+                            <option value="LOW" className="ml-4">LOW</option>
+                            <option value="BPL" className="ml-4">BPL</option>
                           </select>
                         )}
                         name="incomeGroup"
@@ -6082,22 +6076,22 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                             className="block w-full h-6 -mt-1 border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden >SELECT</option>
-                            <option value="Graduate/Post Graduate" className="pl-4">
+                            <option value="Graduate/Post Graduate" className="ml-4">
                               Graduate/Post Graduate
                             </option>
-                            <option value="High School Certificate" className="pl-4">
+                            <option value="High School Certificate" className="ml-4">
                               High School Certificate
                             </option>
-                            <option value="Intermediate or Post high School Diploma" className="pl-4">
+                            <option value="Intermediate or Post high School Diploma" className="ml-4">
                               Intermediate or Post high School Diploma
                             </option>
-                            <option value="Middle School Certificate" className="pl-4">
+                            <option value="Middle School Certificate" className="ml-4">
                               Middle School Certificate
                             </option>
-                            <option value="Professional Degree" className="pl-4">
+                            <option value="Professional Degree" className="ml-4">
                               Professional Degree
                             </option>
-                            <option value="Primary School Certificate" className="pl-4">
+                            <option value="Primary School Certificate" className="ml-4">
                               Primary School Certificate
                             </option>
                           </select>
@@ -6124,15 +6118,15 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                             className="block h-6 -mt-1 w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden >SELECT</option>
-                            <option value="Unknown" className="pl-4">Unknown</option>
-                            <option value="A+" className="pl-4">A+</option>
-                            <option value="A" className="pl-4">A</option>
-                            <option value="B+" className="pl-4">B+</option>
-                            <option value="B" className="pl-4">B-</option>
-                            <option value="AB+" className="pl-4">AB+</option>
-                            <option value="AB" className="pl-4">AB-</option>
-                            <option value="O+" className="pl-4">O+</option>
-                            <option value="O" className="pl-4">O-</option>
+                            <option value="Unknown" className="ml-4">Unknown</option>
+                            <option value="A+" className="ml-4">A+</option>
+                            <option value="A" className="ml-4">A</option>
+                            <option value="B+" className="ml-4">B+</option>
+                            <option value="B" className="ml-4">B-</option>
+                            <option value="AB+" className="ml-4">AB+</option>
+                            <option value="AB" className="ml-4">AB-</option>
+                            <option value="O+" className="ml-4">O+</option>
+                            <option value="O" className="ml-4">O-</option>
                           </select>
                         )}
                         name="bloodGroup"
@@ -6169,16 +6163,16 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                             <option value="Not applicable">
                               Not applicable
                             </option>
-                            <option value="Government" className="pl-4">Government</option>
-                            <option value="Health and medicine" className="pl-4">Health and medicine</option>
-                            <option value="Architecture and engineering" className="pl-4">Architecture and engineering</option>
-                            <option value="Arts, culture and entertainment" className="pl-4">Arts, culture and entertainment</option>
-                            <option value=" Business, management and administration" className="pl-4">
+                            <option value="Government" className="ml-4">Government</option>
+                            <option value="Health and medicine" className="ml-4">Health and medicine</option>
+                            <option value="Architecture and engineering" className="ml-4">Architecture and engineering</option>
+                            <option value="Arts, culture and entertainment" className="ml-4">Arts, culture and entertainment</option>
+                            <option value=" Business, management and administration" className="ml-4">
                               Business, management and administration
                             </option>
-                            <option value="Law and public policy" className="pl-4">Law and public policy</option>
-                            <option value=" Farming, fishing and forestry" className="pl-4"> Farming, fishing and forestry</option>
-                            <option value="Sales" className="pl-4">Sales</option>
+                            <option value="Law and public policy" className="ml-4">Law and public policy</option>
+                            <option value=" Farming, fishing and forestry" className="ml-4"> Farming, fishing and forestry</option>
+                            <option value="Sales" className="ml-4">Sales</option>
                           </select>
                         )}
                         name="WorkSector"
@@ -6191,16 +6185,17 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
               </div>
             </div>
           </div>
+
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6 -mb-4">
               <div className="md:col-span-1 lg:-mt-6">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   RELATIONAL DETAILS
                 </h3>
               </div>
-              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
-                <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+              <div className="md:col-span-3 md:mt-0">
+                <div className="md:col-span-1 md:mt-0">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6 -mt-3">
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="nextToKinName"
@@ -6335,9 +6330,8 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
             </div>
           </div>
 
-
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6 -mb-4">
               <div className="md:col-span-1 lg:-mt-6">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   SPONSOR DETAILS
@@ -6345,7 +6339,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
               </div>
               <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6 -mt-3">
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="employerName"
@@ -6433,7 +6427,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                             <option hidden>{"Select"}</option>
                             <option value="none">None</option>
                             {insuranceData?.map((list: any, idx: any) => (
-                              <option key={idx} value={list.insuranceName} className="pl-4">
+                              <option key={idx} value={list.insuranceName} className="ml-4">
                                 {list.insuranceName}
                               </option>
                             ))}
@@ -6478,7 +6472,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                                 )}
                     </div>
                   : 
-                  <div className="relative rounded-md h-10  border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                  <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="EmployeeId"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -6494,7 +6488,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                             id="EmployeeId"
                             placeholder="EmployeeId"
                             autoComplete="EmployeeId"
-                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            className="block h-6 -mt-1 w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
                         name="EmployeeId"
@@ -6556,9 +6550,9 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                     </div>
                     <div className="col-span-6 sm:col-span-3">
                       {
-                        <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                        <label className="mt-1 block flex border h-8 justify-center pt-1 cursor-pointer hover:bg-slate-100 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                           <svg
-                            className=" h-6"
+                            className="h-6 -mt-0.5"
                             fill="currentColor"
                             xmlns="http://www.w3.org/2000/svg"
                             viewBox="0 0 20 20"
@@ -6566,13 +6560,9 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                             <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                           </svg>
                           <span className="px-4 text-sm">Add Documents</span>
-
-
-
-
                           <input
                             type="file"
-                            className="hidden"
+                            className="hidden h-6 -mt-1"
                             onChange={(e) => uploadDocuments(e)}
                           />
                         </label>
@@ -6599,11 +6589,11 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
               </div>
 
               {submitButtonHide || isConsentGiven ?
-                <div className="flow-root ">
+                <div className="flow-root">
                   <div className="float-left">
-                    <p className=" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
+                    <p className="flex text-left mt-1 -mb-2 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
                       <input
-                        className="px-2 mx-2"
+                        className="px-2 mx-2 mt-1"
                         disabled={disabled}
                         //defaultChecked={disabled}
                         onClick={(e) => submitHide(e)}
@@ -6616,9 +6606,6 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                   </div>
 
                   {consentFormBloburl ? (
-
-
-
                     <div className="float-right">
                       {/* <div className="flex mt-4">
                       <PaperClipIcon
@@ -6651,7 +6638,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                 :
                 <div className="flow-root ">
                   <div className="float-left  ">
-                    <p className=" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
+                    <p className="flex text-left mt-1 -mb-2  max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
                       <Controller
                         render={({ field }) => (
                           <input
@@ -6731,7 +6718,6 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
             </div>
 
           </div>
-
 
           <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-2">
             <div className="md:grid md:grid-cols-3 md:gap-3">
