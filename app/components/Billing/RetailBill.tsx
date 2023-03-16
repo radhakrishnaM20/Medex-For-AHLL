@@ -2524,6 +2524,44 @@ const RetailBill = () => {
     sendingOrderIdToTemplateHandler(currentAuthorityApprover.email, approvalsList, approvalHierarchyId);
   }
 
+
+  const saveOrderAsDraft=()=>{
+    let openDate = moment(new Date()).unix();
+    apiSchemaData.openInfo.openedAt = openDate;
+    // apiSchemaData.status = MedexOrderStatus.OPEN;
+    apiSchemaData.orderType = MedexOrderType.RETAIL;
+    apiSchemaData.lineItems = tableItemData;
+    apiSchemaData.status=MedexOrderStatus.OPEN
+
+    if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount && (apiSchemaData.status == MedexOrderStatus.NEW || apiSchemaData.status == MedexOrderStatus.OPEN)) {
+      apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount
+    }
+    ordersService.createOrdersData(apiSchemaData).then((res) => {
+      if (res?.data?.status == "Success") {
+        setOrderId(res?.data?.orderId);
+        let tempApiData = { ...apiSchemaData }
+        console.log(tempApiData, apiSchemaData, "api data after creating order")
+        apiSchemaData.orderId = res?.data?.orderId;
+        paymentOrderCreate.orderRefId = res?.data?.orderId;
+        setEstimateOrderId(res?.data?.orderId);
+
+
+
+        if (apiSchemaData?.discountInfo?.planId && apiSchemaData?.discountInfo?.isApprovalRequired) {
+          getApprovalAuthorityForDiscount(res?.data?.orderId)
+        }
+        if (estimateRoutingStatus) {
+          setShowPopupEstimate(true);
+        }
+
+      } else {
+        setTitleDatavalue("Something went wrong");
+        setOpen(true);
+      }
+    });
+    console.log(apiSchemaData,'data passing to save as draft')
+  }
+
   console.log(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue > 0, "post bil discount length")
 
   return (
@@ -2625,6 +2663,7 @@ const RetailBill = () => {
             totalAmountForEmail={totalAmountForEmail}
             authorityApproverForDiscretionary={authorityApproverForDiscretionary}
             actionDisabled={actionDisabled}
+            saveOrderAsDraft={saveOrderAsDraft}
           />
 
           {loading ? <Loader /> : null}
