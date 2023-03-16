@@ -74,8 +74,8 @@ const BillAddItem = ({
       });
       const rateCardListDataHandler: any =
         await ratecardService.rateCardSkuByText(rateCardIdList, "", "", e);
-      
-console.log(rateCardListDataHandler,`rateCardListDataHandler`)
+
+      console.log(rateCardListDataHandler, `rateCardListDataHandler`)
       // const usingFuse = new Fuse(rateCardListDataHandler?.data?.skus, {
       //   keys: ["sku.skuCode", "sku.skuName"],
       //   includeScore: false,
@@ -85,11 +85,11 @@ console.log(rateCardListDataHandler,`rateCardListDataHandler`)
       //   .map((search) => search.item);
 
       setSkuFilterList(rateCardListDataHandler?.data?.skus);
-      setSubFilterData([...subFilterData, ...rateCardListDataHandler?.data?.skus?.slice(0, (limit ? limit : 20))]);
+      setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, (limit ? limit : 20)));
       setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
       // setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20));
 
-      console.log(rateCardListDataHandler?.data?.skus,skuFilterList, skuFilterList?.length,subFilterData?.length, "skuCode");
+      console.log(rateCardListDataHandler?.data?.skus, skuFilterList, skuFilterList?.length, subFilterData?.length, "skuCode");
       // setSubFilterData([
       //   ...subFilterData,
       //   ...rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20),
@@ -266,11 +266,16 @@ console.log(rateCardListDataHandler,`rateCardListDataHandler`)
   const saerchingSkuFromSearchBar = (e: any) => {
     if (e.target.value?.length > 2) {
       preferenceList(e.target.value);
+      
     }
     if (e.target.value.length < 1) {
       setSkuFilterList([])
       setSubFilterData([])
     }
+    // if(e.keyCode===13){
+    //   preferenceList(searchKey);
+    //   alert(e.keyCode);
+    // }
     console.log(e.target.value, e.target.value.length, "e.target.value");
     setSearchKey(e.target.value);
   };
@@ -285,12 +290,13 @@ console.log(rateCardListDataHandler,`rateCardListDataHandler`)
             type="text"
             placeholder="Search by items..."
             className="border pl-4 w-96 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+            // onKeyUp={(e: any) => saerchingSkuFromSearchBar(e)}
             onChange={(e: any) => saerchingSkuFromSearchBar(e)}
             value={searchKey}
           />
 
           {loading ? <Loader loading={loading} /> : null}
-          {subFilterData?.length && searchKey?.length>0 ? (
+          {subFilterData?.length && searchKey?.length > 0 ? (
             <div
               id="divScroller"
               style={{ height: 150 }}
