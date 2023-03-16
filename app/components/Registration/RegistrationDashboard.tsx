@@ -324,8 +324,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const medexUID = addUser?.medexUID;
 
     if (router?.query?.medexUID) {
-
-
       const patient = await usersService.getMedexUser(router?.query?.medexUID);
       let parentMedexID = patient?.medexUID;
       console.log("parent medexID", parentMedexID)
@@ -388,9 +386,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       phone: schemaPassing?.appUserInfo?.mobileNumber,
       templateId: "ahll_patient_registration",
       templateData: {
-        patientName:
+        patientName:schemaPassing?.appUserInfo?.middleName?
           schemaPassing?.appUserInfo?.firstName +
-          " " +
+          " " + schemaPassing?.appUserInfo?.middleName +" "+
+          schemaPassing?.appUserInfo?.lastName :schemaPassing?.appUserInfo?.firstName +
+          " " + 
           schemaPassing?.appUserInfo?.lastName,
         centerName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       },
