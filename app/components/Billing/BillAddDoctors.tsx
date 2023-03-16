@@ -104,7 +104,8 @@ const BillAddDoctors = ({
         ? consultationData?.sku?.serviceType
         : consultationData?.itemInfo?.serviceType
     );
-    setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
+    setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a:any,b:any)=>a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
+    // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
     setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
 
     console.log(doctorFromIam, "doctorFromIam");
@@ -121,9 +122,11 @@ const BillAddDoctors = ({
       rateCardIdsForDoctors,
       e.target.value
     );  
-    setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
+    
+    setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a:any,b:any)=>a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
+    // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
   };
-
+  console.log(getDocsFromSearch,"doctorFromIam");
   const addDoctorDetails = (item: any,getDocsFromSearch:any) => {
 
     let bookingAppointmentTwice=false
