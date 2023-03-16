@@ -133,7 +133,7 @@ function SearchFilter({
           <div className=" mt-7">
             <Pagination
               postPerPage={postPerPage}
-              totalPosts={getOrders.length}
+              totalPosts={orderDataByFilter.length}
               paginate={paginate}
               currentPage={currentPage}
               setCurrentPage={setCurrentPage}
