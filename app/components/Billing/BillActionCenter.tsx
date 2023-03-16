@@ -1247,7 +1247,7 @@ const BillActionCenter = ({
         //   setAlertMessageStatus(true);
         // }
 
-// upto here
+        // upto here
       } else {
         setAlertMessage("Not authorised to go for checkout");
         setAlertMessageStatus(true);
@@ -1966,7 +1966,7 @@ const BillActionCenter = ({
        
       </html>`;
 
-      console.log(process.env.NEXT_PUBLIC_AUTH0_ORIGIN ,"process.env.NEXT_PUBLIC_AUTH0_ORIGIN ")
+      console.log(process.env.NEXT_PUBLIC_AUTH0_ORIGIN, "process.env.NEXT_PUBLIC_AUTH0_ORIGIN ")
       if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app") {
         data.baseUrlRoute = "approvalEmail.html"
       } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
@@ -2128,7 +2128,7 @@ const BillActionCenter = ({
       };
 
 
-      
+
 
       if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app") {
         data.baseUrlRoute = "approvalEmail.html"
@@ -2398,8 +2398,8 @@ const BillActionCenter = ({
     setCreditNoteModelPopup(true);
   };
 
-  const saveAsDraft=()=>{
-    if(apiSchemaData?.discountInfo?.isApprovalRequired){
+  const saveAsDraft = () => {
+    if (apiSchemaData?.discountInfo?.isApprovalRequired) {
       setAlertMessage('This discount needs approval, clear the discount and save the order')
       setAlertMessageStatus(true)
       return
