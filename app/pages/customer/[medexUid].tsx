@@ -207,7 +207,7 @@ export default function MedexUid() {
     let primaryFamily = {
       medexUID: medexUID,
       uhId: AppUserDisplayId,
-      fullName: PTitle + " " + FName + " " + MName + " " + LName,
+      fullName: MName ? PTitle + " " + FName + " " + MName + " " + LName : PTitle + " " + FName + " " + LName,
     };
     setPrimaryUser(primaryFamily);
     familyRelationData(primaryFamily);
@@ -219,7 +219,7 @@ export default function MedexUid() {
     let primaryFamily = {
       medexUID: medexUID,
       uhId: AppUserDisplayId,
-      fullName: PTitle + " " + FName + " " + MName + " " + LName,
+      fullName: MName ? PTitle + " " + FName + " " + MName + " " + LName : PTitle + " " + FName + " " + LName,
     };
     setPrimaryUser(primaryFamily);
     setSearchField(!searchField);
@@ -266,7 +266,7 @@ export default function MedexUid() {
       patientId: AppUserId,
       patientDetails: [
         {
-          patientName: PTitle + " " + FName + " " + MName + " " + LName,
+          patientName: MName ? PTitle + " " + FName + " " + MName + " " + LName : PTitle + " " + FName + " " + LName,
           mobileNo: Mnumber,
           emailId: Emailid,
           dobInEpoch: Dob,

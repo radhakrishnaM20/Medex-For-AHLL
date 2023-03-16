@@ -85,7 +85,8 @@ const BillAddItem = ({
       //   .map((search) => search.item);
 
       setSkuFilterList(rateCardListDataHandler?.data?.skus);
-      setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, (limit ? limit : 20)));
+      setSubFilterData(rateCardListDataHandler?.data?.skus.sort((a:any,b:any)=>a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
+      // setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, (limit ? limit : 20)));
       setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
       // setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20));
 
