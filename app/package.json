@@ -1,7 +1,7 @@
 {
   "name": "app",
   "private": true,
-  "version": "1.1.594",
+  "version": "1.1.595",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
