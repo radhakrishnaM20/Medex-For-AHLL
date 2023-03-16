@@ -2495,13 +2495,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       </div>
       {/* } */}
 
-      <div className="flex flex-col h-screen overflow-scroll ">
+      <div className="flex flex-col h-screen overflow-scroll">
         <div>
         </div>
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="space-y-6 pb-8 container mt-4"
-        >
+          className="space-y-3 container mt-2"
+         >
           <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid mt-8 md:grid-cols-3 md:gap-2">
               <div className="md:col-span-1 lg:-mt-6">
@@ -2674,7 +2674,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           )}
                       </div>
                     ) : (
-                      <div className="col-span-6 sm:col-span-3">
+                      <div className="col-span-6 sm:col-span-3 -mt-2">
                         <label className="text-base font-semibold text-gray-900">
                           Gender<span className="text-red-700">*</span>
                         </label>
@@ -2697,7 +2697,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       radioGroup="a"
                                       // defaultChecked={gender === schemaData?.appUserInfo?.gender}
                                       checked={gender === userGender}
-                                      className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                      className="h-4 w-4 border-gray-300 -mt-2 text-indigo-600 focus:ring-indigo-500"
                                       onChange={(e: any) => {
                                         setGeneralDetails({
                                           ...generalDetails,
@@ -2712,7 +2712,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
                                     <label
                                       htmlFor={gender}
-                                      className="ml-3 block text-sm font-medium text-gray-700 capitalize"
+                                      className="ml-3 -mt-2 block text-sm font-medium text-gray-700 capitalize"
                                     >
                                       {gender}
                                     </label>
@@ -3832,27 +3832,23 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 field.onChange(e.target.value);
                               }}
                             />
-
                           )}
-
                           name="emailId"
                           control={control}
                           rules={{ required: true }}
                         />
                         {
                           schemaData?.appUserInfo?.communication.isEmailVerified === false ?
-                            <div className="relative  h-10   px-3 py-2 shadow-sm ">
-                              <span className="text-xs px-2 text-red-500">Email not Verified</span>
-
+                            <div className="relative h-8 shadow-sm ">
+                              <span className="text-xs px-2 text-red-500 -mt-4">Email not Verified</span>
                               <button
                                 type="button"
                                 onClick={() => sendEmail(schemaData?.appUserInfo?.communication.emailId)}
-                                className="inline-flex mt-2 items-center rounded-md border border-transparent bg-indigo-600 px-3 py-2 text-sm font-medium leading-4 text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                                className="-mt-2 inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-1 py-1 text-xs leading-4 text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                               >
                                 Resend
                               </button>
                             </div>
-
                             : schemaData?.appUserInfo?.communication.isEmailVerified ? (
 
                               schemaData?.appUserInfo?.communication?.isEmailVerified !== false && router?.query?.prismUHId ?
@@ -3871,14 +3867,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
                       </div>
                     )}
-
                   </div>
                 </div>
               </div>
             </div>
           </div>
+
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6 -mb-4">
               <div className="md:col-span-1 lg:-mt-6">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   PRESENT ADDRESS DETAILS
@@ -4345,7 +4341,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           </div>
 
           <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6 -mb-4">
               <div className="md:col-span-3 lg:-mt-8">
                 <div className="flex justify-between">
                   <h3 className="text-lg font-medium leading-6 text-gray-900">
@@ -4366,7 +4362,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
                   {hideParmanentAddress ? null : (
-                    <div className="grid grid-cols-9 gap-x-20 gap-y-6 -mt-4">
+                    <div className="grid grid-cols-9 gap-x-20 gap-y-6 -mt-3">
                       <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="location"
@@ -5063,6 +5059,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
+
           <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1 lg:-mt-6">
@@ -5070,9 +5067,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   IDENTIFICATION DETAILS
                 </h3>
               </div>
-              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
-                <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+              <div className="space-y-6 md:col-span-3 md:mt-0">
+                <div className="md:col-span-1 md:mt-0">
+                  <div className="grid grid-cols-9 gap-x-20 -mt-3">
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="addressProof"
@@ -5249,16 +5246,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
+
           <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1 lg:-mt-6">
-                <h3 className="text-lg font-medium leading-6 text-gray-900 pt-2">
+                <h3 className="text-lg font-medium leading-6 text-gray-900">
                   TYPE OF CUSTOMER
                 </h3>
               </div>
               <div className="space-y-6 md:col-span-3 md:mt-0 -mb-6">
                 <div className="mb-2 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6 -mt-3">
                     <div className="flex items-center">
                       <Controller
                         render={({ field }) => (
@@ -5387,7 +5385,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </div>
                       <div className="mt-4 space-y-6 md:col-span-3 ">
                         <div className="mt-4 md:col-span-1 ">
-                          <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                          <div className="grid grid-cols-9 gap-x-20 gap-y-6 -mt-4">
                             <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                               <label
                                 htmlFor="passportNumber"
@@ -5498,9 +5496,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <div>
                               <div className="">
                                 <div className="md:grid md:grid-cols-3 md:gap-6">
-                                  <div className="mt-6 space-y-6 md:col-span-3 ">
-                                    <div className="md:col-span-1 ">
-                                      <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                                  <div className="mt-6 space-y-6 md:col-span-3">
+                                    <div className="md:col-span-1">
+                                      <div className="grid grid-cols-9 gap-x-20 gap-y-6 -mt-8">
                                         <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
                                           <label
                                             htmlFor="customerTypeDocumentName"
@@ -5549,9 +5547,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                             ) : null}
                                           </div>
                                         </div>
-                                        <div className="col-span-6 sm:col-span-3">
+                                        <div className="col-span-6 sm:col-span-3 lg:ml-[10.5rem]">
                                           {
-                                            <label className="mt-1 pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                            <label className="mt-1 pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                                               <svg
                                                 className=" h-6"
                                                 fill="currentColor"
@@ -5560,7 +5558,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                               >
                                                 <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                                               </svg>
-                                              <span className="pl-2 text-xs">Add Documents for International Customer</span>
+                                              <span className="pl-2 pt-1 text-xs">Add Documents for International Customer</span>
                                               <input
                                                 type="file"
                                                 className="hidden"
@@ -5568,7 +5566,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                               />
                                             </label>
                                           }
-                                        </div>
+                                        </div> 
                                         {loading ? (
                                           <div className="mb-8 ml-4">
                                             <Loader />
@@ -5726,7 +5724,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     ) : null}
                                   </div>
                                 </div>
-                                <div className=" col-span-6 sm:col-span-3">
+                                <div className=" col-span-6 sm:col-span-3 -mt-4">
                                   {
                                     <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                                       <svg
@@ -5811,7 +5809,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 ) : null}
                               </div>
                             </div>
-                            <div className=" col-span-6 sm:col-span-3">
+                            <div className=" col-span-6 sm:col-span-3 -mt-4">
                               {
                                 <label className="mt-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                                   <svg
@@ -5823,10 +5821,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                                   </svg>
                                   <span className="pl-2 pt-1 text-xs">Add Documents for VIP Customer</span>
-
-
-
-
                                   <input
                                     type="file"
                                     className="hidden"
@@ -5850,6 +5844,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
             </div>
           </div>
+
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid md:grid-cols-3 md:gap-6">
               <div className="md:col-span-1 lg:-mt-6">
@@ -5857,9 +5852,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   PERSONAL DETAILS
                 </h3>
               </div>
-              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
-                <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+              <div className="mt-2 space-y-6 md:col-span-3 md:mt-0">
+                <div className="mt-2 md:col-span-1 md:mt-0">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6 -mt-3">
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="MaritalStatus"
@@ -6091,16 +6086,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
+
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6 -mb-4">
               <div className="md:col-span-1 lg:-mt-6">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   RELATIONAL DETAILS
                 </h3>
               </div>
-              <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
-                <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+              <div className="md:col-span-3 md:mt-0">
+                <div className="md:col-span-1 md:mt-0">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6 -mt-3">
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="nextToKinName"
@@ -6235,9 +6231,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </div>
           </div>
 
-
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="md:grid md:grid-cols-3 md:gap-6">
+            <div className="md:grid md:grid-cols-3 md:gap-6 -mb-4">
               <div className="md:col-span-1 lg:-mt-6">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   SPONSOR DETAILS
@@ -6245,7 +6240,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
               <div className="mt-5 space-y-6 md:col-span-3 md:mt-0">
                 <div className="mt-5 md:col-span-1 md:mt-0">
-                  <div className="grid grid-cols-9 gap-x-20 gap-y-6">
+                  <div className="grid grid-cols-9 gap-x-20 gap-y-6 -mt-3">
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="employerName"
@@ -6492,11 +6487,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
 
               {submitButtonHide || isConsentGiven ?
-                <div className="flow-root ">
+                <div className="flow-root">
                   <div className="float-left">
-                    <p className=" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
+                    <p className="flex text-left mt-1 -mb-2 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
                       <input
-                        className="px-2 mx-2"
+                        className="px-2 mx-2 mt-1"
                         disabled={disabled}
                         //defaultChecked={disabled}
                         onClick={(e) => submitHide(e)}
@@ -6509,9 +6504,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   </div>
 
                   {consentFormBloburl ? (
-
-
-
                     <div className="float-right">
                       {/* <div className="flex mt-4">
                       <PaperClipIcon
@@ -6544,7 +6536,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                 :
                 <div className="flow-root ">
                   <div className="float-left  ">
-                    <p className=" flex py-2 text-left mt-1 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
+                    <p className="flex text-left mt-1 -mb-2  max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
                       <Controller
                         render={({ field }) => (
                           <input
@@ -6624,7 +6616,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </div>
 
           </div>
-
 
           <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-2">
             <div className="md:grid md:grid-cols-3 md:gap-3">
