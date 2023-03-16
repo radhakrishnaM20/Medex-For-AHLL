@@ -109,7 +109,9 @@ const BillActionCenter = ({
   totalAmountForEmail,
   billInstructionsForValidation,
   authorityApproverForDiscretionary,
-  actionDisabled
+  actionDisabled,
+  discountInfo,
+  saveOrderAsDraft
 
 
 }: any) => {
@@ -1226,7 +1228,7 @@ const BillActionCenter = ({
           },
             0);
         });
-
+        return partialPayHandler();
         // no need to restrict the user before going to checkout as per business requirements --- Radhakrishna M
         
         // const getCancellationDate: any =
@@ -2399,13 +2401,16 @@ const BillActionCenter = ({
     setCreditNoteModelPopup(true);
   };
 
-  const saveAsDraft = () => {
-    if (apiSchemaData?.discountInfo?.isApprovalRequired) {
-      setAlertMessage('This discount needs approval, clear the discount and save the order')
-      setAlertMessageStatus(true)
-      return
-    }
+  const saveAsDraft=()=>{
+
+    console.log(discountInfo?.isApprovalRequired,'apiSchemaData?.discountInfo?.isApprovalRequired')
+    // if(discountInfo?.isApprovalRequired){
+    //   setAlertMessage('This discount needs approval, clear the discount and save the order')
+    //   setAlertMessageStatus(true)
+    //   return
+    // }
     updateHandler()
+    // saveOrderAsDraft()
   }
 
   return (
