@@ -528,8 +528,8 @@ function ApplyDiscount({
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
             tableItemData?.length &&
-            apiSchemaData?.discountInfo?.planId &&
-            apiSchemaData?.discountInfo?.discountStatus !==
+            discountInfo?.planId &&
+            discountInfo?.discountStatus !==
               DiscountStatus.approved ? (
                 <div className="w-42 mt-3 mr-2" >
 
