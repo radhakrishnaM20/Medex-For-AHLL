@@ -2594,7 +2594,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
               <div className="space-y-6 md:col-span-3">
                 <div className="md:col-span-1">
                   {router?.query?.prismUHId ? (
-                    <div className="rounded-md h-10 col-span-6 sm:col-span-3 border-gray-300 px-3 focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                    <div className="rounded-md h-8 col-span-6 sm:col-span-3 border-gray-300 px-3 focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <div className="flex">
                         <div className="flex-initial">
                           <label
@@ -3285,7 +3285,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                         <div className="grid grid-cols-3 gap-6">
                           {/* age */}
                           <div className="flex -ml-3">
-                            <div className="col-span-6 sm:col-span-6 w-40 ">
+                            <div className="col-span-6 sm:col-span-6 w-40">
                               <label
                                 htmlFor="age"
                                 className="absolute -top-1 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -3442,7 +3442,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                         </div>
                       </div>
                     ) : isThreeYearsOlder ?
-                      <div className="relative col-span-6 h-10  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
+                      <div className="relative col-span-6 h-8  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
                           {/* age */}
                           <div className="flex -ml-3">
@@ -3596,7 +3596,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                           </div>
                         </div>
                       </div> :
-                      <div className="relative col-span-6 h-10  -mt-2 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
+                      <div className="relative col-span-6 h-8 -mt-2 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
                           {/* age */}
                           <div className="flex -ml-3">
@@ -3650,7 +3650,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                             <div className="col-span-6 sm:col-span-6 w-40">
                               <label
                                 htmlFor="age"
-                                className="absolute pt-1 -top-1 ml-4  inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute pt-1 -top-1 ml-4 inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
                                 Months<span className="text-red-700">*</span>
                               </label>
@@ -6580,7 +6580,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
           </div>
 
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="">
+            <div className="-mb-3">
               <div className="md:col-span-1 lg:-mt-6">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
                   CONSENT
@@ -6636,7 +6636,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                   ) : ""}
                 </div>
                 :
-                <div className="flow-root ">
+                <div className="flow-root">
                   <div className="float-left  ">
                     <p className="flex text-left mt-1 -mb-2  max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
                       <Controller
@@ -6669,12 +6669,9 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                         )}
                     </p>
                   </div>
-
-
-
                   <div className="float-right">
                     {schemaData?.appUserInfo?.consentFormUrl ? "bgfhd" :
-                      <div className="flex mt-4">
+                      <div className="flex">
                         <DocumentTextIcon
                           className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
                           aria-hidden="true"
@@ -6696,11 +6693,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                         </button>
                       </div>
                     }
-
                   </div>
-
-
-
                 </div>
               }
               {/* {submitButtonHide && consentFormBloburl ? 
@@ -6716,7 +6709,6 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                         </a>
                         </div> : null   } */}
             </div>
-
           </div>
 
           <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-2">
