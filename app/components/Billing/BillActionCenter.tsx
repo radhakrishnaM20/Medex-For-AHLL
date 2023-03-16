@@ -1868,6 +1868,7 @@ const BillActionCenter = ({
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Sponsored Amount</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer To Pay</th>
                   </tr>
               </thead>
               <tbody>
@@ -1881,6 +1882,7 @@ const BillActionCenter = ({
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{sponsorshipAmount}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAmount}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerToPay}}</td>
                   </tr>
                   {{/each}}
               </tbody>
@@ -1897,6 +1899,7 @@ const BillActionCenter = ({
               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Sponsored Amount</th>
               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer To Pay</th>
           </tr>
               </thead>
               <tbody>
@@ -1909,7 +1912,9 @@ const BillActionCenter = ({
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{sponsorshipAmount}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAmount}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{netValue}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerToPay}}</td>
+
                   </tr>
                   {{/each}}
               </tbody>
@@ -1981,9 +1986,13 @@ const BillActionCenter = ({
       if (tempApiData?.lineItems?.length > 0) {
         console.log(tempApiData?.lineItems?.length, "valuetransferdata");
         tableItemData?.map((lineItemsData: any) => {
+          lineItemsData.customerToPay=lineItemsData?.netValue-(lineItemsData?.netValue*lineItemsData?.sponsorshipInfo.sponsorship/100)
           data?.orderInfo?.lineItems.push(lineItemsData);
         });
         tempApiData?.valueTransferInfo?.lineItems?.map((lineItemsData: any) => {
+          lineItemsData.customerToPay=lineItemsData?.netValue-(lineItemsData?.netValue*lineItemsData?.sponsorshipInfo.sponsorship/100)
+          lineItemsData.totalAfterDiscount=lineItemsData?.netValue-(lineItemsData?.netValue*lineItemsData?.sponsorshipInfo.sponsorship/100)
+          lineItemsData.sponsorshipAmount=(lineItemsData?.netValue*lineItemsData?.sponsorshipInfo.sponsorship/100)
           data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
         });
       }
@@ -2226,6 +2235,7 @@ const BillActionCenter = ({
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Sponsored Amount</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer To Pay</th>
                   </tr>
               </thead>
               <tbody>
@@ -2239,6 +2249,8 @@ const BillActionCenter = ({
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{sponsorshipAmount}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAmount}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerToPay}}</td>
+
                   </tr>
                   {{/each}}
               </tbody>
@@ -2255,6 +2267,8 @@ const BillActionCenter = ({
               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Sponsored Amount</th>
               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer To Pay</th>
+
           </tr>
               </thead>
               <tbody>
@@ -2267,7 +2281,8 @@ const BillActionCenter = ({
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{sponsorshipAmount}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAmount}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{netValue}}</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerToPay}}</td>
                   </tr>
                   {{/each}}
               </tbody>
@@ -2339,9 +2354,13 @@ const BillActionCenter = ({
       if (tempApiData?.lineItems?.length > 0) {
         console.log(tempApiData?.lineItems?.length, "valuetransferdata");
         tableItemData?.map((lineItemsData: any) => {
+          lineItemsData.customerToPay=lineItemsData?.netValue-(lineItemsData?.netValue*lineItemsData?.sponsorshipInfo.sponsorship/100)
           data?.orderInfo?.lineItems.push(lineItemsData);
         });
         tempApiData?.valueTransferInfo?.lineItems?.map((lineItemsData: any) => {
+          lineItemsData.customerToPay=lineItemsData?.netValue-(lineItemsData?.netValue*lineItemsData?.sponsorshipInfo.sponsorship/100)
+          lineItemsData.totalAfterDiscount=lineItemsData?.netValue-(lineItemsData?.netValue*lineItemsData?.sponsorshipInfo.sponsorship/100)
+          lineItemsData.sponsorshipAmount=(lineItemsData?.netValue*lineItemsData?.sponsorshipInfo.sponsorship/100)
           data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
         });
       }
