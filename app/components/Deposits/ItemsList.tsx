@@ -34,11 +34,7 @@ const ItemsList = ({
 
   console.log(ApiData, "tableItemData while adding in items");
 
-  let isEditable =
-    (ApiData?.orderType === MedexOrderType.RETAIL ||
-      ApiData?.orderType === MedexOrderType.CUSTOM) &&
-    (ApiData?.status === MedexOrderStatus.OPEN ||
-      ApiData?.status === MedexOrderStatus.NEW);
+  let isEditable = ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW;
   console.log(isEditable, "Custom is editable check");
 
   console.log(tableItemData, "table item data from auto fill");

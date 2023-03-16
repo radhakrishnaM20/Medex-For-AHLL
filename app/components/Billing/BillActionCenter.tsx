@@ -1229,24 +1229,28 @@ const BillActionCenter = ({
             0);
         });
 
-        const getCancellationDate: any =
-          await iamService.getPreferenceByPreferenceType(
-            PREFERENCE_TYPES.CASH_LIMIT_PER_DAY
-          );
+        // no need to restrict the user before going to checkout as per business requirements --- Radhakrishna M
+        
+        // const getCancellationDate: any =
+        //   await iamService.getPreferenceByPreferenceType(
+        //     PREFERENCE_TYPES.CASH_LIMIT_PER_DAY
+        //   );
 
-        //  alert(`${totalCashPerDay}-${getCancellationDate?.preferenceInfo?.limit}`);
+        // //  alert(`${totalCashPerDay}-${getCancellationDate?.preferenceInfo?.limit}`);
 
-        if (
-          Number(totalCashPerDay) <=
-          Number(getCancellationDate?.preferenceInfo?.limit)
-        ) {
-          return partialPayHandler();
-        } else {
-          setAlertMessage(
-            "Sorry,User should not pay more then 2 lacs in cash mode"
-          );
-          setAlertMessageStatus(true);
-        }
+        // if (
+        //   Number(totalCashPerDay) <=
+        //   Number(getCancellationDate?.preferenceInfo?.limit)
+        // ) {
+        //   return partialPayHandler();
+        // } else {
+        //   setAlertMessage(
+        //     "Sorry,User should not pay more then 2 lacs in cash mode"
+        //   );
+        //   setAlertMessageStatus(true);
+        // }
+
+        // upto here
       } else {
         setAlertMessage("Not authorised to go for checkout");
         setAlertMessageStatus(true);
@@ -1965,7 +1969,7 @@ const BillActionCenter = ({
        
       </html>`;
 
-      console.log(process.env.NEXT_PUBLIC_AUTH0_ORIGIN ,"process.env.NEXT_PUBLIC_AUTH0_ORIGIN ")
+      console.log(process.env.NEXT_PUBLIC_AUTH0_ORIGIN, "process.env.NEXT_PUBLIC_AUTH0_ORIGIN ")
       if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app") {
         data.baseUrlRoute = "approvalEmail.html"
       } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
@@ -2127,7 +2131,7 @@ const BillActionCenter = ({
       };
 
 
-      
+
 
       if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app") {
         data.baseUrlRoute = "approvalEmail.html"
