@@ -370,7 +370,7 @@ export const SearchCommandPalette = ({
                           <div className="">
                             <div
                               className={classNames(
-                                "max-h-65 min-w-0 w-90 flex-auto scroll-py-4 overflow-y-auto overscroll-none pr-4 py-4 -ml-10",
+                                "max-h-65 min-w-0 w-80 ml-2 flex-auto scroll-py-4 overflow-y-auto overscroll-none pr-4 py-4 -ml-10",
                                 activeOption && "sm:h-96"
                               )}
                             >
