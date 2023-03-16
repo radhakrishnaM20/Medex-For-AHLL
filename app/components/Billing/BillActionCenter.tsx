@@ -110,7 +110,8 @@ const BillActionCenter = ({
   billInstructionsForValidation,
   authorityApproverForDiscretionary,
   actionDisabled,
-  discountInfo
+  discountInfo,
+  saveOrderAsDraft
 
 
 }: any) => {
@@ -2399,12 +2400,13 @@ const BillActionCenter = ({
   const saveAsDraft=()=>{
 
     console.log(discountInfo?.isApprovalRequired,'apiSchemaData?.discountInfo?.isApprovalRequired')
-    if(discountInfo?.isApprovalRequired){
-      setAlertMessage('This discount needs approval, clear the discount and save the order')
-      setAlertMessageStatus(true)
-      return
-    }
+    // if(discountInfo?.isApprovalRequired){
+    //   setAlertMessage('This discount needs approval, clear the discount and save the order')
+    //   setAlertMessageStatus(true)
+    //   return
+    // }
     updateHandler()
+    // saveOrderAsDraft()
   }
 
   return (
