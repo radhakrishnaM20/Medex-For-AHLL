@@ -612,7 +612,7 @@ console.log(estimateData,`estimateData`)
                 Amount in Rupees:
               </span>
               <span className="pl-2 text-xs font-serif">
-                {inWords(estimateData?.customerToPay)}
+                {inWords(estimateData?.totalAfterDiscount)}
               </span>
             </div>
             <div className="text-xs">
