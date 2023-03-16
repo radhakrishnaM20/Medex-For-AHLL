@@ -170,7 +170,7 @@ const navigation = [
     value: "deposits",
   },
   {
-    name: "Speciality Templates",
+    name: "Templates Dashboard",
     href: "/specialityTemplates/templatesDashboard",
     icon: ClipboardListIcon,
     current: false,
