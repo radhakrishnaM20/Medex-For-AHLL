@@ -62,6 +62,14 @@ function ApplyDiscount({
   //  {name:'RK',email:"radhaKrishna@gmail.com"}
   // ]
 
+
+  useEffect(()=>{
+    if(apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount){
+      setIsSelectedDiscretionaryDiscount(true)
+      getApproversForDiscretionaryDiscount()
+    }
+  },[apiSchemaData])
+
   const getSelectedDiscretionaryDiscountApprover=(item:any)=>{
     setAuthorityApproverForDiscretionary(item)
     setDiscountApprover(item);
@@ -323,6 +331,37 @@ function ApplyDiscount({
     applyDiscount(getPlan?.data?.discountPlan);
   };
 
+  const getApproversForDiscretionaryDiscount=async()=>{
+    setIsSelectedDiscretionaryDiscount(true);
+
+    const getApproverList = await iamService.getApprovalAuthorityList(
+      apiSchemaData?.facilityInfo?.facilityId,
+      ApprovalType.DISCRETIONARY_DISCOUNT
+    );
+    console.log(getApproverList,'getApproverList')
+    let tempApproverListWithCount =
+      getApproverList?.data?.list?.hierarchyList;
+
+         if(!tempApproverListWithCount?.length){
+        setAlertMessage('No approver for selected discount, please select another discount')
+        setOpen(true)
+        // clearDiscount()
+        return
+      }
+
+    console.log(tempApproverListWithCount?.[0], "tempApproverListWithCount");
+
+     for(let i=0; i<tempApproverListWithCount?.length; i++){
+      const getCount=  await ordersService.isApproverAllowedToApprove(tempApproverListWithCount[i]?.email,tempApproverListWithCount[i]?.count)
+      tempApproverListWithCount[i].countsUsed=getCount?.data?.result?.countUsed
+      tempApproverListWithCount[i].countsRemaining=getCount?.data?.result?.countRemaining
+      tempApproverListWithCount[i].isCapableToApprove=getCount?.data?.result?.isCapableToApprove
+      console.log(getCount,'count for approver')
+     }
+
+    setDiscretionaryDiscountApprovers(tempApproverListWithCount);
+  }
+
   console.log(discountInfo, "employe documents");
 
   return (
@@ -355,7 +394,6 @@ function ApplyDiscount({
               />
             ) : null}
 
-            
             <div className="mt-1">
               {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
                 apiSchemaData?.status === MedexOrderStatus.NEW) &&
