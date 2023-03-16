@@ -1,4 +1,4 @@
-import { MapTemplates } from "../../components/specialityTemplates/mapTemplates"
+import { MapTemplates } from "../../components/specialityTemplates/MapTemplates"
 
 const mapTemplates = () => {
   return (
