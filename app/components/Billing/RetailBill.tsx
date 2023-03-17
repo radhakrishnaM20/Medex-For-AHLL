@@ -748,8 +748,6 @@ const RetailBill = () => {
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         setEstimateOrderId(res?.data?.orderId);
 
-
-
         if (apiSchemaData?.discountInfo?.planId && apiSchemaData?.discountInfo?.isApprovalRequired) {
           getApprovalAuthorityForDiscount(res?.data?.orderId)
         }
@@ -1226,11 +1224,11 @@ const RetailBill = () => {
 
   const createPaymentOrder = () => {
     let openDate = moment(new Date()).unix();
+    apiSchemaData.lineItems = tableItemData;
     if (router.query?.visitId) {
       apiSchemaData.openInfo.openedAt = openDate;
       apiSchemaData.status = MedexOrderStatus.OPEN;
       apiSchemaData.orderType = MedexOrderType.RETAIL;
-      apiSchemaData.lineItems = tableItemData;
       console.log(apiSchemaData,'setting api of order 6')
       setApiSchemaData(apiSchemaData);
       ordersService.createOrdersData(apiSchemaData).then((res) => {
@@ -1386,34 +1384,43 @@ const RetailBill = () => {
       apiSchemaData?.status === MedexOrderStatus.OPEN &&
       apiSchemaData?.checkoutId
     ) {
-      //   updateOpenOrder()
+      apiSchemaData.lineItems = tableItemData;
       paymentOrderCreate.checkoutAmount =
         partialAmount > 0
           ? Math.round(apiSchemaData?.customerToPay * 100)
           : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
       let checkout = paymentOrderCreate;
-      console.log(paymentOrderCreate, `12312`);
-      checkoutService
-        .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
-          checkout,
-        })
-        .then((res) => {
-          if (res?.data?.status === "Success") {
-            //apiSchemaData.checkoutId = res?.data?.checkoutId;
-            let razorpayLink = checkoutService.connectRazorpaygateway(
-              apiSchemaData?.checkoutId,
-              apiSchemaData?.customerInfo?.phone,
-              apiSchemaData?.customerInfo?.email,
-              apiSchemaData?.customerInfo?.appUserId,
-              apiSchemaData?.customerInfo?.appUserId
-            );
-            router.push(razorpayLink);
-          }
-        })
-        .catch((err) => {
-          console.log(err);
-        });
-    } else {
+      console.log(paymentOrderCreate,apiSchemaData, `12312`);
+      ordersService.createOrdersData(apiSchemaData).then((res) => {
+        if(res?.data?.status === "Success"){
+          checkoutService
+          .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
+            checkout,
+          })
+          .then((res) => {
+            if (res?.data?.status === "Success") {
+              //apiSchemaData.checkoutId = res?.data?.checkoutId;
+              let razorpayLink = checkoutService.connectRazorpaygateway(
+                apiSchemaData?.checkoutId,
+                apiSchemaData?.customerInfo?.phone,
+                apiSchemaData?.customerInfo?.email,
+                apiSchemaData?.customerInfo?.appUserId,
+                apiSchemaData?.customerInfo?.appUserId
+              );
+              router.push(razorpayLink);
+            }
+          })
+          .catch((err) => {
+            console.log(err);
+          });
+        }
+      });
+      
+    } 
+    else {
+      apiSchemaData.lineItems = tableItemData;
+     
+      console.log(apiSchemaData,"apiSchemaData line items not updating....");
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let checkout = paymentOrderCreate;
         if (!apiSchemaData?.checkoutId) {
@@ -1446,7 +1453,7 @@ const RetailBill = () => {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId
                       );
-                      router.push(razorpayLink);
+                       router.push(razorpayLink);
                     }
                   })
                   .catch((err) => {
@@ -1469,7 +1476,7 @@ const RetailBill = () => {
                   apiSchemaData?.customerInfo?.appUserId,
                   apiSchemaData?.customerInfo?.appUserId
                 );
-                router.push(razorpayLink);
+                 router.push(razorpayLink);
               }
             });
       });
@@ -2587,7 +2594,8 @@ const RetailBill = () => {
         if (estimateRoutingStatus) {
           setShowPopupEstimate(true);
         }
-
+        setTitleDatavalue("Created Successfully");
+        setOpen(true);
       } else {
         setTitleDatavalue("Something went wrong");
         setOpen(true);

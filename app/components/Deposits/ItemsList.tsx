@@ -511,7 +511,7 @@ const ItemsList = ({
                             <div className=" flex">
                               {Math.round(
                                 Number(
-                                  contest?.taxAmount ? contest.taxAmount : 0
+                                  tableItemData[idx].quantity * (contest?.taxAmount ? contest.taxAmount : 0)
                                 )
                               )}
                               <div
