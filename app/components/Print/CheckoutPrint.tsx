@@ -542,7 +542,7 @@ const CheckoutPrint = ({}: any) => {
           <div className="flex justify-between mt-4">
             <div>
               <span className="font-bold text-gray-800 font-serif text-xs">
-                Amount in Rupees:
+              Received With Thanks:
               </span>
               <span className="pl-2 text-xs font-serif">
                 {inWords(localTotalPaidAmount)}
