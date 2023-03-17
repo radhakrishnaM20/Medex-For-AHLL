@@ -36,6 +36,7 @@ function ApplyDiscount({
   disable,
   itemsFromRateCard,
   setAuthorityApproverForDiscretionary,
+  setIsDiscountCleared,
 }: any) {
   const [getAllDiscountPlans, setGetAllDiscountPlans] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -145,8 +146,10 @@ function ApplyDiscount({
   console.log(passUrlForMedex, "pass url");
   console.log(itemsFromRateCard, "itemsFromRateCarditemsFromRateCard");
   const clearDiscount = () => {
+    setIsDiscountCleared(true)
     setIsSelectedDiscretionaryDiscount(false);
     apiSchemaData.discountInfo = {};
+    setDiscountInfo({})
     let tempTableItemData = [...tableItemData];
     let tempMappedItemData = [...mappedItems];
 
@@ -256,6 +259,7 @@ function ApplyDiscount({
 
   const getDiscountPlan = async (item: any) => {
 
+    setIsDiscountCleared(false)
 
     let itemsInTable=false
 
