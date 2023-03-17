@@ -21,15 +21,7 @@ export const MapTemplates = () => {
   const [loading, setLoading] = useState(false);
   const [templateBydeptId, setTemplateByDeptId] = useState <any>();
   const [filterTemplateList, setFilterTemplateList] = useState <any>()
-  const [selectedTemplates, setSelectedTemplates] = useState<any>();
-  // const [query, setQuery] = useState("");
-
-  let deptInfo = {
-    departmentId: "",
-    departmentName: "",
-  }
-
-  let mapTemplatesSchema = {
+  const [selectedTemplates, setSelectedTemplates] = useState({
     templateAssignId:"",
     testId:"",
     testName:"",
@@ -38,10 +30,26 @@ export const MapTemplates = () => {
     templateInfo:[],
     changeLog:[],
     // metaInfo:MedeAuthMetaInfo
+  });
+  // const [query, setQuery] = useState("");
+
+  let deptInfo = {
+    departmentId: "",
+    departmentName: "",
   }
 
-  const serviceTypeHandler = async (e: any) => {
+  // let mapTemplatesSchema = {
+  //   templateAssignId:"",
+  //   testId:"",
+  //   testName:"",
+  //   departmentInfo:{},
+  //   // facilityInfo:facilityInfo;
+  //   templateInfo:[],
+  //   changeLog:[],
+  //   // metaInfo:MedeAuthMetaInfo
+  // }
 
+  const serviceTypeHandler = async (e: any) => {
     deptInfo.departmentName = e.target.value;
 
     if (e.target.value === "radiology") {
@@ -99,26 +107,27 @@ export const MapTemplates = () => {
 
   const selectedTestHandler = (item: any) => {
     console.log("selected test", item)
-    mapTemplatesSchema.testId = item?.skuId
-    mapTemplatesSchema.testName = item?.skuName
+    selectedTemplates.testId = item?.skuId
+    selectedTemplates.testName = item?.skuName
+    setSelectedTemplates(selectedTemplates)
   }
 
   const selectedTemplateHandler = (item: any) => {
     console.log(item, "selected template")
+    selectedTemplates.departmentInfo = item?.departmentInfo;
     let templateInfoSchema = {
       templateId : item?.templateId,
       templateName : item?.templateName,
       isActive : item?.isActive
     }
-    selectedTemplates?.push(templateInfoSchema)
-    mapTemplatesSchema.departmentInfo = item?.departmentInfo;
-    mapTemplatesSchema.changeLog = item?.changeLog;
+    selectedTemplates.templateInfo.push(templateInfoSchema)
+    selectedTemplates.changeLog = item?.changeLog;
+    setSelectedTemplates(selectedTemplates)
   }
 
   const mapTemplateHandler = () => {
     // alert("hi")
-    mapTemplatesSchema.templateInfo = selectedTemplates;
-    console.log("while mapping", mapTemplatesSchema)
+    console.log("while mapping", selectedTemplates)
   }
 
   return (
@@ -256,6 +265,13 @@ export const MapTemplates = () => {
                     >
                       {({ active, selected }) => (
                         <>
+                        <input
+              id={items?.templateId}
+              aria-describedby="comments-description"
+              name="comments"
+              type="checkbox"
+              className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+            />
                           <span
                             className={classNames(
                               "block truncate",
