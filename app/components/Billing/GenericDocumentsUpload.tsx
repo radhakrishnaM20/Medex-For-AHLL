@@ -10,20 +10,20 @@ import { PaperClipIcon } from "@heroicons/react/outline";
 import Loader from "./Loader";
 
 const GenericDocumentsUpload = ({
-  ApiData, 
-  setApiSchemaData, 
-  genericDocs, 
+  ApiData,
+  setApiSchemaData,
+  genericDocs,
   setGenericDocs,
 }: any) => {
 
   const [showDocuments, setShowDocuments] = useState(false);
   const [loading, setLoading] = useState(false);
-//   const loggedInUserPreferences: any = useAppSelector(
-//     (state: any) => state.preferences
-//   );
-//   const preference = loggedInUserPreferences.find(
-//     (pref: any) => pref.preferenceType === PREFERENCE_TYPES.BILLING
-//   );
+  //   const loggedInUserPreferences: any = useAppSelector(
+  //     (state: any) => state.preferences
+  //   );
+  //   const preference = loggedInUserPreferences.find(
+  //     (pref: any) => pref.preferenceType === PREFERENCE_TYPES.BILLING
+  //   );
 
   const fileHandler = async (event: any) => {
     setLoading(true);
@@ -32,7 +32,7 @@ const GenericDocumentsUpload = ({
     reader.readAsDataURL(file[0]);
     reader.onload = (e) => {
       const imageData = { file: e.target?.result };
-    //   setGenericDocs(imageData);
+      //   setGenericDocs(imageData);
     };
     const formData = new FormData();
     formData.append("file", file[0]);
@@ -46,7 +46,7 @@ const GenericDocumentsUpload = ({
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
     console.log(result.data.data, `blobyrll`);
-    
+
     genericDocs.push({
       url: result?.data?.data?.blobUrl,
       documentName: result?.data?.data?.extraInfo?.fileOriginalName,
@@ -67,7 +67,7 @@ const GenericDocumentsUpload = ({
     setGenericDocs(newBlobUrl);
     setLoading(false);
     // apiData.supportedDocuments = newBlobUrl;
-  };XSLTProcessor
+  }; XSLTProcessor
 
   return (
     <div className="space-y-3 py-1">
@@ -93,7 +93,7 @@ const GenericDocumentsUpload = ({
             <input
               type="file"
               className="hidden"
-            //   defaultValue={genericDocs}
+              //   defaultValue={genericDocs}
               onChange={(e) => fileHandler(e)}
             />
           </label>
@@ -108,16 +108,16 @@ const GenericDocumentsUpload = ({
           <div className="sm:col-span-1 -ml-9 w-full pl-9 pt-2">
             <div className="sm:col-span-3">
               <dt className="text-sm font-medium text-gray-500">
-                Uploaded Documents: 
+                Uploaded Documents:
               </dt>
               <div className="py-2">
                 <table className="">
                   <tbody className="divide-y divide-gray-200 bg-white">
                     {genericDocs?.map((uploadedFile: any) => (
-                      <tr key={uploadedFile?.documentName}>
+                      uploadedFile?.documentName ? (<tr key={uploadedFile?.documentName}>
                         {/* <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                        {uploadedFile?.documentFor}
-                      </td> */}
+                          {uploadedFile?.documentFor}
+                        </td> */}
                         <td className="px-3 py-4 text-sm text-gray-500">
                           <div className="flex">
                             <PaperClipIcon
@@ -150,7 +150,7 @@ const GenericDocumentsUpload = ({
                           </div>
                         </td>
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td>
-                      </tr>
+                      </tr>) : null
                     ))}
                   </tbody>
                 </table>

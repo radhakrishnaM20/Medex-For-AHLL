@@ -11,7 +11,7 @@ import ordersService from "../../services/orders.service";
 
 const GenericDocUpload = ({
 
-  ApiData, 
+  ApiData,
   setApiSchemaData
 }: any) => {
 
@@ -20,12 +20,12 @@ const GenericDocUpload = ({
   const [genericDocs, setGenericDocs] = useState([]);
   const [showUploadDialog, setShowUploadDialog] = useState(false);
 
-//   const loggedInUserPreferences: any = useAppSelector(
-//     (state: any) => state.preferences
-//   );
-//   const preference = loggedInUserPreferences.find(
-//     (pref: any) => pref.preferenceType === PREFERENCE_TYPES.BILLING
-//   );
+  //   const loggedInUserPreferences: any = useAppSelector(
+  //     (state: any) => state.preferences
+  //   );
+  //   const preference = loggedInUserPreferences.find(
+  //     (pref: any) => pref.preferenceType === PREFERENCE_TYPES.BILLING
+  //   );
   const deleteDocs = async (uploadedFile: any) => {
     setLoading(true);
     console.log(uploadedFile, `uploadedFile123`);
@@ -42,9 +42,9 @@ const GenericDocUpload = ({
   };
 
   const updateOrderInfo = async () => {
-    console.log (ApiData, "check data while call")
+    console.log(ApiData, "check data while call")
     await ordersService.createOrdersData(ApiData)
-    }
+  }
 
   const uploadHandler = () => {
     setShowUploadDialog(true)
@@ -54,26 +54,26 @@ const GenericDocUpload = ({
 
   return (
     <div className="border-t border-gray-200 space-y-3 py-1">
-        <button 
+      <button
         className="underline text-blue-800 mr-2 cursor-pointer ml-5 mt-2"
-        onClick={() => uploadHandler() }
-        >Upload Generic Documents</button>
-    {ApiData?.genericDocumentsUpload?.length > 0 ? (
-      <div
-        className="mt-2 p-2 w-full ml-2"
-        onMouseEnter={() => setShowDocuments(true)}
-        onMouseLeave={() => setShowDocuments(false)}
-      >
+        onClick={() => uploadHandler()}
+      >Upload Generic Documents</button>
+      {ApiData?.genericDocumentsUpload?.length > 0 ? (
+        <div
+          className="mt-2 p-2 w-full ml-2"
+          onMouseEnter={() => setShowDocuments(true)}
+          onMouseLeave={() => setShowDocuments(false)}
+        >
           <div className="sm:col-span-1 -ml-9 w-full pl-9 pt-2">
             <div className="sm:col-span-3 flex">
               <div className="text-sm font-medium text-gray-500">
-                Uploaded Documents: 
+               {ApiData?.genericDocumentsUpload?.[0]?.documentName? "Uploaded Documents :": null} 
               </div>
               <div className="ml-6 -mt-1">
                 <table className="">
                   <tbody className="divide-y divide-gray-200 bg-white">
                     {ApiData?.genericDocumentsUpload?.map((uploadedFile: any) => (
-                      <tr key={uploadedFile?.documentName}>
+                      uploadedFile?.documentName ? (<tr key={uploadedFile?.documentName}>
                         {/* <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                         {uploadedFile?.documentFor}
                       </td> */}
@@ -109,23 +109,24 @@ const GenericDocUpload = ({
                           </div>
                         </td>
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td>
-                      </tr>
+                      </tr>) : null
+
                     ))}
                   </tbody>
                 </table>
               </div>
             </div>
           </div>
-      </div>
-              ) : null}
+        </div>
+      ) : null}
 
       <div>
-        <GenericDocUploadDialogbox 
-        showUploadDialog = {showUploadDialog}
-        setShowUploadDialog = {setShowUploadDialog}
-        ApiData = {ApiData}
-        setApiSchemaData = {setApiSchemaData}
-        updateOrderInfo = {updateOrderInfo}
+        <GenericDocUploadDialogbox
+          showUploadDialog={showUploadDialog}
+          setShowUploadDialog={setShowUploadDialog}
+          ApiData={ApiData}
+          setApiSchemaData={setApiSchemaData}
+          updateOrderInfo={updateOrderInfo}
         />
       </div>
     </div>
