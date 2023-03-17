@@ -36,6 +36,7 @@ function ApplyDiscount({
   disable,
   itemsFromRateCard,
   setAuthorityApproverForDiscretionary,
+  setIsDiscountCleared,
 }: any) {
   const [getAllDiscountPlans, setGetAllDiscountPlans] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -145,8 +146,10 @@ function ApplyDiscount({
   console.log(passUrlForMedex, "pass url");
   console.log(itemsFromRateCard, "itemsFromRateCarditemsFromRateCard");
   const clearDiscount = () => {
+    setIsDiscountCleared(true)
     setIsSelectedDiscretionaryDiscount(false);
     apiSchemaData.discountInfo = {};
+    setDiscountInfo({})
     let tempTableItemData = [...tableItemData];
     let tempMappedItemData = [...mappedItems];
 
@@ -256,6 +259,7 @@ function ApplyDiscount({
 
   const getDiscountPlan = async (item: any) => {
 
+    setIsDiscountCleared(false)
 
     let itemsInTable=false
 
@@ -273,7 +277,12 @@ function ApplyDiscount({
       return
     }
 
-    setIsSelectedDiscretionaryDiscount(false);
+    tableItemData?.map((items) => {
+      if (items?.discountInfo?.isDiscountApplicable) {
+         setIsSelectedDiscretionaryDiscount(false);
+      }
+    });
+
     const getPlan = await iamService.getDiscountPlanInfo(item?.planId);
     if(!getPlan?.data?.discountPlan){
       setAlertMessage('Discount not available ')
@@ -297,8 +306,6 @@ function ApplyDiscount({
         setOpen(true)
         return
       }
-
-      setIsSelectedDiscretionaryDiscount(true);
 
       const getApproverList = await iamService.getApprovalAuthorityList(
         apiSchemaData?.facilityInfo?.facilityId,

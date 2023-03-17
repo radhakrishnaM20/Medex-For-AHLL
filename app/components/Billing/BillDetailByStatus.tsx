@@ -131,8 +131,8 @@ function OpenBill() {
           "customerInfo.fullName",
           "customerInfo.phone",
           "customerInfo.email",
-          "visitDisplayId",
           "orderDisplayId",
+          "invoiceInfo.invoiceDisplayId",
           "customerInfo.appUserDisplayId",
         ],
       });
@@ -302,6 +302,7 @@ function OpenBill() {
           "customerInfo.email",
           "visitDisplayId",
           "orderDisplayId",
+          "invoiceInfo.invoiceDisplayId",
           "customerInfo.appUserDisplayId",
         ],
       });
@@ -668,7 +669,7 @@ function OpenBill() {
                             {contest?.orderDisplayId}
                           </td>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.visitDisplayId}
+                            {contest?.invoiceInfo?.invoiceDisplayId}
                           </td>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.customerInfo?.appUserDisplayId}

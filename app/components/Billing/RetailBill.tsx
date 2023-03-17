@@ -126,6 +126,7 @@ const RetailBill = () => {
   const [totalAmountForEmail, setTotalAmountForEmail] = useState(0)
   const [attachmentInfo, setAttachementInfo] = useState([])
   const [actionDisabled, setActionDisabled] = useState(false)
+  const [isDiscountCleared,setIsDiscountCleared]=useState(true)
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus;
@@ -725,6 +726,10 @@ const RetailBill = () => {
     apiSchemaData.orderType = MedexOrderType.RETAIL;
     apiSchemaData.lineItems = tableItemData;
 
+    if(isDiscountCleared){
+      apiSchemaData.discountInfo={}
+    }
+
     if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount && (apiSchemaData.status == MedexOrderStatus.NEW || apiSchemaData.status == MedexOrderStatus.OPEN)) {
       apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount
     }
@@ -1114,16 +1119,22 @@ const RetailBill = () => {
 
   const updateOpenOrder = () => {
     console.log(apiSchemaData, "api data in create order");
-    if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount && (apiSchemaData.status == MedexOrderStatus.NEW || apiSchemaData.status == MedexOrderStatus.OPEN)) {
-      apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount
+    let tempApiSchemaData={...apiSchemaData}
+    if(isDiscountCleared){
+      tempApiSchemaData.discountInfo={}
+      apiSchemaData.discountInfo={}
     }
-    console.log(apiSchemaData,'setting api of order 4')
-    setApiSchemaData(apiSchemaData)
-    ordersService.createOrdersData(apiSchemaData).then((res) => {
+    if (tempApiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount && (tempApiSchemaData.status == MedexOrderStatus.NEW || tempApiSchemaData.status == MedexOrderStatus.OPEN)) {
+      tempApiSchemaData.customerToPay = tempApiSchemaData.totalAfterDiscount
+    }
+    console.log(isDiscountCleared,'isDiscountCleared')
+    console.log(tempApiSchemaData,isDiscountCleared,'setting api of order 4')
+    setApiSchemaData(tempApiSchemaData)
+    ordersService.createOrdersData(tempApiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
-        console.log(apiSchemaData,'setting api of order 5')
         setApiSchemaData(apiSchemaData);
+        console.log(apiSchemaData,'setting api of order 5')
         if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
         } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
           setTitleDatavalue("Updated Successfully");
@@ -1545,6 +1556,7 @@ const RetailBill = () => {
     updateOrderDetails();
   };
   const EstimateHandler = async () => {
+    await updateHandler();
     estimateRoutingStatus = true;
     //alert('hi');
 
@@ -1574,7 +1586,7 @@ const RetailBill = () => {
       }
     }
     */
-    await updateHandler();
+ 
     // alert(estimateOrderId+''+apiSchemaData.orderId);
   };
 
@@ -1672,9 +1684,9 @@ const RetailBill = () => {
           if (updatedItem?.sku?.isDiscountApplicable && updatedItem?.sku?.discountPercent >= 0) {
             presentItem.discountInfo.discountType = DiscountType.PERCENTAGE
             presentItem.discountInfo.discount = updatedItem?.sku?.discountPercent
-            presentItem.priceAfterDiscount=updatedItem?.sku?.skuPrice*updatedItem?.sku?.skuQuantity - ((updatedItem?.sku?.skuPrice*updatedItem?.sku?.skuQuantity) * updatedItem?.sku?.discountPercent /100 )
-            presentItem.totalAfterDiscount=(updatedItem?.sku?.skuPrice*updatedItem?.sku?.skuQuantity - ((updatedItem?.sku?.skuPrice*updatedItem?.sku?.skuQuantity) * updatedItem?.sku?.discountPercent /100 ) )+ updatedItem?.sku?.taxAmount
-           console.log(updatedItem,'updated item in disc')
+            presentItem.priceAfterDiscount=updatedItem?.sku?.skuPrice*presentItem?.quantity - ((updatedItem?.sku?.skuPrice*presentItem?.quantity) * updatedItem?.sku?.discountPercent /100 )
+            presentItem.totalAfterDiscount=(updatedItem?.sku?.skuPrice*presentItem?.quantity - ((updatedItem?.sku?.skuPrice*presentItem?.quantity) * updatedItem?.sku?.discountPercent /100 ) )+ updatedItem?.sku?.taxAmount
+           console.log(presentItem,updatedItem,'updated item in disc')
             console.log(updatedItem?.sku?.skuPrice,updatedItem?.sku?.skuQuantity,
               updatedItem?.sku?.discountPercent,'presentItem.priceAfterDiscount')
 
@@ -2554,6 +2566,10 @@ const RetailBill = () => {
 
 
   const saveOrderAsDraft=()=>{
+    
+    if(isDiscountCleared){
+      apiSchemaData.discountInfo={}
+    }
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
     // apiSchemaData.status = MedexOrderStatus.OPEN;
@@ -2565,6 +2581,7 @@ const RetailBill = () => {
     if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount && (apiSchemaData.status == MedexOrderStatus.NEW || apiSchemaData.status == MedexOrderStatus.OPEN)) {
       apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount
     }
+
     ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         setOrderId(res?.data?.orderId);
@@ -2805,6 +2822,7 @@ const RetailBill = () => {
               itemsFromRateCard={itemsFromRateCard}
               setItemsFromRateCard={setItemsFromRateCard}
               setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
+              setIsDiscountCleared={setIsDiscountCleared}
             />
           ) : null}
 
