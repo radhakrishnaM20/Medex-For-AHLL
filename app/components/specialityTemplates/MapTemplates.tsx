@@ -7,8 +7,7 @@ import { ahllServiceTypes } from "../../models/MedexOrder";
 import skuservice from "../../services/sku.service";
 // import moment from "moment";
 // import EditTemplateModal from "./EditTemplateModal";
-// import SelectTest
-//  from "./selectTest";
+
 import { ChevronDownIcon, CheckIcon } from "@heroicons/react/outline";
 import { Combobox } from "@headlessui/react";
 import { Console } from "console";
@@ -85,20 +84,8 @@ export const MapTemplates = () => {
             <option value="cardiology">Cardiology</option>
           </select>
         </div>
+        {/* Select Test */}
         <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-          {/* <select
-            // onChange={(e) => serviceTypeHandler(e)}
-            className="max-w-lg h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-            // value={testName}
-          >
-            {" "}
-            <option value="none">Select Test</option>
-            
-          </select> */}
-          {/* <SelectTest
-          skuList = {skuList}
-          /> */}
-
           <Combobox
             as="div"
             value={skuList}
