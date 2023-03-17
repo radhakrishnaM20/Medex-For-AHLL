@@ -87,6 +87,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [deleteDocStatus, setDeleteDocStatus] = useState(false);
   const [babyField, setBabyField] = useState<any>(false);
   const [sponsorField, setSponsorField] = useState<any>();
+  const [inputValueForEmpId, setInputValueForEmpId] = useState("");
+
   const [disabled, setDisabled] = useState(
     router?.query?.prismUHId ? true : false
   );
@@ -117,9 +119,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   ] = useState(false);
   const [route, setRoute] = useState("");
   const [selectedSponsor, setSelectedSponsor] = useState("");
+
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [isDateAuthentic, setIsDateAuthentic] = useState(false);
+  const [options, setOptions] = useState([
+    { insuranceName: "Max Life Insurance", id: "234324" },
+    { insuranceName: "Aegon Life Insurance", id: "2342342" },
+    { insuranceName: "Bharti Axa Life Insurance", id: "2342343" },
+  ]);
   const [selectedAddress, setSelectedAddress] = useState<any>({
     pincode: "",
     area: ""
@@ -1581,30 +1589,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     dateValue = dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix());
   }
 
-  //var age: any;
-  // let age = {};  
-  // let ageString = "";
 
-  const getMonthsForBelowThreeYears = (dob: any) => {
-    var today = new Date();
-    var pastDay = new Date(dob);
-    const diffDays = Math.floor(
-      (Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) -
-        Date.UTC(
-          pastDay.getFullYear(),
-          pastDay.getMonth(),
-          pastDay.getDate()
-        )) /
-      (1000 * 60 * 60 * 24)
-    );
-    const diffMonths = Math.floor(diffDays / 30);
-    const diffYears = Math.floor(diffMonths / 12);
-
-    setAgeDay(diffDays);
-    // setAgeMonth(diffMonths);
-    setAgeYear(0);
-    setIsDateAuthentic(true)
-  };
 
   useEffect(() => {
     if (ageMonth == -1) {
@@ -1625,7 +1610,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (days < 0) {
       const daysInLastMonth = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
       days += daysInLastMonth;
-      monthsDiff = monthsDiff - 1;
+      monthsDiff = monthsDiff;
     }
 
     if (monthsDiff <= 3 && days > 0) {
@@ -1635,22 +1620,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     switch (true) {
 
       case (monthsDiff <= 3):
-        // days = monthsDiff * 30;
-        // months = 0;
-        // console.log(`${monthsDiff * 30} months, ${days} days`);
-        var oneDay = 1000 * 60 * 60 * 24; // Number of milliseconds in a day
-        var diffInMilliseconds = Math.abs(now - birthDate); // Calculate the difference between the two dates in milliseconds
-        var diffInDays = Math.floor(diffInMilliseconds / oneDay); // Convert the difference in milliseconds to days and round down to the nearest integer
+
+        var oneDay = 1000 * 60 * 60 * 24;
+        var diffInMilliseconds = Math.abs(now - birthDate);
+        var diffInDays = Math.floor(diffInMilliseconds / oneDay);
         if (diffInDays <= 90) {
           days = diffInDays;
           months = 0;
-        } else {
-          months = Math.floor(diffInDays / 30);
-          days = Math.floor(diffInDays % 30);
         }
+
         break;
 
-      case (monthsDiff > 3 && monthsDiff <= 36):
+      case (monthsDiff > 3 && monthsDiff < 36):
         months = monthsDiff;
         years = 0;
         console.log(`${monthsDiff} months and ${days} days`);
@@ -1663,7 +1644,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         days = remainingDays % 30;
         console.log(`${years} years, ${Math.floor(remainingDays / 30)} months, ${remainingDays % 30} days`);
         break;
-      case (monthsDiff >= 36 && years > 3):
+      case (monthsDiff > 36 && years > 3):
         console.log(`${years} years, ${months} months, ${days} days`);
         break;
 
@@ -1724,18 +1705,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         else {
           const now = new Date();
           const birthDate = new Date(dob);
-      
+
           let monthsDiff = getDateDiffInMonths(birthDate, now);
           let years = Math.floor(monthsDiff / 12);
           let months = monthsDiff % 12;
-      
+
           let days = now.getDate() - birthDate.getDate();
           if (days < 0) {
             const daysInLastMonth = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
             days += daysInLastMonth;
             monthsDiff = monthsDiff - 1;
           }
-      
+
           if (monthsDiff <= 3 && days > 0) {
             days--;
           }
@@ -2025,11 +2006,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     { tpaName: "Raksha Health Insurance TPA Pvt. Ltd." },
     { tpaName: "Vidal Health Insurance TPA Pvt. Ltd." },
   ];
-  const insuranceData = [
-    { insuranceName: "Max Life Insurance", id: "234324" },
-    { insuranceName: "Aegon Life Insurance", id: "2342342" },
-    { insuranceName: "Bharti Axa Life Insurance", id: "2342343" },
-  ];
+  // let insuranceData = [
+  //   { insuranceName: "Max Life Insurance", id: "234324" },
+  //   { insuranceName: "Aegon Life Insurance", id: "2342342" },
+  //   { insuranceName: "Bharti Axa Life Insurance", id: "2342343" },
+  // ];
 
   const onSelectEmployeeSponsor = (item: any) => {
     setSelectedSponsor(item);
@@ -2271,6 +2252,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   }
 
+  const AgeValidationFunForBaby = (e: any) => {
+
+    e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 5 && ageMonth <= 36 && ageDay <= 90) ? ageYear : (setTitleDatavalue("Years should not be more then 5 or Future dates are not allowed"),
+      setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
+
+
+  }
+
   const dateAuthentic = () => {
     setIsDateAuthentic(!isDateAuthentic);
     setAgeYear(0), setAgeMonth(0), setAgeDay(0)
@@ -2355,23 +2344,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       calculateDOBByMonth(e);
 
 
-      if (ageYear <= 122 && e.target.value <= 36 && ageDay <= 90) {
-        ageYear <= 122 && e.target.value <= 33 && ageDay <= 90 ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+      if (e.target.value <= 36 && ageDay <= 90) {
+        e.target.value <= 36 && ageDay <= 90 ? ageMonth : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
           setOpen(true))
       }
-      else if (ageYear <= 125 && e.target.value >= 0 && ageDay >= 0) {
-        setAgeMonth(0)
-        setAgeDay(0)
-        setTitleDatavalue("You cannot enter month value")
-        setOpen(true)
 
-      } else if (ageYear <= 125 && ageDay >= 0) {
-        setAgeMonth(0)
-        setAgeDay(0)
-        setTitleDatavalue("You cannot enter day value")
-        setOpen(true)
-
-      }
 
     }
     else {
@@ -2427,27 +2404,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       setAgeDay(e.target.value)
       calculateDOBByDay(e)
-      if (ageYear <= 122 && ageMonth <= 36 && e.target.value <= 90) {
-        ageYear <= 124 && ageMonth <= 11 && e.target.value <= 90 ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+      if (ageMonth <= 36 && e.target.value <= 90) {
+        ageMonth <= 36 && e.target.value <= 90 ? ageDay : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
           setOpen(true), setAgeDay(0))
-      }
-      else if (ageYear <= 122 && ageMonth <= 36 && e.target.value >= 0) {
-        setAgeMonth(0)
-        setAgeDay(0)
-        setTitleDatavalue("You cannot enter day value")
-        setOpen(true)
-
-      } else if (ageYear >= 125 && ageMonth >= 0 && e.target.value >= 0) {
-        setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
-        setOpen(true)
-        setAgeDay(0)
-
-      }
-      if (ageYear <= 122 && ageMonth >= 33 && e.target.value >= 90) {
-        setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
-        setOpen(true)
-        setAgeDay(0)
-
       }
 
 
@@ -2529,11 +2488,24 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
-  const clearData = () => {
-    setemployeeNumberRequired(false);
-    setDeleteSponsor(true)
-    setSelectedSponsor('')
 
+  function handleSelectChange(event) {
+    const option = data.find((option) => option.id === Number(event.target.value));
+    setSelectedValue(event.target.value);
+    setSelectedOptions([...selectedOptions, option]);
+  }
+  const [key, setKey] = useState(Date.now());
+
+  const clearData = () => {
+  
+    setInputValueForEmpId('')
+    setKey(Date.now());
+    setSchemaData([]);
+   
+    setSelectedSponsor('')
+  
+      setOptions([]);
+  
     // employerNameId.name = "";
     //   employerNameId.id = "";
 
@@ -3308,14 +3280,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     max={new Date()}
                                     id="age"
                                     onChange={(e: any) => {
-                                      (e.target.value) <= 125 ? (setAgeYear(e.target.value),
-                                        calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
+                                      (e.target.value) <= 5 ? (setAgeYear(e.target.value),
+                                        calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 5"),
                                           setOpen(true))
                                     }}
 
                                     className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     value={!ageYear ? '' : ageYear}
-                                  
+
                                   />
                                 )}
                                 name="age"
@@ -3347,7 +3319,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       placeholder="Age in Months"
                                       name="age"
                                       disabled={disabled ? disabled : true, isDateAuthentic}
-                                    
+
                                       onChange={(e) => {
                                         AgeValidationFunForBabyMonth(e)
                                       }}
@@ -3355,7 +3327,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
                                       id="age"
                                       className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    
+
                                       value={!ageMonth ? '' : ageMonth}
                                     />
                                   </div>
@@ -3390,13 +3362,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       name="age"
                                       maxLength={2}
                                       placeholder="Age in Days"
-                                     
+
                                       onChange={(e) => {
                                         AgeValidationFunForBabyDay(e)
                                       }}
                                       id="age"
                                       className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    
+
                                       value={!ageDay ? '' : ageDay}
                                     />
                                   </div>
@@ -3447,9 +3419,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     }}
 
                                     className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                   
+
                                     value={!ageYear ? '' : ageYear}
-                                 
+
                                   />
                                 )}
                                 name="age"
@@ -6373,7 +6345,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       {schemaData?.deactivatedInfo?.deactivatedAt ? null : (
                         <button
                           className=" text-xs underline"
-                          onClick={() => clearData()}
+                          onClick={clearData}
                           type="button"
                         >Clear Sponsor Data
                         </button>
@@ -6393,14 +6365,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="insurance"
                             name="insurance"
+                          
                             autoComplete="insurance"
                             className="block w-full h-6 -mt-1 border-0 p-0 text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden>{"Select"}</option>
                             <option value="none">None</option>
-                            {insuranceData?.map((list: any, idx: any) => (
-                              <option key={idx} value={list.insuranceName} className="ml-4">
-                                {list.insuranceName}
+                            {options.map(option => (
+                              <option key={option.id} value={option.id}>
+                                {option.insuranceName}
                               </option>
                             ))}
                           </select>
@@ -6426,6 +6399,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="EmployeeId"
                             placeholder="EmployeeId"
                             autoComplete="EmployeeId"
+                            value={inputValueForEmpId}
+                            onChange={(e) => setInputValueForEmpId(e.target.value)}
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
@@ -6458,6 +6433,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               type="text"
                               name="EmployeeId"
                               id="EmployeeId"
+                              value={inputValueForEmpId}
+                              onChange={(e) => setInputValueForEmpId(e.target.value)}
                               placeholder="EmployeeId"
                               autoComplete="EmployeeId"
                               className="block h-6 -mt-1 w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -6534,6 +6511,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <span className="px-4 text-sm">Add Documents</span>
                           <input
                             type="file"
+                            ref={itemInfoEndRef}
+        
                             className="hidden h-6 -mt-1"
                             onChange={(e) => uploadDocuments(e)}
                           />
