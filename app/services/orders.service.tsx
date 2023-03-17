@@ -271,6 +271,20 @@ class OrdersService {
     })
   }
 
+  getTemplateByDeptId(deptId : any){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateByDept}?departmentId=${deptId}`
+    })
+  }
+  assignTemplatesToTest(data: any){
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.assignTemplatesToTest}`,
+      data
+    });
+  }
+
 }
   const ordersService = new OrdersService();
 export default ordersService;

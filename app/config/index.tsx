@@ -248,6 +248,8 @@ class CONFIG {
         specialityTemplates:{
           createTemplate:'radiology/createTemplate',
           getTemplatesList:'radiology/templatesList',
+          getTemplateByDept: 'radiology/templatesListByDept',
+          assignTemplatesToTest:'radiology/TemplateAssignToTest',
         },
         radiology:{
           createRadiologyOrder:'Radiology/create',
