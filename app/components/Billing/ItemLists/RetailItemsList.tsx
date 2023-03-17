@@ -123,6 +123,7 @@ const RetailItemsList = ({
   };
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
+    console.log(tableItemData[idx],"quantityIncrementhanler");
     if (itemId === tableItemData[idx]?.itemId) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
 
