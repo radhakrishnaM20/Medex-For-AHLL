@@ -410,7 +410,7 @@ console.log(estimateData,`estimateData`)
                     <td className=" text-xs text-center font-serif">
                     {item?.departmentInfo?.departmentName
                         ? item?.departmentInfo?.departmentName
-                        : item?.careProviderInfo?.specialityInfo?.specialityName || "Registration"}
+                        : item?.careProviderInfo?.specialityInfo?.specialityName ||  item?.inclusions?.[0]?.departmentInfo?.departmentName || "Registration"}
                     </td>
                     <td className="break-all text-xs text-center font-serif">
                       {item?.itemName ? item?.itemName : "--"}
@@ -538,8 +538,8 @@ console.log(estimateData,`estimateData`)
                     {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                   </div>
                   <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                    {estimateData?.totalAfterDiscount - localTotalPaidAmount
-                      ? estimateData?.totalAfterDiscount - localTotalPaidAmount
+                    {estimateData?.customerToPay
+                      ? estimateData?.customerToPay
                       : "--"}
                   </div>
                 </div>
