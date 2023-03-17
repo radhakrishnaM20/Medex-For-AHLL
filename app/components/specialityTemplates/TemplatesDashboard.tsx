@@ -180,18 +180,6 @@ const TemplatesDashboard = () => {
             </div>
           </div>
         </div>
-       
-
-
-
-
-
-
-
-
-
-
-
           <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="w-full p-2 m-1 divide-gray-200">
               <thead className="w-full bg-gray-100">
