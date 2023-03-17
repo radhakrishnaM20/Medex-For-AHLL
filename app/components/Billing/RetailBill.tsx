@@ -1677,9 +1677,9 @@ const RetailBill = () => {
           if (updatedItem?.sku?.isDiscountApplicable && updatedItem?.sku?.discountPercent >= 0) {
             presentItem.discountInfo.discountType = DiscountType.PERCENTAGE
             presentItem.discountInfo.discount = updatedItem?.sku?.discountPercent
-            presentItem.priceAfterDiscount=updatedItem?.sku?.skuPrice*updatedItem?.sku?.skuQuantity - ((updatedItem?.sku?.skuPrice*updatedItem?.sku?.skuQuantity) * updatedItem?.sku?.discountPercent /100 )
-            presentItem.totalAfterDiscount=(updatedItem?.sku?.skuPrice*updatedItem?.sku?.skuQuantity - ((updatedItem?.sku?.skuPrice*updatedItem?.sku?.skuQuantity) * updatedItem?.sku?.discountPercent /100 ) )+ updatedItem?.sku?.taxAmount
-           console.log(updatedItem,'updated item in disc')
+            presentItem.priceAfterDiscount=updatedItem?.sku?.skuPrice*presentItem?.quantity - ((updatedItem?.sku?.skuPrice*presentItem?.quantity) * updatedItem?.sku?.discountPercent /100 )
+            presentItem.totalAfterDiscount=(updatedItem?.sku?.skuPrice*presentItem?.quantity - ((updatedItem?.sku?.skuPrice*presentItem?.quantity) * updatedItem?.sku?.discountPercent /100 ) )+ updatedItem?.sku?.taxAmount
+           console.log(presentItem,updatedItem,'updated item in disc')
             console.log(updatedItem?.sku?.skuPrice,updatedItem?.sku?.skuQuantity,
               updatedItem?.sku?.discountPercent,'presentItem.priceAfterDiscount')
 
