@@ -277,7 +277,12 @@ function ApplyDiscount({
       return
     }
 
-    setIsSelectedDiscretionaryDiscount(false);
+    tableItemData?.map((items) => {
+      if (items?.discountInfo?.isDiscountApplicable) {
+         setIsSelectedDiscretionaryDiscount(false);
+      }
+    });
+
     const getPlan = await iamService.getDiscountPlanInfo(item?.planId);
     if(!getPlan?.data?.discountPlan){
       setAlertMessage('Discount not available ')
@@ -301,8 +306,6 @@ function ApplyDiscount({
         setOpen(true)
         return
       }
-
-      setIsSelectedDiscretionaryDiscount(true);
 
       const getApproverList = await iamService.getApprovalAuthorityList(
         apiSchemaData?.facilityInfo?.facilityId,
