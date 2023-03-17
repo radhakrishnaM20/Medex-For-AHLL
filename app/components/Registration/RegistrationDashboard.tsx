@@ -79,8 +79,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [userGender, setGender] = useState("");
   const [noIdDisabled, setNoIdDisabled] = useState(false);
   const [aadharValidationMessage, setAadharValidationMessage] = useState("");
-  const [passportValidationMessageForNri,setPassportValidationMessageForNri] = useState();
-  const [validatePassportNumber,setValidatePassportNumber] = useState(true);
+  const [passportValidationMessageForNri, setPassportValidationMessageForNri] = useState();
+  const [validatePassportNumber, setValidatePassportNumber] = useState(true);
   const [addressValue, setAddressValue] = useState();
   const [deleteDocStatusForInternationalCustomerType, setDeleteDocStatusForInternationalCustomerType] = useState(false);
   const [deleteDocStatusForDomesticCustomerType, setDeleteDocStatusForDomesticCustomerType] = useState(false);
@@ -177,7 +177,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
   const [showIdentificationNumber, setShowIdentificationNumber] =
     useState(true);
-    const [deleteSponsor,setDeleteSponsor]=useState(false)
+  const [deleteSponsor, setDeleteSponsor] = useState(false)
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
 
   let personalInfo;
@@ -390,11 +390,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       phone: schemaPassing?.appUserInfo?.mobileNumber,
       templateId: "ahll_patient_registration",
       templateData: {
-        patientName:schemaPassing?.appUserInfo?.middleName?
+        patientName: schemaPassing?.appUserInfo?.middleName ?
           schemaPassing?.appUserInfo?.firstName +
-          " " + schemaPassing?.appUserInfo?.middleName +" "+
-          schemaPassing?.appUserInfo?.lastName :schemaPassing?.appUserInfo?.firstName +
-          " " + 
+          " " + schemaPassing?.appUserInfo?.middleName + " " +
+          schemaPassing?.appUserInfo?.lastName : schemaPassing?.appUserInfo?.firstName +
+          " " +
           schemaPassing?.appUserInfo?.lastName,
         centerName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       },
@@ -669,7 +669,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         availableLimit: e.availableLimit,
       };
     }
-    else{
+    else {
       schemaEmployerInfo = {
         employerName: employerNameId.name,
         employeeId: e.EmployeeId,
@@ -688,12 +688,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       };
     }
 
-    if(deleteSponsor){
-      schemaEmployerInfo.employerName=''
-      schemaEmployerInfo.employeeId=''
-      schemaEmployerInfo.employerId=''
-      schemaEmployerInfo.documents=[]
-      schemaEmployerInfo.insurance=''
+    if (deleteSponsor) {
+      schemaEmployerInfo.employerName = ''
+      schemaEmployerInfo.employeeId = ''
+      schemaEmployerInfo.employerId = ''
+      schemaEmployerInfo.documents = []
+      schemaEmployerInfo.insurance = ''
     }
 
     // if(employerId == "none" && employerName == "none"){
@@ -1222,16 +1222,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   //const clearData = () => {
-    // console.log(sponsorsDetails, "sponsorsDetails")
-    // sponsorsDetails?.employerId == "none" && sponsorsDetails?.employerName == "none"
-    // setemployeeNumberRequired(false)
-    // schemaEmployerInfo = {
-    //   employerName: '',
-    //   employeeId: '',
-    //   employerId: '',
-    //   documents: '',
-    //   insurance: '',
-    // };
+  // console.log(sponsorsDetails, "sponsorsDetails")
+  // sponsorsDetails?.employerId == "none" && sponsorsDetails?.employerName == "none"
+  // setemployeeNumberRequired(false)
+  // schemaEmployerInfo = {
+  //   employerName: '',
+  //   employeeId: '',
+  //   employerId: '',
+  //   documents: '',
+  //   insurance: '',
+  // };
   //}
 
   const getDetailsByUhid = async (uhid: any) => {
@@ -1612,50 +1612,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }, [ageMonth])
 
-  // const calculateAgeOfBaby = (dob:any)=>{
-  //   const now = new Date();
-  //   const birthDate = new Date(dob);
 
-  //   var monthsDiff = getDateDiffInMonths(birthDate, now);
-  //   var years = Math.floor(monthsDiff / 12);
-  //   var months = monthsDiff % 12;
-
-  //   let days = now.getDate() - birthDate.getDate();
-  //   if (days < 0) {
-  //     const daysInLastMonth = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
-  //     days += daysInLastMonth;
-  //     monthsDiff = monthsDiff -1;;
-  //   }
-
-  //   switch (true) {
-  //     case (monthsDiff <= 3):
-  //       days = monthsDiff*30;
-  //       months = 0;
-  //       console.log(`${monthsDiff*30} months, ${days} days`);
-  //       break;
-
-  //     case (monthsDiff > 3 && monthsDiff <= 36):
-  //       months = monthsDiff
-  //       years = 0;
-
-  //       console.log(`${monthsDiff} months and days ${days}` );
-  //       break;
-  //     case (monthsDiff > 36 && years <= 3):
-  //       const totalDays = Math.floor((now - birthDate) / (1000 * 60 * 60 * 24));
-  //       const yearsInDays = years * 365;
-  //       const remainingDays = totalDays - yearsInDays;
-  //       months = Math.floor(remainingDays / 30)
-  //       days = remainingDays % 30
-  //       console.log(`${years} years, ${Math.floor(remainingDays / 30)} months, ${remainingDays % 30} days`);
-  //       break;
-  //     case (monthsDiff >= 36 && years > 3):
-  //       console.log(`${years} years, ${months} months, ${days} days`);
-  //       break;
-  //   }
-  //   setAgeYear(years)
-  //   setAgeMonth(months)
-  //   setAgeDay(days)
-  // }
   const calculateAgeOfBaby = (dob: any) => {
     const now = new Date();
     const birthDate = new Date(dob);
@@ -1676,10 +1633,21 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     switch (true) {
-      case (monthsDiff <= 3 ):
-        days = monthsDiff * 30;
-        months = 0;
-        console.log(`${monthsDiff * 30} months, ${days} days`);
+
+      case (monthsDiff <= 3):
+        // days = monthsDiff * 30;
+        // months = 0;
+        // console.log(`${monthsDiff * 30} months, ${days} days`);
+        var oneDay = 1000 * 60 * 60 * 24; // Number of milliseconds in a day
+        var diffInMilliseconds = Math.abs(now - birthDate); // Calculate the difference between the two dates in milliseconds
+        var diffInDays = Math.floor(diffInMilliseconds / oneDay); // Convert the difference in milliseconds to days and round down to the nearest integer
+        if (diffInDays <= 90) {
+          days = diffInDays;
+          months = 0;
+        } else {
+          months = Math.floor(diffInDays / 30);
+          days = Math.floor(diffInDays % 30);
+        }
         break;
 
       case (monthsDiff > 3 && monthsDiff <= 36):
@@ -1754,35 +1722,29 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           calculateAgeOfBaby(dob);
         }
         else {
-          const date1 = moment(dob);
-          console.log("date11111111", date1);
-          const date2 = moment();
-          console.log("date1111111112222222", date2)
-          
-          const diff = date2.diff(date1);
-          const duration = moment.duration(diff);
-          const years = duration.years();
-          setAgeYear(Math.round(years));
-          console.log("111111year", years);
-          const months = duration.months();
-          setAgeMonth(Math.round(months));
-          console.log("111111months", months);
-          const days = duration.days();
-          setAgeDay(Math.round(days))
-          console.log("11111days", days)
+          const now = new Date();
+          const birthDate = new Date(dob);
+      
+          let monthsDiff = getDateDiffInMonths(birthDate, now);
+          let years = Math.floor(monthsDiff / 12);
+          let months = monthsDiff % 12;
+      
+          let days = now.getDate() - birthDate.getDate();
+          if (days < 0) {
+            const daysInLastMonth = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+            days += daysInLastMonth;
+            monthsDiff = monthsDiff - 1;
+          }
+      
+          if (monthsDiff <= 3 && days > 0) {
+            days--;
+          }
+          setAgeYear(years);
+          setAgeMonth(months);
+          setAgeDay(days);
         }
       }
     }
-
-    // setIsDateAuthentic(true),
-    // setGeneralDetails({
-    //   ...generalDetails,
-    //   dob: e.target.value,
-    //   dobInEpoch: moment(
-    //     e.target.value
-    //   ).unix(),
-    // }),
-    // setNewDateSelected(false)
   }
 
   console.log(isThreeYearsOlder, 'isThreeYearsOlder')
@@ -2329,7 +2291,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
-console.log(phoneNumber, "phoneNumberdqjwdibb")
+  console.log(phoneNumber, "phoneNumberdqjwdibb")
 
   const getValidUHIDNumber = () => {
     var regex = /^[a-zA-Z0-9.]*$/;
@@ -2420,38 +2382,6 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
 
   }
 
-  // const babyFieldAgeMonth = (months: any, days: any) => {
-  //   setOpen(false)
-  //   if (months <= 36) {
-
-  //     let totalMonths = months;
-  //     if (months > 3 && totalMonths <= 36) {
-  //       // totalMonths++;
-  //       console.log("totalmmmmm", months)
-  //       setAgeMonth(months)
-
-  //     }
-  //     else if (totalMonths > 36) {
-  //       totalMonths = 36;
-  //       setAgeMonth(totalMonths)
-  //     }
-  //     else if (months <= 3) {
-  //       totalMonths = totalMonths * 30;
-  //       setAgeDay(totalMonths);
-  //       // setAgeMonth(0);
-
-  //     }
-  //     // return totalMonths;
-  //     console.log("tmonth", totalMonths)
-  //     // setAgeYear(0);
-
-
-  //   }
-  //   else {
-  //     setTitleDatavalue("Months should not be more then 36"),
-  //       setOpen(true)
-  //   }
-  // }
 
   const AgeValidationFunForDay = (e: any) => {
     setOpen(false)
@@ -2527,26 +2457,6 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
     }
   }
 
-  // const babyFieldAgeDay = (months: any, days: any) => {
-  //   setOpen(false)
-
-  //   if (days <= 90) {
-
-  //     let totalDays = days;
-  //     if (days > 90) {
-  //       totalDays = 90;
-  //       setAgeDay(totalDays);
-  //     } else if (days <= 90) {
-  //       setAgeDay(totalDays);
-
-  //     }
-  //     console.log("tdays", totalDays);
-
-  //   } else {
-  //     setTitleDatavalue("Days should not be more then 90"),
-  //       setOpen(true)
-  //   }
-  // }
   const MobileNumberValidation = (e: any) => {
     const regex = /^[0-9\b]+$/;
     if (e.target.value === "" || regex.test(e.target.value)) {
@@ -2635,7 +2545,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
     //   console.log(tempSchemaData,'tempSchemaData after clear data')
     //   setSchemaData(tempSchemaData);
 
-      
+
 
   }
 
@@ -2677,7 +2587,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
         <form
           onSubmit={handleSubmit(onSubmit)}
           className="space-y-3 container mt-2"
-         >
+        >
           <div className="bg-white px-4 shadow sm:rounded-lg sm:p-6">
             <div className="md:grid mt-8 md:grid-cols-3 md:gap-2">
               <div className="md:col-span-1 lg:-mt-6">
@@ -2734,7 +2644,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                               <option hidden>Select</option>
                               {salutionsTitles?.map((title: any, idx: any) => (
                                 <option key={idx} value={title} className="ml-4">
-                                {title}
+                                  {title}
                                 </option>
                               ))}
                             </select>
@@ -2981,9 +2891,9 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                           control={control}
                           rules={{ required: false }}
                         />
-                         {<div className="text-red-500 text-sm">
-                        {fNameValidationMessage}
-                      </div>}
+                        {<div className="text-red-500 text-sm">
+                          {fNameValidationMessage}
+                        </div>}
                       </div>
                     ) : (
                       <>
@@ -3016,9 +2926,9 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                             control={control}
                             rules={{ required: true }}
                           />
-                           {<div className="text-red-500 text-sm">
-                        {fNameValidationMessage}
-                      </div>}
+                          {<div className="text-red-500 text-sm">
+                            {fNameValidationMessage}
+                          </div>}
                           {errors.firstName &&
                             errors.firstName.type === "required" && (
                               <p
@@ -3066,9 +2976,9 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                           control={control}
                           rules={{ required: false }}
                         />
-                         {<div className="text-red-500 text-sm">
-                        {mNameValidationMessage}
-                      </div>}
+                        {<div className="text-red-500 text-sm">
+                          {mNameValidationMessage}
+                        </div>}
                       </div>
                     ) : (
                       <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -3106,9 +3016,9 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                           control={control}
                           rules={{ required: false }}
                         />
-                         {<div className="text-red-500 text-sm">
-                        {mNameValidationMessage}
-                      </div>}
+                        {<div className="text-red-500 text-sm">
+                          {mNameValidationMessage}
+                        </div>}
                       </div>
                     )}
                     {babyField ? (
@@ -3138,9 +3048,9 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                           control={control}
                           rules={{ required: false }}
                         />
-                         {<div className="text-red-500 text-sm">
-                        {lNameValidationMessage}
-                      </div>}
+                        {<div className="text-red-500 text-sm">
+                          {lNameValidationMessage}
+                        </div>}
                       </div>
                     ) : (
                       <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -3170,9 +3080,9 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                           control={control}
                           rules={{ required: true }}
                         />
-                         {<div className="text-red-500 text-sm">
-                        {lNameValidationMessage}
-                      </div>}
+                        {<div className="text-red-500 text-sm">
+                          {lNameValidationMessage}
+                        </div>}
                         {errors.lastName &&
                           errors.lastName.type === "required" && (
                             <p
@@ -3399,19 +3309,13 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                                     id="age"
                                     onChange={(e: any) => {
                                       (e.target.value) <= 125 ? (setAgeYear(e.target.value),
-                                        // CalculateDOBForBaby(ageYear,ageMonth,ageDay),
                                         calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
                                           setOpen(true))
                                     }}
 
                                     className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    // value={
-                                    //   ageYear >= 3 ? ageYear : 0
-                                    // }
                                     value={!ageYear ? '' : ageYear}
-                                  // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
-                                  //   setOpen(true))}
-                                  // value={!ageYear ? '' : ageYear}
+                                  
                                   />
                                 )}
                                 name="age"
@@ -3443,28 +3347,15 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                                       placeholder="Age in Months"
                                       name="age"
                                       disabled={disabled ? disabled : true, isDateAuthentic}
-                                      // maxLength={2}
-                                      // onChange={(e: any) => {
-                                      //   setAgeMonth(e.target.value),
-                                      //     calculateDOBByMonth(e);
-                                      // }}
+                                    
                                       onChange={(e) => {
-                                        // babyFieldAgeMonth(e.target.value, ageDay)
                                         AgeValidationFunForBabyMonth(e)
-                                        // CalculateDOBForBaby(ageYear,e.target.value,ageDay)
                                       }}
 
 
                                       id="age"
                                       className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      // value={
-                                      //   ageYear > 3
-                                      //     ? ageMonth
-                                      //     : ageMonth >= 3 && ageYear < 3
-                                      //       ? ageMonth 
-                                      //       : ageMonth
-                                      // }
-                                      //  value={ageMonth <= 3 ? 0 :  ageMonth}
+                                    
                                       value={!ageMonth ? '' : ageMonth}
                                     />
                                   </div>
@@ -3499,26 +3390,13 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                                       name="age"
                                       maxLength={2}
                                       placeholder="Age in Days"
-                                      // onChange={(e: any) => {
-                                      //   setAgeDay(e.target.value),
-                                      //     calculateDOBByDay(e);
-                                      // }}
+                                     
                                       onChange={(e) => {
-                                        // babyFieldAgeDay(ageMonth, e.target.value)
                                         AgeValidationFunForBabyDay(e)
-                                        // CalculateDOBForBaby(ageYear,ageMonth,e.target.value)
                                       }}
                                       id="age"
                                       className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      // value={
-                                      //   ageYear > 3
-                                      //     ? 0
-                                      //     : ageMonth >= 3 && ageYear < 3
-                                      //       ? ageDay - ageMonth * 30 
-                                      //       : ageDay > 0 && ageYear < 3
-                                      //         ? ageDay 
-                                      //         : 0
-                                      // }
+                                    
                                       value={!ageDay ? '' : ageDay}
                                     />
                                   </div>
@@ -3569,13 +3447,9 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                                     }}
 
                                     className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    // value={
-                                    //   ageYear >= 3 ? ageYear : 0
-                                    // }
+                                   
                                     value={!ageYear ? '' : ageYear}
-                                  // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
-                                  //   setOpen(true))}
-                                  // value={!ageYear ? '' : ageYear}
+                                 
                                   />
                                 )}
                                 name="age"
@@ -5596,19 +5470,19 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                                 rules={{ required: true }}
                               />
                               {<div className="text-red-500 pt-3 text-sm">
-                        <div>
-                              <div
-                                className={
-                                  passportValidationMessageForNri ==
-                                    "Valid Passport Format"
-                                    ? "text-green-600 text-sm text"
-                                    : "text-red-400 text-sm text"
-                                }
-                              >
-                                {passportValidationMessageForNri}
-                              </div>
-                            </div>
-                      </div>}
+                                <div>
+                                  <div
+                                    className={
+                                      passportValidationMessageForNri ==
+                                        "Valid Passport Format"
+                                        ? "text-green-600 text-sm text"
+                                        : "text-red-400 text-sm text"
+                                    }
+                                  >
+                                    {passportValidationMessageForNri}
+                                  </div>
+                                </div>
+                              </div>}
                               {errors.passportNumber &&
                                 errors.passportNumber.type === "required" && (
                                   <p
@@ -5763,7 +5637,7 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                                               />
                                             </label>
                                           }
-                                        </div> 
+                                        </div>
                                         {loading ? (
                                           <div className="mb-8 ml-4">
                                             <Loader />
@@ -6497,14 +6371,14 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                       </Combobox>
 
                       {schemaData?.deactivatedInfo?.deactivatedAt ? null : (
-                      <button
-                      className=" text-xs underline"
-                      onClick={() => clearData()}
-                      type="button"
-                      >Clear Sponsor Data
-                      </button>
+                        <button
+                          className=" text-xs underline"
+                          onClick={() => clearData()}
+                          type="button"
+                        >Clear Sponsor Data
+                        </button>
                       )}
-                </div>
+                    </div>
 
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -6560,41 +6434,41 @@ console.log(phoneNumber, "phoneNumberdqjwdibb")
                         rules={{ required: true }}
                       />
                       {errors.EmployeeId &&
-                                errors.EmployeeId.type === "required" && (
-                                  <p
-                                    role="alert"
-                                    className="text-red-500 text-sm pt-3"
-                                  >
-                                    EmployeeId is required
-                                  </p>
-                                )}
-                    </div>
-                  : 
-                  <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="EmployeeId"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Employee Id/Reference Id
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="text"
-                            name="EmployeeId"
-                            id="EmployeeId"
-                            placeholder="EmployeeId"
-                            autoComplete="EmployeeId"
-                            className="block h-6 -mt-1 w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                          />
+                        errors.EmployeeId.type === "required" && (
+                          <p
+                            role="alert"
+                            className="text-red-500 text-sm pt-3"
+                          >
+                            EmployeeId is required
+                          </p>
                         )}
-                        name="EmployeeId"
-                        control={control}
-                        rules={{ required: false }}
-                      />
                     </div>
-                  }
+                      :
+                      <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="EmployeeId"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Employee Id/Reference Id
+                        </label>
+                        <Controller
+                          render={({ field }) => (
+                            <input
+                              {...field}
+                              type="text"
+                              name="EmployeeId"
+                              id="EmployeeId"
+                              placeholder="EmployeeId"
+                              autoComplete="EmployeeId"
+                              className="block h-6 -mt-1 w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            />
+                          )}
+                          name="EmployeeId"
+                          control={control}
+                          rules={{ required: false }}
+                        />
+                      </div>
+                    }
 
                     <div className="relative col-span-6 sm:col-span-3 px-3 py-2">
                       <label
