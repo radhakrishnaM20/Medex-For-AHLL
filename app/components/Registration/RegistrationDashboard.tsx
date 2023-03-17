@@ -1579,48 +1579,100 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }, [ageMonth])
 
-  const calculateAgeOfBaby = (dob:any)=>{
+  // const calculateAgeOfBaby = (dob:any)=>{
+  //   const now = new Date();
+  //   const birthDate = new Date(dob);
+
+  //   var monthsDiff = getDateDiffInMonths(birthDate, now);
+  //   var years = Math.floor(monthsDiff / 12);
+  //   var months = monthsDiff % 12;
+
+  //   let days = now.getDate() - birthDate.getDate();
+  //   if (days < 0) {
+  //     const daysInLastMonth = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+  //     days += daysInLastMonth;
+  //     monthsDiff = monthsDiff -1;;
+  //   }
+
+  //   switch (true) {
+  //     case (monthsDiff <= 3):
+  //       days = monthsDiff*30;
+  //       months = 0;
+  //       console.log(`${monthsDiff*30} months, ${days} days`);
+  //       break;
+
+  //     case (monthsDiff > 3 && monthsDiff <= 36):
+  //       months = monthsDiff
+  //       years = 0;
+
+  //       console.log(`${monthsDiff} months and days ${days}` );
+  //       break;
+  //     case (monthsDiff > 36 && years <= 3):
+  //       const totalDays = Math.floor((now - birthDate) / (1000 * 60 * 60 * 24));
+  //       const yearsInDays = years * 365;
+  //       const remainingDays = totalDays - yearsInDays;
+  //       months = Math.floor(remainingDays / 30)
+  //       days = remainingDays % 30
+  //       console.log(`${years} years, ${Math.floor(remainingDays / 30)} months, ${remainingDays % 30} days`);
+  //       break;
+  //     case (monthsDiff >= 36 && years > 3):
+  //       console.log(`${years} years, ${months} months, ${days} days`);
+  //       break;
+  //   }
+  //   setAgeYear(years)
+  //   setAgeMonth(months)
+  //   setAgeDay(days)
+  // }
+  const calculateAgeOfBaby = (dob: any) => {
     const now = new Date();
     const birthDate = new Date(dob);
-    
-    var monthsDiff = getDateDiffInMonths(birthDate, now);
-    var years = Math.floor(monthsDiff / 12);
-    var months = monthsDiff % 12;
-  
+
+    let monthsDiff = getDateDiffInMonths(birthDate, now);
+    let years = Math.floor(monthsDiff / 12);
+    let months = monthsDiff % 12;
+
     let days = now.getDate() - birthDate.getDate();
     if (days < 0) {
       const daysInLastMonth = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
       days += daysInLastMonth;
-      monthsDiff = monthsDiff -1;;
+      monthsDiff = monthsDiff - 1;
     }
-  
-    switch (true) {
-      case (monthsDiff <= 3):
-        days = monthsDiff*30;
-        months = 0;
-        console.log(`${monthsDiff*30} months, ${days} days`);
-        break;
-      case (monthsDiff > 3 && monthsDiff <= 36):
-        months = monthsDiff
-        years = 0;
 
-        console.log(`${monthsDiff} months and days ${days}` );
+    if (monthsDiff <= 3 && days > 0) {
+      days--;
+    }
+
+    switch (true) {
+      case (monthsDiff <= 3 ):
+        days = monthsDiff * 30;
+        months = 0;
+        console.log(`${monthsDiff * 30} months, ${days} days`);
+        break;
+
+      case (monthsDiff > 3 && monthsDiff <= 36):
+        months = monthsDiff;
+        years = 0;
+        console.log(`${monthsDiff} months and ${days} days`);
         break;
       case (monthsDiff > 36 && years <= 3):
         const totalDays = Math.floor((now - birthDate) / (1000 * 60 * 60 * 24));
         const yearsInDays = years * 365;
         const remainingDays = totalDays - yearsInDays;
-        months = Math.floor(remainingDays / 30)
-        days = remainingDays % 30
+        months = Math.floor(remainingDays / 30);
+        days = remainingDays % 30;
         console.log(`${years} years, ${Math.floor(remainingDays / 30)} months, ${remainingDays % 30} days`);
         break;
       case (monthsDiff >= 36 && years > 3):
         console.log(`${years} years, ${months} months, ${days} days`);
         break;
+
+
     }
-    setAgeYear(years)
-    setAgeMonth(months)
-    setAgeDay(days)
+
+
+    setAgeYear(years);
+    setAgeMonth(months);
+    setAgeDay(days);
   }
 
   function getDateDiffInMonths(date1, date2) {
@@ -1664,114 +1716,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setTitleDatavalue("Future dates are not allowed");
         setOpen(true);
       }
-
       else {
-
-
-        // if (babyField) {
-        //   const date1 = moment(dob);
-        //   const date2 = moment(now);
-        
-        //   const diff = date2.diff(date1);
-        
-        //   const millisecondsPerDay = 1000 * 60 * 60 * 24;
-        //   const millisecondsPerMonth = millisecondsPerDay * 30;
-        //   const millisecondsPerYear = millisecondsPerDay * 365;
-        
-        //   let years, months, days;
-        
-        //   switch (true) {
-        //     case diff < millisecondsPerDay * 90:
-        //       days = Math.floor(diff / millisecondsPerDay);
-        //       months = 0;
-        //       years = 0;
-        //       break;
-        //       case diff > millisecondsPerDay * 90:
-        //         days = ;
-        //         months = Math.floor(diff / millisecondsPerDay);
-        //         years = 0;
-        //         break;
-        
-        //     case diff < millisecondsPerYear * 3:
-        //       months = Math.floor(diff / millisecondsPerMonth);
-        //       years = 0;
-        //       days = 0;
-        //       break;
-        
-        //     default:
-        //       const duration = moment.duration(diff);
-        
-        //       years = duration.years();
-        //       months = duration.months();
-        //       days = duration.days();
-        //       break;
-        //   }
-        
-        //   if (months > 3 && months <= 36) {
-        //     years = 0;
-        //   }
-        
-        //   setAgeYear(years);
-        //   setAgeMonth(months);
-        //   setAgeDay(days);
-        // }
-        // if (babyField) {
-        //   const date1 = moment(dob);
-        //   const date2 = moment(now);
-        //   const diff = date2.diff(date1);
-        //   const millisecondsPerDay = 1000 * 60 * 60 * 24;
-        //   const millisecondsPerMonth = millisecondsPerDay * 30;
-        //   const millisecondsPerYear = millisecondsPerDay * 365;
-        //   var years = Math.floor(diff / millisecondsPerYear);
-        //   var months = Math.floor((diff % millisecondsPerYear) / millisecondsPerMonth);
-        //   var days = Math.floor(((diff % millisecondsPerYear) % millisecondsPerMonth) / millisecondsPerDay);
-        //   const duration = moment.duration(diff);
-        
-        //   switch (true) {
-        //     case (months <= 3 ):
-        //       days = months * 30;
-        //       setAgeDay(days);
-        //       setAgeMonth(0);
-        //       setAgeYear(0);
-        //       break;
-        //     case (months > 3 && months <= 36):
-        //       setAgeMonth(months);
-        //       setAgeDay(0);
-        //       setAgeYear(0);
-        //       break;
-        //     case (years <= 3 ):
-        //       months += years * 12;
-        //       years = 0;
-        //       setAgeMonth(months);
-        //       setAgeDay(0);
-        //       setAgeYear(0);
-        //       break;
-        //     default:
-        //       const years = duration.years();
-        //       setAgeYear(Math.round(years));
-        //       const months = duration.months();
-        //       setAgeMonth(Math.round(months));
-        //       const days = duration.days();
-        //       setAgeDay(Math.round(days));
-        //       if (months > 36) {
-        //         const remainingMonths = months - (years * 12);
-        //         const remainingDays = days - ((remainingMonths * millisecondsPerMonth) / millisecondsPerDay);
-        //         setAgeMonth(36);
-        //         setAgeDay(Math.round(remainingDays));
-        //       }
-        //   }
-        // }
-        
-        if(babyField){
+        if (babyField) {
           calculateAgeOfBaby(dob);
         }
-   
         else {
           const date1 = moment(dob);
           console.log("date11111111", date1);
-          const date2 = moment(now);
+          const date2 = moment();
           console.log("date1111111112222222", date2)
-
+          
           const diff = date2.diff(date1);
           const duration = moment.duration(diff);
           const years = duration.years();
@@ -2391,10 +2345,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       calculateDOBByMonth(e);
 
 
-      if (ageYear <= 122 && e.target.value <= 33 && ageDay <= 90) {
+      if (ageYear <= 122 && e.target.value <= 36 && ageDay <= 90) {
         ageYear <= 122 && e.target.value <= 33 && ageDay <= 90 ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
           setOpen(true))
-      } 
+      }
       else if (ageYear <= 125 && e.target.value >= 0 && ageDay >= 0) {
         setAgeMonth(0)
         setAgeDay(0)
@@ -2492,13 +2446,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setOpen(false)
 
     if (e.target.value <= 90) {
-  
+
       setAgeDay(e.target.value)
       calculateDOBByDay(e)
-      if (ageYear <= 122 && ageMonth <= 33 && e.target.value <= 90) {
+      if (ageYear <= 122 && ageMonth <= 36 && e.target.value <= 90) {
         ageYear <= 124 && ageMonth <= 11 && e.target.value <= 90 ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
           setOpen(true), setAgeDay(0))
-      } 
+      }
       else if (ageYear <= 122 && ageMonth <= 36 && e.target.value >= 0) {
         setAgeMonth(0)
         setAgeDay(0)
@@ -2511,7 +2465,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setAgeDay(0)
 
       }
-       if (ageYear <= 122 && ageMonth >= 33 && e.target.value >= 90) {
+      if (ageYear <= 122 && ageMonth >= 33 && e.target.value >= 90) {
         setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
         setOpen(true)
         setAgeDay(0)
