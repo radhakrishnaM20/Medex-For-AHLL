@@ -24,7 +24,8 @@ export const MapTemplates = () => {
   const [filterTemplateList, setFilterTemplateList] = useState<any>();
   const [testId, setTestId] = useState({ testId: null, testName: null });
   const [selectedTemplates, setSelectedTemplates] = useState([]);
-
+  const [alertMessage, setAlertMessage] = useState("");
+  const [open, setOpen] = useState(false);
   // {
   //   templateAssignId: "",
   //   testId: "",
@@ -135,9 +136,9 @@ export const MapTemplates = () => {
 
   const deleteTemplateHandler = (template: any) => {
     setLoading(true)
-    console.log("delete check", selectedTemplates,template)
-    const deletedTemplates = selectedTemplates?.templateInfo?.filter((temp:any) => 
-    temp.templateId !== template?.templateId)
+    console.log("delete check", selectedTemplates, template)
+    const deletedTemplates = selectedTemplates?.templateInfo?.filter((temp: any) =>
+      temp.templateId !== template?.templateId)
     selectedTemplates.templateInfo = deletedTemplates
     setSelectedTemplates(selectedTemplates)
     setLoading(false)
@@ -307,10 +308,10 @@ export const MapTemplates = () => {
       </div>
 
       <div>
-        <AlertMesseages 
-        message={alertMessage} 
-        open={open} 
-        setOpen={setOpen}/>
+        <AlertMesseages
+          message={alertMessage}
+          open={open}
+          setOpen={setOpen} />
       </div>
     </div>
   );
