@@ -242,7 +242,7 @@ console.log(estimateData,`estimateData`)
             src={headerPref?.preferenceInfo?.leftHeaderLogo}
           />
           <img
-            className="w-64 h-20 "
+            className="w-64 h-20"
             src={headerPref?.preferenceInfo?.rightHeaderLogo}
           />
         </div>
@@ -478,15 +478,15 @@ console.log(estimateData,`estimateData`)
                 </div>
                 {estimateData?.payments?.map((item: any, index: number) => (
                   <div key={index} className="flex mt-2">
-                    <div className=" font-serif ml-6 w-14 text-xs">
+                    <div className=" font-serif ml-6 w-12 text-xs">
                       {index + 1}
                     </div>
-                    <div className=" font-serif	w-28 text-xs">
+                    <div className=" text-right font-serif text-xs">
                       {item?.paymentAmount / 100
                         ? item?.paymentAmount / 100
                         : "--"}
                     </div>
-                    <div className=" font-serif w-32 text-xs">
+                    <div className=" font-serif pl-16  w-56 text-xs">
                       {item?.paymentMethod ? item?.paymentMethod : "--"}
                     </div>
                     <div className="font-serif text-xs">
@@ -629,7 +629,7 @@ console.log(estimateData,`estimateData`)
             </div>
           </div>
         </div>
-        <div className="border-t-2 border-gray-800 mt-8">
+        <div className="border-t-2 border-gray-800 mt-4">
           <div className="font-semibold text-md text-gray-900 font-serif pt-4"></div>
           <div>
             <Markup

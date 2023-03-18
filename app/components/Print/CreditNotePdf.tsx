@@ -49,6 +49,7 @@ const CreditNotePdf = ({
     CreditNoteID, 
     "creditNoteIDcreditNoteIDcreditNoteIDcreditNoteID"
   );
+   //{ orderId, paymentId, authToken, facilityId }: any = useRouter().query;
 
   useEffect(() => {
     // let tempLineItems: any = [];
@@ -618,7 +619,7 @@ const CreditNotePdf = ({
               </div>
               <div className="">
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                  {creditNote?.totalAmount ? creditNote?.totalAmount : "--"}
+                  {ordersData?.totalAmount ? ordersData?.totalAmount : "--"}
                 </div>
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
                   {ordersData?.totalAfterDiscount ? ordersData?.totalAfterDiscount : "--"}
