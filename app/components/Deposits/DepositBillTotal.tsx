@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Sku_Type } from "../../models/MedexSku";
 import Modal from "../Billing/Modal";
 import TransactionHistory from "../Billing/TransactionHistory";
+import { useRouter } from "next/router";
 export default function BillTotal({
   inclAmt,
   tableItemData,
@@ -13,8 +14,12 @@ export default function BillTotal({
   mappedItems,
   selectedOrderItems,
 }: any) {
+
+  const router=useRouter()
   const [showModel, setShowModel] = useState(false);
   const [inc, setInc] = useState(inclAmt);
+  console.log(router,'router path')
+  const isDepositToOrder=router?.pathname==="/Deposits/depositToOrder" ? true : false
   console.log(tableItemData, "apiSchemaData in bill total");
   console.log(inclAmt, "amttt");
   let totalBillAmount = 0;
@@ -100,6 +105,7 @@ export default function BillTotal({
     console.log("totalBillAmount3",selectedOrderItems, totalBillAmount);
   }
 
+
   let inclusionAmount;
   const getTotalAmount = () => {
     if (tableItemData?.[0]?.inclusions?.length) {
@@ -116,7 +122,8 @@ export default function BillTotal({
     }
   };
   console.log(getTotalAmount(), "calling total amount");
-
+  console.log("for total amount11", tableItemData?.[0]?.netValue)
+  console.log("for total amount111", tableItemData)
   totalPaidAmount = apiSchemaData?.payments
     ? apiSchemaData?.payments?.reduce(function (accumulator: any, item: any) {
         return Number(accumulator) + Number(item?.paymentAmount / 100);
@@ -155,7 +162,7 @@ export default function BillTotal({
             "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x"
           }
         >
-          <div className="px-4 py-5 sm:p-6">
+           <div className="px-4 py-5 sm:p-6">
             <dt className="text-base font-normal text-gray-900">
               Total Amount
             </dt>
@@ -164,11 +171,14 @@ export default function BillTotal({
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {inclAmt > 0 
+                {/* {inclAmt > 0 
                   ? Math.round(inclAmt)
                   : totalBillAmount
                   ? Math.round(totalBillAmount)
-                  : apiSchemaData?.serviceAmount}
+                  : apiSchemaData?.serviceAmount} */}
+{tableItemData?.[0]?.inclusions?.length > 0 ? tableItemData?.[0]?.price : tableItemData?.[0]?.netValue}
+
+                  {/* {tableItemData?.[0]?.netValue} */}
                   {/* {apiSchemaData?.[0]?.price} */}
 
                   {/* {inclAmt > 0 
@@ -181,6 +191,36 @@ export default function BillTotal({
               </div>
             </dd>
           </div>
+
+          {isDepositToOrder && selectedOrderItems?.length ? 
+          <div className="px-4 py-5 sm:p-6">
+          <dt className="text-base font-normal text-gray-900">
+            Availing Deposit Amount
+          </dt>
+          <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+            <div className="flex items-baseline text-2xl font-semibold">
+              <span className="mr-2 text-sm font-medium text-gray-500">
+                INR
+              </span>
+              {inclAmt > 0 
+                ? Math.round(inclAmt)
+                : totalBillAmount
+                ? Math.round(totalBillAmount)
+                : apiSchemaData?.serviceAmount}
+                {/* {apiSchemaData?.[0]?.price} */}
+
+                {/* {inclAmt > 0 
+                ? Math.round(inclAmt)
+                : totalBillAmount
+                ? Math.round(totalBillAmount)
+                : tableItemData?.[0]?.netValue} */}
+                {console.log("for total amount", tableItemData?.[0]?.netValue)}
+
+            </div>
+          </dd>
+        </div>
+          : null}
+          
 
           <div>
             <div className="px-4 py-5 sm:p-6">
