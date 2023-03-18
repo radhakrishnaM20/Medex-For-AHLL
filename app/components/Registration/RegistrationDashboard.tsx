@@ -2503,6 +2503,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [key, setKey] = useState(Date.now());
 
   const clearData = () => {
+    deleteDoc(schemaData?.employerInfo.documents);
+    setDeleteDocStatus(true);
     setemployeeNumberRequired(false);
     setDeleteSponsor(true);
     setInputValueForEmpId('')
@@ -2517,22 +2519,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       employerNameId.name = "";
       employerNameId.id = "";
 
-      // schemaEmployerInfo = {
-      //   employerName: '',
-      //   employeeId: '',
-      //   employerId: '',
-      //   documents: '',
-      //   insurance: '',
-        
-      // };
-
       let tempSchemaData = { ...schemaData };
       tempSchemaData.employerInfo.employerName = "";
       tempSchemaData.employerInfo.employerId = "";
       tempSchemaData.employerInfo.employeeId = "";
       tempSchemaData.employerInfo.insurance = "";
+      tempSchemaData.employerInfo.documents = [];
       console.log(tempSchemaData,'tempSchemaData after clear data')
       setSchemaData(tempSchemaData);
+
+      // let tempSchemaData = { ...schemaData };
+      // employerInfo.documents = [];
+      // setEmployerInfo(employerInfo);
+      // tempSchemaData.employerInfo = employerInfo;
+      // setSchemaData(tempSchemaData);
   }
 
 
@@ -6485,6 +6485,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 }
                                 target="_blank"
                                 rel="noreferrer"
+
                               >
                                 {schemaData?.employerInfo.documents?.[0]?.name}
                               </a>
