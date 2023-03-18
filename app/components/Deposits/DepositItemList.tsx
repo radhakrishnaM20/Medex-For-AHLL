@@ -855,6 +855,18 @@ const ItemsList = ({
                               scope="col"
                               className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
                             >
+                              Tax Amount
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                            >
+                              Net Value
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                            >
                               Select Service
                             </th>
                           </tr>
@@ -897,6 +909,12 @@ const ItemsList = ({
                                       : Math.round(
                                           contest?.price ? contest?.price : 0
                                         )}
+                                  </td>
+                                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                    {contest?.taxAmount ? contest?.taxAmount / contest?.quantity : "--"}
+                                  </td>
+                                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                    {(contest?.price ? contest?.price:contest?.skuPrice) + ( contest?.taxAfterDiscount? contest?.taxAfterDiscount/contest?.quantity:0) }
                                   </td>
                                   {contest?.skuPrice > 0 ? (
                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
