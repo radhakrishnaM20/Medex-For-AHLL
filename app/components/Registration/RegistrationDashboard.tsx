@@ -88,7 +88,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [babyField, setBabyField] = useState<any>(false);
   const [sponsorField, setSponsorField] = useState<any>();
   const [inputValueForEmpId, setInputValueForEmpId] = useState("");
-  const [inputValueForInsurance,setInputValueForInsurance] = useState("")
+  const [inputValueForInsurance, setInputValueForInsurance] = useState("")
 
   const [disabled, setDisabled] = useState(
     router?.query?.prismUHId ? true : false
@@ -1368,7 +1368,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       setInputValueForEmpId(schemaData?.employerInfo?.employeeId)
       setInputValueForInsurance(schemaData?.employerInfo?.insurance);
-      
+
 
       reset({
         title: editStatus === "true" ? schemaData?.appUserInfo?.title : null,
@@ -1774,6 +1774,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       setBabyField(false);
     }
+    setAgeYear(0);
+    setAgeMonth(0);
+    setAgeDay(0);
+    dateValue=null;
   };
   let isValid;
   let aadharArray: any;
@@ -2305,8 +2309,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (e.target.value <= 12) {
       setAgeMonth(e.target.value);
       calculateDOBByMonth(e);
-
-
       if (ageYear <= 124 && e.target.value <= 12 && ageDay >= 0) {
         ageYear <= 124 && e.target.value <= 12 && ageDay >= 0 ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
           setOpen(true))
@@ -2346,15 +2348,32 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const AgeValidationFunForBabyMonth = (e: any) => {
     setOpen(false)
     if (e.target.value <= 36) {
-      setAgeMonth(e.target.value);
-      calculateDOBByMonth(e);
-
-
-      if (e.target.value <= 36 && ageDay <= 90) {
-        e.target.value <= 36 && ageDay <= 90 ? ageMonth : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
-          setOpen(true))
+      if(ageDay>31){
+        setAgeDay(0);
       }
+      if (ageYear > 0) {
+        if (e.target.value <= 11) {
+          setAgeMonth(e.target.value);
+          calculateDOBByMonth(e);
+          if (e.target.value <= 36 && ageDay <= 90) {
+            e.target.value <= 36 && ageDay <= 90 ? ageMonth : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
+              setOpen(true))
+          }
+        }
+        else {
+          setTitleDatavalue("month(s) should not be more then 12"),
+            setOpen(true)
+        }
 
+      }
+      else {
+        setAgeMonth(e.target.value);
+        calculateDOBByMonth(e);
+        if (e.target.value <= 36 && ageDay <= 90) {
+          e.target.value <= 36 && ageDay <= 90 ? ageMonth : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
+            setOpen(true))
+        }
+      }
 
     }
     else {
@@ -2407,14 +2426,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setOpen(false)
 
     if (e.target.value <= 90) {
-
-      setAgeDay(e.target.value)
-      calculateDOBByDay(e)
-      if (ageMonth <= 36 && e.target.value <= 90) {
-        ageMonth <= 36 && e.target.value <= 90 ? ageDay : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
-          setOpen(true), setAgeDay(0))
+      if (ageYear > 0 || ageMonth > 0) {
+        if (e.target.value <= 30) {
+          setAgeDay(e.target.value)
+          calculateDOBByDay(e)
+          if (ageMonth <= 36 && e.target.value <= 90) {
+            ageMonth <= 36 && e.target.value <= 90 ? ageDay : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
+              setOpen(true), setAgeDay(0))
+          }
+        }
+        else {
+          setTitleDatavalue("Day(s) should not be more then 30"),
+            setOpen(true)
+        }
       }
-
+      else {
+        setAgeDay(e.target.value)
+        calculateDOBByDay(e)
+        if (ageMonth <= 36 && e.target.value <= 90) {
+          ageMonth <= 36 && e.target.value <= 90 ? ageDay : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
+            setOpen(true), setAgeDay(0))
+        }
+      }
 
     } else {
       setTitleDatavalue("Days should not be more then 90"),
@@ -2511,28 +2544,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setInputValueForInsurance('')
     //setKey(Date.now());
     //setSchemaData([]);
-   
+
     setSelectedSponsor('')
-  
-      //setOptions([]);
-  
-      employerNameId.name = "";
-      employerNameId.id = "";
 
-      let tempSchemaData = { ...schemaData };
-      tempSchemaData.employerInfo.employerName = "";
-      tempSchemaData.employerInfo.employerId = "";
-      tempSchemaData.employerInfo.employeeId = "";
-      tempSchemaData.employerInfo.insurance = "";
-      tempSchemaData.employerInfo.documents = [];
-      console.log(tempSchemaData,'tempSchemaData after clear data')
-      setSchemaData(tempSchemaData);
+    //setOptions([]);
 
-      // let tempSchemaData = { ...schemaData };
-      // employerInfo.documents = [];
-      // setEmployerInfo(employerInfo);
-      // tempSchemaData.employerInfo = employerInfo;
-      // setSchemaData(tempSchemaData);
+    employerNameId.name = "";
+    employerNameId.id = "";
+
+    let tempSchemaData = { ...schemaData };
+    tempSchemaData.employerInfo.employerName = "";
+    tempSchemaData.employerInfo.employerId = "";
+    tempSchemaData.employerInfo.employeeId = "";
+    tempSchemaData.employerInfo.insurance = "";
+    tempSchemaData.employerInfo.documents = [];
+    console.log(tempSchemaData, 'tempSchemaData after clear data')
+    setSchemaData(tempSchemaData);
+
+    // let tempSchemaData = { ...schemaData };
+    // employerInfo.documents = [];
+    // setEmployerInfo(employerInfo);
+    // tempSchemaData.employerInfo = employerInfo;
+    // setSchemaData(tempSchemaData);
   }
 
 
@@ -6529,7 +6562,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <input
                             type="file"
                             ref={itemInfoEndRef}
-        
+
                             className="hidden h-6 -mt-1"
                             onChange={(e) => uploadDocuments(e)}
                           />
