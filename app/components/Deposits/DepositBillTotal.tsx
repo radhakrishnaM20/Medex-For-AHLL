@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Sku_Type } from "../../models/MedexSku";
 import Modal from "../Billing/Modal";
 import TransactionHistory from "../Billing/TransactionHistory";
+import { useRouter } from "next/router";
 export default function BillTotal({
   inclAmt,
   tableItemData,
@@ -13,8 +14,12 @@ export default function BillTotal({
   mappedItems,
   selectedOrderItems,
 }: any) {
+
+  const router=useRouter()
   const [showModel, setShowModel] = useState(false);
   const [inc, setInc] = useState(inclAmt);
+  console.log(router,'router path')
+  const isDepositToOrder=router?.pathname==="/Deposits/depositToOrder" ? true : false
   console.log(tableItemData, "apiSchemaData in bill total");
   console.log(inclAmt, "amttt");
   let totalBillAmount = 0;
@@ -99,6 +104,7 @@ export default function BillTotal({
     
     console.log("totalBillAmount3",selectedOrderItems, totalBillAmount);
   }
+
 
   let inclusionAmount;
   const getTotalAmount = () => {
@@ -186,33 +192,35 @@ export default function BillTotal({
             </dd>
           </div>
 
-          
+          {isDepositToOrder && selectedOrderItems?.length ? 
           <div className="px-4 py-5 sm:p-6">
-            <dt className="text-base font-normal text-gray-900">
-              Availing Deposit Amount
-            </dt>
-            <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
-              <div className="flex items-baseline text-2xl font-semibold">
-                <span className="mr-2 text-sm font-medium text-gray-500">
-                  INR
-                </span>
-                {inclAmt > 0 
-                  ? Math.round(inclAmt)
-                  : totalBillAmount
-                  ? Math.round(totalBillAmount)
-                  : apiSchemaData?.serviceAmount}
-                  {/* {apiSchemaData?.[0]?.price} */}
+          <dt className="text-base font-normal text-gray-900">
+            Availing Deposit Amount
+          </dt>
+          <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+            <div className="flex items-baseline text-2xl font-semibold">
+              <span className="mr-2 text-sm font-medium text-gray-500">
+                INR
+              </span>
+              {inclAmt > 0 
+                ? Math.round(inclAmt)
+                : totalBillAmount
+                ? Math.round(totalBillAmount)
+                : apiSchemaData?.serviceAmount}
+                {/* {apiSchemaData?.[0]?.price} */}
 
-                  {/* {inclAmt > 0 
-                  ? Math.round(inclAmt)
-                  : totalBillAmount
-                  ? Math.round(totalBillAmount)
-                  : tableItemData?.[0]?.netValue} */}
-                  {console.log("for total amount", tableItemData?.[0]?.netValue)}
+                {/* {inclAmt > 0 
+                ? Math.round(inclAmt)
+                : totalBillAmount
+                ? Math.round(totalBillAmount)
+                : tableItemData?.[0]?.netValue} */}
+                {console.log("for total amount", tableItemData?.[0]?.netValue)}
 
-              </div>
-            </dd>
-          </div>
+            </div>
+          </dd>
+        </div>
+          : null}
+          
 
           <div>
             <div className="px-4 py-5 sm:p-6">
