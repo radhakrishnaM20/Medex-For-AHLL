@@ -6729,9 +6729,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           </div>
           
 
-        {((schemaData?.appUserInfo?.firstName && schemaData?.appUserInfo?.lastName) || (schemaData?.appUserInfo?.title == "Baby") ) ? 
-        
-        
+        {((schemaData?.appUserInfo?.firstName && schemaData?.appUserInfo?.lastName) 
+        || 
+        (schemaData?.appUserInfo?.title == "Baby") ) 
+
+          ? 
             
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="-mb-3">
@@ -6837,7 +6839,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           target="_blank"
                           rel="noreferrer"
                         >
-
                         </a>
                         <button
                           onClick={() => setPatientConsentModal(true)}
@@ -6863,12 +6864,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </a>
                         </div> : null   } */}
             </div>
-          </div> 
-          
-          
-          
+          </div>   
+
           : 
-          
+
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="-mb-3">
               <div className="md:col-span-1 lg:-mt-6">
@@ -6878,18 +6877,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                 </h3>
               </div>
               <h4 className="text-sm font-medium py-2  text-red-700">
-              Please enter your First Name and Last Name to give consent!
+              Please enter your First Name and Last Name to give consent...
               </h4>
-             
             </div>
-          </div>
-
-          
-          }
+          </div>          
+        }
          
-
-
-
 
           <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-2">
             <div className="md:grid md:grid-cols-3 md:gap-3">
@@ -6940,8 +6933,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
-
-
 
 
           <div className="pb-4 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex mb-8">
