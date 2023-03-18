@@ -88,6 +88,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [babyField, setBabyField] = useState<any>(false);
   const [sponsorField, setSponsorField] = useState<any>();
   const [inputValueForEmpId, setInputValueForEmpId] = useState("");
+  const [inputValueForInsurance,setInputValueForInsurance] = useState("")
 
   const [disabled, setDisabled] = useState(
     router?.query?.prismUHId ? true : false
@@ -123,11 +124,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [isDateAuthentic, setIsDateAuthentic] = useState(false);
-  const [options, setOptions] = useState([
-    { insuranceName: "Max Life Insurance", id: "234324" },
-    { insuranceName: "Aegon Life Insurance", id: "2342342" },
-    { insuranceName: "Bharti Axa Life Insurance", id: "2342343" },
-  ]);
+  // const [options, setOptions] = useState([
+  //   { insuranceName: "Max Life Insurance", id: "234324" },
+  //   { insuranceName: "Aegon Life Insurance", id: "2342342" },
+  //   { insuranceName: "Bharti Axa Life Insurance", id: "2342343" },
+  // ]);
   const [selectedAddress, setSelectedAddress] = useState<any>({
     pincode: "",
     area: ""
@@ -813,10 +814,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         MedexRegistrationStatus.NOT_REQUIRED;
     }
 
-    if (schemaData.appUserInfo.fdeFeedback) {
+    if (schemaData?.appUserInfo?.fdeFeedback) {
       fdeFeedback = schemaData.appUserInfo.fdeFeedback
     }
-    if (schemaData.appUserInfo.consentFormUrl) {
+    if (schemaData?.appUserInfo?.consentFormUrl) {
       consentFormUrl = schemaData.appUserInfo.consentFormUrl
     }
 
@@ -1198,6 +1199,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   console.log(salutionsTitles, "salutaionssalutaions");
 
   const employerIdInfo = (e: any) => {
+    setDeleteSponsor(false)
     setSponsorsDetails(e);
     console.log(e, "thdfdvvvvbdg")
     setSelectedSponsor(e.employerName);
@@ -1363,6 +1365,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       employerNameId.name = schemaData?.employerInfo?.employerName;
       employerNameId.id = schemaData?.employerInfo?.employerId;
       generalDetails.dobInEpoch = tempSchemaData?.appUserInfo?.dobInEpoch;
+
+      setInputValueForEmpId(schemaData?.employerInfo?.employeeId)
+      setInputValueForInsurance(schemaData?.employerInfo?.insurance);
+      
 
       reset({
         title: editStatus === "true" ? schemaData?.appUserInfo?.title : null,
@@ -2006,11 +2012,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     { tpaName: "Raksha Health Insurance TPA Pvt. Ltd." },
     { tpaName: "Vidal Health Insurance TPA Pvt. Ltd." },
   ];
-  // let insuranceData = [
-  //   { insuranceName: "Max Life Insurance", id: "234324" },
-  //   { insuranceName: "Aegon Life Insurance", id: "2342342" },
-  //   { insuranceName: "Bharti Axa Life Insurance", id: "2342343" },
-  // ];
+  let insuranceData = [
+    { insuranceName: "Max Life Insurance", id: "234324" },
+    { insuranceName: "Aegon Life Insurance", id: "2342342" },
+    { insuranceName: "Bharti Axa Life Insurance", id: "2342343" },
+  ];
 
   const onSelectEmployeeSponsor = (item: any) => {
     setSelectedSponsor(item);
@@ -2497,28 +2503,36 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [key, setKey] = useState(Date.now());
 
   const clearData = () => {
-  
+    deleteDoc(schemaData?.employerInfo.documents);
+    setDeleteDocStatus(true);
+    setemployeeNumberRequired(false);
+    setDeleteSponsor(true);
     setInputValueForEmpId('')
-    setKey(Date.now());
-    setSchemaData([]);
+    setInputValueForInsurance('')
+    //setKey(Date.now());
+    //setSchemaData([]);
    
     setSelectedSponsor('')
   
-      setOptions([]);
+      //setOptions([]);
   
-    // employerNameId.name = "";
-    //   employerNameId.id = "";
+      employerNameId.name = "";
+      employerNameId.id = "";
 
-    //   let tempSchemaData = { ...schemaData };
-    //   tempSchemaData.employerInfo.employerName = "";
-    //   tempSchemaData.employerInfo.employerId = "";
-    //   tempSchemaData.employerInfo.employeeId = "";
-    //   tempSchemaData.employerInfo.insurance = "";
-    //   console.log(tempSchemaData,'tempSchemaData after clear data')
-    //   setSchemaData(tempSchemaData);
+      let tempSchemaData = { ...schemaData };
+      tempSchemaData.employerInfo.employerName = "";
+      tempSchemaData.employerInfo.employerId = "";
+      tempSchemaData.employerInfo.employeeId = "";
+      tempSchemaData.employerInfo.insurance = "";
+      tempSchemaData.employerInfo.documents = [];
+      console.log(tempSchemaData,'tempSchemaData after clear data')
+      setSchemaData(tempSchemaData);
 
-
-
+      // let tempSchemaData = { ...schemaData };
+      // employerInfo.documents = [];
+      // setEmployerInfo(employerInfo);
+      // tempSchemaData.employerInfo = employerInfo;
+      // setSchemaData(tempSchemaData);
   }
 
 
@@ -6365,15 +6379,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="insurance"
                             name="insurance"
-                          
+                            onChangeCapture={(e) => setInputValueForInsurance(e.target.value)}
                             autoComplete="insurance"
+                            value={inputValueForInsurance}
                             className="block w-full h-6 -mt-1 border-0 p-0 text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden>{"Select"}</option>
-                            <option value="none">None</option>
-                            {options.map(option => (
-                              <option key={option.id} value={option.id}>
-                                {option.insuranceName}
+                            {insuranceData.map(insuranceData => (
+                              <option key={insuranceData.id} value={insuranceData.id}>
+                                {insuranceData.insuranceName}
                               </option>
                             ))}
                           </select>
@@ -6383,6 +6397,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
+                    {console.log(employeeNumberRequired, "employeeNumberRequired")}
                     {employeeNumberRequired ? <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="EmployeeId"
@@ -6396,11 +6411,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             type="text"
                             name="EmployeeId"
+                            required
                             id="EmployeeId"
                             placeholder="EmployeeId"
                             autoComplete="EmployeeId"
                             value={inputValueForEmpId}
-                            onChange={(e) => setInputValueForEmpId(e.target.value)}
+                            onChangeCapture={(e) => setInputValueForEmpId(e.target.value)}
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
@@ -6434,7 +6450,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               name="EmployeeId"
                               id="EmployeeId"
                               value={inputValueForEmpId}
-                              onChange={(e) => setInputValueForEmpId(e.target.value)}
+                              onChangeCapture={(e) => setInputValueForEmpId(e.target.value)}
                               placeholder="EmployeeId"
                               autoComplete="EmployeeId"
                               className="block h-6 -mt-1 w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -6469,6 +6485,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 }
                                 target="_blank"
                                 rel="noreferrer"
+
                               >
                                 {schemaData?.employerInfo.documents?.[0]?.name}
                               </a>

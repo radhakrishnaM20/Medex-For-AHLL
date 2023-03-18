@@ -9,8 +9,8 @@ import patientDepositService from "../../services/patientDeposit.service";
 import Router from "next/router";
 
 const PatientDeposit = ({ medexUser }: any) => {
-    
-    
+
+
 
     //===============State Declaration Starts ==================//
 
@@ -32,6 +32,14 @@ const PatientDeposit = ({ medexUser }: any) => {
         (state: any) => state.loggedInUserInfo
     );
 
+
+    const amountValidationHandler = async (e: any) => {
+        var regex = /^[0-9]*$/;
+        let isValid = regex.test(e.target.value);
+        if(isValid){
+            setPatientDepositTransferAmount(e.target.value);
+        }
+    }
     //===============getting patient deposit data and patient Data  Handler Fucntion Starts {Running in UseEffect} ==================//
     const patientDepositHandler = async () => {
         if (medexUser?.appUserId) {
@@ -45,8 +53,8 @@ const PatientDeposit = ({ medexUser }: any) => {
 
     //===============Creating new patient deposit  Handler Fucntion Starts ==================//
     const createPatientDepositHandler = async () => {
-         const patientDepositFilter: any = await patientDepositService.getPatientDepositByAppUserId(medexUser?.appUserId).then((res: any) => {
-        } );
+        const patientDepositFilter: any = await patientDepositService.getPatientDepositByAppUserId(medexUser?.appUserId).then((res: any) => {
+        });
 
         if (patientDepositFilter?.data?.singlePatientDepositData === null || patientDepositFilter?.data?.singlePatientDepositData === undefined) {
             try {
@@ -100,7 +108,7 @@ const PatientDeposit = ({ medexUser }: any) => {
     const paymentOrderCreate = {
         clientId: medexUser?.appUserId,
         facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
-        orderRefId: patientDepositData?.data?.singlePatientDepositData?.patientDepositId, 
+        orderRefId: patientDepositData?.data?.singlePatientDepositData?.patientDepositId,
         lineItems: PatientDepositDetails,
         successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
         failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
@@ -146,12 +154,12 @@ const PatientDeposit = ({ medexUser }: any) => {
     const patientDepositRechargehandler = async () => {
         createPaymentOrder();
     }
-    
-    const routeHandler = () => {       
+
+    const routeHandler = () => {
         Router.push({
             pathname: "../billing/patientDepositHistory/",
             query: { appUserId: medexUser?.appUserId },
-          });
+        });
     }
 
     //===============patient deposit Add Money Handler Fucntion Ends ==================//
@@ -192,15 +200,15 @@ const PatientDeposit = ({ medexUser }: any) => {
 
                         {/****************** Choose Options Starts  ***************/}
                         {/* {flag ? */}
-                            <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-80 mx-3">
-                                <div className="grid grid-cols-1">
-                                    <div className="flex text-center">
-                                        <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3 mr-2" onClick={(e) => setFalgForAmount(true)}>Deposit Amount</button>
-                                        <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3" onClick={() => routeHandler()}> View History </button>
-                                    </div>
+                        <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-80 mx-3">
+                            <div className="grid grid-cols-1">
+                                <div className="flex text-center">
+                                    <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3 mr-2" onClick={(e) => setFalgForAmount(true)}>Deposit Amount</button>
+                                    <button className="bg-white shadow overflow-hidden sm:rounded-lg p-3" onClick={() => routeHandler()}> View History </button>
                                 </div>
-                            </section> 
-                            {/* : "" */}
+                            </div>
+                        </section>
+                        {/* : "" */}
                         {/* } */}
                         {/****************** Choose Options Ends  ***************/}
 
@@ -216,13 +224,15 @@ const PatientDeposit = ({ medexUser }: any) => {
                                                 type="number"
                                                 name="amount"
                                                 id="amount"
-                                                onChange={(e) => setPatientDepositTransferAmount(e.target.value)}
+                                                min={0}
+                                                max={9999999999}
+                                                onChange={(e) => amountValidationHandler(e)}
                                                 className="shadow-sm py-3 mr-3 focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                                                 placeholder="Amount"
                                             />
                                         </div>
                                     </div>
-                                    <div className = "flex items-center">
+                                    <div className="flex items-center">
                                         <button
                                             onClick={patientDepositRechargehandler}
                                             type="button"
@@ -236,7 +246,7 @@ const PatientDeposit = ({ medexUser }: any) => {
 
                             </div> : ""
                         }
-                        
+
                         {/* <div>
 
                             <Loader />
