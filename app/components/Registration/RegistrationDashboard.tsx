@@ -1199,6 +1199,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   console.log(salutionsTitles, "salutaionssalutaions");
 
   const employerIdInfo = (e: any) => {
+    setDeleteSponsor(false)
     setSponsorsDetails(e);
     console.log(e, "thdfdvvvvbdg")
     setSelectedSponsor(e.employerName);
