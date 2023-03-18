@@ -409,10 +409,14 @@ export const SearchCommandPalette = ({
                                             className="h-6 w-6 flex-none rounded-full"
                                           />
                                           <span className="ml-3 flex-auto break-all">
-                                            {person?.fullName ? (person?.title + " " + person?.fullName) :
-                                              person?.middleName === undefined ? person?.title + " " + person?.firstName +
+                                            {person?.fullName ? (person?.title ===undefined?person?.fullName:person?.title + " " + person?.fullName) :
+                                              person?.middleName === undefined ?person?.title ===undefined?person?.firstName +
+                                              " " +
+                                              person?.lastName: person?.title + " " + person?.firstName +
                                                 " " +
-                                                person?.lastName : person?.title + " " + person?.firstName +
+                                                person?.lastName : person?.title ===undefined?person?.firstName +
+                                                " " + person?.middleName + " " +
+                                              person?.lastName:person?.title + " " + person?.firstName +
                                                 " " + person?.middleName + " " +
                                               person?.lastName}
                                           </span>
@@ -577,10 +581,14 @@ export const SearchCommandPalette = ({
                                 />{" "}
                                 <applet></applet>
                                 <h2 className="mt-3 font-semibold text-gray-900">
-                                  {activeOption?.fullName ? activeOption?.title + " " + activeOption?.fullName :
-                                    activeOption?.middleName ? activeOption?.title + " " + activeOption?.firstName +
+                                  {activeOption?.fullName ?activeOption?.title===undefined?activeOption?.fullName :activeOption?.title + " " + activeOption?.fullName  :
+                                    activeOption?.middleName ?activeOption?.title===undefined?activeOption?.firstName +
+                                    " " +
+                                    activeOption?.lastName :activeOption?.title + " " + activeOption?.firstName +
                                       " " +
-                                      activeOption?.lastName : activeOption?.title + " " + activeOption?.firstName +
+                                      activeOption?.lastName :activeOption?.title===undefined?activeOption?.firstName +
+                                      " " + activeOption?.middleName + " " +
+                                    activeOption?.lastName: activeOption?.title + " " + activeOption?.firstName +
                                       " " + activeOption?.middleName + " " +
                                     activeOption?.lastName}
                                 </h2>
