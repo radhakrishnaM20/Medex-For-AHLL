@@ -2270,24 +2270,21 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     // e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 14 && ageMonth <= 11 && ageDay <= 31  ) ? ageYear : (setTitleDatavalue("Years should not be more then 15 or Future dates are not allowed"),
     //   setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
-    if (ageYear > 0 ) {
-      if (e.target.value <= 15) {
+
+      if (e.target.value < 15) {
         setAgeYear(e.target.value)
-        calculateDOBByDay(e)
-        if (ageMonth <= 36 && e.target.value <= 90) {
-          ageMonth <= 36 && e.target.value <= 90 ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not exceed 15 years"),
-            setOpen(true), setAgeDay(0))
+        calculateDOBByYear(e)
+        if (ageYear <= 15 && ageMonth <= 36 && e.target.value <= 90) {
+          ageYear <= 15 && ageMonth <= 36 && e.target.value <= 90 ? ageYear : (setTitleDatavalue("All Combination of Year Month and Day should not exceed 15 years"),
+            setOpen(true), setAgeYear(0))
         }
       }
       else {
-        setTitleDatavalue("Day(s) should not be more then 30"),
+        setTitleDatavalue("Day(s) should not be more then 15"),
           setOpen(true)
       }
-    }
-    else {
-      setTitleDatavalue("Year should not be more then 15"),
-        setOpen(true)
-    }
+  
+    
   
 
   }
