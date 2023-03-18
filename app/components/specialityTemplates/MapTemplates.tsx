@@ -5,11 +5,11 @@ import ordersService from "../../services/orders.service";
 import { useEffect, useState } from "react";
 import { ahllServiceTypes } from "../../models/MedexOrder";
 import skuservice from "../../services/sku.service";
-import { ChevronDownIcon, CheckIcon } from "@heroicons/react/outline";
-import { Combobox } from "@headlessui/react";
+// import { ChevronDownIcon, CheckIcon } from "@heroicons/react/outline";
+// import { Combobox } from "@headlessui/react";
 import Loader from "../Billing/Loader";
-import { ItemType } from "antd/lib/menu/hooks/useItems";
 import MedexCombobox from "../../utilities/combobox";
+import AlertMesseages from "../Billing/AlertMesseages";
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -134,13 +134,15 @@ export const MapTemplates = () => {
   // console.log(selectedTemplates, "selectedTemplates");
 
   const deleteTemplateHandler = (template: any) => {
-    console.log("delete check", selectedTemplates, template)
-    const deletedTemplates = selectedTemplates?.templateInfo?.filter((temp: any) =>
-      temp.templateId !== template?.templateId)
+    setLoading(true)
+    console.log("delete check", selectedTemplates,template)
+    const deletedTemplates = selectedTemplates?.templateInfo?.filter((temp:any) => 
+    temp.templateId !== template?.templateId)
     selectedTemplates.templateInfo = deletedTemplates
     setSelectedTemplates(selectedTemplates)
-    alert("hi")
+    setLoading(false)
   }
+
   console.log("deleted temps", selectedTemplates)
 
   const mapTemplateHandler = async () => {
@@ -302,6 +304,13 @@ export const MapTemplates = () => {
             )}
           </tbody>
         </table>
+      </div>
+
+      <div>
+        <AlertMesseages 
+        message={alertMessage} 
+        open={open} 
+        setOpen={setOpen}/>
       </div>
     </div>
   );
