@@ -2497,6 +2497,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [key, setKey] = useState(Date.now());
 
   const clearData = () => {
+    setemployeeNumberRequired(false);
   
     setInputValueForEmpId('')
     setKey(Date.now());
@@ -6400,7 +6401,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             placeholder="EmployeeId"
                             autoComplete="EmployeeId"
                             value={inputValueForEmpId}
-                            onChange={(e) => setInputValueForEmpId(e.target.value)}
+                            onChangeCapture={(e) => setInputValueForEmpId(e.target.value)}
                             className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           />
                         )}
