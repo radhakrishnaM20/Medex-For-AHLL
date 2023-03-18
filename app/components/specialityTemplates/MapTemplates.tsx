@@ -156,14 +156,13 @@ export const MapTemplates = () => {
 
   const mapTemplateHandler =  async () => {
     console.log("assigning templates", selectedTemplates);
-    selectedTemplates?.map((temp: any) => (
+   
        ordersService.assignTemplatesToTest(selectedTemplates).then((res) =>
       {
         console.log("assigning templates111", res)
-        temp.templateAssignId = res?.templateAssign
         return;
       }
-      )))
+      )
     
   };
 
