@@ -5,11 +5,11 @@ import ordersService from "../../services/orders.service";
 import { useEffect, useState } from "react";
 import { ahllServiceTypes } from "../../models/MedexOrder";
 import skuservice from "../../services/sku.service";
-import { ChevronDownIcon, CheckIcon } from "@heroicons/react/outline";
-import { Combobox } from "@headlessui/react";
+// import { ChevronDownIcon, CheckIcon } from "@heroicons/react/outline";
+// import { Combobox } from "@headlessui/react";
 import Loader from "../Billing/Loader";
-import { ItemType } from "antd/lib/menu/hooks/useItems";
 import MedexCombobox from "../../utilities/combobox";
+import AlertMesseages from "../Billing/AlertMesseages";
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -22,6 +22,8 @@ export const MapTemplates = () => {
   const [loading, setLoading] = useState(false);
   const [templateBydeptId, setTemplateByDeptId] = useState([]);
   const [filterTemplateList, setFilterTemplateList] = useState<any>();
+  const [alertMessage, setAlertMessage] = useState("");
+  const [open, setOpen] = useState(false)
   const [selectedTemplates, setSelectedTemplates] = useState({
     templateAssignId: "",
     testId: "",
@@ -109,7 +111,22 @@ export const MapTemplates = () => {
   };
 
   const selectedTemplateHandler = (item: any) => {
-    console.log(item, "selected template");
+    // for checking duplicates 
+
+    // console.log(item,selectedTemplates,template, "selected template1111");
+    // const template = selectedTemplates?.templateInfo?.find((res: any) => {
+    // res?.templateId === item?.templateId
+    // })
+    // if(template){
+    // console.log(item,selectedTemplates,template, "selected template");
+    // setAlertMessage("Template is already exists...!")
+    // setOpen(true);
+    // return;
+    // }
+    // else{
+      
+    console.log(item,selectedTemplates,template, "selected template222");
+    setLoading(true)
     selectedTemplates.departmentInfo = item?.departmentInfo;
     let templateInfoSchema = {
       templateId: item?.templateId,
@@ -119,16 +136,20 @@ export const MapTemplates = () => {
     selectedTemplates.templateInfo.push(templateInfoSchema);
     selectedTemplates.changeLog = item?.changeLog;
     setSelectedTemplates(selectedTemplates);
+    setLoading(false)
+    // }
   };
 
   const deleteTemplateHandler = (template: any) => {
+    setLoading(true)
     console.log("delete check", selectedTemplates,template)
     const deletedTemplates = selectedTemplates?.templateInfo?.filter((temp:any) => 
     temp.templateId !== template?.templateId)
     selectedTemplates.templateInfo = deletedTemplates
     setSelectedTemplates(selectedTemplates)
-    alert("hi")
+    setLoading(false)
   }
+
   console.log("deleted temps", selectedTemplates)
 
   const mapTemplateHandler = async () => {
@@ -372,12 +393,13 @@ export const MapTemplates = () => {
                   </td>
                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {temp?.templateName}
+                    {console.log("tempxxxx", temp)}
                   </td>
                   <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
                     <div className="flex">
                       <div
                         className="space-x-3 space-y-3"
-                        onClick={(template: any) => deleteTemplateHandler(temp)}
+                        onClick={(temp: any) => deleteTemplateHandler(temp)}
                       >
                         <div
                           className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -417,6 +439,13 @@ export const MapTemplates = () => {
             )}
           </tbody>
         </table>
+      </div>
+
+      <div>
+        <AlertMesseages 
+        message={alertMessage} 
+        open={open} 
+        setOpen={setOpen}/>
       </div>
     </div>
   );
