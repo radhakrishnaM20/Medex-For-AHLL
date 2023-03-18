@@ -743,6 +743,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       firstName: e.firstName,
       lastName: e.lastName,
       middleName: e.middleName,
+      fullName: e.middleName === undefined ? e.firstName + " " + e.lastName : e.firstName + " " + e.middleName + " " + e.lastName,
       babyOf: e.babyOf,
       age: ageYear,
       ageDay: ageDay,
@@ -1777,7 +1778,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setAgeYear(0);
     setAgeMonth(0);
     setAgeDay(0);
-    dateValue=null;
+    dateValue = null;
   };
   let isValid;
   let aadharArray: any;
@@ -2348,7 +2349,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const AgeValidationFunForBabyMonth = (e: any) => {
     setOpen(false)
     if (e.target.value <= 36) {
-      if(ageDay>31){
+      if (ageDay > 31) {
         setAgeDay(0);
       }
       if (ageYear > 0) {
