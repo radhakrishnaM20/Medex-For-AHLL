@@ -270,7 +270,6 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplatesList}?${filter}`
     })
   }
-
   getTemplateByDeptId(deptId : any){
     return axios({
       method: HTTP_METHODS.GET,
@@ -283,6 +282,12 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.assignTemplatesToTest}`,
       data
     });
+  }
+  getTemplatesByTest(testId: any){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateAssignedToTest}?testId=${testId}`
+    })
   }
 
 }
