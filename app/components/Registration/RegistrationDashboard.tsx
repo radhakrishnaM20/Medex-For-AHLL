@@ -3413,7 +3413,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                        setAgeYear(e.target.value),
                                       // (e)=>AgeValidationFunForBaby(e)
                                       (e.target.value) <= 14  ? (setAgeYear(e.target.value),
-                                        calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 15"),
+                                        calculateDOBByYear(e),e.target.value>0?((ageMonth>11?setAgeMonth(0):ageMonth),(ageDay>31?setAgeDay(0):ageDay)):0) : (setTitleDatavalue("Years should not be more then 15"),
                                           setOpen(true))
                                      }
                                   }
@@ -3547,7 +3547,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     id="age"
                                     onChange={(e: any) => {
                                       (e.target.value) <= 125 ? (setAgeYear(e.target.value),
-                                        calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
+                                        calculateDOBByYear(e),e.target.value>0?((ageMonth>11?setAgeMonth(0):ageMonth),(ageDay>31?setAgeDay(0):ageDay)):0) : (setTitleDatavalue("Years should not be more then 125"),
                                           setOpen(true))
                                     }}
 
@@ -3696,7 +3696,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     id="age"
                                     onChange={(e: any) => {
                                       e.target.value <= 125 ? (setAgeYear(e.target.value),
-                                        calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
+                                        calculateDOBByYear(e),e.target.value>0?((ageMonth>11?setAgeMonth(0):ageMonth),(ageDay>31?setAgeDay(0):ageDay)):0) : (setTitleDatavalue("Years should not be more then 125"),
                                           setOpen(true))
                                     }}
                                     className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
