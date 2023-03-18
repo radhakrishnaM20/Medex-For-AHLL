@@ -238,20 +238,20 @@ console.log(estimateData,`estimateData`)
       <div className="m-2 pl-3 bg-white">
         <div className="flex justify-between">
           <img
-            className="h-24 lg:-ml-16"
+            className="h-20"
             src={headerPref?.preferenceInfo?.leftHeaderLogo}
           />
           <img
-            className="w-64 h-24 lg:-mr-10"
+            className="w-64 h-20 "
             src={headerPref?.preferenceInfo?.rightHeaderLogo}
           />
         </div>
         <div className="border border-gray-900"></div>
         <div className="flex flex-col">
           <div className="flex-col ">
-            <div className="absolute  h-4 w-4  scale-50">
+            <div className="absolute  h-2 w-2  scale-50">
               <Barcode
-                option={"height:50"}
+                //option={"height:50"}
                 value={estimateData?.customerInfo?.appUserDisplayId}
               />
             </div>
@@ -357,8 +357,8 @@ console.log(estimateData,`estimateData`)
             </div>
           </div>
           <div>
-            <table className="w-full mt-3">
-              <thead className=" border-t-2 border-b-2 border-gray-800">
+            <table className=" w-full mt-3">
+              <thead className=" w-full border-t-2 border-b-2 border-gray-800">
                 <tr>
                   <th className="font-semibold font-serif text-xs pt-1">#</th>
                   <th className="  font-semibold text-xs font-serif">
@@ -370,7 +370,7 @@ console.log(estimateData,`estimateData`)
                   <th className=" font-semibold text-xs font-serif">
                     SAC Code
                   </th>
-                  <th className=" font-semibold text-xs font-serif">
+                  <th className=" text-right font-semibold text-xs font-serif">
                     Unit Price
                   </th>
                   <th className=" font-semibold text-xs font-serif">
@@ -378,7 +378,7 @@ console.log(estimateData,`estimateData`)
                   </th>
                   {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                  <th className=" font-semibold text-xs font-serif">
+                  <th className=" text-right font-semibold text-xs font-serif">
                     Discount Amount
                   </th>
                   )}
@@ -386,17 +386,17 @@ console.log(estimateData,`estimateData`)
                       MedexOrderType.CORPORATE_AGREEMENT ? (
                       <th
                         scope="col"
-                        className=" font-semibold text-xs font-serif"
+                        className="text-right font-semibold text-xs font-serif"
                       >
                         Sponsored Amount (Percent)
                       </th>
                     ) : null}
-                  <th className=" font-semibold text-xs font-serif">
+                  <th className=" text-right font-semibold text-xs font-serif">
                   Gross Value
                   </th>
                   
-                  <th className=" font-semibold text-xs font-serif">Tax</th>
-                  <th className=" font-semibold text-xs font-serif">
+                  <th className=" text-right font-semibold text-xs font-serif">Tax</th>
+                  <th className="text-right font-semibold text-xs font-serif">
                     Net Value
                   </th>
                 </tr>
@@ -410,7 +410,7 @@ console.log(estimateData,`estimateData`)
                     <td className=" text-xs text-center font-serif">
                     {item?.departmentInfo?.departmentName
                         ? item?.departmentInfo?.departmentName
-                        : item?.careProviderInfo?.specialityInfo?.specialityName || "Registration"}
+                        : item?.careProviderInfo?.specialityInfo?.specialityName ||  item?.inclusions?.[0]?.departmentInfo?.departmentName || "Registration"}
                     </td>
                     <td className="break-all text-xs text-center font-serif">
                       {item?.itemName ? item?.itemName : "--"}
@@ -418,7 +418,7 @@ console.log(estimateData,`estimateData`)
                     <td className="text-center flex-start pt-3 text-xs font-serif">
                       {item?.group?.sacNumber ? item?.group?.sacNumber : "--"}
                     </td>
-                    <td className="pt-3 text-center text-xs font-serif">
+                    <td className="pt-3 text-right text-xs font-serif">
                       {item?.unitPrice ? item?.unitPrice : "--"}
                     </td>
                     <td className="pt-3 text-center text-xs font-serif">
@@ -427,27 +427,27 @@ console.log(estimateData,`estimateData`)
                   
                     {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null :(
-                    <td className="text-center  pt-3 text-xs font-serif">
+                    <td className="text-right  pt-3 text-xs font-serif">
                         {item?.discountInfo?.discount ? Math.round(item?.price - item?.priceAfterDiscount) : "--"}
                     </td>
                       )}
                     {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <td className="text-center  pt-3 text-xs font-serif">
+                        <td className="text-right  pt-3 text-xs font-serif">
                         {item?.sponsorshipAmount}<span>({item?.sponsorshipInfo?.sponsorship}%)</span>
                         </td> 
                       ): null
                       }
-                        <td className="pt-3 text-center text-xs font-serif">
+                        <td className="pt-3 text-right text-xs font-serif">
                       {item?.unitPrice * item?.quantity
                         ? (Math.round(item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price))
                         : "--"}
                     </td>
-                    <td className="text-center pt-3 text-xs font-serif">
+                    <td className="text-right pt-3 text-xs font-serif">
                     
                       {(item?.taxAfterDiscount? Math.round(item?.taxAfterDiscount) : "--")}
                     </td>
-                    <td className="pt-3 text-center text-xs font-serif">
+                    <td className="pt-3 text-right text-xs font-serif">
                     {item?.totalAfterDiscount>=0
                                 ? Math.round(item.totalAfterDiscount)
                                 : item?.netValue
@@ -538,8 +538,8 @@ console.log(estimateData,`estimateData`)
                     {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                   </div>
                   <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                    {estimateData?.totalAfterDiscount - localTotalPaidAmount
-                      ? estimateData?.totalAfterDiscount - localTotalPaidAmount
+                    {estimateData?.customerToPay
+                      ? estimateData?.customerToPay
                       : "--"}
                   </div>
                 </div>

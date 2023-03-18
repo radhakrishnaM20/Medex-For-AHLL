@@ -166,6 +166,8 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
   
   console.log(invoiceData, "invoiceData");
 
+  let localTotalPaidAmount;
+
   let date, month, year;
 
   date = new Date().getDate();
@@ -214,8 +216,20 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
   };
 
 
-  const classNameForPrint = "text-center text-xs text font-serif";
-  const classNameForDownload = "text-left text-xs text font-serif";
+  const classNameForPrint = "text-right text-xs text font-serif";
+  const classNameForDownload = "text-right text-xs text font-serif";
+
+  if (cashPdfData?.payments) {
+    localTotalPaidAmount = cashPdfData?.payments?.reduce(
+      (accumulator: any, item: any) => {
+        return Number(accumulator) + Number(item?.paymentAmount / 100);
+      },
+      0
+    );
+  }
+
+  console.log(localTotalPaidAmount, "localTotalPaidAmount")
+
 
   return (
     <>
@@ -423,18 +437,18 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
             {/* ))} */}
           </div>
           <div>
-            <table className="w-full table-auto lg:mt-4">
-              <thead className="p-4 border-t-2 border-b-2 border-gray-800">
+            <table className="w-full  lg:mt-4">
+              <thead className="border-t-2 border-b-2 border-gray-800">
                 <tr>
-                  <th className="font-serif font-semibold text-xs">#</th>
-                  <th className="font-semibold text-xs font-serif">
+                  <th className="font-serif text-right font-semibold text-xs">#</th>
+                  <th className="font-semibold text-right text-xs font-serif">
                     Payment Date
                   </th>
-                  <th className="font-semibold text-xs font-serif">Receipt No.</th>
-                  <th className="font-semibold text-xs font-serif">
+                  <th className="font-semibold text-right text-xs font-serif">Receipt No.</th>
+                  <th className="font-semibold text-right text-xs font-serif">
                     Payment Mode
                   </th>
-                  <th className="font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold text-xs font-serif">
                     Paid Amount
                   </th>
                 </tr>
@@ -510,8 +524,14 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
               <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">
                 Total After Discount
               </div>
+              <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">
+                Total Amount Paid
+              </div>
             </div>
             <div className="ml-2">
+              <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
+                :
+              </div>
               <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
                 :
               </div>
@@ -538,6 +558,11 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
                   ? cashPdfData?.totalAfterDiscount
                   : "--"}
               </div>
+              <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                {localTotalPaidAmount
+                  ? localTotalPaidAmount
+                  : "--"}
+              </div>
             </div>
           </div>
           </div>
@@ -562,10 +587,10 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
           <div className="flex justify-between mt-4">
             <div>
               <span className="font-semibold text-gray-black font-serif text-xs">
-                Amount in Rupees:
+              Received With Thanks:
               </span>
               <span className="pl-3 text-xs font-serif">
-                {inWords(cashPdfData?.totalAfterDiscount)}
+                {inWords(localTotalPaidAmount)}
               </span>
             </div>
             <div className="">
