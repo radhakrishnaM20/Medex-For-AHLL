@@ -1772,6 +1772,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       setBabyField(false);
     }
+    setAgeYear(0)
+    setAgeMonth(0)
+    setAgeDay(0)
+    dateValue = null
   };
   let isValid;
   let aadharArray: any;
