@@ -37,9 +37,20 @@ function DepositDashboard() {
     indexOfFirstPost,
     indexOfLastPost
   );
+  const servicesUsed =  () => {
+    currentPostInPage.map((items:any)=>{
+    console.log(items, "helloo");
+    // items?.convertedInfo?.ConvertedOrder.map((services:any)=>{
+    //   console.log(services?.length, "used services");
+    // })
+
+    
+  })
+}
 
   useEffect(() => {
     AllDeposits();
+    servicesUsed();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   const searchKeyForDeposit = [
@@ -182,7 +193,7 @@ function DepositDashboard() {
                               </td>
                               <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                                 {contest?.convertedInfo?.length
-                                  ? contest?.convertedInfo?.length
+                                  ? contest?.convertedInfo?.[0]?.convertedOrder?.length
                                   : "0"}
                               </td>
                               <td className="whitespace-nowrap  text-  px-3 py-4 text-sm text-gray-500">
