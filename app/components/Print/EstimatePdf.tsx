@@ -408,9 +408,9 @@ console.log(estimateData,`estimateData`)
                       {index + 1}
                     </td>
                     <td className=" text-xs text-center font-serif">
-                    {item?.departmentInfo?.departmentName
-                        ? item?.departmentInfo?.departmentName
-                        : item?.careProviderInfo?.specialityInfo?.specialityName ||  item?.inclusions?.[0]?.departmentInfo?.departmentName || "Registration"}
+                    {item?.itemDescription === "Registration"
+                        ? "Registration"
+                        : item?.departmentInfo?.departmentName || item?.careProviderInfo?.specialityInfo?.specialityName ||  item?.inclusions?.[0]?.departmentInfo?.departmentName || "--"}
                     </td>
                     <td className="break-all text-xs text-center font-serif">
                       {item?.itemName ? item?.itemName : "--"}
