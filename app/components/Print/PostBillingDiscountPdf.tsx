@@ -210,26 +210,26 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
     }
   };
 
-  const classNameForPrint = "text-center text-xs text font-serif";
-  const classNameForDownload = "text-left pl-6 text-xs text font-serif";
+  const classNameForPrint = "text-right text-xs text font-serif";
+  const classNameForDownload = "text-right pl-6 text-xs text font-serif";
 
   return (
     <>
       <div className="m-2 pl-3 bg-white">
         <div className="flex justify-between">
           <img
-            className="h-24 lg:-ml-16"
+            className="h-20 "
             src={headerPref?.preferenceInfo?.leftHeaderLogo}
           />
           <img
-            className="w-64 h-24 lg:-mr-10"
+            className="w-64 h-20 "
             src={headerPref?.preferenceInfo?.rightHeaderLogo}
           />
         </div>
         <div className="border border-gray-900"></div>
         <div className="flex flex-col">
           <div className="flex-col">
-            <div className="absolute  h-4 w-4  scale-50">
+            <div className="absolute  h-2 w-2  scale-50">
               <Barcode
                 options={"height:30px"}
                 value={creditNoteData?.customerInfo?.appUserDisplayId}
@@ -237,7 +237,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
             </div>
           </div>
           <div className="text-center ml-8">
-            <div className="font-black text-2xl pt-8 font-serif">
+            <div className="font-black text-xl pt-8 font-serif">
               Post Billing Refund Note
             </div>
           </div>
@@ -351,20 +351,23 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
             <table className="w-full">
               <thead className=" border-t-2 border-b-2 border-gray-800">
                 <tr>
-                  <th className="font-semibold text-xs font-serif">S.NO</th>
-                  <th className="pl-5 font-semibold text-xs font-serif">
+                  <th className="font-semibold text-right  text-xs font-serif">S.NO</th>
+                  <th className="text-right font-semibold text-xs font-serif">
                     Item Details
                   </th>
-                  <th className="pl-5 font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold text-xs font-serif">
                     Unit Price
                   </th>
-                  <th className="pl-5 font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold text-xs font-serif">
                     Quantity
                   </th>
-                  <th className="pl-5 font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold text-xs font-serif">
                     Price
                   </th>
-                  <th className="pl-5 font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold text-xs font-serif">
+                    Tax Amount
+                  </th>
+                  <th className="text-right font-semibold text-xs font-serif">
                     Amount After Discount
                   </th>
                 </tr>
@@ -416,6 +419,15 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                       }
                     >
                       {item?.price ? item?.price : "--"}
+                    </td>
+                    <td
+                      className={
+                        router.query.authToken
+                          ? classNameForPrint
+                          : classNameForDownload
+                      }
+                    >
+                      {item?.taxAmount ? item?.taxAmount : "--"}
                     </td>
                     <td
                       className={
