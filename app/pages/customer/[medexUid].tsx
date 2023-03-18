@@ -207,7 +207,7 @@ export default function MedexUid() {
     let primaryFamily = {
       medexUID: medexUID,
       uhId: AppUserDisplayId,
-      fullName: PTitle + " " + FName + " " + MName + " " + LName,
+      fullName: MName ? PTitle + " " + FName + " " + MName + " " + LName : PTitle + " " + FName + " " + LName,
     };
     setPrimaryUser(primaryFamily);
     familyRelationData(primaryFamily);
@@ -219,7 +219,7 @@ export default function MedexUid() {
     let primaryFamily = {
       medexUID: medexUID,
       uhId: AppUserDisplayId,
-      fullName: PTitle + " " + FName + " " + MName + " " + LName,
+      fullName: MName ? PTitle + " " + FName + " " + MName + " " + LName : PTitle + " " + FName + " " + LName,
     };
     setPrimaryUser(primaryFamily);
     setSearchField(!searchField);
@@ -266,7 +266,7 @@ export default function MedexUid() {
       patientId: AppUserId,
       patientDetails: [
         {
-          patientName: PTitle + " " + FName + " " + MName + " " + LName,
+          patientName: MName ? PTitle + " " + FName + " " + MName + " " + LName : PTitle + " " + FName + " " + LName,
           mobileNo: Mnumber,
           emailId: Emailid,
           dobInEpoch: Dob,
@@ -495,13 +495,13 @@ export default function MedexUid() {
                   <p className="mt-1 max-w-2xl text-sm text-gray-500">
                     Customer can avail packages sponsored by the Employer.
                   </p>
-                  {medexUser?.deactivatedInfo?.deactivatedAt ? null : (
+                  {/* {medexUser?.deactivatedInfo?.deactivatedAt ? null : (
                     <button
                       className=" mt-5 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                       onClick={clearData}
                     >Clear Sponsor Data
                     </button>
-                  )}
+                  )} */}
                 </div>
                 <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
                   <dl className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-">

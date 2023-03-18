@@ -36,6 +36,7 @@ function ApplyDiscount({
   disable,
   itemsFromRateCard,
   setAuthorityApproverForDiscretionary,
+  setIsDiscountCleared,
 }: any) {
   const [getAllDiscountPlans, setGetAllDiscountPlans] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -61,6 +62,14 @@ function ApplyDiscount({
   //  {name:'Ravi',email:"ravi@gmail.com"},
   //  {name:'RK',email:"radhaKrishna@gmail.com"}
   // ]
+
+
+  useEffect(()=>{
+    if(apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount){
+      setIsSelectedDiscretionaryDiscount(true)
+      getApproversForDiscretionaryDiscount()
+    }
+  },[apiSchemaData])
 
   const getSelectedDiscretionaryDiscountApprover=(item:any)=>{
     setAuthorityApproverForDiscretionary(item)
@@ -137,8 +146,10 @@ function ApplyDiscount({
   console.log(passUrlForMedex, "pass url");
   console.log(itemsFromRateCard, "itemsFromRateCarditemsFromRateCard");
   const clearDiscount = () => {
+    setIsDiscountCleared(true)
     setIsSelectedDiscretionaryDiscount(false);
     apiSchemaData.discountInfo = {};
+    setDiscountInfo({})
     let tempTableItemData = [...tableItemData];
     let tempMappedItemData = [...mappedItems];
 
@@ -248,6 +259,7 @@ function ApplyDiscount({
 
   const getDiscountPlan = async (item: any) => {
 
+    setIsDiscountCleared(false)
 
     let itemsInTable=false
 
@@ -265,7 +277,12 @@ function ApplyDiscount({
       return
     }
 
-    setIsSelectedDiscretionaryDiscount(false);
+    tableItemData?.map((items) => {
+      if (items?.discountInfo?.isDiscountApplicable) {
+         setIsSelectedDiscretionaryDiscount(false);
+      }
+    });
+
     const getPlan = await iamService.getDiscountPlanInfo(item?.planId);
     if(!getPlan?.data?.discountPlan){
       setAlertMessage('Discount not available ')
@@ -289,8 +306,6 @@ function ApplyDiscount({
         setOpen(true)
         return
       }
-
-      setIsSelectedDiscretionaryDiscount(true);
 
       const getApproverList = await iamService.getApprovalAuthorityList(
         apiSchemaData?.facilityInfo?.facilityId,
@@ -322,6 +337,37 @@ function ApplyDiscount({
     }
     applyDiscount(getPlan?.data?.discountPlan);
   };
+
+  const getApproversForDiscretionaryDiscount=async()=>{
+    setIsSelectedDiscretionaryDiscount(true);
+
+    const getApproverList = await iamService.getApprovalAuthorityList(
+      apiSchemaData?.facilityInfo?.facilityId,
+      ApprovalType.DISCRETIONARY_DISCOUNT
+    );
+    console.log(getApproverList,'getApproverList')
+    let tempApproverListWithCount =
+      getApproverList?.data?.list?.hierarchyList;
+
+         if(!tempApproverListWithCount?.length){
+        setAlertMessage('No approver for selected discount, please select another discount')
+        setOpen(true)
+        // clearDiscount()
+        return
+      }
+
+    console.log(tempApproverListWithCount?.[0], "tempApproverListWithCount");
+
+     for(let i=0; i<tempApproverListWithCount?.length; i++){
+      const getCount=  await ordersService.isApproverAllowedToApprove(tempApproverListWithCount[i]?.email,tempApproverListWithCount[i]?.count)
+      tempApproverListWithCount[i].countsUsed=getCount?.data?.result?.countUsed
+      tempApproverListWithCount[i].countsRemaining=getCount?.data?.result?.countRemaining
+      tempApproverListWithCount[i].isCapableToApprove=getCount?.data?.result?.isCapableToApprove
+      console.log(getCount,'count for approver')
+     }
+
+    setDiscretionaryDiscountApprovers(tempApproverListWithCount);
+  }
 
   console.log(discountInfo, "employe documents");
 
@@ -355,7 +401,6 @@ function ApplyDiscount({
               />
             ) : null}
 
-            
             <div className="mt-1">
               {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
                 apiSchemaData?.status === MedexOrderStatus.NEW) &&
@@ -490,8 +535,8 @@ function ApplyDiscount({
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
             tableItemData?.length &&
-            apiSchemaData?.discountInfo?.planId &&
-            apiSchemaData?.discountInfo?.discountStatus !==
+            discountInfo?.planId &&
+            discountInfo?.discountStatus !==
               DiscountStatus.approved ? (
                 <div className="w-42 mt-3 mr-2" >
 

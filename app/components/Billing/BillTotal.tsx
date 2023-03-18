@@ -41,7 +41,8 @@ const BillTotal = ({
   setRefundableAmountForEmail,
   setAmountPaidForEmail,
   setTotalAmountForEmail,
-  getApprovalAuthorityForDiscount
+  getApprovalAuthorityForDiscount,
+  discountInfo
 }: any) => {
   const [showModel, setShowModel] = useState(false);
   const [totalBillAmount, setTotalBillAmount] = useState(0);
@@ -106,17 +107,19 @@ const BillTotal = ({
         0
       );
     }
-
-    if(apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount &&( apiSchemaData.status==MedexOrderStatus.CLOSED) && apiSchemaData?.discountInfo?.discountStatus!==DiscountStatus.rejected ){
-      if(apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.PERCENTAGE){
-
-        localTotalAfterDiscount=apiSchemaData.totalAmount-(apiSchemaData?.totalAmount*apiSchemaData?.discountInfo?.discountInfo?.discountValue/100)
-        console.log(apiSchemaData.totalAmount-(apiSchemaData?.totalAmount*apiSchemaData?.discountInfo?.discountInfo?.discountValue/100),'localsdkfjso')
-      }if(apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.RUPEE){
+    console.log(apiSchemaData,discountInfo,'update total bill here')
+    if(discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount &&( apiSchemaData.status==MedexOrderStatus.CLOSED) && discountInfo?.discountStatus!==DiscountStatus.rejected ){
+      if(discountInfo?.discountInfo?.discountType===DiscountType.PERCENTAGE){
+        console.log('coming in if of bill total',apiSchemaData)
+        localTotalAfterDiscount=apiSchemaData.totalAmount-(apiSchemaData?.totalAmount*discountInfo?.discountInfo?.discountValue/100)
+        console.log(apiSchemaData.totalAmount-(apiSchemaData?.totalAmount*discountInfo?.discountInfo?.discountValue/100),'localsdkfjso')
+      }if(discountInfo?.discountInfo?.discountType===DiscountType.RUPEE){
         // alert('rupee')
-        localTotalAfterDiscount=apiSchemaData.totalAmount-apiSchemaData?.discountInfo?.discountInfo?.discountValue
+        localTotalAfterDiscount=apiSchemaData.totalAmount-discountInfo?.discountInfo?.discountValue
       }
     }
+ 
+    // if(apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount )
 
     //   localTotalAfterDiscount = apiSchemaData?.lineItems?.reduce(
     //     (accumulator: any, item: any) => {
@@ -163,14 +166,14 @@ const BillTotal = ({
         0
       );
 
-      if(apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount && apiSchemaData?.payments?.length && apiSchemaData?.discountInfo?.discountStatus!==DiscountStatus.rejected ){
-        if(apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.PERCENTAGE){
+      if(discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount && apiSchemaData?.payments?.length && discountInfo?.discountStatus!==DiscountStatus.rejected ){
+        if(discountInfo?.discountInfo?.discountType===DiscountType.PERCENTAGE){
           // alert('percentage')
-          localTotalAfterDiscount=apiSchemaData.totalAmount-(apiSchemaData?.totalAmount*apiSchemaData?.discountInfo?.discountInfo?.discountValue/100)
-          console.log(apiSchemaData.totalAmount-(apiSchemaData?.totalAmount*apiSchemaData?.discountInfo?.discountInfo?.discountValue/100),'localsdkfjso')
-        }if(apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.RUPEE){
+          localTotalAfterDiscount=apiSchemaData.totalAmount-(apiSchemaData?.totalAmount*discountInfo?.discountInfo?.discountValue/100)
+          console.log(apiSchemaData.totalAmount-(apiSchemaData?.totalAmount*discountInfo?.discountInfo?.discountValue/100),'localsdkfjso')
+        }if(discountInfo?.discountInfo?.discountType===DiscountType.RUPEE){
           // alert('rupee')
-          localTotalAfterDiscount=apiSchemaData.totalAmount-apiSchemaData?.discountInfo?.discountInfo?.discountValue
+          localTotalAfterDiscount=apiSchemaData.totalAmount-discountInfo?.discountInfo?.discountValue
         }
       }
 
@@ -663,15 +666,15 @@ const BillTotal = ({
     setTotalAfterDiscount(localTotalAfterDiscount);
     
     let localTotalAfterDiscretionary=0
-    console.log(apiSchemaData,'apiSchemaDataapiSchemaData')
-    if(apiSchemaData?.discountInfo?.planCategory==DiscountApplyingAs.DiscretionaryDiscount
-      && apiSchemaData?.discountInfo?.discountStatus!==DiscountStatus.rejected
+    console.log(discountInfo,'apiSchemaDataapiSchemaData')
+    if(discountInfo?.planCategory==DiscountApplyingAs.DiscretionaryDiscount
+      && discountInfo?.discountStatus!==DiscountStatus.rejected
        && (apiSchemaData.status==MedexOrderStatus.NEW || apiSchemaData.status==MedexOrderStatus.OPEN || apiSchemaData.status==MedexOrderStatus.DISCOUNT_PENDING) ){
-     
-      if(apiSchemaData?.discountInfo?.discountInfo?.discountType==DiscountType.PERCENTAGE){
+     console.log('coming in condition of last')
+      if(discountInfo?.discountInfo?.discountType==DiscountType.PERCENTAGE){
         // alert('coming in percentage')
         localTotalAfterDiscretionary=localTotalAfterDiscount-
-        (localTotalAfterDiscount*Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)/100)
+        (localTotalAfterDiscount*Number(discountInfo?.discountInfo?.discountValue)/100)
         
         localTotalAfterDiscount=Math.round(localTotalAfterDiscretionary)
         localTotalDueAmount=Math.round(localTotalAfterDiscretionary)
