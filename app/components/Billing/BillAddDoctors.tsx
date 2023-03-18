@@ -16,6 +16,7 @@ import SelectVisit from "./SelectVisit";
 import ConsultationForm from "./ConsultationForm";
 import SelectedDoctotVisitDetailPopUp from "./SelectedDoctorVisitDetailPopUp";
 import AlertMesseages from "./AlertMesseages";
+import { SortAscending } from "heroicons-react";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -104,7 +105,8 @@ const BillAddDoctors = ({
         ? consultationData?.sku?.serviceType
         : consultationData?.itemInfo?.serviceType
     );
-    setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
+    setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a:any,b:any)=>a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
+    // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
     setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
 
     console.log(doctorFromIam, "doctorFromIam");
@@ -121,9 +123,11 @@ const BillAddDoctors = ({
       rateCardIdsForDoctors,
       e.target.value
     );  
-    setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
+    
+    setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a:any,b:any)=>a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
+    // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
   };
-
+  console.log(getDocsFromSearch,"doctorFromIam");
   const addDoctorDetails = (item: any,getDocsFromSearch:any) => {
 
     let bookingAppointmentTwice=false
@@ -251,7 +255,7 @@ const BillAddDoctors = ({
                     ? getDocsFromSearch && (
                         <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                           {getDocsFromSearch?.map((items: any, idx) =>
-                            items?.doctorTariffs?.map((item: any) => (
+                            items?.doctorTariffs?.sort((a:any,b:any)=>a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => (
                               <Combobox.Option
                                 key={idx}
                                 value={item}

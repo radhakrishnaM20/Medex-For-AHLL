@@ -791,7 +791,7 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
           <div className="flex justify-between mt-6">
             <div>
               <span className="font-semibold text-xs font-serif text-gray-800 font-serif">
-                Amount in Rupees:
+              Received With Thanks:
               </span>
               {(invoiceData?.totalAmount === (invoiceData?.totalAmount - localTotalPaidAmount)) ?    
               <span className="pl-3 text-xs font-serif">

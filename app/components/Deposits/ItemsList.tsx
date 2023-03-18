@@ -34,11 +34,7 @@ const ItemsList = ({
 
   console.log(ApiData, "tableItemData while adding in items");
 
-  let isEditable =
-    (ApiData?.orderType === MedexOrderType.RETAIL ||
-      ApiData?.orderType === MedexOrderType.CUSTOM) &&
-    (ApiData?.status === MedexOrderStatus.OPEN ||
-      ApiData?.status === MedexOrderStatus.NEW);
+  let isEditable = ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW;
   console.log(isEditable, "Custom is editable check");
 
   console.log(tableItemData, "table item data from auto fill");
@@ -65,6 +61,7 @@ const ItemsList = ({
         tableItemData[idx].unitPrice * tableItemData[idx].quantity;
       tableItemData[idx].netValue =
         tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+        getTaxData();
     }
     setTableItemData([...tableItemData]);
   };
@@ -76,6 +73,7 @@ const ItemsList = ({
         tableItemData[idx].unitPrice * tableItemData[idx].quantity;
       tableItemData[idx].netValue =
         tableItemData[idx].unitPrice * tableItemData[idx].quantity;
+        getTaxData();
     }
     setTableItemData([...tableItemData]);
   };
@@ -148,7 +146,7 @@ const ItemsList = ({
   };
 
   useEffect(() => {
-    getTaxData();
+     getTaxData();
     console.log("calling in useEffect");
     console.log("api data in useEffect ", tableItemData);
     if (ApiData?.skus) {
@@ -157,7 +155,7 @@ const ItemsList = ({
       setApiSchemaData(ApiData);
       console.log(tableItemData, "use effect table item data");
     }
-  }, [tableItemData.length]);
+  }, [tableItemData?.length]);
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
     console.log(contest, "contest comming in getTaxs");
@@ -174,7 +172,7 @@ const ItemsList = ({
     console.log(totalTaxPer, "total tax percentage");
     console.log(
       (contest?.price ? contest?.price : contest?.skuPrice) *
-        (totalTaxPer / 100),
+      (totalTaxPer / 100),
       taxGroup,
       "total tax percentage"
     );
@@ -345,7 +343,7 @@ const ItemsList = ({
                     tableItemData.map((contest: any, idx: any) => {
                       console.log(contest, ApiData?.orderType, "packageName");
                       console.log(ApiData, "apiiiiii");
-                      console.log(contest, "for slider");
+                      console.log(contest,tableItemData, "for slider");
                       const message = "No items Added";
                       console.log(
                         ApiData?.lineItems?.filter(
@@ -356,7 +354,7 @@ const ItemsList = ({
                           ? true
                           : false,
                         ApiData?.orderType ===
-                          MedexOrderType?.CORPORATE_AGREEMENT,
+                        MedexOrderType?.CORPORATE_AGREEMENT,
                         "bgcolor"
                       );
                       return (
@@ -365,22 +363,22 @@ const ItemsList = ({
                           className={
                             (ApiData?.status === MedexOrderStatus.OPEN ||
                               ApiData?.status === MedexOrderStatus.NEW) &&
-                            ApiData?.orderType !==
+                              ApiData?.orderType !==
                               MedexOrderType?.CORPORATE_AGREEMENT
                               ? ""
                               : (
-                                  ApiData?.orderType ===
-                                    MedexOrderType?.CORPORATE_AGREEMENT ||
+                                ApiData?.orderType ===
+                                  MedexOrderType?.CORPORATE_AGREEMENT ||
                                   ApiData?.lineItems?.filter(
                                     (items: any) =>
                                       items.itemId === contest?.itemId &&
                                       items.isCancelled === true
                                   )
-                                    ? true
-                                    : false
-                                )
-                              ? "bg-gray-100"
-                              : ""
+                                  ? true
+                                  : false
+                              )
+                                ? "bg-gray-100"
+                                : ""
                           }
                         >
                           <td className=" px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
@@ -473,10 +471,10 @@ const ItemsList = ({
                           </td> */}
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {depositId ||
-                            contest?.itemType === "package" ||
-                            ApiData?.depositStatus ===
+                              contest?.itemType === "package" ||
+                              ApiData?.depositStatus ===
                               DepositStatus.CANCELLATION_IN_PROGRESS ||
-                            ApiData?.depositStatus ===
+                              ApiData?.depositStatus ===
                               DepositStatus.CANCELLED ? null : (
                               <button
                                 type="button"
@@ -490,10 +488,10 @@ const ItemsList = ({
                             {tableItemData[idx].quantity}
 
                             {depositId ||
-                            contest?.itemType == "package" ||
-                            ApiData?.depositStatus ===
+                              contest?.itemType == "package" ||
+                              ApiData?.depositStatus ===
                               DepositStatus.CANCELLATION_IN_PROGRESS ||
-                            ApiData?.depositStatus ===
+                              ApiData?.depositStatus ===
                               DepositStatus.CANCELLED ? null : (
                               <button
                                 type="button"
@@ -515,7 +513,7 @@ const ItemsList = ({
                             <div className=" flex">
                               {Math.round(
                                 Number(
-                                  contest?.taxAmount ? contest.taxAmount : 0
+                                   (contest?.taxAmount ? contest.taxAmount : 0)
                                 )
                               )}
                               <div
@@ -544,7 +542,13 @@ const ItemsList = ({
                             </div>
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {Math.round(Number(contest.netValue))}
+                            {console.log(contest.netValue, contest.taxAmount, tableItemData[idx].quantity, "deposit net value")}
+                            {
+                              contest?.netValue
+                            }
+                            {/* {tableItemData[idx].quantity > 1 ?Math.round(Number(contest.netValue) +(Number(
+                              (contest?.taxAmount ? (contest.taxAmount * tableItemData[idx].quantity) : 0)))) : Math.round(Number(contest.netValue))
+                            } */}
                           </td>
 
                           {/* <td
@@ -635,7 +639,7 @@ const ItemsList = ({
         inclusions={sliderInclusions}
         tableItemData={tableItemData}
         apiData={ApiData}
-        // depositId={depositId}
+      // depositId={depositId}
       ></DepositPackageSlider>
 
       <TaxModel open={open} setOpen={setopen} taxGroup={selectedTaxGroup} />
