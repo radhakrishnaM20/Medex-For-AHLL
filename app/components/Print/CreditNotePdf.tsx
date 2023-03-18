@@ -61,7 +61,7 @@ const CreditNotePdf = ({
 
     const data = creditNoteService
       .getCreditNoteByCreditNoteId(
-        creditNoteID ? creditNoteID : CreditNoteID,
+        creditNoteID ? creditNoteID : creditNoteIdDup,
         authToken
       )
       .then((response) => {
@@ -120,11 +120,11 @@ const CreditNotePdf = ({
       process.env.NEXT_PUBLIC_AUTH0_ORIGIN
     }/print/creditNotePdf?orderId=${
       orderId ? orderId : creditNoteID
-    }&authToken=${exchangeToken}`;
+    }&creditNoteId=${creditNoteID}&authToken=${exchangeToken}`;
 
     // let windowUrl = 'https://ahll.play.medeintegra.app' + `/print/creditNotePdf?orderId=${
     //      orderId ? orderId : creditNoteID
-    //    }&authToken=${exchangeToken}`
+    //    }&creditNoteId=${creditNoteID}&authToken=${exchangeToken}`
 
     
     let crNote = await blobService
