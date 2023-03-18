@@ -124,8 +124,8 @@ export const MapTemplates = () => {
     // return;
     // }
     // else{
-      
-    console.log(item,selectedTemplates,template, "selected template222");
+
+    console.log(item,selectedTemplates, "selected template222");
     setLoading(true)
     selectedTemplates.departmentInfo = item?.departmentInfo;
     let templateInfoSchema = {
