@@ -6546,10 +6546,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
+          
 
-        {((schemaData?.appUserInfo?.firstName && schemaData?.appUserInfo?.lastName) && (schemaData?.appUserInfo?.title && schemaData?.appUserInfo?.title == "Baby") )?  
-                
-        <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+        {((schemaData?.appUserInfo?.firstName && schemaData?.appUserInfo?.lastName) || (schemaData?.appUserInfo?.title == "Baby") ) ? 
+        
+        
+            
+          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="-mb-3">
               <div className="md:col-span-1 lg:-mt-6">
                 <h3 className="text-lg font-medium leading-6 text-gray-900">
@@ -6679,7 +6682,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </a>
                         </div> : null   } */}
             </div>
-          </div> : 
+          </div> 
+          
+          
+          
+          : 
           
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="-mb-3">
@@ -6697,11 +6704,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           </div>
 
           
-          
-          
-          
           }
-
          
 
 
