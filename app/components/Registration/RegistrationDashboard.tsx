@@ -88,7 +88,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [babyField, setBabyField] = useState<any>(false);
   const [sponsorField, setSponsorField] = useState<any>();
   const [inputValueForEmpId, setInputValueForEmpId] = useState("");
-  const [inputValueForInsurance,setInputValueForInsurance] = useState("")
+  const [inputValueForInsurance, setInputValueForInsurance] = useState("")
 
   const [disabled, setDisabled] = useState(
     router?.query?.prismUHId ? true : false
@@ -475,7 +475,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const cancelButtonFun = () => {
     if (router?.query?.prismUHId) {
       router.push(`/customer/${schemaData.medexUID}`);
-    } else {
+    }else if(editStatus)
+    {
+      router.push(`/customer/${schemaData.medexUID}`);
+    } 
+    else {
       router.push(`/home`);
     }
   };
@@ -743,6 +747,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       firstName: e.firstName,
       lastName: e.lastName,
       middleName: e.middleName,
+      fullName: e.middleName === undefined ? e.firstName + " " + e.lastName : e.firstName + " " + e.middleName + " " + e.lastName,
       babyOf: e.babyOf,
       age: ageYear,
       ageDay: ageDay,
@@ -1368,7 +1373,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       setInputValueForEmpId(schemaData?.employerInfo?.employeeId)
       setInputValueForInsurance(schemaData?.employerInfo?.insurance);
-      
+
 
       reset({
         title: editStatus === "true" ? schemaData?.appUserInfo?.title : null,
@@ -1391,7 +1396,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             : null,
         emailId:
           editStatus === "true"
-            ? schemaData?.appUserInfo?.communication?.emailId
+            ? schemaData?.appUserInfo?.communication?.emailId  
             : null,
         isEmailVerified:
           editStatus === "true"
@@ -1774,6 +1779,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       setBabyField(false);
     }
+    setAgeYear(0)
+    setAgeMonth(0)
+    setAgeDay(0)
+    dateValue = null
   };
   let isValid;
   let aadharArray: any;
@@ -2260,9 +2269,57 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const AgeValidationFunForBaby = (e: any) => {
 
-    e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 5 && ageMonth <= 36 && ageDay <= 90) ? ageYear : (setTitleDatavalue("Years should not be more then 5 or Future dates are not allowed"),
-      setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
+    // e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 14 && ageMonth <= 11 && ageDay <= 31  ) ? ageYear : (setTitleDatavalue("Years should not be more then 15 or Future dates are not allowed"),
+    //   setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
+    // if (ageYear > 0 ) {
+    //   if (e.target.value <= 15) {
+    //     setAgeYear(e.target.value)
+    //     calculateDOBByYear(e)
+    //     if (ageYear <= 15 && ageMonth <= 36 && e.target.value <= 90) {
+    //       ageYear <= 15 && ageMonth <= 36 && e.target.value <= 90 ? ageYear : (setTitleDatavalue("All Combination of Year Month and Day should not exceed 15 years"),
+    //         setOpen(true), setAgeYear(0))
+    //     }
+    //   }
+    //   else {
+    //     setTitleDatavalue("Day(s) should not be more then 15"),
+    //       setOpen(true)
+    //   }
+    // }
+    if (e.target.value > 15) {
+      setTitleDatavalue("Years should not be more then 15"),
+        setOpen(true)
+    }
+    else
+    {
+      if(ageYear > 15){
+        setAgeDay(0);
+      }
+      if (ageYear > 0) {
 
+        if (e.target.value < 15) {
+          setAgeYear(e.target.value);
+          calculateDOBByYear(e);
+          if (e.target.value <=14 && ageMonth <= 11 && ageDay <= 31) {
+            e.target.value <=14 && ageMonth <= 11 && ageDay <= 31 ? ageMonth : (setTitleDatavalue("All Combination of Month and Day should not exceed 15 years"),
+              setOpen(true))
+          }
+        }
+        else {
+          setTitleDatavalue("year(s) should not be more then 15"),
+            setOpen(true)
+        }
+  
+      }
+      else {
+        setAgeYear(e.target.value);
+        calculateDOBByYear(e);
+        if (e.target.value <= 14 && ageMonth <= 11 && ageDay <= 31) {
+          e.target.value <= 14 && ageMonth <= 11 && ageDay <= 31 ? ageMonth : (setTitleDatavalue("All Combination of Month and Day should not exceed 15 years"),
+            setOpen(true))
+        }
+      }
+  
+    }
 
   }
 
@@ -2305,8 +2362,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (e.target.value <= 12) {
       setAgeMonth(e.target.value);
       calculateDOBByMonth(e);
-
-
       if (ageYear <= 124 && e.target.value <= 12 && ageDay >= 0) {
         ageYear <= 124 && e.target.value <= 12 && ageDay >= 0 ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
           setOpen(true))
@@ -2346,25 +2401,73 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const AgeValidationFunForBabyMonth = (e: any) => {
     setOpen(false)
     if (e.target.value <= 36) {
-      setAgeMonth(e.target.value);
-      calculateDOBByMonth(e);
-
-
-      if (e.target.value <= 36 && ageDay <= 90) {
-        e.target.value <= 36 && ageDay <= 90 ? ageMonth : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
-          setOpen(true))
+      if(ageDay>31){
+        setAgeDay(0);
       }
-
-
+      if (ageYear > 0) {
+        if (e.target.value <= 11) {
+          setAgeMonth(e.target.value);
+          calculateDOBByMonth(e);
+          if (e.target.value <= 36 && ageDay <= 90) {
+            e.target.value <= 36 && ageDay <= 90 ? ageMonth : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
+              setOpen(true))
+          }
+        }
+        else {
+          setTitleDatavalue("month(s) should not be more then 12"),
+            setOpen(true)
+        }
+  
+      }
+      else {
+        setAgeMonth(e.target.value);
+        calculateDOBByMonth(e);
+        if (e.target.value <= 36 && ageDay <= 90) {
+          e.target.value <= 36 && ageDay <= 90 ? ageMonth : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
+            setOpen(true))
+        }
+      }
+  
     }
     else {
       setTitleDatavalue("Months should not be more then 36"),
         setOpen(true)
     }
-
-
+  
+  
   }
-
+  // const AgeValidationFunForBabyDay = (e: any) => {
+  //   setOpen(false)
+  
+  //   if (e.target.value <= 90) {
+  //     if (ageYear > 0 || ageMonth > 0) {
+  //       if (e.target.value <= 30) {
+  //         setAgeDay(e.target.value)
+  //         calculateDOBByDay(e)
+  //         if (ageMonth <= 36 && e.target.value <= 90) {
+  //           ageMonth <= 36 && e.target.value <= 90 ? ageDay : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
+  //             setOpen(true), setAgeDay(0))
+  //         }
+  //       }
+  //       else {
+  //         setTitleDatavalue("Day(s) should not be more then 30"),
+  //           setOpen(true)
+  //       }
+  //     }
+  //     else {
+  //       setAgeDay(e.target.value)
+  //       calculateDOBByDay(e)
+  //       if (ageMonth <= 36 && e.target.value <= 90) {
+  //         ageMonth <= 36 && e.target.value <= 90 ? ageDay : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
+  //           setOpen(true), setAgeDay(0))
+  //       }
+  //     }
+  
+  //   } else {
+  //     setTitleDatavalue("Days should not be more then 90"),
+  //       setOpen(true)
+  //   }
+  // }  
 
   const AgeValidationFunForDay = (e: any) => {
     setOpen(false)
@@ -2405,16 +2508,29 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const AgeValidationFunForBabyDay = (e: any) => {
     setOpen(false)
-
     if (e.target.value <= 90) {
-
-      setAgeDay(e.target.value)
-      calculateDOBByDay(e)
-      if (ageMonth <= 36 && e.target.value <= 90) {
-        ageMonth <= 36 && e.target.value <= 90 ? ageDay : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
-          setOpen(true), setAgeDay(0))
+      if (ageYear > 0 || ageMonth > 0) {
+        if (e.target.value <= 30) {
+          setAgeDay(e.target.value)
+          calculateDOBByDay(e)
+          if (ageMonth <= 36 && e.target.value <= 90) {
+            ageMonth <= 36 && e.target.value <= 90 ? ageDay : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
+              setOpen(true), setAgeDay(0))
+          }
+        }
+        else {
+          setTitleDatavalue("Day(s) should not be more then 30"),
+            setOpen(true)
+        }
       }
-
+      else {
+        setAgeDay(e.target.value)
+        calculateDOBByDay(e)
+        if (ageMonth <= 36 && e.target.value <= 90) {
+          ageMonth <= 36 && e.target.value <= 90 ? ageDay : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
+            setOpen(true), setAgeDay(0))
+        }
+      }
 
     } else {
       setTitleDatavalue("Days should not be more then 90"),
@@ -2511,28 +2627,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setInputValueForInsurance('')
     //setKey(Date.now());
     //setSchemaData([]);
-   
+
     setSelectedSponsor('')
-  
-      //setOptions([]);
-  
-      employerNameId.name = "";
-      employerNameId.id = "";
 
-      let tempSchemaData = { ...schemaData };
-      tempSchemaData.employerInfo.employerName = "";
-      tempSchemaData.employerInfo.employerId = "";
-      tempSchemaData.employerInfo.employeeId = "";
-      tempSchemaData.employerInfo.insurance = "";
-      tempSchemaData.employerInfo.documents = [];
-      console.log(tempSchemaData,'tempSchemaData after clear data')
-      setSchemaData(tempSchemaData);
+    //setOptions([]);
 
-      // let tempSchemaData = { ...schemaData };
-      // employerInfo.documents = [];
-      // setEmployerInfo(employerInfo);
-      // tempSchemaData.employerInfo = employerInfo;
-      // setSchemaData(tempSchemaData);
+    employerNameId.name = "";
+    employerNameId.id = "";
+
+    let tempSchemaData = { ...schemaData };
+    tempSchemaData.employerInfo.employerName = "";
+    tempSchemaData.employerInfo.employerId = "";
+    tempSchemaData.employerInfo.employeeId = "";
+    tempSchemaData.employerInfo.insurance = "";
+    tempSchemaData.employerInfo.documents = [];
+    console.log(tempSchemaData, 'tempSchemaData after clear data')
+    setSchemaData(tempSchemaData);
+
+    // let tempSchemaData = { ...schemaData };
+    // employerInfo.documents = [];
+    // setEmployerInfo(employerInfo);
+    // tempSchemaData.employerInfo = employerInfo;
+    // setSchemaData(tempSchemaData);
   }
 
 
@@ -3294,14 +3410,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     max={new Date()}
                                     id="age"
                                     onChange={(e: any) => {
-                                      (e.target.value) <= 5 ? (setAgeYear(e.target.value),
-                                        calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 5"),
+                                       setAgeYear(e.target.value),
+                                      // (e)=>AgeValidationFunForBaby(e)
+                                      (e.target.value) <= 14  ? (setAgeYear(e.target.value),
+                                        calculateDOBByYear(e),e.target.value>0?((ageMonth>11?setAgeMonth(0):ageMonth),(ageDay>31?setAgeDay(0):ageDay)):0) : (setTitleDatavalue("Years should not be more then 15"),
                                           setOpen(true))
-                                    }}
+                                     }
+                                  }
 
                                     className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     value={!ageYear ? '' : ageYear}
-
+                                     
                                   />
                                 )}
                                 name="age"
@@ -3428,7 +3547,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     id="age"
                                     onChange={(e: any) => {
                                       (e.target.value) <= 125 ? (setAgeYear(e.target.value),
-                                        calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
+                                        calculateDOBByYear(e),e.target.value>0?((ageMonth>11?setAgeMonth(0):ageMonth),(ageDay>31?setAgeDay(0):ageDay)):0) : (setTitleDatavalue("Years should not be more then 125"),
                                           setOpen(true))
                                     }}
 
@@ -3577,7 +3696,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     id="age"
                                     onChange={(e: any) => {
                                       e.target.value <= 125 ? (setAgeYear(e.target.value),
-                                        calculateDOBByYear(e)) : (setTitleDatavalue("Years should not be more then 125"),
+                                        calculateDOBByYear(e),e.target.value>0?((ageMonth>11?setAgeMonth(0):ageMonth),(ageDay>31?setAgeDay(0):ageDay)):0) : (setTitleDatavalue("Years should not be more then 125"),
                                           setOpen(true))
                                     }}
                                     className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3845,7 +3964,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           rules={{ required: false }}
                         />
                       </div>
-                    ) : (
+                    ) : ( schemaData?.appUserInfo?.communication?.emailId ?
                       <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="email-address"
@@ -3860,7 +3979,69 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               type="text"
                               name="email-address"
                               pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
-                              disabled={disabled}
+                              // disabled={disabled}
+                              id="email-address"
+                              maxlength="75"
+                              autoComplete="email"
+                              placeholder="Email"
+                              disabled = {disabled}
+                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              onChange={(e) => {
+                                setGeneralDetails({
+                                  ...generalDetails,
+                                  communication: { emailId: e.target.value },
+                                });
+                                field.onChange(e.target.value);
+                              }}
+                            />
+                          )}
+                          name="emailId"
+                          control={control}
+                          rules={{ required: true }}
+                        />
+                        {
+                          schemaData?.appUserInfo?.communication.isEmailVerified === false ?
+                            <div className="relative h-8 shadow-sm ">
+                              <span className="text-xs px-2 text-red-500 -mt-4">Email not Verified</span>
+                              <button
+                                type="button"
+                                onClick={() => sendEmail(schemaData?.appUserInfo?.communication.emailId)}
+                                className="-mt-2 inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-1 py-1 text-xs leading-4 text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                              >
+                                Resend
+                              </button>
+                            </div>
+                            : schemaData?.appUserInfo?.communication.isEmailVerified ? (
+
+                              schemaData?.appUserInfo?.communication?.isEmailVerified !== false && router?.query?.prismUHId ?
+                                <p className="text-xs py-3 text-lime-500">Verified Email</p>
+                                : null) : null
+                        }
+                        {errors.emailId &&
+                          errors.emailId.type === "required" && (
+                            <p
+                              role="alert"
+                              className="text-red-500 text-xs pt-1"
+                            >
+                              Email Address is required
+                            </p>
+                          )}
+
+                      </div> :  <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="email-address"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Email address<span className="text-red-700">*</span>
+                        </label>
+                        <Controller
+                          render={({ field }) => (
+                            <input
+                              {...field}
+                              type="text"
+                              name="email-address"
+                              pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                              // disabled={disabled}
                               id="email-address"
                               maxlength="75"
                               autoComplete="email"
@@ -6529,7 +6710,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <input
                             type="file"
                             ref={itemInfoEndRef}
-        
+
                             className="hidden h-6 -mt-1"
                             onChange={(e) => uploadDocuments(e)}
                           />
