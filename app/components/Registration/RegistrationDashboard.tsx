@@ -2362,13 +2362,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (e.target.value <= 12) {
       setAgeMonth(e.target.value);
       calculateDOBByMonth(e);
-      if (ageYear <= 124 && e.target.value <= 12 && ageDay >= 0) {
-        ageYear <= 124 && e.target.value <= 12 && ageDay >= 0 ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+      if (ageYear <= 124 && e.target.value <= 12 && ageDay <= 31) {
+        ageYear <= 124 && e.target.value <= 12 && ageDay <= 31 ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
           setOpen(true))
-      } else if (ageYear <= 125 && e.target.value >= 0 && ageDay >= 0) {
-        setAgeMonth(0)
+      } else if (ageYear <= 124 && e.target.value <= 12) {
+        // setAgeMonth(0)
         setAgeDay(0)
-        setTitleDatavalue("You cannot enter month value")
+        setTitleDatavalue("You cannot enter days value")
         setOpen(true)
 
       } else if (ageYear <= 125 && ageDay >= 0) {
@@ -2397,6 +2397,44 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
 
   }
+
+  const AgeValidationFunForDay = (e: any) => {
+    setOpen(false)
+
+    if (e.target.value <= 31) {
+      console.log(e.target.value, 'value of day')
+      console.log(ageYear, ageMonth, e.target.value, 'month year value')
+      setAgeDay(e.target.value)
+      calculateDOBByDay(e)
+      if (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31) {
+        ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31 ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+          setOpen(true), setAgeDay(0))
+      } else if (ageYear <= 124 && ageMonth <= 12 && e.target.value >= 0) {
+        setAgeMonth(0)
+        setAgeDay(0)
+        setTitleDatavalue("You cannot enter day value")
+        setOpen(true)
+
+      } else if (ageYear >= 125 && ageMonth >= 0 && e.target.value >= 0) {
+        setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
+        setOpen(true)
+        setAgeDay(0)
+
+      }
+      //  if (ageYear <= 124 && ageMonth >= 11 && e.target.value >= 31) {
+      //   setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
+      //   setOpen(true)
+      //   setAgeDay(0)
+
+      // }
+
+
+    } else {
+      setTitleDatavalue("Days should not be more then 31"),
+        setOpen(true)
+    }
+  }
+
 
   const AgeValidationFunForBabyMonth = (e: any) => {
     setOpen(false)
@@ -2436,75 +2474,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   
   
   }
-  // const AgeValidationFunForBabyDay = (e: any) => {
-  //   setOpen(false)
-  
-  //   if (e.target.value <= 90) {
-  //     if (ageYear > 0 || ageMonth > 0) {
-  //       if (e.target.value <= 30) {
-  //         setAgeDay(e.target.value)
-  //         calculateDOBByDay(e)
-  //         if (ageMonth <= 36 && e.target.value <= 90) {
-  //           ageMonth <= 36 && e.target.value <= 90 ? ageDay : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
-  //             setOpen(true), setAgeDay(0))
-  //         }
-  //       }
-  //       else {
-  //         setTitleDatavalue("Day(s) should not be more then 30"),
-  //           setOpen(true)
-  //       }
-  //     }
-  //     else {
-  //       setAgeDay(e.target.value)
-  //       calculateDOBByDay(e)
-  //       if (ageMonth <= 36 && e.target.value <= 90) {
-  //         ageMonth <= 36 && e.target.value <= 90 ? ageDay : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
-  //           setOpen(true), setAgeDay(0))
-  //       }
-  //     }
-  
-  //   } else {
-  //     setTitleDatavalue("Days should not be more then 90"),
-  //       setOpen(true)
-  //   }
-  // }  
-
-  const AgeValidationFunForDay = (e: any) => {
-    setOpen(false)
-
-    if (e.target.value <= 31) {
-      console.log(e.target.value, 'value of day')
-      console.log(ageYear, ageMonth, e.target.value, 'month year value')
-      setAgeDay(e.target.value)
-      calculateDOBByDay(e)
-      if (ageYear <= 124 && ageMonth <= 12 && e.target.value <= 31) {
-        ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31 ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
-          setOpen(true), setAgeDay(0))
-      } else if (ageYear <= 124 && ageMonth <= 12 && e.target.value >= 0) {
-        setAgeMonth(0)
-        setAgeDay(0)
-        setTitleDatavalue("You cannot enter day value")
-        setOpen(true)
-
-      } else if (ageYear >= 125 && ageMonth >= 0 && e.target.value >= 0) {
-        setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
-        setOpen(true)
-        setAgeDay(0)
-
-      }
-      //  if (ageYear <= 124 && ageMonth >= 11 && e.target.value >= 31) {
-      //   setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
-      //   setOpen(true)
-      //   setAgeDay(0)
-
-      // }
+ 
 
 
-    } else {
-      setTitleDatavalue("Days should not be more then 31"),
-        setOpen(true)
-    }
-  }
+
 
   const AgeValidationFunForBabyDay = (e: any) => {
     setOpen(false)
