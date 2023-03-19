@@ -622,6 +622,7 @@ const [inputDisabledEmail, setInputDisabledEmail] = useState(true)
   const getCity = (e: any) => {
     setSearchCity(selectedAddress?.district);
   };
+
   function onSubmit(e: any) {
     let fdeFeedback = []
     let consentFormUrl = []
@@ -629,6 +630,13 @@ const [inputDisabledEmail, setInputDisabledEmail] = useState(true)
       setAlertMessage("Identification number is not valid");
       setAlertMessageStatus(true);
       return;
+    }
+    if (e.title === "Baby" || e.title === "Dr") {
+      if (userGender === undefined || userGender === "" || userGender === null) {
+        setAlertMessage("Please select the Gender");
+        setAlertMessageStatus(true);
+        return;
+      }
     }
     // if(!validatePassportNumber){
     //   setAlertMessage("Invalid Passport Number")
@@ -1143,7 +1151,7 @@ const [inputDisabledEmail, setInputDisabledEmail] = useState(true)
       PREFERENCE_TYPES.SALUTATIONS
     );
     // const salutationsPreference = getScopes?.preferenceInfo.salutations;
-    setSalutionsTitles(getScopes?.preferenceInfo.salutations)
+    setSalutionsTitles(getScopes?.preferenceInfo.salutations?.sort((a: any, b: any) => a?.localeCompare(b)))
     console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
 
   };
@@ -1816,16 +1824,27 @@ const [inputDisabledEmail, setInputDisabledEmail] = useState(true)
       setGender("");
       setDisableGenderRadioButtons(false);
     }
+    setAgeYear(0)
+    setAgeMonth(0)
+    setAgeDay(0)
+    setGeneralDetails({
+      ...generalDetails,
+      dob: moment(new Date()).format('DD-MM-YYYY'),
+      dobInEpoch: moment(
+        moment(new Date()).format('DD-MM-YYYY')
+      ).unix(),
+    })
+    const date = dateNewc(
+      moment(generalDetails?.dobInEpoch * 1000).unix()
+    );
+    dateValue = moment(date).format('DD-MM-YYYY');
     if (e?.target?.value == "Baby") {
       setBabyField(true);
       return;
     } else {
       setBabyField(false);
     }
-    setAgeYear(0)
-    setAgeMonth(0)
-    setAgeDay(0)
-    dateValue = null
+
   };
   let isValid;
   let aadharArray: any;
@@ -2079,12 +2098,19 @@ const [inputDisabledEmail, setInputDisabledEmail] = useState(true)
     setemployeeNumberRequired(true);
     const usingFuse = new Fuse(storeSponsorList, {
       keys: ["employerName"],
-      includeScore: false,
+      includeMatches: true,
+      shouldSort: true,
+      includeScore: true,
+      threshold: 0.2,
+      distance: 100,
+      maxPatternLength: 32,
+      minMatchCharLength: 1,
     });
     let result: any = usingFuse
-      .search(e.target.value)
+      .search(`^${e.target.value}`)
       .map((search: any) => search.item);
-    setSponsorsList(result.length ? result : storeSponsorList);
+    console.log(result, "result for corporate");
+    setSponsorsList(result.length ? result?.sort((a: any, b: any) => a?.employerName.localeCompare(b?.employerName)) : storeSponsorList?.sort((a: any, b: any) => a?.employerName.localeCompare(b?.employerName)));
     // setStoreSponsorList(result.length ? result : sponsorsList);
   };
 
@@ -2202,7 +2228,13 @@ const [inputDisabledEmail, setInputDisabledEmail] = useState(true)
     console.log("inside dob", todayDate)
     var ageyear: any = todayDate.getFullYear() - e.target.value;
     console.log("ageYear", ageyear)
-
+    if (Number(e.target.value) === 15) {
+      setAgeMonth(0);
+      setAgeDay(0);
+      setTitleDatavalue("year(s) should not be more then 15"),
+        setOpen(true)
+    }
+    // alert(e.target.value);
   }
 
   const calculateDOBByMonth = async (e: any) => {
@@ -2485,19 +2517,26 @@ const [inputDisabledEmail, setInputDisabledEmail] = useState(true)
         setAgeDay(0);
       }
       if (ageYear > 0) {
-        if (e.target.value <= 11) {
-          setAgeMonth(e.target.value);
-          calculateDOBByMonth(e);
-          if (e.target.value <= 36 && ageDay <= 90) {
-            e.target.value <= 36 && ageDay <= 90 ? ageMonth : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
-              setOpen(true))
-          }
-        }
-        else {
-          setTitleDatavalue("month(s) should not be more then 12"),
+        if (Number(ageYear) === 15) {
+          setAgeDay(0)
+          setAgeMonth(0)
+          setTitleDatavalue("Age should not be more then 15 Years for Baby"),
             setOpen(true)
         }
-
+        else {
+          if (e.target.value <= 11) {
+            setAgeMonth(e.target.value);
+            calculateDOBByMonth(e);
+            if (e.target.value <= 36 && ageDay <= 90) {
+              e.target.value <= 36 && ageDay <= 90 ? ageMonth : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
+                setOpen(true))
+            }
+          }
+          else {
+            setTitleDatavalue("month(s) should not be more then 12"),
+              setOpen(true)
+          }
+        }
       }
       else {
         setAgeMonth(e.target.value);
@@ -2507,36 +2546,39 @@ const [inputDisabledEmail, setInputDisabledEmail] = useState(true)
             setOpen(true))
         }
       }
-
     }
     else {
       setTitleDatavalue("Months should not be more then 36"),
         setOpen(true)
     }
-
-
   }
-
-
-
 
 
   const AgeValidationFunForBabyDay = (e: any) => {
     setOpen(false)
     if (e.target.value <= 90) {
       if (ageYear > 0 || ageMonth > 0) {
-        if (e.target.value <= 30) {
-          setAgeDay(e.target.value)
-          calculateDOBByDay(e)
-          if (ageMonth <= 36 && e.target.value <= 90) {
-            ageMonth <= 36 && e.target.value <= 90 ? ageDay : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
-              setOpen(true), setAgeDay(0))
-          }
-        }
-        else {
-          setTitleDatavalue("Day(s) should not be more then 30"),
+        if (Number(ageYear) === 15) {
+          setAgeDay(0)
+          setAgeMonth(0)
+          setTitleDatavalue("Age should not be more then 15 Years for Baby"),
             setOpen(true)
         }
+        else {
+          if (e.target.value <= 30) {
+            setAgeDay(e.target.value)
+            calculateDOBByDay(e)
+            if (ageMonth <= 36 && e.target.value <= 90) {
+              ageMonth <= 36 && e.target.value <= 90 ? ageDay : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
+                setOpen(true), setAgeDay(0))
+            }
+          }
+          else {
+            setTitleDatavalue("Day(s) should not be more then 30"),
+              setOpen(true)
+          }
+        }
+
       }
       else {
         setAgeDay(e.target.value)
@@ -3103,7 +3145,7 @@ const [inputDisabledEmail, setInputDisabledEmail] = useState(true)
                               {...field}
                               type="text"
                               name="babyOf"
-                              pattern="[A-Za-z\\s]*"
+                              pattern="^[a-zA-Z' ]*$"
                               maxlength="50"
                              disabled={disabled}
                               onChangeCapture={(e) => BabyNameValidation(e)}
@@ -3932,11 +3974,11 @@ const [inputDisabledEmail, setInputDisabledEmail] = useState(true)
                                     max={new Date()}
                                     id="age"
                                     onChange={(e: any) => {
-                                      setAgeYear(e.target.value),
-                                        // (e)=>AgeValidationFunForBaby(e)
-                                        (e.target.value) <= 14 ? (setAgeYear(e.target.value),
-                                          calculateDOBByYear(e), e.target.value > 0 ? ((ageMonth > 11 ? setAgeMonth(0) : ageMonth), (ageDay > 31 ? setAgeDay(0) : ageDay)) : 0) : (setTitleDatavalue("Years should not be more then 15"),
-                                            setOpen(true), setAgeYear(0))
+                                      // setAgeYear(e.target.value),
+                                      // (e)=>AgeValidationFunForBaby(e)
+                                      (e.target.value) <= 15 ? (setAgeYear(e.target.value),
+                                        calculateDOBByYear(e), e.target.value > 0 ? ((ageMonth > 11 ? setAgeMonth(0) : ageMonth), (ageDay > 31 ? setAgeDay(0) : ageDay)) : 0) : (setTitleDatavalue("Years should not be more then 15"),
+                                          setOpen(true))
                                     }
                                     }
 
@@ -6862,15 +6904,15 @@ const [inputDisabledEmail, setInputDisabledEmail] = useState(true)
                             <option value="Not applicable">
                               Not applicable
                             </option>
-                            <option value="Government" className="ml-4">Government</option>
-                            <option value="Health and medicine" className="ml-4">Health and medicine</option>
                             <option value="Architecture and engineering" className="ml-4">Architecture and engineering</option>
                             <option value="Arts, culture and entertainment" className="ml-4">Arts, culture and entertainment</option>
                             <option value=" Business, management and administration" className="ml-4">
                               Business, management and administration
                             </option>
-                            <option value="Law and public policy" className="ml-4">Law and public policy</option>
                             <option value=" Farming, fishing and forestry" className="ml-4"> Farming, fishing and forestry</option>
+                            <option value="Government" className="ml-4">Government</option>
+                            <option value="Health and medicine" className="ml-4">Health and medicine</option>
+                            <option value="Law and public policy" className="ml-4">Law and public policy</option>
                             <option value="Sales" className="ml-4">Sales</option>
                           </select>
                         )}
@@ -7288,35 +7330,42 @@ const [inputDisabledEmail, setInputDisabledEmail] = useState(true)
             </div>
           </div>
 
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="-mb-3">
-              <div className="md:col-span-1 lg:-mt-6">
-                <h3 className="text-lg font-medium leading-6 text-gray-900">
-                  CONSENT
-                  <span className="text-red-700">*</span>
-                </h3>
-              </div>
 
-              {submitButtonHide || isConsentGiven ?
-                <div className="flow-root">
-                  <div className="float-left">
-                    <p className="flex text-left mt-1 -mb-2 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
-                      <input
-                        className="px-2 mx-2 mt-1"
-                        disabled={disabled}
-                        //defaultChecked={disabled}
-                        onClick={(e) => submitHide(e)}
-                        checked={submitButtonHide || isConsentGiven}
-                        type="checkbox"
-                        id="consent"
-                        name="consent"
-                      />
-                    </p>
-                  </div>
+          {((schemaData?.appUserInfo?.firstName && schemaData?.appUserInfo?.lastName)
+            ||
+            (schemaData?.appUserInfo?.title == "Baby"))
 
-                  {consentFormBloburl ? (
-                    <div className="float-right">
-                      {/* <div className="flex mt-4">
+            ?
+
+            <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+              <div className="-mb-3">
+                <div className="md:col-span-1 lg:-mt-6">
+                  <h3 className="text-lg font-medium leading-6 text-gray-900">
+                    CONSENT
+                    <span className="text-red-700">*</span>
+                  </h3>
+                </div>
+
+                {submitButtonHide || isConsentGiven ?
+                  <div className="flow-root">
+                    <div className="float-left">
+                      <p className="flex text-left mt-1 -mb-2 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
+                        <input
+                          className="px-2 mx-2 mt-1"
+                          disabled={disabled}
+                          //defaultChecked={disabled}
+                          onClick={(e) => submitHide(e)}
+                          checked={submitButtonHide || isConsentGiven}
+                          type="checkbox"
+                          id="consent"
+                          name="consent"
+                        />
+                      </p>
+                    </div>
+
+                    {consentFormBloburl ? (
+                      <div className="float-right">
+                        {/* <div className="flex mt-4">
                       <PaperClipIcon
                         className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
                         aria-hidden="true"
@@ -7336,76 +7385,75 @@ const [inputDisabledEmail, setInputDisabledEmail] = useState(true)
                       </button>
                     </div> */}
 
-                      {router?.query?.prismUHId ?
-                        <a className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
-                        :
-                        <a className="underline" href={consentFormBloburl} target="_blank">View consent form</a>}
+                        {router?.query?.prismUHId ?
+                          <a className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
+                          :
+                          <a className="underline" href={consentFormBloburl} target="_blank">View consent form</a>}
 
-                    </div>
-                  ) : ""}
-                </div>
-                :
-                <div className="flow-root">
-                  <div className="float-left  ">
-                    <p className="flex text-left mt-1 -mb-2  max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            className="px-2 mx-2"
-                            disabled={disabled}
-                            //defaultChecked={disabled}
-                            onClick={(e) => submitHide(e)}
-                            value={field.value}
-                            checked={submitButtonHide || isConsentGiven}
-                            type="checkbox"
-                            id="consent"
-                            name="consent"
-                          // checked={consentAcceptCheck}
-                          />
-                        )}
-                        name="consent"
-                        control={control}
-                        rules={{ required: true }}
-                      />
-                      {errors.consent &&
-                        errors.consent.type === "required" && (
-                          <p
-                            role="alert"
-                            className="text-red-500 text-sm px-2"
-                          >Check the box for Consent
-                          </p>
-                        )}
-                    </p>
-                  </div>
-                  <div className="float-right">
-                    {schemaData?.appUserInfo?.consentFormUrl ? "bgfhd" :
-                      <div className="flex">
-                        <DocumentTextIcon
-                          className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                          aria-hidden="true"
-                        />
-                        <a
-                          // href={
-                          //   schemaData?.employerInfo.documents?.[0]?.url
-                          // }
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-
-                        </a>
-                        <button
-                          onClick={() => setPatientConsentModal(true)}
-                          type="button"
-                        >
-                          Consent Form
-                        </button>
                       </div>
-                    }
+                    ) : ""}
                   </div>
-                </div>
-              }
-              {/* {submitButtonHide && consentFormBloburl ? 
+                  :
+                  <div className="flow-root">
+                    <div className="float-left  ">
+                      <p className="flex text-left mt-1 -mb-2  max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
+                        <Controller
+                          render={({ field }) => (
+                            <input
+                              {...field}
+                              className="px-2 mx-2"
+                              disabled={disabled}
+                              //defaultChecked={disabled}
+                              onClick={(e) => submitHide(e)}
+                              value={field.value}
+                              checked={submitButtonHide || isConsentGiven}
+                              type="checkbox"
+                              id="consent"
+                              name="consent"
+                            // checked={consentAcceptCheck}
+                            />
+                          )}
+                          name="consent"
+                          control={control}
+                          rules={{ required: true }}
+                        />
+                        {errors.consent &&
+                          errors.consent.type === "required" && (
+                            <p
+                              role="alert"
+                              className="text-red-500 text-sm px-2"
+                            >Check the box for Consent
+                            </p>
+                          )}
+                      </p>
+                    </div>
+                    <div className="float-right">
+                      {schemaData?.appUserInfo?.consentFormUrl ? "bgfhd" :
+                        <div className="flex">
+                          <DocumentTextIcon
+                            className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                            aria-hidden="true"
+                          />
+                          <a
+                            // href={
+                            //   schemaData?.employerInfo.documents?.[0]?.url
+                            // }
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                          </a>
+                          <button
+                            onClick={() => setPatientConsentModal(true)}
+                            type="button"
+                          >
+                            Consent Form
+                          </button>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+                {/* {submitButtonHide && consentFormBloburl ? 
                          <div className="float-right">
                           <a
                           href={
@@ -7417,8 +7465,26 @@ const [inputDisabledEmail, setInputDisabledEmail] = useState(true)
                         view consent form
                         </a>
                         </div> : null   } */}
+              </div>
             </div>
-          </div>
+
+            :
+
+            <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+              <div className="-mb-3">
+                <div className="md:col-span-1 lg:-mt-6">
+                  <h3 className="text-lg font-medium leading-6 text-gray-900">
+                    CONSENT
+                    <span className="text-red-700">*</span>
+                  </h3>
+                </div>
+                <h4 className="text-sm font-medium py-2  text-red-700">
+                  Please enter your First Name and Last Name to give consent...
+                </h4>
+              </div>
+            </div>
+          }
+
 
           <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-2">
             <div className="md:grid md:grid-cols-3 md:gap-3">
