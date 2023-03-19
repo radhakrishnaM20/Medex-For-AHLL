@@ -450,7 +450,7 @@ const CheckoutPrint = ({}: any) => {
                   </div>
                 </tr>
                 <tr>
-                  <div className="font-serif  pt-2 font-bold text-xs  ml-3 pr-20 ">
+                  <div className="font-serif  pt-2 font-bold text-xs  ml-1 pr-20 ">
                     Payment Status
                   </div>
                 </tr>
@@ -465,7 +465,7 @@ const CheckoutPrint = ({}: any) => {
                         </td>
                       </tr>
                       <tr>
-                        <td className=" font-serif	w-32 text-xs">
+                        <td className="text-right font-serif text-xs">
                           {item?.paymentAmount / 100
                             ? item?.paymentAmount / 100
                             : "--"}
@@ -476,7 +476,7 @@ const CheckoutPrint = ({}: any) => {
                         )}
                       </tr>
                       <tr>
-                        <td className="font-serif w-36 text-xs">
+                        <td className="font-serif pl-24  w-56 text-xs">
                           {item?.paymentMethod ? item?.paymentMethod : "--"}
                         </td>
                       </tr>

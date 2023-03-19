@@ -49,6 +49,7 @@ const CreditNotePdf = ({
     CreditNoteID, 
     "creditNoteIDcreditNoteIDcreditNoteIDcreditNoteID"
   );
+   //{ orderId, paymentId, authToken, facilityId }: any = useRouter().query;
 
   useEffect(() => {
     // let tempLineItems: any = [];
@@ -60,7 +61,7 @@ const CreditNotePdf = ({
 
     const data = creditNoteService
       .getCreditNoteByCreditNoteId(
-        creditNoteID ? creditNoteID : CreditNoteID,
+        creditNoteID ? creditNoteID : creditNoteIdDup,
         authToken
       )
       .then((response) => {
@@ -119,11 +120,11 @@ const CreditNotePdf = ({
       process.env.NEXT_PUBLIC_AUTH0_ORIGIN
     }/print/creditNotePdf?orderId=${
       orderId ? orderId : creditNoteID
-    }&authToken=${exchangeToken}`;
+    }&creditNoteId=${creditNoteID}&authToken=${exchangeToken}`;
 
     // let windowUrl = 'https://ahll.play.medeintegra.app' + `/print/creditNotePdf?orderId=${
     //      orderId ? orderId : creditNoteID
-    //    }&authToken=${exchangeToken}`
+    //    }&creditNoteId=${creditNoteID}&authToken=${exchangeToken}`
 
     
     let crNote = await blobService
@@ -412,20 +413,23 @@ const CreditNotePdf = ({
           <table className="w-full mt-2">
               <thead className=" border-t-2 border-b-2 border-gray-800">
                 <tr>
-                  <th className="font-semibold text-xs font-serif">S.NO</th>
-                  <th className=" font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold text-xs font-serif">S.NO</th>
+                  <th className=" text-right font-semibold text-xs font-serif">
                     Total Item Details
                   </th>
-                  <th className=" font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold text-xs font-serif">
                     Unit Price
                   </th>
-                  <th className=" font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold text-xs font-serif">
                     Quantity
                   </th>
-                  <th className=" font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold text-xs font-serif">
                     Price
                   </th>
-                  <th className=" font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold text-xs font-serif">
+                    Tax Amount
+                  </th>
+                  <th className="text-right font-semibold text-xs font-serif">
                     Amount After Discount
                   </th>
                 </tr>
@@ -436,56 +440,42 @@ const CreditNotePdf = ({
 
                   <tr key={index}>
                     <td
-                       className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
+                      //  className={
+                      //   router.query.authToken
+                      //     ? classNameForPrint
+                      //     : classNameForDownload
+                      // }
+                      className="text-right font-serif  text-xs"
                     >
                       {index + 1}
                     </td>
                     <td
-                       className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
+                       className="text-right font-serif  text-xs"
                     >
                       {item?.itemName ? item?.itemName : "--"}
                     </td>
                     <td
-                       className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
+                       className="text-right font-serif  text-xs"
                     >
                       {item?.unitPrice ? item?.unitPrice : "--"}
                     </td>
                     <td
-                       className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
+                       className="text-right font-serif  text-xs"
                     >
                       {item?.quantity ? item?.quantity : "--"}
                     </td>
                     <td
-                       className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
+                       className="text-right font-serif  text-xs"
                     >
                       {item?.price ? item?.price : "--"}
                     </td>
                     <td
-                      className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
+                       className="text-right font-serif  text-xs"
+                    >
+                      {item?.taxAmount ? item?.taxAmount : "--"}
+                    </td>
+                    <td
+                      className="text-right font-serif  text-xs"
                     >
                       {item?.totalAfterDiscount
                         ? Math.round(item?.totalAfterDiscount)
@@ -498,20 +488,23 @@ const CreditNotePdf = ({
             <table className="w-full mt-2">
               <thead className=" border-t-2 border-b-2 border-gray-800">
                 <tr>
-                  <th className="font-semibold text-xs font-serif">S.NO</th>
-                  <th className=" font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold text-xs font-serif">S.NO</th>
+                  <th className="text-right font-semibold text-xs font-serif">
                     Cancelled Item Details
                   </th>
-                  <th className=" font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold text-xs font-serif">
                     Unit Price
                   </th>
-                  <th className=" font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold text-xs font-serif">
                     Quantity
                   </th>
-                  <th className=" font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold text-xs font-serif">
                     Price
                   </th>
-                  <th className=" font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold text-xs font-serif">
+                    Tax Amount
+                  </th>
+                  <th className="text-right font-semibold text-xs font-serif">
                     Amount After Discount
                   </th>
                 </tr>
@@ -522,56 +515,37 @@ const CreditNotePdf = ({
 
                   <tr key={index}>
                     <td
-                       className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
+                       className="text-right font-serif  text-xs"
                     >
                       {index + 1}
                     </td>
                     <td
-                       className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
+                       className="text-right  font-serif  text-xs"
                     >
                       {item?.itemName ? item?.itemName : "--"}
                     </td>
                     <td
-                       className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
+                       className="text-right font-serif  text-xs"
                     >
                       {item?.unitPrice ? item?.unitPrice : "--"}
                     </td>
                     <td
-                       className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
+                       className="text-right font-serif  text-xs"
                     >
                       {item?.quantity ? item?.quantity : "--"}
                     </td>
                     <td
-                       className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
+                      className="text-right font-serif  text-xs"
                     >
                       {item?.price ? item?.price : "--"}
                     </td>
                     <td
-                      className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
+                       className="text-right font-serif  text-xs"
+                    >
+                      {item?.taxAmount ? item?.taxAmount : "--"}
+                    </td>
+                    <td
+                      className="text-right font-serif  text-xs"
                     >
                       {item?.totalAfterDiscount
                         ? Math.round(item?.totalAfterDiscount)
@@ -626,6 +600,9 @@ const CreditNotePdf = ({
                   Total Amount
                 </div>
                 <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">
+                Total After Discount
+                </div>
+                <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">
                   Credit Amount
                 </div>
               </div>
@@ -636,10 +613,16 @@ const CreditNotePdf = ({
                 <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
                   :
                 </div>
+                <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
+                  :
+                </div>
               </div>
               <div className="">
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                  {creditNote?.totalAmount ? creditNote?.totalAmount : "--"}
+                  {ordersData?.totalAmount ? ordersData?.totalAmount : "--"}
+                </div>
+                <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                  {ordersData?.totalAfterDiscount ? ordersData?.totalAfterDiscount : "--"}
                 </div>
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
                   {creditNote?.creditAmount ? creditNote?.creditAmount : "--"}
