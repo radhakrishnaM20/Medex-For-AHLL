@@ -1145,7 +1145,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       PREFERENCE_TYPES.SALUTATIONS
     );
     // const salutationsPreference = getScopes?.preferenceInfo.salutations;
-    setSalutionsTitles(getScopes?.preferenceInfo.salutations)
+    setSalutionsTitles(getScopes?.preferenceInfo.salutations?.sort((a: any, b: any) => a?.localeCompare(b)))
     console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
 
   };
@@ -2043,12 +2043,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setemployeeNumberRequired(true);
     const usingFuse = new Fuse(storeSponsorList, {
       keys: ["employerName"],
-      includeScore: false,
+      includeMatches: true,
+      shouldSort: true,
+      includeScore: true,
+      threshold: 0.2,
+      distance: 100,
+      maxPatternLength: 32,
+      minMatchCharLength: 1,
     });
     let result: any = usingFuse
-      .search(e.target.value)
+      .search(`^${e.target.value}`)
       .map((search: any) => search.item);
-    setSponsorsList(result.length ? result : storeSponsorList);
+    console.log(result, "result for corporate");
+    setSponsorsList(result.length ? result?.sort((a: any, b: any) => a?.employerName.localeCompare(b?.employerName)) : storeSponsorList?.sort((a: any, b: any) => a?.employerName.localeCompare(b?.employerName)));
     // setStoreSponsorList(result.length ? result : sponsorsList);
   };
 
@@ -6281,15 +6288,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <option value="Not applicable">
                               Not applicable
                             </option>
-                            <option value="Government" className="ml-4">Government</option>
-                            <option value="Health and medicine" className="ml-4">Health and medicine</option>
                             <option value="Architecture and engineering" className="ml-4">Architecture and engineering</option>
                             <option value="Arts, culture and entertainment" className="ml-4">Arts, culture and entertainment</option>
                             <option value=" Business, management and administration" className="ml-4">
                               Business, management and administration
                             </option>
-                            <option value="Law and public policy" className="ml-4">Law and public policy</option>
                             <option value=" Farming, fishing and forestry" className="ml-4"> Farming, fishing and forestry</option>
+                            <option value="Government" className="ml-4">Government</option>
+                            <option value="Health and medicine" className="ml-4">Health and medicine</option>
+                            <option value="Law and public policy" className="ml-4">Law and public policy</option>
                             <option value="Sales" className="ml-4">Sales</option>
                           </select>
                         )}
