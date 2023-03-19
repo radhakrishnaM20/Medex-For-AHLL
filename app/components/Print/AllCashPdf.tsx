@@ -236,18 +236,18 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
       <div className="m-2 pl-3 bg-white">
         <div className="flex justify-between">
           <img
-            className="h-24 lg:-ml-16"
+            className="h-20"
             src={headerPref?.preferenceInfo?.leftHeaderLogo}
           />
           <img
-            className="w-64 h-24 lg:-mr-10"
+            className="w-64 h-20 "
             src={headerPref?.preferenceInfo?.rightHeaderLogo}
           />
         </div>
         <div className="border border-gray-900"></div>
         <div className="flex flex-col ">
           <div className="flex-col p-0">
-            <div className="absolute  h-4 w-4 scale-50 ">
+            <div className="absolute  h-2 w-2 scale-50 ">
               <Barcode
                 options={"height:30px"}
                 value={cashPdfData?.customerInfo?.appUserDisplayId}

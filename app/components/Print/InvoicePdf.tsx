@@ -489,9 +489,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                       {index + 1}
                     </td>
                     <td className=" text-xs break-all text-center font-serif">
-                      {item?.departmentInfo?.departmentName
-                        ? item?.departmentInfo?.departmentName
-                        : item?.careProviderInfo?.specialityInfo?.specialityName || item?.inclusions?.[0]?.departmentInfo?.departmentName || "Registration"}
+                    {item?.itemDescription === "Registration"
+                        ? "Registration"
+                        : item?.departmentInfo?.departmentName || item?.careProviderInfo?.specialityInfo?.specialityName ||  item?.inclusions?.[0]?.departmentInfo?.departmentName || "--"}
                     </td>
                     <td className=" text-xs break-all text-center font-serif">
                       {item?.itemName ? item?.itemName : "--"}
