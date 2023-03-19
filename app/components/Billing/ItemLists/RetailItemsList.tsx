@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import {
+  DiscountApplyingAs,
   DiscountStatus,
   DiscountType,
   LineItemStatus,
@@ -188,6 +189,7 @@ const RetailItemsList = ({
     setTableItemData(tableData);
   };
   const checkBoxHandler = (e: any, context: any, idx: any) => {
+    console.log('calling cancellatoni')
     if (e.target.checked) {
       if (
         cancelledItems?.some(
@@ -203,18 +205,32 @@ const RetailItemsList = ({
             cancelItem?.rateCardInfo?.rateCardId ===
               context?.rateCardInfo?.rateCardId
           ) {
+            console.log(context,'contex for  cancel items 1')
             context.status = LineItemStatus.CANCEL_REQUESTED;
             context.cancelRequestRaised = true;
+            context.refundAmount=context?.totalAfterDiscount
+            if(ApiData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount){
+              const tempRefundAmount=context.totalAfterDiscount - (context.totalAfterDiscount * Number(ApiData?.discountInfo?.discountInfo?.discountValue) /100)
+              context.refundAmount=Math.round(tempRefundAmount)
+            }
           }
         });
       } else {
+        console.log(context,'contex for  cancel items 2')
         context.status = LineItemStatus.CANCEL_REQUESTED;
         context.cancelRequestRaised = true;
         context.orderId = ApiData?.orderId;
+        context.refundAmount=context?.totalAfterDiscount
+        if(ApiData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount){
+          const tempRefundAmount=context.totalAfterDiscount - (context.totalAfterDiscount * Number(ApiData?.discountInfo?.discountInfo?.discountValue) /100)
+          context.refundAmount=Math.round(tempRefundAmount)
+        }
         cancelledItems?.push(context);
         // setCancelledItems(cancelledItems);
       }
-    } else {
+    } 
+    
+    else {
       cancelledItems.map((cancelItem: any) => {
         if (
           cancelItem?.itemId === context?.itemId &&
@@ -222,6 +238,7 @@ const RetailItemsList = ({
             context?.rateCardInfo?.rateCardId
         ) {
           context.status = LineItemStatus.CREATED;
+          context.refundAmount=0
           context.cancelRequestRaised = false;
         }
       });

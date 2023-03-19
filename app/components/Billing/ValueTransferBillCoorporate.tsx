@@ -98,7 +98,8 @@ const ValueTransferBillInfo = ({
       //sponsorshipPercent: "",
     };
     // setDocumentsRequired(filterPackages?.[0]?.supportingDocumentsRequired);
-    setAgreementPackages(getPackages?.data?.agreement);
+    const hunderPercentSponsoredPackages=getPackages?.data?.agreement?.filter((item:any)=>item?.sponsorshipPercent==100)
+    setAgreementPackages(hunderPercentSponsoredPackages);
   };
   console.log(billInstructions, `documentsRequired`);
 
