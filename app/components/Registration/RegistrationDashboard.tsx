@@ -2780,44 +2780,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                     {/* title */}
                     {babyField ? (
-                      <>{
-                        inputDisabledTitle ?
-                          <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                              htmlFor="title"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Title
-                              <span className="text-red-700">*</span>
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <select
-                                  {...field}
-                                  id="title"
-                                  disabled={disabled}
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  onChangeCapture={(e) => setGenderRadioButton(e)}
-                                >
-                                  <option hidden>Select</option>
-                                  {salutionsTitles?.map((title: any, idx: any) => (
-                                    <option key={idx} value={title} className="ml-4">
-                                      {title}
-                                    </option>
-                                  ))}
-                                </select>
-                              )}
-                              name="title"
-                              control={control}
-                              rules={{ required: true }}
-                            />
-                            {errors.title && errors.title.type === "required" && (
-                              <p role="alert" className="text-red-500 text-xs pt-1">
-                                Title is required
-                              </p>
-                            )}
-                          </div> :
-                          <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                    
+                        
+                            <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                             <label
                               htmlFor="title"
                               className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -2851,7 +2816,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               </p>
                             )}
                           </div>
-                      }</>
+                      
                     ) : (
                       <>
                         {inputDisabledTitle ?
