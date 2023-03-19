@@ -486,21 +486,7 @@ const BillActionCenter = ({
 
     let approvalHierarchyId: any = "";
 
-    ordersService.createOrdersData(ApiData).then((res) => {
-      if (res?.data?.status === "Success") {
-        console.log(
-          cancelledItems?.filter(
-            (itemstatus: any) =>
-              itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
-          ),
-          "cancelleditemsstatus"
-        );
 
-        setTitleDatavalue("Updated Successfully");
-        setOpen(true);
-        setOpenCancelRemarks(false);
-      }
-    });
 
     await ordersService
       .createApprovallog(approvalLogBody)
@@ -588,6 +574,8 @@ const BillActionCenter = ({
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Gross Value</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
                   </tr>
               </thead>
@@ -601,6 +589,8 @@ const BillActionCenter = ({
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{netValue}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInRupees}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                   </tr>
                   {{/each}}
@@ -617,6 +607,8 @@ const BillActionCenter = ({
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Gross Value</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Discount</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
                   </tr>
               </thead>
@@ -630,6 +622,8 @@ const BillActionCenter = ({
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{netValue}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInRupees}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                   </tr>
                   {{/each}}
@@ -1134,6 +1128,13 @@ const BillActionCenter = ({
 
     if (tableItemData?.length > 0) {
       tableItemData?.map((lineItemsData: any) => {
+        if(lineItemsData?.discountInfo?.discountType===DiscountType.PERCENTAGE && Number(lineItemsData?.discountInfo?.discount)>0){
+          lineItemsData.discountInRupees=(lineItemsData?.netValue*Number(lineItemsData?.discountInfo?.discount))/100
+        }else if(lineItemsData?.discountInfo?.discountType===DiscountType.RUPEE && Number(lineItemsData?.discountInfo?.discount)>0){
+          lineItemsData.discountInRupees=Number(lineItemsData?.discountInfo?.discount)
+        }else{
+          lineItemsData.discountInRupees=0
+        }
         data?.orderInfo?.lineItems.push(lineItemsData);
         if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
           data?.orderInfo?.cancelledLineItems?.push(lineItemsData);
@@ -1151,6 +1152,26 @@ const BillActionCenter = ({
         data.approvalLog.push(item);
       });
     }
+
+    console.log(tableItemData,'table item data before calling order service in email')
+
+    ApiData.lineItems=tableItemData
+  
+    ordersService.createOrdersData(ApiData).then((res) => {
+      if (res?.data?.status === "Success") {
+        console.log(
+          cancelledItems?.filter(
+            (itemstatus: any) =>
+              itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
+          ),
+          "cancelleditemsstatus"
+        );
+
+        setTitleDatavalue("Updated Successfully");
+        setOpen(true);
+        setOpenCancelRemarks(false);
+      }
+    });
 
     console.log(data, ApiData?.orderId, "data for order cancellation1111");
 
