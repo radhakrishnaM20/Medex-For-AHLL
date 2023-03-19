@@ -176,6 +176,13 @@ const navigation = [
     current: false,
     value: "specialityTemplate",
   },
+  {
+    name: "Scm Dashboard",
+    href: "/scm/scmDashboard",
+    icon: ClipboardListIcon,
+    current: false,
+    value: "scmTemplate",
+  },
 ];
 const secondaryNavigation = [
   { name: "Settings", href: "/resource/profile", icon: CogIcon },
