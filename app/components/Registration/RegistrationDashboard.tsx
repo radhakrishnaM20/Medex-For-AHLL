@@ -89,7 +89,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [sponsorField, setSponsorField] = useState<any>();
   const [inputValueForEmpId, setInputValueForEmpId] = useState("");
   const [inputValueForInsurance, setInputValueForInsurance] = useState("")
-
+  const [inputDisabledTitle, setInputDisabledTitle] = useState(true);
+  const [inputDisabledFName, setInputDisabledFName] = useState(true);
+  const [inputDisabledBPName, setInputDisabledBPName] = useState(true);
+  const [inputDisabledMName, setInputDisabledMName] = useState(true);
+  const [inputDisabledLName, setInputDisabledLName] = useState(true);
+  const [inputDisabledDOB, setInputDisabledDOB] = useState(true);
+const [inputDisabledEmail, setInputDisabledEmail] = useState(true)
   const [disabled, setDisabled] = useState(
     router?.query?.prismUHId ? true : false
   );
@@ -475,10 +481,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const cancelButtonFun = () => {
     if (router?.query?.prismUHId) {
       router.push(`/customer/${schemaData.medexUID}`);
-    }else if(editStatus)
-    {
+    } else if (editStatus) {
       router.push(`/customer/${schemaData.medexUID}`);
-    } 
+    }
     else {
       router.push(`/home`);
     }
@@ -1365,7 +1370,45 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setGender(schemaData?.appUserInfo?.gender);
       }
 
+      if(schemaData?.appUserInfo?.title == '')
+      {
+        setInputDisabledTitle(false);
+      }else{
+        setInputDisabledTitle(true)
+      }
 
+      if(schemaData?.appUserInfo?.firstName == '')
+      {
+        setInputDisabledFName(false);
+      }else{
+        setInputDisabledFName(true)
+      }
+
+      if(schemaData?.appUserInfo?.middleName == '')
+      {
+        setInputDisabledMName(true)
+      }else{
+        setInputDisabledMName(false)
+      }
+      if(schemaData?.appUserInfo?.babyOf == '')
+      {
+        setInputDisabledBPName(false)
+      }else{
+        setInputDisabledBPName(true)
+      }
+
+      if(schemaData?.appUserInfo?.communication?.emailId == '')
+      {
+        setInputDisabledEmail(false);
+      }else{
+        setInputDisabledEmail(true)
+      }
+       if(schemaData?.appUserInfo?.lastName == '')
+       {
+        setInputDisabledLName(false)
+       }else{
+        setInputDisabledLName(true)
+       }
       //setGender(schemaData?.appUserInfo?.gender);
       employerNameId.name = schemaData?.employerInfo?.employerName;
       employerNameId.id = schemaData?.employerInfo?.employerId;
@@ -1383,7 +1426,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         middleName:
           editStatus === "true" ? schemaData?.appUserInfo?.middleName : null,
         lastName:
-          editStatus === "true" ? schemaData?.appUserInfo?.lastName : null,
+          editStatus === "true" ? schemaData?.appUserInfo?.lastName :null,
         gender: editStatus === "true" ? schemaData?.appUserInfo?.gender : null,
         dobInEpoch:
           editStatus === "true" ? schemaData.appUserInfo.dobInEpoch : null,
@@ -1396,7 +1439,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             : null,
         emailId:
           editStatus === "true"
-            ? schemaData?.appUserInfo?.communication?.emailId  
+            ? schemaData?.appUserInfo?.communication?.emailId
             : null,
         isEmailVerified:
           editStatus === "true"
@@ -1406,7 +1449,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           editStatus === "true" ? schemaData?.appUserInfo?.bloodGroup : null,
         WorkSector:
           editStatus === "true" ? schemaData?.appUserInfo?.WorkSector : null,
-        dob: editStatus === "true" ? schemaData?.appUserInfo?.dob : null,
+        dob: editStatus === "true" ? schemaData?.appUserInfo?.dob : (null,setInputDisabledDOB(true)),
         incomeGroup:
           editStatus === "true" ? schemaData?.appUserInfo?.incomeGroup : null,
         relationType:
@@ -2289,9 +2332,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setTitleDatavalue("Years should not be more then 15"),
         setOpen(true)
     }
-    else
-    {
-      if(ageYear > 15){
+    else {
+      if (ageYear > 15) {
         setAgeDay(0);
       }
       if (ageYear > 0) {
@@ -2299,8 +2341,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         if (e.target.value < 15) {
           setAgeYear(e.target.value);
           calculateDOBByYear(e);
-          if (e.target.value <=14 && ageMonth <= 11 && ageDay <= 31) {
-            e.target.value <=14 && ageMonth <= 11 && ageDay <= 31 ? ageMonth : (setTitleDatavalue("All Combination of Month and Day should not exceed 15 years"),
+          if (e.target.value <= 14 && ageMonth <= 11 && ageDay <= 31) {
+            e.target.value <= 14 && ageMonth <= 11 && ageDay <= 31 ? ageMonth : (setTitleDatavalue("All Combination of Month and Day should not exceed 15 years"),
               setOpen(true))
           }
         }
@@ -2308,7 +2350,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           setTitleDatavalue("year(s) should not be more then 15"),
             setOpen(true)
         }
-  
+
       }
       else {
         setAgeYear(e.target.value);
@@ -2318,7 +2360,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             setOpen(true))
         }
       }
-  
+
     }
 
   }
@@ -2439,7 +2481,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const AgeValidationFunForBabyMonth = (e: any) => {
     setOpen(false)
     if (e.target.value <= 36) {
-      if(ageDay>31){
+      if (ageDay > 31) {
         setAgeDay(0);
       }
       if (ageYear > 0) {
@@ -2455,7 +2497,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           setTitleDatavalue("month(s) should not be more then 12"),
             setOpen(true)
         }
-  
+
       }
       else {
         setAgeMonth(e.target.value);
@@ -2465,16 +2507,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             setOpen(true))
         }
       }
-  
+
     }
     else {
       setTitleDatavalue("Months should not be more then 36"),
         setOpen(true)
     }
-  
-  
+
+
   }
- 
+
 
 
 
@@ -2700,77 +2742,189 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                     {/* title */}
                     {babyField ? (
+                    <>{
+                      inputDisabledTitle ?
                       <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="title"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Title
-                          <span className="text-red-700">*</span>
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <select
-                              {...field}
-                              id="title"
-                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              onChangeCapture={(e) => setGenderRadioButton(e)}
-                            >
-                              <option hidden>Select</option>
-                              {salutionsTitles?.map((title: any, idx: any) => (
-                                <option key={idx} value={title} className="ml-4">
-                                  {title}
-                                </option>
-                              ))}
-                            </select>
-                          )}
-                          name="title"
-                          control={control}
-                          rules={{ required: true }}
-                        />
-                        {errors.title && errors.title.type === "required" && (
-                          <p role="alert" className="text-red-500 text-xs pt-1">
-                            Title is required
-                          </p>
+                      <label
+                        htmlFor="title"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Title
+                        <span className="text-red-700">*</span>
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <select
+                            {...field}
+                            id="title"
+                            disabled={disabled}
+                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            onChangeCapture={(e) => setGenderRadioButton(e)}
+                          >
+                            <option hidden>Select</option>
+                            {salutionsTitles?.map((title: any, idx: any) => (
+                              <option key={idx} value={title} className="ml-4">
+                                {title}
+                              </option>
+                            ))}
+                          </select>
                         )}
-                      </div>
+                        name="title"
+                        control={control}
+                        rules={{ required: true }}
+                      />
+                      {errors.title && errors.title.type === "required" && (
+                        <p role="alert" className="text-red-500 text-xs pt-1">
+                          Title is required
+                        </p>
+                      )}
+                    </div>:
+                      <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="title"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Title
+                        <span className="text-red-700">*</span>
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <select
+                            {...field}
+                            id="title"
+                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            onChangeCapture={(e) => setGenderRadioButton(e)}
+                          >
+                            <option hidden>Select</option>
+                            {salutionsTitles?.map((title: any, idx: any) => (
+                              <option key={idx} value={title} className="ml-4">
+                                {title}
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                        name="title"
+                        control={control}
+                        rules={{ required: true }}
+                      />
+                      {errors.title && errors.title.type === "required" && (
+                        <p role="alert" className="text-red-500 text-xs pt-1">
+                          Title is required
+                        </p>
+                      )}
+                    </div>
+                    }</>
                     ) : (
-                      <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="title"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Title
-                          <span className="text-red-700">*</span>
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <select
-                              {...field}
-                              id="title"
-                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              disabled={disabled}
-                              placeholder=""
-                              onChangeCapture={(e) => setGenderRadioButton(e)}
+                      <>
+                        {inputDisabledTitle ?
+                          <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                            <label
+                              htmlFor="title"
+                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                             >
-                              <option hidden>Select</option>
-                              {salutionsTitles?.map((title: any, idx: any) => (
-                                <option key={idx} value={title} className="ml-4">
-                                  {title}
-                                </option>
-                              ))}
-                            </select>
-                          )}
-                          name="title"
-                          control={control}
-                          rules={{ required: true }}
-                        />
-                        {errors.title && errors.title.type === "required" && (
-                          <p role="alert" className="text-red-500 text-xs pt-1">
-                            Title is required
-                          </p>
-                        )}
-                      </div>
+                              Title
+                              <span className="text-red-700">*</span>
+                            </label>
+                            <Controller
+                              render={({ field }) => (
+                                <select
+                                  {...field}
+                                  id="title"
+                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  disabled={disabled}
+                                  placeholder=""
+                                  onChangeCapture={(e) => setGenderRadioButton(e)}
+                                >
+                                  <option hidden>Select</option>
+                                  {salutionsTitles?.map((title: any, idx: any) => (
+                                    <option key={idx} value={title} className="ml-4">
+                                      {title}
+                                    </option>
+                                  ))}
+                                </select>
+                              )}
+                              name="title"
+                              control={control}
+                              rules={{ required: true }}
+                            />
+                            {errors.title && errors.title.type === "required" && (
+                              <p role="alert" className="text-red-500 text-xs pt-1">
+                                Title is required
+                              </p>
+                            )}
+                          </div> : <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                            <label
+                              htmlFor="title"
+                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            >
+                              Title
+                              <span className="text-red-700">*</span>
+                            </label>
+                            <Controller
+                              render={({ field }) => (
+                                <select
+                                  {...field}
+                                  id="title"
+                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  // disabled={disabled}
+                                  placeholder=""
+                                  onChangeCapture={(e) => setGenderRadioButton(e)}
+                                >
+                                  <option hidden>Select</option>
+                                  {salutionsTitles?.map((title: any, idx: any) => (
+                                    <option key={idx} value={title} className="ml-4">
+                                      {title}
+                                    </option>
+                                  ))}
+                                </select>
+                              )}
+                              name="title"
+                              control={control}
+                              rules={{ required: true }}
+                            />
+                            {errors.title && errors.title.type === "required" && (
+                              <p role="alert" className="text-red-500 text-xs pt-1">
+                                Title is required
+                              </p>
+                            )}
+                          </div>
+                        }</>
+                      // <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      //   <label
+                      //     htmlFor="title"
+                      //     className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      //   >
+                      //     Title
+                      //     <span className="text-red-700">*</span>
+                      //   </label>
+                      //   <Controller
+                      //     render={({ field }) => (
+                      //       <select
+                      //         {...field}
+                      //         id="title"
+                      //         className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                      //         disabled={disabled}
+                      //         placeholder=""
+                      //         onChangeCapture={(e) => setGenderRadioButton(e)}
+                      //       >
+                      //         <option hidden>Select</option>
+                      //         {salutionsTitles?.map((title: any, idx: any) => (
+                      //           <option key={idx} value={title} className="ml-4">
+                      //             {title}
+                      //           </option>
+                      //         ))}
+                      //       </select>
+                      //     )}
+                      //     name="title"
+                      //     control={control}
+                      //     rules={{ required: true }}
+                      //   />
+                      //   {errors.title && errors.title.type === "required" && (
+                      //     <p role="alert" className="text-red-500 text-xs pt-1">
+                      //       Title is required
+                      //     </p>
+                      //   )}
+                      // </div>
                     )}
                     {babyField ? (
                       <div className="col-span-6 sm:col-span-3">
@@ -2901,7 +3055,42 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </div>
                     )}
                     {babyField ? (
-                      <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <>{inputDisabledBPName ?  <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="BabyOf"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
+                      >
+                        Baby's parent Name<span className="text-red-700">*</span>
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            name="babyOf"
+                            pattern="[A-Za-z\\s]*"
+                            maxlength="50"
+                             disabled={disabled}
+                            onChangeCapture={(e) => BabyNameValidation(e)}
+                            id="babyOf"
+                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            placeholder="Baby Of"
+                          />
+                        )}
+                        name="babyOf"
+                        control={control}
+                        rules={{ required: true }}
+                      />
+                      {errors.babyOf && errors.babyOf.type === "required" && (
+                        <p role="alert" className="text-red-500 text-xs pt-1">
+                          This field is required
+                        </p>
+                      )}
+                      {<div className="text-red-500 pt-3 text-sm">
+                        {babyNameValidation}
+                      </div>}
+                    </div>:  
+                    <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="BabyOf"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
@@ -2916,7 +3105,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               name="babyOf"
                               pattern="[A-Za-z\\s]*"
                               maxlength="50"
-                              disabled={disabled}
+                             disabled={disabled}
                               onChangeCapture={(e) => BabyNameValidation(e)}
                               id="babyOf"
                               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -2935,200 +3124,398 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         {<div className="text-red-500 pt-3 text-sm">
                           {babyNameValidation}
                         </div>}
-                      </div>
+                      </div> }</>
+                     
                     ) : null}
 
                     {/* first name */}
                     {babyField ? (
+                    <>{
+                      inputDisabledFName ? 
                       <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="firstName"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          First Name
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              type="text"
-                              name="firstName"
-                              maxlength="50"
-                              pattern="^[a-zA-Z' ]*$"
-                              onChangeCapture={(e) => FNameValidation(e)}
-                              onInput={(e) => getPatientName(e)}
-                              id="firstName"
-                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              placeholder="First Name"
-                            />
-                          )}
-                          name="firstName"
-                          control={control}
-                          rules={{ required: false }}
-                        />
-                        {<div className="text-red-500 text-sm">
-                          {fNameValidationMessage}
-                        </div>}
-                      </div>
+                      <label
+                        htmlFor="firstName"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        First Name
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            name="firstName"
+                            maxlength="50"
+                            disabled={disabled}
+                            pattern="^[a-zA-Z' ]*$"
+                            onChangeCapture={(e) => FNameValidation(e)}
+                            onInput={(e) => getPatientName(e)}
+                            id="firstName"
+                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            placeholder="First Name"
+                          />
+                        )}
+                        name="firstName"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {<div className="text-red-500 text-sm">
+                        {fNameValidationMessage}
+                      </div>}
+                    </div>:
+                      <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="firstName"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        First Name
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            name="firstName"
+                            maxlength="50"
+                            pattern="^[a-zA-Z' ]*$"
+                            onChangeCapture={(e) => FNameValidation(e)}
+                            onInput={(e) => getPatientName(e)}
+                            id="firstName"
+                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            placeholder="First Name"
+                          />
+                        )}
+                        name="firstName"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {<div className="text-red-500 text-sm">
+                        {fNameValidationMessage}
+                      </div>}
+                    </div>
+                    }</>
                     ) : (
                       <>
 
                         <br></br>
-                        <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                          <label
-                            htmlFor="firstName"
-                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                          >
-                            First Name<span className="text-red-700">*</span>
-                          </label>
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                type="text"
-                                name="firstName"
-                                pattern="^[a-zA-Z' ]*$"
-                                maxLength="50"
-                                onChangeCapture={(e) => FNameValidation(e)}
-                                onInput={(e) => getPatientName(e)}
-                                disabled={disabled}
-                                id="firstName"
-                                className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                placeholder="First Name"
-                              />
-                            )}
-                            name="firstName"
-                            control={control}
-                            rules={{ required: true }}
-                          />
-                          {<div className="text-red-500 text-sm">
-                            {fNameValidationMessage}
+                        {inputDisabledFName ?
+                          <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                            <label
+                              htmlFor="firstName"
+                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            >
+                              First Name<span className="text-red-700">*</span>
+                            </label>
+                            <Controller
+                              render={({ field }) => (
+                                <input
+                                  {...field}
+                                  type="text"
+                                  name="firstName"
+                                  pattern="^[a-zA-Z' ]*$"
+                                  maxLength="50"
+                                  onChangeCapture={(e) => FNameValidation(e)}
+                                  onInput={(e) => getPatientName(e)}
+                                  disabled={disabled}
+                                  id="firstName"
+                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  placeholder="First Name"
+                                />
+                              )}
+                              name="firstName"
+                              control={control}
+                              rules={{ required: true }}
+                            />
+                            {<div className="text-red-500 text-sm">
+                              {fNameValidationMessage}
+                            </div>}
+                            {errors.firstName &&
+                              errors.firstName.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-xs"
+                                >
+                                  First Name is required
+                                </p>
+                              )}
+                          </div> : <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                            <label
+                              htmlFor="firstName"
+                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            >
+                              First Name<span className="text-red-700">*</span>
+                            </label>
+                            <Controller
+                              render={({ field }) => (
+                                <input
+                                  {...field}
+                                  type="text"
+                                  name="firstName"
+                                  pattern="^[a-zA-Z' ]*$"
+                                  maxLength="50"
+                                  onChangeCapture={(e) => FNameValidation(e)}
+                                  onInput={(e) => getPatientName(e)}
+                                  //  disabled={disabled}
+                                  id="firstName"
+                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  placeholder="First Name"
+                                />
+                              )}
+                              name="firstName"
+                              control={control}
+                              rules={{ required: true }}
+                            />
+                            {<div className="text-red-500 text-sm">
+                              {fNameValidationMessage}
+                            </div>}
+                            {errors.firstName &&
+                              errors.firstName.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-xs"
+                                >
+                                  First Name is required
+                                </p>
+                              )}
                           </div>}
-                          {errors.firstName &&
-                            errors.firstName.type === "required" && (
-                              <p
-                                role="alert"
-                                className="text-red-500 text-xs"
-                              >
-                                First Name is required
-                              </p>
-                            )}
-                        </div>
+
                       </>
                     )}
                     {babyField ? (
+                    <>{
+                      inputDisabledMName ?
                       <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="middleName"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Middle Name
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              type="text"
-                              name="middleName"
-                              pattern="^[a-zA-Z' ]*$"
-                              maxlength="50"
-                              id="middleName"
-                              onChangeCapture={(e) => MNameValidation(e)}
-                              onInput={(e) => getMiddlename(e)}
-                              // onChange={(e) => {
-                              //   setGeneralDetails({
-                              //     ...generalDetails,
-                              //     middleName: e.target.value,
-                              //   });
-                              //   field.onChange(e.target.value);
-                              // }}
-                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              placeholder="Middle Name"
-                              value={field?.value}
-                            />
-                          )}
-                          name="middleName"
-                          control={control}
-                          rules={{ required: false }}
-                        />
-                        {<div className="text-red-500 text-sm">
-                          {mNameValidationMessage}
-                        </div>}
-                      </div>
+                      <label
+                        htmlFor="middleName"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Middle Name
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            name="middleName"
+                            pattern="^[a-zA-Z' ]*$"
+                            maxlength="50"
+                            id="middleName"
+                            // disabled={disabled}
+                            onChangeCapture={(e) => MNameValidation(e)}
+                            onInput={(e) => getMiddlename(e)}
+                            // onChange={(e) => {
+                            //   setGeneralDetails({
+                            //     ...generalDetails,
+                            //     middleName: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
+                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            placeholder="Middle Name"
+                            value={field?.value}
+                          />
+                        )}
+                        name="middleName"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {<div className="text-red-500 text-sm">
+                        {mNameValidationMessage}
+                      </div>}
+                    </div>:
+                      <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="middleName"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Middle Name
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            name="middleName"
+                            disabled={disabled}
+                            pattern="^[a-zA-Z' ]*$"
+                            maxlength="50"
+                            id="middleName"
+                            onChangeCapture={(e) => MNameValidation(e)}
+                            onInput={(e) => getMiddlename(e)}
+                            // onChange={(e) => {
+                            //   setGeneralDetails({
+                            //     ...generalDetails,
+                            //     middleName: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
+                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            placeholder="Middle Name"
+                            value={field?.value}
+                          />
+                        )}
+                        name="middleName"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {<div className="text-red-500 text-sm">
+                        {mNameValidationMessage}
+                      </div>}
+                    </div>
+                    }
+                    </>
                     ) : (
-                      <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="middleName"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Middle Name
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              type="text"
+                      <>{
+                        inputDisabledMName ?
+                          <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                            <label
+                              htmlFor="middleName"
+                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            >
+                              Middle Name
+                            </label>
+                            <Controller
+                              render={({ field }) => (
+                                <input
+                                  {...field}
+                                  type="text"
+                                  name="middleName"
+                                  pattern="^[a-zA-Z' ]*$"
+                                  maxlength="50"
+                                  id="middleName"
+                                  disabled={disabled}
+                                  onChangeCapture={(e) => MNameValidation(e)}
+                                  onInput={(e) => getMiddlename(e)}
+                                  // onChange={(e) => {
+                                  //   setGeneralDetails({
+                                  //     ...generalDetails,
+                                  //     middleName: e.target.value,
+                                  //   });
+                                  //   field.onChange(e.target.value);
+                                  // }}
+                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  placeholder="Middle Name"
+                                  value={field?.value}
+                                />
+                              )}
                               name="middleName"
-                              pattern="^[a-zA-Z' ]*$"
-                              maxlength="50"
-                              id="middleName"
-                              disabled={disabled}
-                              onChangeCapture={(e) => MNameValidation(e)}
-                              onInput={(e) => getMiddlename(e)}
-                              // onChange={(e) => {
-                              //   setGeneralDetails({
-                              //     ...generalDetails,
-                              //     middleName: e.target.value,
-                              //   });
-                              //   field.onChange(e.target.value);
-                              // }}
-                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              placeholder="Middle Name"
-                              value={field?.value}
+                              control={control}
+                              rules={{ required: false }}
                             />
-                          )}
-                          name="middleName"
-                          control={control}
-                          rules={{ required: false }}
-                        />
-                        {<div className="text-red-500 text-sm">
-                          {mNameValidationMessage}
-                        </div>}
-                      </div>
+                            {<div className="text-red-500 text-sm">
+                              {mNameValidationMessage}
+                            </div>}
+                          </div> :
+                          <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                            <label
+                              htmlFor="middleName"
+                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            >
+                              Middle Name
+                            </label>
+                            <Controller
+                              render={({ field }) => (
+                                <input
+                                  {...field}
+                                  type="text"
+                                  name="middleName"
+                                  pattern="^[a-zA-Z' ]*$"
+                                  maxlength="50"
+                                  id="middleName"
+                                    // disabled={disabled}
+                                  onChangeCapture={(e) => MNameValidation(e)}
+                                  onInput={(e) => getMiddlename(e)}
+                                  // onChange={(e) => {
+                                  //   setGeneralDetails({
+                                  //     ...generalDetails,
+                                  //     middleName: e.target.value,
+                                  //   });
+                                  //   field.onChange(e.target.value);
+                                  // }}
+                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  placeholder="Middle Name"
+                                  value={field?.value}
+                                />
+                              )}
+                              name="middleName"
+                              control={control}
+                              rules={{ required: false }}
+                            />
+                            {<div className="text-red-500 text-sm">
+                              {mNameValidationMessage}
+                            </div>}
+                          </div>}</>
+
                     )}
                     {babyField ? (
+                     <>{
+                      inputDisabledLName ? 
                       <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="lastName"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Last Name
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              type="text"
-                              pattern="^[a-zA-Z' ]*$"
-                              maxlength="50"
-                              name="lastName"
-                              id="lastName"
-                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              placeholder="Last Name"
-                              onChangeCapture={(e) => LNameValidation(e)}
-                              onInput={(e) => getLastName(e)}
-                            />
-                          )}
-                          name="lastName"
-                          control={control}
-                          rules={{ required: false }}
-                        />
-                        {<div className="text-red-500 text-sm">
-                          {lNameValidationMessage}
-                        </div>}
-                      </div>
+                      <label
+                        htmlFor="lastName"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Last Name
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            pattern="^[a-zA-Z' ]*$"
+                            maxlength="50"
+                            name="lastName"
+                            id="lastName"
+                            disabled={disabled}
+                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            placeholder="Last Name"
+                            onChangeCapture={(e) => LNameValidation(e)}
+                            onInput={(e) => getLastName(e)}
+                          />
+                        )}
+                        name="lastName"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {<div className="text-red-500 text-sm">
+                        {lNameValidationMessage}
+                      </div>}
+                    </div>:
+                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                     <label
+                       htmlFor="lastName"
+                       className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                     >
+                       Last Name
+                     </label>
+                     <Controller
+                       render={({ field }) => (
+                         <input
+                           {...field}
+                           type="text"
+                           pattern="^[a-zA-Z' ]*$"
+                           maxlength="50"
+                           name="lastName"
+                           id="lastName"
+                           className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                           placeholder="Last Name"
+                           onChangeCapture={(e) => LNameValidation(e)}
+                           onInput={(e) => getLastName(e)}
+                         />
+                       )}
+                       name="lastName"
+                       control={control}
+                       rules={{ required: false }}
+                     />
+                     {<div className="text-red-500 text-sm">
+                       {lNameValidationMessage}
+                     </div>}
+                   </div>
+                     }
+                     </>
                     ) : (
-                      <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <>{
+                        inputDisabledLName? <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="lastName"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -3167,7 +3554,49 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               Last Name is required
                             </p>
                           )}
-                      </div>
+                      </div>:
+                       <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                       <label
+                         htmlFor="lastName"
+                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                       >
+                         Last Name<span className="text-red-700">*</span>
+                       </label>
+                       <Controller
+                         render={({ field }) => (
+                           <input
+                             {...field}
+                             type="text"
+                             pattern="^[a-zA-Z' ]*$"
+                             name="lastName"
+                             maxlength="50"
+                            //  disabled={disabled}
+                             id="lastName"
+                             className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                             placeholder="Last Name"
+                             onChangeCapture={(e) => LNameValidation(e)}
+                             onInput={(e) => getLastName(e)}
+                           />
+                         )}
+                         name="lastName"
+                         control={control}
+                         rules={{ required: true }}
+                       />
+                       {<div className="text-red-500 text-sm">
+                         {lNameValidationMessage}
+                       </div>}
+                       {errors.lastName &&
+                         errors.lastName.type === "required" && (
+                           <p
+                             role="alert"
+                             className="text-red-500 text-xs pt-1 -mt-3"
+                           >
+                             Last Name is required
+                           </p>
+                         )}
+                     </div>
+                      }</>
+                     
                     )}
 
 
@@ -3233,7 +3662,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </div>
                     ) : (newDateSelected ? (
                       <>
-                        <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      {inputDisabledDOB ? <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                           <div className="flex justify-between w-full">
                             <div className="flex-col">
                               <label
@@ -3251,7 +3680,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     type="date"
                                     name="dobInEpoch"
                                     value={dateValue}
-                                    disabled={disabled}
+                                    // disabled={disabled}
                                     //id="dobInEpoch"
                                     id="dateEnd"
                                     max={new Date().toISOString().split("T")[0]}
@@ -3290,11 +3719,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <input className="ml-4 -mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
                             </div>
                           </div>
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <div className="relative  col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        </div>: <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                           <div className="flex justify-between w-full">
                             <div className="flex-col">
                               <label
@@ -3307,18 +3732,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
                               <Controller
                                 render={({ field }) => (
-
                                   <input
                                     {...field}
                                     type="date"
                                     name="dobInEpoch"
-                                    //value={dateValue}
+                                    value={dateValue}
+                                    // disabled={disabled}
                                     //id="dobInEpoch"
-                                    required
                                     id="dateEnd"
-                                    disabled={disabled}
                                     max={new Date().toISOString().split("T")[0]}
                                     onChange={(e) => {
+                                      // CalculateDOB(e.target.value),
                                       getAge(e.target.value),
                                         setIsDateAuthentic(true),
                                         setGeneralDetails({
@@ -3327,12 +3751,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           dobInEpoch: moment(
                                             e.target.value
                                           ).unix(),
-                                        })
-
-                                      //  field.value = { dateValue }
+                                        }),
+                                        setNewDateSelected(false)
                                     }}
                                     onBlur={(e) => AgeValidationFun(e)}
-                                    //  
                                     className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                   />
                                 )}
@@ -3351,10 +3773,137 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 )}
                             </div>
                             <div className="flex-col">
-                              <input className="-mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
+                              <input className="ml-4 -mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
                             </div>
                           </div>
+                        </div> }
+                       
+                      </>
+                    ) : (
+                      <>
+                      { inputDisabledDOB ?
+                        <div className="relative  col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <div className="flex justify-between w-full">
+                          <div className="flex-col">
+                            <label
+                              htmlFor="date-of-birth"
+                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            >
+                              Date of Birth
+                              <span className="text-red-700">*</span>
+                            </label>
+
+                            <Controller
+                              render={({ field }) => (
+
+                                <input
+                                  {...field}
+                                  type="date"
+                                  name="dobInEpoch"
+                                  //value={dateValue}
+                                  //id="dobInEpoch"
+                                  required
+                                  id="dateEnd"
+                                  disabled={disabled}
+                                  max={new Date().toISOString().split("T")[0]}
+                                  onChange={(e) => {
+                                    getAge(e.target.value),
+                                      setIsDateAuthentic(true),
+                                      setGeneralDetails({
+                                        ...generalDetails,
+                                        dob: e.target.value,
+                                        dobInEpoch: moment(
+                                          e.target.value
+                                        ).unix(),
+                                      })
+
+                                    //  field.value = { dateValue }
+                                  }}
+                                  onBlur={(e) => AgeValidationFun(e)}
+                                  //  
+                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                />
+                              )}
+                              name="dobInEpoch"
+                              control={control}
+                              rules={{ required: dateValue ? false : true }}
+                            />
+                            {errors.dateValue &&
+                              errors.dateValue.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-xs pt-1"
+                                >
+                                  Date of Birth is required
+                                </p>
+                              )}
+                          </div>
+                          <div className="flex-col">
+                            <input className="-mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
+                          </div>
                         </div>
+                      </div>:
+                        <div className="relative  col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <div className="flex justify-between w-full">
+                          <div className="flex-col">
+                            <label
+                              htmlFor="date-of-birth"
+                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            >
+                              Date of Birth
+                              <span className="text-red-700">*</span>
+                            </label>
+
+                            <Controller
+                              render={({ field }) => (
+
+                                <input
+                                  {...field}
+                                  type="date"
+                                  name="dobInEpoch"
+                                  //value={dateValue}
+                                  //id="dobInEpoch"
+                                  required
+                                  id="dateEnd"
+                                  // disabled={disabled}
+                                  max={new Date().toISOString().split("T")[0]}
+                                  onChange={(e) => {
+                                    getAge(e.target.value),
+                                      setIsDateAuthentic(true),
+                                      setGeneralDetails({
+                                        ...generalDetails,
+                                        dob: e.target.value,
+                                        dobInEpoch: moment(
+                                          e.target.value
+                                        ).unix(),
+                                      })
+
+                                    //  field.value = { dateValue }
+                                  }}
+                                  onBlur={(e) => AgeValidationFun(e)}
+                                  //  
+                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                />
+                              )}
+                              name="dobInEpoch"
+                              control={control}
+                              rules={{ required: dateValue ? false : true }}
+                            />
+                            {errors.dateValue &&
+                              errors.dateValue.type === "required" && (
+                                <p
+                                  role="alert"
+                                  className="text-red-500 text-xs pt-1"
+                                >
+                                  Date of Birth is required
+                                </p>
+                              )}
+                          </div>
+                          <div className="flex-col">
+                            <input className="-mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
+                          </div>
+                        </div>
+                      </div>}
                       </>
                     )
                     )}
@@ -3383,17 +3932,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     max={new Date()}
                                     id="age"
                                     onChange={(e: any) => {
-                                       setAgeYear(e.target.value),
-                                      // (e)=>AgeValidationFunForBaby(e)
-                                      (e.target.value) <= 14  ? (setAgeYear(e.target.value),
-                                        calculateDOBByYear(e),e.target.value>0?((ageMonth>11?setAgeMonth(0):ageMonth),(ageDay>31?setAgeDay(0):ageDay)):0) : (setTitleDatavalue("Years should not be more then 15"),
-                                          setOpen(true))
-                                     }
-                                  }
+                                      setAgeYear(e.target.value),
+                                        // (e)=>AgeValidationFunForBaby(e)
+                                        (e.target.value) <= 14 ? (setAgeYear(e.target.value),
+                                          calculateDOBByYear(e), e.target.value > 0 ? ((ageMonth > 11 ? setAgeMonth(0) : ageMonth), (ageDay > 31 ? setAgeDay(0) : ageDay)) : 0) : (setTitleDatavalue("Years should not be more then 15"),
+                                            setOpen(true), setAgeYear(0))
+                                    }
+                                    }
 
                                     className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     value={!ageYear ? '' : ageYear}
-                                     
+
                                   />
                                 )}
                                 name="age"
@@ -3520,7 +4069,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     id="age"
                                     onChange={(e: any) => {
                                       (e.target.value) <= 125 ? (setAgeYear(e.target.value),
-                                        calculateDOBByYear(e),e.target.value>0?((ageMonth>11?setAgeMonth(0):ageMonth),(ageDay>31?setAgeDay(0):ageDay)):0) : (setTitleDatavalue("Years should not be more then 125"),
+                                        calculateDOBByYear(e), e.target.value > 0 ? ((ageMonth > 11 ? setAgeMonth(0) : ageMonth), (ageDay > 31 ? setAgeDay(0) : ageDay)) : 0) : (setTitleDatavalue("Years should not be more then 125"),
                                           setOpen(true))
                                     }}
 
@@ -3669,7 +4218,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     id="age"
                                     onChange={(e: any) => {
                                       e.target.value <= 125 ? (setAgeYear(e.target.value),
-                                        calculateDOBByYear(e),e.target.value>0?((ageMonth>11?setAgeMonth(0):ageMonth),(ageDay>31?setAgeDay(0):ageDay)):0) : (setTitleDatavalue("Years should not be more then 125"),
+                                        calculateDOBByYear(e), e.target.value > 0 ? ((ageMonth > 11 ? setAgeMonth(0) : ageMonth), (ageDay > 31 ? setAgeDay(0) : ageDay)) : 0) : (setTitleDatavalue("Years should not be more then 125"),
                                           setOpen(true))
                                     }}
                                     className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3904,40 +4453,78 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </div>}
                     </div>
                     {babyField ? (
+                     <>
+                     {
+                      inputDisabledEmail ? 
                       <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="email-address"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Email address
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              type="text"
-                              name="email-address"
-                              pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
-                              id="email-address"
-                              autoComplete="email"
-                              maxlength="75"
-                              placeholder="Email"
-                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              onChange={(e) => {
-                                setGeneralDetails({
-                                  ...generalDetails,
-                                  communication: { emailId: e.target.value },
-                                });
-                                field.onChange(e.target.value);
-                              }}
-                            />
-                          )}
-                          name="emailId"
-                          control={control}
-                          rules={{ required: false }}
-                        />
-                      </div>
-                    ) : ( schemaData?.appUserInfo?.communication?.emailId ?
+                      <label
+                        htmlFor="email-address"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Email address
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            name="email-address"
+                            pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                            id="email-address"
+                            autoComplete="email"
+                            maxlength="75"
+                            placeholder="Email"
+                            disabled={disabled}
+                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            onChange={(e) => {
+                              setGeneralDetails({
+                                ...generalDetails,
+                                communication: { emailId: e.target.value },
+                              });
+                              field.onChange(e.target.value);
+                            }}
+                          />
+                        )}
+                        name="emailId"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                    </div>:
+                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                     <label
+                       htmlFor="email-address"
+                       className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                     >
+                       Email address
+                     </label>
+                     <Controller
+                       render={({ field }) => (
+                         <input
+                           {...field}
+                           type="text"
+                           name="email-address"
+                           pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                           id="email-address"
+                           autoComplete="email"
+                           maxlength="75"
+                           placeholder="Email"
+                           className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                           onChange={(e) => {
+                             setGeneralDetails({
+                               ...generalDetails,
+                               communication: { emailId: e.target.value },
+                             });
+                             field.onChange(e.target.value);
+                           }}
+                         />
+                       )}
+                       name="emailId"
+                       control={control}
+                       rules={{ required: false }}
+                     />
+                   </div>
+                      }</>
+                    ) : (inputDisabledEmail ?
                       <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="email-address"
@@ -3957,7 +4544,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               maxlength="75"
                               autoComplete="email"
                               placeholder="Email"
-                              disabled = {disabled}
+                              disabled={disabled}
                               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               onChange={(e) => {
                                 setGeneralDetails({
@@ -4000,7 +4587,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </p>
                           )}
 
-                      </div> :  <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      </div> : <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="email-address"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -4014,7 +4601,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               type="text"
                               name="email-address"
                               pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
-                              // disabled={disabled}
+                               disabled={disabled}
                               id="email-address"
                               maxlength="75"
                               autoComplete="email"
@@ -6700,14 +7287,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
-          
 
-        {((schemaData?.appUserInfo?.firstName && schemaData?.appUserInfo?.lastName) 
-        || 
-        (schemaData?.appUserInfo?.title == "Baby") ) 
-
-          ? 
-            
           <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
             <div className="-mb-3">
               <div className="md:col-span-1 lg:-mt-6">
@@ -6812,6 +7392,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           target="_blank"
                           rel="noreferrer"
                         >
+
                         </a>
                         <button
                           onClick={() => setPatientConsentModal(true)}
@@ -6837,25 +7418,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </a>
                         </div> : null   } */}
             </div>
-          </div>   
-
-          : 
-
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="-mb-3">
-              <div className="md:col-span-1 lg:-mt-6">
-                <h3 className="text-lg font-medium leading-6 text-gray-900">
-                  CONSENT
-                  <span className="text-red-700">*</span>
-                </h3>
-              </div>
-              <h4 className="text-sm font-medium py-2  text-red-700">
-              Please enter your First Name and Last Name to give consent...
-              </h4>
-            </div>
-          </div>          
-        }
-         
+          </div>
 
           <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-2">
             <div className="md:grid md:grid-cols-3 md:gap-3">
@@ -6906,6 +7469,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
+
+
 
 
           <div className="pb-4 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex mb-8">
