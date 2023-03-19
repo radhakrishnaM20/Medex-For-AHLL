@@ -74,7 +74,7 @@ export const MapTemplates = () => {
     // selectedTemplates.testId = item?.skuId;
     // selectedTemplates.testName = item?.skuName;
     // setSelectedTemplates(selectedTemplates);
-    await ordersService.getTemplatesByTest(item?.skuId).then((res: any) =>{
+    await ordersService.getTemplatesByTest(item?.skuId).then((res: any) => {
       console.log("ressss", res)
     })
   };
@@ -114,10 +114,10 @@ export const MapTemplates = () => {
         AssignToTestschema.departmentInfo = item?.departmentInfo;
         AssignToTestschema.templateInfo.push(templateSchema);
         selectedTemplates.push(AssignToTestschema);
-        setSelectedTemplates(selectedTemplates);
         console.log(selectedTemplates, "selectedTemplates3");
       }
     }
+    setSelectedTemplates(selectedTemplates);
     templateSchema = {
       templateId: null,
       templateName: null,
@@ -148,22 +148,21 @@ export const MapTemplates = () => {
     setLoading(false);
   };
 
-  const deleteTestHandler = (test: any) =>{
-    
+  const deleteTestHandler = (test: any) => {
+
   }
 
   console.log("deleted temps", selectedTemplates);
 
-  const mapTemplateHandler =  async () => {
+  const mapTemplateHandler = async () => {
     console.log("assigning templates", selectedTemplates);
-   
-       ordersService.assignTemplatesToTest(selectedTemplates).then((res) =>
-      {
-        console.log("assigning templates111", res)
-        return;
-      }
-      )
-    
+
+    ordersService.assignTemplatesToTest({ "templateToTest": selectedTemplates }).then((res) => {
+      console.log("assigning templates111", res)
+      return;
+    }
+    )
+
   };
 
   return (
@@ -177,7 +176,7 @@ export const MapTemplates = () => {
           <select
             onChange={(e) => serviceTypeHandler(e)}
             className="max-w-lg h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-            // value={departmentName}
+          // value={departmentName}
           >
             {" "}
             <option value="none">Select Department</option>
@@ -273,8 +272,8 @@ export const MapTemplates = () => {
                   <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
                     {items?.templateInfo?.map((temps: any) => (
                       <div className="flex grid grid-cols-2 gap-4">
-                        <div className = "px-1 py-1">
-                        {temps?.templateName}
+                        <div className="px-1 py-1">
+                          {temps?.templateName}
                         </div>
                         <div
                           className="space-x-3 space-y-3 px-1 py-1"
@@ -312,38 +311,38 @@ export const MapTemplates = () => {
                     ))}
                   </td>
                   <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
-                  <div
-                          className="space-x-3 space-y-3 flex justify-center"
-                          onClick={(template: any) =>
-                            deleteTestHandler(items)
-                          }
+                    <div
+                      className="space-x-3 space-y-3 flex justify-center"
+                      onClick={(template: any) =>
+                        deleteTestHandler(items)
+                      }
+                    >
+                      <div
+                        className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                        data-tip="Delete"
+                      >
+                        <a
+                          href="#"
+                          className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
+                          title="Delete"
                         >
-                          <div
-                            className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                            data-tip="Delete"
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="w-6 h-6"
                           >
-                            <a
-                              href="#"
-                              className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                              title="Delete"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke-width="1.5"
-                                stroke="currentColor"
-                                class="w-6 h-6"
-                              >
-                                <path
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                  d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
-                                />
-                              </svg>
-                            </a>
-                          </div>
-                        </div>
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                            />
+                          </svg>
+                        </a>
+                      </div>
+                    </div>
                   </td>
                 </tr>
               ))
@@ -357,10 +356,10 @@ export const MapTemplates = () => {
       </div>
 
       <div>
-        <AlertMesseages 
-        message={alertMessage} 
-        open={open} 
-        setOpen={setOpen} />
+        <AlertMesseages
+          message={alertMessage}
+          open={open}
+          setOpen={setOpen} />
       </div>
     </div>
   );
