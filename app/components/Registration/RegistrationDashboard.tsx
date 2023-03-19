@@ -1780,16 +1780,27 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setGender("");
       setDisableGenderRadioButtons(false);
     }
+    setAgeYear(0)
+    setAgeMonth(0)
+    setAgeDay(0)
+    setGeneralDetails({
+      ...generalDetails,
+      dob: moment(new Date()).format('DD-MM-YYYY'),
+      dobInEpoch: moment(
+        moment(new Date()).format('DD-MM-YYYY')
+      ).unix(),
+    })
+    const date = dateNewc(
+      moment(generalDetails?.dobInEpoch * 1000).unix()
+    );
+    dateValue = moment(date).format('DD-MM-YYYY');
     if (e?.target?.value == "Baby") {
       setBabyField(true);
       return;
     } else {
       setBabyField(false);
     }
-    setAgeYear(0)
-    setAgeMonth(0)
-    setAgeDay(0)
-    dateValue = null
+
   };
   let isValid;
   let aadharArray: any;
@@ -3396,7 +3407,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     max={new Date()}
                                     id="age"
                                     onChange={(e: any) => {
-                                      setAgeYear(e.target.value),
+                                      // setAgeYear(e.target.value),
                                         // (e)=>AgeValidationFunForBaby(e)
                                         (e.target.value) <= 14 ? (setAgeYear(e.target.value),
                                           calculateDOBByYear(e), e.target.value > 0 ? ((ageMonth > 11 ? setAgeMonth(0) : ageMonth), (ageDay > 31 ? setAgeDay(0) : ageDay)) : 0) : (setTitleDatavalue("Years should not be more then 15"),
