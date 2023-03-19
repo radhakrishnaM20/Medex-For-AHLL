@@ -131,8 +131,8 @@ function OpenBill() {
           "customerInfo.fullName",
           "customerInfo.phone",
           "customerInfo.email",
-          "visitDisplayId",
           "orderDisplayId",
+          "invoiceInfo.invoiceDisplayId",
           "customerInfo.appUserDisplayId",
         ],
       });
@@ -302,6 +302,7 @@ function OpenBill() {
           "customerInfo.email",
           "visitDisplayId",
           "orderDisplayId",
+          "invoiceInfo.invoiceDisplayId",
           "customerInfo.appUserDisplayId",
         ],
       });
@@ -516,7 +517,7 @@ function OpenBill() {
                 <option value="Cancellation_Request_Rejected">
                   Cancellation Rejected
                 </option>
-                <option value="Discount_In_Progress">Discount Pending</option>
+                <option value="Discount_In_Progress">Discount In Progress</option>
                 <option value="Value_Transfer_In_Progress">
                   Value Transfer Pending
                 </option>
@@ -668,7 +669,7 @@ function OpenBill() {
                             {contest?.orderDisplayId}
                           </td>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.visitDisplayId}
+                            {contest?.invoiceInfo?.invoiceDisplayId}
                           </td>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.customerInfo?.appUserDisplayId}
