@@ -26,7 +26,7 @@ export const MapTemplates = () => {
   const [selectedTemplates, setSelectedTemplates] = useState([]);
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
-  const [tempsAssignedTotest, setTempsAssignedToTest] = useState([]);
+  // const [tempsAssignedTotest, setTempsAssignedToTest] = useState([]);
 
   // {
   //   templateAssignId: "",
@@ -68,26 +68,25 @@ export const MapTemplates = () => {
     setLoading(false);
   };
 
-  const selectedTestHandler = async (item: any) => {
-    console.log("selected test", item);
-    setTestId({ ...testId, testId: item?.skuId, testName: item?.skuName });
-    // selectedTemplates.testId = item?.skuId;
-    // selectedTemplates.testName = item?.skuName;
-    // setSelectedTemplates(selectedTemplates);
-    await ordersService.getTemplatesByTest(item?.skuId).then((res: any) => {
-      console.log("ressss", res)
-    })
+  const selectedTestHandler = async (items: any) => {
+    console.log("selected test", items);
+    setTestId({...testId, testId: items?.skuId, testName: items?.skuName });
+
+    // await ordersService.getTemplatesByTest(item?.skuId).then((res: any) => {
+    //   console.log("ressss", res)
+    // })
   };
 
-  let AssignToTestschema = {
-    testId: testId?.testId,
-    testName: testId?.testName,
-    departmentInfo: {},
-    templateInfo: [],
-  };
 
-  const selectedTemplateHandler = (item: any) => {
+
+  const selectedTemplateHandler = async (item: any) => {
     console.log(item, "selected template");
+    let AssignToTestschema = {
+      testId: testId?.testId,
+      testName: testId?.testName,
+      departmentInfo: {},
+      templateInfo: [],
+    };
     let templateSchema = {
       templateId: item?.templateId,
       templateName: item?.templateName,
@@ -124,18 +123,7 @@ export const MapTemplates = () => {
       isActive: null,
     };
 
-    // selectedTemplates.departmentInfo = item?.departmentInfo;
-    // let templateInfoSchema = {
-    //   templateId: item?.templateId,
-    //   templateName: item?.templateName,
-    //   isActive: item?.isActive,
-    // };
-    // selectedTemplates.templateInfo.push(templateInfoSchema);
-    // selectedTemplates.changeLog = item?.changeLog;
-    // setSelectedTemplates(selectedTemplates);
   };
-
-  // console.log(selectedTemplates, "selectedTemplates");
 
   const deleteTemplateHandler = (template: any) => {
     setLoading(true);
@@ -192,7 +180,7 @@ export const MapTemplates = () => {
               array={skuList}
               idKey="skuId"
               nameKey="skuName"
-              onSelect={selectedTestHandler}
+              onSelect={(items: any) => selectedTestHandler(items)}
               clearOnSelection={false}
             />
           )}
@@ -202,8 +190,8 @@ export const MapTemplates = () => {
             array={templateBydeptId}
             idKey="templateId"
             nameKey="templateName"
-            onSelect={selectedTemplateHandler}
-            clearOnSelection={true}
+            onSelect={(item: any) => selectedTemplateHandler(item)}
+            clearOnSelection={false}
           />
         </div>
         <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
