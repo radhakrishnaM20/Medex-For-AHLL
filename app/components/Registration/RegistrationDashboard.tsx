@@ -475,10 +475,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const cancelButtonFun = () => {
     if (router?.query?.prismUHId) {
       router.push(`/customer/${schemaData.medexUID}`);
-    }else if(editStatus)
-    {
+    } else if (editStatus) {
       router.push(`/customer/${schemaData.medexUID}`);
-    } 
+    }
     else {
       router.push(`/home`);
     }
@@ -617,6 +616,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const getCity = (e: any) => {
     setSearchCity(selectedAddress?.district);
   };
+
   function onSubmit(e: any) {
     let fdeFeedback = []
     let consentFormUrl = []
@@ -624,6 +624,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAlertMessage("Identification number is not valid");
       setAlertMessageStatus(true);
       return;
+    }
+    if (e.title === "Baby" || e.title === "Dr") {
+      if (userGender === undefined || userGender === "" || userGender === null) {
+        setAlertMessage("Please select the Gender");
+        setAlertMessageStatus(true);
+        return;
+      }
     }
     // if(!validatePassportNumber){
     //   setAlertMessage("Invalid Passport Number")
@@ -1396,7 +1403,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             : null,
         emailId:
           editStatus === "true"
-            ? schemaData?.appUserInfo?.communication?.emailId  
+            ? schemaData?.appUserInfo?.communication?.emailId
             : null,
         isEmailVerified:
           editStatus === "true"
@@ -2289,9 +2296,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setTitleDatavalue("Years should not be more then 15"),
         setOpen(true)
     }
-    else
-    {
-      if(ageYear > 15){
+    else {
+      if (ageYear > 15) {
         setAgeDay(0);
       }
       if (ageYear > 0) {
@@ -2299,8 +2305,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         if (e.target.value < 15) {
           setAgeYear(e.target.value);
           calculateDOBByYear(e);
-          if (e.target.value <=14 && ageMonth <= 11 && ageDay <= 31) {
-            e.target.value <=14 && ageMonth <= 11 && ageDay <= 31 ? ageMonth : (setTitleDatavalue("All Combination of Month and Day should not exceed 15 years"),
+          if (e.target.value <= 14 && ageMonth <= 11 && ageDay <= 31) {
+            e.target.value <= 14 && ageMonth <= 11 && ageDay <= 31 ? ageMonth : (setTitleDatavalue("All Combination of Month and Day should not exceed 15 years"),
               setOpen(true))
           }
         }
@@ -2308,7 +2314,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           setTitleDatavalue("year(s) should not be more then 15"),
             setOpen(true)
         }
-  
+
       }
       else {
         setAgeYear(e.target.value);
@@ -2318,7 +2324,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             setOpen(true))
         }
       }
-  
+
     }
 
   }
@@ -2439,7 +2445,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const AgeValidationFunForBabyMonth = (e: any) => {
     setOpen(false)
     if (e.target.value <= 36) {
-      if(ageDay>31){
+      if (ageDay > 31) {
         setAgeDay(0);
       }
       if (ageYear > 0) {
@@ -2455,7 +2461,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           setTitleDatavalue("month(s) should not be more then 12"),
             setOpen(true)
         }
-  
+
       }
       else {
         setAgeMonth(e.target.value);
@@ -2465,16 +2471,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             setOpen(true))
         }
       }
-  
+
     }
     else {
       setTitleDatavalue("Months should not be more then 36"),
         setOpen(true)
     }
-  
-  
+
+
   }
- 
+
 
 
 
@@ -2914,7 +2920,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               type="text"
                               name="babyOf"
-                              pattern="[A-Za-z\\s]*"
+                              pattern="^[a-zA-Z' ]*$"
                               maxlength="50"
                               disabled={disabled}
                               onChangeCapture={(e) => BabyNameValidation(e)}
@@ -3383,17 +3389,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     max={new Date()}
                                     id="age"
                                     onChange={(e: any) => {
-                                       setAgeYear(e.target.value),
-                                      // (e)=>AgeValidationFunForBaby(e)
-                                      (e.target.value) <= 14  ? (setAgeYear(e.target.value),
-                                        calculateDOBByYear(e),e.target.value>0?((ageMonth>11?setAgeMonth(0):ageMonth),(ageDay>31?setAgeDay(0):ageDay)):0) : (setTitleDatavalue("Years should not be more then 15"),
-                                          setOpen(true))
-                                     }
-                                  }
+                                      setAgeYear(e.target.value),
+                                        // (e)=>AgeValidationFunForBaby(e)
+                                        (e.target.value) <= 14 ? (setAgeYear(e.target.value),
+                                          calculateDOBByYear(e), e.target.value > 0 ? ((ageMonth > 11 ? setAgeMonth(0) : ageMonth), (ageDay > 31 ? setAgeDay(0) : ageDay)) : 0) : (setTitleDatavalue("Years should not be more then 15"),
+                                            setOpen(true))
+                                    }
+                                    }
 
                                     className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     value={!ageYear ? '' : ageYear}
-                                     
+
                                   />
                                 )}
                                 name="age"
@@ -3520,7 +3526,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     id="age"
                                     onChange={(e: any) => {
                                       (e.target.value) <= 125 ? (setAgeYear(e.target.value),
-                                        calculateDOBByYear(e),e.target.value>0?((ageMonth>11?setAgeMonth(0):ageMonth),(ageDay>31?setAgeDay(0):ageDay)):0) : (setTitleDatavalue("Years should not be more then 125"),
+                                        calculateDOBByYear(e), e.target.value > 0 ? ((ageMonth > 11 ? setAgeMonth(0) : ageMonth), (ageDay > 31 ? setAgeDay(0) : ageDay)) : 0) : (setTitleDatavalue("Years should not be more then 125"),
                                           setOpen(true))
                                     }}
 
@@ -3669,7 +3675,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     id="age"
                                     onChange={(e: any) => {
                                       e.target.value <= 125 ? (setAgeYear(e.target.value),
-                                        calculateDOBByYear(e),e.target.value>0?((ageMonth>11?setAgeMonth(0):ageMonth),(ageDay>31?setAgeDay(0):ageDay)):0) : (setTitleDatavalue("Years should not be more then 125"),
+                                        calculateDOBByYear(e), e.target.value > 0 ? ((ageMonth > 11 ? setAgeMonth(0) : ageMonth), (ageDay > 31 ? setAgeDay(0) : ageDay)) : 0) : (setTitleDatavalue("Years should not be more then 125"),
                                           setOpen(true))
                                     }}
                                     className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3937,7 +3943,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           rules={{ required: false }}
                         />
                       </div>
-                    ) : ( schemaData?.appUserInfo?.communication?.emailId ?
+                    ) : (schemaData?.appUserInfo?.communication?.emailId ?
                       <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="email-address"
@@ -3957,7 +3963,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               maxlength="75"
                               autoComplete="email"
                               placeholder="Email"
-                              disabled = {disabled}
+                              disabled={disabled}
                               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               onChange={(e) => {
                                 setGeneralDetails({
@@ -4000,7 +4006,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </p>
                           )}
 
-                      </div> :  <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      </div> : <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="email-address"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
@@ -6700,43 +6706,43 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
-          
 
-        {((schemaData?.appUserInfo?.firstName && schemaData?.appUserInfo?.lastName) 
-        || 
-        (schemaData?.appUserInfo?.title == "Baby") ) 
 
-          ? 
-            
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="-mb-3">
-              <div className="md:col-span-1 lg:-mt-6">
-                <h3 className="text-lg font-medium leading-6 text-gray-900">
-                  CONSENT
-                  <span className="text-red-700">*</span>
-                </h3>
-              </div>
+          {((schemaData?.appUserInfo?.firstName && schemaData?.appUserInfo?.lastName)
+            ||
+            (schemaData?.appUserInfo?.title == "Baby"))
 
-              {submitButtonHide || isConsentGiven ?
-                <div className="flow-root">
-                  <div className="float-left">
-                    <p className="flex text-left mt-1 -mb-2 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
-                      <input
-                        className="px-2 mx-2 mt-1"
-                        disabled={disabled}
-                        //defaultChecked={disabled}
-                        onClick={(e) => submitHide(e)}
-                        checked={submitButtonHide || isConsentGiven}
-                        type="checkbox"
-                        id="consent"
-                        name="consent"
-                      />
-                    </p>
-                  </div>
+            ?
 
-                  {consentFormBloburl ? (
-                    <div className="float-right">
-                      {/* <div className="flex mt-4">
+            <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+              <div className="-mb-3">
+                <div className="md:col-span-1 lg:-mt-6">
+                  <h3 className="text-lg font-medium leading-6 text-gray-900">
+                    CONSENT
+                    <span className="text-red-700">*</span>
+                  </h3>
+                </div>
+
+                {submitButtonHide || isConsentGiven ?
+                  <div className="flow-root">
+                    <div className="float-left">
+                      <p className="flex text-left mt-1 -mb-2 max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
+                        <input
+                          className="px-2 mx-2 mt-1"
+                          disabled={disabled}
+                          //defaultChecked={disabled}
+                          onClick={(e) => submitHide(e)}
+                          checked={submitButtonHide || isConsentGiven}
+                          type="checkbox"
+                          id="consent"
+                          name="consent"
+                        />
+                      </p>
+                    </div>
+
+                    {consentFormBloburl ? (
+                      <div className="float-right">
+                        {/* <div className="flex mt-4">
                       <PaperClipIcon
                         className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
                         aria-hidden="true"
@@ -6756,75 +6762,75 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </button>
                     </div> */}
 
-                      {router?.query?.prismUHId ?
-                        <a className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
-                        :
-                        <a className="underline" href={consentFormBloburl} target="_blank">View consent form</a>}
+                        {router?.query?.prismUHId ?
+                          <a className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
+                          :
+                          <a className="underline" href={consentFormBloburl} target="_blank">View consent form</a>}
 
-                    </div>
-                  ) : ""}
-                </div>
-                :
-                <div className="flow-root">
-                  <div className="float-left  ">
-                    <p className="flex text-left mt-1 -mb-2  max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            className="px-2 mx-2"
-                            disabled={disabled}
-                            //defaultChecked={disabled}
-                            onClick={(e) => submitHide(e)}
-                            value={field.value}
-                            checked={submitButtonHide || isConsentGiven}
-                            type="checkbox"
-                            id="consent"
-                            name="consent"
-                          // checked={consentAcceptCheck}
-                          />
-                        )}
-                        name="consent"
-                        control={control}
-                        rules={{ required: true }}
-                      />
-                      {errors.consent &&
-                        errors.consent.type === "required" && (
-                          <p
-                            role="alert"
-                            className="text-red-500 text-sm px-2"
-                          >Check the box for Consent
-                          </p>
-                        )}
-                    </p>
-                  </div>
-                  <div className="float-right">
-                    {schemaData?.appUserInfo?.consentFormUrl ? "bgfhd" :
-                      <div className="flex">
-                        <DocumentTextIcon
-                          className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                          aria-hidden="true"
-                        />
-                        <a
-                          // href={
-                          //   schemaData?.employerInfo.documents?.[0]?.url
-                          // }
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                        </a>
-                        <button
-                          onClick={() => setPatientConsentModal(true)}
-                          type="button"
-                        >
-                          Consent Form
-                        </button>
                       </div>
-                    }
+                    ) : ""}
                   </div>
-                </div>
-              }
-              {/* {submitButtonHide && consentFormBloburl ? 
+                  :
+                  <div className="flow-root">
+                    <div className="float-left  ">
+                      <p className="flex text-left mt-1 -mb-2  max-w-2xl text-sm text-gray-500">Please sign the Document attached to capture your consent
+                        <Controller
+                          render={({ field }) => (
+                            <input
+                              {...field}
+                              className="px-2 mx-2"
+                              disabled={disabled}
+                              //defaultChecked={disabled}
+                              onClick={(e) => submitHide(e)}
+                              value={field.value}
+                              checked={submitButtonHide || isConsentGiven}
+                              type="checkbox"
+                              id="consent"
+                              name="consent"
+                            // checked={consentAcceptCheck}
+                            />
+                          )}
+                          name="consent"
+                          control={control}
+                          rules={{ required: true }}
+                        />
+                        {errors.consent &&
+                          errors.consent.type === "required" && (
+                            <p
+                              role="alert"
+                              className="text-red-500 text-sm px-2"
+                            >Check the box for Consent
+                            </p>
+                          )}
+                      </p>
+                    </div>
+                    <div className="float-right">
+                      {schemaData?.appUserInfo?.consentFormUrl ? "bgfhd" :
+                        <div className="flex">
+                          <DocumentTextIcon
+                            className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                            aria-hidden="true"
+                          />
+                          <a
+                            // href={
+                            //   schemaData?.employerInfo.documents?.[0]?.url
+                            // }
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                          </a>
+                          <button
+                            onClick={() => setPatientConsentModal(true)}
+                            type="button"
+                          >
+                            Consent Form
+                          </button>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+                {/* {submitButtonHide && consentFormBloburl ? 
                          <div className="float-right">
                           <a
                           href={
@@ -6836,26 +6842,26 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         view consent form
                         </a>
                         </div> : null   } */}
-            </div>
-          </div>   
-
-          : 
-
-          <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
-            <div className="-mb-3">
-              <div className="md:col-span-1 lg:-mt-6">
-                <h3 className="text-lg font-medium leading-6 text-gray-900">
-                  CONSENT
-                  <span className="text-red-700">*</span>
-                </h3>
               </div>
-              <h4 className="text-sm font-medium py-2  text-red-700">
-              Please enter your First Name and Last Name to give consent...
-              </h4>
             </div>
-          </div>          
-        }
-         
+
+            :
+
+            <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+              <div className="-mb-3">
+                <div className="md:col-span-1 lg:-mt-6">
+                  <h3 className="text-lg font-medium leading-6 text-gray-900">
+                    CONSENT
+                    <span className="text-red-700">*</span>
+                  </h3>
+                </div>
+                <h4 className="text-sm font-medium py-2  text-red-700">
+                  Please enter your First Name and Last Name to give consent...
+                </h4>
+              </div>
+            </div>
+          }
+
 
           <div className="bg-white px-4 py-5 sm:rounded-lg sm:p-2">
             <div className="md:grid md:grid-cols-3 md:gap-3">
