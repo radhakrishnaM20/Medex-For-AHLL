@@ -569,7 +569,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           ].taxPercentage /
                             100) *
                             (item?.unitPrice * item?.quantity -
-                              (item?.price - item?.priceAfterDiscount))
+                              (item?.price - item?.totalAfterDiscount))
                         )}
                       </td>
                     ) : (
@@ -609,7 +609,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           ].taxPercentage /
                             100) *
                             (item?.unitPrice * item?.quantity -
-                              (item?.price - item?.priceAfterDiscount))
+                              (item?.price - item?.totalAfterDiscount))
                         )}
                       </td>
                     ) : (
