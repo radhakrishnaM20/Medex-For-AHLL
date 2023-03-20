@@ -13,6 +13,7 @@ export default function BillTotal({
   mappedItems,
   selectedOrderItems,
   depositTotal,
+  depositSkus,
 }: any) {
 
   const router = useRouter()
@@ -20,7 +21,7 @@ export default function BillTotal({
   const [inc, setInc] = useState(inclAmt);
   console.log(router, 'router path')
   const isDepositToOrder = router?.pathname === "/Deposits/depositToOrder" ? true : false
-  console.log(tableItemData, "apiSchemaData in bill total");
+  console.log(tableItemData,apiSchemaData, "apiSchemaData in bill total");
   console.log(inclAmt, "amttt");
   let totalBillAmount = 0;
   //let totalBillAmount =  tableItemData?.totalAfterDiscount;
@@ -175,27 +176,27 @@ export default function BillTotal({
   apiSchemaData.deposistTotalDueAmount = Math.round(totalDueAmount)
   setApiSchemaData(apiSchemaData);
 
+  
+
   let convertedOrderSum = 0;
-  apiSchemaData?.convertedInfo?.map((orderConvert: any) => {
-    const objInnerValue = orderConvert?.convertedOrder?.reduce(function (
-      accumulator: any,
-      item: any
-    ) {
-      console.log(accumulator, item?.netValue, `totalBillAmounttotalBillAmountqwergdfghjkjhgfdsdfghjk`);
-
-      return Number(accumulator) + Number(item?.netValue);
-    },
-      0)
-    convertedOrderSum = Number(convertedOrderSum) + Number(objInnerValue);
-  });
-
   totalDueAmount = Math.round(Number(totalPaidAmount) - (Number(apiSchemaData?.amount)));//+ Number(convertedOrderSum === undefined ? 0 : convertedOrderSum)
   apiSchemaData.deposistTotalDueAmount = Math.round(totalDueAmount)
   console.log(checkAmt, apiSchemaData?.amount, apiSchemaData?.convertedInfo, convertedOrderSum, totalDueAmount, `totalBillAmounttotalBillAmountqwerg`);
 
   useEffect(() => {
-
-
+    
+    apiSchemaData?.convertedInfo?.map((orderConvert: any) => {
+      const objInnerValue = orderConvert?.convertedOrder?.reduce(function (
+        accumulator: any,
+        item: any
+      ) {
+        console.log(accumulator, item?.netValue, `totalBillAmounttotalBillAmountqwergdfghjkjhgfdsdfghjk`);
+  
+        return Number(accumulator) + Number(item?.netValue);
+      },
+        0)
+      convertedOrderSum = Number(convertedOrderSum) + Number(objInnerValue);
+    });
 
   }, [apiSchemaData])
 
@@ -218,7 +219,8 @@ export default function BillTotal({
                   INR
                 </span>
                 {
-                  apiSchemaData?.serviceAmount
+                  depositSkus?.[0]?.netValue
+                //  apiSchemaData?.amountPaid?apiSchemaData?.amountPaid: apiSchemaData?.amount
                 }
                 {/* {inclAmt > 0 
                   ? Math.round(inclAmt)
@@ -302,8 +304,8 @@ export default function BillTotal({
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {console.log(tableItemData?.[0]?.price, apiSchemaData?.amount, convertedOrderSum, "convertedOrderSumconvertedOrderSum")}
-                {tableItemData?.length > 0 ? Number(apiSchemaData?.serviceAmount) - (convertedOrderSum === undefined ? Number(0) : Number(convertedOrderSum)) - Number(apiSchemaData?.amount) : 0}
+                {console.log(depositSkus?.[0]?.netValue, apiSchemaData?.amount, convertedOrderSum, "convertedOrderSumconvertedOrderSum")}
+                {tableItemData?.length > 0 ? Number(depositSkus?.[0]?.netValue) - (convertedOrderSum === undefined ? Number(0) : Number(convertedOrderSum)) - Number(apiSchemaData?.amount) : 0}
               </div>
             </dd>
           </div>

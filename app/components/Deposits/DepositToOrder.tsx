@@ -31,6 +31,7 @@ export default function Deposits() {
   const [selectedOrderItems, setSelectedOrderItems] = useState([]);
   const [listItems, setListItems] = useState([]);
   const [depositTotal, setDepositTotal] = useState(0);
+  const[depositSkus,setDepositSkus]=useState([]);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -135,7 +136,7 @@ export default function Deposits() {
           res?.data?.depositData?.availableDeposit;
 
         setDefaultCheck(res?.data?.depositData);
-
+        setDepositSkus(res?.data?.depositData?.skus);
         res?.data?.depositData?.skus.map((contest: any) => {
           console.log(contest, "tableItemData?.[0]?.itemType");
 
@@ -412,6 +413,7 @@ export default function Deposits() {
           mappedItems={mappedItems}
           selectedOrderItems={selectedOrderItems}
           depositTotal={depositTotal}
+          depositSkus={depositSkus}
         />
       </div>
     </>
