@@ -2246,7 +2246,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setAgeDay(0);
       }
     }
-    alert(`${ageyear}-${ageMonth}-${ageDay}`);
+    // alert(`${ageyear}-${ageMonth}-${ageDay}`);
 
     if (todayDate.getFullYear() === ageyear && !ageMonth && !ageDay) {
       
