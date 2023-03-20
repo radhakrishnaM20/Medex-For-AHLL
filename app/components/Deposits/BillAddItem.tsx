@@ -26,6 +26,7 @@ const BillAddItem = ({
   setApiSchemaData,
   tableItemData,
   setTableItemData,
+  depositSkus, setDepositSkus
 }: any) => {
   const [selectedItem, setSelectedItem] = useState();
   const [skuFilterList, setSkuFilterList] = useState([]);
@@ -230,10 +231,13 @@ const BillAddItem = ({
     setSubFilterData([]);
     setSkuFilterList([]);
     setSearchKey('')
+    // depositSkus.push(tableItemData)
+    setDepositSkus(tableItemData);
     return tableItemData;
   };
 
   console.log(tableItemData, "filter data");
+
   const showSlider = (e: any) => {
     // if (
     //   apiData?.rateCardInfo.rateCardId === undefined ||

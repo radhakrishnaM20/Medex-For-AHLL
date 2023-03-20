@@ -21,7 +21,7 @@ export default function BillTotal({
   const [inc, setInc] = useState(inclAmt);
   console.log(router, 'router path')
   const isDepositToOrder = router?.pathname === "/Deposits/depositToOrder" ? true : false
-  console.log(tableItemData,apiSchemaData, "apiSchemaData in bill total");
+  console.log(tableItemData,depositSkus?.[0]?.netValue, "apiSchemaData in bill total");
   console.log(inclAmt, "amttt");
   let totalBillAmount = 0;
   //let totalBillAmount =  tableItemData?.totalAfterDiscount;
@@ -176,9 +176,10 @@ export default function BillTotal({
   apiSchemaData.deposistTotalDueAmount = Math.round(totalDueAmount)
   setApiSchemaData(apiSchemaData);
 
-  
 
   let convertedOrderSum = 0;
+  
+
   totalDueAmount = Math.round(Number(totalPaidAmount) - (Number(apiSchemaData?.amount)));//+ Number(convertedOrderSum === undefined ? 0 : convertedOrderSum)
   apiSchemaData.deposistTotalDueAmount = Math.round(totalDueAmount)
   console.log(checkAmt, apiSchemaData?.amount, apiSchemaData?.convertedInfo, convertedOrderSum, totalDueAmount, `totalBillAmounttotalBillAmountqwerg`);
@@ -198,7 +199,7 @@ export default function BillTotal({
       convertedOrderSum = Number(convertedOrderSum) + Number(objInnerValue);
     });
 
-  }, [apiSchemaData])
+  }, [apiSchemaData,depositSkus?.length])
 
   return (
     <>
