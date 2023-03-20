@@ -627,7 +627,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     let fdeFeedback = []
     let consentFormUrl = []
     if(!isConsentGiven){
-      setAlertMessage("Agree terms")
+      setAlertMessage("Consent Not Given")
       setAlertMessageStatus(true)
       return
     }
