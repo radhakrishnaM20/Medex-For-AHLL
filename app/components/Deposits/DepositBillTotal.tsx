@@ -299,8 +299,8 @@ export default function BillTotal({
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {console.log(tableItemData?.[0]?.netValue, apiSchemaData?.amount, convertedOrderSum, "convertedOrderSumconvertedOrderSum")}
-                {tableItemData?.length > 0 ? Number(tableItemData?.[0]?.netValue) - (convertedOrderSum === undefined ? Number(0) : Number(convertedOrderSum)) - Number(apiSchemaData?.amount) : 0}
+                {console.log(tableItemData?.[0]?.price, apiSchemaData?.amount, convertedOrderSum, "convertedOrderSumconvertedOrderSum")}
+                {tableItemData?.length > 0 ? Number(tableItemData?.[0]?.price) - (convertedOrderSum === undefined ? Number(0) : Number(convertedOrderSum)) - Number(apiSchemaData?.amount) : 0}
               </div>
             </dd>
           </div>

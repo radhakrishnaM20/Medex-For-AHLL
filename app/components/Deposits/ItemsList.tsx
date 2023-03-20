@@ -30,7 +30,7 @@ const ItemsList = ({
     setopen(true);
   };
 
-  console.log(hidecancel, "hidecancel");
+  console.log(tableItemData, "hidecancelItemList");
 
   console.log(ApiData, "tableItemData while adding in items");
 
@@ -61,7 +61,7 @@ const ItemsList = ({
         tableItemData[idx].unitPrice * tableItemData[idx].quantity;
       tableItemData[idx].netValue =
         tableItemData[idx].unitPrice * tableItemData[idx].quantity;
-        getTaxData();
+      getTaxData();
     }
     setTableItemData([...tableItemData]);
   };
@@ -73,7 +73,7 @@ const ItemsList = ({
         tableItemData[idx].unitPrice * tableItemData[idx].quantity;
       tableItemData[idx].netValue =
         tableItemData[idx].unitPrice * tableItemData[idx].quantity;
-        getTaxData();
+      getTaxData();
     }
     setTableItemData([...tableItemData]);
   };
@@ -146,7 +146,7 @@ const ItemsList = ({
   };
 
   useEffect(() => {
-     getTaxData();
+    getTaxData();
     console.log("calling in useEffect");
     console.log("api data in useEffect ", tableItemData);
     if (ApiData?.skus) {
@@ -343,7 +343,7 @@ const ItemsList = ({
                     tableItemData.map((contest: any, idx: any) => {
                       console.log(contest, ApiData?.orderType, "packageName");
                       console.log(ApiData, "apiiiiii");
-                      console.log(contest,tableItemData, "for slider");
+                      console.log(contest, tableItemData, "for slider");
                       const message = "No items Added";
                       console.log(
                         ApiData?.lineItems?.filter(
@@ -513,7 +513,7 @@ const ItemsList = ({
                             <div className=" flex">
                               {Math.round(
                                 Number(
-                                   (contest?.taxAmount ? contest.taxAmount : 0)
+                                  (contest?.taxAmount ? contest.taxAmount : 0)
                                 )
                               )}
                               <div

@@ -236,6 +236,7 @@ export default function CreateDeposit() {
     });
   };
 
+  console.log(tableItemData, "BeforePayMent")
   const paymentOrderCreate = {
     clientId: apiSchemaData?.clientId,
     facilityInfo: apiSchemaData?.facilityInfo,
