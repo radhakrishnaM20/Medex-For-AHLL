@@ -297,6 +297,9 @@ const RetailItemsList = ({
   };
   useEffect(() => {
     const disable = tableItemData.filter((item: any) => {
+      if(item?.isIncrementAllowed &&item?.isDecrementAllowed){
+        return
+      }
       if (
         item?.isIncrementAllowed &&
         item?.minimumUnitPrice > item?.unitPrice
@@ -586,7 +589,7 @@ const RetailItemsList = ({
                           )}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {Sku_Type.CUSTOM === contest?.itemType &&
+                            {contest?.isIncrementAllowed === true || contest?.isDecrementAllowed === true &&
                             (ApiData.status === MedexOrderStatus.NEW ||
                               ApiData.status === MedexOrderStatus.OPEN) ? (
                               <div>
@@ -606,22 +609,26 @@ const RetailItemsList = ({
                                     settingTotalAmount(e, contest, idx);
                                   }}
                                 />
-                                {contest?.isIncrementAllowed === true &&
+                                {contest?.isIncrementAllowed === true && contest?.isDecrementAllowed === true ? null :
+                                contest?.isIncrementAllowed === true &&
                                 contest?.minimumUnitPrice >
                                   contest?.unitPrice ? (
                                   <p className="text-xs py-1 text-red-600">
                                     enter price above{" "}
                                     {contest?.minimumUnitPrice}
                                   </p>
-                                ) : null}
-                                {contest?.isDecrementAllowed === true &&
+                                ) : 
+                                contest?.isDecrementAllowed === true &&
                                 contest?.maximumUnitPrice <
                                   contest?.unitPrice ? (
                                   <p className="text-xs py-1 text-red-600">
                                     enter price below{" "}
                                     {contest?.maximumUnitPrice}
                                   </p>
-                                ) : null}
+                                ) : null
+                                }
+                                
+                              
                               </div>
                             ) : contest?.item?.itemPrice ? (
                               contest?.item?.itemPrice
