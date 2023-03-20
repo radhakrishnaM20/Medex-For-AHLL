@@ -586,7 +586,7 @@ const RetailItemsList = ({
                           )}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {Sku_Type.CUSTOM === contest?.itemType &&
+                            {contest?.isIncrementAllowed === true || contest?.isDecrementAllowed === true &&
                             (ApiData.status === MedexOrderStatus.NEW ||
                               ApiData.status === MedexOrderStatus.OPEN) ? (
                               <div>
