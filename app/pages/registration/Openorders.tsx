@@ -97,7 +97,13 @@ const Openorders = ({ medexUserId }: any) => {
                     scope="col"
                     className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
-                    Amount (in Rs.)
+                    Total Amount (in Rs.)
+                  </th>
+                  <th
+                    scope="col"
+                    className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Net Amount (in Rs.)
                   </th>
                   <th
                     scope="col"
@@ -147,6 +153,9 @@ const Openorders = ({ medexUserId }: any) => {
                       </td>
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                         {OpenOrdersData?.totalAmount}
+                      </td>
+                      <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
+                        {OpenOrdersData?.totalAfterDiscount}
                       </td>
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                         {medexOrderTypeDisplayName(OpenOrdersData.orderType)}
