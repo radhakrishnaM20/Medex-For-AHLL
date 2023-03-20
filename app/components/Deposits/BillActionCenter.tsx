@@ -125,7 +125,7 @@ const BillActionCenter = ({
     }
   };
 
-  console.log(ApiData, "ApidDataBillActionCenter");
+  console.log(tableItemData, "ApidDataBillActionCenter");
 
   let refund: any;
 
@@ -171,14 +171,14 @@ const BillActionCenter = ({
               sourceId: ApiData.depositId,
               currentApproverInfo: authorityInfo,
               changeLog: res?.data?.list?.hierarchyList,
-              
+
             };
             approvalLogList = res?.data?.list?.hierarchyList;
           }
         });
       });
 
-      await ordersService.createApprovallog(approvalLogBody).then((res) => {
+    await ordersService.createApprovallog(approvalLogBody).then((res) => {
       console.log(
         res?.data?.approvalHierarchyLog,
         approvalLogBody,
@@ -469,11 +469,11 @@ const BillActionCenter = ({
       },
     };
 
-    if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app"){
-        data.baseUrlRoute = "approvalEmail.html"
-      } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
-        data.baseUrlRoute = "approvalEmailDemo.html"
-      }
+    if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app") {
+      data.baseUrlRoute = "approvalEmail.html"
+    } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
+      data.baseUrlRoute = "approvalEmailDemo.html"
+    }
 
     if (ApiData?.skus.length > 0) {
       ApiData?.skus?.map((lineItemsData: any) => {
@@ -574,18 +574,18 @@ const BillActionCenter = ({
           ) {
             return item?.paymentGateway === "Cash"
               ? Number(accumulator) +
-                  Number(totalCashPerDay) +
-                  Number(item?.paymentAmount ? item?.paymentAmount / 100 : 0)
+              Number(totalCashPerDay) +
+              Number(item?.paymentAmount ? item?.paymentAmount / 100 : 0)
               : Number(accumulator) + Number(totalCashPerDay);
           },
-          0);
+            0);
         });
 
         // let objCashLimitPerDay = process?.env?.NEXT_PUBLIC_CASHLIMIT_PER_DAY;
         const getCancellationDate: any =
-        await iamService.getPreferenceByPreferenceType(
-          PREFERENCE_TYPES.CASH_LIMIT_PER_DAY
-        );
+          await iamService.getPreferenceByPreferenceType(
+            PREFERENCE_TYPES.CASH_LIMIT_PER_DAY
+          );
         if (Number(totalCashPerDay) <= Number(getCancellationDate?.preferenceInfo?.limit)) {
           return createPaymentOrder();
         } else {
@@ -595,7 +595,7 @@ const BillActionCenter = ({
           setAlertMessageStatus(true);
         }
       }
-      else{
+      else {
         return createPaymentOrder();
       }
     } else {
@@ -635,17 +635,17 @@ const BillActionCenter = ({
                 ApiData?.depositStatus === DepositStatus.DEPOSITED
                   ? "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
                   : ApiData?.depositStatus === DepositStatus.CONVERTED
-                  ? "flex-shrink-0 px-3 py-2 text-yellow-800 text-md text-base bg-yellow-100 rounded-full"
-                  : ApiData?.depositStatus ===
-                    DepositStatus.CANCELLATION_IN_PROGRESS
-                  ? "flex-shrink-0 px-3 py-2 text-blue-800 text-md text-base bg-blue-100 rounded-full"
-                  : ApiData?.depositStatus === DepositStatus.CANCELLED
-                  ? "flex-shrink-0 px-3 py-2 text-red-800 text-small text-base bg-red-200 rounded-full"
-                  : ApiData?.depositStatus === DepositStatus.CLOSED
-                  ? "flex-shrink-0 px-3 py-2 text-red-800 text-small text-base bg-red-200 rounded-full"
-                  : ApiData?.depositStatus === DepositStatus.NEW
-                  ? "flex-shrink-0 px-3 py-2 text-green-800  text-small text-base bg-green-100 rounded-full"
-                  : "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
+                    ? "flex-shrink-0 px-3 py-2 text-yellow-800 text-md text-base bg-yellow-100 rounded-full"
+                    : ApiData?.depositStatus ===
+                      DepositStatus.CANCELLATION_IN_PROGRESS
+                      ? "flex-shrink-0 px-3 py-2 text-blue-800 text-md text-base bg-blue-100 rounded-full"
+                      : ApiData?.depositStatus === DepositStatus.CANCELLED
+                        ? "flex-shrink-0 px-3 py-2 text-red-800 text-small text-base bg-red-200 rounded-full"
+                        : ApiData?.depositStatus === DepositStatus.CLOSED
+                          ? "flex-shrink-0 px-3 py-2 text-red-800 text-small text-base bg-red-200 rounded-full"
+                          : ApiData?.depositStatus === DepositStatus.NEW
+                            ? "flex-shrink-0 px-3 py-2 text-green-800  text-small text-base bg-green-100 rounded-full"
+                            : "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
               }
             >
               {ApiData?.depositStatus
@@ -669,8 +669,8 @@ const BillActionCenter = ({
 
           <div className="flex">
             {ApiData?.depositId &&
-            !hidecancel &&
-            ApiData?.depositStatus !== DepositStatus.CLOSED ? (
+              !hidecancel &&
+              ApiData?.depositStatus !== DepositStatus.CLOSED ? (
               <button
                 type="button"
                 onClick={() =>
@@ -687,12 +687,12 @@ const BillActionCenter = ({
             ) : null}
             {/* {hidecancel ? " " : } */}
             {tableItemData.length > 0 &&
-            !hidecancel &&
-            ApiData?.depositStatus !== DepositStatus.CLOSED ? (
+              !hidecancel &&
+              ApiData?.depositStatus !== DepositStatus.CLOSED ? (
               <div className="justify-end float-right md:flex md:items-center">
                 {ApiData?.depositStatus === "" ||
-                ApiData?.depositStatus === DepositStatus.DEPOSITED ||
-                ApiData?.deposistTotalDueAmount != "0" ? (
+                  ApiData?.depositStatus === DepositStatus.DEPOSITED ||
+                  ApiData?.deposistTotalDueAmount != "0" ? (
                   <div className="mt-4 flex md:mt-0 ">
                     <input
                       type="number"
@@ -720,7 +720,7 @@ const BillActionCenter = ({
               {console.log(DepositStatus.CONVERTED, "status")}
               {(ApiData?.depositStatus === DepositStatus.DEPOSITED ||
                 ApiData?.depositStatus === DepositStatus.CONVERTED) &&
-              !hidecancel ? (
+                !hidecancel ? (
                 <button
                   onClick={cancelbillHandler}
                   type="submit"
