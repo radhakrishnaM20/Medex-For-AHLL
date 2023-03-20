@@ -2554,9 +2554,13 @@ const BillActionCenter = ({
     setCreditNoteModelPopup(true);
   };
 
-  const saveAsDraft = () => {
-    saveOrderAsDraft();
-  };
+  const saveAsDraft=()=>{
+    if(apiSchemaData.orderType===MedexOrderType.RETAIL){
+       saveOrderAsDraft()
+       return;
+    }
+    updateHandler()
+  }
 
   return (
     <>
