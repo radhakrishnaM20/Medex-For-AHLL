@@ -5,14 +5,14 @@ import TransactionHistory from "../Billing/TransactionHistory";
 import { useRouter } from "next/router";
 export default function BillTotal({
   inclAmt,
-  tableItemData,
   apiSchemaData,
-  hidecancel,
-  selectedAgreement,
   setApiSchemaData,
+  tableItemData,
+  hidecancel,
   ApiData,
   mappedItems,
   selectedOrderItems,
+  depositTotal,
 }: any) {
 
   const router = useRouter()
@@ -217,12 +217,15 @@ export default function BillTotal({
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
+                {
+                  apiSchemaData?.serviceAmount
+                }
                 {/* {inclAmt > 0 
                   ? Math.round(inclAmt)
                   : totalBillAmount
                   ? Math.round(totalBillAmount)
                   : apiSchemaData?.serviceAmount} */}
-                {tableItemData?.[0]?.inclusions?.length > 0 ? tableItemData?.[0]?.price : tableItemData?.[0]?.netValue}
+                {/* {tableItemData?.[0]?.inclusions?.length > 0 ? tableItemData?.[0]?.price : tableItemData?.[0]?.netValue} */}
 
                 {/* {tableItemData?.[0]?.netValue} */}
                 {/* {apiSchemaData?.[0]?.price} */}
@@ -300,7 +303,7 @@ export default function BillTotal({
                   INR
                 </span>
                 {console.log(tableItemData?.[0]?.price, apiSchemaData?.amount, convertedOrderSum, "convertedOrderSumconvertedOrderSum")}
-                {tableItemData?.length > 0 ? Number(tableItemData?.[0]?.price) - (convertedOrderSum === undefined ? Number(0) : Number(convertedOrderSum)) - Number(apiSchemaData?.amount) : 0}
+                {tableItemData?.length > 0 ? Number(apiSchemaData?.serviceAmount) - (convertedOrderSum === undefined ? Number(0) : Number(convertedOrderSum)) - Number(apiSchemaData?.amount) : 0}
               </div>
             </dd>
           </div>
