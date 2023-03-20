@@ -1178,8 +1178,9 @@ const BillActionCenter = ({
       });
     }
 
-    ApiData.lineItems = tableItemData;
-
+    ApiData.lineItems=tableItemData
+    ApiData.customerToPay=ApiData?.totalAfterDiscount;
+    ApiData.totalAmount=ApiData?.totalAmount;
   
     
     console.log(
@@ -1211,26 +1212,8 @@ const BillActionCenter = ({
     } else if (ApiData.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
       template = Handlebars.compile(corporateSource);
     }
-    // else if (ApiData.orderType === MedexOrderType.CUSTOM) {
-    //   template = Handlebars.compile(customSource);
-    // }
-
+   
     let finalTemplateData: any = template(data);
-
-    // let emailBody = {
-    //   emails: [
-    //     {
-    //       userReferenceId: ApiData?.customerInfo?.medexUID,
-    //       templateId: "ahll_order_cancellation_approval",
-    //       email: currentApprover?.email,
-    //       subject: "Order cancellation approval requested",
-    //       content: String(finalTemplateData),
-    //     },
-    //   ],
-    // };
-    // await communicationService.sendEmail(emailBody).then((res: any) => {
-    //   console.log(finalTemplateData, res, "ResponseMail");
-    // });
 
     let emailBody = {
       emails: [

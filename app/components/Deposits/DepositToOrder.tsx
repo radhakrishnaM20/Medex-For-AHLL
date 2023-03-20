@@ -31,6 +31,7 @@ export default function Deposits() {
   const [selectedOrderItems, setSelectedOrderItems] = useState([]);
   const [listItems, setListItems] = useState([]);
   const [depositTotal, setDepositTotal] = useState(0);
+  const [depositSkus, setDepositSkus] = useState([]);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -135,7 +136,7 @@ export default function Deposits() {
           res?.data?.depositData?.availableDeposit;
 
         setDefaultCheck(res?.data?.depositData);
-
+        setDepositSkus(res?.data?.depositData?.skus);
         res?.data?.depositData?.skus.map((contest: any) => {
           console.log(contest, "tableItemData?.[0]?.itemType");
 
@@ -152,7 +153,7 @@ export default function Deposits() {
             itemDescription: contest?.itemDescription,
             inclusions: contest?.inclusions,
             unitPrice: contest?.unitPrice,
-
+            serviceType: contest?.serviceType,
             price: Number(contest?.unitPrice),
             group: contest?.group,
             subGroup: contest?.subGroup,
@@ -229,6 +230,7 @@ export default function Deposits() {
               itemCode: selectedOrderItems[j].skuCode,
               itemDescription: selectedOrderItems[j].skuDescription,
               inclusions: selectedOrderItems[j].inclusions,
+              serviceType: selectedOrderItems[j].serviceType,
               quantity: 1,
               unitPrice:
                 selectedOrderItems[j].skuPrice /
@@ -307,11 +309,6 @@ export default function Deposits() {
       if (res?.data?.data?.status == "Unsuccessfull") {
         setTitleDatavalue(res?.data?.data?.message);
         setOpen(true);
-
-
-
-
-
       } else {
         // router.push("../billing/retailBill");
         console.log(res?.data?.depositToOrder, "api data for route")
@@ -400,6 +397,7 @@ export default function Deposits() {
           setOrdersListFromChild={setOrdersListFromChild}
           ordersListFromChild={ordersListFromChild}
           setDepositTotal={setDepositTotal}
+          
         />
 
         <DepositBillTotal
@@ -412,6 +410,7 @@ export default function Deposits() {
           mappedItems={mappedItems}
           selectedOrderItems={selectedOrderItems}
           depositTotal={depositTotal}
+          depositSkus={depositSkus}
         />
       </div>
     </>
