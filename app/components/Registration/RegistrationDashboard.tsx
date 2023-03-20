@@ -477,8 +477,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .approvalEmailTriggering(emailBody.emails)
       .then((res: any) => {
         console.log(finalTemplateData, res, "ResponseMail");
-        setTitleDatavalue("Mail Sent You For Verification Successfully");
-        setOpen(true);
+        // setTitleDatavalue("Mail Sent You For Verification Successfully");
+        // setOpen(true);
       });
   }
   const cancelButtonFun = () => {
@@ -640,6 +640,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setAlertMessageStatus(true);
         return;
       }
+    }
+    if(!(e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch) || (!ageYear || !ageMonth || !ageDay))
+    {
+      console.log("e.dob",e.dob, e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch);
+      console.log("e.dob ageyyy",ageYear)
+      console.log("e.dob agem",ageMonth)
+      console.log("e.dob ageday",ageDay)
+
+      setAlertMessage("Please select the date of birth");
+      setAlertMessageStatus(true);
+      return;
     }
     // if(!validatePassportNumber){
     //   setAlertMessage("Invalid Passport Number")
@@ -2922,7 +2933,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                   // disabled={disabled}
                                   placeholder=""
-                                  onBlur={setAgeYear(0), setAgeMonth(0), setAgeDay(0)}
+                                  // onBlur={setAgeYear(0), setAgeMonth(0), setAgeDay(0)}
                                   onChangeCapture={(e) => setGenderRadioButton(e)}
                                 >
                                   <option hidden>Select</option>
@@ -4505,7 +4516,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <span className="text-xs px-2 text-red-500 -mt-4">Email not Verified</span>
                               <button
                                 type="button"
-                                onClick={() => sendEmail(schemaData?.appUserInfo?.communication.emailId)}
+                                onClick={(e) => {sendEmail(schemaData?.appUserInfo?.communication.emailId),setAlertMessage('Sent Mail Successfully'),setAlertMessageStatus(true)}}
                                 className="-mt-2 inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-1 py-1 text-xs leading-4 text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                               >
                                 Resend
@@ -4566,7 +4577,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <span className="text-xs px-2 text-red-500 -mt-4">Email not Verified</span>
                               <button
                                 type="button"
-                                onClick={() => sendEmail(schemaData?.appUserInfo?.communication.emailId)}
+                                onClick={(e) => {sendEmail(schemaData?.appUserInfo?.communication.emailId),setAlertMessage('Sent Mail Successfully'),setAlertMessageStatus(true)}}
                                 className="-mt-2 inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-1 py-1 text-xs leading-4 text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                               >
                                 Resend
