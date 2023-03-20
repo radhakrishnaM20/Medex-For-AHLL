@@ -577,7 +577,7 @@ const BillInfo = ({
               </div>
             </div>
           )}</div>
-        {selectedAgreement?.agreementId ? (
+        {selectedAgreement?.agreementId && (apiData.status===MedexOrderStatus.NEW || apiData.status===MedexOrderStatus.OPEN) ? (
           <div className="border-t p-4 grid grid-cols-4">
             <div className="col-span-1 text-lg">Package</div>
             <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center">
