@@ -212,6 +212,7 @@ const BillAddItem = ({
           departmentInfo: departmentInfo,
           discountInfo: discountInfo,
           targetFacilityInfo: targetFacilityInfo,
+          serviceType:items?.sku?.serviceType,
           remarks: "",
           isCancelled: false,
           taxGroup: {

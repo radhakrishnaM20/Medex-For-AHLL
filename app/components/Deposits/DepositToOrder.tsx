@@ -230,6 +230,7 @@ export default function Deposits() {
               itemCode: selectedOrderItems[j].skuCode,
               itemDescription: selectedOrderItems[j].skuDescription,
               inclusions: selectedOrderItems[j].inclusions,
+              serviceType:selectedOrderItems[j].serviceType,
               quantity: 1,
               unitPrice:
                 selectedOrderItems[j].skuPrice /
@@ -308,11 +309,6 @@ export default function Deposits() {
       if (res?.data?.data?.status == "Unsuccessfull") {
         setTitleDatavalue(res?.data?.data?.message);
         setOpen(true);
-
-
-
-
-
       } else {
         // router.push("../billing/retailBill");
         console.log(res?.data?.depositToOrder, "api data for route")
