@@ -22,7 +22,7 @@ export default function BillTotal({
   const [convertedOrderSum, setonvertedOrderSum] = useState(0);
   console.log(router, 'router path')
   const isDepositToOrder = router?.pathname === "/Deposits/depositToOrder" ? true : false
-  console.log(tableItemData, depositSkus?.[0]?.netValue, "apiSchemaData in bill total");
+  console.log(tableItemData, apiSchemaData, "apiSchemaData in bill total");
   console.log(inclAmt, "amttt");
   let totalBillAmount = 0;
   //let totalBillAmount =  tableItemData?.totalAfterDiscount;
@@ -198,7 +198,7 @@ export default function BillTotal({
       sumUsedAMount = (Number(sumUsedAMount) + Number(objInnerValue));
     });
     setonvertedOrderSum(Number(sumUsedAMount));
-  }, [depositSkus,convertedOrderSum])
+  }, [depositSkus,convertedOrderSum,apiSchemaData?.convertedInfo?.length])
 
   return (
     <>
