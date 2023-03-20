@@ -5,22 +5,24 @@ import TransactionHistory from "../Billing/TransactionHistory";
 import { useRouter } from "next/router";
 export default function BillTotal({
   inclAmt,
-  tableItemData,
   apiSchemaData,
-  hidecancel,
-  selectedAgreement,
   setApiSchemaData,
+  tableItemData,
+  hidecancel,
   ApiData,
   mappedItems,
   selectedOrderItems,
+  depositTotal,
+  depositSkus,
 }: any) {
 
-  const router=useRouter()
+  const router = useRouter()
   const [showModel, setShowModel] = useState(false);
   const [inc, setInc] = useState(inclAmt);
-  console.log(router,'router path')
-  const isDepositToOrder=router?.pathname==="/Deposits/depositToOrder" ? true : false
-  console.log(tableItemData, "apiSchemaData in bill total");
+  const [convertedOrderSum, setonvertedOrderSum] = useState(0);
+  console.log(router, 'router path')
+  const isDepositToOrder = router?.pathname === "/Deposits/depositToOrder" ? true : false
+  console.log(tableItemData, apiSchemaData, "apiSchemaData in bill total");
   console.log(inclAmt, "amttt");
   let totalBillAmount = 0;
   //let totalBillAmount =  tableItemData?.totalAfterDiscount;
@@ -49,43 +51,50 @@ export default function BillTotal({
         tableItemData,
         "item?.price ? item?.price: item?.netValue"
       );
-     // return Number(accumulator) + Number(item?.totalAfterDiscount);
+      // return Number(accumulator) + Number(item?.totalAfterDiscount);
+      console.log("totalBillAmount2Acc", accumulator, item?.netValue);
+
       return Number(accumulator) + Number(item?.netValue);
     },
-    0);
-    console.log("totalBillAmount2", selectedOrderItems,totalBillAmount);
+      0);
+    console.log(totalBillAmount, "item?.skuQuantity 22");
+
+    // console.log("totalBillAmount2", selectedOrderItems,totalBillAmount);
   } else {
-    tableItemData.map((tables:any)=>{
-      if(tables?.itemType === Sku_Type.PACKAGE || tables?.skuType === Sku_Type.PACKAGE||  tables?.inclusions.length>0){
-      //  alert("Checked!!");
+    tableItemData.map((tables: any) => {
+      if (tables?.itemType === Sku_Type.PACKAGE || tables?.skuType === Sku_Type.PACKAGE || tables?.inclusions.length > 0) {
+        //  alert("Checked!!");
         totalBillAmount = selectedOrderItems?.reduce(function (
           accumulator: any,
           item: any
         ) {
-        console.log(item?.skuPrice,item?.skuQuantity,"item?.skuQuantity");
+          console.log(item?.skuPrice, item?.skuQuantity, "item?.skuQuantity");
           return (
             Number(accumulator) +
             Number(
               item?.skuPrice
-                ? (item?.skuPrice / item?.skuQuantity):0
+                ? (item?.skuPrice / item?.skuQuantity) : 0
             )
           );
-          
+
         },
-        0);
+          0);
+
+        console.log(totalBillAmount, "item?.skuQuantity");
+
         //alert("2");
       }
-      else{
+      else {
         totalBillAmount = selectedOrderItems?.reduce(function (
           accumulator: any,
           item: any
         ) {
-         // alert("3");
+          // alert("3");
           console.log(
             item?.totalAfterDiscount
               ? (item?.totalAfterDiscount / item?.quantity)
               : (item?.netValue / item?.quantity),
-            tableItemData,selectedOrderItems,
+            tableItemData, selectedOrderItems,
             "item?.price ? item?.price: item?.netValue"
           );
           return (
@@ -97,12 +106,12 @@ export default function BillTotal({
             )
           );
         },
-        0);
+          0);
         //alert("4");
       }
     })
-    
-    console.log("totalBillAmount3",selectedOrderItems, totalBillAmount);
+
+    console.log("totalBillAmount3", selectedOrderItems, totalBillAmount);
   }
 
 
@@ -126,8 +135,8 @@ export default function BillTotal({
   console.log("for total amount111", tableItemData)
   totalPaidAmount = apiSchemaData?.payments
     ? apiSchemaData?.payments?.reduce(function (accumulator: any, item: any) {
-        return Number(accumulator) + Number(item?.paymentAmount / 100);
-      }, 0)
+      return Number(accumulator) + Number(item?.paymentAmount / 100);
+    }, 0)
     : 0;
 
   let totalDueAmount = 0;
@@ -142,17 +151,55 @@ export default function BillTotal({
     inclAmt > 0 ? inclAmt : totalBillAmount
   );
   let checkAmt = inclAmt > 0 ? inclAmt : totalBillAmount;
-  if (apiSchemaData?.amount > checkAmt) {
-    // alert("jj")
-    totalDueAmount = 0;
-  } else {
-    totalDueAmount = Math.round(checkAmt) - apiSchemaData?.amount;
-  }
+  // if (apiSchemaData?.amount > checkAmt) {
+  //   // alert("jj")
+  //   totalDueAmount = 0;
+  // } else {
+  //   let convertedOrderSum = apiSchemaData?.convertedInfo?.convertedOrder?.reduce(function (
+  //     accumulator: any,
+  //     item: any
+  //   ) {
+  //     console.log(accumulator, item?.netValue, `totalBillAmounttotalBillAmountqwergdfghjkjhgfdsdfghjk`);
+
+  //     return Number(accumulator) + Number(item?.netValue);
+  //   },
+  //     0);
+  //   console.log(checkAmt, apiSchemaData?.amount, apiSchemaData?.convertedInfo, convertedOrderSum, `totalBillAmounttotalBillAmountqwerg`);
+
+  //   totalDueAmount = Math.round(checkAmt) - (apiSchemaData?.amount + convertedOrderSum);
+  // }
+
+
+
   console.log(apiSchemaData, `totalBillAmounttotalBillAmount`);
   apiSchemaData.customerToPay = Math.round(checkAmt);
   apiSchemaData.totalAfterDiscount = Math.round(checkAmt);
   apiSchemaData.deposistTotalDueAmount = Math.round(totalDueAmount)
   setApiSchemaData(apiSchemaData);
+
+  let sumUsedAMount = 0;
+ 
+
+  totalDueAmount = Math.round(Number(totalPaidAmount) - (Number(apiSchemaData?.amount)));//+ Number(convertedOrderSum === undefined ? 0 : convertedOrderSum)
+  apiSchemaData.deposistTotalDueAmount = Math.round(totalDueAmount)
+  console.log(checkAmt, apiSchemaData?.amount, apiSchemaData?.convertedInfo, convertedOrderSum, totalDueAmount, `totalBillAmounttotalBillAmountqwerg`);
+
+  useEffect(() => {
+    apiSchemaData?.convertedInfo?.map((orderConvert: any) => {
+      const objInnerValue = orderConvert?.convertedOrder?.reduce(function (
+        accumulator: any,
+        item: any
+      ) {
+        console.log(accumulator, item?.netValue, `totalBillAmounttotalBillAmountqwergdfghjkjhgfdsdfghjk`);
+  
+        return Number(accumulator) + Number(item?.netValue);
+      },
+        0)
+      sumUsedAMount = (Number(sumUsedAMount) + Number(objInnerValue));
+    });
+    setonvertedOrderSum(Number(sumUsedAMount));
+  }, [depositSkus,convertedOrderSum,apiSchemaData?.convertedInfo?.length])
+
   return (
     <>
       {/* <h1>Deposit Bill Total</h1> */}
@@ -162,7 +209,7 @@ export default function BillTotal({
             "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x"
           }
         >
-           <div className="px-4 py-5 sm:p-6">
+          <div className="px-4 py-5 sm:p-6">
             <dt className="text-base font-normal text-gray-900">
               Total Amount
             </dt>
@@ -171,56 +218,60 @@ export default function BillTotal({
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
+                {
+                  depositSkus?.[0]?.netValue
+                  //  apiSchemaData?.amountPaid?apiSchemaData?.amountPaid: apiSchemaData?.amount
+                }
                 {/* {inclAmt > 0 
                   ? Math.round(inclAmt)
                   : totalBillAmount
                   ? Math.round(totalBillAmount)
                   : apiSchemaData?.serviceAmount} */}
-{tableItemData?.[0]?.inclusions?.length > 0 ? tableItemData?.[0]?.price : tableItemData?.[0]?.netValue}
+                {/* {tableItemData?.[0]?.inclusions?.length > 0 ? tableItemData?.[0]?.price : tableItemData?.[0]?.netValue} */}
 
-                  {/* {tableItemData?.[0]?.netValue} */}
-                  {/* {apiSchemaData?.[0]?.price} */}
+                {/* {tableItemData?.[0]?.netValue} */}
+                {/* {apiSchemaData?.[0]?.price} */}
 
-                  {/* {inclAmt > 0 
+                {/* {inclAmt > 0 
                   ? Math.round(inclAmt)
                   : totalBillAmount
                   ? Math.round(totalBillAmount)
                   : tableItemData?.[0]?.netValue} */}
-                  {console.log("for total amount", tableItemData?.[0]?.netValue)}
+                {console.log("for total amount", tableItemData?.[0]?.netValue)}
 
               </div>
             </dd>
           </div>
 
-          {isDepositToOrder && selectedOrderItems?.length ? 
-          <div className="px-4 py-5 sm:p-6">
-          <dt className="text-base font-normal text-gray-900">
-            Availing Deposit Amount
-          </dt>
-          <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
-            <div className="flex items-baseline text-2xl font-semibold">
-              <span className="mr-2 text-sm font-medium text-gray-500">
-                INR
-              </span>
-              {inclAmt > 0 
-                ? Math.round(inclAmt)
-                : totalBillAmount
-                ? Math.round(totalBillAmount)
-                : apiSchemaData?.serviceAmount}
-                {/* {apiSchemaData?.[0]?.price} */}
+          {isDepositToOrder && selectedOrderItems?.length ?
+            <div className="px-4 py-5 sm:p-6">
+              <dt className="text-base font-normal text-gray-900">
+                Consuming Deposit Amount
+              </dt>
+              <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                <div className="flex items-baseline text-2xl font-semibold">
+                  <span className="mr-2 text-sm font-medium text-gray-500">
+                    INR
+                  </span>
+                  {inclAmt > 0
+                    ? Math.round(inclAmt)
+                    : totalBillAmount
+                      ? Math.round(totalBillAmount)
+                      : apiSchemaData?.serviceAmount}
+                  {/* {apiSchemaData?.[0]?.price} */}
 
-                {/* {inclAmt > 0 
+                  {/* {inclAmt > 0 
                 ? Math.round(inclAmt)
                 : totalBillAmount
                 ? Math.round(totalBillAmount)
                 : tableItemData?.[0]?.netValue} */}
-                {console.log("for total amount", tableItemData?.[0]?.netValue)}
+                  {console.log("for total amount", tableItemData?.[0]?.netValue)}
 
+                </div>
+              </dd>
             </div>
-          </dd>
-        </div>
-          : null}
-          
+            : null}
+
 
           <div>
             <div className="px-4 py-5 sm:p-6">
@@ -253,7 +304,8 @@ export default function BillTotal({
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {totalDueAmount}
+                {console.log(depositSkus?.[0]?.netValue, apiSchemaData?.amount, convertedOrderSum, "convertedOrderSumconvertedOrderSum")}
+                {tableItemData?.length > 0 ? Number(depositSkus?.[0]?.netValue) - (convertedOrderSum === undefined ? Number(0) : Number(convertedOrderSum)) - Number(apiSchemaData?.amount) : 0}
               </div>
             </dd>
           </div>
