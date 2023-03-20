@@ -79,15 +79,17 @@ const TemplatesDashboard = () => {
   };
   const getTemplate = async() =>{
 
-    let filters: any = {}
+    let filters: any = { }
 
-   
+   filters['startepoch'] = dateFilters?.from
+   filters['endepoch'] = dateFilters?.to
+
     // var resultArray: any = [];
-    console.log(filters, `filters123`);
+    console.log(filters, `filters12345`);
     Promise.all([await ordersService.getTemplatesList(filters)])
-      .then(([leadsReponse]: any) => {
+      .then(([res]: any) => {
         NProgress.done();
-       
+        setTemplateList(res?.templates);
       })
       .catch((err) => {
         NProgress.done();
@@ -102,8 +104,9 @@ const TemplatesDashboard = () => {
 
     getTemplate()
 
-    
-  }, [ , dateFilters]);
+  }, [dateFilters]);
+
+  console.log("templates list from date", templateList)
 
   return (
     <div>

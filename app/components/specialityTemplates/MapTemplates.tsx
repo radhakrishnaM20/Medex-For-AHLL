@@ -26,7 +26,8 @@ export const MapTemplates = () => {
   const [selectedTemplates, setSelectedTemplates] = useState([]);
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
-  // const [tempsAssignedTotest, setTempsAssignedToTest] = useState([]);
+  const [showAlert, setShowAlert] = useState(false);
+  const [assignedTempsTotest, setAssignedTempsTotest] = useState([]);
 
   // {
   //   templateAssignId: "",
@@ -44,7 +45,6 @@ export const MapTemplates = () => {
 
   const serviceTypeHandler = async (e: any) => {
     deptInfo.departmentName = e.target.value;
-
     if (e.target.value === "radiology") {
       deptInfo.departmentId = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
     } else if (e.target.value === "cardiology") {
@@ -68,19 +68,19 @@ export const MapTemplates = () => {
     setLoading(false);
   };
 
-  const selectedTestHandler = async (items: any) => {
-    console.log("selected test", items);
-    setTestId({...testId, testId: items?.skuId, testName: items?.skuName });
-
-    // await ordersService.getTemplatesByTest(item?.skuId).then((res: any) => {
-    //   console.log("ressss", res)
-    // })
+  const selectedTestHandler = async (tests: any) => {
+    setTestId({ ...testId, testId: tests?.skuId, testName: tests?.skuName });
+    await ordersService
+      .getTemplatesByTest(tests?.skuId)
+      .then((assignedTemplates: any) => {
+        // setAssignedTempsTotest(assignedTemplates?.data?.templateAssign)
+        setSelectedTemplates(assignedTemplates?.data?.templateAssign);
+        return;
+      });
   };
 
-
-
   const selectedTemplateHandler = async (item: any) => {
-    console.log(item, "selected template");
+    setLoading(true);
     let AssignToTestschema = {
       testId: testId?.testId,
       testName: testId?.testName,
@@ -97,60 +97,74 @@ export const MapTemplates = () => {
       AssignToTestschema.templateInfo.push(templateSchema);
       selectedTemplates.push(AssignToTestschema);
       setSelectedTemplates(selectedTemplates);
-      console.log(selectedTemplates, "selectedTemplates1");
+      console.log(selectedTemplates, AssignToTestschema, "selectedTemplates1");
     } else {
       let objexistData = selectedTemplates?.filter(
         (items: any) => items?.testId === testId?.testId
       );
+      console.log(objexistData, "check obj data if exists");
       if (objexistData?.length > 0) {
-        selectedTemplates?.map((existItem) => {
+        selectedTemplates?.map((existItem: any) => {
           if (existItem?.testId === testId?.testId) {
             existItem?.templateInfo?.push(templateSchema);
           }
         });
+        setSelectedTemplates(selectedTemplates);
         console.log(selectedTemplates, "selectedTemplates2");
       } else {
         AssignToTestschema.departmentInfo = item?.departmentInfo;
         AssignToTestschema.templateInfo.push(templateSchema);
         selectedTemplates.push(AssignToTestschema);
+        setSelectedTemplates(selectedTemplates);
         console.log(selectedTemplates, "selectedTemplates3");
       }
     }
-    setSelectedTemplates(selectedTemplates);
     templateSchema = {
       templateId: null,
       templateName: null,
       isActive: null,
     };
-
+    setLoading(false);
   };
+  console.log("checkkk added templates", selectedTemplates, loading);
 
   const deleteTemplateHandler = (template: any) => {
     setLoading(true);
-    console.log("delete check", selectedTemplates, template);
-    const deletedTemplates = selectedTemplates?.templateInfo?.filter(
-      (temp: any) => temp.templateId !== template?.templateId
-    );
-    selectedTemplates.templateInfo = deletedTemplates;
-    setSelectedTemplates(selectedTemplates);
+    // const deletedTemplates = selectedTemplates?.templateInfo?.filter(
+    //   (temp: any) => temp.templateId !== template?.templateId
+    // );
+    // selectedTemplates.templateInfo = deletedTemplates;
+    // setSelectedTemplates(selectedTemplates);
     setLoading(false);
+
+      let deletedTemplates = []
+
+      selectedTemplates?.map((temp: any) => {
+         deletedTemplates = temp?.templateInfo?.filter(
+          (temp: any) => temp.templateId !== template?.templateId
+        );
+    })
+    
+    setSelectedTemplates(selectedTemplates)
+    console.log("delete check", selectedTemplates, template, deletedTemplates);
+
   };
 
-  const deleteTestHandler = (test: any) => {
+  // const deleteTestHandler = (test: any) => {
 
-  }
+  // }
 
-  console.log("deleted temps", selectedTemplates);
+  console.log("deleted temps", selectedTemplates, loading);
 
   const mapTemplateHandler = async () => {
     console.log("assigning templates", selectedTemplates);
 
-    ordersService.assignTemplatesToTest({ "templateToTest": selectedTemplates }).then((res) => {
-      console.log("assigning templates111", res)
-      return;
-    }
-    )
-
+    ordersService
+      .assignTemplatesToTest({ templateToTest: selectedTemplates })
+      .then((res) => {
+        console.log("assigning templates111", res);
+        return;
+      });
   };
 
   return (
@@ -164,7 +178,7 @@ export const MapTemplates = () => {
           <select
             onChange={(e) => serviceTypeHandler(e)}
             className="max-w-lg h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-          // value={departmentName}
+            // value={departmentName}
           >
             {" "}
             <option value="none">Select Department</option>
@@ -191,7 +205,7 @@ export const MapTemplates = () => {
             idKey="templateId"
             nameKey="templateName"
             onSelect={(item: any) => selectedTemplateHandler(item)}
-            clearOnSelection={false}
+            clearOnSelection={true}
           />
         </div>
         <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -236,12 +250,12 @@ export const MapTemplates = () => {
               >
                 Template Name(s)
               </th>
-              <th
+              {/* <th
                 colSpan={3}
                 className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
               >
                 Action(s)
-              </th>
+              </th> */}
             </tr>
           </thead>
           <tbody className="bg-onPrimary divide-y divide-gray-200">
@@ -260,9 +274,7 @@ export const MapTemplates = () => {
                   <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
                     {items?.templateInfo?.map((temps: any) => (
                       <div className="flex grid grid-cols-2 gap-4">
-                        <div className="px-1 py-1">
-                          {temps?.templateName}
-                        </div>
+                        <div className="px-1 py-1">{temps?.templateName}</div>
                         <div
                           className="space-x-3 space-y-3 px-1 py-1"
                           onClick={(template: any) =>
@@ -298,7 +310,7 @@ export const MapTemplates = () => {
                       </div>
                     ))}
                   </td>
-                  <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
+                  {/* <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
                     <div
                       className="space-x-3 space-y-3 flex justify-center"
                       onClick={(template: any) =>
@@ -331,7 +343,7 @@ export const MapTemplates = () => {
                         </a>
                       </div>
                     </div>
-                  </td>
+                  </td> */}
                 </tr>
               ))
             ) : (
@@ -346,8 +358,9 @@ export const MapTemplates = () => {
       <div>
         <AlertMesseages
           message={alertMessage}
-          open={open}
-          setOpen={setOpen} />
+          open={showAlert}
+          setOpen={setShowAlert}
+        />
       </div>
     </div>
   );
