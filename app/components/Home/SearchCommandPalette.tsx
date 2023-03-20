@@ -183,6 +183,7 @@ export const SearchCommandPalette = ({
     } else {
       getValidUHIDNumber();
     }
+    
   };
 
   const addnewpatientRelation = async (e: any) => {
