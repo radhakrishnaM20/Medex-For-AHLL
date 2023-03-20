@@ -19,9 +19,10 @@ export default function BillTotal({
   const router = useRouter()
   const [showModel, setShowModel] = useState(false);
   const [inc, setInc] = useState(inclAmt);
+  const [convertedOrderSum, setonvertedOrderSum] = useState(0);
   console.log(router, 'router path')
   const isDepositToOrder = router?.pathname === "/Deposits/depositToOrder" ? true : false
-  console.log(tableItemData,depositSkus?.[0]?.netValue, "apiSchemaData in bill total");
+  console.log(tableItemData, depositSkus?.[0]?.netValue, "apiSchemaData in bill total");
   console.log(inclAmt, "amttt");
   let totalBillAmount = 0;
   //let totalBillAmount =  tableItemData?.totalAfterDiscount;
@@ -176,16 +177,14 @@ export default function BillTotal({
   apiSchemaData.deposistTotalDueAmount = Math.round(totalDueAmount)
   setApiSchemaData(apiSchemaData);
 
-
-  let convertedOrderSum = 0;
-  
+  let sumUsedAMount = 0;
+ 
 
   totalDueAmount = Math.round(Number(totalPaidAmount) - (Number(apiSchemaData?.amount)));//+ Number(convertedOrderSum === undefined ? 0 : convertedOrderSum)
   apiSchemaData.deposistTotalDueAmount = Math.round(totalDueAmount)
   console.log(checkAmt, apiSchemaData?.amount, apiSchemaData?.convertedInfo, convertedOrderSum, totalDueAmount, `totalBillAmounttotalBillAmountqwerg`);
 
   useEffect(() => {
-    
     apiSchemaData?.convertedInfo?.map((orderConvert: any) => {
       const objInnerValue = orderConvert?.convertedOrder?.reduce(function (
         accumulator: any,
@@ -196,10 +195,10 @@ export default function BillTotal({
         return Number(accumulator) + Number(item?.netValue);
       },
         0)
-      convertedOrderSum = Number(convertedOrderSum) + Number(objInnerValue);
+      sumUsedAMount = (Number(sumUsedAMount) + Number(objInnerValue));
     });
-
-  }, [apiSchemaData,depositSkus?.length])
+    setonvertedOrderSum(Number(sumUsedAMount));
+  }, [depositSkus,convertedOrderSum])
 
   return (
     <>
@@ -221,7 +220,7 @@ export default function BillTotal({
                 </span>
                 {
                   depositSkus?.[0]?.netValue
-                //  apiSchemaData?.amountPaid?apiSchemaData?.amountPaid: apiSchemaData?.amount
+                  //  apiSchemaData?.amountPaid?apiSchemaData?.amountPaid: apiSchemaData?.amount
                 }
                 {/* {inclAmt > 0 
                   ? Math.round(inclAmt)

@@ -31,7 +31,7 @@ export default function Deposits() {
   const [selectedOrderItems, setSelectedOrderItems] = useState([]);
   const [listItems, setListItems] = useState([]);
   const [depositTotal, setDepositTotal] = useState(0);
-  const[depositSkus,setDepositSkus]=useState([]);
+  const [depositSkus, setDepositSkus] = useState([]);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -153,7 +153,7 @@ export default function Deposits() {
             itemDescription: contest?.itemDescription,
             inclusions: contest?.inclusions,
             unitPrice: contest?.unitPrice,
-
+            serviceType: contest?.serviceType,
             price: Number(contest?.unitPrice),
             group: contest?.group,
             subGroup: contest?.subGroup,
@@ -230,7 +230,7 @@ export default function Deposits() {
               itemCode: selectedOrderItems[j].skuCode,
               itemDescription: selectedOrderItems[j].skuDescription,
               inclusions: selectedOrderItems[j].inclusions,
-              serviceType:selectedOrderItems[j].serviceType,
+              serviceType: selectedOrderItems[j].serviceType,
               quantity: 1,
               unitPrice:
                 selectedOrderItems[j].skuPrice /
@@ -397,6 +397,7 @@ export default function Deposits() {
           setOrdersListFromChild={setOrdersListFromChild}
           ordersListFromChild={ordersListFromChild}
           setDepositTotal={setDepositTotal}
+          
         />
 
         <DepositBillTotal
