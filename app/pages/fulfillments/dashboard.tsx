@@ -11,7 +11,7 @@ import { Status } from "../../constants/orders.constants";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 import FullfillmentSlider from "../../components/fullfillments/fullFillmentsSlider";
-import { MedexFulfillmentStatus } from "../../models/MedexOrder";
+import { medexFulfillmentDisplayName, MedexFulfillmentStatus } from "../../models/MedexOrder";
 import Fuse from "fuse.js";
 
 const { RangePicker } = DatePicker;
@@ -639,7 +639,7 @@ const Mainbody = () => {
                             : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                         }
                       >
-                       {item?.status}
+                       {medexFulfillmentDisplayName(item?.status) }
                       </span>
                     </td>
                     <td className="px-6 py-4 flex flex-nowrap text-left text-sm font-medium">

@@ -4,6 +4,7 @@ import { Dialog, Transition } from '@headlessui/react'
 import moment from 'moment';
 
 import { Status } from '../../constants/orders.constants';
+import { medexFulfillmentDisplayName } from '../../models/MedexOrder';
 
 
 
@@ -154,7 +155,7 @@ export default function FullfillmentSlider({ show,
                                                                                                             </div>
                                                                                                             <div className="min-w-0 flex-1 flex justify-center flex-col ">
                                                                                                                 <p className="text-lg capitalize">
-                                                                                                                    {event?.status}
+                                                                                                                    {medexFulfillmentDisplayName(event?.status)}
                                                                                                                 </p>
                                                                                                                 <p className="text-sm pb-2  text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
                                                                                                             </div>

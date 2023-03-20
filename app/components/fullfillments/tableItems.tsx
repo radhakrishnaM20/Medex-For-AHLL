@@ -6,6 +6,7 @@ import FullfillmentSlider from "./fullFillmentsSlider";
 import { Sku_Type } from "../../models/MedexSku";
 import ConsultationForm from "../Billing/ConsultationForm";
 import {
+  medexFulfillmentDisplayName,
   MedexFulfillmentStatus,
   MedexOrderType,
 } from "../../models/MedexOrder";
@@ -389,7 +390,7 @@ const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
                                     : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                                 }
                               >
-                                {items?.status}
+                              {medexFulfillmentDisplayName(items?.status)}
                               </span>
                             </td>
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">

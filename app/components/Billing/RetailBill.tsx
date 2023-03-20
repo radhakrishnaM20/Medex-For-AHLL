@@ -54,6 +54,7 @@ import { PatientTypeTags } from "../../models/medexUser";
 import CheckoutPrint from "../Print/CheckoutPrint";
 import GenericDocUpload from "./GenericDocUpload";
 import PrescribedDoctor from "./PrescribedDoctor";
+import scmService from "../../services/scm.service";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -126,7 +127,7 @@ const RetailBill = () => {
   const [totalAmountForEmail, setTotalAmountForEmail] = useState(0)
   const [attachmentInfo, setAttachementInfo] = useState([])
   const [actionDisabled, setActionDisabled] = useState(false)
-  const [isDiscountCleared,setIsDiscountCleared]=useState(true)
+  const [isDiscountCleared, setIsDiscountCleared] = useState(true)
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus;
@@ -153,7 +154,7 @@ const RetailBill = () => {
         amountPaid = Number(medexOrder?.amountPaid);
         //localStorage.setItem("orderId", objOrderId);
         console.log(medexOrder, `medexOrdermedexOrder222`);
-        const tempDiscountInfo=medexOrder?.discountInfo
+        const tempDiscountInfo = medexOrder?.discountInfo
         apiSchemaData.changelog = medexOrder?.changelog;
         apiSchemaFormat.orderId = objOrderId;
         apiSchemaFormat.checkoutId = medexOrder?.checkoutId;
@@ -213,7 +214,7 @@ const RetailBill = () => {
           medexOrder?.employerInfo?.employerAddress;
         apiSchemaFormat.employerInfo.employeeId =
           medexOrder?.employerInfo?.employeeId;
-        
+
         apiSchemaData.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
 
         apiSchemaFormat.agreementInfo.agreementId =
@@ -231,7 +232,7 @@ const RetailBill = () => {
         apiSchemaFormat.customerToPay = medexOrder?.customerToPay;
         apiSchemaFormat.amountPaid = amountPaid;
 
-        apiSchemaFormat.discountInfo=tempDiscountInfo
+        apiSchemaFormat.discountInfo = tempDiscountInfo
 
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
@@ -263,8 +264,8 @@ const RetailBill = () => {
 
         setTableItemData(medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
-        console.log(medexOrder?.discountInfo,apiSchemaFormat?.discountInfo,'medexOrder?.discountInfo')
-        console.log(apiSchemaFormat,'setting api of order 1')
+        console.log(medexOrder?.discountInfo, apiSchemaFormat?.discountInfo, 'medexOrder?.discountInfo')
+        console.log(apiSchemaFormat, 'setting api of order 1')
         setApiSchemaData(apiSchemaFormat);
         console.log(medexOrder, "apiSchemaFormat order in order id func");
 
@@ -594,7 +595,7 @@ const RetailBill = () => {
           setTableItemData([...tableItemData]);
         }
         else {
-          
+
         }
 
         apiSchemaFormat.orderDisplayId = "";
@@ -618,7 +619,7 @@ const RetailBill = () => {
         apiSchemaFormat.customerInfo.address =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
         apiSchemaFormat.customerInfo.appUserInfo = medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo
-        apiSchemaFormat.prescribedInfo.doctorId =""
+        apiSchemaFormat.prescribedInfo.doctorId = ""
         apiSchemaFormat.prescribedInfo.doctorName = ""
         apiSchemaFormat.discountInfo = {};
 
@@ -685,7 +686,7 @@ const RetailBill = () => {
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status = "New Visit"; //MedexOrderStatus.OPEN;
-        console.log(apiSchemaFormat,'setting api of order 2')
+        console.log(apiSchemaFormat, 'setting api of order 2')
         setApiSchemaData(apiSchemaFormat);
         console.log(
           apiSchemaFormat,
@@ -726,8 +727,8 @@ const RetailBill = () => {
     apiSchemaData.orderType = MedexOrderType.RETAIL;
     apiSchemaData.lineItems = tableItemData;
 
-    if(isDiscountCleared){
-      apiSchemaData.discountInfo={}
+    if (isDiscountCleared) {
+      apiSchemaData.discountInfo = {}
     }
 
     if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount && (apiSchemaData.status == MedexOrderStatus.NEW || apiSchemaData.status == MedexOrderStatus.OPEN)) {
@@ -735,7 +736,7 @@ const RetailBill = () => {
     }
 
     // apiSchemaData.totalAfterDiscount = apiSchemaData.totalAfterDiscount * 100;
-    console.log(apiSchemaData,'setting api of order 3')
+    console.log(apiSchemaData, 'setting api of order 3')
     setApiSchemaData(apiSchemaData);
 
     console.log(apiSchemaData, "api schema in create order");
@@ -1119,22 +1120,22 @@ const RetailBill = () => {
 
   const updateOpenOrder = () => {
     console.log(apiSchemaData, "api data in create order");
-    let tempApiSchemaData={...apiSchemaData}
-    if(isDiscountCleared){
-      tempApiSchemaData.discountInfo={}
-      apiSchemaData.discountInfo={}
+    let tempApiSchemaData = { ...apiSchemaData }
+    if (isDiscountCleared) {
+      tempApiSchemaData.discountInfo = {}
+      apiSchemaData.discountInfo = {}
     }
     if (tempApiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount && (tempApiSchemaData.status == MedexOrderStatus.NEW || tempApiSchemaData.status == MedexOrderStatus.OPEN)) {
       tempApiSchemaData.customerToPay = tempApiSchemaData.totalAfterDiscount
     }
-    console.log(isDiscountCleared,'isDiscountCleared')
-    console.log(tempApiSchemaData,isDiscountCleared,'setting api of order 4')
+    console.log(isDiscountCleared, 'isDiscountCleared')
+    console.log(tempApiSchemaData, isDiscountCleared, 'setting api of order 4')
     setApiSchemaData(tempApiSchemaData)
     ordersService.createOrdersData(tempApiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
         setApiSchemaData(apiSchemaData);
-        console.log(apiSchemaData,'setting api of order 5')
+        console.log(apiSchemaData, 'setting api of order 5')
         if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
         } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
           setTitleDatavalue("Updated Successfully");
@@ -1229,7 +1230,7 @@ const RetailBill = () => {
       apiSchemaData.openInfo.openedAt = openDate;
       apiSchemaData.status = MedexOrderStatus.OPEN;
       apiSchemaData.orderType = MedexOrderType.RETAIL;
-      console.log(apiSchemaData,'setting api of order 6')
+      console.log(apiSchemaData, 'setting api of order 6')
       setApiSchemaData(apiSchemaData);
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
@@ -1390,37 +1391,37 @@ const RetailBill = () => {
           ? Math.round(apiSchemaData?.customerToPay * 100)
           : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
       let checkout = paymentOrderCreate;
-      console.log(paymentOrderCreate,apiSchemaData, `12312`);
+      console.log(paymentOrderCreate, apiSchemaData, `12312`);
       ordersService.createOrdersData(apiSchemaData).then((res) => {
-        if(res?.data?.status === "Success"){
+        if (res?.data?.status === "Success") {
           checkoutService
-          .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
-            checkout,
-          })
-          .then((res) => {
-            if (res?.data?.status === "Success") {
-              //apiSchemaData.checkoutId = res?.data?.checkoutId;
-              let razorpayLink = checkoutService.connectRazorpaygateway(
-                apiSchemaData?.checkoutId,
-                apiSchemaData?.customerInfo?.phone,
-                apiSchemaData?.customerInfo?.email,
-                apiSchemaData?.customerInfo?.appUserId,
-                apiSchemaData?.customerInfo?.appUserId
-              );
-              router.push(razorpayLink);
-            }
-          })
-          .catch((err) => {
-            console.log(err);
-          });
+            .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
+              checkout,
+            })
+            .then((res) => {
+              if (res?.data?.status === "Success") {
+                //apiSchemaData.checkoutId = res?.data?.checkoutId;
+                let razorpayLink = checkoutService.connectRazorpaygateway(
+                  apiSchemaData?.checkoutId,
+                  apiSchemaData?.customerInfo?.phone,
+                  apiSchemaData?.customerInfo?.email,
+                  apiSchemaData?.customerInfo?.appUserId,
+                  apiSchemaData?.customerInfo?.appUserId
+                );
+                router.push(razorpayLink);
+              }
+            })
+            .catch((err) => {
+              console.log(err);
+            });
         }
       });
-      
-    } 
+
+    }
     else {
       apiSchemaData.lineItems = tableItemData;
-     
-      console.log(apiSchemaData,"apiSchemaData line items not updating....");
+
+      console.log(apiSchemaData, "apiSchemaData line items not updating....");
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let checkout = paymentOrderCreate;
         if (!apiSchemaData?.checkoutId) {
@@ -1453,7 +1454,7 @@ const RetailBill = () => {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId
                       );
-                       router.push(razorpayLink);
+                      router.push(razorpayLink);
                     }
                   })
                   .catch((err) => {
@@ -1476,7 +1477,7 @@ const RetailBill = () => {
                   apiSchemaData?.customerInfo?.appUserId,
                   apiSchemaData?.customerInfo?.appUserId
                 );
-                 router.push(razorpayLink);
+                router.push(razorpayLink);
               }
             });
       });
@@ -1586,7 +1587,7 @@ const RetailBill = () => {
       }
     }
     */
- 
+
     // alert(estimateOrderId+''+apiSchemaData.orderId);
   };
 
@@ -1671,7 +1672,7 @@ const RetailBill = () => {
     let updatedTableItemData = []
 
     for (let i = 0; i < tempTableItemData.length; i++) {
-      if(tempTableItemData[i]?.itemType!==Sku_Type.REGISTRATION){
+      if (tempTableItemData[i]?.itemType !== Sku_Type.REGISTRATION) {
         const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(tempTableItemData[i]?.rateCardInfo?.rateCardId, tempTableItemData[i]?.itemId);
         console.log(getSkuData, i, 'getSkuDatagetSkuData')
         updatedTableItemData.push(getSkuData?.data?.ratecardSku)
@@ -1684,11 +1685,11 @@ const RetailBill = () => {
           if (updatedItem?.sku?.isDiscountApplicable && updatedItem?.sku?.discountPercent >= 0) {
             presentItem.discountInfo.discountType = DiscountType.PERCENTAGE
             presentItem.discountInfo.discount = updatedItem?.sku?.discountPercent
-            presentItem.priceAfterDiscount=updatedItem?.sku?.skuPrice*presentItem?.quantity - ((updatedItem?.sku?.skuPrice*presentItem?.quantity) * updatedItem?.sku?.discountPercent /100 )
-            presentItem.totalAfterDiscount=(updatedItem?.sku?.skuPrice*presentItem?.quantity - ((updatedItem?.sku?.skuPrice*presentItem?.quantity) * updatedItem?.sku?.discountPercent /100 ) )+ updatedItem?.sku?.taxAmount
-           console.log(presentItem,updatedItem,'updated item in disc')
-            console.log(updatedItem?.sku?.skuPrice,updatedItem?.sku?.skuQuantity,
-              updatedItem?.sku?.discountPercent,'presentItem.priceAfterDiscount')
+            presentItem.priceAfterDiscount = updatedItem?.sku?.skuPrice * presentItem?.quantity - ((updatedItem?.sku?.skuPrice * presentItem?.quantity) * updatedItem?.sku?.discountPercent / 100)
+            presentItem.totalAfterDiscount = (updatedItem?.sku?.skuPrice * presentItem?.quantity - ((updatedItem?.sku?.skuPrice * presentItem?.quantity) * updatedItem?.sku?.discountPercent / 100)) + updatedItem?.sku?.taxAmount
+            console.log(presentItem, updatedItem, 'updated item in disc')
+            console.log(updatedItem?.sku?.skuPrice, updatedItem?.sku?.skuQuantity,
+              updatedItem?.sku?.discountPercent, 'presentItem.priceAfterDiscount')
 
           }
         }
@@ -1715,7 +1716,7 @@ const RetailBill = () => {
     setDiscountInfo(discount)
     console.log(apiSchemaData, 'api schema data for discretionary')
     console.log('step 3 calling in discretioinary func')
-    console.log(tempApiData,'setting api of order 7')
+    console.log(tempApiData, 'setting api of order 7')
     setApiSchemaData(tempApiData)
   }
 
@@ -1802,8 +1803,8 @@ const RetailBill = () => {
       tempApiSchemaData.lineItems = tempTableItemData
       setDiscountInfo(item);
       setTableItemData(tempTableItemData)
-    console.log('step 4 calling in apply discount')
-    console.log(tempApiData,'setting api of order 8')
+      console.log('step 4 calling in apply discount')
+      console.log(tempApiData, 'setting api of order 8')
       setApiSchemaData({ ...tempApiSchemaData })
       console.log(tempApiSchemaData, 'temp api schema data')
     }
@@ -1925,7 +1926,7 @@ const RetailBill = () => {
     }
 
     console.log('step 5 calling in apply discount')
-    console.log(apiSchemaData,'setting api of order 8')
+    console.log(apiSchemaData, 'setting api of order 8')
     setApiSchemaData(apiSchemaData);
   }
   // };
@@ -1936,7 +1937,7 @@ const RetailBill = () => {
   const approveDiscount = () => {
     apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
     console.log('step 5 calling in approveDiscount')
-    console.log(apiSchemaData,'setting api of order 8')
+    console.log(apiSchemaData, 'setting api of order 8')
     setApiSchemaData(apiSchemaData);
     updateHandler();
 
@@ -1962,7 +1963,7 @@ const RetailBill = () => {
         (item.taxAfterDiscount = item?.taxAmount),
         (item.discount = 0);
     });
-    console.log(tempApiSchemaData,'setting api of order 9')
+    console.log(tempApiSchemaData, 'setting api of order 9')
     setApiSchemaData(tempApiSchemaData);
 
     // ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) =>{
@@ -1983,28 +1984,22 @@ const RetailBill = () => {
 
 
     let compareId: any;
-    console.log("items1223", items);
-    // setParameters(items?.sku?.parameters ? items?.sku?.parameters : [])
-    // setAttachementInfo(items?.sku?.attachments ? items?.sku?.attachments : [])
-    console.log(
-      items?.sku?.skuType,
-      items?.skuType,
-      `consultationData?.sku?.skuType`
-    );
-
-    // localStorage.setItem("items", items);
-    // if (items?.sku?.skuType === Sku_Type.CONSULTATION) {
-    //   setOpenConsultation(true);
-    //   setConsultationData(items);
-    //   // items?.sku?.skuType;
-    //   return;
-    // }
-    console.log(
-      items?.sku?.skuType,
-      items?.skuType,
-      consultationData?.sku?.skuType,
-      `consultationData?.sku?.skuType`
-    );
+    console.log(items, `scm items`)
+    if (items?.sku?.skuType === Sku_Type.SCM_PACKAGE) {
+      let filters = {
+        
+      }
+      filters["locationId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      let scm_item_ids: any = []
+      items?.sku?.consumptionItems.map((scm: any) => {
+        scm_item_ids.push(scm.item_variant_id)
+      })
+      
+      console.log(scm_item_ids, `item_variant_id`)
+      if(scm_item_ids.length>0)filters["item_variant_id"] = scm_item_ids.toString()
+      const getScmData = await scmService.availableQuantity(filters)
+      console.log(getScmData,`getScmData123`)
+    }
 
     let itemStatus: boolean = false;
     tableItemData
@@ -2147,7 +2142,7 @@ const RetailBill = () => {
         itemCode: items?.skuCode ? items?.skuCode : items?.sku?.skuCode,
         isIncrementAllowed: items?.isIncrementAllowed ? items?.isIncrementAllowed : items?.sku?.isIncrementAllowed,
         isDecrementAllowed: items?.isDecrementAllowed ? items?.isDecrementAllowed : items?.sku?.isDecrementAllowed,
-
+        consumptionItems:items?.sku?.consumptionItems,
         itemDescription: items?.skuDescription
           ? items?.skuDescription
           : items?.sku?.skuDescription,
@@ -2396,7 +2391,7 @@ const RetailBill = () => {
         apiSchemaData.rateCardInfo.rateCardName = items?.rateCardName;
         apiSchemaData.rateCardInfo.rateCardId = items?.rateCardId;
         console.log('step 6 calling in onItemSelected')
-        console.log(apiSchemaData,'setting api of order 10')
+        console.log(apiSchemaData, 'setting api of order 10')
         setApiSchemaData(apiSchemaData);
         tableItemData.push(lineItemsSchema);
       } else if (
@@ -2493,7 +2488,7 @@ const RetailBill = () => {
       apiSchemaData.rateCardInfo.rateCardName = items?.rateCardName;
       apiSchemaData.rateCardInfo.rateCardId = items?.rateCardId;
       console.log('step 7 calling in onItemSelected')
-      console.log(apiSchemaData,'setting api of order 11')
+      console.log(apiSchemaData, 'setting api of order 11')
       setApiSchemaData(apiSchemaData);
       tableItemData.push(lineItemsSchema);
     }
@@ -2565,18 +2560,18 @@ const RetailBill = () => {
   }
 
 
-  const saveOrderAsDraft=()=>{
-    
-    if(isDiscountCleared){
-      apiSchemaData.discountInfo={}
+  const saveOrderAsDraft = () => {
+
+    if (isDiscountCleared) {
+      apiSchemaData.discountInfo = {}
     }
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
     // apiSchemaData.status = MedexOrderStatus.OPEN;
     apiSchemaData.orderType = MedexOrderType.RETAIL;
     apiSchemaData.lineItems = tableItemData;
-    console.log(tableItemData,'table item data in save as draft')
-    apiSchemaData.status=MedexOrderStatus.OPEN
+    console.log(tableItemData, 'table item data in save as draft')
+    apiSchemaData.status = MedexOrderStatus.OPEN
 
     if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount && (apiSchemaData.status == MedexOrderStatus.NEW || apiSchemaData.status == MedexOrderStatus.OPEN)) {
       apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount
@@ -2603,7 +2598,7 @@ const RetailBill = () => {
 
     });
 
-    console.log(apiSchemaData,'data passing to save as draft')
+    console.log(apiSchemaData, 'data passing to save as draft')
   }
 
   console.log(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue > 0, "post bil discount length")
@@ -2729,15 +2724,15 @@ const RetailBill = () => {
               ApiData={apiSchemaData}
               setApiSchemaData={setApiSchemaData}
             />
-            </div>
-            {apiSchemaData?.status === MedexOrderStatus.CLOSED ? 
+          </div>
+          {apiSchemaData?.status === MedexOrderStatus.CLOSED ?
             <GenericDocUpload
-            ApiData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
-            /> : null  
-            }
+              ApiData={apiSchemaData}
+              setApiSchemaData={setApiSchemaData}
+            /> : null
+          }
 
-           
+
           <div className="flex">
             <PrescribedDoctor
 
