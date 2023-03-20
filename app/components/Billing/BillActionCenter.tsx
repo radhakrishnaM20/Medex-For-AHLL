@@ -455,12 +455,14 @@ const BillActionCenter = ({
       cancelReason: reason,
       description: "",
     };
-    if (ApiData === undefined || ApiData === null) {
-    } else {
+   
+    if (!ApiData) {
       ApiData.status = MedexOrderStatus.CANCELLATION_IN_PROGRESS;
       ApiData.cancelInfo = cancelInfo;
       ApiData.amountPaid = paidAmount / 100;
-    }
+    } 
+
+    console.log("api data status change cancellation", ApiData)
 
     const orderSchema = {
       ApiData,
@@ -485,8 +487,6 @@ const BillActionCenter = ({
     approvalLogList = approvalsList?.hierarchyList;
 
     let approvalHierarchyId: any = "";
-
-
 
     await ordersService
       .createApprovallog(approvalLogBody)
