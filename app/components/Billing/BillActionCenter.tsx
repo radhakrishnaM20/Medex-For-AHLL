@@ -2453,7 +2453,11 @@ const BillActionCenter = ({
   };
 
   const saveAsDraft=()=>{
-    saveOrderAsDraft()
+    if(apiSchemaData.orderType===MedexOrderType.RETAIL){
+       saveOrderAsDraft()
+       return;
+    }
+    updateHandler()
   }
 
   return (
