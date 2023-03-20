@@ -55,6 +55,7 @@ const BillAddItem = ({
   // };
 
   console.log(apiData, "apiii dataa");
+  console.log(tableItemData, "apiii dataaTableItemData");
 
   const [rateCardIdList, setRateCardIdList] = useState<any>([]);
 
@@ -85,7 +86,7 @@ const BillAddItem = ({
       //   .map((search) => search.item);
 
       setSkuFilterList(rateCardListDataHandler?.data?.skus);
-      setSubFilterData(rateCardListDataHandler?.data?.skus.sort((a:any,b:any)=>a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
+      setSubFilterData(rateCardListDataHandler?.data?.skus.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
       // setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, (limit ? limit : 20)));
       setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
       // setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20));
@@ -105,7 +106,7 @@ const BillAddItem = ({
   console.log(skuFilterList, "skuFilterList");
 
   const addFilteredItems = async (items: any) => {
-    console.log(items, `items123`);
+    console.log(items, `items123gadjkshakjhsd`);
 
     let compareId: any;
     let indx = 0;
@@ -157,6 +158,10 @@ const BillAddItem = ({
           maxDiscountCap: items?.discountInfo?.maxDiscountCap,
         };
 
+        const departmentInfo: any = {
+          departmentId: items?.sku?.departmentInfo?.departmentId,
+          departmentName: items?.sku?.departmentInfo?.departmentName
+        }
         const subGroup = {
           subGroupId: items?.sku?.skuSubGroup?.skuSubGroupId
             ? items?.sku?.skuSubGroup?.skuSubGroupId
@@ -203,6 +208,7 @@ const BillAddItem = ({
             (items?.sku?.skuQuantity ? items?.sku?.skuQuantity : 1),
           group: group,
           subGroup: subGroup,
+          departmentInfo: departmentInfo,
           discountInfo: discountInfo,
           targetFacilityInfo: targetFacilityInfo,
           remarks: "",
@@ -267,7 +273,7 @@ const BillAddItem = ({
   const saerchingSkuFromSearchBar = (e: any) => {
     if (e.target.value?.length > 3) {
       preferenceList(e.target.value);
-      
+
     }
     if (e.target.value.length < 1) {
       setSkuFilterList([])
