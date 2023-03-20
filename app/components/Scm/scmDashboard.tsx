@@ -223,26 +223,29 @@ const [open ,setOpen] = useState(false)
   
   const openItemTrackDailog = (item: any) => {
     let statusesObj: any = {
-      created: [],
-      confirmed: [],
-      inProgress: [],
-      fulfilled: [],
-      cancelled: [],
-    };
-
-    item?.statusLog?.forEach((logObj: any) => {
-      if (logObj?.status === Status.CREATED) {
-        statusesObj.created.push(logObj);
-      } else if (logObj?.status === Status.CONFIRMED) {
-        statusesObj.confirmed.push(logObj);
-      } else if (logObj?.status === Status.IN_PROGRESS) {
-        statusesObj.inProgress.push(logObj);
-      } else if (logObj?.status === Status.FULFILLED) {
-        statusesObj.fulfilled.push(logObj);
-      } else if (logObj?.status === Status.CANCELLED) {
-        statusesObj.cancelled.push(logObj);
-      }
-    });
+        created: [],
+        confirmed: [],
+        inProgress: [],
+        fulfilled: [],
+        cancelled: [],
+        notFulfilled: []
+      };
+  
+      item?.statusLog?.forEach((logObj: any) => {
+        if (logObj?.status === Status.CREATED) {
+          statusesObj.created.push(logObj);
+        } else if (logObj?.status === Status.CONFIRMED) {
+          statusesObj.confirmed.push(logObj);
+        } else if (logObj?.status === Status.IN_PROGRESS) {
+          statusesObj.inProgress.push(logObj);
+        } else if (logObj?.status === Status.FULFILLED) {
+          statusesObj.fulfilled.push(logObj);
+        } else if (logObj?.status === Status.NOT_FULFILLED) {
+          statusesObj.notFulfilled.push(logObj);
+        } else if (logObj?.status === Status.CANCELLED) {
+          statusesObj.cancelled.push(logObj);
+        }
+      });
     setStatusesArray(statusesObj);
   };
 

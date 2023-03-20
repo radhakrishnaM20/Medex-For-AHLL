@@ -1982,26 +1982,40 @@ const RetailBill = () => {
     console.log(getSkuData?.data?.ratecardSku?.sku
       , `getSkuData`)
 
-
+    let itemStatus: boolean = false;
     let compareId: any;
     console.log(items, `scm items`)
     if (items?.sku?.skuType === Sku_Type.SCM_PACKAGE) {
       let filters = {
-        
+
       }
-      filters["locationId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      filters["location_id"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId
       let scm_item_ids: any = []
       items?.sku?.consumptionItems.map((scm: any) => {
         scm_item_ids.push(scm.item_variant_id)
       })
-      
-      console.log(scm_item_ids, `item_variant_id`)
-      if(scm_item_ids.length>0)filters["item_variant_id"] = scm_item_ids.toString()
+
+
+      if (scm_item_ids.length > 0) filters["item_variant_id"] = scm_item_ids.toString()
       const getScmData = await scmService.availableQuantity(filters)
-      console.log(getScmData,`getScmData123`)
+
+      itemStatus =items?.sku?.consumptionItems?.filter((res) => (
+        getScmData?.data?.available?.filter((item) => {
+          // console.log(res?.quantity, item?.available_quantity,item, `121212121`)
+          if (res?.item_variant_id === item?.item_variant_id && res?.quantity > item?.available_quantity)
+            console.log(res?.quantity, item?.available_quantity, `121212121`)
+          itemStatus = false;
+          setOpen(true);
+          setTitleDatavalue("Quantity not available");
+          return true
+
+
+        })
+      ))
+
     }
 
-    let itemStatus: boolean = false;
+
     tableItemData
       ? tableItemData.map((res: any, idx: any) => {
         console.log("res tableitem data onselected item", res)
@@ -2013,9 +2027,9 @@ const RetailBill = () => {
         ) {
           // debugger
 
-          itemStatus = true;
+          itemStatus = false;
           setAlertMessageStatus(true);
-          setAlertMessage("Are you sure want to Add Another Item");
+
           setQuantity(res);
         } else if (
           res?.itemId === items?.sku?.skuId &&
@@ -2142,7 +2156,7 @@ const RetailBill = () => {
         itemCode: items?.skuCode ? items?.skuCode : items?.sku?.skuCode,
         isIncrementAllowed: items?.isIncrementAllowed ? items?.isIncrementAllowed : items?.sku?.isIncrementAllowed,
         isDecrementAllowed: items?.isDecrementAllowed ? items?.isDecrementAllowed : items?.sku?.isDecrementAllowed,
-        consumptionItems:items?.sku?.consumptionItems,
+        consumptionItems: items?.sku?.consumptionItems,
         itemDescription: items?.skuDescription
           ? items?.skuDescription
           : items?.sku?.skuDescription,

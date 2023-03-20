@@ -10,6 +10,7 @@ import { medexFulfillmentDisplayName } from '../../models/MedexOrder';
 
 export default function FullfillmentSlider({ show,
     setShow, selectedTrackingItem, statusesArray }: any) {
+        console.log(statusesArray,`statusesArray12`)
 
     return (
         <Transition.Root show={show} as={Fragment}>
@@ -261,7 +262,52 @@ export default function FullfillmentSlider({ show,
                                                                                 {/*fulfilled Section */}
                                                                                 {statusesArray?.cancelled?.length == 0 ?
                                                                                     <div>
-                                                                                        {statusesArray?.fulfilled?.length > 0 ? statusesArray?.fulfilled?.map((event: any, eventIdx: any) => (
+                                        
+
+                                                                                        {
+                                                                                             statusesArray?.notFulfilled?.length > 0 ? statusesArray?.notFulfilled?.map((event: any, eventIdx: any) => (
+                                                                                                <li key={eventIdx}>
+                                                                                                    <div className="relative ">
+                                                                                                        {eventIdx == 0 ?
+                                                                                                            <div className="relative flex space-x-3">
+                                                                                                                <div>
+                                                                                                                    <span
+                                                                                                                        className={event?.status == Status.NOT_FULFILLED ? 'h-8 w-8 z-40 bg-indigo-500 rounded-full flex items-center justify-center ' : 'h-8 w-8 bg-gray-300 rounded-full flex items-center justify-center '}
+                                                                                                                    >
+                                                                                                                        {
+                                                                                                                            event?.status == Status.NOT_FULFILLED ?
+                                                                                                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                                                                                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                                                                                                                </svg>
+                                                                                                                                :
+                                                                                                                                null}
+                                                                                                                    </span>
+                                                                                                                </div>
+                                                                                                                <div className="min-w-0 flex-1 flex justify-between space-x-4">
+                                                                                                                    <div>
+                                                                                                                        <p className="text-lg capitalize">
+                                                                                                                            {event?.status}
+                                                                                                                        </p>
+                                                                                                                        <p className="text-sm  pb-2  text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
+                                                                                                                    </div>
+                                                                                                                </div>
+                                                                                                            </div>
+                                                                                                            : null}
+                                                                                                        {event?.subStatus ?
+                                                                                                            <div>
+                                                                                                                <div className="min-w-0 flex-1 mt-2 flex justify-between space-y-4">
+                                                                                                                    <p className={eventIdx === statusesArray?.notFulfilled?.length - 1 ? "text-sm text-gray-500 capitalize lg:ml-10 font-bold" : "text-sm ml-10 text-gray-500 capitalize"}>
+                                                                                                                        {event?.subStatus + ", " + moment.unix(event?.updatedAt).format('lll')}
+                                                                                                                    </p>
+                                                                                                                </div>
+                                                                                                            </div>
+                                                                                                            : null}
+                                                                                                    </div>
+                                                                                                </li>
+                                                                                            )):
+
+
+                                                                                        statusesArray?.fulfilled?.length > 0 ? statusesArray?.fulfilled?.map((event: any, eventIdx: any) => (
                                                                                             <li key={eventIdx}>
                                                                                                 <div className="relative ">
                                                                                                     {eventIdx == 0 ?
