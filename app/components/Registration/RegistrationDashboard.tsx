@@ -620,6 +620,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   function onSubmit(e: any) {
     let fdeFeedback = []
     let consentFormUrl = []
+    if(!isConsentGiven){
+      setAlertMessage("Agree terms")
+      setAlertMessageStatus(true)
+      return
+    }
     if (!validateIdentificationNumber) {
       setAlertMessage("Identification number is not valid");
       setAlertMessageStatus(true);
