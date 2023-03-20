@@ -466,13 +466,7 @@ const BillActionCenter = ({
       ApiData,
       //   creditNote: creditNoteShema,
     };
-    if (ApiData?.orderType === MedexOrderType.RETAIL) {
-      router.push(`/billing/retailBill?orderId=${ApiData?.orderId}`);
-    } else if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
-      router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
-    } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
-      router.push(`/billing/viewCustomPage?orderId=${ApiData?.orderId}`);
-    }
+   
     let approvalLogList: any;
 
     let approvalLogBody = {
@@ -1156,7 +1150,8 @@ const BillActionCenter = ({
     console.log(tableItemData,'table item data before calling order service in email')
 
     ApiData.lineItems=tableItemData
-  
+    ApiData.customerToPay=ApiData?.totalAfterDiscount;
+    ApiData.totalAmount=ApiData?.totalAmount;
     ordersService.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
         console.log(
@@ -1173,7 +1168,7 @@ const BillActionCenter = ({
       }
     });
 
-    console.log(data, ApiData?.orderId, "data for order cancellation1111");
+    console.log(data, ApiData, "data for order cancellation1111");
 
     var template: any;
     if (ApiData.orderType === MedexOrderType.RETAIL) {
@@ -1181,26 +1176,8 @@ const BillActionCenter = ({
     } else if (ApiData.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
       template = Handlebars.compile(corporateSource);
     }
-    // else if (ApiData.orderType === MedexOrderType.CUSTOM) {
-    //   template = Handlebars.compile(customSource);
-    // }
-
+   
     let finalTemplateData: any = template(data);
-
-    // let emailBody = {
-    //   emails: [
-    //     {
-    //       userReferenceId: ApiData?.customerInfo?.medexUID,
-    //       templateId: "ahll_order_cancellation_approval",
-    //       email: currentApprover?.email,
-    //       subject: "Order cancellation approval requested",
-    //       content: String(finalTemplateData),
-    //     },
-    //   ],
-    // };
-    // await communicationService.sendEmail(emailBody).then((res: any) => {
-    //   console.log(finalTemplateData, res, "ResponseMail");
-    // });
 
     let emailBody = {
       emails: [
@@ -1218,6 +1195,15 @@ const BillActionCenter = ({
       .then((res: any) => {
         console.log(finalTemplateData, res, "ResponseMail");
       });
+
+      if (ApiData?.orderType === MedexOrderType.RETAIL) {
+        router.push(`/billing/retailBill?orderId=${ApiData?.orderId}`);
+      } else if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
+        router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
+      } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
+        router.push(`/billing/viewCustomPage?orderId=${ApiData?.orderId}`);
+      }
+
   };
 
   const handleChange = async (e: any) => {
