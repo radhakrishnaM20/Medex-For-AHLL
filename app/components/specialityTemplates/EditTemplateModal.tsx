@@ -1,10 +1,37 @@
 /* This example requires Tailwind CSS v2.0+ */
 import { Fragment, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
+import ordersService from "../../services/orders.service";
 import EditTemplate from "./EditTemplate";
 
-export default function EditTemplateModal({ open, setOpen, templateInfo, setTemplateInfo }: any) {
+export default function EditTemplateModal({
+  open,
+  setOpen,
+  templateInfo,
+  setTemplateInfo,
+}: any) {
   const cancelButtonRef = useRef(null);
+  const [data1, setData1] = useState<any>("");
+
+  const submitHandler = async () => {
+    let tempInfo = {
+      templateId: templateInfo?.templateId,
+      departmentInfo: templateInfo?.departmentInfo,
+      templateName: templateInfo?.templateName,
+      templateContent: data1,
+      changeLog: [],
+      isActive: true,
+    };
+
+    await ordersService.createTemplate(tempInfo).then((res: any) => {
+      console.log("creating template", res);
+    });
+
+    setOpen(false)
+    // departmentName = "none"
+    // setData1("")
+    // setTemplateName("")
+  };
 
   return (
     <Transition.Root show={open} as={Fragment}>
@@ -52,11 +79,24 @@ export default function EditTemplateModal({ open, setOpen, templateInfo, setTemp
                 </div>
 
                 <EditTemplate
-                templateInfo = {templateInfo}
-                setTemplateInfo = {setTemplateInfo}
+                  templateInfo={templateInfo}
+                  setTemplateInfo={setTemplateInfo}
+                  data1 = {data1}
+                  setData1 = {setData1}
                 />
 
                 <div className="bg-secondary-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                <div>
+                  <button
+                    onClick={() => submitHandler()}
+                    className="w-full inline-flex justify-center rounded-md border border-transparent 
+                    shadow-sm px-4 py-2 bg-primary-500 text-base font-medium text-white hover:bg-primary-600 
+                    focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-400 sm:ml-3 sm:w-auto 
+                    sm:text-sm"
+                  >
+                    Update
+                  </button>
+                </div>
                   <button
                     type="button"
                     className="w-full inline-flex justify-center rounded-md border border-transparent 
@@ -67,8 +107,6 @@ export default function EditTemplateModal({ open, setOpen, templateInfo, setTemp
                   >
                     Close
                   </button>
-
-                 
                 </div>
               </Dialog.Panel>
             </Transition.Child>
@@ -78,9 +116,6 @@ export default function EditTemplateModal({ open, setOpen, templateInfo, setTemp
     </Transition.Root>
   );
 }
-
-
-
 
 // //@ts-nocheck
 // import { Fragment, useState } from 'react'

@@ -89,7 +89,7 @@ const TemplatesDashboard = () => {
     Promise.all([await ordersService.getTemplatesList(filters)])
       .then(([res]: any) => {
         NProgress.done();
-        setTemplateList(res?.templates);
+        setTemplateList(res?.data?.templates);
       })
       .catch((err) => {
         NProgress.done();
@@ -171,7 +171,7 @@ const TemplatesDashboard = () => {
                 className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               >
                 {" "}
-                <option value="1">Filter By Status</option>
+                <option value="1">Filter By Department</option>
                 <option value="">Radiology</option>
                 <option value="">Cardiology</option>
               </select>
