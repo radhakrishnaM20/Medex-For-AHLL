@@ -64,6 +64,7 @@ export class MedexFulfillmentStatus {
   static INPROGRESS = "in_progress";
   static FULFILLED = "fulfilled";
   static CANCELLED = "cancelled";
+  static NOTFULFILLED = "not_fulfilled";
 
 }
 
@@ -128,6 +129,21 @@ export class ahllServiceTypes{
   static AHLL_CARDIOLOGY_CONSULTATION = 'AHLL_CARDIOLOGY_CONSULTATION'; // Machine Done
   static AHLL_OP_DENTAL_CONSULTATION = 'AHLL_OP_DENTAL_CONSULTATION'; // Machine Done
   static AHLL_OP_SUGAR_CONSULTATION = 'AHLL_OP_SUGAR_CONSULTATION';
+  
+}
+export function medexFulfillmentDisplayName(type:MedexFulfillmentStatus){
+  switch(type){
+   case MedexFulfillmentStatus.CREATED:
+    return "Created";
+    case MedexFulfillmentStatus.INPROGRESS:
+    return "In Progress";
+    case MedexFulfillmentStatus.CANCELLED:
+    return "Cancelled";
+    case MedexFulfillmentStatus.FULFILLED:
+    return "Fulfilled" 
+    case MedexFulfillmentStatus.NOTFULFILLED:
+      return "Not Fulfilled"  
+  }
 }
 
 export function medexOrderTypeDisplayName(type: MedexOrderType) {

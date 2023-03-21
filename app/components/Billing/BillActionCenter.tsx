@@ -2071,6 +2071,7 @@ const BillActionCenter = ({
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo.sponsorship) /
               100;
+              data.orderInfo.totalAmount=lineItemsData?.netValue
           lineItemsData.sponsorshipAmount =
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo.sponsorship) /
@@ -2473,6 +2474,7 @@ const BillActionCenter = ({
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo.sponsorship) /
               100;
+              data.orderInfo.totalAmount=lineItemsData?.netValue 
           lineItemsData.sponsorshipAmount =
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo.sponsorship) /

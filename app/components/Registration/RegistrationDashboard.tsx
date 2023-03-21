@@ -1208,7 +1208,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setRoute(`/customer/${medexUID}`);
       } else {
         generateUHID(prismPreference);
-        if (schemaData?.appUserInfo?.firstName?.length) {
+        if (schemaData?.appUserInfo?.mobileNumber?.length) {
           window.location.reload()
         }
       }
