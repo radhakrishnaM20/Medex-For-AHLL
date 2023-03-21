@@ -254,7 +254,7 @@ const RetailItemsList = ({
     setPriceOfItemForCustom(e.target.value);
     if(contest?.isIncrementAllowed===true && (contest?.isDecrementAllowed===false||contest?.isDecrementAllowed===undefined))
     {
-      alert(`incremental -${contest?.isIncrementAllowed}`);
+      // alert(`incremental -${contest?.isIncrementAllowed}`);
       if(e.target.value<contest?.minimumUnitPrice){
         setAlertMessageStatus(true);
         setAlertMessage(`Unitprice should not be decreased then ${contest?.minimumUnitPrice}`);
@@ -263,7 +263,7 @@ const RetailItemsList = ({
     }
     if((contest?.isIncrementAllowed===false ||contest?.isIncrementAllowed===undefined) && contest?.isDecrementAllowed===true)
     {
-      alert(`decremental -${contest?.isDecrementAllowed}-${e.target.value}-${contest?.maximumUnitPrice}`);
+      // alert(`decremental -${contest?.isDecrementAllowed}-${e.target.value}-${contest?.maximumUnitPrice}`);
       if(e.target.value>contest?.maximumUnitPrice){
         setAlertMessageStatus(true);
         setAlertMessage(`Unitprice should not be increased then ${contest?.maximumUnitPrice}`);
