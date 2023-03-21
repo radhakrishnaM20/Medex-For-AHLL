@@ -40,6 +40,14 @@ class SkuService {
       url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.getSkuServiceSubGroupFilter}`,
     });
   }
+
+  getSkuListByDepartmentId(departmentId: any){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.rateCardSkuConfig.url}/${this.rateCardSkuConfig.path.sku.skulist}?serviceType=${departmentId}`,
+    });
+  }
+
 }
 
 const skuservice = new SkuService();

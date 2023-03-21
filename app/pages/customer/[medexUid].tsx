@@ -1,4 +1,4 @@
-import { PaperClipIcon } from "@heroicons/react/outline";
+import { ClipboardListIcon, PaperClipIcon } from "@heroicons/react/outline";
 
 import Router, { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
@@ -1072,6 +1072,7 @@ export default function MedexUid() {
           </div>
         </div>
       </div>
+      
 
       <CustomerFeedbackSlider
         show={showFeedbackSlider}
