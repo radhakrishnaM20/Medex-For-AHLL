@@ -245,6 +245,13 @@ class CONFIG {
           campByCampId:"camp/campDetailsByCampId",
           getAgreementsByCampId:"camp/agreementsByCampId"
         },
+        specialityTemplates:{
+          createTemplate:'radiology/createTemplate',
+          getTemplatesList:'radiology/templatesList',
+          getTemplateByDept: 'radiology/templatesListByDept',
+          assignTemplatesToTest:'radiology/TemplateAssignToTest',
+          getTemplateAssignedToTest: 'radiology/templateListByTest'
+        },
         radiology:{
           createRadiologyOrder:'Radiology/create',
           getRadiologyOrders:'Radiology/getAllRadiologyOrders',
@@ -285,6 +292,14 @@ class CONFIG {
           checkoutByCheckoutId: "orders/checkoutByCheckoutId",
           updateCheckout: "checkout/updateCheckout",
         },
+      },
+    };
+  }
+  scmApi() {
+    return {
+      url: process.env.NEXT_PUBLIC_SCM_API_URI,
+      path: {
+        availableQuantity:"available-quantity/",
       },
     };
   }

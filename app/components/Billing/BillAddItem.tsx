@@ -185,7 +185,7 @@ const BillAddItem = ({
       collectRateCardId
     );
     setAllSkuFromRateCards(skuFromRateCards?.data?.rateCards);
-    console.log(skuFromRateCards, "first call for rate card items");
+    console.log(collectRateCardId, getRateCardIds,"first call for rate card items");
     const newSkuSchema: any = [];
 
     skuFromRateCards?.data?.rateCards?.map((item: any) => {
