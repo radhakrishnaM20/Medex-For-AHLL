@@ -2253,6 +2253,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (Number(e.target.value) >= 15 && schemaData?.appUserInfo?.title === "Baby") {
       setAgeMonth(0);
       setAgeDay(0);
+      setAgeYear(0)
       setTitleDatavalue("year(s) should not be more then 15"),
         setOpen(true)
     }
