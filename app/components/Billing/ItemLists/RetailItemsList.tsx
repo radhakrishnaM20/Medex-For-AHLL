@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import {
+  DiscountApplyingAs,
   DiscountStatus,
   DiscountType,
   LineItemStatus,
@@ -192,6 +193,7 @@ const RetailItemsList = ({
     setTableItemData(tableData);
   };
   const checkBoxHandler = (e: any, context: any, idx: any) => {
+    console.log('calling cancellatoni')
     if (e.target.checked) {
       if (
         cancelledItems?.some(
@@ -207,18 +209,32 @@ const RetailItemsList = ({
             cancelItem?.rateCardInfo?.rateCardId ===
               context?.rateCardInfo?.rateCardId
           ) {
+            console.log(context,'contex for  cancel items 1')
             context.status = LineItemStatus.CANCEL_REQUESTED;
             context.cancelRequestRaised = true;
+            context.refundAmount=context?.totalAfterDiscount
+            if(ApiData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount){
+              const tempRefundAmount=context.totalAfterDiscount - (context.totalAfterDiscount * Number(ApiData?.discountInfo?.discountInfo?.discountValue) /100)
+              context.refundAmount=Math.round(tempRefundAmount)
+            }
           }
         });
       } else {
+        console.log(context,'contex for  cancel items 2')
         context.status = LineItemStatus.CANCEL_REQUESTED;
         context.cancelRequestRaised = true;
         context.orderId = ApiData?.orderId;
+        context.refundAmount=context?.totalAfterDiscount
+        if(ApiData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount){
+          const tempRefundAmount=context.totalAfterDiscount - (context.totalAfterDiscount * Number(ApiData?.discountInfo?.discountInfo?.discountValue) /100)
+          context.refundAmount=Math.round(tempRefundAmount)
+        }
         cancelledItems?.push(context);
         // setCancelledItems(cancelledItems);
       }
-    } else {
+    } 
+    
+    else {
       cancelledItems.map((cancelItem: any) => {
         if (
           cancelItem?.itemId === context?.itemId &&
@@ -226,6 +242,7 @@ const RetailItemsList = ({
             context?.rateCardInfo?.rateCardId
         ) {
           context.status = LineItemStatus.CREATED;
+          context.refundAmount=0
           context.cancelRequestRaised = false;
         }
       });
@@ -284,6 +301,9 @@ const RetailItemsList = ({
   };
   useEffect(() => {
     const disable = tableItemData.filter((item: any) => {
+      if(item?.isIncrementAllowed &&item?.isDecrementAllowed){
+        return
+      }
       if (
         item?.isIncrementAllowed &&
         item?.minimumUnitPrice > item?.unitPrice
@@ -587,7 +607,7 @@ const RetailItemsList = ({
                           )}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {Sku_Type.CUSTOM === contest?.itemType &&
+                            {contest?.isIncrementAllowed === true || contest?.isDecrementAllowed === true &&
                             (ApiData.status === MedexOrderStatus.NEW ||
                               ApiData.status === MedexOrderStatus.OPEN) ? (
                               <div>
@@ -607,22 +627,26 @@ const RetailItemsList = ({
                                     settingTotalAmount(e, contest, idx);
                                   }}
                                 />
-                                {contest?.isIncrementAllowed === true &&
+                                {contest?.isIncrementAllowed === true && contest?.isDecrementAllowed === true ? null :
+                                contest?.isIncrementAllowed === true &&
                                 contest?.minimumUnitPrice >
                                   contest?.unitPrice ? (
                                   <p className="text-xs py-1 text-red-600">
                                     enter price above{" "}
                                     {contest?.minimumUnitPrice}
                                   </p>
-                                ) : null}
-                                {contest?.isDecrementAllowed === true &&
+                                ) : 
+                                contest?.isDecrementAllowed === true &&
                                 contest?.maximumUnitPrice <
                                   contest?.unitPrice ? (
                                   <p className="text-xs py-1 text-red-600">
                                     enter price below{" "}
                                     {contest?.maximumUnitPrice}
                                   </p>
-                                ) : null}
+                                ) : null
+                                }
+                                
+                              
                               </div>
                             ) : contest?.item?.itemPrice ? (
                               contest?.item?.itemPrice

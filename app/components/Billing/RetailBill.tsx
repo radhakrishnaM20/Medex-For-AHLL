@@ -726,6 +726,7 @@ const RetailBill = () => {
     // apiSchemaData.status = MedexOrderStatus.OPEN;
     apiSchemaData.orderType = MedexOrderType.RETAIL;
     apiSchemaData.lineItems = tableItemData;
+    apiSchemaData.genericDocumentsUpload = [];
 
     if (isDiscountCleared) {
       apiSchemaData.discountInfo = {}
@@ -1670,6 +1671,9 @@ const RetailBill = () => {
     let tempApiData = { ...apiSchemaData }
     let tempTableItemData = [...tableItemData]
     let updatedTableItemData = []
+    const discountInPercentage=Number(discount?.discountInfo?.discountValue)
+
+
 
     for (let i = 0; i < tempTableItemData.length; i++) {
       if (tempTableItemData[i]?.itemType !== Sku_Type.REGISTRATION) {
@@ -1685,11 +1689,26 @@ const RetailBill = () => {
           if (updatedItem?.sku?.isDiscountApplicable && updatedItem?.sku?.discountPercent >= 0) {
             presentItem.discountInfo.discountType = DiscountType.PERCENTAGE
             presentItem.discountInfo.discount = updatedItem?.sku?.discountPercent
-            presentItem.priceAfterDiscount = updatedItem?.sku?.skuPrice * presentItem?.quantity - ((updatedItem?.sku?.skuPrice * presentItem?.quantity) * updatedItem?.sku?.discountPercent / 100)
-            presentItem.totalAfterDiscount = (updatedItem?.sku?.skuPrice * presentItem?.quantity - ((updatedItem?.sku?.skuPrice * presentItem?.quantity) * updatedItem?.sku?.discountPercent / 100)) + updatedItem?.sku?.taxAmount
-            console.log(presentItem, updatedItem, 'updated item in disc')
-            console.log(updatedItem?.sku?.skuPrice, updatedItem?.sku?.skuQuantity,
-              updatedItem?.sku?.discountPercent, 'presentItem.priceAfterDiscount')
+            presentItem.priceAfterDiscount=updatedItem?.sku?.skuPrice*presentItem?.quantity - ((updatedItem?.sku?.skuPrice*presentItem?.quantity) * updatedItem?.sku?.discountPercent /100 )
+            presentItem.totalAfterDiscount=(updatedItem?.sku?.skuPrice*presentItem?.quantity - ((updatedItem?.sku?.skuPrice*presentItem?.quantity) * updatedItem?.sku?.discountPercent /100 ) ) + presentItem?.taxAmount
+
+            presentItem.totalAfterDiscretionary =
+              presentItem.totalAfterDiscount -
+              (presentItem.totalAfterDiscount * discountInPercentage) / 100;
+
+            console.log(
+              updatedItem?.sku?.skuPrice * presentItem?.quantity,
+              updatedItem?.sku?.skuPrice * presentItem?.quantity,
+              updatedItem?.sku?.discountPercent,
+              updatedItem?.sku?.taxAmount,
+              discountInPercentage,
+              "totalAfterDiscretionary"
+            );
+           
+           
+            console.log(presentItem,updatedItem,'updated item in disc')
+            console.log(updatedItem?.sku?.skuPrice,updatedItem?.sku?.skuQuantity,
+              updatedItem?.sku?.discountPercent,'presentItem.priceAfterDiscount')
 
           }
         }

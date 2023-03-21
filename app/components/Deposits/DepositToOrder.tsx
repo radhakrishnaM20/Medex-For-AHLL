@@ -31,6 +31,7 @@ export default function Deposits() {
   const [selectedOrderItems, setSelectedOrderItems] = useState([]);
   const [listItems, setListItems] = useState([]);
   const [depositTotal, setDepositTotal] = useState(0);
+  const [depositSkus, setDepositSkus] = useState([]);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -38,6 +39,7 @@ export default function Deposits() {
   const router = useRouter();
   const depositId: any = router?.query?.depositId;
   const depositSchemaFormat = ordersSchema;
+  console.log(depositSchemaFormat, "table item data schema for tax order Schema");
 
   const getDeposit = async () => {
     let depositSku: any = [];
@@ -69,26 +71,26 @@ export default function Deposits() {
             res?.data?.depositData?.customerInfo?.phone),
           (depositSchemaFormat.customerInfo.address =
             res?.data?.depositData?.customerInfo?.address),
-            (depositSchemaFormat.customerInfo.appUserInfo =
-              res?.data?.depositData?.customerInfo?.appUserInfo),
-            (depositSchemaFormat.referralInfo.referralId =
-              res?.data?.depositData?.referralInfo?.referralId),
-            (depositSchemaFormat.referralInfo.referralType =
-              res?.data?.depositData?.referralInfo?.referralType),
-            (depositSchemaFormat.referralInfo.referralName =
-              res?.data?.depositData?.referralInfo?.referralName),
-            (depositSchemaFormat.referralInfo.clientId =
-              res?.data?.depositData?.referralInfo?.clientId),
-            (depositSchemaFormat.referralInfo.referralTypeId =
-              res?.data?.depositData?.referralInfo?.referralTypeId),
-            (depositSchemaFormat.referralInfo.contactInfo.address =
-              res?.data?.depositData?.referralInfo?.contactInfo?.address),
-            (depositSchemaFormat.referralInfo.contactInfo.email =
-              res?.data?.depositData?.referralInfo?.contactInfo?.email),
-            (depositSchemaFormat.referralInfo.contactInfo.phoneNumber =
-              res?.data?.depositData?.referralInfo?.contactInfo?.phoneNumber),
+          (depositSchemaFormat.customerInfo.appUserInfo =
+            res?.data?.depositData?.customerInfo?.appUserInfo),
+          (depositSchemaFormat.referralInfo.referralId =
+            res?.data?.depositData?.referralInfo?.referralId),
+          (depositSchemaFormat.referralInfo.referralType =
+            res?.data?.depositData?.referralInfo?.referralType),
+          (depositSchemaFormat.referralInfo.referralName =
+            res?.data?.depositData?.referralInfo?.referralName),
+          (depositSchemaFormat.referralInfo.clientId =
+            res?.data?.depositData?.referralInfo?.clientId),
+          (depositSchemaFormat.referralInfo.referralTypeId =
+            res?.data?.depositData?.referralInfo?.referralTypeId),
+          (depositSchemaFormat.referralInfo.contactInfo.address =
+            res?.data?.depositData?.referralInfo?.contactInfo?.address),
+          (depositSchemaFormat.referralInfo.contactInfo.email =
+            res?.data?.depositData?.referralInfo?.contactInfo?.email),
+          (depositSchemaFormat.referralInfo.contactInfo.phoneNumber =
+            res?.data?.depositData?.referralInfo?.contactInfo?.phoneNumber),
 
-          
+
           (depositSchemaFormat.payments = ""),
           (depositSchemaFormat.cancelInfo.cancelledAt =
             res?.data?.depositData?.cancelInfo?.cancelledAt),
@@ -134,7 +136,7 @@ export default function Deposits() {
           res?.data?.depositData?.availableDeposit;
 
         setDefaultCheck(res?.data?.depositData);
-
+        setDepositSkus(res?.data?.depositData?.skus);
         res?.data?.depositData?.skus.map((contest: any) => {
           console.log(contest, "tableItemData?.[0]?.itemType");
 
@@ -144,14 +146,14 @@ export default function Deposits() {
             quantity: contest?.quantity,
             rateCardId: contest?.rateCardId,
             rateCardName: contest?.rateCardName,
-
+            departmentInfo: contest?.departmentInfo,
             itemId: contest?.itemId,
             itemName: contest?.itemName,
             itemCode: contest?.itemCode,
             itemDescription: contest?.itemDescription,
             inclusions: contest?.inclusions,
             unitPrice: contest?.unitPrice,
-
+            serviceType: contest?.serviceType,
             price: Number(contest?.unitPrice),
             group: contest?.group,
             subGroup: contest?.subGroup,
@@ -178,6 +180,7 @@ export default function Deposits() {
             discountInfo: contest?.discountInfo,
             serviceStatus: "",
           };
+          console.log(lineItems, "for checking quantity Line Items Data");
 
           depositSku.push(lineItems);
 
@@ -227,13 +230,14 @@ export default function Deposits() {
               itemCode: selectedOrderItems[j].skuCode,
               itemDescription: selectedOrderItems[j].skuDescription,
               inclusions: selectedOrderItems[j].inclusions,
+              serviceType: selectedOrderItems[j].serviceType,
               quantity: 1,
               unitPrice:
                 selectedOrderItems[j].skuPrice /
                 selectedOrderItems[j].skuQuantity,
               price: Number(
                 selectedOrderItems[j].skuPrice /
-                  selectedOrderItems[j].skuQuantity
+                selectedOrderItems[j].skuQuantity
               ),
               group: selectedOrderItems[j].skuGroup?.skuGroupName,
               subGroup: selectedOrderItems[j].skuSubGroup?.skuSubGroupName,
@@ -260,11 +264,11 @@ export default function Deposits() {
               // targetFacilityInfo: targetFacilityInfo,
               netValue: Number(
                 selectedOrderItems[j].skuPrice /
-                  selectedOrderItems[j].skuQuantity
+                selectedOrderItems[j].skuQuantity
               ),
               totalAfterDiscount: Number(
                 selectedOrderItems[j].skuPrice /
-                  selectedOrderItems[j].skuQuantity
+                selectedOrderItems[j].skuQuantity
               ),
               statusLog: [],
               remarks: "",
@@ -300,19 +304,14 @@ export default function Deposits() {
     console.log(convertToOrder, "data while converting to order");
 
     depositservice.depositToOrder(convertToOrder).then((res) => {
-      let orderId:any = res?.data?.data
+      let orderId: any = res?.data?.data
       console.log(res, `ressssssssss`);
       if (res?.data?.data?.status == "Unsuccessfull") {
         setTitleDatavalue(res?.data?.data?.message);
         setOpen(true);
-
-
-
-
- 
       } else {
         // router.push("../billing/retailBill");
-        console.log(res?.data?.depositToOrder , "api data for route")
+        console.log(res?.data?.depositToOrder, "api data for route")
         router.push({
           pathname: "../billing/retailBill",
           query: { orderId: orderId },
@@ -344,7 +343,7 @@ export default function Deposits() {
   useEffect(() => {
     getDeposit();
   }, [router?.query?.depositId]);
- 
+
   return (
     <>
       <div className="flex flex-col max-h-[51rem] overflow-y-auto ">
@@ -358,7 +357,7 @@ export default function Deposits() {
         <div className="float-right md:flex md:items-center md:justify-end">
           <div className=" mt-12 flex md:mt-0 md:ml-8">
             {tableItemData?.[0]?.inclusions.length > 0 ||
-            selectedOrderItems.length ? (
+              selectedOrderItems.length ? (
               <button
                 type="button"
                 onClick={createOrder}
@@ -398,6 +397,7 @@ export default function Deposits() {
           setOrdersListFromChild={setOrdersListFromChild}
           ordersListFromChild={ordersListFromChild}
           setDepositTotal={setDepositTotal}
+          
         />
 
         <DepositBillTotal
@@ -410,6 +410,7 @@ export default function Deposits() {
           mappedItems={mappedItems}
           selectedOrderItems={selectedOrderItems}
           depositTotal={depositTotal}
+          depositSkus={depositSkus}
         />
       </div>
     </>
