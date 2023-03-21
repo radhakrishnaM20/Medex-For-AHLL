@@ -9,6 +9,7 @@ import {
   ReceiptRefundIcon,
   ShoppingCartIcon,
   ViewListIcon,
+  CubeIcon,
   UsersIcon,
   UserGroupIcon,
 } from "@heroicons/react/outline";
@@ -133,6 +134,14 @@ const secondaryActions = [
     iconForeground: "text-red-700",
     iconBackground: "bg-red-50",
     value: "credit_notes",
+  },
+  {
+    icon: CubeIcon,
+    name: "Scm Dashboard",
+    href: "/scm/scmDashboard",
+    iconForeground: "text-red-700",
+    iconBackground: "bg-red-50",
+    value: "scmTemplate",
   },
 ];
 
