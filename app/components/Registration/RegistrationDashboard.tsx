@@ -642,12 +642,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         return;
       }
     }
-    if(!(e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch) || !(ageYear || ageMonth || ageDay))
+   if(!(e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch) || !(ageYear || ageMonth || ageDay))
     {
       console.log("e.dob",e.dob, e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch);
       console.log("e.dob ageyyy",ageYear)
       console.log("e.dob agem",ageMonth)
-      console.log("e.dob ageday",ageDay)
 
       setAlertMessage("Please select the date of birth");
       setAlertMessageStatus(true);
@@ -1208,7 +1207,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setRoute(`/customer/${medexUID}`);
       } else {
         generateUHID(prismPreference);
-        if (schemaData?.appUserInfo?.mobileNumber?.length) {
+        if (schemaData?.appUserInfo?.firstName?.length) {
           window.location.reload()
         }
       }
@@ -2435,46 +2434,46 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const AgeValidationFunForMonth = (e: any) => {
     setOpen(false)
     if (e.target.value <= 11) {
-      if (ageYear >= 125) {
-        setAgeDay(0);
-        setAgeMonth(0);
-        setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
-          setOpen(true)
-      } else {
-        if (ageYear < 125) {
-          if (e.target.value <= 11) {
-            setAgeMonth(e.target.value);
-            calculateDOBByMonth(e);
-          }
-        }
-      }
+    //   if (ageYear >= 125) {
+    //     setAgeDay(0);
+    //     setAgeMonth(0);
+    //     setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+    //       setOpen(true)
+    //   } else {
+    //     if (ageYear < 125) {
+    //       if (e.target.value <= 11) {
+    //         setAgeMonth(e.target.value);
+    //         calculateDOBByMonth(e);
+    //       }
+    //     }
+    //   }
 
       // previous code written By Rajat
-      // setAgeMonth(e.target.value);
-      // calculateDOBByMonth(e);
-      // if (ageYear <= 124 && e.target.value <= 12 && ageDay <= 31) {
-      //   ageYear <= 124 && e.target.value <= 12 && ageDay <= 31 ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
-      //     setOpen(true))
-      // } else if (ageYear <= 124 && e.target.value <= 12) {
-      //   // setAgeMonth(0)
-      //   setAgeDay(0)
-      //   setTitleDatavalue("You cannot enter days value")
-      //   setOpen(true)
+      setAgeMonth(e.target.value);
+      calculateDOBByMonth(e);
+      if (ageYear <= 124 && e.target.value <= 12 && ageDay <= 31) {
+        ageYear <= 124 && e.target.value <= 12 && ageDay <= 31 ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+          setOpen(true))
+      } else if (ageYear <= 124 && e.target.value <= 12) {
+        // setAgeMonth(0)
+        setAgeDay(0)
+        setTitleDatavalue("You cannot enter days value")
+        setOpen(true)
 
-      // } else if (ageYear <= 125 && ageDay >= 0) {
-      //   setAgeMonth(0)
-      //   setAgeDay(0)
-      //   setTitleDatavalue("You cannot enter day value")
-      //   setOpen(true)
+      } else if (ageYear <= 125 && ageDay >= 0) {
+        setAgeMonth(0)
+        setAgeDay(0)
+        setTitleDatavalue("You cannot enter day value")
+        setOpen(true)
 
-      // }
-      // if (ageYear <= 124 && ageDay >= 31 && e.target.value >= 11) {
-      //   // setAgeMonth(e.target.value)
-      //   // setAgeDay(0)
-      //   setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year")
-      //   setOpen(true)
+      }
+      if (ageYear <= 124 && ageDay >= 31 && e.target.value >= 11) {
+        // setAgeMonth(e.target.value)
+        // setAgeDay(0)
+        setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year")
+        setOpen(true)
 
-      // }
+      }
 
       // upto here
     }
