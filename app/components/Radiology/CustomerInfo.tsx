@@ -9,7 +9,7 @@ function CustomerInfo(radiologyData: any) {
   return (
     <div>
       <div className="border-b border-gray-200 px-4 pb-1">
-        <div className="mb-4 border bg-white rounded-lg -m-4 mt-1 shadow-md">
+        <div className="mb-3 border bg-white rounded-lg -m-4 mt-0.5 shadow-md">
           <div className="flex justify-between mt-2 mr-4 mb-4">
             <h3 className="text-lg leading-6 font-bold text-gray-900 pl-3">
               Details
