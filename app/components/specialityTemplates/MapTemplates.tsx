@@ -106,7 +106,18 @@ export const MapTemplates = () => {
       if (objexistData?.length > 0) {
         selectedTemplates?.map((existItem: any) => {
           if (existItem?.testId === testId?.testId) {
-            existItem?.templateInfo?.push(templateSchema);
+            let itemExists = existItem?.templateInfo?.filter(
+              (temp: any) => temp?.templateId === item?.templateId
+            );
+            console.log(itemExists, `itemExistsitemExists`);
+            if (itemExists.length > 0) {
+              alert("Item already exists")
+              setOpen(true);
+              setAlertMessage("Item already exists...");
+            } else {
+              existItem?.templateInfo?.push(templateSchema);
+              alert("Item added")
+            }
           }
         });
         setSelectedTemplates(selectedTemplates);
@@ -126,7 +137,7 @@ export const MapTemplates = () => {
     };
     setLoading(false);
   };
-  console.log("checkkk added templates", selectedTemplates, loading);
+  console.log("checkkk added templates", selectedTemplates);
 
   const deleteTemplateHandler = (template: any) => {
     setLoading(true);
@@ -137,17 +148,16 @@ export const MapTemplates = () => {
     // setSelectedTemplates(selectedTemplates);
     setLoading(false);
 
-      let deletedTemplates = []
+    let updatedTempInfo = [];
 
-      selectedTemplates?.map((temp: any) => {
-         deletedTemplates = temp?.templateInfo?.filter(
-          (temp: any) => temp.templateId !== template?.templateId
-        );
-    })
-    
-    setSelectedTemplates(selectedTemplates)
-    console.log("delete check", selectedTemplates, template, deletedTemplates);
+    selectedTemplates?.map((temp: any) => {
+      updatedTempInfo = temp?.templateInfo?.filter(
+        (temp: any) => temp.templateId !== template?.templateId
+      );
+    });
 
+    setSelectedTemplates(selectedTemplates);
+    console.log("delete check", selectedTemplates, template, updatedTempInfo);
   };
 
   // const deleteTestHandler = (test: any) => {
@@ -165,6 +175,7 @@ export const MapTemplates = () => {
         console.log("assigning templates111", res);
         return;
       });
+      alert("updated")
   };
 
   return (
