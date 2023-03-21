@@ -121,7 +121,7 @@ export default function ckEditor() {
           <div className="pl-4">
             <CKEditor
               type = ""
-              naxme = {name}
+              name = {name}
               editor = {ClassicEditor}
               data = {data1}
               onChange = {(event: any, editor: any) => {
