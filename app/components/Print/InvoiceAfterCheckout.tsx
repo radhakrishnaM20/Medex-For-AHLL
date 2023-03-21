@@ -541,11 +541,20 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                       {" "}
                       {item?.unitPrice ? item?.unitPrice : "--"}
                     </td>
-                    <td className="text-right text-xs font-serif">
+                    {/* <td className="text-right text-xs font-serif">
                       {item?.unitPrice * item?.quantity
                         ? (Math.round(item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount?  item?.price - item?.priceAfterDiscount : item?.price))
                         : "--"}
-                    </td>
+                    </td> */}
+                    { item?.itemDescription === "Registration" ?
+                        <td className=" text-right text-xs font-serif">
+                          {item?.unitPrice * item?.quantity}
+                        </td> :
+                               <td className=" text-right text-xs font-serif">
+                               {item?.unitPrice * item?.quantity
+                                 ? (Math.round(item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price))
+                                 : "--"}
+                         </td>}
                     {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null :(
                     <td className="text-right text-xs font-serif">
