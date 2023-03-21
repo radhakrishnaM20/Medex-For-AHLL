@@ -29,14 +29,6 @@ export const MapTemplates = () => {
   const [showAlert, setShowAlert] = useState(false);
   const [assignedTempsTotest, setAssignedTempsTotest] = useState([]);
 
-  // {
-  //   templateAssignId: "",
-  //   testId: "",
-  //   testName: "",
-  //   departmentInfo: {},
-  //   templateInfo: [],
-  //   changeLog: [],
-  // }
 
   let deptInfo = {
     departmentId: "",
@@ -70,15 +62,21 @@ export const MapTemplates = () => {
 
   const selectedTestHandler = async (tests: any) => {
     setTestId({ ...testId, testId: tests?.skuId, testName: tests?.skuName });
-    await ordersService
-      .getTemplatesByTest(tests?.skuId)
-      .then((assignedTemplates: any) => {
-        // setAssignedTempsTotest(assignedTemplates?.data?.templateAssign)
-        setSelectedTemplates(assignedTemplates?.data?.templateAssign);
-        return;
-      });
-  };
+    
+   const assignedTemplates=  await ordersService.getTemplatesByTest(tests?.skuId);
 
+   console.log(assignedTemplates?.data?.templateAssign,"assignedTemplates?.data?.templateAssign");
+   if(assignedTemplates?.data?.templateAssign?.length>0){
+    
+    assignedTemplates?.data?.templateAssign?.map((template:any,idx:any)=>{
+      selectedTemplates.push(template);
+    })
+   
+    setSelectedTemplates([...selectedTemplates]);
+   }
+    
+  };
+  console.log(selectedTemplates,"....selectedTemplates");
   const selectedTemplateHandler = async (item: any) => {
     setLoading(true);
     let AssignToTestschema = {
@@ -90,21 +88,23 @@ export const MapTemplates = () => {
     let templateSchema = {
       templateId: item?.templateId,
       templateName: item?.templateName,
-      isActive: item?.isActive,
+      isActive: true,
     };
+    const updatedFormData = [...selectedTemplates];//{...selectedTemplates};
+
     if (selectedTemplates?.length === 0) {
       AssignToTestschema.departmentInfo = item?.departmentInfo;
       AssignToTestschema.templateInfo.push(templateSchema);
-      selectedTemplates.push(AssignToTestschema);
-      setSelectedTemplates(selectedTemplates);
-      console.log(selectedTemplates, AssignToTestschema, "selectedTemplates1");
+      updatedFormData.push(AssignToTestschema);
+      setSelectedTemplates(updatedFormData);
+      console.log(updatedFormData, AssignToTestschema, "selectedTemplates1");
     } else {
-      let objexistData = selectedTemplates?.filter(
+      let objexistData = updatedFormData?.filter(
         (items: any) => items?.testId === testId?.testId
       );
       console.log(objexistData, "check obj data if exists");
       if (objexistData?.length > 0) {
-        selectedTemplates?.map((existItem: any) => {
+        updatedFormData?.map((existItem: any,idx:any) => {
           if (existItem?.testId === testId?.testId) {
             let itemExists = existItem?.templateInfo?.filter(
               (temp: any) => temp?.templateId === item?.templateId
@@ -115,19 +115,20 @@ export const MapTemplates = () => {
               setOpen(true);
               setAlertMessage("Item already exists...");
             } else {
-              existItem?.templateInfo?.push(templateSchema);
+              selectedTemplates?.[idx]?.templateInfo.push(templateSchema);
+              // existItem?.templateInfo?.push(templateSchema);
               alert("Item added")
             }
           }
         });
-        setSelectedTemplates(selectedTemplates);
-        console.log(selectedTemplates, "selectedTemplates2");
+        setSelectedTemplates([...selectedTemplates]);
+        console.log(updatedFormData, "selectedTemplates2");
       } else {
         AssignToTestschema.departmentInfo = item?.departmentInfo;
         AssignToTestschema.templateInfo.push(templateSchema);
-        selectedTemplates.push(AssignToTestschema);
-        setSelectedTemplates(selectedTemplates);
-        console.log(selectedTemplates, "selectedTemplates3");
+        updatedFormData.push(AssignToTestschema);
+        setSelectedTemplates([...updatedFormData]);
+        console.log(updatedFormData, "selectedTemplates3");
       }
     }
     templateSchema = {
@@ -139,25 +140,19 @@ export const MapTemplates = () => {
   };
   console.log("checkkk added templates", selectedTemplates);
 
-  const deleteTemplateHandler = (template: any) => {
+  const deleteTemplateHandler = (template: any,removeIndex,testId,testIndex) => {
     setLoading(true);
-    // const deletedTemplates = selectedTemplates?.templateInfo?.filter(
-    //   (temp: any) => temp.templateId !== template?.templateId
-    // );
-    // selectedTemplates.templateInfo = deletedTemplates;
-    // setSelectedTemplates(selectedTemplates);
+
+    selectedTemplates?.[testIndex]?.templateInfo?.splice(removeIndex,1);
+    // selectedTemplates?.map((temp: any,idx:any) => {
+    //   updatedTempInfo = temp?.templateInfo?.filter(
+    //     (temp: any) => temp.templateId !== template?.templateId
+    //   );
+    // });
+
+    setSelectedTemplates([...selectedTemplates]);
+    console.log("delete check", selectedTemplates, template);
     setLoading(false);
-
-    let updatedTempInfo = [];
-
-    selectedTemplates?.map((temp: any) => {
-      updatedTempInfo = temp?.templateInfo?.filter(
-        (temp: any) => temp.templateId !== template?.templateId
-      );
-    });
-
-    setSelectedTemplates(selectedTemplates);
-    console.log("delete check", selectedTemplates, template, updatedTempInfo);
   };
 
   // const deleteTestHandler = (test: any) => {
@@ -175,7 +170,7 @@ export const MapTemplates = () => {
         console.log("assigning templates111", res);
         return;
       });
-      alert("updated")
+    alert("updated")
   };
 
   return (
@@ -189,7 +184,7 @@ export const MapTemplates = () => {
           <select
             onChange={(e) => serviceTypeHandler(e)}
             className="max-w-lg h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-            // value={departmentName}
+          // value={departmentName}
           >
             {" "}
             <option value="none">Select Department</option>
@@ -283,13 +278,16 @@ export const MapTemplates = () => {
                     {items?.testName}
                   </td>
                   <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
-                    {items?.templateInfo?.map((temps: any) => (
+                    {items?.templateInfo?.map((temps: any,idx1) => (
                       <div className="flex grid grid-cols-2 gap-4">
+                        {
+                          console.log(items, "binding mapped Data")
+                        }
                         <div className="px-1 py-1">{temps?.templateName}</div>
                         <div
                           className="space-x-3 space-y-3 px-1 py-1"
                           onClick={(template: any) =>
-                            deleteTemplateHandler(temps)
+                            deleteTemplateHandler(temps,idx1,items?.testId,idx)
                           }
                         >
                           <div
