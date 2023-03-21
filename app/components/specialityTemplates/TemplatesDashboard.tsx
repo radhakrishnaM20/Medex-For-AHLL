@@ -29,6 +29,7 @@ const TemplatesDashboard = () => {
   const [templateList, setTemplateList] = useState<any>();
   const [templateInfo, setTemplateInfo] = useState<any>();
   const [showModal, setShowModal] = useState<any>(false);
+  const [filteredList, setFilteredList] = useState([]);
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
     to: DEFAULT_DATE_RANGE[1].unix(),
@@ -77,6 +78,12 @@ const TemplatesDashboard = () => {
       ]);
     }
   };
+
+  const filterDepartmentHandler = (e: any) => {
+    console.log(e.target.value,templateList, "dfjhgjdbfjkh")
+    //e.target.value === template?.departmentInfo?.departmentId
+
+  }
   const getTemplate = async() =>{
 
     let filters: any = { }
@@ -167,13 +174,13 @@ const TemplatesDashboard = () => {
                 Filter By Department
               </label>
               <select
-                // onChange={}
+                onChange = {(e: any) => filterDepartmentHandler(e)}
                 className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               >
                 {" "}
-                <option value="1">Filter By Department</option>
-                <option value="">Radiology</option>
-                <option value="">Cardiology</option>
+                <option value="none">Filter By Department</option>
+                <option value={ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION}>Radiology</option>
+                <option value={ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION}>Cardiology</option>
               </select>
             </div>
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
