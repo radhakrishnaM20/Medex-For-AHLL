@@ -369,6 +369,7 @@ const [open ,setOpen] = useState(false)
               <option value={Status.CREATED}>Created</option>
               <option value={Status.IN_PROGRESS}>In Progress</option>
               <option value={Status.FULFILLED}>Fulfilled</option>
+              <option value={Status.NOT_FULFILLED}>Not Fulfilled</option>
               <option value={Status.CANCELLED}>Cancelled</option>
             </select>
           </div>
@@ -567,7 +568,7 @@ const [open ,setOpen] = useState(false)
                   scope="col"
                   className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
                 >
-                  Update
+                  Actions
                 </th>
               </tr>
             </thead>

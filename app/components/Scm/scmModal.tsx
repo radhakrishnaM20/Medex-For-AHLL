@@ -10,12 +10,12 @@ export default function ScmModal({ show, setShow, UpdateOrder }: any) {
         if (e.target.value.length > 0) {
             setValidate(false)
             setReason(e.target.value)
+        }else{
+            setValidate(true)
         }
-
     }
-    console
-    const submitReason = () => {
 
+    const submitReason = () => {
         UpdateOrder("not_fulfilled", reason)
         setShow(false)
     }
