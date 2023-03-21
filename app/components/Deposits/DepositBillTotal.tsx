@@ -203,7 +203,7 @@ export default function BillTotal({
   return (
     <>
       {/* <h1>Deposit Bill Total</h1> */}
-      <div className="border-t border-b ">
+      <div className="border-t border-b lg:pb-10">
         <dl
           className={
             "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x"
