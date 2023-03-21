@@ -629,11 +629,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   function onSubmit(e: any) {
     let fdeFeedback = []
     let consentFormUrl = []
-    if(!isConsentGiven){
-      setAlertMessage("Consent Not Given")
-      setAlertMessageStatus(true)
-      return
-    }
     if (!validateIdentificationNumber) {
       setAlertMessage("Identification number is not valid");
       setAlertMessageStatus(true);
@@ -1430,6 +1425,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       } else {
         setInputDisabledLName(true)
       }
+      if((schemaData?.appUserInfo?.age == '' || schemaData?.appUserInfo?.age == null || schemaData?.appUserInfo?.age == undefined )
+      || (schemaData?.appUserInfo?.dob == '' || schemaData?.appUserInfo?.dob == null || schemaData?.appUserInfo?.dob == undefined)
+      )
+      {
+        setInputDisabledDOB(false)
+      }else{
+        setInputDisabledDOB(true)
+      }
 
 
       //setGender(schemaData?.appUserInfo?.gender);
@@ -1839,9 +1842,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setGender("");
       setDisableGenderRadioButtons(false);
     }
-    setAgeYear(0)
-    setAgeMonth(0)
-    setAgeDay(0)
+   
     setGeneralDetails({
       ...generalDetails,
       dob: moment(new Date()).format('DD-MM-YYYY'),
@@ -3304,7 +3305,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               errors.firstName.type === "required" && (
                                 <p
                                   role="alert"
-                                  className="text-red-500 text-xs pt-1"
+                                  className="text-red-500 text-xs"
                                 >
                                   First Name is required
                                 </p>
@@ -3343,7 +3344,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               errors.firstName.type === "required" && (
                                 <p
                                   role="alert"
-                                  className="text-red-500 text-xs pt-1"
+                                  className="text-red-500 text-xs"
                                 >
                                   First Name is required
                                 </p>
@@ -3620,7 +3621,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             errors.lastName.type === "required" && (
                               <p
                                 role="alert"
-                                className="text-red-500 text-xs pt-1"
+                                className="text-red-500 text-xs pt-1 -mt-3"
                               >
                                 Last Name is required
                               </p>
@@ -3660,7 +3661,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               errors.lastName.type === "required" && (
                                 <p
                                   role="alert"
-                                  className="text-red-500 text-xs pt-1"
+                                  className="text-red-500 text-xs pt-1 -mt-3"
                                 >
                                   Last Name is required
                                 </p>
@@ -3937,7 +3938,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
 
                                       id="age"
-                                      className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-8 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
 
                                       value={!ageMonth ? '' : ageMonth}
                                     />
@@ -4158,7 +4159,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <div className="col-span-6 sm:col-span-6 w-40">
                               <label
                                 htmlFor="age"
-                                className="absolute pt-1 -top-1 left-2 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                className="absolute pt-1 -top-1 left-2  inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
                                 Years<span className="text-red-700">*</span>
                               </label>
@@ -5889,14 +5890,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           />
                           {addressValue == "Aadhar Number" ? (
                             <div>
-                              <div className="text-slate-400 pt-1 text-sm text-right">
+                              <div className="text-slate-400 pt-3 text-sm text-right">
                                 {aadharProofValidation}
                               </div>
                               <div
                                 className={
                                   aadharValidationMessage == "Valid Aadhar Number"
-                                    ? "text-green-600 text-xs lg:-mt-4"
-                                    : "text-red-400 text-xs lg:-mt-4"
+                                    ? "text-green-600 text-sm text"
+                                    : "text-red-400 text-sm text"
                                 }
                               >
                                 {aadharValidationMessage}
@@ -5905,15 +5906,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           ) : null}
                           {addressValue == "Driving License" ? (
                             <div>
-                              <div className="pt-1 text-slate-400 text-sm text-right">
+                              <div className="pt-3 text-slate-400 text-sm text-right">
                                 {drivingLicense}
                               </div>
                               <div
                                 className={
                                   dLValidationMessage ==
                                     "Valid Driving Licence Formate"
-                                    ? "text-green-600 text-xs lg:-mt-4"
-                                    : "text-red-400 text-xs lg:-mt-4"
+                                    ? "text-green-600 text-sm text"
+                                    : "text-red-400 text-sm text"
                                 }
                               >
                                 {dLValidationMessage}
@@ -5922,15 +5923,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           ) : null}
                           {addressValue == "Pan Card" ? (
                             <div>
-                              <div className="pt-1 text-slate-400 text-sm text-right">
+                              <div className="pt-3 text-slate-400 text-sm text-right">
                                 {panCardValidation}
                               </div>
                               <div
                                 className={
                                   panCardValidationMessage ==
                                     "Valid Pan Card Formate"
-                                    ? "text-green-600 text-xs lg:-mt-4"
-                                    : "text-red-400 text-xs lg:-mt-4"
+                                    ? "text-green-600 text-sm text"
+                                    : "text-red-400 text-sm text"
                                 }
                               >
                                 {panCardValidationMessage}
@@ -5939,15 +5940,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           ) : null}
                           {addressValue == "Passport" ? (
                             <div>
-                              <div className="pt-1 text-slate-400 text-sm text-right">
+                              <div className="pt-3 text-slate-400 text-sm text-right">
                                 {passportValidation}
                               </div>
                               <div
                                 className={
                                   passportValidationMessage ==
                                     "Valid Passport Format"
-                                    ? "text-green-600 text-xs lg:-mt-4"
-                                    : "text-red-400 text-xs lg:-mt-4"
+                                    ? "text-green-600 text-sm text"
+                                    : "text-red-400 text-sm text"
                                 }
                               >
                                 {passportValidationMessage}
@@ -5956,14 +5957,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           ) : null}
                           {addressValue == "Ration Card" ? (
                             <div>
-                              <div className="pt-1 text-slate-400 text-sm text-right">
+                              <div className="pt-3 text-slate-400 text-sm text-right">
                                 {rationCardValidation}
                               </div>
                               <div
                                 className={
                                   rationCardMessage == "Valid Ration Card Format"
-                                    ? "text-green-600 text-xs lg:-mt-4"
-                                    : "text-red-400 text-xs lg:-mt-4"
+                                    ? "text-green-600 text-sm text"
+                                    : "text-red-400 text-sm text"
                                 }
                               >
                                 {rationCardMessage}
@@ -5972,7 +5973,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           ) : null}
                           {addressValue == "Voter ID" ? (
                             <div>
-                              <div className="pt-1 text-slate-400 text-sm text-right">
+                              <div className="pt-3 text-slate-400 text-sm text-right">
                                 {voterIdValidation}
                               </div>
                             </div>
