@@ -604,7 +604,7 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                             item?.taxGroup?.taxes.length
                         ].taxPercentage /
                           100) *
-                          ((item?.unitPrice * item?.quantity) - (item?.price - item?.priceAfterDiscount)))}
+                          ((item?.unitPrice * item?.quantity) - (item?.price - (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price))))}
                       </td>
                     ) : (
                       <td className="text-right text-xs font-serif">{"0"}</td>
@@ -642,7 +642,7 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                               : item?.taxGroup?.taxes.length - 2
                           ].taxPercentage /
                             100) *
-                            ((item?.unitPrice * item?.quantity) - (item?.price - item?.priceAfterDiscount))
+                            ((item?.unitPrice * item?.quantity) - (item?.price - (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)))
                         )}
                       </td>
                     ) : (

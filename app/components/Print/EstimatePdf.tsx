@@ -438,16 +438,11 @@ console.log(estimateData,`estimateData`)
                         </td> 
                       ): null
                       }
-                      { item?.itemDescription === "Registration" ?
-                        <td className="pt-3 text-right text-xs font-serif">
-                          {item?.unitPrice * item?.quantity}
-                        </td> :
-                               <td className="pt-3 text-right text-xs font-serif">
+                      { <td className=" text-right text-xs font-serif">
                                {item?.unitPrice * item?.quantity
-                                 ? (Math.round(item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price))
+                                 ? (Math.round(item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price))
                                  : "--"}
-                             </td>
-                      }
+                         </td>}
                      
                     <td className="text-right pt-3 text-xs font-serif">
                     
