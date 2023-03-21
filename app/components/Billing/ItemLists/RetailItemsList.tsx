@@ -252,6 +252,22 @@ const RetailItemsList = ({
     console.log(contest, `contestcontest123`);
 
     setPriceOfItemForCustom(e.target.value);
+    if(contest?.isIncrementAllowed===true && (contest?.isDecrementAllowed===false||contest?.isDecrementAllowed===undefined))
+    {
+      if(e.target.value<contest?.minimumUnitPrice){
+        setAlertMessageStatus(true);
+        setAlertMessage("Unitprice should not be decresed");
+        return;
+      }
+    }
+    if((contest?.isIncrementAllowed===false ||contest?.isIncrementAllowed===undefined) && contest?.isDecrementAllowed===true)
+    {
+      if(e.target.value>contest?.minimumUnitPrice){
+        setAlertMessageStatus(true);
+        setAlertMessage("Unitprice should not be increased");
+        return;
+      }
+    }
     if (e.target.value < 0) {
       e.target.value = 0;
     } else {
@@ -295,32 +311,35 @@ const RetailItemsList = ({
       setTableItemData([...tableItemData]);
     }
   };
-  useEffect(() => {
-    const disable = tableItemData.filter((item: any) => {
-      if(item?.isIncrementAllowed &&item?.isDecrementAllowed){
-        return
-      }
-      if (
-        item?.isIncrementAllowed &&
-        item?.minimumUnitPrice > item?.unitPrice
-      ) {
-        return item;
-      } else if (
-        item?.isDecrementAllowed &&
-        item?.maximumUnitPrice < item?.unitPrice
-      ) {
-        return item;
-      }
-    });
-    console.log(disable.length > 0, disable, `disable123`);
-    if (disable.length > 0) {
-      console.log("true", `disable123`);
-      setActionDisabled(true);
-    } else {
-      console.log("false", `disable123`);
-      setActionDisabled(false);
-    }
-  }, [tableItemData]);
+
+  // useEffect(() => {
+  //   const disable = tableItemData.filter((item: any) => {
+  //     if(item?.isIncrementAllowed &&item?.isDecrementAllowed){
+  //       return
+  //     }
+  //     if (
+  //       item?.isIncrementAllowed &&
+  //       item?.minimumUnitPrice > item?.unitPrice
+  //     ) {
+  //       return item;
+  //     } else if (
+  //       item?.isDecrementAllowed &&
+  //       item?.maximumUnitPrice < item?.unitPrice
+  //     ) {
+  //       return item;
+  //     }
+  //   });
+  //   console.log(disable.length > 0, disable, `disable123`);
+  //   if (disable.length > 0) {
+  //     console.log("true", `disable123`);
+  //     setActionDisabled(true);
+  //   } else {
+  //     console.log("false", `disable123`);
+  //     setActionDisabled(false);
+  //   }
+  // }, [tableItemData]);
+
+  
   const showSlider = (contest: any) => {
     setShow(true);
     setSliderInclusions(contest);
