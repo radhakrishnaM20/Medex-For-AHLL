@@ -725,6 +725,7 @@ const RetailBill = () => {
     // apiSchemaData.status = MedexOrderStatus.OPEN;
     apiSchemaData.orderType = MedexOrderType.RETAIL;
     apiSchemaData.lineItems = tableItemData;
+    apiSchemaData.genericDocumentsUpload = [];
 
     if(isDiscountCleared){
       apiSchemaData.discountInfo={}

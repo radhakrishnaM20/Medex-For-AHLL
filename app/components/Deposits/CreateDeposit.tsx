@@ -30,7 +30,7 @@ export default function CreateDeposit() {
   const [selectedOrderItems, setSelectedOrderItems] = useState([]);
   const [depositTotal, setDepositTotal] = useState(0);
   const [emailConfiguration, setEmailConfiguration] = useState({});
-
+  const [depositSkus, setDepositSkus] = useState([]);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -206,6 +206,8 @@ export default function CreateDeposit() {
           console.log(res?.data?.depositData, "depositschema format");
           setTableItemData(res?.data?.depositData?.skus);
           setApiSchemaData(depositSchemaFormat);
+          // depositSkus.push(res?.data?.depositData?.skus);
+          setDepositSkus(res?.data?.depositData?.skus);
           // console.log(callingPreference?.data?.preferences,'preference response')
         });
 
@@ -378,7 +380,7 @@ export default function CreateDeposit() {
   useEffect(() => {
     getDeposit();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
-  console.log(depositId, `depositIddepositId`);
+  console.log(depositId, depositSkus, `depositIddepositId`);
   return (
     <>
       <div>
@@ -421,6 +423,8 @@ export default function CreateDeposit() {
         setApiSchemaData={setApiSchemaData}
         tableItemData={tableItemData}
         setTableItemData={setTableItemData}
+        depositSkus={depositSkus}
+        setDepositSkus={setDepositSkus}
       />
       <ItemsList
         ApiData={apiSchemaData}
@@ -439,6 +443,7 @@ export default function CreateDeposit() {
         ApiData={apiSchemaData}
         selectedOrderItems={selectedOrderItems}
         depositTotal={depositTotal}
+        depositSkus={depositSkus}
       />
       {/* <div className="float-right md:flex md:items-center md:justify-between">
       <div className=" mt-4 flex md:mt-0 md:ml-4">
