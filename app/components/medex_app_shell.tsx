@@ -23,6 +23,7 @@ import {
   UserGroupIcon,
   DocumentReportIcon,
   CogIcon,
+  CubeIcon,
   QuestionMarkCircleIcon,
   ShoppingCartIcon,
   AcademicCapIcon,
@@ -179,7 +180,7 @@ const navigation = [
   {
     name: "Scm Dashboard",
     href: "/scm/scmDashboard",
-    icon: ClipboardListIcon,
+    icon: CubeIcon,
     current: false,
     value: "scmTemplate",
   },

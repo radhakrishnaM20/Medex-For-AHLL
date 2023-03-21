@@ -66,7 +66,6 @@ export class MedexFulfillmentStatus {
   static CANCELLED = "cancelled";
   static NOTFULFILLED = "not_fulfilled";
 
-
 }
 
 export enum LineItemStatus {

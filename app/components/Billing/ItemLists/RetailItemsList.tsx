@@ -19,6 +19,7 @@ import ordersService from "../../../services/orders.service";
 import ParameterSlider from "../parameterSlider";
 import { Printer } from "heroicons-react";
 import router from "next/router";
+import ScmPackageSlider from "../ScmPackageSlider";
 
 let corpTaxAmountSum = 0;
 
@@ -55,6 +56,9 @@ const RetailItemsList = ({
   const [customAttributes, setCustomAttributes] = useState("");
   const [retailPackageSlider, setRetailPackageSlider] = useState(false);
   const [retailPackageInclusion, setRetailPackageInclusion] = useState([]);
+  const [scmPackageSlider, setScmPackageSlider] = useState(false);
+  const [scmPackageInclusion, setScmPackageInclusion] = useState([]);
+
   const [retailPackageItemId, setRetailPackageItemId] = useState();
   const [isWaiveOffEnabled, setIsWaiveOffEnabled] = useState(false);
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
@@ -318,6 +322,10 @@ const RetailItemsList = ({
     setRetailPackageSlider(true);
     setRetailPackageInclusion(contest);
   };
+  const showScmPackageSlider = (contest: any) => {
+    setScmPackageSlider(true);
+    setScmPackageInclusion(contest);
+  };
   const showParameterSlider = (contest: any) => {
     setParameterSlider(true);
     setSelectedParameters(contest);
@@ -509,7 +517,17 @@ const RetailItemsList = ({
                           </td>
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest.inclusions?.length ? (
+                              {
+                              contest.consumptionItems?.length ?
+                              <a
+                                  onClick={(e) => {
+                                    showScmPackageSlider(contest)
+                                  }}
+                                  className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
+                                >
+                                  {contest?.itemName}
+                                </a>:
+                              contest.inclusions?.length ? (
                                 <a
                                   onClick={(e) => {
                                     showRetailPackageSlider(contest),
@@ -613,7 +631,9 @@ const RetailItemsList = ({
                             )}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {isEditable &&
+                            {
+                              contest?.itemType !==Sku_Type.SCM_PACKAGE ?
+                            isEditable &&
                               !contest?.careProviderInfo?.careProviderId && (
                                 <button
                                   type="button"
@@ -622,7 +642,7 @@ const RetailItemsList = ({
                                       MedexOrderType?.CUSTOM &&
                                       ApiData?.status ==
                                         MedexOrderStatus.OPEN) ||
-                                    contest?.itemType === Sku_Type.REGISTRATION
+                                    contest?.itemType === Sku_Type.REGISTRATION  || contest?.itemType ===Sku_Type.SCM_PACKAGE
                                       ? true
                                       : false
                                   }
@@ -635,11 +655,16 @@ const RetailItemsList = ({
                                 >
                                   -
                                 </button>
-                              )}
+                              )
+                              :null
+                              }
 
                             {tableItemData?.[idx]?.quantity}
 
-                            {isEditable &&
+                            {
+                            
+                            contest?.itemType !==Sku_Type.SCM_PACKAGE ?
+                            isEditable &&
                               !contest?.careProviderInfo?.careProviderId && (
                                 <button
                                   type="button"
@@ -648,7 +673,7 @@ const RetailItemsList = ({
                                       MedexOrderType?.CUSTOM &&
                                       ApiData?.status ==
                                         MedexOrderStatus.OPEN) ||
-                                    contest?.itemType === Sku_Type.REGISTRATION
+                                    contest?.itemType === Sku_Type.REGISTRATION 
                                       ? true
                                       : false
                                   }
@@ -667,7 +692,9 @@ const RetailItemsList = ({
                                 >
                                   +
                                 </button>
-                              )}
+                              )
+                            :null
+                            }
                           </td>
                           {contest?.isHomeCollectionApplicable ? (
                             <td className=" py-4 whitespace-nowrap text-left text-sm text-gray-500">
@@ -1089,6 +1116,13 @@ const RetailItemsList = ({
         setTableItemData={setTableItemData}
         ApiData={ApiData}
       />
+      <ScmPackageSlider
+       show={scmPackageSlider}
+       setShow={setScmPackageSlider}
+       inclusions={scmPackageInclusion}
+       
+        />
+      
       <ParameterSlider
         show={parameterSlider}
         setShow={setParameterSlider}

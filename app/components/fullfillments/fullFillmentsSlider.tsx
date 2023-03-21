@@ -286,7 +286,7 @@ export default function FullfillmentSlider({ show,
                                                                                                                 <div className="min-w-0 flex-1 flex justify-between space-x-4">
                                                                                                                     <div>
                                                                                                                         <p className="text-lg capitalize">
-                                                                                                                            {event?.status}
+                                                                                                                           {medexFulfillmentDisplayName(event?.status)} 
                                                                                                                         </p>
                                                                                                                         <p className="text-sm  pb-2  text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
                                                                                                                     </div>
@@ -328,7 +328,7 @@ export default function FullfillmentSlider({ show,
                                                                                                             <div className="min-w-0 flex-1 flex justify-between space-x-4">
                                                                                                                 <div>
                                                                                                                     <p className="text-lg capitalize">
-                                                                                                                        {event?.status}
+                                                                                                                        {medexFulfillmentDisplayName(event?.status)}
                                                                                                                     </p>
                                                                                                                     <p className="text-sm  pb-2  text-gray-500">{moment.unix(event?.updatedAt).format('lll')}</p>
                                                                                                                 </div>

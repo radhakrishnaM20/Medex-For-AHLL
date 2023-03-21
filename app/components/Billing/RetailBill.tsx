@@ -1979,37 +1979,28 @@ const RetailBill = () => {
     items.skuPrice = 0;
     const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId, items?.sku?.skuId); //await axios.get(`${process.env.NEXT_PUBLIC_MEDEX_IAM}/${items.rateCardId}/sku/${items?.sku?.skuId}`)
     items.sku = getSkuData?.data?.ratecardSku?.sku
-    console.log(getSkuData?.data?.ratecardSku?.sku
-      , `getSkuData`)
-
     let itemStatus: boolean = false;
     let compareId: any;
     console.log(items, `scm items`)
     if (items?.sku?.skuType === Sku_Type.SCM_PACKAGE) {
       let filters = {
-
       }
       filters["location_id"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId
       let scm_item_ids: any = []
       items?.sku?.consumptionItems.map((scm: any) => {
         scm_item_ids.push(scm.item_variant_id)
       })
-
-
       if (scm_item_ids.length > 0) filters["item_variant_id"] = scm_item_ids.toString()
       const getScmData = await scmService.availableQuantity(filters)
-
-      itemStatus =items?.sku?.consumptionItems?.filter((res) => (
+      items?.sku?.consumptionItems?.map((res) => (
         getScmData?.data?.available?.filter((item) => {
-          // console.log(res?.quantity, item?.available_quantity,item, `121212121`)
-          if (res?.item_variant_id === item?.item_variant_id && res?.quantity > item?.available_quantity)
-            console.log(res?.quantity, item?.available_quantity, `121212121`)
-          itemStatus = false;
-          setOpen(true);
-          setTitleDatavalue("Quantity not available");
-          return true
-
-
+          if (res?.item_variant_id === item?.item_variant_id)
+            if (res?.quantity > item?.available_quantity) {
+              itemStatus = true;
+              setOpen(true);
+              setTitleDatavalue("Quantity not available");
+              return true
+            }
         })
       ))
 
@@ -2020,6 +2011,12 @@ const RetailBill = () => {
       ? tableItemData.map((res: any, idx: any) => {
         console.log("res tableitem data onselected item", res)
         compareId = res?.itemId;
+        if(Sku_Type.SCM_PACKAGE === items?.sku?.skuType){
+          setOpen(true);
+          setTitleDatavalue("Item already exists");
+          itemStatus = true
+          return
+        }else
         if (
           res?.itemId === items?.sku?.skuId &&
           res?.rateCardInfo?.rateCardId === items?.rateCardId &&
@@ -2027,9 +2024,9 @@ const RetailBill = () => {
         ) {
           // debugger
 
-          itemStatus = false;
+          itemStatus = true;
           setAlertMessageStatus(true);
-
+          setAlertMessage("Are you sure want to Add Another Item");
           setQuantity(res);
         } else if (
           res?.itemId === items?.sku?.skuId &&

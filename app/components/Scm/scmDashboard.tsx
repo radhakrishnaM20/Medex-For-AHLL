@@ -633,7 +633,8 @@ const [open ,setOpen] = useState(false)
                           }}
                         className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
                       >
-                        Update
+                        {item?.status === MedexFulfillmentStatus.FULFILLED || item?.status === MedexFulfillmentStatus.NOTFULFILLED ?
+                        "View" : "Update"}
                       </button>
                      
                     </td>
