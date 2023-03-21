@@ -197,6 +197,10 @@ const CorporateBill = () => {
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
 
+        setSelectedAgreement(medexOrder?.agreementInfo)
+        setBillInstructions(medexOrder?.supportedDocuments)
+        console.log(medexOrder,'order from order')
+
         // orderData(router.query.orderId);
 
         if(apiSchemaData?.status !== MedexOrderStatus.NEW ||
@@ -352,6 +356,7 @@ const CorporateBill = () => {
   // };
   // console.log(creditNoteID, "CreditNoteId")
   // console.log(creditNoteId, "NoteIdcredit");
+
 
   //====================================Create order ===============================
   const CreateOrdersData = () => {
