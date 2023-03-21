@@ -23,6 +23,7 @@ import {
   UserGroupIcon,
   DocumentReportIcon,
   CogIcon,
+  CubeIcon,
   QuestionMarkCircleIcon,
   ShoppingCartIcon,
   AcademicCapIcon,
@@ -33,6 +34,7 @@ import {
   CashIcon,
   ShieldCheckIcon,
   PlusIcon,
+  ClipboardListIcon,
 } from "@heroicons/react/outline";
 import { SearchIcon, SelectorIcon } from "@heroicons/react/solid";
 import { useRouter } from "next/router";
@@ -167,6 +169,20 @@ const navigation = [
     icon: CollectionOutline,
     current: false,
     value: "deposits",
+  },
+  {
+    name: "Templates Dashboard",
+    href: "/specialityTemplates/templatesDashboard",
+    icon: ClipboardListIcon,
+    current: false,
+    value: "specialityTemplate",
+  },
+  {
+    name: "Scm Dashboard",
+    href: "/scm/scmDashboard",
+    icon: CubeIcon,
+    current: false,
+    value: "scmTemplate",
   },
 ];
 const secondaryNavigation = [
@@ -526,6 +542,7 @@ function MedeXAppShell({
                           </a>
                         </Link>
                       ))}
+                      
                     </div>
                     <div className="mt-6 pt-6">
                       <div className="px-2 space-y-1">
