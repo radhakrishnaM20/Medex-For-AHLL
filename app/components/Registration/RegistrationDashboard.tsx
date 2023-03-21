@@ -642,7 +642,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         return;
       }
     }
-    if(!(e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch) || (!ageYear || !ageMonth || !ageDay))
+    if(!(e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch) || !(ageYear || ageMonth || ageDay))
     {
       console.log("e.dob",e.dob, e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch);
       console.log("e.dob ageyyy",ageYear)
