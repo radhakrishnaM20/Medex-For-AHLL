@@ -389,9 +389,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                 </div>
                 <div className="text-xs font-serif">
                   {dateNew(invoiceData?.createdAt)
-                    ? moment
-                        .unix(invoiceData?.createdAt)
-                        .format(" MMM Do, YYYY, h:mm A")
+                    ? moment(invoiceData?.createdAt * 1000).format(" MMM Do, YYYY, h:mm A")
+                    // moment
+                    //     .unix(invoiceData?.createdAt)
+                    //     .format(" MMM Do, YYYY, h:mm A")
                     : "--"}{" "}
                   {/* {moment.unix(invoiceData?.createdAt).format('dddd, MMMM Do, YYYY h:mm:ss A')} */}
                 </div>
@@ -514,6 +515,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                             : item?.price)
                         : "--"}
                     </td>
+                    
                     {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
                       <td className="text-right text-xs font-serif">

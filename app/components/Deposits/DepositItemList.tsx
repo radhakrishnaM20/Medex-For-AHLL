@@ -78,7 +78,7 @@ const ItemsList = ({
       let lineItems = {
         itemId: inc?.skuId,
         isChecked: true,
-
+        serviceType: inc?.serviceType,
         quantity: inc?.quantity,
         itemName: inc?.skuName,
         itemCode: inc?.skuCode,
@@ -312,8 +312,8 @@ const ItemsList = ({
                 (data?.priceAfterDiscount
                   ? data?.priceAfterDiscount
                   : data?.price
-                  ? data?.price
-                  : 0);
+                    ? data?.price
+                    : 0);
               //  console.log({ taxAmount, netValue }, `taxamount`);
               console.log(netValue, `tableItemDatatableItemData`);
               data.taxAmount = taxAmount * data?.quantity;
@@ -346,8 +346,8 @@ const ItemsList = ({
               (data?.priceAfterDiscount
                 ? data?.priceAfterDiscount
                 : data?.price
-                ? data?.price
-                : 0);
+                  ? data?.price
+                  : 0);
             //  console.log({ taxAmount, netValue }, `taxamount`);
             console.log(netValue, `tableItemDatatableItemData`);
             data.taxAmount = taxAmount * data?.quantity;
@@ -429,11 +429,11 @@ const ItemsList = ({
           } else {
             tempTableItemData[idx].priceAfterDiscount =
               tempTableItemData[idx].unitPrice *
-                tempTableItemData[idx].quantity -
+              tempTableItemData[idx].quantity -
               (tempTableItemData[idx].unitPrice *
                 tempTableItemData[idx].quantity *
                 e.target.value) /
-                100;
+              100;
             setTableItemData(tempTableItemData);
           }
         }
@@ -592,7 +592,7 @@ const ItemsList = ({
                                 ? true
                                 : false,
                               ApiData?.orderType ===
-                                MedexOrderType?.CORPORATE_AGREEMENT,
+                              MedexOrderType?.CORPORATE_AGREEMENT,
                               "bgcolor"
                             );
                             return (
@@ -601,24 +601,24 @@ const ItemsList = ({
                                 className={
                                   (ApiData?.status === MedexOrderStatus.OPEN ||
                                     ApiData?.status === MedexOrderStatus.NEW) &&
-                                  ApiData?.orderType !==
+                                    ApiData?.orderType !==
                                     MedexOrderType?.CORPORATE_AGREEMENT
                                     ? ""
                                     : (
-                                        ApiData?.orderType ===
-                                          MedexOrderType?.CORPORATE_AGREEMENT ||
+                                      ApiData?.orderType ===
+                                        MedexOrderType?.CORPORATE_AGREEMENT ||
                                         ApiData?.lineItems?.filter(
                                           (items: any) =>
                                             items.itemId === contest?.itemId &&
                                             items.isCancelled === true
                                         )
-                                          ? true
-                                          : false
-                                      )
-                                    ? "bg-gray-50"
-                                    : ""
+                                        ? true
+                                        : false
+                                    )
+                                      ? "bg-gray-50"
+                                      : ""
                                 }
-                               >
+                              >
                                 <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {idx + 1}
                                 </td>
@@ -639,7 +639,7 @@ const ItemsList = ({
 
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {MedexOrderType.CUSTOM ===
-                                  ApiData?.orderType ? (
+                                    ApiData?.orderType ? (
                                     <input
                                       type="text"
                                       defaultValue={0}
@@ -717,8 +717,8 @@ const ItemsList = ({
                                   {contest.taxAfterDiscount
                                     ? Math.round(contest.taxAfterDiscount)
                                     : contest.taxAmount
-                                    ? Math.round(contest.taxAmount)
-                                    : "--"}
+                                      ? Math.round(contest.taxAmount)
+                                      : "--"}
                                   <div
                                     className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                                     data-tip="Open Tax"
@@ -748,8 +748,8 @@ const ItemsList = ({
                                   {contest?.totalAfterDiscount
                                     ? contest.totalAfterDiscount
                                     : contest?.netValue
-                                    ? Math.round(contest?.netValue)
-                                    : "---"}
+                                      ? Math.round(contest?.netValue)
+                                      : "---"}
                                 </td>
 
                                 {/* {ApiData?.status === MedexOrderStatus.PENDING ||
@@ -805,7 +805,7 @@ const ItemsList = ({
             </div>
           </div>
           <div>
-            <div className="px-4 sm:px-6 lg:px-8">
+            <div className="px-4 sm:px-6 lg:px-8 h-[20rem] overflow-y-scroll scrollbar-hide">
               <div className="sm:flex sm:items-center">
                 <div className="sm:flex-auto mt-2">
                   <h1 className="text-xl font-semibold text-gray-900 -ml-4">
@@ -900,21 +900,21 @@ const ItemsList = ({
                                     )}
                                     {contest?.skuPrice / contest?.skuQuantity
                                       ? Math.round(
-                                          contest?.skuPrice /
-                                            contest?.skuQuantity
-                                            ? contest?.skuPrice /
-                                                contest?.skuQuantity
-                                            : 0
-                                        )
+                                        contest?.skuPrice /
+                                          contest?.skuQuantity
+                                          ? contest?.skuPrice /
+                                          contest?.skuQuantity
+                                          : 0
+                                      )
                                       : Math.round(
-                                          contest?.price ? contest?.price : 0
-                                        )}
+                                        contest?.price ? contest?.price : 0
+                                      )}
                                   </td>
                                   <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                     {contest?.taxAmount ? contest?.taxAmount / contest?.quantity : "--"}
                                   </td>
                                   <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                    {(contest?.price ? contest?.price:contest?.skuPrice) + ( contest?.taxAfterDiscount? contest?.taxAfterDiscount/contest?.quantity:0) }
+                                    {(contest?.price ? contest?.price : contest?.skuPrice) + (contest?.taxAfterDiscount ? contest?.taxAfterDiscount / contest?.quantity : 0)}
                                   </td>
                                   {contest?.skuPrice > 0 ? (
                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
@@ -923,7 +923,7 @@ const ItemsList = ({
                                         "contest?.serviceStatus"
                                       )}
                                       {contest?.serviceStatus ===
-                                      "service Used" ? (
+                                        "service Used" ? (
                                         "Service Used"
                                       ) : (
                                         <>
@@ -934,17 +934,17 @@ const ItemsList = ({
 
                                               // ordersList(selectedOrderItems)
                                             }}
-                                            // style={{
-                                            //   display:
-                                            //     idx < orderLength
-                                            //       ? "none"
-                                            //       : "block",
-                                            // }}
-                                            // checked={(idx<orderLength)}
+                                          // style={{
+                                          //   display:
+                                          //     idx < orderLength
+                                          //       ? "none"
+                                          //       : "block",
+                                          // }}
+                                          // checked={(idx<orderLength)}
 
-                                            // disabled={idx < orderLength}
-                                            // id="selectItem"
-                                            // name="selectItem"
+                                          // disabled={idx < orderLength}
+                                          // id="selectItem"
+                                          // name="selectItem"
                                           />
                                         </>
                                       )}
@@ -971,8 +971,8 @@ const ItemsList = ({
                                             //checked={(idx<orderLength)}
 
                                             disabled={idx < orderLength}
-                                            // id="selectItem"
-                                            // name="selectItem"
+                                          // id="selectItem"
+                                          // name="selectItem"
                                           />
                                         </>
                                       )}
