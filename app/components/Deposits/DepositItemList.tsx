@@ -805,7 +805,7 @@ const ItemsList = ({
             </div>
           </div>
           <div>
-            <div className="px-4 sm:px-6 lg:px-8">
+            <div className="px-4 sm:px-6 lg:px-8 h-[20rem] overflow-y-scroll scrollbar-hide">
               <div className="sm:flex sm:items-center">
                 <div className="sm:flex-auto mt-2">
                   <h1 className="text-xl font-semibold text-gray-900 -ml-4">
