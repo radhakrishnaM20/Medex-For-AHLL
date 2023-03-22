@@ -91,8 +91,7 @@ const TemplatesDashboard = () => {
    filters['startepoch'] = dateFilters?.from
    filters['endepoch'] = dateFilters?.to
 
-    // var resultArray: any = [];
-    console.log(filters, `filters12345`);
+    console.log(filters, `filters123`);
     Promise.all([await ordersService.getTemplatesList(filters)])
       .then(([res]: any) => {
         NProgress.done();

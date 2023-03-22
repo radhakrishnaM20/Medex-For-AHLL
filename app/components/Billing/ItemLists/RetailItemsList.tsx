@@ -20,6 +20,7 @@ import ordersService from "../../../services/orders.service";
 import ParameterSlider from "../parameterSlider";
 import { Printer } from "heroicons-react";
 import router from "next/router";
+import ScmPackageSlider from "../ScmPackageSlider";
 
 let corpTaxAmountSum = 0;
 
@@ -56,6 +57,9 @@ const RetailItemsList = ({
   const [customAttributes, setCustomAttributes] = useState("");
   const [retailPackageSlider, setRetailPackageSlider] = useState(false);
   const [retailPackageInclusion, setRetailPackageInclusion] = useState([]);
+  const [scmPackageSlider, setScmPackageSlider] = useState(false);
+  const [scmPackageInclusion, setScmPackageInclusion] = useState([]);
+
   const [retailPackageItemId, setRetailPackageItemId] = useState();
   const [isWaiveOffEnabled, setIsWaiveOffEnabled] = useState(false);
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
@@ -252,6 +256,24 @@ const RetailItemsList = ({
     console.log(contest, `contestcontest123`);
 
     setPriceOfItemForCustom(e.target.value);
+    if(contest?.isIncrementAllowed===true && (contest?.isDecrementAllowed===false||contest?.isDecrementAllowed===undefined))
+    {
+      // alert(`incremental -${contest?.isIncrementAllowed}`);
+      if(e.target.value<contest?.minimumUnitPrice){
+        setAlertMessageStatus(true);
+        setAlertMessage(`Unitprice should not be decreased then ${contest?.minimumUnitPrice}`);
+        return;
+      }
+    }
+    if((contest?.isIncrementAllowed===false ||contest?.isIncrementAllowed===undefined) && contest?.isDecrementAllowed===true)
+    {
+      // alert(`decremental -${contest?.isDecrementAllowed}-${e.target.value}-${contest?.maximumUnitPrice}`);
+      if(e.target.value>contest?.maximumUnitPrice){
+        setAlertMessageStatus(true);
+        setAlertMessage(`Unitprice should not be increased then ${contest?.maximumUnitPrice}`);
+        return;
+      }
+    }
     if (e.target.value < 0) {
       e.target.value = 0;
     } else {
@@ -295,32 +317,35 @@ const RetailItemsList = ({
       setTableItemData([...tableItemData]);
     }
   };
-  useEffect(() => {
-    const disable = tableItemData.filter((item: any) => {
-      if(item?.isIncrementAllowed &&item?.isDecrementAllowed){
-        return
-      }
-      if (
-        item?.isIncrementAllowed &&
-        item?.minimumUnitPrice > item?.unitPrice
-      ) {
-        return item;
-      } else if (
-        item?.isDecrementAllowed &&
-        item?.maximumUnitPrice < item?.unitPrice
-      ) {
-        return item;
-      }
-    });
-    console.log(disable.length > 0, disable, `disable123`);
-    if (disable.length > 0) {
-      console.log("true", `disable123`);
-      setActionDisabled(true);
-    } else {
-      console.log("false", `disable123`);
-      setActionDisabled(false);
-    }
-  }, [tableItemData]);
+
+  // useEffect(() => {
+  //   const disable = tableItemData.filter((item: any) => {
+  //     if(item?.isIncrementAllowed &&item?.isDecrementAllowed){
+  //       return
+  //     }
+  //     if (
+  //       item?.isIncrementAllowed &&
+  //       item?.minimumUnitPrice > item?.unitPrice
+  //     ) {
+  //       return item;
+  //     } else if (
+  //       item?.isDecrementAllowed &&
+  //       item?.maximumUnitPrice < item?.unitPrice
+  //     ) {
+  //       return item;
+  //     }
+  //   });
+  //   console.log(disable.length > 0, disable, `disable123`);
+  //   if (disable.length > 0) {
+  //     console.log("true", `disable123`);
+  //     setActionDisabled(true);
+  //   } else {
+  //     console.log("false", `disable123`);
+  //     setActionDisabled(false);
+  //   }
+  // }, [tableItemData]);
+
+  
   const showSlider = (contest: any) => {
     setShow(true);
     setSliderInclusions(contest);
@@ -337,6 +362,10 @@ const RetailItemsList = ({
   const showRetailPackageSlider = (contest: any) => {
     setRetailPackageSlider(true);
     setRetailPackageInclusion(contest);
+  };
+  const showScmPackageSlider = (contest: any) => {
+    setScmPackageSlider(true);
+    setScmPackageInclusion(contest);
   };
   const showParameterSlider = (contest: any) => {
     setParameterSlider(true);
@@ -529,7 +558,17 @@ const RetailItemsList = ({
                           </td>
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest.inclusions?.length ? (
+                              {
+                              contest.consumptionItems?.length ?
+                              <a
+                                  onClick={(e) => {
+                                    showScmPackageSlider(contest)
+                                  }}
+                                  className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
+                                >
+                                  {contest?.itemName}
+                                </a>:
+                              contest.inclusions?.length ? (
                                 <a
                                   onClick={(e) => {
                                     showRetailPackageSlider(contest),
@@ -637,7 +676,9 @@ const RetailItemsList = ({
                             )}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {isEditable &&
+                            {
+                              contest?.itemType !==Sku_Type.SCM_PACKAGE ?
+                            isEditable &&
                               !contest?.careProviderInfo?.careProviderId && (
                                 <button
                                   type="button"
@@ -646,7 +687,7 @@ const RetailItemsList = ({
                                       MedexOrderType?.CUSTOM &&
                                       ApiData?.status ==
                                         MedexOrderStatus.OPEN) ||
-                                    contest?.itemType === Sku_Type.REGISTRATION
+                                    contest?.itemType === Sku_Type.REGISTRATION  || contest?.itemType ===Sku_Type.SCM_PACKAGE
                                       ? true
                                       : false
                                   }
@@ -659,11 +700,16 @@ const RetailItemsList = ({
                                 >
                                   -
                                 </button>
-                              )}
+                              )
+                              :null
+                              }
 
                             {tableItemData?.[idx]?.quantity}
 
-                            {isEditable &&
+                            {
+                            
+                            contest?.itemType !==Sku_Type.SCM_PACKAGE ?
+                            isEditable &&
                               !contest?.careProviderInfo?.careProviderId && (
                                 <button
                                   type="button"
@@ -672,7 +718,7 @@ const RetailItemsList = ({
                                       MedexOrderType?.CUSTOM &&
                                       ApiData?.status ==
                                         MedexOrderStatus.OPEN) ||
-                                    contest?.itemType === Sku_Type.REGISTRATION
+                                    contest?.itemType === Sku_Type.REGISTRATION 
                                       ? true
                                       : false
                                   }
@@ -691,7 +737,9 @@ const RetailItemsList = ({
                                 >
                                   +
                                 </button>
-                              )}
+                              )
+                            :null
+                            }
                           </td>
                           {contest?.isHomeCollectionApplicable ? (
                             <td className=" py-4 whitespace-nowrap text-left text-sm text-gray-500">
@@ -1113,6 +1161,13 @@ const RetailItemsList = ({
         setTableItemData={setTableItemData}
         ApiData={ApiData}
       />
+      <ScmPackageSlider
+       show={scmPackageSlider}
+       setShow={setScmPackageSlider}
+       inclusions={scmPackageInclusion}
+       
+        />
+      
       <ParameterSlider
         show={parameterSlider}
         setShow={setParameterSlider}

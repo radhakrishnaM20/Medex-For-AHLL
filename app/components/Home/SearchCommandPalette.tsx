@@ -448,35 +448,38 @@ export const SearchCommandPalette = ({
                             </div>
 
                             {usersData?.length > 0 && searchByUHID === false ? (
+                             <>{
+                              familyTag ? '':
                               <div className="min-w-10 px-14 mb-5">
-                                {/* <div>
-                                <div
-                                  className="flex items-center justify-center "
-                                  style={{ minHeight: "55px" }}
-                                ></div>
-                              </div> */}
-                                <button
-                                  type="button"
-                                  onClick={addnewpatient}
-                                  className="mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                              {/* <div>
+                              <div
+                                className="flex items-center justify-center "
+                                style={{ minHeight: "55px" }}
+                              ></div>
+                            </div> */}
+                              <button
+                                type="button"
+                                onClick={addnewpatient}
+                                className="mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                              >
+                                <svg
+                                  className="-ml-1 mr-2 h-5 w-5"
+                                  x-description="Heroicon name: solid/plus"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  viewBox="0 0 20 20"
+                                  fill="currentColor"
+                                  aria-hidden="true"
                                 >
-                                  <svg
-                                    className="-ml-1 mr-2 h-5 w-5"
-                                    x-description="Heroicon name: solid/plus"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    viewBox="0 0 20 20"
-                                    fill="currentColor"
-                                    aria-hidden="true"
-                                  >
-                                    <path
-                                      fillRule="evenodd"
-                                      d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                                      clipRule="evenodd"
-                                    ></path>
-                                  </svg>
-                                  Register New Customer
-                                </button>
-                              </div>
+                                  <path
+                                    fillRule="evenodd"
+                                    d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                    clipRule="evenodd"
+                                  ></path>
+                                </svg>
+                                Register New Customer
+                              </button>
+                            </div>
+                             }</>
                             ) : (
                               ""
                             )}

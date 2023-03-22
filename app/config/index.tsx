@@ -295,6 +295,14 @@ class CONFIG {
       },
     };
   }
+  scmApi() {
+    return {
+      url: process.env.NEXT_PUBLIC_SCM_API_URI,
+      path: {
+        availableQuantity:"available-quantity/",
+      },
+    };
+  }
 
 
   
