@@ -8,6 +8,7 @@ import EditTemplateModal from "./EditTemplateModal";
 import { DatePicker, Button } from "antd";
 import "antd/dist/antd.css";
 import NProgress from "nprogress";
+import Link from "next/link";
 
 
 const { RangePicker } = DatePicker;
@@ -173,7 +174,7 @@ const TemplatesDashboard = () => {
               <label className="block text-gray-700 text-sm font-bold mb-2 pl-2">
                 Filter By Department
               </label>
-              <select
+              <select 
                 onChange = {(e: any) => filterDepartmentHandler(e)}
                 className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               >
@@ -184,9 +185,22 @@ const TemplatesDashboard = () => {
               </select>
             </div>
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
-              <button className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7">
+              <button className="mx-1 bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7">
                 Reset Filters
               </button>
+              <a 
+              className="mx-1 bg-primary-500 text-primary-700 font-semibold text-white hover:text-white 
+              py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7"
+                href = "/specialityTemplates/mapTemplates"
+              >
+                Map Templates
+              </a>
+              <a className="mx-1 bg-primary-500 text-primary-700 font-semibold text-white 
+              hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7"
+              href = "/billing/CkEditor"
+              >
+                Add Template
+              </a>
             </div>
           </div>
         </div>
