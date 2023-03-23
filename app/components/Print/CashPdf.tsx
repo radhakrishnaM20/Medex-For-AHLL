@@ -254,7 +254,9 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
     );
   }
 
-  console.log(localTotalPaidAmount, "localTotalPaidAmount")
+  function isFloat(n : any){
+    return Number(n) === n && n % 1 !== 0;
+}
 
   return (
     <>
@@ -278,7 +280,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               />
             </div>          
           <div className=" text-center ml-8">
-            <div className="font-black text-2xl pt-8 underline underline-offset-8 decoration-4  font-serif">
+            <div className="font-black text-xl pt-8 underline underline-offset-8 decoration-4  font-serif">
               Receipt
             </div>
           </div>
@@ -305,12 +307,9 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   <div className="font-serif font-semibold  text-xs">
                     Rate Plan :
                   </div>
-                  {cashPdfData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
                     <div className="font-serif font-semibold  text-xs">
                       Sponsor :
                     </div>
-                  ) : null}
                 </div>
                
                 <div className="ml-6">
@@ -362,14 +361,11 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                       : cashPdfData?.lineItems?.[1]?.rateCardInfo?.rateCardName || "--"
                       }
                   </div>
-                  {cashPdfData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
                     <div className="text-xs  font-serif">
                       {cashPdfData?.employerInfo?.employerName
                         ? cashPdfData?.employerInfo?.employerName
                         : "--"}
                     </div>
-                  ) : null}
                 </div>
               </div>
               <div className=" flex gap-2">
@@ -458,7 +454,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 Received Amount : 
               </div> 
               <div className="text-xs  font-bold font-serif text-gray-600 ml-2">
-                Rs. {payment?.paymentlist?.paymentAmount / 100}
+                Rs. {isFloat(payment?.paymentlist?.paymentAmount / 100) ? Math.floor(payment?.paymentlist?.paymentAmount / 100) : (payment?.paymentlist?.paymentAmount / 100) + ".00" || "0.00"}
               </div>
               </div>
               <div className="flex">
@@ -482,9 +478,9 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 Net Amount received against this bill :
               </div>
               <div className="text-xs  font-bold font-serif text-gray-600 ml-2">
-                {cashPdfData?.totalAfterDiscount
-                  ? "Rs." + cashPdfData?.totalAfterDiscount
-                  : "--"}
+                {isFloat(cashPdfData?.totalAfterDiscount)
+                  ? "Rs." +  Math.floor(cashPdfData?.totalAfterDiscount)
+                  : (cashPdfData?.totalAfterDiscount) + ".00" || "0.00"}
               </div>
               </div>
                         
@@ -556,17 +552,17 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             <Loader />
           </div>
         ) : null}
-        <div className="mt-4 border-t-2 border-gray-800 mt-6">
+        <div className=" border-t-2 border-gray-800 mt-8">
           <div className="font-semibold text-sm text-gray-900 font-serif pt-4">
             {" "}
           </div>
-          <div>
+          {/* <div>
             {" "}
             <Markup
-              className="text-[10px]"
+              className="text-[9px]"
               content={footerContentPref?.preferenceInfo?.footer}
             />
-          </div>
+          </div> */}
         </div>
       </div>
     </>
