@@ -217,6 +217,22 @@ const RetailItemsList = ({
               const tempRefundAmount=context.totalAfterDiscount - (context.totalAfterDiscount * Number(ApiData?.discountInfo?.discountInfo?.discountValue) /100)
               context.refundAmount=Math.round(tempRefundAmount)
             }
+            console.log('coming upto here')
+            console.log(Number(ApiData?.postBillDiscount?.discountInfo?.discountValue),ApiData?.postBillDiscount?.discountStatus,'checking for chekc')
+            if(Number(ApiData?.postBillDiscount?.discountInfo?.discountValue)&&ApiData?.postBillDiscount?.discountStatus!==DiscountStatus.rejected){
+              if(ApiData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE){
+                console.log('coming in refund for post bill',context.refundAmount)
+                const tempRefundAmount=context.refundAmount - (context.refundAmount * Number(ApiData?.postBillDiscount?.discountInfo?.discountValue)/100)
+               console.log(tempRefundAmount,'tempRefundAmount in post bill')
+                context.refundAmount=tempRefundAmount
+              }
+              if(ApiData?.postBillDiscount?.discountInfo?.discountType===DiscountType.RUPEE){
+                const postBillFromRupeeToPercent=(ApiData?.postBillDiscount?.discountInfo?.discountValue/context.refundAmount)*100
+                const tempRefundAmount=context?.refundAmount- ( context?.refundAmount - (context?.refundAmount*postBillFromRupeeToPercent/100))
+                context.refundAmount=tempRefundAmount
+              }
+            }
+            
           }
         });
       } else {

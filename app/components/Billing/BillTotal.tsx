@@ -3,6 +3,7 @@ import Modal from "./Modal";
 import React from "react";
 import TransactionHistory from "./TransactionHistory";
 import {
+  ApprovalType,
   DiscountApplyingAs,
   DiscountStatus,
   DiscountType,
@@ -414,12 +415,15 @@ const BillTotal = ({
         totalAfterDiscount ===
         localTotalPaidAmount + apiSchemaData?.employerToPay
       ) {
+        console.log(postBillDiscountForLineItemPercent,'postBillDiscountForLineItemPercent')
         localTotalRefundableAmount = tableItemData?.reduce(function (
           accumulator: any,
           item: any
         ) {
           return item?.status === LineItemStatus.CANCEL_REQUESTED
-            ? (Number(accumulator) + Number(item?.totalAfterDiscount) - (Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100))
+            ? 
+            item?.refundAmount ? Number(item?.refundAmount):
+            (Number(accumulator) +  Number(item?.totalAfterDiscount) - (Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100))
             : Number(accumulator) + Number(0);
         },
           0);
@@ -454,7 +458,7 @@ const BillTotal = ({
               (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
               tableItemData?.reduce(function (accumulator: any, item: any) {
                 return item?.status === LineItemStatus.CANCEL_REQUESTED
-                  ? Number(accumulator) + Number(item?.totalAfterDiscount)- (Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100 )-
+                  ? item?.refundAmount? Number(item?.refundAmount): Number(accumulator) + Number(item?.totalAfterDiscount)- (Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100 )-
               
               
                   ( apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount ?  
@@ -494,15 +498,17 @@ const BillTotal = ({
             tableItemData?.reduce(function (accumulator: any, item: any) {
               return item?.status === LineItemStatus.CANCEL_REQUESTED
                 ? 
-                // console.log(Number(item?.totalAfterDiscount)-(Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100),'calcuation checking')
-                (Number(accumulator) + Number(item?.totalAfterDiscount) - (Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100))-
-              
-              
-                ( apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount ?  
-                apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.PERCENTAGE ? 
-                (Number(item?.totalAfterDiscount)*Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)/100)
-                : Number(item?.totalAfterDiscount)-Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
-                :0)
+                  (item?.refundAmount ? Number(accumulator)+item?.refundAmount :     (Number(accumulator) +
+                  Number(item?.refundAmount)? Number(item?.refundAmount):
+                  Number(item?.totalAfterDiscount) - (Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100))-
+               
+               
+                 ( apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount ?  
+                 apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.PERCENTAGE ? 
+                 (Number(item?.totalAfterDiscount)*Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)/100)
+                 : Number(item?.totalAfterDiscount)-Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
+                 :0))
+            
                 : 
                 Number(accumulator) + Number(0)
             }, 0)
@@ -536,7 +542,8 @@ const BillTotal = ({
             (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
             tableItemData?.reduce(function (accumulator: any, item: any) {
               return item?.status === LineItemStatus.CANCELLED
-                ? Number(accumulator) + Number(item?.totalAfterDiscount) - Number(item?.sponsorshipAmount)
+                ? item?.refundAmount ?Number(accumulator)+ Number(item?.refundAmount) 
+                : Number(accumulator) + Number(item?.totalAfterDiscount) - Number(item?.sponsorshipAmount)
                 : Number(accumulator) + Number(0);
             }, 0)
           )
@@ -559,7 +566,7 @@ const BillTotal = ({
           item: any
         ) {
           return item?.status === LineItemStatus.CANCELLED
-            ? Number(accumulator) + Number(item?.totalAfterDiscount)  - ( Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100) -              
+            ?  Number(accumulator)  + Number(item?.totalAfterDiscount)  - ( Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100) -              
               
             ( apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount ?  
             apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.PERCENTAGE ? 
@@ -611,7 +618,7 @@ const BillTotal = ({
               (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
               tableItemData?.reduce(function (accumulator: any, item: any) {
                 return item?.status === LineItemStatus.CANCELLED
-                  ? Number(accumulator) + Number(item?.totalAfterDiscount) -
+                  ? item?.refundAmount ? Number(accumulator)+ Number(item?.refundAmount): Number(accumulator) + Number(item?.totalAfterDiscount) -
               
               
                   ( apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount ?  
@@ -654,7 +661,7 @@ const BillTotal = ({
             (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
             tableItemData?.reduce(function (accumulator: any, item: any) {
               return item?.status === LineItemStatus.CANCELLED
-                ? Number(accumulator) + Number(item?.totalAfterDiscount) -( Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100)-
+                ? item?.refundAmount ?Number(accumulator)+ Number(item?.refundAmount): Number(accumulator) + Number(item?.totalAfterDiscount) -( Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100)-
               
               
                 ( apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount ?  
@@ -678,13 +685,21 @@ const BillTotal = ({
         "localTotalRefundableAmount12"
       );
     }  
+    let registrationFeeAmount=0
 
     if(apiSchemaData?.postBillDiscount?.discountInfo){
       if(apiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.RUPEE){
         locatTotalPaidAfterPostBillDiscount=localTotalPaidAmount- apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
         setTotalPaidAfterPostBillDiscount(locatTotalPaidAfterPostBillDiscount)
 
-        let tempRefundAfterPostBill=apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+        tableItemData?.map((item:any)=>{
+          if(item.itemType===Sku_Type.REGISTRATION){
+            registrationFeeAmount=item.netValue
+          }
+        })
+
+        let tempRefundAfterPostBill=apiSchemaData?.postBillDiscount?.discountInfo?.discountValue-registrationFeeAmount
+       
         console.log(tempRefundAfterPostBill,'tempRefundAfterPostBill 2')
 
         setRefundAfterPostBill(tempRefundAfterPostBill)
@@ -696,7 +711,8 @@ const BillTotal = ({
         let tempPassLocalPaidAmount=localTotalPaidAmount
         let isAnyItemCancelled=false
         let allItemCancelled=true
-        let registrationFeeAmount=0
+        
+        
 
         tableItemData?.map((item:any)=>{
           if(item?.itemType===Sku_Type.REGISTRATION){
@@ -714,7 +730,7 @@ const BillTotal = ({
         setTotalPaidAfterPostBillDiscount(locatTotalPaidAfterPostBillDiscount)
        
        
-        let tempRefundAfterPostBill=(localTotalPaidAmount - registrationFeeAmount) - (localTotalPaidAmount-  (localTotalPaidAmount* apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)) 
+        let tempRefundAfterPostBill=(localTotalPaidAmount ) - (localTotalPaidAmount-  (localTotalPaidAmount* apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)) 
           console.log(localTotalPaidAmount,tempRefundAfterPostBill,registrationFeeAmount,'localTotalPaidAmount in post bill')
 
        
@@ -1056,7 +1072,7 @@ const BillTotal = ({
                     <span className="mr-2 text-sm font-medium text-gray-500">
                       INR
                     </span>
-
+                      {console.log(totalRefundableAmount,'totalRefundableAmount')}
                     {Math.round(totalRefundableAmount)}
                   </div>
                 </dd>

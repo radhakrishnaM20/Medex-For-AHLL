@@ -3089,7 +3089,7 @@ const BillActionCenter = ({
                 ) : null}
 
                 {(ApiData?.status === MedexOrderStatus.CLOSED ||
-                  ApiData?.status === MedexOrderStatus.PENDING) &&
+                  ApiData?.status === MedexOrderStatus.PENDING) &&(ApiData?.postBillDiscount?.discountStatus !==DiscountStatus.pending )&&
                 !hidecancel &&
                 !hideBillActions ? (
                   <button
