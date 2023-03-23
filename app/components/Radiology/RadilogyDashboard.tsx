@@ -116,7 +116,9 @@ function RadilogyDashboard() {
 
   return (
     <div>
+      <h1 className="px-8 pt-4  text-xl bg-surface">Radiology Dashboard</h1>
       <div className="p-4 pt-8 bg-surface pb-4">
+      
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">

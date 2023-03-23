@@ -1,6 +1,6 @@
 import React from "react";
 
-function TestInfo({radiologyData}:any) {
+function TestInfo({ radiologyData }: any) {
   const conductionStatus = [
     "Patient Arrived",
     "Conduction completed",
@@ -44,20 +44,48 @@ function TestInfo({radiologyData}:any) {
   //   setApiSchemaData(apiSchemaData);
   //   setLoading(false);
   // };
-  console.log(radiologyData,'radiology data in test file')
+  console.log(radiologyData, "radiology data in test file");
   return (
     <div>
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
-        <div className="py-2  sm:px-6 lg:px-8">
+        <div className="py-2 align-middle sm:px-6 lg:px-8">
           <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="w-full p-2 m-1 divide-gray-200">
-              <thead className="w-full  bg-blue-100 text-left ">
-                <th className="pl-3">Test</th>
-                <th>Conduction Status</th>
-                <th>Result</th>
+              <thead className="w-full bg-gray-100">
+                <tr className="">
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    S.No
+                  </th>
+
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    Test
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    Conduction Status
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    Result
+                  </th>
+                </tr>
               </thead>
               <tbody className="bg-onPrimary divide-y divide-gray-200">
-                <tr className="">
+                <tr>
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    1
+                  </td>
+
                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {radiologyData?.sku?.itemName}
                     <div className="mt-1">
@@ -67,38 +95,33 @@ function TestInfo({radiologyData}:any) {
                       |<a className="text-blue-500 cursor-pointer">Add Image</a>
                     </div>
                   </td>
-                  <td>
-                    <select
-                      name=""
-                      id=""
-                      className="z-10 cursor-pointer  bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
-                    >
-                      <option value=""  hidden>
-                        Select
-                      </option>
-                      {conductionStatus?.map((status:any)=>
-                         <option >
-                         {status}
-                       </option>
-                      )}
-                    </select>
-                  </td>
-                </tr>
-                <tr>
-                  <td></td>
-                  <td></td>
-                  <td>
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     <select
                       name=""
                       id=""
                       className="z-10 cursor-pointer  bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
                     >
                       <option value="" hidden>
+                        Select
+                      </option>
+                      {conductionStatus?.map((status: any) => (
+                        <option>{status}</option>
+                      ))}
+                    </select>
+                  </td>
+
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <select
+                      name=""
+                      id=""
+                      className="z-10 cursor-pointer  bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
+                    >
+                      <option value="Select Template" hidden>
                         Select Template
                       </option>
-                      <option value="">1</option>
-                      <option value="">2</option>
-                      <option value="">3</option>
+                      <option value="1">1</option>
+                      <option value="2">2</option>
+                      <option value="3">3</option>
                     </select>
                   </td>
                 </tr>
