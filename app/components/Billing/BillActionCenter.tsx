@@ -1251,6 +1251,11 @@ const BillActionCenter = ({
           PREFERENCE_TYPES.MEDEX_CHECKOUT
         )
       ) {
+        if(apiSchemaData?.orderType===MedexOrderType.CORPORATE_AGREEMENT && apiSchemaData?.status===MedexOrderStatus.OPEN){
+          apiSchemaData.lineItems=tableItemData
+          console.log(apiSchemaData,'api data on corporate save')
+          await ordersService.createOrdersData(apiSchemaData)
+        }
         const checkOutPayments = await ordersService.cashRestrictByPatientId(
           apiSchemaData?.customerInfo?.medexUID
         );
