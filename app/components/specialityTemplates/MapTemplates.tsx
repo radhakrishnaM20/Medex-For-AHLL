@@ -121,7 +121,7 @@ export const MapTemplates = () => {
       AssignToTestschema.templateInfo.concat(templateSchema);
       // updatedFormData.push(AssignToTestschema);
       setSelectedTemplates(selectedTemplates => selectedTemplates.concat(AssignToTestschema));
-      console.log(updatedFormData, AssignToTestschema, "selectedTemplates1");
+      console.log( AssignToTestschema, "selectedTemplates1");
     } else {
       let objexistData = selectedTemplates?.filter(
         (items: any) => items?.testId === testId?.testId
@@ -139,21 +139,18 @@ export const MapTemplates = () => {
               setOpen(true);
               setAlertMessage("Item already exists...");
             } else {
-             
-                selectedTemplates?.[idx]?.templateInfo.concat(templateSchema);
-               setSelectedTemplates(selectedTemplates => selectedTemplates);
-              // existItem?.templateInfo?.push(templateSchema);
+                selectedTemplates?.[idx]?.templateInfo.push(templateSchema);
+                // setSelectedTemplates((selectedTemplates) => selectedTemplates);
+              
               alert("Item added");
             }
           }
         });
-        setSelectedTemplates([...selectedTemplates]);
+          setSelectedTemplates([...selectedTemplates]);
         console.log(selectedTemplates, "selectedTemplates2");
       } else {
         AssignToTestschema.departmentInfo = item?.departmentInfo;
-        AssignToTestschema.templateInfo.concat(templateSchema);
-        // updatedFormData.push(AssignToTestschema);
-        // setSelectedTemplates([...updatedFormData]);
+        AssignToTestschema.templateInfo.push(templateSchema);
         setSelectedTemplates(selectedTemplates => selectedTemplates.concat(AssignToTestschema));
         console.log(selectedTemplates, "selectedTemplates3");
       }
