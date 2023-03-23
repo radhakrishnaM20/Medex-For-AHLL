@@ -255,6 +255,41 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.cashRestrictByPatientId}/${patientId}`,
     });
   }
+
+  createTemplate(data: any){
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.createTemplate}`,
+      data
+    });
+  }
+
+  getTemplatesList(filter: any){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplatesList}?${filter}`
+    })
+  }
+  getTemplateByDeptId(deptId : any){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateByDept}?departmentId=${deptId}`
+    })
+  }
+  assignTemplatesToTest(data: any){
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.assignTemplatesToTest}`,
+      data
+    });
+  }
+  getTemplatesByTest(testId: any){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateAssignedToTest}?testId=${testId}`
+    })
+  }
+
 }
   const ordersService = new OrdersService();
 export default ordersService;
