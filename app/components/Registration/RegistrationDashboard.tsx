@@ -1322,8 +1322,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log(schemaData, 'schemaData in edit')
     if (router?.query?.prismUHId) {
       let dob = dateNew(schemaData?.appUserInfo?.dobInEpoch)
-      getAge(dob);
-
+      // getAge(dob);
+      dobInEpochToAge(dob)
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;
       setSearchPincode(selectedAddress.pincode);
@@ -1436,6 +1436,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       } else {
         setInputDisabledGender(true)
       }
+      if(schemaData?.appUserInfo?.ageDay == 0 || schemaData?.appUserInfo?.ageDay == '' || schemaData?.appUserInfo?.ageDay == null || schemaData?.appUserInfo?.ageDay == undefined)
+      {
+        setInputDisabledDOB(false)
+      }else{
+        setInputDisabledDOB(true)
+      }
+      // if(schemaData?.appUserInfo?.ageMonth == 0 || schemaData?.appUserInfo?.ageMonth == '' || )
 
       //setGender(schemaData?.appUserInfo?.gender);
       employerNameId.name = schemaData?.employerInfo?.employerName;
@@ -1459,6 +1466,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         dobInEpoch:
           editStatus === "true" ? schemaData.appUserInfo.dobInEpoch : null,
         age: editStatus === "true" ? schemaData?.appUserInfo?.age : null,
+        ageDay :editStatus === "true" ? schemaData?.appUserInfo?.ageDay : null,
+        ageMonth: editStatus === "true" ? schemaData?.appUserInfo?.ageMonth : null,
+        ageYear : editStatus === "true" ? schemaData?.appUserInfo?.ageMonth : null,
         mobileNumber:
           editStatus === "true" ? schemaData?.appUserInfo?.mobileNumber : null,
         altMobileNumber:
@@ -1705,7 +1715,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
         var oneDay = 1000 * 60 * 60 * 24;
         var diffInMilliseconds = Math.abs(now - birthDate);
-        var diffInDays = Math.floor(diffInMilliseconds / oneDay);
+        var diffInDays = Math.floor(diffInMilliseconds / oneDay) ;
         if (diffInDays <= 90) {
           days = diffInDays;
           months = 0;
@@ -1809,6 +1819,59 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
     }
   }
+
+  const dobInEpochToAge = (dob: any) => {
+    let monthAge:any
+  
+      var currentDate = new Date(dob);
+      if (dob == null || dob == '') {
+        return false;
+      }
+      else {
+  
+        var diffYears = currentDate.getFullYear();
+        var diffMonths = currentDate.getMonth();
+        var diffDays = currentDate.getDate();
+  
+        var now = new Date();
+        var currentYear = now.getFullYear();
+        var currentMonth = now.getMonth();
+        var currentDay = now.getDate();
+  
+  
+        let yearAge = currentYear - diffYears;
+  
+        
+        if (currentMonth >= diffMonths)
+  
+           monthAge = currentMonth - diffMonths;
+        else {
+          yearAge--;
+           monthAge = 12 + currentMonth - diffMonths;
+        }
+  
+  
+        if (currentDay >= diffDays)
+          var dateAge = currentDay - diffDays;
+        else {
+          monthAge--;
+          var dateAge = 31 + currentDay - diffDays;
+  
+          if (monthAge < 0) {
+            yearAge--;
+          }
+   
+        }
+        setAgeYear(yearAge)
+        setAgeMonth(monthAge)
+        setAgeDay(dateAge)
+        let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+          monthAge == -1 ? 11 : monthAge 
+        }Maths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      return age;
+  
+      }
+    }
 
   console.log(isThreeYearsOlder, 'isThreeYearsOlder')
   console.log(ageYear, ageMonth, ageDay, "CONSOLE.LOG")
@@ -3891,7 +3954,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age is years"
-                                    disabled={disabled ? disabled : true, isDateAuthentic}
+                                    disabled={disabled || isDateAuthentic}
                                     max={new Date()}
                                     id="age"
                                     onChange={(e: any) => {
@@ -3936,7 +3999,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={disabled ? disabled : true, isDateAuthentic}
+                                      disabled={disabled || isDateAuthentic}
 
                                       onChange={(e) => {
                                         AgeValidationFunForBabyMonth(e)
@@ -3976,7 +4039,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     <input
                                       {...field}
                                       type="text"
-                                      disabled={disabled ? disabled : true, isDateAuthentic}
+                                      disabled={disabled || isDateAuthentic}
                                       name="age"
                                       maxLength={2}
                                       placeholder="Age in Days"

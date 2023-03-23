@@ -39,9 +39,7 @@ const PrintAllPackageCorporate = () => {
         authToken
       )
       .then((response: any) => {
-        console.log(response, `paymentlist`);
         setOrdersData(response?.data?.order);
-        console.log(ordersData, "cashPdfDatacashPdfData");
       })
       .catch((err) => {
         console.log(err);
@@ -50,7 +48,6 @@ const PrintAllPackageCorporate = () => {
     const data = ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
-        console.log(response?.data?.invoice, "invoice data1");
         setInvoiceData(response?.data?.invoice);
       })
       .catch((err) => {
@@ -60,15 +57,12 @@ const PrintAllPackageCorporate = () => {
     iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
       .then((headerLogoPref: any) => {
-        console.log("headerlogores", headerLogoPref);
         setHeadePref(headerLogoPref);
       })
       .catch((err) => {
         console.log(err);
       });
   }, []);
-  console.log(authToken, orderId, "isthisorderIdandauthtokencoming");
-  console.log(ordersData, "loggedInUser");
 
   const getAgeFromEpoch = (dob: any) => {
     let monthAge: any;
@@ -123,7 +117,7 @@ const PrintAllPackageCorporate = () => {
       <div className="border border-secondary-800"></div>
       <div className="p-6 pt-6">
         <div className="p-2 border-2 border-secondary-700">
-          <div className="flex justify-between">
+          {/* <div className="flex justify-between">
             <div className="flex gap-1">
               <div className="">
                 <div className="font-semibold text-xs font-serif">Name</div>
@@ -189,6 +183,8 @@ const PrintAllPackageCorporate = () => {
                   OP No.
                 </div>
 
+                <div className="font-serif font-semibold text-xs">OP No.</div>
+
                 <div className="font-serif font-semibold text-xs">Bill No.</div>
                 <div className="font-serif font-semibold text-xs">Date</div>
               </div>
@@ -211,7 +207,7 @@ const PrintAllPackageCorporate = () => {
                       value={ordersData?.customerInfo?.appUserDisplayId}
                     />
                   </div>
-                </div> */}
+                </div> 
                 <div className="text-xs font-serif">
                   {ordersData?.customerInfo?.opNumer
                     ? ordersData?.customerInfo?.opNumer
@@ -231,16 +227,126 @@ const PrintAllPackageCorporate = () => {
                 </div>
               </div>
             </div>
+          </div> */}
+          <div className="grid grid-cols-3 divide-x divide-gray-900">
+            <div className="col-span-2">
+              <div className="flex justify-between">
+                <div className="flex">
+                  <div className="">
+                    <div className="font-semibold text-xs font-serif">Name</div>
+                    <div className="font-serif font-semibold text-xs">
+                      Address
+                    </div>
+                    <div className="font-serif font-semibold text-xs">plan</div>
+                  </div>
+                  <div className="">
+                    <div className="font-serif font-semibold text-xs pl-2">
+                      :
+                    </div>
+                    <div className="font-serif font-semibold text-xs pl-2">
+                      :
+                    </div>
+                    <div className="font-serif font-semibold text-xs pl-2">
+                      :
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs capitalize font-serif pl-2">
+                      {ordersData?.customerInfo?.fullName
+                        ? ordersData?.customerInfo?.fullName
+                        : "--"}
+                    </div>
+                    <div className="text-xs capitalize font-serif pl-2">
+                      {ordersData?.customerInfo?.address
+                        ? ordersData?.customerInfo?.address
+                        : "--"}
+                    </div>
+                    <div className="text-xs capitalize font-serif pl-2">
+                      {ordersData?.agreementInfo?.agreementName
+                        ? ordersData?.agreementInfo?.agreementName
+                        : "--"}
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <div className="flex-col mr-6">
+                    <div className="font-serif font-semibold text-xs">
+                      Age :{" "}
+                      <span className="text-xs font-serif">
+                        {" "}
+                        {getAgeFromEpoch(
+                          dateNew(ordersData?.customerInfo?.dobInEpoch)
+                        )
+                          ? getAgeFromEpoch(
+                              dateNew(ordersData?.customerInfo?.dobInEpoch)
+                            )
+                          : "--"}
+                      </span>
+                    </div>
+                    <div className="font-serif font-semibold text-xs">
+                      sex :{" "}
+                      <span className="text-xs font-serif">
+                        {ordersData?.customerInfo?.gender
+                    ? ordersData?.customerInfo?.gender
+                    : "--"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div className="flex pl-4">
+                <div className="font-semibold text-xs font-serif">UHID :</div>
+                <div className="text-xs font-serif">
+                  {ordersData?.customerInfo?.appUserDisplayId
+                    ? ordersData?.customerInfo?.appUserDisplayId
+                    : "--"}
+                </div>
+              </div>
+              <div className="h-4 w-4 scale-50 pl-2">
+                <Barcode
+                      options={"height:30px"}
+                      value={ordersData?.customerInfo?.appUserDisplayId}
+                    />
+              </div>
+              <div className="lg:mt-16 flex pl-4">
+                <div className="font-serif font-semibold text-xs">OP No.</div>
+                <div className="text-xs font-serif">
+                  {ordersData?.customerInfo?.opNumer
+                    ? ordersData?.customerInfo?.opNumer
+                    : "--"}
+                </div>
+              </div>
+              <div className="flex pl-4">
+                <div className="font-serif font-semibold text-xs">Bill No.</div>
+                <div className="text-xs font-ser if">
+                  {invoiceData?.invoiceDisplayId
+                    ? invoiceData?.invoiceDisplayId
+                    : "--"}
+                </div>
+              </div>
+              <div className="flex pl-4">
+                <div className="font-serif font-semibold text-xs">Date</div>
+                <div className="text-xs font-serif">
+                  {ordersData?.openInfo?.openedAt
+                    ? moment
+                        .unix(ordersData?.openInfo?.openedAt)
+                        .format(" MMM Do, YYYY, h:mm A")
+                    : "--"}
+                </div>
+              </div>
+            </div>
           </div>
           {ordersData?.lineItems?.map((item: any, index: number) => (
-              <div>
+            <div key={index}>
+              <div className="flex -mt-4 mb-4">
               <div className="font-serif font-semibold text-xs">
                 Package Name :{" "}
               </div>
               <div className="text-xs lowercase font-serif">
-                {item?.itemName
-                  ? item?.itemName
-                  : "--"}
+                {item?.itemName ? item?.itemName : "--"}
+              </div>
               </div>
               <table className="w-full border-collapse  ">
                 <thead className="p-4 border-t-2 border-b-2 border-gray-800">
@@ -258,7 +364,7 @@ const PrintAllPackageCorporate = () => {
                 </thead>
                 <tbody className="divide-y  divide-onSecondary bg-white">
                     {item?.inclusions?.map((context: any, idx: any) => (
-                             <tr key={index}>
+                             <tr key={idx}>
                              <td className="pt-2   text-xs font-serif text-center">
                                {idx + 1}
                              </td>
