@@ -8,7 +8,7 @@ import EditTemplateModal from "./EditTemplateModal";
 import { DatePicker, Button } from "antd";
 import "antd/dist/antd.css";
 import NProgress from "nprogress";
-import Link from "next/link";
+import { dateNew } from "../Billing/ReUsableFunctions";
 
 const { RangePicker } = DatePicker;
 
@@ -277,7 +277,7 @@ const TemplatesDashboard = () => {
                         {temp?.departmentInfo?.departmentName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                        {temp?.metaInfo?.createdAt}
+                        {temp?.metaInfo?.createdAt ? dateNew(temp?.metaInfo?.createdAt): ""}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
                         <div className="flex">

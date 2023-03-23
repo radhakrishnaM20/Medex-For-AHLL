@@ -267,7 +267,8 @@ class OrdersService {
   getTemplatesList(filter: any){
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplatesList}?${filter}`
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplatesList}`,
+      params:filter
     })
   }
   getTemplateByDeptId(deptId : any){
