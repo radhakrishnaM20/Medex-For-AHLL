@@ -110,23 +110,25 @@ function TestInfo({ radiologyData }: any) {
                     </select>
                   </td>
 
-                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    <select
-                      name=""
-                      id=""
-                      className="z-10 cursor-pointer  bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
-                    >
-                      <option value="Select Template" hidden>
-                        Select Template
-                      </option>
-                      <option value="1">1</option>
-                      <option value="2">2</option>
-                      <option value="3">3</option>
-                    </select>
-                  </td>
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500"></td>
                 </tr>
               </tbody>
             </table>
+          </div>
+          {/* <div className="relative p-4 right-0 border-b border-gray-200"> */}
+          <div className="flex justify-end relative p-4 border-b border-gray-200">
+            <select
+              name=""
+              id=""
+              className="z-10 cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-48 dark:bg-gray-700"
+            >
+              <option value="Select Template" hidden>
+                Select Template
+              </option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+            </select>
           </div>
         </div>
       </div>
