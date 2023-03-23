@@ -215,6 +215,7 @@ export const MapTemplates = () => {
 
   return (
     <div className="w-full h-screen">
+       <h1 className="text-l font-bold pt-2 px-5">Map Templates to Tests</h1>
       <div className="m-4 grid grid-cols-5 gap-4">
         {/* select department */}
         <div className="sm:mt-0 sm:col-span-1 sm:pr-5">

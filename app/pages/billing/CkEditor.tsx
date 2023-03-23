@@ -2,19 +2,25 @@ import React, { useState, useEffect, useRef } from "react";
 import iamService from "../../services/iam.service";
 import ordersService from "../../services/orders.service";
 import { ahllServiceTypes } from "../../models/MedexOrder";
+import Loader from "../../components/Billing/Loader";
 // import "./styles.css";
+
 
 export default function ckEditor() {
   const [editorLoaded, setEditorLoaded] = useState(false);
   const [data1, setData1] = useState<any>("");
   const [templateName, setTemplateName] = useState("");
   const [departmentInfo, setdepartmentInfo] = useState({})
+  const [facilityList, setFacilityList] = useState([])
 
   // let departmentName = "";
 
   useEffect(() => {
     setEditorLoaded(true);
+    getFacilityList()
+
   }, []);
+
   const editorRef: any = useRef();
   const { CKEditor, ClassicEditor } = editorRef.current || {};
 
@@ -26,6 +32,12 @@ export default function ckEditor() {
     setData1("");
     setTemplateName("");
   }, []);
+
+  const getFacilityList = () => {
+    
+    iamService.getFacilities().then((list: any) => (setFacilityList(list?.data?.facilities)))
+  }
+
 
   const serviceTypeHandler = (e : any) => {
     // departmentName = e.target.value
@@ -40,6 +52,10 @@ export default function ckEditor() {
       deptInfo.departmentId = ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION
      }
     setdepartmentInfo(deptInfo)
+  }
+
+  const facilitySelectionHandler = (e: any) => {
+
   }
 
   const submitHandler = async () => {
@@ -64,12 +80,15 @@ export default function ckEditor() {
     setTemplateName("")
   };
 
+  console.log("facilitylisttttt", facilityList)
+
+
 
   return (
     <div className="w-full h-screen">
-      <h1 className="text-center text-xl pt-2">Create Template</h1>
+      <h1 className="text-l font-bold pt-2 px-5">Create Template</h1>
       <div>
-        <div className="m-4 grid grid-cols-3 gap-4">
+        <div className="m-4 grid grid-cols-4 gap-3">
         
           {/* drop-down to select department type */}
          
@@ -101,6 +120,23 @@ export default function ckEditor() {
             m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none
             "
           />
+          </div>
+
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+              {/* <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                Filter By Status
+              </label> */}
+              <select
+                onChange={(e) => facilitySelectionHandler(e)}
+                className="max-w-lg h-30 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                // value={departmentName}
+                // multiple
+              >
+                <option value="">Selecte Facility</option>
+                {facilityList?.map((facility: any) => 
+                (<option value={facility?.facilityId}>{facility?.facilityName}</option>))}
+                
+              </select>
           </div>
           
           {/* Submit button */}
