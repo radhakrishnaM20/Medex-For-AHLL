@@ -391,13 +391,15 @@ function LabSampleCollection() {
     const res = await iamService.getPreferenceByPreferenceType(
       "PHLEBO_CONCENT_FORM"
     );
+
+    console.log(res?.preferenceInfo?.template, "sampledata in consent");
+
     setConsentTemplate(res?.preferenceInfo?.template);
   };
 
   // let signurl=consentTemplate.document.getElementById('sig-dataUrl').innerHTML;
 
   // console.log(schemaData?.appUserInfo,signatureURL, "schema data ")
-  console.log(consentSample, "sampledata in consent");
 
   const data: any = {
     customerName: consentSample?.customerInfo?.fullName,
