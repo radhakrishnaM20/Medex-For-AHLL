@@ -735,7 +735,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                     {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? (
                       <div className="text-xs text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
-                        Sponsored Amount
+                        Corporate Due
                       </div>
                     ) : null}
                     {ordersData?.orderType ===
@@ -754,7 +754,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         Patient Payment
                       </div>
                     ) : null}
-                    {localTotalPaidAmount - localTotalPaidAmount ? (
+                    {ordersData?.orderType ===
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
                       <div className="text-xs text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                         Patient Due
                       </div>
@@ -777,36 +778,42 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         :
                       </div>
                     ) : null}
+                    {ordersData?.orderType ===
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                      <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
+                        :
+                      </div> ) : null}
                   </div>
                   <div>
                     <div className="text-xs text-right font-serif text-gray-600 ml-4">
                       {invoiceData?.totalAmount
                         ? invoiceData?.totalAmount
-                        : "--"}
+                        : "--"}tm
                     </div>
-                    {(ApiData?.payments || invoiceData?.payments && (ordersData?.orderType !==
-                    MedexOrderType.CORPORATE_AGREEMENT )) ? (
+                    {(ordersData?.orderType !==
+                    MedexOrderType.CORPORATE_AGREEMENT ) && (ApiData?.payments || invoiceData?.payments) ? (
                       <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                        {invoiceData?.totalAmount - localTotalPaidAmount}
+                        {invoiceData?.totalAmount - localTotalPaidAmount}dis
                       </div>
                     ) : null}   
                     {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? (
                       <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                        {invoiceData?.totalAmount - localTotalPaidAmount}
+                        {invoiceData?.totalAmount - localTotalPaidAmount}sm
                       </div>
                     ) : null}
                     {ApiData?.payments || invoiceData?.payments ? (
                       <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                        {localTotalPaidAmount ? localTotalPaidAmount : "--"}
+                        {localTotalPaidAmount ? localTotalPaidAmount : "--"}up
                       </div>
                     ) : null}
                     {ApiData?.payments || invoiceData?.payments ? (
                       <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                        {localTotalPaidAmount ? localTotalPaidAmount : "--"}
+                        {localTotalPaidAmount ? localTotalPaidAmount : "--"}paip
                       </div>
                     ) : null}
-                    {localTotalPaidAmount - localTotalPaidAmount ? (
+                    {ordersData?.orderType ===
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
                       <div className="text-xs text-right font-serif text-gray-600 ml-4">
                         {localTotalPaidAmount - localTotalPaidAmount}
                       </div>
