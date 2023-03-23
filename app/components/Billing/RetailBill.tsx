@@ -2070,8 +2070,8 @@ const RetailBill = () => {
 
     let discountApplicableInfo = {
       isDiscountApplicable: items?.sku?.isDiscountApplicable,
-      discountType: "",
-      discount: "",
+      discountType: DiscountType.PERCENTAGE,
+      discount: items?.sku?.discountPercent ? items?.sku?.discountPercent :0,
     };
 
     if (!itemStatus) {
@@ -2420,10 +2420,11 @@ const RetailBill = () => {
       if (apiSchemaData?.discountInfo?.planId && apiSchemaData?.discountInfo?.planCategory == DiscountApplyingAs.DiscretionaryDiscount) {
         apiSchemaData.rateCardInfo.rateCardName = items?.rateCardName;
         apiSchemaData.rateCardInfo.rateCardId = items?.rateCardId;
+        console.log(items,'item after discretionary')
         console.log('step 6 calling in onItemSelected')
         console.log(apiSchemaData, 'setting api of order 10')
         setApiSchemaData(apiSchemaData);
-        tableItemData.push(lineItemsSchema);
+        // tableItemData.push(lineItemsSchema);
       } else if (
         apiSchemaData?.discountInfo?.planId ||
         (apiSchemaData?.discountInfo?.planId &&
