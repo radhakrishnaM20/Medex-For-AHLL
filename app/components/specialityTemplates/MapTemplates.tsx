@@ -37,8 +37,8 @@ export const MapTemplates = () => {
   };
 
   const serviceTypeHandler = async (e: any) => {
-    setSkuList((objskus) => []);
-    setTemplateByDeptId((objTemplates) => []);
+    setSkuList(skuList => []);
+    setTemplateByDeptId(templateBydeptId => []);
     deptInfo.departmentName = e.target.value;
     if (e.target.value === "radiology") {
       deptInfo.departmentId = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
