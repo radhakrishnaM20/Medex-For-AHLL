@@ -278,7 +278,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               />
             </div>          
           <div className=" text-center ml-8">
-            <div className="font-black text-2xl pt-8 underline underline-offset-8 decoration-4  font-serif">
+            <div className="font-black text-xl pt-8 underline underline-offset-8 decoration-4  font-serif">
               Receipt
             </div>
           </div>
@@ -305,12 +305,9 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   <div className="font-serif font-semibold  text-xs">
                     Rate Plan :
                   </div>
-                  {cashPdfData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
                     <div className="font-serif font-semibold  text-xs">
                       Sponsor :
                     </div>
-                  ) : null}
                 </div>
                
                 <div className="ml-6">
@@ -362,14 +359,11 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                       : cashPdfData?.lineItems?.[1]?.rateCardInfo?.rateCardName || "--"
                       }
                   </div>
-                  {cashPdfData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
                     <div className="text-xs  font-serif">
                       {cashPdfData?.employerInfo?.employerName
                         ? cashPdfData?.employerInfo?.employerName
                         : "--"}
                     </div>
-                  ) : null}
                 </div>
               </div>
               <div className=" flex gap-2">
@@ -563,7 +557,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           <div>
             {" "}
             <Markup
-              className="text-[10px]"
+              className="text-[9px]"
               content={footerContentPref?.preferenceInfo?.footer}
             />
           </div>
