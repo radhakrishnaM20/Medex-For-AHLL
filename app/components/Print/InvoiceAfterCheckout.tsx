@@ -480,7 +480,7 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                   {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
                   <th className="text-right font-semibold text-xs font-serif">
-                    Discount Amount
+                    Discount 
                   </th>
                   )}
                   {ordersData?.orderType ===
@@ -489,11 +489,11 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                         scope="col"
                         className="text-right font-semibold text-xs font-serif"
                       >
-                        Sponsored Amount (Percent)
+                        Sponsored (%)
                       </th>
                     ) : null}
                   <th className="text-right font-semibold text-xs font-serif">
-                    Tax Amount
+                    Tax Amt
                   </th>
                   {/* {invoiceData?.lineItems?.taxGroup?.taxes?.map((taxItem: any, index: number) => (
                       <th className="pl-3 font-semibold text-xs font-serif">
@@ -766,7 +766,8 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                         : "--"}
                     </div>
                  {console.log(ApiData,invoiceData,'data for rederint')}
-                      {ApiData?.payments || invoiceData?.payments ?(
+                      {(ApiData?.payments || invoiceData?.payments && (ordersData?.orderType !==
+                      MedexOrderType.CORPORATE_AGREEMENT )) ?(
                     <div className="text-xs text-right font-serif text-gray-600 ml-4">
                       {invoiceData?.totalAmount - localTotalPaidAmount}
                     </div>

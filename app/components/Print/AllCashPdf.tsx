@@ -619,7 +619,7 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
           <div>
             {" "}
             <Markup
-              className="text-[10px]"
+              className="text-[9px]"
               content={footerContentPref?.preferenceInfo?.footer}
             />
           </div>
