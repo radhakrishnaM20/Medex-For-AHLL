@@ -97,9 +97,7 @@ const PrintAllPackageCorporate = () => {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}`;
       return age;
     }
   };
@@ -125,13 +123,13 @@ const PrintAllPackageCorporate = () => {
                 <div className="font-semibold text-xs font-serif">Name</div>
 
                 <div className="font-serif font-semibold text-xs">Address</div>
-
-                <div className="font-serif font-semibold text-xs">plan</div>
+ 
+                <div className="font-serif font-semibold text-xs">Plan</div>
               </div>
               <div className="">
-                <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
               </div>
               <div>
                 <div className="text-xs capitalize font-serif">
@@ -157,8 +155,8 @@ const PrintAllPackageCorporate = () => {
                 <div className="font-serif font-semibold text-xs">sex</div>
               </div>
               <div>
-                <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
               </div>
               <div>
                 <div className="text-xs font-serif">
@@ -181,13 +179,8 @@ const PrintAllPackageCorporate = () => {
             <div className=" flex gap-1">
               <div className="">
                 <div className="font-semibold text-xs font-serif">UHID</div>
-                <div className="flex-col p-0">
-                  <div className="  h-16 w-16  scale-50  ">
-                    <Barcode
-                      options={"height:30px"}
-                      value={ordersData?.customerInfo?.appUserDisplayId}
-                    />
-                  </div>
+                <div className="font-serif font-semibold text-xs">
+                  OP No.
                 </div>
 
                 <div className="font-serif font-semibold text-xs">OP No.</div>
@@ -196,10 +189,10 @@ const PrintAllPackageCorporate = () => {
                 <div className="font-serif font-semibold text-xs">Date</div>
               </div>
               <div className="">
-                <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
               </div>
               <div>
                 <div className="text-xs font-serif">
@@ -207,7 +200,14 @@ const PrintAllPackageCorporate = () => {
                     ? ordersData?.customerInfo?.appUserDisplayId
                     : "--"}
                 </div>
-
+                {/* <div className="flex-col p-0">
+                  <div className="  h-4 w-4  scale-50  ">
+                    <Barcode
+                      options={"height:30px"}
+                      value={ordersData?.customerInfo?.appUserDisplayId}
+                    />
+                  </div>
+                </div> */}
                 <div className="text-xs font-serif">
                   {ordersData?.customerInfo?.opNumer
                     ? ordersData?.customerInfo?.opNumer
@@ -348,13 +348,13 @@ const PrintAllPackageCorporate = () => {
                 {item?.itemName ? item?.itemName : "--"}
               </div>
               </div>
-              <table className="w-full">
+              <table className="w-full border-collapse  ">
                 <thead className="p-4 border-t-2 border-b-2 border-gray-800">
                   <tr>
-                    <th className="font-semibold font-serif text-xs pt-1">
+                    <th className="font-semibold  font-serif text-xs pt-1">
                       Sno.
                     </th>
-                    <th className="font-semibold font-serif text-xs pt-1">
+                    <th className="font-semibold  font-serif text-xs pt-1">
                       Service Type/Service Name
                     </th>
                     <th className="font-semibold font-serif text-xs pt-1">
@@ -362,25 +362,26 @@ const PrintAllPackageCorporate = () => {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-onSecondary bg-white">
-                  {item?.inclusions?.map((context: any, idx: any) => (
-                    <tr key={index}>
-                      <td className="pt-3 text-xs font-serif text-center">
-                        {idx + 1}
-                      </td>
-                      <td className="pt-3 text-xs font-serif text-center">
-                        {context?.itemName ? context?.itemName : "--"}
-                      </td>
-                      <td className="pt-3 text-xs font-serif text-center">
-                        {context?.departmentInfo?.departmentName
-                          ? context?.departmentInfo?.departmentName
-                          : "--"}
-                      </td>
-                      <td className="pt-3 text-xs font-serif text-center">
-                        <input type="checkbox" />
-                      </td>
-                    </tr>
-                  ))}
+                <tbody className="divide-y  divide-onSecondary bg-white">
+                    {item?.inclusions?.map((context: any, idx: any) => (
+                             <tr key={idx}>
+                             <td className="pt-2   text-xs font-serif text-center">
+                               {idx + 1}
+                             </td>
+                             
+                             <td className="pt-2  text-xs font-serif text-center">
+                               {context?.itemName? context?.itemName : "--"}
+                             </td>
+                             <td className="pt-2  text-xs font-serif text-center">
+                               {context?.departmentInfo?.departmentName
+                                 ? context?.departmentInfo?.departmentName
+                                 : "--"}
+                             </td>
+                             <td className="pt-2 text-xs font-serif text-center">
+                            <input type="checkbox"/>
+                          </td>
+                           </tr>
+                    ))}
                 </tbody>
               </table>
             </div>
