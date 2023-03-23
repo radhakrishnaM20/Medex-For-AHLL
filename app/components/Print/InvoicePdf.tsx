@@ -297,28 +297,38 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                 <div className="font-serif break-after-column font-semibold text-xs">
                   Address
                 </div>
-                {ordersData?.orderType ===
-                MedexOrderType.CORPORATE_AGREEMENT ? (
-                  <div className="font-serif break-all font-semibold text-xs">
-                    Employer
-                  </div>
-                ) : null}
                 <div className="font-serif break-all font-semibold text-xs">
                   UHID
                 </div>
-              </div>
-              <div>
-                <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs">:</div>
                 {ordersData?.orderType ===
                 MedexOrderType.CORPORATE_AGREEMENT ? (
-                  <div>:</div>
+                  <div className="font-serif break-all font-semibold text-xs">
+                    Corporate
+                  </div>
                 ) : null}
-                <div className="font-serif break-all font-semibold text-xs">
+                   {ordersData?.orderType ===
+                MedexOrderType.CORPORATE_AGREEMENT ? (
+                  <div className="font-serif break-all font-semibold text-xs">
+                    Plan
+                  </div>
+                ) : null}
+              </div>
+              <div>
+                <div className="font-serif text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
+                <div className="font-serif  text-xs">
                   :
                 </div>
+                {ordersData?.orderType ===
+                MedexOrderType.CORPORATE_AGREEMENT ? (
+                  <div className="font-serif text-xs">:</div>
+                ) : null}
+                {ordersData?.orderType ===
+                MedexOrderType.CORPORATE_AGREEMENT ? (
+                  <div className="font-serif text-xs">:</div>
+                ) : null}
               </div>
               <div>
                 <div className="text-xs break-all capitalize font-serif">
@@ -350,6 +360,12 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                     ? invoiceData?.customerInfo?.address
                     : "--"}
                 </div>
+                
+                <div className="text-xs  font-serif">
+                  {invoiceData?.customerInfo?.appUserDisplayId
+                    ? invoiceData?.customerInfo?.appUserDisplayId
+                    : "--"}
+                </div>
                 {ordersData?.orderType ===
                 MedexOrderType.CORPORATE_AGREEMENT ? (
                   <div className="text-xs  font-serif">
@@ -358,11 +374,14 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                       : "--"}
                   </div>
                 ) : null}
-                <div className="text-xs  font-serif">
-                  {invoiceData?.customerInfo?.appUserDisplayId
-                    ? invoiceData?.customerInfo?.appUserDisplayId
-                    : "--"}
-                </div>
+                {ordersData?.orderType ===
+                MedexOrderType.CORPORATE_AGREEMENT ? (
+                  <div className="text-xs break-all normal-case font-serif">
+                    {ordersData?.lineItems?.[0]?.agreementInfo?.aggrementName
+                      ? ordersData?.lineItems?.[0]?.agreementInfo?.aggrementName
+                      : "--"}
+                  </div>
+                ) : null}
               </div>
             </div>
             <div className=" flex gap-2">
@@ -383,12 +402,12 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                 </div>
               </div>
               <div>
-                <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
               </div>
               <div>
                 <div className="text-xs font-serif">
@@ -463,7 +482,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                       scope="col"
                       className="  text-right font-semibold text-xs font-serif"
                     >
-                      Sponsored Amount(%)
+                      Sponsored Amt(%)
                     </th>
                   ) : null}
                   <th className="  text-right font-semibold text-xs font-serif">
