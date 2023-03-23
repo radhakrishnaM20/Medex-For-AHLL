@@ -86,7 +86,24 @@ const actions = [
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
     value: "sample_transfer",
+  },
+  {
+    icon: ReceiptRefundIcon,
+    name: "Radiology Dashboard",
+    href: "/Radiology/radilogyDashboard",
+    iconForeground: "text-indigo-700",
+    iconBackground: "bg-indigo-50",
+    value: "radiologyDashboard",
+  },
+  {
+    icon: ShoppingCartIcon,
+    name: "Radiology Reports",
+    href: "/Radiology/radiologyReports",
+    iconForeground: "text-sky-700",
+    iconBackground: "bg-sky-50",
+    value: "radiologyReports",
   }
+
 ];
 
 const secondaryActions = [
