@@ -230,6 +230,11 @@ const CheckoutPrint = ({}: any) => {
   const classNameForPrint = "pt-3 text-center pl-5 text-xs font-serif";
   const classNameForDownload = "pt-3 text-left pl-5 text-xs font-serif";
 
+  function isFloat(n : any){
+    return Number(n) === n && n % 1 !== 0;
+}
+
+
   return (
     <>
       <div className="m-2 pl-3 bg-white">
@@ -254,7 +259,7 @@ const CheckoutPrint = ({}: any) => {
         <div className="border border-gray-900"></div>
         <div className="flex flex-col">
           <div className="flex-col ">
-            <div className="absolute  h-4 w-4  scale-50">
+            <div className="  h-4 w-4  scale-50">
               <Barcode
                 option={"height:50"}
                 value={paymentsData?.customerInfo?.appUserDisplayId}
@@ -466,9 +471,9 @@ const CheckoutPrint = ({}: any) => {
                       </tr>
                       <tr>
                         <td className="text-right font-serif text-xs">
-                          {item?.paymentAmount / 100
-                            ? item?.paymentAmount / 100
-                            : "--"}
+                          {isFloat(item?.paymentAmount / 100)
+                            ? Math.floor(item?.paymentAmount / 100)
+                            :(item?.paymentAmount / 100) + ".00" ||  "0.00"}
                         </td>
                         {console.log(
                           moment.unix(paymentsInTenMins).format("mm "),
@@ -522,18 +527,18 @@ const CheckoutPrint = ({}: any) => {
               </div>
               <div className="">
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                  {paymentsData?.totalAmount ? paymentsData?.totalAmount : "--"}
+                  {isFloat(paymentsData?.totalAmount) ? Math.floor(paymentsData?.totalAmount) : (paymentsData?.totalAmount) + ".00" || "0.00"}
                 </div>
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                    {paymentsData?.totalAfterDiscount ? paymentsData?.totalAfterDiscount : "--"}
+                    {isFloat(paymentsData?.totalAfterDiscount) ? Math.floor(paymentsData?.totalAfterDiscount) : (paymentsData?.totalAfterDiscount) + ".00" || "0.00"}
                   </div>
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                  {localTotalPaidAmount ? localTotalPaidAmount : "--"}
+                  {isFloat(localTotalPaidAmount) ? Math.floor(localTotalPaidAmount) : (localTotalPaidAmount)+ ".00" || "0.00"}
                 </div>
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                  {paymentsData?.totalAfterDiscount - localTotalPaidAmount
-                    ? paymentsData?.totalAfterDiscount - localTotalPaidAmount
-                    : "--"}
+                  {isFloat(paymentsData?.totalAfterDiscount - localTotalPaidAmount)
+                    ? Math.floor(paymentsData?.totalAfterDiscount - localTotalPaidAmount)
+                    : (paymentsData?.totalAfterDiscount - localTotalPaidAmount) + ".00" ||  "0.00"}
                 </div>
               </div>
             </div>
