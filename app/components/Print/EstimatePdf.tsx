@@ -373,13 +373,13 @@ console.log(estimateData,`estimateData`)
                   <th className=" text-right font-semibold text-xs font-serif">
                     Unit Price
                   </th>
-                  <th className=" font-semibold text-xs font-serif">
-                    Quatity
+                  <th className="text-right font-semibold text-xs font-serif">
+                    Qty
                   </th>
                   {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
                   <th className=" text-right font-semibold text-xs font-serif">
-                    Discount Amount
+                    Discount Amt
                   </th>
                   )}
                   {estimateData?.orderType ===
@@ -388,7 +388,7 @@ console.log(estimateData,`estimateData`)
                         scope="col"
                         className="text-right font-semibold text-xs font-serif"
                       >
-                        Sponsored Amount (Percent)
+                        Sponsored Amt (%)
                       </th>
                     ) : null}
                   <th className=" text-right font-semibold text-xs font-serif">
@@ -421,7 +421,7 @@ console.log(estimateData,`estimateData`)
                     <td className="pt-3 text-right text-xs font-serif">
                       {item?.unitPrice ? item?.unitPrice : "--"}
                     </td>
-                    <td className="pt-3 text-center text-xs font-serif">
+                    <td className="pt-3 text-right text-xs font-serif">
                       {item?.quantity ? item?.quantity : "--"}
                     </td>
                   
@@ -634,7 +634,7 @@ console.log(estimateData,`estimateData`)
           <div className="font-semibold text-md text-gray-900 font-serif pt-4"></div>
           <div>
             <Markup
-              className="text-[10px]"
+              className="text-[9px]"
               content={footerContentPref?.preferenceInfo?.footer}
             />
           </div>
