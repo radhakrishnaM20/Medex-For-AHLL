@@ -2069,10 +2069,12 @@ const RetailBill = () => {
       : null;
 
     let discountApplicableInfo = {
-      isDiscountApplicable: items?.sku?.isDiscountApplicable,
+      isDiscountApplicable: items?.sku?.isDiscountApplicable ? items?.sku?.isDiscountApplicable : false,
       discountType: DiscountType.PERCENTAGE,
       discount: items?.sku?.discountPercent ? items?.sku?.discountPercent :0,
     };
+
+    console.log(discountApplicableInfo,'discountApplicableInfo 1')
 
     if (!itemStatus) {
 
@@ -2416,8 +2418,8 @@ const RetailBill = () => {
       // };
       setConsultationData({});
       console.log(apiSchemaData?.discountInfo?.planId && apiSchemaData?.discountInfo?.planCategory == DiscountApplyingAs.DiscretionaryDiscount, 'checking status"');
-
-      if (apiSchemaData?.discountInfo?.planId && apiSchemaData?.discountInfo?.planCategory == DiscountApplyingAs.DiscretionaryDiscount) {
+      console.log(discountApplicableInfo?.isDiscountApplicable,'discountApplicableInfo?.isDiscountApplicable')
+      if (apiSchemaData?.discountInfo?.planId && apiSchemaData?.discountInfo?.planCategory == DiscountApplyingAs.DiscretionaryDiscount && discountApplicableInfo?.isDiscountApplicable) {
         apiSchemaData.rateCardInfo.rateCardName = items?.rateCardName;
         apiSchemaData.rateCardInfo.rateCardId = items?.rateCardId;
         console.log(items,'item after discretionary')
@@ -2426,12 +2428,12 @@ const RetailBill = () => {
         setApiSchemaData(apiSchemaData);
         // tableItemData.push(lineItemsSchema);
       } else if (
-        apiSchemaData?.discountInfo?.planId ||
+        (apiSchemaData?.discountInfo?.planId && discountApplicableInfo?.isDiscountApplicable )||
         (apiSchemaData?.discountInfo?.planId &&
           apiSchemaData?.discountInfo?.discountInfo?.discountType ==
           DiscountType.RUPEE &&
           apiSchemaData?.discountInfo?.discountInfo?.discountValue <
-          items?.sku?.skuPrice)
+          items?.sku?.skuPrice && discountApplicableInfo?.isDiscountApplicable) 
       ) {
         (discountApplicableInfo.discountType =
           apiSchemaData?.discountInfo?.discountInfo?.discountType),
@@ -2449,10 +2451,10 @@ const RetailBill = () => {
           100;
       } else if (!apiSchemaData?.discountInfo?.planId) {
         (discountApplicableInfo.discountType = DiscountType.PERCENTAGE),
-          (discountApplicableInfo.discount = items?.sku?.discountPercent);
+          (discountApplicableInfo.discount = items?.sku?.discountPercent ? items?.sku?.discountPercent : 0);
       }
       if (
-        apiSchemaData?.discountInfo?.planId &&
+        apiSchemaData?.discountInfo?.planId && discountApplicableInfo?.isDiscountApplicable &&
         apiSchemaData?.discountInfo?.discountInfo?.discountType ==
         DiscountType.RUPEE &&
         apiSchemaData?.discountInfo?.discountInfo?.discountValue >
@@ -2473,11 +2475,11 @@ const RetailBill = () => {
 
       if (
         apiSchemaData?.discountInfo?.planId &&
-        apiSchemaData?.discountInfo?.discountStatus == !DiscountStatus.rejected
+        apiSchemaData?.discountInfo?.discountStatus == !DiscountStatus.rejected && discountApplicableInfo?.isDiscountApplicable
       ) {
         if (
           apiSchemaData?.discountInfo?.discountInfo?.discountType ===
-          DiscountType.PERCENTAGE
+          DiscountType.PERCENTAGE 
         ) {
           lineItemsSchema.discountInfo.discountType =
             apiSchemaData?.discountInfo?.discountInfo?.discountType;
@@ -2492,7 +2494,7 @@ const RetailBill = () => {
           // if(lineItemsSchema.priceAfterDiscount<0){lineItemsSchema.priceAfterDiscount=0}
         } else if (
           apiSchemaData?.discountInfo?.discountInfo?.discountType ===
-          DiscountType.RUPEE
+          DiscountType.RUPEE 
         ) {
           console.log(
             apiSchemaData?.discountInfo?.discountInfo?.discount,
@@ -2519,6 +2521,7 @@ const RetailBill = () => {
       apiSchemaData.rateCardInfo.rateCardName = items?.rateCardName;
       apiSchemaData.rateCardInfo.rateCardId = items?.rateCardId;
       console.log('step 7 calling in onItemSelected')
+      console.log(lineItemsSchema,'lineItemsSchema after adding')
       console.log(apiSchemaData, 'setting api of order 11')
       setApiSchemaData(apiSchemaData);
       tableItemData.push(lineItemsSchema);
@@ -2526,6 +2529,8 @@ const RetailBill = () => {
     setTableItemData([...tableItemData]);
     return tableItemData;
   };
+
+
 
   const orderData = async (objOrderId) => {
     const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
