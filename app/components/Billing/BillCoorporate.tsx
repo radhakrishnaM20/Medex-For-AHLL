@@ -32,6 +32,7 @@ const BillInfo = ({
   const [agreementData, setAgreementData] = useState("");
   const [loading, setLoading] = useState(false);
   const [agreementPackages, setAgreementPackages] = useState([]);
+  const [loader,setLoader]=useState(false)
 
   const getItemsOfRateCard = async (employerId: any) => {
     setBillInstructions();
@@ -50,6 +51,26 @@ const BillInfo = ({
     setDocumentsRequired(false);
   }, [apiData?.employerInfo?.employerId]);
 
+  useEffect(()=>{
+    getAgreementsAfterSaveAsDraft()
+  },[apiData?.agreementInfo?.agreementId])
+
+  const getAgreementsAfterSaveAsDraft=async()=>{
+    setLoader(true)
+    const agreement=apiData?.agreementInfo
+    console.log(agreement?.agreementId,' apiData?.agreementapiData?.agreement')
+    
+    if(agreementPackages.length<1 && apiData?.status==MedexOrderStatus.OPEN){   
+      const agreementData=await sponsorsService.getPackagesByAgreementId(
+          agreement?.agreementId
+        );
+        console.log(agreementData?.data?.agreement,apiData?.agreementInfo,'agreementPackages ')
+        setAgreementPackages(agreementData?.data?.agreement);
+    }
+    setLoader(false)
+
+  }
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -64,6 +85,7 @@ const BillInfo = ({
   );
 
   const agreementSelectionhandler = async (agreement: any) => {
+    setLoader(true)
     setDocumentsRequired(false);
     console.log(agreement, "agreement info for displq");
     setAgreementData("");
@@ -83,6 +105,7 @@ const BillInfo = ({
         ? agreement?.billingInstructions
         : agreement?.instructionsForBilling
     );
+
     const getPackages = await sponsorsService.getPackagesByAgreementId(
       agreement?.agreementId
     );
@@ -93,6 +116,7 @@ const BillInfo = ({
     };
 
     setAgreementPackages(getPackages?.data?.agreement);
+    setLoader(false)
   };
   console.log(billInstructions, `documentsRequired`);
 
@@ -590,7 +614,8 @@ const BillInfo = ({
                 Add Package
               </label>
               {/*<dt className="text-sm font-medium text-gray-500">Select an Agreement</dt>*/}
-              <div className="sm:col-span-3 items-center text-sm text-secondary-900">
+              <div className="sm:col-span-3 items-center text-sm text-secondary-900 ">
+
                 <MedexCombobox
                   array={agreementPackages}
                   idKey="packageId"
@@ -598,7 +623,15 @@ const BillInfo = ({
                   onSelect={packageSelectionhandler}
                   clearOnSelection={true}
                 />
+               
               </div>
+              <div className="mb-6 mr-20">
+                  {loader ? 
+                  <Loader />
+                  :null
+                  
+                }
+                </div>
             </div>
           </div>
         ) : null}

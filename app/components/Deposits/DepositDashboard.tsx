@@ -78,7 +78,7 @@ function DepositDashboard() {
         </div>
 
         {loading && <Loader />}
-        <div className="flex flex-col max-h-[48.5rem] overflow-y-auto scrollbar-hide ">
+        <div className="flex flex-col max-h-[48.5rem] overflow-y-scroll scrollbar-hide ">
           <div>
             <div className="-my-2 overflow-x-auto mb-5">
               <div className="inline-block min-w-full py-2 align-middle md:px-1">
