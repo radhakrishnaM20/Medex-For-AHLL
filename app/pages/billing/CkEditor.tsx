@@ -28,9 +28,6 @@ export default function ckEditor() {
     getFacilityList();
   }, []);
 
-  useEffect(() => {
-    console.log("facilities added", selectedFacilityList);
-  }, [selectedFacilityList]);
   const editorRef: any = useRef();
   const { CKEditor, ClassicEditor } = editorRef.current || {};
 
@@ -46,7 +43,9 @@ export default function ckEditor() {
   const getFacilityList = () => {
     iamService
       .getFacilities()
-      .then((list: any) => setFacilityList(list?.data?.facilities));
+      .then((list: any) => setFacilityList(facilityList => list?.data?.facilities));
+    
+    
   };
 
   const serviceTypeHandler = (e: any) => {
@@ -68,7 +67,11 @@ export default function ckEditor() {
   const facilitySelectionHandler = (item: any) => {
     if (selectedFacilityList.length === 0) {
       console.log("check selected facility", item);
-      setSelectedFacilityList(selectedFacilityList => selectedFacilityList.concat(item));
+      const facilityInfo = {
+        facilityId : item?.facilityId,
+        facilityName : item?.facilityName
+      }
+      setSelectedFacilityList(selectedFacilityList => selectedFacilityList.concat(facilityInfo));
     } else {
       const facilityexists = selectedFacilityList?.filter(
         (facility: any) => facility?.facilityId === item?.facilityId
@@ -76,7 +79,11 @@ export default function ckEditor() {
       if (facilityexists.length > 0) {
         alert("facility exists");
       } else {
-        setSelectedFacilityList(selectedFacilityList => selectedFacilityList.concat(item));
+        const facilityInfo = {
+          facilityId : item?.facilityId,
+          facilityName : item?.facilityName
+        }
+        setSelectedFacilityList(selectedFacilityList => selectedFacilityList.concat(facilityInfo));
       }
     }
   };
@@ -93,22 +100,31 @@ export default function ckEditor() {
   const submitHandler = async () => {
     console.log("template info", data1, templateName);
 
-    let templateInfo = {
-      templateId: "",
-      departmentInfo: departmentInfo,
-      templateName: templateName,
-      templateContent: data1,
-      // metaInfo: metaInfo,
-      changeLog: [],
-      isActive: true,
-    };
-    console.log("create template data before hitting API", templateInfo);
-    await ordersService.createTemplate(templateInfo).then((res: any) => {
-      console.log("creating template", res);
-    });
-    // departmentName = "none"
-    setData1("");
-    setTemplateName("");
+    if(templateName === "" || data1 === "" || selectedFacilityList === []){
+      alert ("Please enter all the required values... ")
+    }
+    else{
+      let templateInfo = {
+        templateId: "",
+        departmentInfo: departmentInfo,
+        templateName: templateName,
+        templateContent: data1,
+        facilityInfo : selectedFacilityList,
+        // metaInfo: metaInfo,
+        changeLog: [],
+        isActive: true,
+      };
+      console.log("create template data before hitting API", templateInfo);
+      await ordersService.createTemplate(templateInfo).then((res: any) => {
+        console.log("creating template", res);
+      });
+      // departmentName = "none"
+      setData1("");
+      setTemplateName("");
+      setSelectedFacilityList([])
+    }
+
+   
   };
 
   console.log("facilitylisttttt", facilityList);

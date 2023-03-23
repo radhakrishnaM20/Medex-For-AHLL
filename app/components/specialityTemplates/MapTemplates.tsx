@@ -11,6 +11,7 @@ import Loader from "../Billing/Loader";
 import MedexCombobox from "../../utilities/combobox";
 import AlertMesseages from "../Billing/AlertMesseages";
 import { template } from "handlebars";
+import { useAppSelector } from "../../redux/hooks";
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -31,12 +32,24 @@ export const MapTemplates = () => {
   const [assignedTempsTotest, setAssignedTempsTotest] = useState([]);
   const [clearOnSelection, setClearOnSelection] = useState(false);
 
+  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
+
+  // loggedInUser?.decodedTokenInfo?.facility?.facilityId
+  const facilityInfo = {
+    facilityId : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    facilityName : loggedInUser?.decodedTokenInfo?.facility?.facilityName
+  }
+
+  console.log(loggedInUser,facilityInfo, "loggedInUserloggedInUser")
+
   let deptInfo = {
     departmentId: "",
     departmentName: "",
   };
 
   const serviceTypeHandler = async (e: any) => {
+    setLoading(true);
+
     setSkuList(skuList => []);
     setTemplateByDeptId(templateBydeptId => []);
     deptInfo.departmentName = e.target.value;
@@ -47,7 +60,6 @@ export const MapTemplates = () => {
     }
 
     setdepartmentInfo(deptInfo);
-    setLoading(true);
 
     await skuservice
       .getSkuListByDepartmentId(deptInfo?.departmentId)
@@ -55,7 +67,7 @@ export const MapTemplates = () => {
         setSkuList(searches => searches.concat(res?.data?.sku));
       });
     await ordersService
-      .getTemplateByDeptId(deptInfo?.departmentId)
+      .getTemplateByDeptId(deptInfo?.departmentId, loggedInUser?.decodedTokenInfo?.facility?.facilityId)
       .then((res: any) => {
         setTemplateByDeptId(templateBydeptId => templateBydeptId.concat(res?.data?.templates));
       });
@@ -64,6 +76,7 @@ export const MapTemplates = () => {
   console.log(skuList, templateBydeptId, "objSkuList");
 
   const selectedTestHandler = async (tests: any) => {
+    
     setTestId({ ...testId, testId: tests?.skuId, testName: tests?.skuName });
 
     const assignedTemplates = await ordersService.getTemplatesByTest(tests?.skuId);
@@ -108,17 +121,20 @@ export const MapTemplates = () => {
       testName: testId?.testName,
       departmentInfo: {},
       templateInfo: [],
+      facilityInfo : facilityInfo
     };
+
     let templateSchema = {
       templateId: item?.templateId,
       templateName: item?.templateName,
       isActive: true,
     };
+
     // const updatedFormData = [...selectedTemplates]; //{...selectedTemplates};
 
     if (selectedTemplates?.length === 0) {
       AssignToTestschema.departmentInfo = item?.departmentInfo;
-      AssignToTestschema.templateInfo.concat(templateSchema);
+      AssignToTestschema.templateInfo.push(templateSchema);
       // updatedFormData.push(AssignToTestschema);
       setSelectedTemplates(selectedTemplates => selectedTemplates.concat(AssignToTestschema));
       console.log( AssignToTestschema, "selectedTemplates1");
@@ -141,7 +157,6 @@ export const MapTemplates = () => {
             } else {
                 selectedTemplates?.[idx]?.templateInfo.push(templateSchema);
                 // setSelectedTemplates((selectedTemplates) => selectedTemplates);
-              
               alert("Item added");
             }
           }

@@ -9,6 +9,7 @@ import { DatePicker, Button } from "antd";
 import "antd/dist/antd.css";
 import NProgress from "nprogress";
 import { dateNew } from "../Billing/ReUsableFunctions";
+import { useAppSelector } from "../../redux/hooks";
 
 const { RangePicker } = DatePicker;
 
@@ -38,6 +39,9 @@ const TemplatesDashboard = () => {
   });
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
+
+  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
+
   const editTemplateHandler = (template: any) => {
     console.log("check temp info55", template);
     setShowModal(true);
