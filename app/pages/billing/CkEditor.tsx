@@ -70,20 +70,8 @@ export default function ckEditor() {
       <h1 className="text-center text-xl pt-2">Create Template</h1>
       <div>
         <div className="m-4 grid grid-cols-3 gap-4">
-         {/* template name */}
-          <div>
-          <input
-            value = {templateName}
-            autoComplete="off"
-            placeholder="Enter Template Name"
-            onChange={(e) => setTemplateName(e.target.value)}
-            className=" form-control w-56 px-3 mt-2 ml-2 h-10 py-1.5 text-base font-normal text-gray-700 
-            bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out 
-            m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none
-            "
-          />
-          </div>
-          {/* drop-down to select service type */}
+        
+          {/* drop-down to select department type */}
          
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
               {/* <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
@@ -99,6 +87,20 @@ export default function ckEditor() {
                 <option value="radiology">Radiology</option>
                 <option value="cardiology">Cardiology</option>
               </select>
+          </div>
+
+           {/* template name */}
+           <div>
+          <input
+            value = {templateName}
+            autoComplete="off"
+            placeholder="Enter Template Name"
+            onChange={(e) => setTemplateName(e.target.value)}
+            className=" form-control w-56 px-3 mt-2 ml-2 h-10 py-1.5 text-base font-normal text-gray-700 
+            bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out 
+            m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none
+            "
+          />
           </div>
           
           {/* Submit button */}
