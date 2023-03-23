@@ -14,7 +14,7 @@ export default function BillTotal({
   selectedOrderItems,
   depositTotal,
   depositSkus,
-}: any) {
+ }: any) {
 
   const router = useRouter()
   const [showModel, setShowModel] = useState(false);
@@ -203,12 +203,12 @@ export default function BillTotal({
   return (
     <>
       {/* <h1>Deposit Bill Total</h1> */}
-      <div className="border-t border-b lg:pb-10">
+      <div className="border-t border-b lg:mb-32">
         <dl
           className={
             "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x"
           }
-        >
+         >
           <div className="px-4 py-5 sm:p-6">
             <dt className="text-base font-normal text-gray-900">
               Total Amount

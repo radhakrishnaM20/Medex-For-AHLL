@@ -505,14 +505,19 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                       {" "}
                       {item?.unitPrice ? item?.unitPrice : "--"}
                     </td>
-                    <td className="text-right text-xs font-serif">
+                    { <td className=" text-right text-xs font-serif">
+                               {item?.unitPrice * item?.quantity
+                                 ? (Math.round(item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price))
+                                 : "--"}
+                         </td>}
+                    {/* <td className="text-right text-xs font-serif">
                       {item?.unitPrice * item?.quantity
                         ? Math.round(item?.unitPrice * item?.quantity) -
                         (item?.priceAfterDiscount
                           ? item?.price - item?.priceAfterDiscount
                           : item?.price)
                         : "--"}
-                    </td>
+                    </td> */}
                     
                     {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
@@ -569,7 +574,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           ].taxPercentage /
                             100) *
                           (item?.unitPrice * item?.quantity -
-                            (item?.price - item?.priceAfterDiscount))
+                            (item?.price - (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)))
                         )}
                       </td>
                     ) : (
@@ -609,7 +614,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           ].taxPercentage /
                             100) *
                           (item?.unitPrice * item?.quantity -
-                            (item?.price - item?.priceAfterDiscount))
+                            (item?.price - (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)))
                         )}
                       </td>
                     ) : (
