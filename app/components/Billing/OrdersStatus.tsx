@@ -1766,7 +1766,7 @@ const OrderStatus = () => {
             {fmFlag && getAcknowledgementsState?.length > 0 ? (
               <div className=" sm:px-1 mb-4">
                 <div className="mt-8 flex flex-col">
-                  <div className="-my-6 -mt-6 -mx-4 overflow-x-auto scrollbar-hide sm:-mx-6 lg:-mx-8">
+                  <div className="-my-6 -mt-6 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
                     <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
                       <div className="m-2">
                         <p className="text-xl font-bold font-bold text-gray-600">
@@ -1840,7 +1840,7 @@ const OrderStatus = () => {
               <div className="col-span-2 min-h-full lg:mb-20">
                 <div className="my-0 mx-4">
                   <div className="flex flex-col">
-                    <div className="overflow-x-auto scrollbar-hide sm:-mx-6 lg:-mx-11 mb-6">
+                    <div className="overflow-x-auto sm:-mx-6 lg:-mx-11 mb-6">
                       <div className="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
                         <div className="m-2">
                           <p className="text-xl font-bold text-gray-600">
