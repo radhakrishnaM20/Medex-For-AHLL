@@ -788,28 +788,28 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                     <div className="text-xs text-right font-serif text-gray-600 ml-4">
                       {invoiceData?.totalAmount
                         ? invoiceData?.totalAmount
-                        : "--"}tm
+                        : "--"}
                     </div>
                     {(ordersData?.orderType !==
                     MedexOrderType.CORPORATE_AGREEMENT ) && (ApiData?.payments || invoiceData?.payments) ? (
                       <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                        {invoiceData?.totalAmount - localTotalPaidAmount}dis
+                        {invoiceData?.totalAmount - localTotalPaidAmount}
                       </div>
                     ) : null}   
                     {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? (
                       <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                        {invoiceData?.totalAmount - localTotalPaidAmount}sm
+                        {invoiceData?.totalAmount - localTotalPaidAmount}
                       </div>
                     ) : null}
                     {ApiData?.payments || invoiceData?.payments ? (
                       <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                        {localTotalPaidAmount ? localTotalPaidAmount : "--"}up
+                        {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                       </div>
                     ) : null}
                     {ApiData?.payments || invoiceData?.payments ? (
                       <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                        {localTotalPaidAmount ? localTotalPaidAmount : "--"}paip
+                        {localTotalPaidAmount ? localTotalPaidAmount : "--"}
                       </div>
                     ) : null}
                     {ordersData?.orderType ===
@@ -831,13 +831,13 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
               {invoiceData?.totalAmount ===
               invoiceData?.totalAmount - localTotalPaidAmount ? (
                 <span className="pl-3 text-xs font-serif">
-                  {inWords(invoiceData?.totalAmount - localTotalPaidAmount)}
+                  Zero Rupees Only
                 </span>
               ) : (
                 <span className="pl-3 text-xs font-serif">
                   {inWords(localTotalPaidAmount)}
                 </span>
-              )}
+               )}
             </div>
             <div className="text-xs font-serif">
               <span className="font-semibold text-xs text-gray-800 font-serif">
