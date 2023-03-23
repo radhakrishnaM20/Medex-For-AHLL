@@ -35,15 +35,16 @@ const BillInfo = ({
 
   const getItemsOfRateCard = async (employerId: any) => {
     setBillInstructions();
-    setCorporateAgreements();
+    setCorporateAgreements(agreementPackages=>[]);
     if (employerId) {
       const getItems = await sponsorsService.getAgreementBySponsorId(employerId);
       console.log(getItems?.data, `getItems`);
-      setCorporateAgreements(getItems?.data?.agreements);
+      setCorporateAgreements(corporateAgreements=>corporateAgreements.concat(getItems?.data?.agreements));
     }
+    console.log(selectedAgreement, billInstructions, "corporateAgreements");
   };
 
-  console.log(selectedAgreement, billInstructions, "corporateAgreements");
+  
 
   useEffect(() => {
     getItemsOfRateCard(apiData?.employerInfo?.employerId);
@@ -66,23 +67,21 @@ const BillInfo = ({
   const agreementSelectionhandler = async (agreement: any) => {
     setDocumentsRequired(false);
     console.log(agreement, "agreement info for displq");
-    setAgreementData("");
-    tableItemData = [];
-    setBlobUrl([]);
+    setAgreementData(agreementData=> "");
+    // tableItemData = [];
+    setBlobUrl(blobUrl=>[]);
     //setTableItemData([...tableItemData]);
-    setTableItemData([]);
-    setAgreementPackages([]);
+    setTableItemData(tableItemData=>[]);
+    setAgreementPackages(agreementPackages => []);
     setAgreementData(agreement);
     setSelectedAgreement({
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
     });
+    setBillInstructions((billInstructions) =>(agreement?.billingInstructions
+          ? agreement?.billingInstructions
+          : agreement?.instructionsForBilling) );
 
-    setBillInstructions(
-      agreement?.billingInstructions
-        ? agreement?.billingInstructions
-        : agreement?.instructionsForBilling
-    );
     const getPackages = await sponsorsService.getPackagesByAgreementId(
       agreement?.agreementId
     );
@@ -92,7 +91,7 @@ const BillInfo = ({
       agreementName: agreement?.agreementName,
     };
 
-    setAgreementPackages(getPackages?.data?.agreement);
+    setAgreementPackages(agreementPackages=>agreementPackages.concat(getPackages?.data?.agreement));
   };
   console.log(billInstructions, `documentsRequired`);
 
@@ -111,7 +110,7 @@ const BillInfo = ({
     reader?.readAsDataURL(file[0]);
     reader.onload = (e) => {
       const imageData = { file: e.target?.result };
-      setEmployeeDocuments(imageData);
+      setEmployeeDocuments(employeeDocuments=> imageData);
     };
     const formData = new FormData();
     formData.append("file", file[0]);
@@ -130,9 +129,9 @@ const BillInfo = ({
       documentName: result?.data?.data?.extraInfo?.fileOriginalName,
       documentFor: info?.title,
     });
-    setBlobUrl(blobUrl);
+    setBlobUrl(blobUrl=>blobUrl);
     apiData.supportedDocuments = blobUrl;
-    setApiSchemaData(apiData);
+    setApiSchemaData(apiData=>apiData);
     setLoading(false);
   };
   console.log(apiData, `supportedDocuments`)
@@ -246,6 +245,7 @@ const BillInfo = ({
     }
     console.log(lineItemsSchema, skuInclusion, `tableItemDat12`);
 
+//#region 
 
     // lineItemsSchema.agreementInfo = agreementInfo;
     // lineItemsSchema.itemId = skuInclusion?.packageId;
@@ -344,6 +344,8 @@ const BillInfo = ({
     // objlineItemsSchema.targetFacilityInfo = targetFacilityInfo;
     // objlineItemsSchema.agreementInfo = agreementInfo;
     // console.log("lineItemsSchema",lineItemsSchema)
+    //#endregion
+    
     tableItemData.push(lineItemsSchema);
 
     setTableItemData([...tableItemData]);
@@ -357,7 +359,7 @@ const BillInfo = ({
       (value: any) => value.url !== uploadedFile.url
     );
     console.log(newBlobUrl, `newBlobUrl`);
-    setBlobUrl(newBlobUrl);
+    setBlobUrl(blobUrl=> newBlobUrl);
     apiData.supportedDocuments = newBlobUrl;
   };
   console.log(apiData?.employerInfo?.employerName, "Full data set");
@@ -405,7 +407,7 @@ const BillInfo = ({
             ) : null}
           </div>
 
-          {billInstructions?.length > 0 ? (
+          {billInstructions?.length > 0 && (apiData.status==MedexOrderStatus.NEW || apiData.status==MedexOrderStatus.OPEN) ? (
             <div className="py-4 col-start-2 col-span-3">
               <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
                 <div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
@@ -429,20 +431,21 @@ const BillInfo = ({
                           <table className="min-w-full divide-y divide-gray-300">
                             <tbody className="divide-y divide-gray-200 bg-onPrimary">
                               {billInstructions.map((docsInfo: any) => (
-                                <tr key={docsInfo?.name}>
+                                <tr key={docsInfo?.name ? docsInfo?.name :docsInfo?.documentName }>
                                   <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-secondary-900 sm:pl-6">
                                     {docsInfo?.title}
                                     {docsInfo?.isDocumentRequired === true ? (
                                       <span>*</span>
                                     ) : null}
                                   </td>
+                                  
                                   <td className="w-4 px-3 py-4 text-sm text-secondary-500">
                                     {apiData?.supportedDocuments?.length
                                       ? apiData?.supportedDocuments?.map(
                                         (uploadedFile: any) => {
+
                                           if (
-                                            uploadedFile?.documentFor ===
-                                            docsInfo?.title
+                                            uploadedFile?.documentFor ===docsInfo?.title || uploadedFile?.docsInfo?.documentFor==docsInfo?.docsInfo?.documentFor
                                           ) {
                                             return (
                                               <div className="flex">
@@ -577,6 +580,7 @@ const BillInfo = ({
               </div>
             </div>
           )}</div>
+          {console.log(selectedAgreement?.agreementId,'selectedAgreement?.agreementId')}
         {selectedAgreement?.agreementId && (apiData.status===MedexOrderStatus.NEW || apiData.status===MedexOrderStatus.OPEN) ? (
           <div className="border-t p-4 grid grid-cols-4">
             <div className="col-span-1 text-lg">Package</div>

@@ -45,7 +45,7 @@ const GenericDocUploadDialogbox = ({
             ApiData.genericDocumentsUpload = docs;
         }
         console.log(ApiData, "check docs2" )
-        setApiSchemaData(ApiData)
+        setApiSchemaData(ApiData=>ApiData)
         setShowUploadDialog(false)
         updateOrderInfo()
         setGenericDocs([])
