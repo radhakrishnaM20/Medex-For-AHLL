@@ -550,17 +550,17 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             <Loader />
           </div>
         ) : null}
-        <div className="mt-4 border-t-2 border-gray-800 mt-6">
+        <div className=" border-t-2 border-gray-800 mt-8">
           <div className="font-semibold text-sm text-gray-900 font-serif pt-4">
             {" "}
           </div>
-          <div>
+          {/* <div>
             {" "}
             <Markup
               className="text-[9px]"
               content={footerContentPref?.preferenceInfo?.footer}
             />
-          </div>
+          </div> */}
         </div>
       </div>
     </>
