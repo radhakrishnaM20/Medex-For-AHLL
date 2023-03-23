@@ -1179,7 +1179,7 @@ const BillActionCenter = ({
     }
 
     ApiData.lineItems=tableItemData
-    ApiData.customerToPay=ApiData?.totalAfterDiscount;
+    // ApiData.customerToPay=ApiData?.customerToPay;
     ApiData.totalAmount=ApiData?.totalAmount;
   
     

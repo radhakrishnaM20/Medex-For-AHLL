@@ -15,6 +15,7 @@ import SpecialDiscount from "./SpecialDiscount";
 import PostBillDiscountDetails from "./PostBillDiscountDetails";
 import PostBillingDiscountPdf from "../Print/PostBillingDiscountPdf";
 import PostBillingDiscountPopup from "../Utility/PostBillingDiscountPopup";
+import { Sku_Type } from "../../models/MedexSku";
 
 const BillTotal = ({
   tableItemData,
@@ -695,8 +696,12 @@ const BillTotal = ({
         let tempPassLocalPaidAmount=localTotalPaidAmount
         let isAnyItemCancelled=false
         let allItemCancelled=true
+        let registrationFeeAmount=0
 
         tableItemData?.map((item:any)=>{
+          if(item?.itemType===Sku_Type.REGISTRATION){
+            registrationFeeAmount=item?.netValue
+          }
           if(item.status=='cancelled'){
           isAnyItemCancelled=true
           tempPassLocalPaidAmount=tempPassLocalPaidAmount-item.netValue
@@ -707,10 +712,14 @@ const BillTotal = ({
    
         locatTotalPaidAfterPostBillDiscount=tempPassLocalPaidAmount- (tempPassLocalPaidAmount*apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)
         setTotalPaidAfterPostBillDiscount(locatTotalPaidAfterPostBillDiscount)
-        let tempRefundAfterPostBill=localTotalPaidAmount - (localTotalPaidAmount-  (localTotalPaidAmount* apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)) 
-          console.log(localTotalPaidAmount,'localTotalPaidAmount')
-        if(allItemCancelled){
-          tempRefundAfterPostBill=localTotalPaidAmount * (apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100) 
+       
+       
+        let tempRefundAfterPostBill=(localTotalPaidAmount - registrationFeeAmount) - (localTotalPaidAmount-  (localTotalPaidAmount* apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)) 
+          console.log(localTotalPaidAmount,tempRefundAfterPostBill,registrationFeeAmount,'localTotalPaidAmount in post bill')
+
+       
+          if(allItemCancelled){
+          tempRefundAfterPostBill=(localTotalPaidAmount - registrationFeeAmount) * (apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100) 
         }
         console.log(tempRefundAfterPostBill,'tempRefundAfterPostBill 1')
         
@@ -745,8 +754,9 @@ const BillTotal = ({
         : Math.round(localTotalDueAmount);
     }
 
-
-    apiSchemaData.customerToPay = localTotalDueAmount;
+    if(apiSchemaData?.status===MedexOrderStatus.NEW || apiSchemaData?.status===MedexOrderStatus.OPEN){
+      apiSchemaData.customerToPay = localTotalDueAmount;
+    }
     apiSchemaData.employerToPay = localSponshipAmount;
     // apiSchemaData.refundedAmount = localTotalRefundedAmount;
     apiSchemaData.refundableAmount = Math.round(localTotalRefundableAmount);
@@ -778,6 +788,7 @@ const BillTotal = ({
         setTotalDueAmount(Math.round(localTotalAfterDiscretionary))
         setTotalAfterDiscountForEmail(Math.round(localTotalAfterDiscretionary))
         setTotalAfterDiscount(Math.round(localTotalAfterDiscretionary))
+        
         apiSchemaData.customerToPay=Math.round(localTotalAfterDiscretionary)
         // setTotalAfterDiscountAfterDiscretionary(localTotalAfterDiscretionary)
 
