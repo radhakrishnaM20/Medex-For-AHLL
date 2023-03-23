@@ -103,6 +103,7 @@ const TemplatesDashboard = () => {
 
     filters["startepoch"] = dateFilters?.from;
     filters["endepoch"] = dateFilters?.to;
+    filters["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId
 
     console.log(filters, `filters123`);
     Promise.all([await ordersService.getTemplatesList(filters)])

@@ -20,7 +20,7 @@ export default function EditTemplate({templateInfo, setTemplateInfo, data1, setD
   }, []);
 
   return (
-    <div className="w-full h-screen">
+    <div className="w-full">
       <div>
         <div className="m-4 grid grid-cols-3 gap-4">
           
