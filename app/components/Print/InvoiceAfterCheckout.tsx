@@ -312,7 +312,7 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
               className="h-20 w-60"
               src="https://media.istockphoto.com/photos/simple-image-of-a-striped-barcode-picture-id173843432?b=1&k=20&m=173843432&xs=170667a&w=0&h=482TxKTS3fTxafjm_yqareubSl3SCZ5dEyY-BFoiwuM="
             /> */}
-            <div className="absolute  h-4 w-4  scale-50  ">
+            <div className="  h-4 w-4  scale-50  ">
               <Barcode
                 options={"height:30px"}
                 value={invoiceData?.customerInfo?.appUserDisplayId}

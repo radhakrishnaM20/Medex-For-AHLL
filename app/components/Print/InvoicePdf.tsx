@@ -277,7 +277,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         <div className="border border-gray-900"></div>
         <div className="flex flex-col">
           <div className="flex-col p-0">
-            <div className="absolute h-2 w-2 scale-50">
+            <div className=" h-2 w-2 scale-50">
               <Barcode
                 //options={"height:20px"}
                 value={invoiceData?.customerInfo?.appUserDisplayId}
