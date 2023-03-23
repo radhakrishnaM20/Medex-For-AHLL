@@ -543,8 +543,8 @@ const Mainbody = () => {
         </div>
       </div>
       <>
-        <div className="space-y-3 max-h-[39.5rem] overflow-y-auto scrollbar-hide">
-          <table className="w-full mb-8 p-2 border-gray-200 divide-slate-200">
+        <div className="space-y-3 overflow-y-scroll scrollbar-hide">
+          <table className="w-full mb-8 p-2 border-gray-200 divide-slate-200 mb-20">
             <thead className="w-full bg-gray-100">
               <tr className="">
                 <th

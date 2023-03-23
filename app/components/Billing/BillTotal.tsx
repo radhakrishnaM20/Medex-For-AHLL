@@ -684,7 +684,8 @@ const BillTotal = ({
         setTotalPaidAfterPostBillDiscount(locatTotalPaidAfterPostBillDiscount)
 
         let tempRefundAfterPostBill=apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
-        
+        console.log(tempRefundAfterPostBill,'tempRefundAfterPostBill 2')
+
         setRefundAfterPostBill(tempRefundAfterPostBill)
 
         console.log(locatTotalPaidAfterPostBillDiscount,'locatTotalPaidAfterPostBillDiscount')
@@ -706,11 +707,12 @@ const BillTotal = ({
    
         locatTotalPaidAfterPostBillDiscount=tempPassLocalPaidAmount- (tempPassLocalPaidAmount*apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)
         setTotalPaidAfterPostBillDiscount(locatTotalPaidAfterPostBillDiscount)
-        let tempRefundAfterPostBill=(tempPassLocalPaidAmount*apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)
-        
+        let tempRefundAfterPostBill=localTotalPaidAmount - (localTotalPaidAmount-  (localTotalPaidAmount* apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)) 
+          console.log(localTotalPaidAmount,'localTotalPaidAmount')
         if(allItemCancelled){
           tempRefundAfterPostBill=localTotalPaidAmount * (apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100) 
         }
+        console.log(tempRefundAfterPostBill,'tempRefundAfterPostBill 1')
         
         setRefundAfterPostBill(tempRefundAfterPostBill)
       }
