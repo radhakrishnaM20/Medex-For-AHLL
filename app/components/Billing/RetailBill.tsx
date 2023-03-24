@@ -1812,10 +1812,10 @@ const RetailBill = () => {
         if (items?.discountInfo?.discount) {
           items.discountInfo.discount = 0
           items.priceAfterDiscount = items.unitPrice * items.quantity
-          items.totalAfterDiscount = (items.unitPrice * items.quantity) + items.taxAmount
+          items.totalAfterDiscount =Math.round((items.unitPrice * items.quantity) + items.taxAmount).toFixed(2);
 
         }
-      })
+      }) 
 
       tempApiSchemaData.totalAfterDiscount = Math.round(tempTotalAfterDiscount)
       tempApiSchemaData.customerToPay = Math.round(tempTotalAfterDiscount)
@@ -1867,7 +1867,7 @@ const RetailBill = () => {
             (res.unitPrice * res.quantity * item?.discountInfo?.discountValue) /
             100;
           console.log(tempTableItemData, "temp table item data");
-          setTableItemData(tempTableItemData);
+          setTableItemData(()=>tempTableItemData);
         } else if (item?.discountInfo?.discountType === DiscountType.RUPEE) {
           let tempPriceAfterDiscount =
             res.unitPrice * res.quantity - item?.discountInfo?.discountValue;
@@ -1908,7 +1908,7 @@ const RetailBill = () => {
           //   res.priceAfterDiscount=tempPriceAfterDiscount
           // }
 
-          setTableItemData(tempTableItemData);
+          setTableItemData(()=>tempTableItemData);
         }
       }
     });

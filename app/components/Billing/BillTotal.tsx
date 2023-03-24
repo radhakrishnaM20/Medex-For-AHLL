@@ -409,7 +409,7 @@ const BillTotal = ({
       apiSchemaData?.status == MedexOrderStatus.CANCELLATION_IN_PROGRESS
     ) {
 
-      console.log('coming in else 12')
+      console.log(localTotalRefundableAmount,'coming in else 12')
 
       if (
         totalAfterDiscount ===
@@ -473,6 +473,8 @@ const BillTotal = ({
               }, 0)
             )
             : 0;
+
+            console.log(localTotalRefundableAmount,'comsing in se....')
       }
     } else {
       console.log('coming in else 10')
