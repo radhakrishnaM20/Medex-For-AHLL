@@ -85,6 +85,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
 
     let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
 
+     //let windowUrl = 'http://localhost:3000' + `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
+
     let billing = blobService
       .sendWindowurl(windowUrl)
       .then((response: any) => {
@@ -258,7 +260,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     return Number(n) === n && n % 1 !== 0;
 }
 
-//   var myDate = new Date( invoiceData?.createdAt *1000);
+let myDate = new Date( invoiceData?.createdAt * 1000);
 // console.log(myDate.toUTCString()+"<br>"+myDate.toLocaleString() + "time" + myDate.toTimeString().toString(), "toUTCString");
 
   return (
@@ -423,11 +425,12 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                     : "--"}
                 </div>
                 <div className="text-xs font-serif">
-                  {dateNew(invoiceData?.createdAt)
+                  {/* {dateNew(invoiceData?.createdAt)
                     ? moment(invoiceData?.createdAt * 1000)
                         .local()
                         .format(" MMM Do, YYYY, h:mm A")
-                    : "--"}{" "}
+                    : "--"}{" "} */}
+                    {myDate.toLocaleString()}
                   {/* {moment.unix(invoiceData?.createdAt).format('dddd, MMMM Do, YYYY h:mm:ss A')} */}
                 </div>
                 <div className="text-xs font-serif">
