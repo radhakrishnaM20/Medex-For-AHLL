@@ -7,7 +7,9 @@ import { ahllServiceTypes } from "../../models/MedexOrder";
 import Loader from "../../components/Billing/Loader";
 import MedexCombobox from "../../utilities/combobox";
 import { XIcon } from "@heroicons/react/solid";
+
 // import "./styles.css";
+import AlertMesseages from "../../components/Billing/AlertMesseages";
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -20,6 +22,8 @@ export default function ckEditor() {
   const [departmentInfo, setdepartmentInfo] = useState({});
   const [facilityList, setFacilityList] = useState([]);
   const [selectedFacilityList, setSelectedFacilityList] = useState([]);
+  const [alertMessage, setAlertMessage] = useState("");
+const [showAlert, setShowAlert] = useState(false);
 
   // let departmentName = "";
 
@@ -77,7 +81,8 @@ export default function ckEditor() {
         (facility: any) => facility?.facilityId === item?.facilityId
       );
       if (facilityexists.length > 0) {
-        alert("facility exists");
+        setAlertMessage("Facility already exits...");
+        setShowAlert(true);
       } else {
         const facilityInfo = {
           facilityId : item?.facilityId,
@@ -101,7 +106,8 @@ export default function ckEditor() {
     console.log("template info", data1, templateName);
 
     if(templateName === "" || data1 === "" || selectedFacilityList === []){
-      alert ("Please enter all the required values... ")
+      setAlertMessage("Please enter all the required values...");
+      setShowAlert(true);
     }
     else{
       let templateInfo = {
@@ -244,7 +250,11 @@ export default function ckEditor() {
           <div>Editor loading</div>
         )}
       </div>
-
+      <AlertMesseages
+          message={alertMessage}
+          open={showAlert}
+          setOpen={setShowAlert}
+        />
       {/* {JSON.stringify(data)} */}
     </div>
   );
