@@ -198,7 +198,7 @@ const RetailItemsList = ({
       if (
         cancelledItems?.some(
           (value: any) =>
-            value.itemId === context?.itemId &&
+            value?.itemId === context?.itemId &&
             value?.rateCardInfo?.rateCardId ===
               context?.rateCardInfo?.rateCardId
         )
@@ -217,10 +217,26 @@ const RetailItemsList = ({
               const tempRefundAmount=context.totalAfterDiscount - (context.totalAfterDiscount * Number(ApiData?.discountInfo?.discountInfo?.discountValue) /100)
               context.refundAmount=Math.round(tempRefundAmount)
             }
+            console.log(context, 'contex for  cancel items 2')
+            console.log(Number(ApiData?.postBillDiscount?.discountInfo?.discountValue),ApiData?.postBillDiscount?.discountStatus,'checking for chekc')
+            if(Number(ApiData?.postBillDiscount?.discountInfo?.discountValue)&&ApiData?.postBillDiscount?.discountStatus!==DiscountStatus.rejected){
+              if(ApiData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE){
+                console.log('coming in refund for post bill',context.refundAmount)
+                const tempRefundAmount=context.refundAmount - (context.refundAmount * Number(ApiData?.postBillDiscount?.discountInfo?.discountValue)/100)
+               console.log(tempRefundAmount,'tempRefundAmount in post bill')
+                context.refundAmount=tempRefundAmount
+              }
+              if(ApiData?.postBillDiscount?.discountInfo?.discountType===DiscountType.RUPEE){
+                const postBillFromRupeeToPercent=(ApiData?.postBillDiscount?.discountInfo?.discountValue/context.refundAmount)*100
+                const tempRefundAmount=context?.refundAmount- ( context?.refundAmount - (context?.refundAmount*postBillFromRupeeToPercent/100))
+                context.refundAmount=tempRefundAmount
+              }
+            }
+            console.log(context, 'contex for  cancel items 3')
           }
         });
       } else {
-        console.log(context,'contex for  cancel items 2')
+        
         context.status = LineItemStatus.CANCEL_REQUESTED;
         context.cancelRequestRaised = true;
         context.orderId = ApiData?.orderId;
@@ -231,6 +247,22 @@ const RetailItemsList = ({
         }
         cancelledItems?.push(context);
         // setCancelledItems(cancelledItems);
+        console.log(context,'contex for  cancel items 4')
+
+        if(Number(ApiData?.postBillDiscount?.discountInfo?.discountValue)&&ApiData?.postBillDiscount?.discountStatus!==DiscountStatus.rejected){
+          if(ApiData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE){
+            console.log('coming in refund for post bill',context.refundAmount)
+            const tempRefundAmount=context.refundAmount - (context.refundAmount * Number(ApiData?.postBillDiscount?.discountInfo?.discountValue)/100)
+           console.log(tempRefundAmount,'tempRefundAmount in post bill')
+            context.refundAmount=tempRefundAmount
+          }
+          if(ApiData?.postBillDiscount?.discountInfo?.discountType===DiscountType.RUPEE){
+            const postBillFromRupeeToPercent=(ApiData?.postBillDiscount?.discountInfo?.discountValue/context.refundAmount)*100
+            const tempRefundAmount=context?.refundAmount- ( context?.refundAmount - (context?.refundAmount*postBillFromRupeeToPercent/100))
+            context.refundAmount=tempRefundAmount
+          }
+        }
+        console.log(context, 'contex for  cancel items 5')
       }
     } 
     
@@ -247,6 +279,8 @@ const RetailItemsList = ({
         }
       });
     }
+    // cancelledItems[idx]=context;
+    
     setCancelledItems([...cancelledItems]);
 
     console.log(cancelledItems, "cancelleditemsStatus");

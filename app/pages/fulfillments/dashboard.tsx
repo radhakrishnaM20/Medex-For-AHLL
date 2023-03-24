@@ -419,7 +419,7 @@ const Mainbody = () => {
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
             <button 
             onClick={clearFilter}
-            className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7">
+            className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-2">
               Reset Filters
             </button>
           </div>
@@ -543,8 +543,9 @@ const Mainbody = () => {
         </div>
       </div>
       <>
-        <div className="space-y-3 max-h-[39.5rem] overflow-y-auto scrollbar-hide">
-          <table className="w-full mb-8 p-2 border-gray-200 divide-slate-200">
+        <div className="space-y-3 overflow-y-scroll scrollbar-hide">
+          <div className="lg:h-[30rem]">
+          <table className="w-full mb-8 p-2 border-gray-200 divide-slate-200 mb-20">
             <thead className="w-full bg-gray-100">
               <tr className="">
                 <th
@@ -672,7 +673,7 @@ const Mainbody = () => {
                         onClick={() => {
                           ViewOrder(item);
                         }}
-                        className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
+                        className="-mt-4 cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
                       >
                         View
                       </button>
@@ -712,6 +713,7 @@ const Mainbody = () => {
               </div>
             )}
           </table>
+          </div>
         </div>
         <FullfillmentSlider
           show={show}

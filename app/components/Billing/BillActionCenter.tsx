@@ -34,6 +34,7 @@ import { ordersSchema } from "../../schemaFiles/orders";
 import CreditNoteModel from "../Print/CreditNoteModel";
 import EachCreditNote from "../Print/EachCreditNote";
 import creditNoteService from "../../services/creditNote.service";
+import RefundReceiptPopup from "../Utility/RefundReceiptPopup";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -121,6 +122,7 @@ const BillActionCenter = ({
   const [openEmiDialog, setOpenEmiDialog] = useState(false);
   const [printInvoicePdf, setPrintInvoicePdf] = useState<any>(false);
   const [creditNoteModelPopup, setCreditNoteModelPopup] = useState(false);
+  const [refundReceiptShowPopup, setRefundReceiptShowPopup] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [valueTransferModal, setValueTransferModal] = useState(false);
   const [open, setOpen] = useState(false);
@@ -361,7 +363,7 @@ const BillActionCenter = ({
       return;
     }
     ApiData.status = MedexOrderStatus.CANCELLATION_IN_PROGRESS;
-    console.log(ApiData, "asdfgdhjkl")
+    console.log(ApiData, "asdfgdhjkl");
     ApiData.amountPaid = paidAmount / 100;
     if (
       cancelledItems.filter(
@@ -458,14 +460,13 @@ const BillActionCenter = ({
 
     ApiData.cancelInfo = cancelInfo;
 
-
     console.log("api data status change cancellation", ApiData);
 
     const orderSchema = {
       ApiData,
       //   creditNote: creditNoteShema,
     };
-    
+
     let approvalLogList: any;
 
     let approvalLogBody = {
@@ -1179,12 +1180,14 @@ const BillActionCenter = ({
     }
 
     ApiData.lineItems=tableItemData
-    ApiData.customerToPay=ApiData?.totalAfterDiscount;
+    // ApiData.customerToPay=ApiData?.customerToPay;
     ApiData.totalAmount=ApiData?.totalAmount;
   
     
     console.log(
-      ApiData,MedexOrderStatus.CANCELLATION_IN_PROGRESS,ApiData.status,
+      ApiData,
+      MedexOrderStatus.CANCELLATION_IN_PROGRESS,
+      ApiData.status,
       "table item data before calling order service in email"
     );
 
@@ -1212,7 +1215,7 @@ const BillActionCenter = ({
     } else if (ApiData.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
       template = Handlebars.compile(corporateSource);
     }
-   
+
     let finalTemplateData: any = template(data);
 
     let emailBody = {
@@ -1231,13 +1234,13 @@ const BillActionCenter = ({
       .then((res: any) => {
         console.log(finalTemplateData, res, "ResponseMail");
       });
-      if (ApiData?.orderType === MedexOrderType.RETAIL) {
-        router.push(`/billing/retailBill?orderId=${ApiData?.orderId}`);
-      } else if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
-        router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
-      } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
-        router.push(`/billing/viewCustomPage?orderId=${ApiData?.orderId}`);
-      }
+    if (ApiData?.orderType === MedexOrderType.RETAIL) {
+      router.push(`/billing/retailBill?orderId=${ApiData?.orderId}`);
+    } else if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
+      router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
+    } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
+      router.push(`/billing/viewCustomPage?orderId=${ApiData?.orderId}`);
+    }
   };
 
   const handleChange = async (e: any) => {
@@ -1251,6 +1254,11 @@ const BillActionCenter = ({
           PREFERENCE_TYPES.MEDEX_CHECKOUT
         )
       ) {
+        if(apiSchemaData?.orderType===MedexOrderType.CORPORATE_AGREEMENT && apiSchemaData?.status===MedexOrderStatus.OPEN){
+          apiSchemaData.lineItems=tableItemData
+          console.log(apiSchemaData,'api data on corporate save')
+          await ordersService.createOrdersData(apiSchemaData)
+        }
         const checkOutPayments = await ordersService.cashRestrictByPatientId(
           apiSchemaData?.customerInfo?.medexUID
         );
@@ -2071,7 +2079,7 @@ const BillActionCenter = ({
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo.sponsorship) /
               100;
-              data.orderInfo.totalAmount=lineItemsData?.netValue
+          data.orderInfo.totalAmount = lineItemsData?.netValue;
           lineItemsData.sponsorshipAmount =
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo.sponsorship) /
@@ -2474,7 +2482,7 @@ const BillActionCenter = ({
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo.sponsorship) /
               100;
-              data.orderInfo.totalAmount=lineItemsData?.netValue 
+          data.orderInfo.totalAmount = lineItemsData?.netValue;
           lineItemsData.sponsorshipAmount =
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo.sponsorship) /
@@ -2539,12 +2547,16 @@ const BillActionCenter = ({
     setCreditNoteModelPopup(true);
   };
 
-  const saveAsDraft=()=>{
-    if(apiSchemaData.orderType===MedexOrderType.RETAIL){
-       saveOrderAsDraft()
-       return;
+  const saveAsDraft = () => {
+    if (apiSchemaData.orderType === MedexOrderType.RETAIL) {
+      saveOrderAsDraft();
+      return;
     }
-    updateHandler()
+    updateHandler();
+  };
+
+  const openRefundReceiptPopup = () => {
+    setRefundReceiptShowPopup(true);
   }
 
   return (
@@ -3084,7 +3096,7 @@ const BillActionCenter = ({
                 ) : null}
 
                 {(ApiData?.status === MedexOrderStatus.CLOSED ||
-                  ApiData?.status === MedexOrderStatus.PENDING) &&
+                  ApiData?.status === MedexOrderStatus.PENDING) &&(ApiData?.postBillDiscount?.discountStatus !==DiscountStatus.pending )&&
                 !hidecancel &&
                 !hideBillActions ? (
                   <button
@@ -3222,6 +3234,14 @@ const BillActionCenter = ({
                       : "Refund Notes"}
                   </button>
                 ) : null}
+                {totalRefundedAmount > 0 ? (
+                  <button className="underline cursor-pointer text-xs text-gray-800"
+                  type="submit"
+                  onClick={() => openRefundReceiptPopup()}
+                  >
+                    Refund Receipt
+                  </button>
+                ) : null}
                 {/* {totalRefundedAmount > 0 ? (
       <button
         onClick={printCreditNote}
@@ -3262,6 +3282,14 @@ const BillActionCenter = ({
           open={showPopup}
           setOpen={setShowPopup}
           ApiData={ApiData}
+        />
+      </div>
+      <div>
+        <RefundReceiptPopup
+        open={refundReceiptShowPopup}
+        setOpen={setRefundReceiptShowPopup}
+        creditNoteData={creditNote} 
+        creditNoteID={creditNoteID}
         />
       </div>
       <div>

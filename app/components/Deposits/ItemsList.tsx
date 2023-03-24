@@ -233,7 +233,7 @@ const ItemsList = ({
           </div>
         ) : null}
 
-        <div className="overflow-x-auto scrollbar-hide sm:-mx-6 lg:-mx-8">
+        <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
               <table className="min-w-full divide-y divide-gray-200">
