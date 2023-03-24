@@ -122,7 +122,7 @@ const TemplatesDashboard = () => {
   useEffect(() => {
     getTemplate();
     // filterDepartmentHandler()
-  }, [dateFilters]);
+  }, [dateFilters,loggedInUser]);
 
   const resetFiltersHandler = () => {
     setTemplateListByDeptId(templateList);
@@ -138,7 +138,7 @@ const TemplatesDashboard = () => {
           <div className="p-2 bg-surface">
             <div className="flex ml-2 mb-2">
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                <label className="block text-gray-700 text-sm font-bold mb-2">
+                <label className="block text-gray-700 text-sm font-bold mb-2 ml-2">
                   Filter By Date
                 </label>
                 <RangePicker
@@ -186,7 +186,7 @@ const TemplatesDashboard = () => {
                 />
               </div>
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
-                <label className="block text-gray-700 text-sm font-bold mb-2 pl-2">
+                <label className="block text-gray-700 text-sm font-bold mb-2 pl-2 ml-2">
                   Filter By Department
                 </label>
                 <select
