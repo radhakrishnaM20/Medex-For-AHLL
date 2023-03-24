@@ -254,7 +254,9 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
     );
   }
 
-  console.log(localTotalPaidAmount, "localTotalPaidAmount")
+  function isFloat(n : any){
+    return Number(n) === n && n % 1 !== 0;
+}
 
   return (
     <>
@@ -452,7 +454,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 Received Amount : 
               </div> 
               <div className="text-xs  font-bold font-serif text-gray-600 ml-2">
-                Rs. {payment?.paymentlist?.paymentAmount / 100}
+                Rs. {isFloat(payment?.paymentlist?.paymentAmount / 100) ? Math.floor(payment?.paymentlist?.paymentAmount / 100) : (payment?.paymentlist?.paymentAmount / 100) + ".00" || "0.00"}
               </div>
               </div>
               <div className="flex">
@@ -476,9 +478,9 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 Net Amount received against this bill :
               </div>
               <div className="text-xs  font-bold font-serif text-gray-600 ml-2">
-                {cashPdfData?.totalAfterDiscount
-                  ? "Rs." + cashPdfData?.totalAfterDiscount
-                  : "--"}
+                {isFloat(cashPdfData?.totalAfterDiscount)
+                  ? "Rs." +  Math.floor(cashPdfData?.totalAfterDiscount)
+                  : (cashPdfData?.totalAfterDiscount) + ".00" || "0.00"}
               </div>
               </div>
                         
