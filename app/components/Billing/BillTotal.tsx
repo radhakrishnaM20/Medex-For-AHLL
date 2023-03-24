@@ -78,10 +78,10 @@ const BillTotal = ({
   let locatTotalPaidAfterPostBillDiscount=0
 
   useEffect(() => {
-    setTotalBillAmount(0)
-    setTotalDueAmount(0)
-    setTotalPaidAmount(0)
-    setSponsorshipTotalAmount(0)
+    setTotalBillAmount((totalBillAmount)=>0)
+    setTotalDueAmount((totalDueAmount)=>0)
+    setTotalPaidAmount((totalPaidAmount)=>0)
+    setSponsorshipTotalAmount((sponsorshipTotalAmount)=>0)
     // if(router.pathname=='/billing/corporatebill'||router.pathname=='/billing/retailBill'){
     // setTotalAmountForEmail(0)
     // setTotalAfterDiscountForEmail(0)
@@ -415,21 +415,24 @@ const BillTotal = ({
         totalAfterDiscount ===
         localTotalPaidAmount + apiSchemaData?.employerToPay
       ) {
-        console.log(postBillDiscountForLineItemPercent,'postBillDiscountForLineItemPercent')
+        console.log(postBillDiscountForLineItemPercent,tableItemData,'postBillDiscountForLineItemPercent12')
         localTotalRefundableAmount = tableItemData?.reduce(function (
           accumulator: any,
           item: any
         ) {
+          console.log(item?.refundAmount,item?.totalAfterDiscount,(Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100),"line item cancellation calculation")
           return item?.status === LineItemStatus.CANCEL_REQUESTED
             ? 
-            item?.refundAmount ? Number(item?.refundAmount):
+           (item?.refundAmount ?((Number(accumulator)+Number(item?.refundAmount))) :
             (Number(accumulator) +  Number(item?.totalAfterDiscount) - (Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100))
+            )
             : Number(accumulator) + Number(0);
         },
           0);
           console.log(localTotalRefundableAmount,'coming in else 12.1')
       } else {
         console.log(localTotalRefundableAmount,'comsing in se')
+        console.log(postBillDiscountForLineItemPercent /100,"line item cancellation calculation1")
         localTotalRefundableAmount =
           localTotalAfterDiscount -
             (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
@@ -777,16 +780,16 @@ const BillTotal = ({
     // apiSchemaData.refundedAmount = localTotalRefundedAmount;
     apiSchemaData.refundableAmount = Math.round(localTotalRefundableAmount);
 
-    setApiSchemaData(apiSchemaData);
-    setTotalBillAmount(Math.round(localTotalBillAmount));
-    setTotalPaidAmount(localTotalPaidAmount);
-    setSponsorshipTotalAmount(localSponshipAmount);
-    setTotalDueAmount(localTotalDueAmount);
+    setApiSchemaData(()=>apiSchemaData);
+    setTotalBillAmount(()=>Math.round(localTotalBillAmount));
+    setTotalPaidAmount(()=>localTotalPaidAmount);
+    setSponsorshipTotalAmount(()=>localSponshipAmount);
+    setTotalDueAmount(()=>localTotalDueAmount);
     // setTotalDueAmount((val:any)=>(Number(val)+Number(localTotalDueAmount)));
-    setTotalRefundableAmount(localTotalRefundableAmount);
+    setTotalRefundableAmount(()=>localTotalRefundableAmount);
     setTotalRefundForSponsor(localRefundToSponsor)
-    setTotalRefundedAmount(localTotalRefundedAmount);
-    setTotalAfterDiscount(localTotalAfterDiscount);
+    setTotalRefundedAmount(()=>localTotalRefundedAmount);
+    setTotalAfterDiscount(()=>localTotalAfterDiscount);
     
     let localTotalAfterDiscretionary=0
     console.log(discountInfo,'apiSchemaDataapiSchemaData')

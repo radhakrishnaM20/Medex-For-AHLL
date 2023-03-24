@@ -132,8 +132,8 @@ const RetailBill = () => {
   let creditNoteID;
   // let getDiscountStatus;
   const getData = async () => {
-    setTableItemData([])
-    setMappedItems([])
+    setTableItemData(()=>[])
+    setMappedItems(()=>[])
     // setApiSchemaData(apiSchemaFormat);
     apiSchemaData.lineItems = [];
     apiSchemaData.payments = [];
@@ -1715,7 +1715,7 @@ const RetailBill = () => {
       })
     })
 
-    setTableItemData(tempTableItemData)
+    setTableItemData(()=>tempTableItemData)
 
     console.log(updatedTableItemData, 'updatedTableItemData')
 
@@ -1821,7 +1821,7 @@ const RetailBill = () => {
       tempApiSchemaData.customerToPay = Math.round(tempTotalAfterDiscount)
       tempApiSchemaData.lineItems = tempTableItemData
       setDiscountInfo(item);
-      setTableItemData(tempTableItemData)
+      setTableItemData(()=>tempTableItemData)
       console.log('step 4 calling in apply discount')
       console.log(tempApiData, 'setting api of order 8')
       setApiSchemaData({ ...tempApiSchemaData })
