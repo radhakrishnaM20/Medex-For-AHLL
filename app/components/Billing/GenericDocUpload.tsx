@@ -32,15 +32,17 @@ const GenericDocUpload = ({
     let newBlobUrl = ApiData?.genericDocumentsUpload?.filter(
       (value: any) => value.url !== uploadedFile.url
     );
-    console.log(newBlobUrl, `newBlobUrl`);
-    ApiData.genericDocumentsUpload = newBlobUrl
-    setApiSchemaData(ApiData)
+    
+    // ApiData.genericDocumentsUpload = newBlobUrl
+    setApiSchemaData((ApiData:any) => ({ ...ApiData, genericDocumentsUpload: newBlobUrl }))
+    // setApiSchemaData(ApiData)
     // setGenericDocs(newBlobUrl);
+    console.log(newBlobUrl,ApiData, `newBlobUrl123`);
     setLoading(false);
     // apiData.supportedDocuments = newBlobUrl;
     updateOrderInfo();
   };
-
+  console.log(ApiData, `newBlobUrl123`);
   const updateOrderInfo = async () => {
     console.log(ApiData, "check data while call")
     await ordersService.createOrdersData(ApiData)
