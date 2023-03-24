@@ -27,8 +27,8 @@ export const MapTemplates = () => {
   const [testId, setTestId] = useState({ testId: null, testName: null });
   const [selectedTemplates, setSelectedTemplates] = useState([]);
   const [alertMessage, setAlertMessage] = useState("");
-  const [open, setOpen] = useState(false);
   const [showAlert, setShowAlert] = useState(false);
+  const [open, setOpen] = useState(false);
   const [assignedTempsTotest, setAssignedTempsTotest] = useState([]);
   const [clearOnSelection, setClearOnSelection] = useState(false);
 
@@ -175,13 +175,13 @@ export const MapTemplates = () => {
             );
             console.log(itemExists, `itemExistsitemExists`);
             if (itemExists.length > 0) {
-              alert("Item already exists");
-              setOpen(true);
               setAlertMessage("Item already exists...");
+              setShowAlert(true);
             } else {
               selectedTemplates?.[idx]?.templateInfo.push(templateSchema);
               // setSelectedTemplates((selectedTemplates) => selectedTemplates);
-              alert("Item added");
+              setAlertMessage("Item added");
+              setShowAlert(true);
             }
           }
         });
@@ -241,8 +241,9 @@ export const MapTemplates = () => {
       );
 
       if (showAlert) {
-        alert("Add templates for all the tests");
-      } else {
+        setAlertMessage("Add templates for all the tests");
+              setShowAlert(true);
+              } else {
         ordersService
           .assignTemplatesToTest({ templateToTest: selectedTemplates })
           .then((res) => {
@@ -251,10 +252,12 @@ export const MapTemplates = () => {
           });
         setClearOnSelection(true);
         setSelectedTemplates([]);
-        alert("updated");
+        setAlertMessage("Updated...");
+        setShowAlert(true);
       }
     } else {
-      alert("Please Select Atleast One Test and Template");
+      setAlertMessage("Please Select Atleast One Test and Template");
+      setShowAlert(true);
     }
 
     setLoading(false);
