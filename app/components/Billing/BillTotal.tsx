@@ -422,7 +422,7 @@ const BillTotal = ({
         ) {
           return item?.status === LineItemStatus.CANCEL_REQUESTED
             ? 
-            item?.refundAmount ? Number(item?.refundAmount):
+            item?.refundAmount ? Number(accumulator)+ Number(item?.refundAmount):
             (Number(accumulator) +  Number(item?.totalAfterDiscount) - (Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100))
             : Number(accumulator) + Number(0);
         },
@@ -458,7 +458,7 @@ const BillTotal = ({
               (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
               tableItemData?.reduce(function (accumulator: any, item: any) {
                 return item?.status === LineItemStatus.CANCEL_REQUESTED
-                  ? item?.refundAmount? Number(item?.refundAmount): Number(accumulator) + Number(item?.totalAfterDiscount)- (Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100 )-
+                  ? item?.refundAmount? Number(accumulator)+ Number(item?.refundAmount): Number(accumulator) + Number(item?.totalAfterDiscount)- (Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100 )-
               
               
                   ( apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount ?  
