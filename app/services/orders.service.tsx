@@ -267,13 +267,14 @@ class OrdersService {
   getTemplatesList(filter: any){
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplatesList}?${filter}`
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplatesList}`,
+      params:filter
     })
   }
-  getTemplateByDeptId(deptId : any){
+  getTemplateByDeptId(deptId : any, facilityId: any){
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateByDept}?departmentId=${deptId}`
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateByDept}?departmentId=${deptId}&facilityId=${facilityId}`
     })
   }
   assignTemplatesToTest(data: any){

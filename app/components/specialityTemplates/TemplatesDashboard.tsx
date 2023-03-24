@@ -8,7 +8,8 @@ import EditTemplateModal from "./EditTemplateModal";
 import { DatePicker, Button } from "antd";
 import "antd/dist/antd.css";
 import NProgress from "nprogress";
-
+import { dateNew } from "../Billing/ReUsableFunctions";
+import { useAppSelector } from "../../redux/hooks";
 
 const { RangePicker } = DatePicker;
 
@@ -27,22 +28,27 @@ const TemplatesDashboard = () => {
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
 
   const [templateList, setTemplateList] = useState<any>();
+  const [templateListByDept, setTemplateListByDeptId] = useState([]);
   const [templateInfo, setTemplateInfo] = useState<any>();
   const [showModal, setShowModal] = useState<any>(false);
+  const [filteredList, setFilteredList] = useState([]);
+  const [deptVal, setDeptVal] = useState("");
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
     to: DEFAULT_DATE_RANGE[1].unix(),
   });
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
+
+  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
+
   const editTemplateHandler = (template: any) => {
     console.log("check temp info55", template);
     setShowModal(true);
     setTemplateInfo(template);
   };
   const onDateChange = (dates: any, dateStrings: any) => {
-
-    console.log({ dates },"onDatechange.........");
+    console.log({ dates }, "onDatechange.........");
     setSelectedDateRanges(dates);
     if (!dates) {
       console.log("Daterange filter removed");
@@ -77,15 +83,34 @@ const TemplatesDashboard = () => {
       ]);
     }
   };
-  const getTemplate = async() =>{
 
-    let filters: any = {}
+  const filterDepartmentHandler = (e: any) => {
+    console.log(e.target.value, templateList, "dfjhgjdbfjkh");
+    //e.target.value === template?.departmentInfo?.departmentId
+    setDeptVal(e.target.value)
+    if (e.target.value != "") {
+      const tempByDept = templateList?.filter(
+        (template: any) =>
+          e.target.value === template?.departmentInfo?.departmentId
+      );
+      setTemplateListByDeptId(tempByDept);
+    } else {
+      setTemplateListByDeptId(templateList);
+    }
+  };
+  const getTemplate = async () => {
+    let filters: any = {};
+
+    filters["startepoch"] = dateFilters?.from;
+    filters["endepoch"] = dateFilters?.to;
+    filters["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId
 
     console.log(filters, `filters123`);
     Promise.all([await ordersService.getTemplatesList(filters)])
-      .then(([leadsReponse]: any) => {
+      .then(([res]: any) => {
         NProgress.done();
-       
+        setTemplateList(res?.data?.templates);
+        setTemplateListByDeptId(res?.data?.templates);
       })
       .catch((err) => {
         NProgress.done();
@@ -93,91 +118,118 @@ const TemplatesDashboard = () => {
         console.log(message, err);
         // toast.error(message);
       });
-
-   
-  }
+  };
   useEffect(() => {
+    getTemplate();
+    // filterDepartmentHandler()
+  }, [dateFilters,loggedInUser]);
 
-    getTemplate()
+  const resetFiltersHandler = () => {
+    setTemplateListByDeptId(templateList);
+    setDeptVal("")
+  };
 
-    
-  }, [ , dateFilters]);
+  console.log("templates list from date", templateList);
 
   return (
     <div>
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12 ">
         <div className="py-2 align-middle sm:px-6 lg:px-8">
           <div className="p-2 bg-surface">
-          <div className="flex ml-2 mb-2">
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-              <label className="block text-gray-700 text-sm font-bold mb-2">
-                Filter By Date
-              </label>
-              <RangePicker
-                className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
-                ranges={{
-                  Today: [moment().startOf("day"), moment().endOf("day")],
-                  "Last Week": [
-                    moment().subtract(6, "d").startOf("day"),
-                    moment().endOf("day"),
-                  ],
-                  "This Month": [
-                    moment().startOf("month"),
-                    moment().endOf("month"),
-                  ],
-                }}
-                open={openCalendar}
-                onChange={onDateChange}
-                onOpenChange={(value: boolean) => {
-                  console.log({ value });
-                  value && setOpenCalendar(true);
-                }}
-                value={selectedDateRanges}
-                renderExtraFooter={() => {
-                  return (
-                    <>
-                      <Button
-                        type="primary"
-                        size={"small"}
-                        className="float-right mt-2"
-                        onClick={addDateFilter}
-                      >
-                        Ok
-                      </Button>
-                      <Button
-                        type="default"
-                        size={"small"}
-                        className="float-right mt-2 mr-2"
-                        onClick={onDaterangeCancel}
-                      >
-                        Cancel
-                      </Button>
-                    </>
-                  );
-                }}
-              />
-            </div>
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
-              <label className="block text-gray-700 text-sm font-bold mb-2 pl-2">
-                Filter By Department
-              </label>
-              <select
-                // onChange={}
-                className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              >
-                {" "}
-                <option value="1">Filter By Status</option>
-                <option value="">Radiology</option>
-                <option value="">Cardiology</option>
-              </select>
-            </div>
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
-              <button className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7">
-                Reset Filters
-              </button>
+            <div className="flex ml-2 mb-2">
+              <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                <label className="block text-gray-700 text-sm font-bold mb-2 ml-2">
+                  Filter By Date
+                </label>
+                <RangePicker
+                  className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+                  ranges={{
+                    Today: [moment().startOf("day"), moment().endOf("day")],
+                    "Last Week": [
+                      moment().subtract(6, "d").startOf("day"),
+                      moment().endOf("day"),
+                    ],
+                    "This Month": [
+                      moment().startOf("month"),
+                      moment().endOf("month"),
+                    ],
+                  }}
+                  open={openCalendar}
+                  onChange={onDateChange}
+                  onOpenChange={(value: boolean) => {
+                    console.log({ value });
+                    value && setOpenCalendar(true);
+                  }}
+                  value={selectedDateRanges}
+                  renderExtraFooter={() => {
+                    return (
+                      <>
+                        <Button
+                          type="primary"
+                          size={"small"}
+                          className="float-right mt-2"
+                          onClick={addDateFilter}
+                        >
+                          Ok
+                        </Button>
+                        <Button
+                          type="default"
+                          size={"small"}
+                          className="float-right mt-2 mr-2"
+                          onClick={onDaterangeCancel}
+                        >
+                          Cancel
+                        </Button>
+                      </>
+                    );
+                  }}
+                />
+              </div>
+              <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
+                <label className="block text-gray-700 text-sm font-bold mb-2 pl-2 ml-2">
+                  Filter By Department
+                </label>
+                <select
+                  onChange={(e: any) => filterDepartmentHandler(e)}
+                  className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer 
+                focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                value = {deptVal}
+                >
+                  {" "}
+                  <option value="">Filter By Department</option>
+                  <option value={ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION}>
+                    Radiology
+                  </option>
+                  <option value={ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION}>
+                    Cardiology
+                  </option>
+                </select>
+              </div>
+              <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
+                <button
+                  className="mx-1 bg-transparent hover:bg-primary-500 text-primary-700 
+              font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7"
+                  onClick={resetFiltersHandler}
+                >
+                  Reset Filters
+                </button>
+                <a
+                  className="mx-1 bg-primary-500 text-primary-700 font-semibold text-white hover:text-white 
+              py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7"
+                  href="/specialityTemplates/mapTemplates"
+                >
+                  Map Templates
+                </a>
+                <a
+                  className="mx-1 bg-primary-500 text-primary-700 font-semibold text-white 
+              hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7"
+                  href="/billing/CkEditor"
+                >
+                  Add Template
+                </a>
+              </div>
             </div>
           </div>
-        </div>
           <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="w-full p-2 m-1 divide-gray-200">
               <thead className="w-full bg-gray-100">
@@ -217,8 +269,8 @@ const TemplatesDashboard = () => {
                 </tr>
               </thead>
               <tbody className="bg-onPrimary divide-y divide-gray-200">
-                {templateList?.length > 0 ? (
-                  templateList?.map((temp: any, idx: any) => (
+                {templateListByDept?.length > 0 ? (
+                  templateListByDept?.map((temp: any, idx: any) => (
                     <tr key={idx}>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {idx + 1}
@@ -230,7 +282,7 @@ const TemplatesDashboard = () => {
                         {temp?.departmentInfo?.departmentName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                        {temp?.metaInfo?.createdAt}
+                        {temp?.metaInfo?.createdAt ? dateNew(temp?.metaInfo?.createdAt): ""}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
                         <div className="flex">
