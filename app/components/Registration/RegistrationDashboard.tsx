@@ -3954,7 +3954,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age is years"
-                                    disabled={disabled || isDateAuthentic}
+                                    disabled={disabled ? disabled : true, isDateAuthentic}
                                     max={new Date()}
                                     id="age"
                                     onChange={(e: any) => {
@@ -3999,7 +3999,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={disabled ? disabled : true, isDateAuthentic}
 
                                       onChange={(e) => {
                                         AgeValidationFunForBabyMonth(e)
@@ -4039,7 +4039,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     <input
                                       {...field}
                                       type="text"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={disabled ? disabled : true, isDateAuthentic}
                                       name="age"
                                       maxLength={2}
                                       placeholder="Age in Days"
