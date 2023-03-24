@@ -84,9 +84,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   const sendWindowUrl = async () => {
     setLoading(true);
 
-    //let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
+  let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
 
-     let windowUrl = 'https://ahll.play.medeintegra.app' + `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
+    // let windowUrl = 'https://ahll.play.medeintegra.app' + `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
 
     let billing = blobService
       .sendWindowurl(windowUrl)
