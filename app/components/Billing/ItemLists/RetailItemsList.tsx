@@ -583,13 +583,15 @@ const RetailItemsList = ({
                 </thead>
                 <tbody className="bg-gray-100 divide-y divide-gray-200">
                   {mappedItems ? (
-                    mappedItems?.map((contest: any, idx: any) => {
+                    mappedItems?.map((contest: any,  idx: any) => {
                       const message = "No items Added";
                       return (
                         <tr key={idx}>
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
                           </td>
+                          
+
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {
