@@ -424,13 +424,14 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                     ? invoiceData?.invoiceDisplayId
                     : "--"}
                 </div>
+                {console.log(invoiceData?.createdAt, "invoiceData?.createdAt")}
                 <div className="text-xs font-serif">
-                  {/* {dateNew(invoiceData?.createdAt)
+                  {dateNew(invoiceData?.createdAt)
                     ? moment(invoiceData?.createdAt * 1000)
                         .local()
                         .format(" MMM Do, YYYY, h:mm A")
-                    : "--"}{" "} */}
-                    {myDate.toLocaleString()}
+                    : "--"}{" "}
+                    {/* {myDate.toLocaleString()} */}
                   {/* {moment.unix(invoiceData?.createdAt).format('dddd, MMMM Do, YYYY h:mm:ss A')} */}
                 </div>
                 <div className="text-xs font-serif">
