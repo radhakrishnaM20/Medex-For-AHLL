@@ -1,4 +1,7 @@
 import React from "react";
+import { Fragment, useEffect, useState } from "react";
+import AlertMesseages from "../Billing/AlertMesseages";
+import TemplatesModal from "./TemplatesModal";
 
 function TestInfo({ radiologyData }: any) {
   const conductionStatus = [
@@ -9,6 +12,14 @@ function TestInfo({ radiologyData }: any) {
     "Report Completed",
     "Validated",
   ];
+
+  const [templateModal, setTemplateModal] = useState(false);
+
+  const selectingTemplate = (e: any) => {
+    console.log(e.target.value, "template option");
+    console.log(templateModal, "templateeee");
+    setTemplateModal(true);
+  };
 
   // const uploadDocuments = async (event: any) => {
   //   // setLoading(true);
@@ -121,10 +132,10 @@ function TestInfo({ radiologyData }: any) {
               name=""
               id=""
               className="z-10 cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-48 dark:bg-gray-700"
+              onChange={(e) => selectingTemplate(e)}
             >
-              <option value="Select Template" hidden>
-                Select Template
-              </option>
+              {/* <option value="Select Template" hidden> */}
+              <option>Select Template </option>
               <option value="1">1</option>
               <option value="2">2</option>
               <option value="3">3</option>
@@ -132,6 +143,18 @@ function TestInfo({ radiologyData }: any) {
           </div>
         </div>
       </div>
+      {templateModal ? (
+        <TemplatesModal
+          open={templateModal}
+          setOpen={setTemplateModal}
+          
+        >
+          
+
+
+
+        </TemplatesModal>
+      ) : null}
     </div>
   );
 }
