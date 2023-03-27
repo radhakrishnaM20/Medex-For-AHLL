@@ -53,7 +53,7 @@ const TemplatesModal = ({ open, setOpen }: any) => {
               <div className="bg-secondary-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                   <button
                     type="button"
-                    className="rounded-full text-lg text-bold "
+                    className="rounded text-lg text-bold"
                     onClick={() => setOpen(false)}
                   >
                     X

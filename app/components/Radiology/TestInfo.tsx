@@ -2,6 +2,7 @@ import React from "react";
 import { Fragment, useEffect, useState } from "react";
 import AlertMesseages from "../Billing/AlertMesseages";
 import TemplatesModal from "./TemplatesModal";
+import ordersService from "../../services/orders.service";
 
 
 function TestInfo({ radiologyData }: any) {
@@ -20,6 +21,22 @@ function TestInfo({ radiologyData }: any) {
     console.log(e.target.value, "template option");
     console.log(templateModal, "templateeee");
     setTemplateModal(true);
+  };
+
+  const templateList = async () => {
+    // setTestId({ ...testId, testId: tests?.skuId, testName: tests?.skuName });
+
+    const assignedTemplates = await ordersService.getTemplatesByTest(
+      "sku|d44d6193-bc4a-4774-9a17-72a0af2b5c14" 
+      // pass testId here - it is static now
+    ).then((res:any) => console.log(res, "check temp info from api"));
+
+    // console.log(
+    //   assignedTemplates?.data?.templateAssign,
+    //   "assignedTemplates?.data?.templateAssign"
+    // );
+
+  
   };
 
   // const uploadDocuments = async (event: any) => {
@@ -56,7 +73,13 @@ function TestInfo({ radiologyData }: any) {
   //   setApiSchemaData(apiSchemaData);
   //   setLoading(false);
   // };
-  console.log(radiologyData, "radiology data in test file");
+
+  useEffect(() => {
+    templateList();
+   
+  }, []);
+
+  console.log(radiologyData?.sku?.itemId, "radiology data in test file");
   return (
     <div>
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
