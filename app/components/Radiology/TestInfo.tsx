@@ -3,6 +3,7 @@ import { Fragment, useEffect, useState } from "react";
 import AlertMesseages from "../Billing/AlertMesseages";
 import TemplatesModal from "./TemplatesModal";
 
+
 function TestInfo({ radiologyData }: any) {
   const conductionStatus = [
     "Patient Arrived",
@@ -149,7 +150,7 @@ function TestInfo({ radiologyData }: any) {
           setOpen={setTemplateModal}
           
         >
-          
+
 
 
 
