@@ -229,7 +229,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
         <div className="border border-gray-900"></div>
         <div className="flex flex-col">
           <div className="flex-col">
-            <div className="absolute  h-2 w-2  scale-50">
+            <div className="  h-2 w-2  scale-50">
               <Barcode
                 options={"height:30px"}
                 value={creditNoteData?.customerInfo?.appUserDisplayId}

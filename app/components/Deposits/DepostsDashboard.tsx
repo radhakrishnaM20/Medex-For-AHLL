@@ -1,10 +1,9 @@
-
 import React from "react";
 import Router from "next/router";
 import { useEffect, useState } from "react";
 import Pagination from "../Billing/Pagination";
 import { useAppSelector } from "../../redux/hooks";
-import { paginateIndex,dateNew } from "../Billing/ReUsableFunctions";
+import { paginateIndex, dateNew } from "../Billing/ReUsableFunctions";
 import { useRouter } from "next/router";
 import { addDays, setDate } from "date-fns";
 import { DateRangePicker } from "react-date-range";
@@ -136,7 +135,7 @@ function DepositsDashboard() {
         ],
       });
 
-      let result:any = usingFuse
+      let result: any = usingFuse
         .search(`^${patientName}`)
         .map((search) => search.item);
       setOrderDataByFilter([...result]);
@@ -242,7 +241,7 @@ function DepositsDashboard() {
   /*====================== Pagination Number Logic method Ends   ====================== */
 
   //==============================filtering order by date ==================================
-  const getFromDate = (item:any) => {
+  const getFromDate = (item: any) => {
     setState([item.selection]);
     let fromDate = item?.selection?.startDate.toLocaleDateString();
     let toDate = item?.selection?.endDate.toLocaleDateString();
@@ -340,7 +339,7 @@ function DepositsDashboard() {
     setCurrentPage(1);
   };
 
-  const routeHandler = (contest:any) => {
+  const routeHandler = (contest: any) => {
     if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
       Router.push({
         pathname: "../billing/corporatebill",
@@ -540,84 +539,84 @@ function DepositsDashboard() {
         </div>
         <div className="-my-2 pb-12">
           <div className="py-2 align-middle">
-            <div className="overflow-x-scroll scrollbar-hide max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
+            <div className="overflow-x-scroll max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
               <table className="w-full p-2 m-1 divide-gray-200">
-              <thead className="bg-gray-100">
-                      <tr>
-                        <th
-                          scope="col"
-                          className="px-3 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                        >
-                          Sno
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                        >
-                          Deposit Id
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                        >
-                          Service Item
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider "
-                        >
-                          Customer Name
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider "
-                        >
-                          Customer UHID
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                        >
-                          Amount
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                        >
-                          Deposited Amount
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                        >
-                          Quantity
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                        >
-                          Services Used
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                        >
-                          Deposit Status
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                        >
-                          Deposit
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                        >
-                          Create Order
-                        </th>
-                      </tr>
-                    </thead>
+                <thead className="bg-gray-100">
+                  <tr>
+                    <th
+                      scope="col"
+                      className="px-3 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                    >
+                      Sno
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                    >
+                      Deposit Id
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                    >
+                      Service Item
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider "
+                    >
+                      Customer Name
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider "
+                    >
+                      Customer UHID
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                    >
+                      Amount
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                    >
+                      Deposited Amount
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                    >
+                      Quantity
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                    >
+                      Services Used
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                    >
+                      Deposit Status
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                    >
+                      Deposit
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                    >
+                      Create Order
+                    </th>
+                  </tr>
+                </thead>
 
                 <tbody className="bg-onPrimary divide-y divide-gray-200">
                   {loading && (

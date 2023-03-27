@@ -362,7 +362,7 @@ function MedeXAppShell({
   };
   console.log(sideNavBarFromScopes, "userdetails ");
   return !removeAppshellHtml ? (
-    <div className="min-h-full bg-white">
+    <div className="min-h-full bg-white overflow-hidden">
       <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4  space-x-6 pt-2 mr-4 -mt-2 -mb-[11px]">
         <NovuProvider
           subscriberId={loggedInUser?.resourceId}
@@ -465,8 +465,7 @@ function MedeXAppShell({
         setSearchField={setSearchField}
         setFamilyTag={setFamilyTag}
       />
-
-      <div className="min-h-full">
+      <div className="min-h-full overflow-hidden">
         <Transition.Root show={sidebarOpen} as={Fragment}>
           <Dialog
             as="div"
@@ -556,7 +555,6 @@ function MedeXAppShell({
                           </a>
                         </Link>
                       ))}
-                      
                     </div>
                     <div className="mt-6 pt-6">
                       <div className="px-2 space-y-1">
@@ -706,7 +704,7 @@ function MedeXAppShell({
           </div>
         </div>
 
-        <div className="lg:pl-64 flex flex-col flex-1 h-screen">
+        <div className="lg:pl-64 flex flex-col flex-1 h-screen overflow-hidden">
           {/* When the mobile menu is open, add `overflow-hidden` to the `body` element to prevent double scrollbars */}
           <Popover
             as="header"
@@ -742,9 +740,9 @@ function MedeXAppShell({
                           // placeholder="Search for Customer by Mobile Number or UHID"
                           // type="search"
                           name="search"
-                         >
+                        >
                           Search for Customer by Mobile Number or UHID
-                          </button>
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -763,13 +761,13 @@ function MedeXAppShell({
               </div>
             </div>
 
-            <main className="flex-1 w-full h-screen overflow-y-scroll scrollbar-hide">{children}</main>
+            <main className="flex-1 w-full">{children}</main>
           </Popover>
         </div>
       </div>
     </div>
   ) : (
-    <main className="w-full flex-1 h-screen overflow-y-scroll scrollbar-hide">{children}</main>
+    <main className="w-full flex-1">{children}</main>
   );
 }
 

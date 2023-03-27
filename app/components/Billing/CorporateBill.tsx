@@ -197,8 +197,8 @@ const CorporateBill = () => {
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
 
-        setSelectedAgreement(medexOrder?.agreementInfo)
-        setBillInstructions(medexOrder?.supportedDocuments)
+        setSelectedAgreement(selectedAgreement=> medexOrder?.agreementInfo)
+        setBillInstructions(billInstructions=> medexOrder?.supportedDocuments)
         console.log(medexOrder,'order from order')
 
         // orderData(router.query.orderId);
@@ -211,9 +211,9 @@ const CorporateBill = () => {
             }, 1000);
           }
 
-        setTableItemData(medexOrder?.lineItems);
+        setTableItemData(tableItemData=> medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
-        setApiSchemaData(apiSchemaFormat);
+        setApiSchemaData(apiSchemaData=> apiSchemaFormat);
 
       }
 
@@ -314,9 +314,9 @@ const CorporateBill = () => {
         apiSchemaFormat.status = "New Visit"; //MedexOrderStatus.OPEN;
         apiSchemaData.checkoutId = null;
 
-        setTableItemData([]);
+        setTableItemData(tableItemData=> []);
         //apiSchemaData.push(apiSchemaFormat)
-        setApiSchemaData(apiSchemaFormat);
+        setApiSchemaData(apiSchemaData=> apiSchemaFormat);
         console.log(
           apiSchemaFormat,
           apiSchemaData,
@@ -336,6 +336,7 @@ const CorporateBill = () => {
 
   console.log(apiSchemaData, "api schema data first");
 
+  //#region 
   // const getCreditNoteByPatientId = async () => {
   //   console.log(loggedInUser, "loggedinUser");
   //   const creditnote = await creditNoteService.getCreditnoteByPatientId(
@@ -357,6 +358,7 @@ const CorporateBill = () => {
   // console.log(creditNoteID, "CreditNoteId")
   // console.log(creditNoteId, "NoteIdcredit");
 
+  //#endregion
 
   //====================================Create order ===============================
   const CreateOrdersData = () => {
@@ -366,19 +368,19 @@ const CorporateBill = () => {
     apiSchemaData.orderType = MedexOrderType.CORPORATE_AGREEMENT;
     apiSchemaData.lineItems = tableItemData;
     apiSchemaData.agreementInfo = selectedAgreement;
-    setApiSchemaData(apiSchemaData);
+    setApiSchemaData(apiSchemaData=>apiSchemaData);
 
     console.log(apiSchemaData, "api schema in create order");
     ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
-        setOrderId(res?.data?.orderId);
+        setOrderId(orderId=> res?.data?.orderId);
         // apiSchemaData?.lineItems?.map((item: any) => {
         //   item.orderId = res?.data?.orderId;
         // });
         console.log("checking for orderId", apiSchemaData);
         //console.log(apiSchemaData.orderId, "1order");
-        setEstimateOrderId(res?.data?.orderId);
+        setEstimateOrderId(estimateOrderId=> res?.data?.orderId);
         console.log(res?.data?.orderId, "2order");
         // setShowPopupEstimate(true)
 
@@ -523,7 +525,7 @@ const CorporateBill = () => {
           location.reload();
         }
         if (estimateRoutingStatus) {
-          setEstimateOrderId(res?.data?.orderId);
+          setEstimateOrderId(estimateOrderId=> res?.data?.orderId);
           console.log(res?.data?.orderId, "3order");
           //setShowPopupEstimate(true)
           setShowEstimatePopup(true);
@@ -575,7 +577,7 @@ const CorporateBill = () => {
       apiSchemaData.customerToPay =
         Math.round(apiSchemaData?.totalAmount) -
         Math.round(apiSchemaData?.employerToPay);
-      setApiSchemaData(apiSchemaData);
+      setApiSchemaData(apiSchemaData=>apiSchemaData);
 
       ordersService.createOrdersData(apiSchemaData).then((res: any) => {
         let orderId = res?.data?.orderId;
@@ -895,12 +897,13 @@ const CorporateBill = () => {
   console.log(apiSchemaData, "ApidataInnnn");
   useEffect(() => {
     getData();
-    setApiSchemaData(apiSchemaFormat);
+    setApiSchemaData(apiSchemaData=>apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
 
   const orderData = async (objOrderId: any) => {
+    setFulfillmentData( fulfillmentData=>[]);
     const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
-    setFulfillmentData(data?.data?.fullfillmentData);
+    setFulfillmentData( fulfillmentData=> fulfillmentData?.concat(data?.data?.fullfillmentData));
   };
 
   useEffect(() => {
