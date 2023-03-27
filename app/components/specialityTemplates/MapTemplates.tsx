@@ -232,15 +232,21 @@ export const MapTemplates = () => {
   console.log("deleted temps", selectedTemplates, loading);
 
   const mapTemplateHandler = async () => {
+    console.log("selectedTemplatesselectedTemplates", selectedTemplates)
     if (selectedTemplates?.length > 0) {
       setLoading(true);
       console.log("assigning templates", selectedTemplates);
 
       let showAlert = selectedTemplates?.filter(
-        (template: any) => template?.templateInfo.length === 0
+        (template: any) => {template?.templateInfo.length === 0
+        console.log("showAlertshowAlert", template?.templateInfo.length )
+        return true;
+      }
       );
 
-      if (showAlert) {
+      console.log("showAlertshowAlertshowAlertsh444",showAlert?.length )
+
+      if (!showAlert?.length) {
         setAlertMessage("Add templates for all the tests");
               setShowAlert(true);
               } else {

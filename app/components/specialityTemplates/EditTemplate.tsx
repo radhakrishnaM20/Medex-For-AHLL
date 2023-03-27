@@ -67,8 +67,11 @@ export default function EditTemplate({templateInfo, setTemplateInfo, data1, setD
       CKEditor: require("@ckeditor/ckeditor5-react").CKEditor, // v3+
       ClassicEditor: require("@ckeditor/ckeditor5-build-classic"),
     };
-    setData1(templateInfo?.templateContent);
   }, []);
+
+  useEffect (() => {
+    setData1(templateInfo?.templateContent);
+  }, [templateInfo])
 
   return (
     <div className="w-full">
