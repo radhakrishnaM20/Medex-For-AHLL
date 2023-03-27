@@ -5,6 +5,14 @@ import { HTTP_METHODS } from "../constants";
 class RadiologyService{
     ordersConfig = configService.orders();
 
+    getDiagnosisItems(data:any){
+        console.log(data,'data from radiology')
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.getDiagnosisItems}?${data}`
+          });
+    }
+
     createRadiologyOrder(data:any){
         return axios({
             method: HTTP_METHODS.POST,

@@ -11,17 +11,19 @@ function Radiology() {
 
 console.log(router?.query?.radiologyTestId,'router details')
 
-  const getRadiologyByRadiologyTestId=async(radiloygTestId:any)=>{
-    const getData=await radiologyService.getRadiologyByRadiologyTestId(radiloygTestId)
-    console.log(getData?.data?.getRadiologyByRadiologyOrder,'get data for radiology')
-    setRadiologyData(getData?.data?.getRadiologyByRadiologyOrder)
+  const getDiagnosisItems=async(diagnosisId:any)=>{
+    const getData=await radiologyService.getDiagnosisItems(`diagnosisId=${router?.query?.diagnosisId}`)
+    console.log(getData?.data?.diadnosisItems,'get data for radiology')
+    setRadiologyData(getData?.data?.diadnosisItems)
   }
+
+
 
   console.log(radiologyData,'radiologyData in customer of parent')
 
   useEffect(()=>{
-    getRadiologyByRadiologyTestId(router?.query?.radiologyTestId)
-  },[router?.query?.radiologyTestId])
+    getDiagnosisItems(router?.query?.diagnosisId)
+  },[router?.query?.diagnosisId])
   return (
     <div>
         <CustomerInfo radiologyData={radiologyData}/>

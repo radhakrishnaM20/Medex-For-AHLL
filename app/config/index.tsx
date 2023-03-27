@@ -255,7 +255,10 @@ class CONFIG {
         radiology:{
           createRadiologyOrder:'Radiology/create',
           getRadiologyOrders:'Radiology/getAllRadiologyOrders',
-          getRadiologyByRadiologyTestId:'Radiology/getRadiologyByRadiologyTestId'
+          getRadiologyByRadiologyTestId:'Radiology/getRadiologyByRadiologyTestId',
+          getDiagnosisItems:'Radiology/getDiagnosisItems',
+
+
         }
 
 

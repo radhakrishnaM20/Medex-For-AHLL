@@ -5,6 +5,7 @@ import Loader from "../Billing/Loader";
 import Fuse from "fuse.js";
 import router from 'next/router'
 import radiologyService from "../../services/radiology.service";
+import { useAppSelector } from "../../redux/hooks";
 
 function RadilogyDashboard() {
   const [loading, setLoading] = useState(false);
@@ -17,6 +18,10 @@ function RadilogyDashboard() {
   const [totalOrderscount, setTotalOrderCount] = useState(0);
   const [patientName,setPatientName]=useState("")
   const [labNumber,setLabNumber]=useState("")
+
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
 
   const currentPost = paginateIndex(currentPage, postPerPage, radiologyData);
   const paginate = (pageNumber: number) => {
@@ -31,7 +36,7 @@ function RadilogyDashboard() {
 
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
-  let currentPostInPage = radiologyDataByFilter.slice(
+  let currentPostInPage = radiologyDataByFilter?.slice(
     indexOfFirstPost,
     indexOfLastPost
   );
@@ -95,22 +100,26 @@ function RadilogyDashboard() {
     setRadiologyDataByFilter(radiologyData)
   }
 
-
-
-  const getRadiologyOrders=async()=>{
-    const getCollection=await radiologyService.getRadiologyOrders()
-    console.log(getCollection?.data?.getCollection,'getCollection')
-    setRadiologyDataByFilter(getCollection?.data?.getCollection)
-    setRadiologyData(getCollection?.data?.getCollection)
-  }
-
   useEffect(() => {
-    getRadiologyOrders()
-  }, []);
 
-  const routeToRadiology=(radiologyTestId:any)=>{
-    router.query.radiologyTestId=radiologyTestId
-    router.push(`./radiology?radiologyTestId=${radiologyTestId}`)
+      getDiagnosisItems()
+  
+    
+  }, [loggedInUser]);
+
+  const getDiagnosisItems=async()=>{
+    const getCollection = await radiologyService.getDiagnosisItems(`facilityId=${loggedInUser?.decodedTokenInfo?.facility?.facilityId}`)
+    console.log(getCollection?.data?.diadnosisItems,'getCollection')
+    setRadiologyDataByFilter(getCollection?.data?.diadnosisItems)
+    setRadiologyData(getCollection?.data?.diadnosisItems)
+  }
+  {console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId,"facilityId1111")}
+
+  {console.log(currentPostInPage,"currentPostInPage11")}
+
+  const routeToRadiology=(diagnosisId:any)=>{
+    router.query.diagnosisId=diagnosisId
+    router.push(`./radiology?diagnosisId=${diagnosisId}`)
   }
 
 
@@ -189,13 +198,13 @@ function RadilogyDashboard() {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    Mr No
+                   Fulfillment Id
                   </th>
                   <th
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    Visit Id
+                    Diagnosis Id
                   </th>
                   <th
                     scope="col"
@@ -246,10 +255,10 @@ function RadilogyDashboard() {
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.mrNumber}
+                        {item?.fulfillmentDisplayId}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item.visitId}
+                        {item.diagnosisDisplayId}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item.customerInfo.fullName}
@@ -258,14 +267,14 @@ function RadilogyDashboard() {
                         {item.orderInfo.orderId}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item.sku.itemName}
+                        {item.testName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {mapOrderDate(item.createdAt)}
                       </td>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <div
-                          onClick={()=>routeToRadiology(item?.radiologyTestId)}
+                          onClick={()=>routeToRadiology(item?.diagnosisId)}
                           className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible "
                         >
                         {console.log(item,'searcing for radiologyTestId')}
