@@ -2,25 +2,19 @@ import { Fragment, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import TemplateEdit from "./TemplateEdit";
 
-const TemplatesModal = ({
+const TemplatesModal = ({ open, setOpen }: any) => {
+  const cancelButtonRef = useRef(null);
 
-    open, setOpen,
- 
-}: any) => {
-    const cancelButtonRef = useRef(null);
-
-    console.log(open,'open in templates')
+  console.log(open, "open in templates");
   // console.log(children,"children for view logs")
 
-//   const handleCloseClick = (e: any) => {
-//     e.preventDefault();
-//     onClose();
-//   };
-//   function refreshPage() {
-//     window.location.reload();
-//   }
-
-
+  //   const handleCloseClick = (e: any) => {
+  //     e.preventDefault();
+  //     onClose();
+  //   };
+  //   function refreshPage() {
+  //     window.location.reload();
+  //   }
 
   return (
     <Transition.Root show={open} as={Fragment}>
@@ -54,31 +48,15 @@ const TemplatesModal = ({
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
               <Dialog.Panel className="relative bg-onPrimary rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-5xl lg:w-full">
-                <div className="bg-onPrimary px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                  <div className="sm:flex sm:items-start">
-                    <div className="mt-10 text-center sm:mt-0 sm:ml-4 sm:text-left">
-                      <Dialog.Title
-                        as="h3"
-                        className="text-lg leading-6 font-medium text-gray-900"
-                      >
-                            Hello
-                      </Dialog.Title>
 
 
-                    <TemplateEdit/>
-
-
-
-                    </div>
-                  </div>
-                </div>
-                <div className="bg-secondary-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+              <div className="bg-secondary-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                   <button
                     type="button"
-                    className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                    className="rounded-full text-lg text-bold "
                     onClick={() => setOpen(false)}
                   >
-                    Close
+                    X
                   </button>
                   {/* {apiSchemaData?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT ? (
                     <button
@@ -90,20 +68,44 @@ const TemplatesModal = ({
                     </button>
                   ) : ""} */}
                 </div>
+
+
+                <div className="bg-onPrimary px-4 pb-4 sm:p-6 sm:pb-4">
+                  <div className="">
+                    <div className=" p-4 text-center ">
+
+                        <div className="flex justify-between">
+
+                    
+                        <div>
+                        <Dialog.Title
+                        as="h3"
+                        className="p-4 text-lg leading-6 font-medium text-gray-900"
+                      >
+                        Edit Template
+                      </Dialog.Title>
+                        </div>
+                        <div>
+                            <button className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">SAVE</button>
+                        </div>
+                        </div>
+
+                    
+
+
+                      {/* CK Edit Component */}
+                      <TemplateEdit />
+                    </div>
+                  </div>
+                </div>
+               
               </Dialog.Panel>
-
-
-
-
-              
             </Transition.Child>
           </div>
         </div>
       </Dialog>
     </Transition.Root>
-
   );
 };
-
 
 export default TemplatesModal;
