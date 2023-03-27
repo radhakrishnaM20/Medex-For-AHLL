@@ -4,6 +4,8 @@ import iamService from "../../services/iam.service";
 import ratecardService from "../../services/ratecards.service";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { Combobox } from "@headlessui/react";
+import { AnyRecord } from "dns";
+
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -12,6 +14,8 @@ function classNames(...classes: (string | boolean)[]) {
 function ActionCentre({radiologyData}:any) {
   console.log(radiologyData,'datin test info')
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
+  const [onSelectedConsultaionRatecard, setOnSelectedConsultaionRatecard] = useState<any>();
+
 
   const getConsultationRateCards = async (searchText: any) => {
     const getRateCards = await iamService.getPreferenceByPreferenceType(
@@ -38,6 +42,11 @@ function ActionCentre({radiologyData}:any) {
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
   };
 
+  const SelectedConsultaionRatecard = (item : any) =>{
+    console.log(item, "setOnSelectedConsultaionRatecard")
+    setOnSelectedConsultaionRatecard(item);
+  }
+
   return (
     <div>
       <div>
@@ -48,10 +57,8 @@ function ActionCentre({radiologyData}:any) {
               <Combobox
                 className=" w-80 "
                 as="div"
-
-                // onChange={(item: any) => {
-                //   getConsultationRateCards(getConsultationRateCards);
-                // }}
+                onChange={(item: any) => SelectedConsultaionRatecard(item)}
+                value={onSelectedConsultaionRatecard?.doctorName}
               >
                 <div className="w-100 relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
                   <Combobox.Input
