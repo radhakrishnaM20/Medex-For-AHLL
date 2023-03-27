@@ -1179,10 +1179,11 @@ const BillActionCenter = ({
       });
     }
 
-    ApiData.lineItems = tableItemData;
-    ApiData.customerToPay = ApiData?.totalAfterDiscount;
-    ApiData.totalAmount = ApiData?.totalAmount;
-
+    ApiData.lineItems=tableItemData
+    // ApiData.customerToPay=ApiData?.customerToPay;
+    ApiData.totalAmount=ApiData?.totalAmount;
+  
+    
     console.log(
       ApiData,
       MedexOrderStatus.CANCELLATION_IN_PROGRESS,
@@ -3095,7 +3096,7 @@ const BillActionCenter = ({
                 ) : null}
 
                 {(ApiData?.status === MedexOrderStatus.CLOSED ||
-                  ApiData?.status === MedexOrderStatus.PENDING) &&
+                  ApiData?.status === MedexOrderStatus.PENDING) &&(ApiData?.postBillDiscount?.discountStatus !==DiscountStatus.pending )&&
                 !hidecancel &&
                 !hideBillActions ? (
                   <button
