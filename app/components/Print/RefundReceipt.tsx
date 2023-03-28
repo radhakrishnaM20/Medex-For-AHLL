@@ -250,6 +250,10 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
 
   console.log(localTotalPaidAmount, "localTotalPaidAmount")
 
+  function isFloat(n : any){
+    return Number(n) === n && n % 1 !== 0;
+}
+
   return (
     <>
       <div className="m-2 pl-3 bg-white">
@@ -441,11 +445,11 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
           <div className="flex justify-between  mt-8">
             <div className="">
             <div className="flex">
-              <div className="text-xs text-left font-serif   text-gray-800 font-serif">
+              <div className="text-xs text-left font-serif text-gray-800 font-serif">
                 Refunded Amount : 
               </div> 
               <div className="text-xs  font-bold font-serif text-gray-600 ml-2">
-                Rs. {creditNote?.creditAmount}
+                Rs. {isFloat(creditNote?.creditAmount) ? Math.round(creditNote?.creditAmount) : (creditNote?.creditAmount) + ".00" || "0.00"}
               </div>
               </div>
               <div className="flex">
@@ -469,9 +473,9 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
                 Net Amount received against this bill :
               </div>
               <div className="text-xs  font-bold font-serif text-gray-600 ml-2">
-                {cashPdfData?.totalAfterDiscount
-                  ? "Rs." + cashPdfData?.totalAfterDiscount
-                  : "--"}
+                {isFloat(cashPdfData?.totalAfterDiscount)
+                  ? "Rs." + Math.round(cashPdfData?.totalAfterDiscount)
+                  : (cashPdfData?.totalAfterDiscount) + ".00" || "0.00"}
               </div>
               </div>
                         
