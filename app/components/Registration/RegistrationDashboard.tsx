@@ -132,6 +132,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [isDateAuthentic, setIsDateAuthentic] = useState(false);
+  const [updatedBabyDOB, setUpdatedBabyDOB] = useState(false);
   // const [options, setOptions] = useState([
   //   { insuranceName: "Max Life Insurance", id: "234324" },
   //   { insuranceName: "Aegon Life Insurance", id: "2342342" },
@@ -212,6 +213,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
 
   let dateValue: any = new Date();
+let formattedDate: string = dateValue.toLocaleDateString('en-GB');
   var birthDate: any;
 
   function displayUrl() {
@@ -1839,6 +1841,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
 
   const getAge = (dob: any) => {
+  
     var currentDate = new Date(dob);
     console.log("currrentDate", currentDate.toLocaleDateString())
     console.log("curren", moment.unix(dob).format("DD/MM/YYYY"));
@@ -1874,6 +1877,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       else {
         if (babyField) {
           calculateAgeOfBaby(dob);
+          dateValue =  new Date(generalDetails?.ahllDobInEpoch * 1000).toLocaleDateString('en-GB');
         }
         else {
           const now = new Date();
@@ -2424,14 +2428,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const CalculateDOBForBaby = (year: any, month: any, day: any) => {
  
-    birthDate = moment().subtract(year, 'years').subtract(month, 'month').subtract(day, 'days')
-    console.log("inside  calculateDOB",birthDate,year,month,day)
+    birthDate = moment().subtract(year, 'years').subtract(month, 'month').subtract(day, 'days').format("DD-MM-YYYY")
+    console.log("inside  calculateDOB------",birthDate,year,month,day)
     setGeneralDetails({ ...generalDetails, dob: birthDate,  dobInEpoch: moment(birthDate).unix() ,ahllDobInEpoch:moment(birthDate).unix() });
     const date = dateNewc(
       moment(generalDetails?.dobInEpoch * 1000).unix()
     );
 
-    dateValue = moment(date).format('DD-MM-YYYY');
+    dateValue = birthDate;
     console.log("dddddddddddd333333",dateValue)
 
     // setNewDateSelected(false)
@@ -2451,12 +2455,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAuthenticatedDOB(true)
     }
 
-    if ((ageYear?.length || ageMonth?.length || ageDay?.length) &&  !editStatus == "true") {
+    if (ageYear?.length || ageMonth?.length || ageDay?.length) {
       // setNewDateSelected(true)
       CalculateDOBForBaby(ageYear, ageMonth, ageDay)
 
     }
-    else if((ageYear?.length && ageMonth?.length && ageDay?.length) &&  editStatus == "true"){
+     if( (editStatus == "true") &&(ageMonth ||ageMonth ||ageDay)){
       // setNewDateSelected(true)
       console.log("inside else",ageYear,ageMonth,ageDay)
       CalculateDOBForBaby(ageYear, ageMonth, ageDay)
@@ -2504,8 +2508,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (babyField) {
       e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 14 && ageMonth <= 12 && ageDay <= 30) ? ageYear : (setTitleDatavalue("Years should not be more then 15 or Future dates are not allowed"),
         setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
-
     }
+    setGeneralDetails({
+      ...generalDetails,
+      dob: moment(new Date()).format('DD-MM-YYYY'),
+      dobInEpoch: moment(
+        moment(new Date()).format('DD-MM-YYYY')
+      ).unix(),
+      ahllDobInEpoch: moment(new Date()).format('DD-MM-YYYY'),
+    })
+    const date = dateNewc(
+      moment(generalDetails?.dobInEpoch * 1000).unix()
+    );
   }
 
 
@@ -3808,129 +3822,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     {router?.query?.prismUHId ? (
                      <>{
                       babyField ? 
-                    //  <>{ (newDateSelected ? (
-                    //   <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                    //     <div className="flex justify-between w-full">
-                    //       <div className="flex-col">
-                    //         <label
-                    //           htmlFor="date-of-birth"
-                    //           className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                    //         >
-                    //           Date of Birth
-                    //           <span className="text-red-700">*</span>
-                    //         </label>
-
-                    //         <Controller
-                    //           render={({ field }) => (
-                    //             <input
-                    //               {...field}
-                    //               type="date"
-                    //               name="dobInEpoch"
-                    //               value={dateValue}
-                    //               // disabled={disabled}
-                    //               //id="dobInEpoch"
-                    //               id="dateEnd"
-                    //               max={new Date().toISOString().split("T")[0]}
-                    //               onChange={(e) => {
-                    //                 // CalculateDOB(e.target.value),
-                    //                 getAge(e.target.value),
-                    //                   setIsDateAuthentic(true),
-                    //                   setGeneralDetails({
-                    //                     ...generalDetails,
-                    //                     dob: e.target.value,
-                    //                     dobInEpoch: moment(
-                    //                       e.target.value
-                    //                     ).unix(),
-                    //                   }),
-                    //                   setNewDateSelected(false)
-                    //               }}
-                    //               onBlur={(e) => AgeValidationFun(e)}
-                    //               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                    //             />
-                    //           )}
-                    //           name="dobInEpoch"
-                    //           control={control}
-                    //           rules={{ required: dateValue ? false : true }}
-                    //         />
-                    //         {errors.dateValue &&
-                    //           errors.dateValue.type === "required" && (
-                    //             <p
-                    //               role="alert"
-                    //               className="text-red-500 text-xs pt-1"
-                    //             >
-                    //               Date of Birth is required
-                    //             </p>
-                    //           )}
-                    //       </div>
-                    //       <div className="flex-col">
-                    //         <input className="ml-4 -mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
-                    //       </div>
-                    //     </div>
-                    //   </div>
-                    // ) : (
-                    //   <div className="relative  col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                    //     <div className="flex justify-between w-full">
-                    //       <div className="flex-col">
-                    //         <label
-                    //           htmlFor="date-of-birth"
-                    //           className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                    //         >
-                    //           Date of Birth
-                    //           <span className="text-red-700">*</span>
-                    //         </label>
-
-                    //         <Controller
-                    //           render={({ field }) => (
-
-                    //             <input
-                    //               {...field}
-                    //               type="date"
-                    //               name="dobInEpoch"
-                    //               //value={dateValue}
-                    //               //id="dobInEpoch"
-                    //               required
-                    //               id="dateEnd"
-                    //               // disabled={disabled}
-                    //               max={new Date().toISOString().split("T")[0]}
-                    //               onChange={(e) => {
-                    //                 getAge(e.target.value),
-                    //                   setIsDateAuthentic(true),
-                    //                   setGeneralDetails({
-                    //                     ...generalDetails,
-                    //                     dob: e.target.value,
-                    //                     dobInEpoch: moment(
-                    //                       e.target.value
-                    //                     ).unix(),
-                    //                   })
-
-                    //                 //  field.value = { dateValue }
-                    //               }}
-                    //               onBlur={(e) => AgeValidationFun(e)}
-                    //               //  
-                    //               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                    //             />
-                    //           )}
-                    //           name="dobInEpoch"
-                    //           control={control}
-                    //           rules={{ required: dateValue ? false : true }}
-                    //         />
-                    //         {errors.dateValue &&
-                    //           errors.dateValue.type === "required" && (
-                    //             <p
-                    //               role="alert"
-                    //               className="text-red-500 text-xs pt-1"
-                    //             >
-                    //               Date of Birth is required
-                    //             </p>
-                    //           )}
-                    //       </div>
-                    //       <div className="flex-col">
-                    //         <input className="-mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
-                    //       </div>
-                    //     </div>
-                    //   </div>
-                    // )
-                    // )}</>
                    <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <div className="flex justify-between w-full">
                         <div className="flex-col">
@@ -3944,36 +3835,27 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <Controller
                             render={({ field }) => (
                               <input
-                                {...field}
-                                type="date"
-                                name="dobInEpoch"
-                                // disabled={disabled}
-                                id="dateEnd"
-                                max={new Date().toISOString().split("T")[0]}
-                                onChange={(e) => {
-                                  getAge(e.target.value),
-                                    setIsDateAuthentic(true),
-                                    setGeneralDetails({
-                                      ...generalDetails,
-                                      dob: e.target.value,
-                                      dobInEpoch: moment(
+                              {...field} 
+                              type="date" 
+                              id="dobInEpoch" 
+                              name="dobInEpoch" 
+                              min="1900-01-01" 
+                              max={new Date().toISOString().split("T")[0]}
+                              onChange={(e) => {       
+                                    getAge(e.target.value),
+                                      setIsDateAuthentic(true),
+                                      setGeneralDetails((generalDetails) => ({ ...generalDetails, dob: e.target.value, 
+                                        dobInEpoch: moment(
                                         e.target.value
-                                      ).unix(),
-                                      ahllDobInEpoch:moment(
-                                        e.target.value
-                                      ).unix(),
-                                    })
-                                  // field.onChange(
-                                  //   moment(e.target.value).unix()
-                                  // );
-                                 setNewDateSelected(false)
-                                }}
-
-                                value={dateValue }
-                                onBlur={(e) => AgeValidationFun(e)}
-                                className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      ).unix(), 
+                                        ahllDobInEpoch:moment(
+                                          e.target.value
+                                        ).unix(), 
+                                      }))
+                                  }}
+                                 value={birthDate ? birthDate: dateValue}
+                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               />
-                              
                             )}
                             name="dobInEpoch"
                             control={control}
@@ -4349,7 +4231,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         calculateDOBByYear(e), e.target.value > 0 ? ((ageMonth > 11 ? setAgeMonth(0) : ageMonth), (ageDay > 31 ? setAgeDay(0) : ageDay)) : 0) : (setTitleDatavalue("Years should not be more then 125"),
                                           setOpen(true))
                                     }}
-
+                                    onBlur={(e) => AgeValidationFun(e)}
                                     className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
 
                                     value={!ageYear ? '' : ageYear}
@@ -4506,6 +4388,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     // setOpen(true))}
                                     // value={!ageYear ? '' : ageYear}
                                     value={!ageYear ? '' : ageYear}
+                                    onBlur={(e) => AgeValidationFun(e)}
                                   // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
                                   //   setOpen(true))}
                                   />
