@@ -53,7 +53,7 @@ const BillActionCenter = ({
   ApiData,
   partialAmountChange,
   canceRefund,
-  partialPayHandler,
+  partialPayHandler, 
   createPaymentOrder,
   setApiSchemaData,
   tableItemData,
@@ -435,6 +435,12 @@ const BillActionCenter = ({
       </body>
   
     </html>`;
+
+    // let source  = ""
+
+    // await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.DEPOSIT_APPROVAL_TEMPLATE).then((res:any)=>
+    // source = res?.preferenceInfo?.template
+    // )
 
     var data: any = {
       customerName: ApiData?.customerInfo?.fullName,

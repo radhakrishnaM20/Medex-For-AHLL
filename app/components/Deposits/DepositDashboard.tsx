@@ -75,13 +75,13 @@ function DepositDashboard() {
         </div>
 
         {loading && <Loader />}
-        <div className="flex flex-col max-h-[48.5rem] overflow-y-scroll scrollbar-hide ">
+        <div className="flex flex-col max-h-[48.5rem] overflow-y-scroll scrollbar-hide">
           <div>
             <div className="-my-2 overflow-x-auto mb-5">
               <div className="inline-block min-w-full py-2 align-middle md:px-1">
-                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                  <div className="lg:h-[30rem]">
-                    <table className="min-w-full divide-y divide-gray-200 mb-8">
+                <div className="shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                  <div className="lg:h-[30rem] overflow-x-scroll">
+                    <table className="min-w-full divide-y divide-gray-200 overflow-y-scroll scrollbar-hide">
                       <thead className="bg-gray-100">
                         <tr>
                           <th
