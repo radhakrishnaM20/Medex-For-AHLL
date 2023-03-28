@@ -1784,7 +1784,10 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
     if (monthsDiff <= 3 && days > 0) {
       days--;
     }
-
+    if(ageYear && ageMonth && ageDay)
+    {
+      
+    }
     switch (true) {
 
       case (monthsDiff <= 3):
@@ -1795,10 +1798,9 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
         if (diffInDays <= 90) {
           days = diffInDays;
           months = 0;
+          years = 0;
         }
-
         break;
-
       case (monthsDiff > 3 && monthsDiff < 36):
         months = monthsDiff;
         years = 0;
@@ -1810,19 +1812,22 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
         const remainingDays = totalDays - yearsInDays;
         months = Math.floor(remainingDays / 30);
         days = remainingDays % 30;
-        console.log(`${years} years, ${Math.floor(remainingDays / 30)} months, ${remainingDays % 30} days`);
+        console.log(`${years} years, ${months} months, ${days} days`);
         break;
       case (monthsDiff > 36 && years > 3):
         console.log(`${years} years, ${months} months, ${days} days`);
         break;
-
-
     }
-
-
-    setAgeYear(years);
-    setAgeMonth(months);
-    setAgeDay(days);
+    if(years && months && days)
+    {
+      console.log("aaaaaayyyyyyyy",years)
+      console.log("aaaaaaammmmmmmm",months)
+      console.log("aaaaaaaddddddddd",days)
+      setAgeYear(years);
+      setAgeMonth(months);
+      setAgeDay(days);
+    }
+   
   }
 
   function getDateDiffInMonths(date1, date2) {
@@ -1869,8 +1874,12 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
       }
       else {
         if (babyField) {
-          calculateAgeOfBaby(dob);
-          dateValue =  new Date(generalDetails?.ahllDobInEpoch * 1000).toLocaleDateString('en-GB');
+           calculateAgeOfBaby(dob);
+          const date = dateNewc(
+            moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+          );
+          dateValue = moment(date).format('DD-MM-YYYY');
+          // dateValue =  new Date(generalDetails?.ahllDobInEpoch * 1000).toLocaleDateString('en-GB');
         }
         else {
           const now = new Date();
@@ -1898,6 +1907,9 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
     }
   }
 
+  const babyFieldDOBUpdate = (dob:any)=>{
+    
+  }
   console.log(isThreeYearsOlder, 'isThreeYearsOlder')
   console.log(ageYear, ageMonth, ageDay, "CONSOLE.LOG")
 
@@ -3900,19 +3912,20 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
                               type="date" 
                               id="dobInEpoch" 
                               name="dobInEpoch" 
-                              min="1900-01-01" 
-                              max={new Date().toISOString().split("T")[0]}
+                              min="01-01-2020"
+                              max= "01-01-2100" 
+                              // max={new Date().toISOString().split("T")[0]}
                               onChange={(e) => {       
-                                    getAge(e.target.value),
-                                      setIsDateAuthentic(true),
-                                      setGeneralDetails((generalDetails) => ({ ...generalDetails, dob: e.target.value, 
-                                        dobInEpoch: moment(
-                                        e.target.value
-                                      ).unix(), 
-                                        ahllDobInEpoch:moment(
-                                          e.target.value
-                                        ).unix(), 
-                                      }))
+                                setGeneralDetails((generalDetails) => ({ ...generalDetails, dob: e.target.value, 
+                                  dobInEpoch: moment(
+                                  e.target.value
+                                ).unix(), 
+                                  ahllDobInEpoch:moment(
+                                    e.target.value
+                                  ).unix(), 
+                                })),  
+                                getAge(e.target.value),
+                                setIsDateAuthentic(true)
                                   }}
                                  value={birthDate ? birthDate: dateValue}
                               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
