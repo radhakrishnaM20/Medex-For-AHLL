@@ -23,7 +23,7 @@ console.log(router?.query?.radiologyTestId,'router details')
     getRadiologyByRadiologyTestId(router?.query?.radiologyTestId)
   },[router?.query?.radiologyTestId])
   return (
-    <div>
+    <div className="flex flex-col h-screen overflow-scroll pb-4">
         <CustomerInfo radiologyData={radiologyData}/>
         <TestInfo radiologyData={radiologyData} />
         <ActionCentre radiologyData={radiologyData}/>

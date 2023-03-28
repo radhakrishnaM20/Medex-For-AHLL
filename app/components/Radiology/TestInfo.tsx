@@ -59,6 +59,11 @@ function TestInfo({radiologyData}:any) {
               <tbody className="bg-onPrimary divide-y divide-gray-200">
                 <tr className="">
                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {console.log(radiologyData, "radiologyData?.sku?.itemName")}
+                    {/* <li>{}</li> */}
+                    {/* <ul>
+                      <li>{radiologyData?.sku?.itemName}</li>
+                    </ul> */}
                     {radiologyData?.sku?.itemName}
                     <div className="mt-1">
                       <a className="text-blue-500 cursor-pointer">
