@@ -2421,14 +2421,14 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
 
   const CalculateDOBForBaby = (year: any, month: any, day: any) => {
  
-    birthDate = moment().subtract(year, 'years').subtract(month, 'month').subtract(day, 'days').format("DD-MM-YYYY")
+    birthDate = moment().subtract(year, 'years').subtract(month, 'month').subtract(day, 'days')
     console.log("inside  calculateDOB------",birthDate,year,month,day)
     setGeneralDetails({ ...generalDetails, dob: birthDate,  dobInEpoch: moment(birthDate).unix() ,ahllDobInEpoch:moment(birthDate).unix() });
     const date = dateNewc(
       moment(generalDetails?.dobInEpoch * 1000).unix()
     );
 
-    dateValue = birthDate;
+    dateValue =  moment(birthDate).format('DD-MM-YYYY');
     console.log("dddddddddddd333333",dateValue)
 
     // setNewDateSelected(false)
