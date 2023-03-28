@@ -11,6 +11,7 @@ export default function EditTemplateModal({
   setOpen,
   templateInfo,
   setTemplateInfo,
+  getTemplate,
 }: any) {
   const cancelButtonRef = useRef(null);
   const [data1, setData1] = useState<any>("");
@@ -34,9 +35,11 @@ export default function EditTemplateModal({
       console.log("creating template", res, tempInfo);
     });
 
+    getTemplate();
+
     setOpen(false);
-    setAlertMessage("Updated Template succefully...")
-    setShowAlert(true)
+    setAlertMessage("Updated Template succefully...");
+    setShowAlert(true);
 
     // departmentName = "none"
     // setData1("")
@@ -99,8 +102,8 @@ export default function EditTemplateModal({
                     setData1={setData1}
                     selectedFacilityList={selectedFacilityList}
                     setSelectedFacilityList={setSelectedFacilityList}
-                    setShowAlert = {setShowAlert}
-                    setAlertMessage = {setAlertMessage}
+                    setShowAlert={setShowAlert}
+                    setAlertMessage={setAlertMessage}
                   />
 
                   <div className="bg-secondary-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
