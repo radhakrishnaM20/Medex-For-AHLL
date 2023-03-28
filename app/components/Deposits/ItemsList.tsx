@@ -139,7 +139,6 @@ const ItemsList = ({
         }
       });
       setTableItemData(()=>tempTableItemData);
-      
     }
     
   };
@@ -233,7 +232,7 @@ const ItemsList = ({
     // }
     AddIndividualItems();
     console.log("api data in useEffect ", selectedOrderItems);
-  }, [tableItemData?.length,selectedOrderItems]);
+  }, [tableItemData?.length]);
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
     console.log(contest, "contest comming in getTaxs");

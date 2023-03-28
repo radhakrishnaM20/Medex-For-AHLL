@@ -1784,9 +1784,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         var currentDay = now.getDate();
         console.log("currD", currentDay)
 
-        setAgeYear(currentYear)
-        setAgeMonth(currentMonth)
-        setAgeDay(currentDay);
+        setAgeYear(()=>currentYear)
+        setAgeMonth(()=>currentMonth)
+        setAgeDay(()=>currentDay);
         setTitleDatavalue("Future dates are not allowed");
         setOpen(true);
       }
@@ -3770,13 +3770,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   onChange={(e) => {
                                     e.target.value <= new Date() ? (getAge(e.target.value),
                                       setIsDateAuthentic(true),
-                                      setGeneralDetails({
-                                        ...generalDetails,
-                                        dob: e.target.value,
+                                      setGeneralDetails((generalDetails) => ({ ...generalDetails, dob: e.target.value, 
                                         dobInEpoch: moment(
-                                          e.target.value
-                                        ).unix(),
-                                      })) : (setTitleDatavalue("Future dates are not allowed"),
+                                        e.target.value
+                                      ).unix(), })))
+                                       : (setTitleDatavalue("Future dates are not allowed"),
                                         setOpen(true));
                                     field.onChange(
                                       moment(e.target.value).unix()
