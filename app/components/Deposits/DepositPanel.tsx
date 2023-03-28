@@ -10,9 +10,9 @@ import PatientDeposit from "../Billing/PatientDeposit";
 import PatientDepositHistory from "../Billing/PatientDepositHistory";
 
 class TabNames {
-  static DEPOSIT_SERVICE = "Deposit_service";
-  static DEPOSIT_UHID = "Deposit_UHID";
-  static DEPOSIT_UHID_HISTORY = "Deposit_UHID_history"
+  static DEPOSIT_SERVICE = "Deposit Service";
+  static DEPOSIT_UHID = "Deposit";
+  // static DEPOSIT_UHID_HISTORY = "Deposit_UHID_history"
 }
 
 function classNames(...classes: any) {
@@ -39,11 +39,11 @@ function DepositPanel({medexUser}: any) {
       current: false,
       // isActive: false,
     },
-    {
-      name : TabNames.DEPOSIT_UHID_HISTORY,
-      href : "#",
-      current: false,
-    }
+    // {
+    //   name : TabNames.DEPOSIT_UHID_HISTORY,
+    //   href : "#",
+    //   current: false,
+    // }
   ]);
 
   function onTabSelected(tab: any) {
@@ -63,8 +63,8 @@ function DepositPanel({medexUser}: any) {
         return <DepositsServicePanel medexUser = {medexUser} />;
       case TabNames.DEPOSIT_UHID:
         return <PatientDeposit medexUser = {medexUser} />;
-      case TabNames.DEPOSIT_UHID_HISTORY:
-        return <PatientDepositHistory appUserId = {medexUser?.appUserId} />
+      // case TabNames.DEPOSIT_UHID_HISTORY:
+      //   return <PatientDepositHistory appUserId = {medexUser?.appUserId} />
     }
   };
 

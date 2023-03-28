@@ -1,10 +1,7 @@
 import React, { useState, useEffect } from "react";
 import patientDepositService from "../../services/patientDeposit.service";
-import { SearchIcon } from "@heroicons/react/solid";
-import { Router, useRouter } from "next/router";
-import Fuse from "fuse.js";
+import { useRouter } from "next/router";
 import { dateNew } from "./ReUsableFunctions";
-import PatientDeposit from "./PatientDeposit";
 
 const PatientDepositHistory = ({ appUserId }: any) => {
   const [patientDepositHistory, setPatientDepositHistory] = useState([]);

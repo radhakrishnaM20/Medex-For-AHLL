@@ -8,9 +8,10 @@ import checkoutService from "../../services/checkout.service";
 import patientDepositService from "../../services/patientDeposit.service";
 import Router from "next/router";
 import AlertMesseages from "./AlertMesseages";
+import PatientDepositHistory from "./PatientDepositHistory";
 
 const PatientDeposit = ({ medexUser }: any) => {
-  console.log("ooooooooo", medexUser);
+  //   console.log("ooooooooo", medexUser);
   //===============State Declaration Starts ==================//
 
   const [patientDepositTransferAmount, setPatientDepositTransferAmount] =
@@ -164,14 +165,12 @@ const PatientDeposit = ({ medexUser }: any) => {
   //===============RazoPay Payment integration  Hanlder   Ends ==================//
   //===============patient deposit Add Money Handler Fucntion Starts ==================//
   const patientDepositRechargehandler = async () => {
-    if(patientDepositTransferAmount > 0){
-        createPaymentOrder();
+    if (patientDepositTransferAmount > 0) {
+      createPaymentOrder();
+    } else {
+      setShowAlert(true);
+      setAlertMessage("Add Money Before You Proceed For Checkout");
     }
-    else{
-        setShowAlert(true)
-        setAlertMessage("Add Money Before You Proceed For Checkout")
-    }
-    
   };
 
   const routeHandler = () => {
@@ -188,160 +187,146 @@ const PatientDeposit = ({ medexUser }: any) => {
 
   return (
     <>
-    <div>
-    <div className="flex">
-        {patientDepositData?.data?.singlePatientDepositData !== null ? (
-          <div className="flex">
-            {/****************** patient deposiit  Amount Disply  JSX Starts  ***************/}
-
-            <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-80 mr-3 ml-2">
-              <div className="grid grid-cols-1 my-2">
-                <div className="flex  ">
-                  <div className="flex mx-1">
-                    <p className="mr-2 self-center">
-                      Patient Deposit Balance :
-                    </p>
-                    <p className="self-center font-bold">
-                      {patientDepositData?.data?.singlePatientDepositData
-                        ?.totalBalance / 100}
-                    </p>
-                  </div>
-                  {/* <div >
-                                        <button onClick={() => setFalg(true)} className="text-white bg-cyan-500 hover:bg-cyan-800 focus:ring-4 focus:ring-cyan-300 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center  dark:bg-cyan-600 dark:hover:bg-cyan-700 dark:focus:ring-cyan-800"
-                                        >
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 " fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                                            </svg>
-                                        </button>
-                                    </div> */}
-                </div>
-              </div>
-            </section>
-
+      <div>
+        <div className="flex">
+          {patientDepositData?.data?.singlePatientDepositData !== null ? (
             <div className="flex">
-              <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-90 flex">
-                <div className="grid grid-cols-1 ">
-                  <div className="flex ">
-                    <input
-                      type="number"
-                      name="amount"
-                      id="amount"
-                      min={0}
-                      max={9999999999}
-                      onChange={(e) => amountValidationHandler(e)}
-                      className="shadow-sm py-3 mr-3 focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                      placeholder="Amount"
-                    />
+              {/****************** patient deposiit  Amount Disply  JSX Starts  ***************/}
+
+              <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-80 mr-3 ml-2">
+                <div className="grid grid-cols-1 my-2">
+                  <div className="flex  ">
+                    <div className="flex mx-1">
+                      <p className="mr-2 self-center">
+                        Patient Deposit Balance :
+                      </p>
+                      <p className="self-center font-bold">
+                        {patientDepositData?.data?.singlePatientDepositData
+                          ?.totalBalance / 100}
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-center">
-                  <button
-                    onClick={patientDepositRechargehandler}
-                    type="button"
-                    className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                    >
-                    Add Money
-                  </button>
                 </div>
               </section>
-            </div>
-            {/* <div>
 
-                            <Loader />
-                        </div> */}
-            {/****************** Amount Input JSX Ends  ***************/}
-          </div>
-        ) : (
-          <div className=" mt-3 ">
-            {/*<p className="my-2 text-gray-500">User Don't Have A deposit. Want To Create One ?</p>*/}
-            <button
-              onClick={createPatientDepositHandler}
-              type="button"
-              className="ml-2 inline-flex items-center px-3 py-3 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              Create Patient Deposit
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/*===============Payment Success Model Starts =====================*/}
-
-      <Transition.Root show={open} as={Fragment}>
-        <Dialog as="div" className="relative z-10" onClose={setOpen}>
-          <Transition.Child
-            as={Fragment}
-            enter="ease-out duration-300"
-            enterFrom="opacity-0"
-            enterTo="opacity-100"
-            leave="ease-in duration-200"
-            leaveFrom="opacity-100"
-            leaveTo="opacity-0"
-          >
-            <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
-          </Transition.Child>
-
-          <div className="fixed z-10 inset-0 overflow-y-auto">
-            <div className="flex items-end sm:items-center justify-center min-h-full p-4 text-center sm:p-0">
-              <Transition.Child
-                as={Fragment}
-                enter="ease-out duration-300"
-                enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                enterTo="opacity-100 translate-y-0 sm:scale-100"
-                leave="ease-in duration-200"
-                leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-                leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-              >
-                <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-sm sm:w-full sm:p-6">
-                  <div>
-                    <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
-                      <CheckIcon
-                        className="h-6 w-6 text-green-600"
-                        aria-hidden="true"
+              <div className="flex">
+                <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-90 flex">
+                  <div className="grid grid-cols-1 ">
+                    <div className="flex ">
+                      <input
+                        type="number"
+                        name="amount"
+                        id="amount"
+                        min={0}
+                        max={9999999999}
+                        onChange={(e) => amountValidationHandler(e)}
+                        className="shadow-sm py-3 mr-3 focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                        placeholder="Amount"
                       />
                     </div>
-                    <div className="mt-3 text-center sm:mt-5">
-                      <Dialog.Title
-                        as="h3"
-                        className="text-lg leading-6 font-medium text-gray-900"
-                      >
-                        {successMessage}
-                      </Dialog.Title>
-                      {successMessage === "Payment Success!" ? (
-                        <div className="mt-2 flex text-center justify-center">
-                          <p className="text-sm text-gray-500">
-                            Transferred Amount : {patientDepositTransferAmount}
-                          </p>
-                        </div>
-                      ) : (
-                        ""
-                      )}
-                    </div>
                   </div>
-                  <div className="mt-5 sm:mt-6">
+                  <div className="flex items-center">
                     <button
+                      onClick={patientDepositRechargehandler}
                       type="button"
-                      className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                      onClick={() => setOpen(false)}
+                      className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                     >
-                      Close
+                      Add Money
                     </button>
                   </div>
-                </Dialog.Panel>
-              </Transition.Child>
+                </section>
+              </div>
             </div>
-          </div>
-        </Dialog>
-      </Transition.Root>
+          ) : (
+            <div className=" mt-3 ">
+              {/*<p className="my-2 text-gray-500">User Don't Have A deposit. Want To Create One ?</p>*/}
+              <button
+                onClick={createPatientDepositHandler}
+                type="button"
+                className="ml-2 inline-flex items-center px-3 py-3 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              >
+                Create Patient Deposit
+              </button>
+            </div>
+          )}
+        </div>
 
-      {/*===============Payment Success Model Ends =====================*/}
-      <AlertMesseages
-      open = {showAlert}
-      setOpen = {setShowAlert}
-      message = {alertMessage}
-      />
-    </div>
-     
+        <Transition.Root show={open} as={Fragment}>
+          <Dialog as="div" className="relative z-10" onClose={setOpen}>
+            <Transition.Child
+              as={Fragment}
+              enter="ease-out duration-300"
+              enterFrom="opacity-0"
+              enterTo="opacity-100"
+              leave="ease-in duration-200"
+              leaveFrom="opacity-100"
+              leaveTo="opacity-0"
+            >
+              <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+            </Transition.Child>
+
+            <div className="fixed z-10 inset-0 overflow-y-auto">
+              <div className="flex items-end sm:items-center justify-center min-h-full p-4 text-center sm:p-0">
+                <Transition.Child
+                  as={Fragment}
+                  enter="ease-out duration-300"
+                  enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                  enterTo="opacity-100 translate-y-0 sm:scale-100"
+                  leave="ease-in duration-200"
+                  leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+                  leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                >
+                  <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-sm sm:w-full sm:p-6">
+                    <div>
+                      <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+                        <CheckIcon
+                          className="h-6 w-6 text-green-600"
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <div className="mt-3 text-center sm:mt-5">
+                        <Dialog.Title
+                          as="h3"
+                          className="text-lg leading-6 font-medium text-gray-900"
+                        >
+                          {successMessage}
+                        </Dialog.Title>
+                        {successMessage === "Payment Success!" ? (
+                          <div className="mt-2 flex text-center justify-center">
+                            <p className="text-sm text-gray-500">
+                              Transferred Amount :{" "}
+                              {patientDepositTransferAmount}
+                            </p>
+                          </div>
+                        ) : (
+                          ""
+                        )}
+                      </div>
+                    </div>
+                    <div className="mt-5 sm:mt-6">
+                      <button
+                        type="button"
+                        className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                        onClick={() => setOpen(false)}
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </Dialog.Panel>
+                </Transition.Child>
+              </div>
+            </div>
+          </Dialog>
+        </Transition.Root>
+
+        <PatientDepositHistory appUserId = {medexUser?.appUserId}/>
+
+        <AlertMesseages
+          open={showAlert}
+          setOpen={setShowAlert}
+          message={alertMessage}
+        />
+      </div>
     </>
   );
 };
