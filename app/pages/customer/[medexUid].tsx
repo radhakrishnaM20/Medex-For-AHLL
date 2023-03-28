@@ -29,7 +29,7 @@ import CustomerFeedbackSlider from "../../components/CustomerDashboard/CustomerF
 import { darkButtonStyle } from "@novu/shared";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import Wallet from "../../components/wallet/wallet";
-import PatientDeposit from "../../components/Billing/PatientDeposit";
+// import PatientDeposit from "../../components/Billing/PatientDeposit";
 import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
 class TabNames {
   static CUSTOMER_DETAILS = "Customer Details";
@@ -38,7 +38,7 @@ class TabNames {
   static Wallet = "Wallet";
   static Appointments = "Appointments";
   static Reports = "Reports";
-  static PatientDeposit = "Patient Deposit";
+  // static PatientDeposit = "Patient Deposit";
 }
 
 export default function MedexUid() {
@@ -333,6 +333,7 @@ export default function MedexUid() {
       })
     );
   }
+
   const getScopesFromPreference = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.BILLING_BUTTONS
@@ -588,7 +589,7 @@ export default function MedexUid() {
           />
         );
       case TabNames.DEPOSITS:
-        return <DepositPanel Mnumber={medexUser?.appUserId} />;
+        return <DepositPanel medexUser = {medexUser} />;
       case TabNames.Wallet:
         return (
           <CustomerWalletHistory
@@ -596,13 +597,13 @@ export default function MedexUid() {
             patientNumber={patientNumber}
           />
         );
-      case TabNames.PatientDeposit:
-        return (
-          <PatientDepositHistory
-            medexUser={medexUser}
-            patientNumber={AppUserId}
-          />
-        );
+      // case TabNames.PatientDeposit:
+      //   return (
+      //     <PatientDepositHistory
+      //       medexUser={medexUser}
+      //       patientNumber={AppUserId}
+      //     />
+      //   );
       case TabNames.Appointments:
         return <AppointmentPanel medexUser={medexUser} />;
       case TabNames.Reports:
@@ -616,13 +617,13 @@ export default function MedexUid() {
   const classNameForPaidPayment = "bg-surface border-b";
   const classNameForPendingPayment = "bg-yellow-200 border-b";
 
-  const addDepositHandler = () => {
-    setShowPatientDeposit(true);
-    // Router.push({
-    //   pathname: "/billing/patientDeposit",
-    //   query: { medexUID: medexUID },
-    // });
-  };
+  // const addDepositHandler = () => {
+  //   setShowPatientDeposit(true);
+  //   // Router.push({
+  //   //   pathname: "/billing/patientDeposit",
+  //   //   query: { medexUID: medexUID },
+  //   // });
+  // };
   return (
     <div className="max-h-screen scrollbar-hide overflow-y-auto">
       <div className="bg-background h-full w-full">
@@ -1003,7 +1004,7 @@ export default function MedexUid() {
           </div>
         </div>
 
-        {showPatientDeposit ? (
+        {/* {showPatientDeposit ? (
           // <PatientDeposit/>
           <div className="mb-3">
             <PatientDeposit
@@ -1011,7 +1012,7 @@ export default function MedexUid() {
             // getPatientData={getPatientData}x
             />
           </div>
-        ) : null}
+        ) : null} */}
         <div className="mx-auto h-full bg-background  grid grid-cols-8 gap-6 mb-4">
           <div className="col-span-8 sm:col-span-8 lg:col-span-8 w-full">
             <div className="text-left" style={{ minHeight: "350px" }}>
