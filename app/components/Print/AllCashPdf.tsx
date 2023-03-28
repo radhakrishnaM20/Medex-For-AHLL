@@ -228,8 +228,9 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
     );
   }
 
-  console.log(localTotalPaidAmount, "localTotalPaidAmount")
-
+  function isFloat(n : any){
+    return Number(n) === n && n % 1 !== 0;
+}
 
   return (
     <>
@@ -247,7 +248,7 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
         <div className="border border-gray-900"></div>
         <div className="flex flex-col ">
           <div className="flex-col p-0">
-            <div className="absolute  h-2 w-2 scale-50 ">
+            <div className="  h-2 w-2 scale-50 ">
               <Barcode
                 options={"height:30px"}
                 value={cashPdfData?.customerInfo?.appUserDisplayId}
@@ -502,9 +503,9 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
                         ? classNameForPrint
                         : classNameForDownload
                     }>
-                        {data?.paymentAmount / 100
-                          ? data?.paymentAmount / 100
-                          : "--"}
+                        {isFloat(data?.paymentAmount / 100)
+                          ? Math.floor( data?.paymentAmount / 100)
+                          : ( data?.paymentAmount / 100) + ".00" ||  "0.00"}
                       </td>
                     </tr>
                 ))}
@@ -544,24 +545,24 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
             </div>
             <div className="">
               <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                {cashPdfData?.totalAmount ? cashPdfData?.totalAmount : "--"}
+                {isFloat(cashPdfData?.totalAmount) ? Math.floor(cashPdfData?.totalAmount) : (cashPdfData?.totalAmount)+  ".00" ||  "0.00"}
               </div>
               <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                {Math.round(
-                  cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount
-                    ? cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount
-                    : 0
-                )}
+                {isFloat(
+                  cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount)
+                    ? Math.floor(cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount)
+                    : (cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount) + ".00" || "0.00"
+                }
               </div>
               <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                {cashPdfData?.totalAfterDiscount
-                  ? cashPdfData?.totalAfterDiscount
-                  : "--"}
+                {isFloat(cashPdfData?.totalAfterDiscount)
+                  ? Math.floor(cashPdfData?.totalAfterDiscount)
+                  :  cashPdfData?.totalAfterDiscount + ".00" || "0.00"}
               </div>
               <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                {localTotalPaidAmount
-                  ? localTotalPaidAmount
-                  : "--"}
+                {isFloat(localTotalPaidAmount)
+                  ?Math.floor (localTotalPaidAmount)
+                  :(localTotalPaidAmount) + ".00" ||"0.00"}
               </div>
             </div>
           </div>

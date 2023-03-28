@@ -70,7 +70,6 @@ const PrintPackage = () => {
   console.log(authToken, orderId, "isthisorderIdandauthtokencoming");
   console.log(invoiceData, "loggedInUser");
 
-
   const getAgeFromEpoch = (dob: any) => {
     let monthAge: any;
 
@@ -105,12 +104,12 @@ const PrintPackage = () => {
         }
       }
       let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
-        monthAge == -1 ? 11 : monthAge 
+        monthAge == -1 ? 11 : monthAge
       }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
   };
-  
+
   return (
     <div className="flex flex-col h-screen overflow-scroll m-2 pl-3 bg-onPrimary">
       <div className="flex justify-between">
@@ -126,7 +125,7 @@ const PrintPackage = () => {
       <div className="border border-secondary-800"></div>
       <div className="p-6 pt-6">
         <div className="p-2 border-2 border-secondary-700">
-          <div className="flex justify-between">
+          {/* <div className="flex justify-between">
             <div className="flex gap-1">
               <div className="">
                 <div className="font-semibold text-xs font-serif">Name</div>
@@ -189,14 +188,14 @@ const PrintPackage = () => {
             <div className=" flex gap-1">
               <div className="">
                 <div className="font-semibold text-xs font-serif">UHID</div>
-                {/* <div className="flex-col p-0">
+                <div className="flex-col p-0">
                   <div className="  h-16 w-16  scale-50  ">
                     <Barcode
                       options={"height:30px"}
                       value={ordersData?.customerInfo?.appUserDisplayId}
                     />
                   </div>
-                </div> */}
+                </div>
 
                 <div className="font-serif font-semibold text-xs">OP No.</div>
 
@@ -231,12 +230,132 @@ const PrintPackage = () => {
                 </div>
               </div>
             </div>
+          </div> */}
+          <div className="grid grid-cols-3 divide-x divide-gray-900">
+            <div className="col-span-2">
+              <div className="flex justify-between">
+                <div className="flex">
+                  <div className="flex-col space-y-3">
+                    <div className="font-semibold text-xs font-serif">Name</div>
+                    <div className="font-serif font-semibold text-xs">
+                      Address
+                    </div>
+                    <div className="font-serif font-semibold text-xs">plan</div>
+                    <div className="font-serif font-semibold text-xs">
+                      Package
+                    </div>
+                  </div>
+                  <div className="flex-col space-y-3">
+                    <div className="font-serif font-semibold text-xs pl-2">
+                      :
+                    </div>
+                    <div className="font-serif font-semibold text-xs pl-2">
+                      :
+                    </div>
+                    <div className="font-serif font-semibold text-xs pl-2">
+                      :
+                    </div>
+                    <div className="font-serif font-semibold text-xs pl-2">
+                      :
+                    </div>
+                  </div>
+                  <div className="flex-col space-y-3">
+                    <div className="text-xs capitalize font-serif pl-2">
+                      {ordersData?.customerInfo?.fullName
+                        ? ordersData?.customerInfo?.fullName
+                        : "--"}
+                    </div>
+                    <div className="text-xs capitalize font-serif pl-2">
+                      {ordersData?.customerInfo?.address
+                        ? ordersData?.customerInfo?.address
+                        : "--"}
+                    </div>
+                    <div className="text-xs capitalize font-serif pl-2">
+                      {ordersData?.agreementInfo?.agreementName
+                        ? ordersData?.agreementInfo?.agreementName
+                        : "--"}
+                    </div>
+                    <div className="text-xs capitalize font-serif pl-2">
+                      {ordersData?.lineItems?.[0]?.itemName
+                        ? ordersData?.lineItems?.[0]?.itemName
+                        : "--"}
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <div className="flex-col lg:mr-6 space-y-3">
+                    <div className="font-serif font-semibold text-xs">
+                      Age :{" "}
+                      <span className="text-xs font-serif">
+                        {getAgeFromEpoch(
+                          dateNew(ordersData?.customerInfo?.dobInEpoch)
+                        )
+                          ? getAgeFromEpoch(
+                              dateNew(ordersData?.customerInfo?.dobInEpoch)
+                            )
+                          : "--"}
+                      </span>
+                    </div>
+                    <div className="font-serif font-semibold text-xs">
+                      sex :{" "}
+                      <span className="text-xs font-serif">
+                        {ordersData?.customerInfo?.gender
+                          ? ordersData?.customerInfo?.gender
+                          : "--"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div className="flex pl-4">
+                <div className="font-semibold text-xs font-serif">UHID :</div>
+                <div className="text-xs font-serif">
+                  {ordersData?.customerInfo?.appUserDisplayId
+                    ? ordersData?.customerInfo?.appUserDisplayId
+                    : "--"}
+                </div>
+              </div>
+              <div className="flex lg:h-4 lg:w-[20rem] lg:-ml-16 lg:scale-50">
+                <Barcode value={ordersData?.customerInfo?.appUserDisplayId} />
+                <div></div>
+              </div>
+              <div className="lg:mt-16 sm:mt-24 flex pl-4">
+                <div className="font-serif font-semibold text-xs">OP No.</div>
+                <div className="text-xs font-serif">
+                  {ordersData?.customerInfo?.opNumer
+                    ? ordersData?.customerInfo?.opNumer
+                    : "--"}
+                </div>
+              </div>
+              <div className="flex pl-4">
+                <div className="font-serif font-semibold text-xs">Bill No.</div>
+                <div className="text-xs font-ser if">
+                  {invoiceData?.invoiceDisplayId
+                    ? invoiceData?.invoiceDisplayId
+                    : "--"}
+                </div>
+              </div>
+              <div className="flex pl-4">
+                <div className="font-serif font-semibold text-xs">Date</div>
+                <div className="text-xs font-serif">
+                  {ordersData?.openInfo?.openedAt
+                    ? moment
+                        .unix(ordersData?.openInfo?.openedAt)
+                        .format(" MMM Do, YYYY, h:mm A")
+                    : "--"}
+                </div>
+              </div>
+            </div>
           </div>
           <div>
             <table className="w-full">
               <thead className="p-4 border-t-2 border-b-2 border-gray-800">
                 <tr>
-                  <th className="font-semibold font-serif text-xs pt-1">Sno.</th>
+                  <th className="font-semibold font-serif text-xs pt-1">
+                    Sno.
+                  </th>
                   <th className="font-semibold font-serif text-xs pt-1">
                     Service Type/Service Name
                   </th>
@@ -247,7 +366,7 @@ const PrintPackage = () => {
               </thead>
               <tbody className="divide-y divide-onSecondary bg-white">
                 {ordersData?.lineItems?.map((item: any, index: number) =>
-                  item?.itemId === localStorage?.packageItemId 
+                  item?.itemId === localStorage?.packageItemId
                     ? item?.inclusions?.map((contest: any, idx: any) => (
                         <tr key={idx}>
                           <td className="pt-3 text-xs font-serif text-center">
@@ -263,7 +382,7 @@ const PrintPackage = () => {
                               : "--"}
                           </td>
                           <td className="pt-3 text-xs font-serif text-center">
-                            <input type="checkbox"/>
+                            <input type="checkbox" />
                           </td>
                         </tr>
                       ))

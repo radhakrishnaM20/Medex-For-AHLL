@@ -261,6 +261,11 @@ const CreditNotePdf = ({
     }
   }
 
+  function isFloat(n : any){
+    return Number(n) === n && n % 1 !== 0;
+}
+
+
   const classNameForPrint = "text-center text-xs font-serif";
   const classNameForDownload = "text-left pr-10 text-xs font-serif";
 
@@ -280,7 +285,7 @@ const CreditNotePdf = ({
         <div className="border border-gray-900"></div>
         <div className="flex flex-col">
           <div className="flex-col">
-            <div className="absolute  h-4 w-4  scale-50">
+            <div className="  h-4 w-4  scale-50">
               <Barcode
                 options={"height:30px"}
                 value={creditNote?.customerInfo?.appUserDisplayId}
@@ -457,7 +462,7 @@ const CreditNotePdf = ({
                     <td
                        className="text-right font-serif  text-xs"
                     >
-                      {item?.unitPrice ? item?.unitPrice : "--"}
+                      {isFloat(item?.unitPrice) ? Math.floor(item?.unitPrice) : item?.unitPrice + ".00" || "0.00"}
                     </td>
                     <td
                        className="text-right font-serif  text-xs"
@@ -467,19 +472,19 @@ const CreditNotePdf = ({
                     <td
                        className="text-right font-serif  text-xs"
                     >
-                      {item?.price ? item?.price : "--"}
+                      {isFloat(item?.price) ? Math.floor(item?.price) : item?.price + ".00" || "0.00"}
                     </td>
                     <td
                        className="text-right font-serif  text-xs"
                     >
-                      {item?.taxAmount ? item?.taxAmount : "--"}
+                      {isFloat(item?.taxAmount) ? Math.floor(item?.taxAmount) : item?.taxAmount + ".00" || "0.00"}
                     </td>
                     <td
                       className="text-right font-serif  text-xs"
                     >
-                      {item?.totalAfterDiscount
+                      {isFloat(item?.totalAfterDiscount)
                         ? Math.round(item?.totalAfterDiscount)
-                        : "--"}
+                        : item?.totalAfterDiscount + ".00" || "0.00"}
                     </td>
                   </tr>
                 ))}
@@ -527,7 +532,7 @@ const CreditNotePdf = ({
                     <td
                        className="text-right font-serif  text-xs"
                     >
-                      {item?.unitPrice ? item?.unitPrice : "--"}
+                      {isFloat(item?.unitPrice) ? Math.floor(item?.unitPrice) :item?.unitPrice + '.00' || "0.00"}
                     </td>
                     <td
                        className="text-right font-serif  text-xs"
@@ -537,19 +542,19 @@ const CreditNotePdf = ({
                     <td
                       className="text-right font-serif  text-xs"
                     >
-                      {item?.price ? item?.price : "--"}
+                      {isFloat(item?.price) ? Math.floor(item?.price) : item?.price + ".00" || "0.00"}
                     </td>
                     <td
                        className="text-right font-serif  text-xs"
                     >
-                      {item?.taxAmount ? item?.taxAmount : "--"}
+                       {isFloat(item?.taxAmount) ? Math.floor(item?.taxAmount) : item?.taxAmount + ".00" || "0.00"}
                     </td>
                     <td
                       className="text-right font-serif  text-xs"
                     >
-                      {item?.totalAfterDiscount
+                      {isFloat(item?.totalAfterDiscount)
                         ? Math.round(item?.totalAfterDiscount)
-                        : "--"}
+                        : item?.totalAfterDiscount + ".00" || "0.00"}
                     </td>
                   </tr>
                 ))}
@@ -588,7 +593,7 @@ const CreditNotePdf = ({
                 </tr>
                 <tr>
                 <td className="pl-16 text-xs font-serif ">
-                  {creditNote?.totalAmount ? creditNote?.totalAmount : "--"}
+                  {isFloat(creditNote?.totalAmount) ? Math.floor(creditNote?.totalAmount) : creditNote?.totalAmount + ".00" || "0.00"}
                 </td>
                 </tr>
               </tbody>
@@ -619,13 +624,13 @@ const CreditNotePdf = ({
               </div>
               <div className="">
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                  {ordersData?.totalAmount ? ordersData?.totalAmount : "--"}
+                  {isFloat(ordersData?.totalAmount) ? Math.floor(ordersData?.totalAmount) : ordersData?.totalAmount + ".00" || "0.00"}
                 </div>
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                  {ordersData?.totalAfterDiscount ? ordersData?.totalAfterDiscount : "--"}
+                  {isFloat(ordersData?.totalAfterDiscount)? Math.floor(ordersData?.totalAfterDiscount) : ordersData?.totalAfterDiscount+ ".00" || "0.00"}
                 </div>
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                  {creditNote?.creditAmount ? creditNote?.creditAmount : "--"}
+                  {isFloat(creditNote?.creditAmount) ? Math.floor(creditNote?.creditAmount) : creditNote?.creditAmount + ".00" ||  "0.00"}
                   {/* {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"} */}
                 </div>
               </div>

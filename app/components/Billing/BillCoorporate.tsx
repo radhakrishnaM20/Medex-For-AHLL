@@ -36,15 +36,16 @@ const BillInfo = ({
 
   const getItemsOfRateCard = async (employerId: any) => {
     setBillInstructions();
-    setCorporateAgreements();
+    setCorporateAgreements(agreementPackages=>[]);
     if (employerId) {
       const getItems = await sponsorsService.getAgreementBySponsorId(employerId);
       console.log(getItems?.data, `getItems`);
-      setCorporateAgreements(getItems?.data?.agreements);
+      setCorporateAgreements(corporateAgreements=>corporateAgreements.concat(getItems?.data?.agreements));
     }
+    console.log(selectedAgreement, billInstructions, "corporateAgreements");
   };
 
-  console.log(selectedAgreement, billInstructions, "corporateAgreements");
+  
 
   useEffect(() => {
     getItemsOfRateCard(apiData?.employerInfo?.employerId);
@@ -88,17 +89,20 @@ const BillInfo = ({
     setLoader(true)
     setDocumentsRequired(false);
     console.log(agreement, "agreement info for displq");
-    setAgreementData("");
-    tableItemData = [];
-    setBlobUrl([]);
+    setAgreementData(agreementData=> "");
+    // tableItemData = [];
+    setBlobUrl(blobUrl=>[]);
     //setTableItemData([...tableItemData]);
-    setTableItemData([]);
-    setAgreementPackages([]);
+    setTableItemData(tableItemData=>[]);
+    setAgreementPackages(agreementPackages => []);
     setAgreementData(agreement);
     setSelectedAgreement({
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
     });
+    setBillInstructions((billInstructions) =>(agreement?.billingInstructions
+          ? agreement?.billingInstructions
+          : agreement?.instructionsForBilling) );
 
     setBillInstructions(
       agreement?.billingInstructions
@@ -135,7 +139,7 @@ const BillInfo = ({
     reader?.readAsDataURL(file[0]);
     reader.onload = (e) => {
       const imageData = { file: e.target?.result };
-      setEmployeeDocuments(imageData);
+      setEmployeeDocuments(employeeDocuments=> imageData);
     };
     const formData = new FormData();
     formData.append("file", file[0]);
@@ -154,9 +158,9 @@ const BillInfo = ({
       documentName: result?.data?.data?.extraInfo?.fileOriginalName,
       documentFor: info?.title,
     });
-    setBlobUrl(blobUrl);
+    setBlobUrl(blobUrl=>blobUrl);
     apiData.supportedDocuments = blobUrl;
-    setApiSchemaData(apiData);
+    setApiSchemaData(apiData=>apiData);
     setLoading(false);
   };
   console.log(apiData, `supportedDocuments`)
@@ -270,6 +274,7 @@ const BillInfo = ({
     }
     console.log(lineItemsSchema, skuInclusion, `tableItemDat12`);
 
+//#region 
 
     // lineItemsSchema.agreementInfo = agreementInfo;
     // lineItemsSchema.itemId = skuInclusion?.packageId;
@@ -368,6 +373,8 @@ const BillInfo = ({
     // objlineItemsSchema.targetFacilityInfo = targetFacilityInfo;
     // objlineItemsSchema.agreementInfo = agreementInfo;
     // console.log("lineItemsSchema",lineItemsSchema)
+    //#endregion
+    
     tableItemData.push(lineItemsSchema);
 
     setTableItemData([...tableItemData]);
@@ -381,7 +388,7 @@ const BillInfo = ({
       (value: any) => value.url !== uploadedFile.url
     );
     console.log(newBlobUrl, `newBlobUrl`);
-    setBlobUrl(newBlobUrl);
+    setBlobUrl(blobUrl=> newBlobUrl);
     apiData.supportedDocuments = newBlobUrl;
   };
   console.log(apiData?.employerInfo?.employerName, "Full data set");
