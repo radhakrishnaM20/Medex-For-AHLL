@@ -30,7 +30,7 @@ export default function CreateDeposit() {
   const [selectedOrderItems, setSelectedOrderItems] = useState([]);
   const [depositTotal, setDepositTotal] = useState(0);
   const [emailConfiguration, setEmailConfiguration] = useState({});
-  const [depositSkus, setDepositSkus] = useState([]);
+  
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -92,7 +92,7 @@ export default function CreateDeposit() {
         (depositSchemaFormat.cancelInfo.cancelledAt = ""),
         (depositSchemaFormat.cancelInfo.cancelledBy = ""),
         (depositSchemaFormat.cancelInfo.description = "");
-      depositSchemaFormat.checkoutId = null
+      depositSchemaFormat.checkoutId = null;
 
       depositSchemaFormat.employerInfo.employerId =
         medexDeposit?.data?.ahllVisit?.employerInfo?.employerId;
@@ -109,11 +109,11 @@ export default function CreateDeposit() {
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       };
-
+      depositSchemaFormat.orderId = null
       console.log(depositSchemaFormat, "depositschema format");
       setEmailConfiguration(await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES))
 
-      setApiSchemaData(depositSchemaFormat);
+      setApiSchemaData((apiSchemaData)=>depositSchemaFormat);
     }
 
 
@@ -178,18 +178,10 @@ export default function CreateDeposit() {
             (depositSchemaFormat.employerInfo.employerName = res?.data?.depositData?.employerInfo?.employerName),
             (depositSchemaFormat.employerInfo.employerAddress = res?.data?.depositData?.employerInfo?.employerAddress),
 
-
-
             (depositSchemaFormat.serviceAmount =
               res?.data?.depositData?.serviceAmount),
             (depositSchemaFormat.payments = res?.data?.depositData?.payments),
-
             depositSchemaFormat.convertedInfo = res?.data?.depositData?.convertedInfo;
-          // (depositSchemaFormat.convertedInfo.convertedAt =
-          //   res?.data?.depositData?.metaData?.convertedAt),
-          // (depositSchemaFormat.convertedInfo.convertedBy =
-          //   res?.data?.depositData?.metaData?.convertedBy),
-          // (depositSchemaFormat.convertedInfo.description = ""),
 
           (depositSchemaFormat.cancelInfo.cancelledAt =
             res?.data?.depositData?.cancelInfo?.cancelledAt),
@@ -202,13 +194,11 @@ export default function CreateDeposit() {
               loggedInUser?.decodedTokenInfo?.facility?.facilityName,
           };
           depositSchemaFormat.amount = res?.data?.depositData?.amount;
-          depositSchemaFormat.checkoutId = null
+          depositSchemaFormat.checkoutId = res?.data?.depositData?.checkoutId;
+          depositSchemaFormat.orderId = res?.data?.depositData?.orderId;
           console.log(res?.data?.depositData, "depositschema format");
-          setTableItemData(res?.data?.depositData?.skus);
-          setApiSchemaData(depositSchemaFormat);
-          // depositSkus.push(res?.data?.depositData?.skus);
-          setDepositSkus(res?.data?.depositData?.skus);
-          // console.log(callingPreference?.data?.preferences,'preference response')
+          setTableItemData(()=>res?.data?.depositData?.skus);
+          setApiSchemaData(()=>depositSchemaFormat);
         });
 
       setEmailConfiguration(await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES))
@@ -380,41 +370,25 @@ export default function CreateDeposit() {
   useEffect(() => {
     getDeposit();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
-  console.log(depositId, depositSkus, `depositIddepositId`);
+  console.log(depositId,  `depositIddepositId`);
   return (
     <>
       <div>
         <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
       </div>
       <BillActionCenter
-        // ApiData={apiSchemaData}
-        // partialAmountChange={partialAmountChange}
-        // createPaymentOrder={createPaymentOrder}
-        // visitId={visitId}
-        // depositId={depositId}
-
         ApiData={apiSchemaData}
         setApiSchemaData={setApiSchemaData}
         updateHandler={updateHandler}
-        //EstimateHandler={EstimateHandler}
         partialAmountChange={partialAmountChange}
         canceRefund={canceRefund}
-        // partialPayHandler={partialPayHandler}
         hidecancel={hidecancel}
         setHideCancel={setHideCancel}
         tableItemData={tableItemData}
         createPaymentOrder={createPaymentOrder}
         emailConfiguration={emailConfiguration}
-
-      //ReviewButtonHandler={ReviewButtonHandler}
       />
       <BillCustomerInfo customerDetails={apiSchemaData} />
-
-      {/* {apiSchemaData?.employerInfo?.employerId === null ||
-      apiSchemaData?.employerInfo?.employerId === undefined ||
-      apiSchemaData?.employerInfo?.employerId === "" ? null : (
-        <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
-      )} */}
 
       <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
 
@@ -423,8 +397,7 @@ export default function CreateDeposit() {
         setApiSchemaData={setApiSchemaData}
         tableItemData={tableItemData}
         setTableItemData={setTableItemData}
-        depositSkus={depositSkus}
-        setDepositSkus={setDepositSkus}
+       
       />
       <ItemsList
         ApiData={apiSchemaData}
@@ -434,6 +407,8 @@ export default function CreateDeposit() {
         setHideCancel={setHideCancel}
         hidecancel={hidecancel}
         depositId={depositId}
+        selectedOrderItems={selectedOrderItems}
+        setSelectedOrderItems={ setSelectedOrderItems}
       />
       <DepositBillTotal
         apiSchemaData={apiSchemaData}
@@ -443,40 +418,9 @@ export default function CreateDeposit() {
         ApiData={apiSchemaData}
         selectedOrderItems={selectedOrderItems}
         depositTotal={depositTotal}
-        depositSkus={depositSkus}
+       
       />
-      {/* <div className="float-right md:flex md:items-center md:justify-between">
-      <div className=" mt-4 flex md:mt-0 md:ml-4">
-      <button
-          type="button"
-          // onClick={updateHandler}
-          
-          className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-        >
-          update
-          </button>
-      <input
-    
-          type="number"
-          placeholder="Enter Deposit Amount : "
-          // disabled={!isEditable}
-          className="inline-flex m-4 ml-10 p-3 items-center mx-4 px-6 py-4 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-          onChange={(e) => {
-            partialAmountChange(e);
-          }}
-        />
-
-
-          
-        <button
-          type="button"
-          onClick={createPaymentOrder}
-          className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-        >
-          Checkout
-        </button>
-      </div>
-    </div> */}
+      
     </>
   );
 }

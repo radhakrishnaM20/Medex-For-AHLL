@@ -26,7 +26,7 @@ const BillAddItem = ({
   setApiSchemaData,
   tableItemData,
   setTableItemData,
-  depositSkus, setDepositSkus
+  
 }: any) => {
   const [selectedItem, setSelectedItem] = useState();
   const [skuFilterList, setSkuFilterList] = useState([]);
@@ -226,14 +226,14 @@ const BillAddItem = ({
         tableItemData.push(lineItem);
       }
     }
-
     setTableItemData([...tableItemData]);
+
+    // setTableItemData(()=>tableItemData);
     console.log(tableItemData, "tableItemData while adding");
     setSubFilterData([]);
     setSkuFilterList([]);
     setSearchKey('')
-    // depositSkus.push(tableItemData)
-    setDepositSkus(tableItemData);
+   
     return tableItemData;
   };
 

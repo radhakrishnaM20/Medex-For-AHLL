@@ -2,13 +2,13 @@
 export const depositsSchema = {
   depositId: "",
   clientId: "",
-  depositDisplayId:"",
+  depositDisplayId: "",
   customerInfo: {
     medexUID: '',
     appUserId: '',
     appUserDisplayId: '',
     fullName: '',
-    dobInEpoch:0,
+    dobInEpoch: 0,
     gender: '',
     email: '',
     phone: '',
@@ -16,12 +16,12 @@ export const depositsSchema = {
   },
 
   referralInfo: {
-    clientId:"",
+    clientId: "",
     referralId: "",
     referralType: "",
     referralTypeId: "",
     referralName: "",
-    contactInfo:{
+    contactInfo: {
       email: "",
       phoneNumber: "",
       address: "",
@@ -32,13 +32,13 @@ export const depositsSchema = {
     employeeId: "",
     employerId: "",
     employerName: "",
-    documents: [], //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+    documents: [],
     employerAddress: "",
   },
 
   skus: [],
   serviceAmount: 0,
-  amount: 0,     // amount
+  amount: 0,
   payments: [],
   depositStatus: "",
   convertedInfo: [],
@@ -67,12 +67,12 @@ export const depositsSchema = {
   refundInfo: {
     refundMode: "",
     refundAmount: 0,
-    bankDetails:{
+    bankDetails: {
       accountName: "",
       accountNo: "",
       ifsc: "",
       supportingDocuments: [],
-    }, 
+    },
     upiDetails: {
       upiId: "",
     },
@@ -80,12 +80,85 @@ export const depositsSchema = {
 
   rejectInfo: {
     rejectedAt: "",
-   rejectedBy: "",
+    rejectedBy: "",
     rejectedReason: "",
     description: "",
   },
-  checkoutId:""
-
+  checkoutId: "",
+  orderId: ""
 };
+
+const cancellationInfo = {
+  isApproved: "",
+  approvedAmount: 0,
+  remarks: "",
+  approverId: "",
+  processedAt: 0,
+}
+
+export const lineItemsSchema = {
+
+  itemId: "",
+  itemName: "",
+  itemCode: "",
+  itemDescription: "",
+  itemType: "",
+  status: "",
+  serviceType: "",
+  cancelRequestRaised: "",
+  unitPrice: 0,
+  price: 0,
+  isCombinedTest: "",
+  isConsentRequired: "",
+  quantity: 0,
+  maxCustomPrice: 0,
+  group: {
+    groupId: "",
+    groupName: "",
+  },
+  subGroup: {
+    subGroupId: "",
+    subGroupName: "",
+  },
+  taxGroup: {
+    clientId: "",
+    metaInfo: {},
+    taxGroupId: "",
+    taxGroupName: "",
+    taxes:[]
+  },
+  sponsorshipInfo: {
+    sponsorship: 0,
+    sponsorshipType: "",
+  },
+  discountInfo: {
+    isDiscountApplicable: Boolean,
+    discountPercent: 0
+  },
+  isHomeCollection: Boolean,
+  sacNumber: '',
+  targetFacilityInfo: {
+    facilityId: "",
+    facilityName: "",
+  },
+  samplTypeInfo: {
+    sampleTypeId: '',
+    sampleTypeName: '',
+  },
+  departmentInfo: {
+    departmentId: '',
+    departmentName: '',
+  },
+  taxAmount: 0,
+  taxAfterDiscount: 0,
+  netValue: 0,
+  totalAfterDiscount: 0,
+  cancellationInfo: cancellationInfo,
+  consumedQuantity: 0,
+  cancelledQuantity: 0
+}
+
+
+
 
 
