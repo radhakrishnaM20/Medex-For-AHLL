@@ -578,10 +578,10 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                             (item?.priceAfterDiscount
                               ? item?.price - item?.priceAfterDiscount
                               : item?.price - item?.price)
-                          : Math.round(item?.unitPrice * item?.quantity) -
+                          : (item?.unitPrice * item?.quantity) -
                           (item?.priceAfterDiscount
                             ? item?.price - item?.priceAfterDiscount
-                            : item?.price - item?.price) + ".00" || "--"}
+                            : item?.price - item?.price) + ".00" || "0.00"}
                       </td>
                     }
                     {ordersData?.orderType ===
@@ -603,7 +603,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                       {" "}
                       {isFloat(item?.taxAfterDiscount) || isFloat(item?.taxAmount)
                         ? (Math.round(item?.taxAfterDiscount) || Math.round(item?.taxAmount))
-                        : ((Math.round(item?.taxAfterDiscount) > 0 || Math.round(item?.taxAmount) > 0) ? (Math.round(item?.taxAfterDiscount) + ".00"|| Math.round(item?.taxAmount)) + " .00" : "0.00")}
+                        : (((item?.taxAfterDiscount) > 0 || (item?.taxAmount) > 0) ? (Math.round(item?.taxAfterDiscount) + ".00" || Math.round(item?.taxAmount)+ ".00")  : "0.00")}
                     </td>
                     {/* {item?.taxGroup?.taxes?.map((taxItem: any, index: number) => (
                        <td className="text-right text-s font-serif">

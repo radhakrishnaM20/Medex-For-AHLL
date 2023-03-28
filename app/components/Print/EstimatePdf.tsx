@@ -454,7 +454,7 @@ console.log(estimateData,`estimateData`)
                     <td className="pt-3 text-right text-xs font-serif">
                     {isFloat(item?.totalAfterDiscount >= 0) || isFloat(item?.netValue)
                         ? Math.round(item.totalAfterDiscount) ||  Math.round(item?.netValue)
-                        : Math.round(item.totalAfterDiscount)+ ".00" ||  Math.round(item?.netValue)+ ".00" || "0.00"}
+                        : (item.totalAfterDiscount)+ ".00" || (item?.netValue)+ ".00" || "0.00"}
                     </td>
                   </tr>
                 ))}
