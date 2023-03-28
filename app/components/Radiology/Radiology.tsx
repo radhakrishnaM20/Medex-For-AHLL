@@ -11,17 +11,20 @@ import ordersService from '../../services/orders.service'
 
 function Radiology() {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
+  const facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId
 
   const [radiologyData, setRadiologyData] = useState<any>();
   const [templatesList, setTemplatesList] = useState({});
   const [apiBody, setApiBody] = useState(
     {
+      diagnosisId : router?.query?.diagnosisId,
+      facilityId:facilityId,
       status: "",
       templateInfo: {
         templateId: "",
         templateContent: "",
       },
-      conductedBy: {
+      conductedInfo: {
         conductedByName: "",
         conductedAt: "",
         conductedById:""
@@ -58,13 +61,11 @@ function Radiology() {
   }
   console.log(apiBody, "templatesList");
 
-
   console.log(radiologyData, 'radiologyData in customer of parent')
 
   useEffect(() => {
     getDiagnosisItems(router?.query?.diagnosisId)
-    apiBody.conductedBy.conductedByName = loggedInUser?.user_metadata?.fullName
-    apiBody.conductedBy.conductedById = loggedInUser?.user_metadata?.appId
+
 
   }, [router?.query?.diagnosisId, loggedInUser])
   return (

@@ -35,6 +35,14 @@ class RadiologyService{
             url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.getRadiologyByRadiologyTestId}/${radiologyTestId}`
           });
     }
+    updateDiagnosisItems(data:any){
+        return axios({
+            method: HTTP_METHODS.PATCH,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.updateDiagnosisItems}`,
+            data
+          });
+    }
+    
 }
 
 const radiologyService= new RadiologyService()
