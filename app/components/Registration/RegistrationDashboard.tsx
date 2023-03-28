@@ -96,7 +96,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [inputDisabledMName, setInputDisabledMName] = useState(true);
   const [inputDisabledLName, setInputDisabledLName] = useState(true);
   const [inputDisabledDOB, setInputDisabledDOB] = useState(true);
-  const [inputDisabledGender, setInputDisabledGender] = useState(true);
+  const [inputDisabledGender, setInputDisabledGender] = useState(false);
   const [inputDisabledEmail, setInputDisabledEmail] = useState(true)
   const [disabled, setDisabled] = useState(
     router?.query?.prismUHId ? true : false
@@ -1430,10 +1430,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       //   setInputDisabledGender(true)
       // }
       if(schemaData?.appUserInfo?.title == 'Dr' ){
-        setInputDisabledGender(false)
+        setInputDisabledGender(true)
       }
       else{
-        setInputDisabledDOB(true)
+        setInputDisabledDOB(false)
       }
       if(schemaData?.appUserInfo?.ageDay == 0 || schemaData?.appUserInfo?.ageDay == '' || schemaData?.appUserInfo?.ageDay == null || schemaData?.appUserInfo?.ageDay == undefined)
       {
