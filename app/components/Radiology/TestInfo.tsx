@@ -28,6 +28,7 @@ const [templateInfo,setTemplateInfo] = useState("")
     setTemplateInfo(template?.data?.templates)
     setTemplateModal(true);
   };
+  
 
   const templateList = async () => {
     // setTestId({ ...testId, testId: tests?.skuId, testName: tests?.skuName });

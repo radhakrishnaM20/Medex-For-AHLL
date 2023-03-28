@@ -3,6 +3,7 @@ import { Fragment, useEffect, useState } from "react";
 import AlertMesseages from "../Billing/AlertMesseages";
 import TemplatesModal from "./TemplatesModal";
 import ordersService from "../../services/orders.service";
+import { useAppSelector } from "../../redux/hooks";
 
 function TestInfo({ radiologyData, templatesList }: any) {
   const conductionStatus = [
@@ -13,14 +14,21 @@ function TestInfo({ radiologyData, templatesList }: any) {
     "Report Completed",
     "Validated",
   ];
+  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
 
   const [templateModal, setTemplateModal] = useState(false);
-
-  const selectingTemplate = (e: any) => {
+const [templateInfo,setTemplateInfo] = useState("")
+  const selectingTemplate = async(e: any) => {
     console.log(e.target.value, "template option");
-    console.log(templateModal, "templateeee");
+    let filter:any = {}
+    filter["templateId"] = e.target.value
+    filter["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    const template = await ordersService.getTemplatesByTemplateId(filter)
+    console.log(template, "templateeee");
+    setTemplateInfo(template?.data?.templates)
     setTemplateModal(true);
   };
+  
 
   const templateList = async () => {
     // setTestId({ ...testId, testId: tests?.skuId, testName: tests?.skuName });
@@ -174,6 +182,7 @@ function TestInfo({ radiologyData, templatesList }: any) {
         <TemplatesModal
           open={templateModal}
           setOpen={setTemplateModal}
+          templateInfo={templateInfo}
         ></TemplatesModal>
       ) : null}
     </div>
