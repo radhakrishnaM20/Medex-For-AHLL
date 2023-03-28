@@ -37,8 +37,8 @@ export const depositsSchema = {
   },
 
   skus: [],
-  serviceAmount: 0,
-  amount: 0,
+  totalAmount:0,
+  paidAmount:0,
   payments: [],
   depositStatus: "",
   convertedInfo: [],
