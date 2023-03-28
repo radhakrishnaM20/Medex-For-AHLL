@@ -170,6 +170,13 @@ const navigation = [
     current: false,
     value: "radiologyReports",
   },
+  {
+    name: "Cardiology Dashboard",
+    href: "/cardiology/cardiologyDashboard",
+    icon: ReceiptRefundIcon,
+    current: false,
+    value: "cariologyDashboard",
+  },
   // {
   //   name: "Reports",
   //   href: "/reports/ahllservicetypereports",

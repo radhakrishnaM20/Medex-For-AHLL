@@ -6,6 +6,7 @@ import Fuse from "fuse.js";
 import router from 'next/router'
 import radiologyService from "../../services/radiology.service";
 import { useAppSelector } from "../../redux/hooks";
+import { ahllServiceTypes } from "../../models/MedexOrder";
 
 function RadilogyDashboard() {
   const [loading, setLoading] = useState(false);
@@ -110,6 +111,8 @@ function RadilogyDashboard() {
   const getDiagnosisItems=async()=>{
     let filters:any = {}
     filters['facilityId'] = loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    filters['serviceType'] = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION
+    
     const getCollection = await radiologyService.getDiagnosisItems(filters)
     console.log(getCollection?.data?.diadnosisItems,'getCollection')
     setRadiologyDataByFilter(getCollection?.data?.diadnosisItems)

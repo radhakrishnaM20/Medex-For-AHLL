@@ -102,6 +102,14 @@ const actions = [
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
     value: "radiologyReports",
+  },
+  {
+    icon: ReceiptRefundIcon,
+    name: "Cardiology Dashboard",
+    href: "/cardiology/cardiologyDashboard",
+    iconForeground: "text-sky-700",
+    iconBackground: "bg-sky-50",
+    value: "cariologyDashboard",
   }
 
 ];
