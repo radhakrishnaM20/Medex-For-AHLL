@@ -4,8 +4,9 @@ import AlertMesseages from "../Billing/AlertMesseages";
 import TemplatesModal from "./TemplatesModal";
 import ordersService from "../../services/orders.service";
 import { useAppSelector } from "../../redux/hooks";
+import Loader from "../Billing/Loader";
 
-function TestInfo({ radiologyData, templatesList }: any) {
+function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
   const conductionStatus = [
     "Patient Arrived",
     "Conduction completed",
@@ -15,80 +16,34 @@ function TestInfo({ radiologyData, templatesList }: any) {
     "Validated",
   ];
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
+  const [loading, setLoading] = useState(false);
 
   const [templateModal, setTemplateModal] = useState(false);
-const [templateInfo,setTemplateInfo] = useState("")
-  const selectingTemplate = async(e: any) => {
+  const [templateInfo, setTemplateInfo] = useState("")
+  const selectingTemplate = async (e: any) => {
+    setLoading(true)
     console.log(e.target.value, "template option");
-    let filter:any = {}
+    let filter: any = {}
     filter["templateId"] = e.target.value
     filter["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId
     const template = await ordersService.getTemplatesByTemplateId(filter)
     console.log(template, "templateeee");
     setTemplateInfo(template?.data?.templates)
     setTemplateModal(true);
+    setLoading(false)
   };
 
-  const templateList = async () => {
-    // setTestId({ ...testId, testId: tests?.skuId, testName: tests?.skuName });
+  
+  const changeStatus = (e: any) => {
+    console.log(e, `changeStatus`)
+    apiBody.status = e
+    setApiBody(apiBody)
+  }
 
-    const assignedTemplates = await ordersService
-      .getTemplatesByTest(
-        "sku|d44d6193-bc4a-4774-9a17-72a0af2b5c14"
-        // pass testId here - it is static now
-      )
-      .then((res: any) => console.log(res, "check temp info from api"));
-
-    // console.log(
-    //   assignedTemplates?.data?.templateAssign,
-    //   "assignedTemplates?.data?.templateAssign"
-    // );
-  };
-
-  // const uploadDocuments = async (event: any) => {
-  //   // setLoading(true);
-  //   const file = event.target.files;
-  //   let reader = new FileReader();
-  //   reader.readAsDataURL(file[0]);
-  //   reader.onload = (e) => {
-  //     const imageData = { file: e.target?.result };
-  //     // setEmployeeDocuments(imageData);
-  //   };
-  //   const formData = new FormData();
-  //   formData.append("file", file[0]);
-  //   const photoid = nanoid();
-  //   const data = {
-  //     photoid: photoid,
-  //     thumbnailWidth: 65,
-  //     thumbnailHeight: 65,
-  //     file: formData,
-  //   };
-  //   const uploadResult = await blobService.uploadBlob(data);
-  //   const result = JSON.parse(JSON.stringify(uploadResult));
-  //   console.log(result, `blobyrll`);
-  //   setBlobUrl(result.data.data.blobUrl);
-  //   let passUrlToMedex = [
-  //     {
-  //       documentName: result?.data?.data?.extraInfo?.fileOriginalName,
-  //       url: result?.data?.data?.blobUrl,
-  //     },
-  //   ];
-  //   setPassUrlForMedex(passUrlToMedex);
-
-  //   apiSchemaData.discountInfo.documentsForDiscount = passUrlToMedex;
-  //   setApiSchemaData(apiSchemaData);
-  //   setLoading(false);
-  // };
-
-  console.log(templatesList, "templatesList in TestInfo component");
-
-  useEffect(() => {
-    templateList();
-  }, []);
-
-  console.log(radiologyData?.sku?.itemId, "radiology data in test file");
   return (
+
     <div>
+
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
         <div className="py-2 align-middle sm:px-6 lg:px-8">
           <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
@@ -142,6 +97,7 @@ const [templateInfo,setTemplateInfo] = useState("")
                       name=""
                       id=""
                       className="z-10 cursor-pointer  bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
+                      onChange={(e) => changeStatus(e.target.value)}
                     >
                       <option value="" hidden>
                         Select
@@ -182,6 +138,9 @@ const [templateInfo,setTemplateInfo] = useState("")
           open={templateModal}
           setOpen={setTemplateModal}
           templateInfo={templateInfo}
+          apiBody={apiBody}
+          setApiBody={setApiBody}
+          loading={loading}
         ></TemplatesModal>
       ) : null}
     </div>

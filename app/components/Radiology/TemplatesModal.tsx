@@ -1,21 +1,22 @@
 import { Fragment, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import TemplateEdit from "./TemplateEdit";
+import UpdateTemplate from "../specialityTemplates/UpdateTemplate";
+import Loader from "../Billing/Loader";
 
-const TemplatesModal = ({ open, setOpen,templateInfo }: any) => {
+
+const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody,loading }: any) => {
   const cancelButtonRef = useRef(null);
+  const [dataTemplate, setDataTemplate] = useState(templateInfo?.templateContent)
 
-  console.log(open, "open in templates");
-  // console.log(children,"children for view logs")
+  const AddTemplateInfo = () => {
+    apiBody.templateInfo.templateId = templateInfo?.templateId
+    apiBody.templateInfo.templateContent = dataTemplate
+    setApiBody(apiBody)
+    console.log(apiBody, `apiBodyapiBody`)
+    setOpen(false)
 
-  //   const handleCloseClick = (e: any) => {
-  //     e.preventDefault();
-  //     onClose();
-  //   };
-  //   function refreshPage() {
-  //     window.location.reload();
-  //   }
-
+  }
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog
@@ -50,7 +51,7 @@ const TemplatesModal = ({ open, setOpen,templateInfo }: any) => {
               <Dialog.Panel className="relative bg-onPrimary rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-5xl lg:w-full">
 
 
-              <div className="bg-secondary-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                <div className="bg-secondary-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                   <button
                     type="button"
                     className="rounded text-lg text-bold"
@@ -74,31 +75,38 @@ const TemplatesModal = ({ open, setOpen,templateInfo }: any) => {
                   <div className="">
                     <div className=" p-4 text-center ">
 
-                        <div className="flex justify-between">
+                      <div className="flex justify-between">
 
-                    
+
                         <div>
-                        <Dialog.Title
-                        as="h3"
-                        className="p-4 text-lg leading-6 font-medium text-gray-900"
-                      >
-                        Edit Template
-                      </Dialog.Title>
+                          <Dialog.Title
+                            as="h3"
+                            className="p-4 text-lg leading-6 font-medium text-gray-900"
+                          >
+                            Edit Template
+                          </Dialog.Title>
                         </div>
                         <div>
-                            <button className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">SAVE</button>
+                          <button
+                            onClick={AddTemplateInfo}
+                            className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          >SAVE</button>
                         </div>
+                      </div>
+
+
+                      {loading ? (
+                        <div className="mb-8 ml-4">
+                          <Loader />
                         </div>
-
-                    
-
+                      ) : null}
 
                       {/* CK Edit Component */}
-                      <TemplateEdit templateInfo={templateInfo}/>
+                      <TemplateEdit templateInfo={templateInfo} setDataTemplate={setDataTemplate} dataTemplate={dataTemplate} />
                     </div>
                   </div>
                 </div>
-               
+
               </Dialog.Panel>
             </Transition.Child>
           </div>

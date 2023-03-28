@@ -96,20 +96,14 @@ function ActionCentre({radiologyData}:any) {
                                                   selected && "font-semibold"
                                                 )}
                                               >
-                                                {console.log(
-                                                  item?.specialityInfo
-                                                    ?.specialityName,
-                                                  "doc info in dropdown"
-                                                )}
+                                               
                                                 <div className="text-sm">
                                                   {item?.doctorName} -{" "}
                                                   {item?.speciality
                                                     ? item?.speciality
                                                     : item?.specialityInfo
                                                         ?.specialityName}
-                                                  {/* <p className="text-xs">
-                                  {item?.skuCode}
-                                </p> */}
+                                               
                                                 </div>
                                               </span>
                                             </div>
@@ -144,20 +138,7 @@ function ActionCentre({radiologyData}:any) {
               </Combobox>
             </div>
           </div>
-          <div className="flex ml-4 mt-2">
-            <p>Complete All</p>
-            <input
-              type="checkbox"
-              className="ml-2 mt-1 rounded cursor-pointer"
-            />
-          </div>
-          <div className="flex ml-4 mt-2">
-            <p>Validate All</p>
-            <input
-              type="checkbox"
-              className="ml-2 mt-1 rounded cursor-pointer"
-            />
-          </div>
+         
         </div>
         <div className="flex justify-between">
           <div className="flex mb-4 ">

@@ -13,14 +13,11 @@ function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
 }
 
-export default function TemplateEdit({templateInfo}:any) {
+export default function TemplateEdit({templateInfo , dataTemplate , setDataTemplate}:any) {
   console.log(templateInfo?.templateContent,`templateInfo1231`)
   const [editorLoaded, setEditorLoaded] = useState(false);
   const [data1, setData1] = useState(templateInfo?.templateContent);
-  const [templateName, setTemplateName] = useState("");
-  const [departmentInfo, setdepartmentInfo] = useState({});
-  const [facilityList, setFacilityList] = useState([]);
-  const [selectedFacilityList, setSelectedFacilityList] = useState([]);
+  
   const [alertMessage, setAlertMessage] = useState("");
 const [showAlert, setShowAlert] = useState(false);
 
@@ -28,7 +25,6 @@ const [showAlert, setShowAlert] = useState(false);
 
   useEffect(() => {
     setEditorLoaded(true);
-    getFacilityList();
   }, []);
 
   const editorRef: any = useRef();
@@ -39,47 +35,18 @@ const [showAlert, setShowAlert] = useState(false);
       CKEditor: require("@ckeditor/ckeditor5-react").CKEditor, // v3+
       ClassicEditor: require("@ckeditor/ckeditor5-build-classic"),
     };
-    setData1("");
-    setTemplateName("");
+    
   }, []);
 
-  const getFacilityList = () => {
-    iamService
-      .getFacilities()
-      .then((list: any) => setFacilityList(facilityList => list?.data?.facilities));
-  };
-
-  console.log("selectedFacilityListselectedFacilityList", selectedFacilityList)
-
-  const facilitySelectionHandler = (item: any) => {
-    if (selectedFacilityList.length === 0) {
-      console.log("check selected facility", item);
-      const facilityInfo = {
-        facilityId : item?.facilityId,
-        facilityName : item?.facilityName
-      }
-      setSelectedFacilityList(selectedFacilityList => selectedFacilityList.concat(facilityInfo));
-    } else {
-      const facilityexists = selectedFacilityList?.filter(
-        (facility: any) => facility?.facilityId === item?.facilityId
-      );
-      if (facilityexists.length > 0) {
-        setAlertMessage("Facility already exits...");
-        setShowAlert(true);
-      } else {
-        const facilityInfo = {
-          facilityId : item?.facilityId,
-          facilityName : item?.facilityName
-        }
-        setSelectedFacilityList(selectedFacilityList => selectedFacilityList.concat(facilityInfo));
-      }
-    }
-  };
+  
 
 
 
-  console.log("facilitylisttttt", facilityList);
-  console.log(data1, "data entered inside editor")
+ 
+
+
+
+
 
   return (
     <div className="w-full h-screen">
@@ -93,11 +60,11 @@ const [showAlert, setShowAlert] = useState(false);
               type=""
               name="radiology"
               editor={ClassicEditor}
-              data={templateInfo?.templateContent}
+              data={dataTemplate}
               onChange={(event: any, editor: any) => {
                 const data = editor.getData();
                 console.log(data, "data");
-                setData1(data);
+                setDataTemplate(data);
               }}
             />
           </div>
