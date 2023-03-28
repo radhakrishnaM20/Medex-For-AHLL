@@ -122,7 +122,7 @@ function TestInfo({ radiologyData }: any) {
                   </td>
 
                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {radiologyData?.sku?.itemName}
+                    {radiologyData?.testName}
                     <div className="mt-1">
                       <a className="text-blue-500 cursor-pointer">
                         Add Document

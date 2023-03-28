@@ -2,7 +2,7 @@ import React from "react";
 import style from "../Billing/Billing.module.css";
 import { dateNew } from "../Billing/ReUsableFunctions";
 
-function CustomerInfo(radiologyData: any) {
+function CustomerInfo({radiologyData}: any) {
   console.log(
     radiologyData,
     radiologyData?.radiologyData?.mrNumber,
@@ -78,9 +78,9 @@ function CustomerInfo(radiologyData: any) {
                 Department
               </dt>
               <dd className="mt-1 text-sm text-secondary-900">
-                {radiologyData?.radiologyData?.sku?.departmentInfo
+                {radiologyData?.departmentInfo
                   ?.departmentName
-                  ? radiologyData?.radiologyData?.sku?.departmentInfo
+                  ? radiologyData?.departmentInfo
                       ?.departmentName
                   : "--"}
               </dd>
@@ -97,18 +97,18 @@ function CustomerInfo(radiologyData: any) {
                 Customer
               </dt>
               <dd className="mt-1 text-sm text-secondary-900">
-                {radiologyData?.radiologyData?.customerInfo?.fullName
-                  ? radiologyData?.radiologyData?.customerInfo?.fullName
+                {radiologyData?.customerInfo?.fullName
+                  ? radiologyData?.customerInfo?.fullName
                   : "--"}{" "}
                 (
                 {getAgeFromEpoch(
                   dateNew(
-                    radiologyData?.radiologyData?.customerInfo?.dobInEpoch
+                    radiologyData?.customerInfo?.dobInEpoch
                   )
                 )}{" "}
                 |{" "}
-                {radiologyData?.radiologyData?.customerInfo?.gender
-                  ? radiologyData?.radiologyData?.customerInfo?.gender
+                {radiologyData?.customerInfo?.gender
+                  ? radiologyData?.customerInfo?.gender
                   : "--"}
                 )
               </dd>
@@ -119,8 +119,8 @@ function CustomerInfo(radiologyData: any) {
                 Customer Identifier
               </dt>
               <dd className="mt-1 text-sm text-secondary-900">
-                {radiologyData?.radiologyData?.customerInfo?.appUserDisplayId
-                  ? radiologyData?.radiologyData?.customerInfo?.appUserDisplayId
+                {radiologyData?.customerInfo?.appUserDisplayId
+                  ? radiologyData?.customerInfo?.appUserDisplayId
                   : "--"}
               </dd>
             </div>
@@ -131,13 +131,13 @@ function CustomerInfo(radiologyData: any) {
               </dt>
               <dd className="mt-1 text-sm text-secondary-900">
                 +91{" "}
-                {radiologyData?.radiologyData?.customerInfo?.phone
-                  ? radiologyData?.radiologyData?.customerInfo?.phone
+                {radiologyData?.customerInfo?.phone
+                  ? radiologyData?.customerInfo?.phone
                   : "--"}{" "}
                 |{" "}
                 <span className="lg:break-all">
-                  {radiologyData?.radiologyData?.customerInfo?.email
-                    ? radiologyData?.radiologyData?.customerInfo?.customerInfo
+                  {radiologyData?.customerInfo?.email
+                    ? radiologyData?.customerInfo?.customerInfo
                         ?.email
                     : "--"}
                 </span>
@@ -149,8 +149,8 @@ function CustomerInfo(radiologyData: any) {
                 Address
               </dt>
               <dd className="mt-1 text-sm text-secondary-900">
-                {radiologyData?.radiologyData?.customerInfo?.address
-                  ? radiologyData?.radiologyData?.customerInfo?.address
+                {radiologyData?.customerInfo?.address
+                  ? radiologyData?.customerInfo?.address
                   : "--"}
               </dd>
             </div>
@@ -166,16 +166,16 @@ function CustomerInfo(radiologyData: any) {
                 Referred By
               </dt>
               <dd className="mt-1 text-sm text-secondary-900">
-                {radiologyData?.radiologyData?.referredBy
-                  ? radiologyData?.radiologyData?.referredBy
+                {radiologyData?.referredBy
+                  ? radiologyData?.referredBy
                   : "--"}
               </dd>
             </div>
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">Doctor</dt>
               <dd className="mt-1 text-sm text-secondary-900">
-                {radiologyData?.radiologyData?.doctor
-                  ? radiologyData?.radiologyData?.doctor
+                {radiologyData?.doctor
+                  ? radiologyData?.doctor
                   : "--"}
               </dd>
             </div>
@@ -184,7 +184,7 @@ function CustomerInfo(radiologyData: any) {
                 Home Collection
               </dt>
               <dd className="mt-1 text-sm text-secondary-900">
-                {radiologyData?.radiologyData?.sku?.isHomeCollection
+                {radiologyData?.sku?.isHomeCollection
                   ? "Yes"
                   : "No"}
               </dd>

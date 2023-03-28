@@ -108,7 +108,9 @@ function RadilogyDashboard() {
   }, [loggedInUser]);
 
   const getDiagnosisItems=async()=>{
-    const getCollection = await radiologyService.getDiagnosisItems(`facilityId=${loggedInUser?.decodedTokenInfo?.facility?.facilityId}`)
+    let filters:any = {}
+    filters['facilityId'] = loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    const getCollection = await radiologyService.getDiagnosisItems(filters)
     console.log(getCollection?.data?.diadnosisItems,'getCollection')
     setRadiologyDataByFilter(getCollection?.data?.diadnosisItems)
     setRadiologyData(getCollection?.data?.diadnosisItems)

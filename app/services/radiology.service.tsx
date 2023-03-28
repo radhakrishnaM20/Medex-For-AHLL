@@ -9,7 +9,9 @@ class RadiologyService{
         console.log(data,'data from radiology')
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.getDiagnosisItems}?${data}`
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.getDiagnosisItems}`,
+            params:data
+
           });
     }
 
