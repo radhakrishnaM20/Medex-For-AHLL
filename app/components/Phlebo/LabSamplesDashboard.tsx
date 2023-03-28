@@ -5,6 +5,7 @@ import Loader from "../Billing/Loader";
 import PaginationAndFilter from "../Billing/PaginationAndFilter";
 import phleboservice from "../../services/phlebo.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
+import moment from "moment";
 
 export const LabSamplesDashboard = () => {
   const loggedInUser: any = useAppSelector(
@@ -23,6 +24,8 @@ export const LabSamplesDashboard = () => {
     let filter: any = {}
     console.log(filter, `filter`)
     filter['status'] = "pending"
+    filter['from'] = moment().unix()
+    filter['to'] = moment().subtract(3, 'days').unix()
     setGetSamples([])
     setLoading(true);
     const labSampleCollection: any = await phleboservice.labSampleCollection(

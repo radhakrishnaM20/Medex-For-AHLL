@@ -4,8 +4,7 @@ import AlertMesseages from "../Billing/AlertMesseages";
 import TemplatesModal from "./TemplatesModal";
 import ordersService from "../../services/orders.service";
 
-
-function TestInfo({ radiologyData }: any) {
+function TestInfo({ radiologyData, templatesList }: any) {
   const conductionStatus = [
     "Patient Arrived",
     "Conduction completed",
@@ -26,17 +25,17 @@ function TestInfo({ radiologyData }: any) {
   const templateList = async () => {
     // setTestId({ ...testId, testId: tests?.skuId, testName: tests?.skuName });
 
-    const assignedTemplates = await ordersService.getTemplatesByTest(
-      "sku|d44d6193-bc4a-4774-9a17-72a0af2b5c14" 
-      // pass testId here - it is static now
-    ).then((res:any) => console.log(res, "check temp info from api"));
+    const assignedTemplates = await ordersService
+      .getTemplatesByTest(
+        "sku|d44d6193-bc4a-4774-9a17-72a0af2b5c14"
+        // pass testId here - it is static now
+      )
+      .then((res: any) => console.log(res, "check temp info from api"));
 
     // console.log(
     //   assignedTemplates?.data?.templateAssign,
     //   "assignedTemplates?.data?.templateAssign"
     // );
-
-  
   };
 
   // const uploadDocuments = async (event: any) => {
@@ -74,9 +73,10 @@ function TestInfo({ radiologyData }: any) {
   //   setLoading(false);
   // };
 
+  console.log(templatesList, "templatesList in TestInfo component");
+
   useEffect(() => {
     templateList();
-   
   }, []);
 
   console.log(radiologyData?.sku?.itemId, "radiology data in test file");
@@ -158,11 +158,14 @@ function TestInfo({ radiologyData }: any) {
               className="z-10 cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-48 dark:bg-gray-700"
               onChange={(e) => selectingTemplate(e)}
             >
-              <option value="Select Template" hidden>Select Template</option>
+              <option value="Select Template" hidden>
+                Select Template
+              </option>
               {/* <option>Select Template </option> */}
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
+
+              {templatesList?.templateInfo?.map((list: any) => (
+                <option value={list?.templateId}>{list?.templateName}</option>
+              ))}
             </select>
           </div>
         </div>
@@ -171,10 +174,7 @@ function TestInfo({ radiologyData }: any) {
         <TemplatesModal
           open={templateModal}
           setOpen={setTemplateModal}
-          
-        >
-
-        </TemplatesModal>
+        ></TemplatesModal>
       ) : null}
     </div>
   );

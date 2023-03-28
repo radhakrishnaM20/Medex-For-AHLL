@@ -12,7 +12,8 @@ import ordersService from '../../services/orders.service'
 function Radiology() {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
 
-  const [radiologyData,setRadiologyData]=useState<any>()
+  const [radiologyData,setRadiologyData]=useState<any>();
+  const [templatesList, setTemplatesList] = useState({});
 
 console.log(router?.query?.radiologyTestId,'router details')
 
@@ -35,26 +36,25 @@ console.log(router?.query?.radiologyTestId,'router details')
       templateFilter["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId
       const templates = await ordersService.getTemplatesByTest(templateFilter)
       console.log(templates?.data?.templateAssign?.[0],`templatestemplates`)
+      setTemplatesList(templates?.data?.templateAssign?.[0]);
     }
     
     
   } 
-  const getTemplates = async() => {
-    
-  }
-
+  console.log(templatesList, "templatesList");
 
 
   console.log(radiologyData,'radiologyData in customer of parent')
 
   useEffect(()=>{
     getDiagnosisItems(router?.query?.diagnosisId)
-    getTemplates()
+
   },[router?.query?.diagnosisId, loggedInUser])
   return (
     <div>
         <CustomerInfo radiologyData={radiologyData}/>
-        <TestInfo radiologyData={radiologyData} />
+        <TestInfo radiologyData={radiologyData}
+        templatesList={templatesList} />
         <ActionCentre radiologyData={radiologyData}/>
     </div>
   )
