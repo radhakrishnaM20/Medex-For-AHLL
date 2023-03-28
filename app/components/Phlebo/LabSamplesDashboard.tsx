@@ -24,8 +24,8 @@ export const LabSamplesDashboard = () => {
     let filter: any = {}
     console.log(filter, `filter`)
     filter['status'] = "pending"
-    filter['from'] = moment().unix()
-    filter['to'] = moment().subtract(3, 'days').unix()
+    filter['from'] = moment().subtract(3, 'days').unix()
+    filter['to'] = moment().unix()
     setGetSamples([])
     setLoading(true);
     const labSampleCollection: any = await phleboservice.labSampleCollection(
