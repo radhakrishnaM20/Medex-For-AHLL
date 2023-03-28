@@ -61,8 +61,8 @@ function DepositPanel(Mnumber: any) {
               style={{ maxHeight: "800px" }}
             >
               <div className="inline-block min-w-full align-middle">
-                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5">
-                  <table className="min-w-full divide-y divide-gray-200">
+                <div className="overflow-x-scroll shadow ring-1 ring-black ring-opacity-5">
+                  <table className="min-w-full divide-y divide-gray-200 overflow-y-scroll scrollbar-hide">
                     <thead className="bg-gray-100">
                       <tr>
                         <th

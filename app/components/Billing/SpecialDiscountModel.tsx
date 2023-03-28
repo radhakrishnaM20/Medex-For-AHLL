@@ -10,6 +10,7 @@ import AlertMesseages from "./AlertMesseages";
 import ordersService from "../../services/orders.service";
 import iamService from "../../services/iam.service";
 import Handlebars from "handlebars";
+import { PREFERENCE_TYPES } from "../../constants";
 
 
 
@@ -352,6 +353,10 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     
     </html>
     `
+    // var source = ""
+
+    // await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.POSTBILL_DISCOUNT_APPROVALL_TEMPLATE).then(
+    // (res:any) => source = res?.preferenceInfo?.template)
 
      console.log(tempApiSchemaData?.totalAfterDiscount,tempApiSchemaData,'api data in email passing')
    

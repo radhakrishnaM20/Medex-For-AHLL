@@ -540,7 +540,7 @@ function DepositsDashboard() {
         <div className="-my-2 pb-12">
           <div className="py-2 align-middle">
             <div className="overflow-x-scroll max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
-              <table className="w-full p-2 m-1 divide-gray-200">
+              <table className="w-full p-2 m-1 divide-gray-200 overflow-y-scroll scrollbar-hide">
                 <thead className="bg-gray-100">
                   <tr>
                     <th
