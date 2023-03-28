@@ -12,6 +12,7 @@ import {
   patientActionButtonTypes,
 } from "../../models/MedexOrder";
 import Openorders from "../registration/Openorders";
+import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
 import DepositPanel from "../../components/Deposits/DepositPanel";
 import CustomerWalletHistory from "../../components/Billing/CustomerWalletHistory";
@@ -51,6 +52,9 @@ export default function MedexUid() {
   const [FName, SetFname] = useState<string>();
   const [MName, SetMname] = useState<string>();
   const [LName, SetLname] = useState<string>();
+  const [ageYear, setAgeYear]=useState();
+  const [ageMonth, setAgeMonth]= useState();
+  const[ ageDay, setAgeDay]=useState();
   const [Dob, SetDob] = useState<any>();
   const [Age, SetAge] = useState<any>();
   const [Months, SetMonths] = useState<string>();
@@ -148,7 +152,7 @@ export default function MedexUid() {
     // alert(medexUID);
     const medexUserData = await usersService.getMedexUser(medexUID);
     setMedexUser(medexUserData);
-
+    console.log("medex11111",medexUserData)
     if (
       medexUserData?.employerInfo?.employerId === null ||
       medexUserData?.employerInfo?.employerId === undefined ||
@@ -158,7 +162,15 @@ export default function MedexUid() {
     } else {
       SetOtype(MedexOrderType.CORPORATE_AGREEMENT);
     }
-
+    // let birthDate = moment().subtract(medexUserData?.appUserInfo?.ageYear, 'years').subtract(medexUserData?.appUserInfo?.ageMonth, 'month').subtract(medexUserData?.appUserInfo?.ageDay, 'days')
+    if(medexUserData?.appUserInfo?.ahllDobInEpoch)
+    {
+      SetDob(medexUserData?.appUserInfo?.ahllDobInEpoch);
+      
+    }else{
+      SetDob(medexUserData?.appUserInfo?.dobInEpoch );
+  
+    }
     SetAppUserId(medexUserData?.appUserId);
     SetAppUserDisplayId(medexUserData?.appUserDisplayId);
     SetMedexUID(medexUserData?.medexUID);
@@ -167,7 +179,10 @@ export default function MedexUid() {
     SetFname(medexUserData?.appUserInfo?.firstName);
     SetMname(medexUserData?.appUserInfo?.middleName);
     SetLname(medexUserData?.appUserInfo?.lastName);
-    SetDob(medexUserData?.appUserInfo?.dobInEpoch);
+    // SetDob(medexUserData?.appUserInfo?.ahllDobInEpoch ?  medexUserData?.appUserInfo?.ahllDobInEpoch : medexUserData?.appUserInfo?.dobInEpoch );
+    setAgeYear(medexUserData?.appUserInfo?.ageYear)
+    setAgeMonth(medexUserData?.appUserInfo?.ageMonth)
+    setAgeDay(medexUserData?.appUserInfo?.ageDay);
     SetGender(medexUserData?.appUserInfo?.gender);
     SetMnumber(medexUserData?.appUserInfo?.mobileNumber);
     SetAltnumber(medexUserData?.appUserInfo?.alternativeMobileNumber);
@@ -248,7 +263,7 @@ export default function MedexUid() {
   // useEffect(() => {
   //   displayuserDetails()
   // }, [customerType])
-
+ 
   // console.log(customerType,"CustomerType updating...!");
   const Placeorder = async (e: any) => {
     let flowName = e.value;
@@ -269,10 +284,14 @@ export default function MedexUid() {
           patientName: MName ? PTitle + " " + FName + " " + MName + " " + LName : PTitle + " " + FName + " " + LName,
           mobileNo: Mnumber,
           emailId: Emailid,
-          dobInEpoch: Dob,
+          dobInEpoch: Dob ,
+          ageYear:ageYear,
+          ageMonth:ageMonth,
+          ageDay:ageDay,
           gender: Gender,
           address: Address,
           medexUID: medexUID,
+
           appUserId: AppUserId,
           appUserDisplayId: AppUserDisplayId,
           //prisamuhid: Prisamuhid,
@@ -458,6 +477,7 @@ export default function MedexUid() {
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0 capitalize">
                       {Gender} | {dobInEpochToAge(dateNew(Dob))}
+                      {console.log("ddddddd",Dob)}
                     </dd>
                   </div>
                   <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
