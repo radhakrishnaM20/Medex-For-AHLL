@@ -202,7 +202,7 @@ function DepositsServicePanel({medexUser}: any) {
                               >
                                 <a
                                   href="#"
-                                  className="inline-flex items-center text-indigo-600 hover:text-indigo-900"
+                                  className="inline-flex items-center text-primary-600 hover:text-primary-900"
                                   onClick={() =>
                                     router.push({
                                       pathname: "/Deposits/createDeposit",
@@ -227,8 +227,8 @@ function DepositsServicePanel({medexUser}: any) {
 
                             <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                               <button
-                                className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-violet-500 hover:bg-violet-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                                type="button"
+                        className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                        type="button"
                                 disabled={
                                   //   contest?.skus?.[0]?.quantity <=
                                   //     contest?.convertedInfo?.length ||
