@@ -61,11 +61,12 @@ const PatientDepositHistory = ({ appUserId }: any) => {
   return (
     <>
       <div className="px-4 sm:px-6 lg:px-8">
-        <div className="mt-4 flex flex-col">
+        <div className="mt-2 flex flex-col">
           <div className="flex mb-2 justify-start">
-            <div className="ml-1 mt-1">
+            <div className="mt-1 grid grid-cols-3 gap-3">
+                <div className="mb-1 ml-2 mt-2 font-bold"> Transaction History: </div>
               <select
-                className="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                className="focus:ring-primary-500 focus:border-primary-500 block w-full sm:text-sm border-gray-300 rounded-md"
                 name="paymentType"
                 id="paymentType"
                 onChange={(e) => transationCheckHandler(e)}
