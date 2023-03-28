@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import radiologyService from '../../services/radiology.service'
 import ActionCentre from './ActionCenter'
 import CustomerInfo from './CustomerInfo'
-import TestInfo from './TestInfo'
+import TestInfo from '../Radiology/TestInfo'
 import router from "next/router"
 import { useAppSelector } from '../../redux/hooks'
 import { getTemplateVariables } from '@novu/shared'
