@@ -291,6 +291,13 @@ class OrdersService {
       params:data
     })
   }
+  getTemplatesByTemplateId(data: any){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateByTemplateId}`,
+      params:data
+    })
+  }
 
 }
   const ordersService = new OrdersService();
