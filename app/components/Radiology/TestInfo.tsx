@@ -27,6 +27,8 @@ function TestInfo({ radiologyData, templatesList }: any) {
 
   const [showImageUpload, setShowImageUpload] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [imgName, setImgName] = useState("");
+  const [docName, setDocName] = useState("");
 
 
 
@@ -59,40 +61,6 @@ function TestInfo({ radiologyData, templatesList }: any) {
     // );
   };
 
-  // const uploadDocuments = async (event: any) => {
-  //   // setLoading(true);
-  //   const file = event.target.files;
-  //   let reader = new FileReader();
-  //   reader.readAsDataURL(file[0]);
-  //   reader.onload = (e) => {
-  //     const imageData = { file: e.target?.result };
-  //     // setEmployeeDocuments(imageData);
-  //   };
-  //   const formData = new FormData();
-  //   formData.append("file", file[0]);
-  //   const photoid = nanoid();
-  //   const data = {
-  //     photoid: photoid,
-  //     thumbnailWidth: 65,
-  //     thumbnailHeight: 65,
-  //     file: formData,
-  //   };
-  //   const uploadResult = await blobService.uploadBlob(data);
-  //   const result = JSON.parse(JSON.stringify(uploadResult));
-  //   console.log(result, `blobyrll`);
-  //   setBlobUrl(result.data.data.blobUrl);
-  //   let passUrlToMedex = [
-  //     {
-  //       documentName: result?.data?.data?.extraInfo?.fileOriginalName,
-  //       url: result?.data?.data?.blobUrl,
-  //     },
-  //   ];
-  //   setPassUrlForMedex(passUrlToMedex);
-
-  //   apiSchemaData.discountInfo.documentsForDiscount = passUrlToMedex;
-  //   setApiSchemaData(apiSchemaData);
-  //   setLoading(false);
-  // };
 
 
 
@@ -130,7 +98,51 @@ function TestInfo({ radiologyData, templatesList }: any) {
     setLoading(false);
   };
 
+  const uploadDoc = async (event: any) => {
+    setLoading(true);
+    const file = event.target.files;
+    let reader = new FileReader();
+    reader.readAsDataURL(file[0]);
+    reader.onload = (e) => {
+      const imageData = { file: e.target?.result };
+      //   setGenericDocs(imageData);
+    };
+    console.log(file[0],"fileee")
 
+    const formData = new FormData();
+    formData.append("file", file[0]);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
+    // const uploadResult = await blobService.uploadBlob(data);
+    // const result = JSON.parse(JSON.stringify(uploadResult));
+    // console.log(result.data.data, `blobyrll`);
+
+    // uploadedDocuments.push({
+    //   url: result?.data?.data?.blobUrl,
+    //   documentName: result?.data?.data?.extraInfo?.fileOriginalName,
+    // });
+
+    // setUploadedDocuments(uploadedDocuments);
+    // console.log(uploadedDocuments, `Uploaded Doc`);
+    setLoading(false);
+  };
+
+
+  const imgNames = (e: any) => {
+    setImgName(e.target.value);
+  };
+
+  const docNames = (e: any) => {
+    setDocName(e.target.value);
+  };
+
+console.log(imgName,"fileName")
+console.log(docName,"fileName")
 
   console.log(templatesList, "templatesList in TestInfo component");
 
@@ -240,6 +252,12 @@ function TestInfo({ radiologyData, templatesList }: any) {
         {showDocumentDiv ? (
           <div className="flex  col-span-4 relative p-4 border-b border-gray-200">
             <div className="pl-12">Upload Documents</div>
+
+
+
+         
+
+
             <div className="col-span-6 sm:col-span-3 lg:ml-[5rem]">
               {
                 <label className="pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
@@ -253,11 +271,26 @@ function TestInfo({ radiologyData, templatesList }: any) {
                   </svg>
                   <span className="pl-2 pt-1 text-xs">Upload Documents</span>
                   <input type="file" className="hidden"
-                  onChange={(e) => uploadImg(e)}
+                  onChange={(e) => uploadDoc(e)}
                   />
                 </label>
               }
             </div>
+
+
+            <div className="px-2">
+                    <input
+                      onChange={(e) => docNames(e)}
+                      type="text"
+                      name="File Name"
+                      placeholder="Enter File Name"
+                      className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
+                    />
+                    </div>
+
+
+
+            
             <div>
               <button
                 type="button"
@@ -287,7 +320,11 @@ function TestInfo({ radiologyData, templatesList }: any) {
         {showImageUpload ? (
           <div className="flex col-span-4 relative p-4 border-b border-gray-200">
             <div className="pl-12">Upload Images</div>
-            <div className="col-span-6 sm:col-span-3 lg:ml-[5rem]">
+
+
+       
+
+            <div className="px-2 col-span-6 sm:col-span-3 lg:ml-[5rem]">
               {
                 <label className="pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                   <svg
@@ -305,6 +342,19 @@ function TestInfo({ radiologyData, templatesList }: any) {
                 </label>
               }
             </div>
+
+
+
+            <div className="px-2">
+                    <input
+                      onChange={(e) => imgNames(e)}
+                      type="text"
+                      name="File Name"
+                      placeholder="Enter File Name"
+                      className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
+                    />
+                    </div>
+          
             <div>
               <button
                 type="button"
