@@ -13,9 +13,10 @@ function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
 }
 
-export default function TemplateEdit() {
+export default function TemplateEdit({templateInfo}:any) {
+  console.log(templateInfo?.templateContent,`templateInfo1231`)
   const [editorLoaded, setEditorLoaded] = useState(false);
-  const [data1, setData1] = useState<any>("");
+  const [data1, setData1] = useState(templateInfo?.templateContent);
   const [templateName, setTemplateName] = useState("");
   const [departmentInfo, setdepartmentInfo] = useState({});
   const [facilityList, setFacilityList] = useState([]);
@@ -90,9 +91,9 @@ const [showAlert, setShowAlert] = useState(false);
           <div className="p-4">
             <CKEditor
               type=""
-              name={name}
+              name="radiology"
               editor={ClassicEditor}
-              data={data1}
+              data={templateInfo?.templateContent}
               onChange={(event: any, editor: any) => {
                 const data = editor.getData();
                 console.log(data, "data");

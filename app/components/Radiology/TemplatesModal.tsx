@@ -2,7 +2,7 @@ import { Fragment, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import TemplateEdit from "./TemplateEdit";
 
-const TemplatesModal = ({ open, setOpen }: any) => {
+const TemplatesModal = ({ open, setOpen,templateInfo }: any) => {
   const cancelButtonRef = useRef(null);
 
   console.log(open, "open in templates");
@@ -94,7 +94,7 @@ const TemplatesModal = ({ open, setOpen }: any) => {
 
 
                       {/* CK Edit Component */}
-                      <TemplateEdit />
+                      <TemplateEdit templateInfo={templateInfo}/>
                     </div>
                   </div>
                 </div>
