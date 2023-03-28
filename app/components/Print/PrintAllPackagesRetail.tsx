@@ -129,14 +129,14 @@ const PrintAllPackagesRetail = () => {
             <div className="col-span-2">
               <div className="flex justify-between">
                 <div className="flex">
-                  <div className="">
+                  <div className="flex-col space-y-3">
                     <div className="font-semibold text-xs font-serif">Name</div>
                     <div className="font-serif font-semibold text-xs">
                       Address
                     </div>
                     <div className="font-serif font-semibold text-xs">plan</div>
                   </div>
-                  <div className="">
+                  <div className="flex-col space-y-3">
                     <div className="font-serif font-semibold text-xs pl-2">
                       :
                     </div>
@@ -147,7 +147,7 @@ const PrintAllPackagesRetail = () => {
                       :
                     </div>
                   </div>
-                  <div>
+                  <div className="flex-col space-y-3">
                     <div className="text-xs capitalize font-serif pl-2">
                       {console.log(ordersData, "fullName")}
                       {ordersData?.customerInfo?.fullName
@@ -167,7 +167,7 @@ const PrintAllPackagesRetail = () => {
                   </div>
                 </div>
                 <div>
-                  <div className="flex-col mr-6">
+                  <div className="flex-col lg:mr-6 space-y-3">
                     <div className="font-serif font-semibold text-xs">
                       Age :{" "}
                       <span className="text-xs font-serif">
@@ -202,14 +202,13 @@ const PrintAllPackagesRetail = () => {
                     : "--"}
                 </div>
               </div>
-              <div className="h-4 w-4 scale-50 pl-2">
-                <Barcode
-                  options={"height:30px"}
-                  value={ordersData?.customerInfo?.appUserDisplayId}
-                />
+              <div className="flex lg:h-4 lg:w-[20rem] lg:-ml-16 lg:scale-50">
+                <Barcode value={ordersData?.customerInfo?.appUserDisplayId} />
+                <div></div>
               </div>
-              <div className="lg:mt-16 flex pl-4">
-                <div className="font-serif font-semibold text-xs">OP No.</div>
+              <div className="lg:mt-16 sm:mt-24">
+              <div className="flex pl-4">
+                <div className="font-serif font-semibold text-xs">OP No :</div>
                 <div className="text-xs font-serif">
                   {ordersData?.customerInfo?.opNumer
                     ? ordersData?.customerInfo?.opNumer
@@ -217,7 +216,7 @@ const PrintAllPackagesRetail = () => {
                 </div>
               </div>
               <div className="flex pl-4">
-                <div className="font-serif font-semibold text-xs">Bill No.</div>
+                <div className="font-serif font-semibold text-xs">Bill No :</div>
                 <div className="text-xs font-ser if">
                   {invoiceData?.invoiceDisplayId
                     ? invoiceData?.invoiceDisplayId
@@ -225,7 +224,7 @@ const PrintAllPackagesRetail = () => {
                 </div>
               </div>
               <div className="flex pl-4">
-                <div className="font-serif font-semibold text-xs">Date</div>
+                <div className="font-serif font-semibold text-xs">Date :</div>
                 <div className="text-xs font-serif">
                   {ordersData?.openInfo?.openedAt
                     ? moment
@@ -233,6 +232,7 @@ const PrintAllPackagesRetail = () => {
                         .format(" MMM Do, YYYY, h:mm A")
                     : "--"}
                 </div>
+              </div>
               </div>
             </div>
           </div>

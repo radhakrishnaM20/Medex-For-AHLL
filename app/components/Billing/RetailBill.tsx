@@ -2034,12 +2034,7 @@ const RetailBill = () => {
       ? tableItemData.map((res: any, idx: any) => {
         console.log("res tableitem data onselected item", res)
         compareId = res?.itemId;
-        if(Sku_Type.SCM_PACKAGE === items?.sku?.skuType){
-          setOpen(true);
-          setTitleDatavalue("Item already exists");
-          itemStatus = true
-          return
-        }else
+        
         if (
           res?.itemId === items?.sku?.skuId &&
           res?.rateCardInfo?.rateCardId === items?.rateCardId &&

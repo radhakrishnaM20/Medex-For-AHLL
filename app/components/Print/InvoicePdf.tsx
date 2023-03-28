@@ -12,6 +12,7 @@ import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
 import { MedexOrderType, MedexOrderStatus } from "../../models/MedexOrder";
 import moment from "moment";
+// import * as moment from 'moment-timezone';
 // import { useBarcode } from 'react-barcodes';
 
 const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
@@ -83,7 +84,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   const sendWindowUrl = async () => {
     setLoading(true);
 
-    let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
+  let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
+
+    // let windowUrl = 'https://ahll.play.medeintegra.app' + `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
 
     let billing = blobService
       .sendWindowurl(windowUrl)
@@ -255,10 +258,25 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   };
 
    function isFloat(n : any){
-    return Number(n) === n && n % 1 !== 0;
-}
+    return Number(n) === n && n % 1 !== 0; }
+    
+    function timeStampToIst(timestamp : any) {
+      const unixTimestamp = timestamp;
 
-//   var myDate = new Date( invoiceData?.createdAt *1000);
+      // Convert Unix timestamp to Moment object
+      const momentObj = moment.unix(unixTimestamp);
+
+      // Convert Moment object to IST timezone
+      const istTimezone = momentObj.zone('Asia/Kolkata');
+
+      // Get the formatted date string in IST timezone
+      const formattedDate = istTimezone.format(" MMM Do, YYYY, h:mm A");
+
+      console.log(formattedDate); // output: "2022-03-21 10:42:05"
+      return formattedDate
+    }
+  
+let myDate = new Date( invoiceData?.createdAt * 1000);
 // console.log(myDate.toUTCString()+"<br>"+myDate.toLocaleString() + "time" + myDate.toTimeString().toString(), "toUTCString");
 
   return (
@@ -422,13 +440,14 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                     ? invoiceData?.invoiceDisplayId
                     : "--"}
                 </div>
+                {console.log(invoiceData?.createdAt, "invoiceData?.createdAt")}
                 <div className="text-xs font-serif">
-                  {dateNew(invoiceData?.createdAt)
+                  {/* {dateNew(invoiceData?.createdAt)
                     ? moment(invoiceData?.createdAt * 1000)
                         .local()
                         .format(" MMM Do, YYYY, h:mm A")
-                    : "--"}{" "}
-                  {/* {moment.unix(invoiceData?.createdAt).format('dddd, MMMM Do, YYYY h:mm:ss A')} */}
+                    : "--"}{" "} */}
+                  { timeStampToIst(invoiceData?.createdAt)}
                 </div>
                 <div className="text-xs font-serif">
                   {" "}
