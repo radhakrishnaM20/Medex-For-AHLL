@@ -1,6 +1,16 @@
-import React from "react";
+//@ts-nocheck
 
-function TestInfo({radiologyData}:any) {
+import React from "react";
+import { Fragment, useEffect, useState } from "react";
+import AlertMesseages from "../Billing/AlertMesseages";
+import TemplatesModal from "./TemplatesModal";
+import ordersService from "../../services/orders.service";
+import { useAppSelector } from "../../redux/hooks";
+import Loader from "../Billing/Loader";
+import { nanoid } from "nanoid";
+import blobService from "../../services/blob.service";
+
+function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
   const conductionStatus = [
     "Patient Arrived",
     "Conduction completed",
@@ -9,104 +19,376 @@ function TestInfo({radiologyData}:any) {
     "Report Completed",
     "Validated",
   ];
+  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
+  const [loading, setLoading] = useState(false);
 
-  // const uploadDocuments = async (event: any) => {
-  //   // setLoading(true);
-  //   const file = event.target.files;
-  //   let reader = new FileReader();
-  //   reader.readAsDataURL(file[0]);
-  //   reader.onload = (e) => {
-  //     const imageData = { file: e.target?.result };
-  //     // setEmployeeDocuments(imageData);
-  //   };
-  //   const formData = new FormData();
-  //   formData.append("file", file[0]);
-  //   const photoid = nanoid();
-  //   const data = {
-  //     photoid: photoid,
-  //     thumbnailWidth: 65,
-  //     thumbnailHeight: 65,
-  //     file: formData,
-  //   };
-  //   const uploadResult = await blobService.uploadBlob(data);
-  //   const result = JSON.parse(JSON.stringify(uploadResult));
-  //   console.log(result, `blobyrll`);
-  //   setBlobUrl(result.data.data.blobUrl);
-  //   let passUrlToMedex = [
-  //     {
-  //       documentName: result?.data?.data?.extraInfo?.fileOriginalName,
-  //       url: result?.data?.data?.blobUrl,
-  //     },
-  //   ];
-  //   setPassUrlForMedex(passUrlToMedex);
+  const [templateModal, setTemplateModal] = useState(false);
+  const [templateInfo, setTemplateInfo] = useState("")
 
-  //   apiSchemaData.discountInfo.documentsForDiscount = passUrlToMedex;
-  //   setApiSchemaData(apiSchemaData);
-  //   setLoading(false);
-  // };
-  console.log(radiologyData,'radiology data in test file')
+  const [showDocumentDiv, setShowDocumentDiv] = useState(false);
+  const [uploadedDocuments, setUploadedDocuments]= useState([]);
+
+  const [showImageUpload, setShowImageUpload] = useState(false);
+  const [imgName, setImgName] = useState("");
+  const [docName, setDocName] = useState("");
+ 
+
+
+
+
+  const selectingTemplate = async (e: any) => {
+    console.log(e.target.value, "template option");
+    let filter: any = {};
+    filter["templateId"] = e.target.value;
+    filter["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    const template = await ordersService.getTemplatesByTemplateId(filter);
+    console.log(template, "templateeee");
+    setTemplateInfo(template?.data?.templates);
+    setTemplateModal(true);
+    setLoading(false)
+  };
+
+  
+  const changeStatus = (e: any) => {
+    console.log(e, `changeStatus`)
+    apiBody.status = e
+    setApiBody(apiBody)
+  }
+
+    
+
+
+
+
+  const uploadImg = async (event: any) => {
+    setLoading(true);
+    const file = event.target.files;
+    let reader = new FileReader();
+    reader.readAsDataURL(file[0]);
+    reader.onload = (e) => {
+      const imageData = { file: e.target?.result };
+      //   setGenericDocs(imageData);
+    };
+    console.log(file[0],"fileee")
+
+    const formData = new FormData();
+    formData.append("file", file[0]);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
+    // const uploadResult = await blobService.uploadBlob(data);
+    // const result = JSON.parse(JSON.stringify(uploadResult));
+    // console.log(result.data.data, `blobyrll`);
+
+    // uploadedDocuments.push({
+    //   url: result?.data?.data?.blobUrl,
+    //   documentName: result?.data?.data?.extraInfo?.fileOriginalName,
+    // });
+
+    // setUploadedDocuments(uploadedDocuments);
+    // console.log(uploadedDocuments, `Uploaded Doc`);
+    setLoading(false);
+  };
+
+  const uploadDoc = async (event: any) => {
+    setLoading(true);
+    const file = event.target.files;
+    let reader = new FileReader();
+    reader.readAsDataURL(file[0]);
+    reader.onload = (e) => {
+      const imageData = { file: e.target?.result };
+      //   setGenericDocs(imageData);
+    };
+    console.log(file[0],"fileee")
+
+    const formData = new FormData();
+    formData.append("file", file[0]);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
+    // const uploadResult = await blobService.uploadBlob(data);
+    // const result = JSON.parse(JSON.stringify(uploadResult));
+    // console.log(result.data.data, `blobyrll`);
+
+    // uploadedDocuments.push({
+    //   url: result?.data?.data?.blobUrl,
+    //   documentName: result?.data?.data?.extraInfo?.fileOriginalName,
+    // });
+
+    // setUploadedDocuments(uploadedDocuments);
+    // console.log(uploadedDocuments, `Uploaded Doc`);
+    setLoading(false);
+  };
+
+
+  const imgNames = (e: any) => {
+    setImgName(e.target.value);
+  };
+
+  const docNames = (e: any) => {
+    setDocName(e.target.value);
+  };
+
+console.log(imgName,"fileName")
+console.log(docName,"fileName")
+
+  console.log(templatesList, "templatesList in TestInfo component");
+
+  
+
+  console.log(radiologyData?.sku?.itemId, "radiology data in test file");
   return (
+
     <div>
+
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
-        <div className="py-2  sm:px-6 lg:px-8">
+        <div className="py-2 align-middle sm:px-6 lg:px-8">
           <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="w-full p-2 m-1 divide-gray-200">
-              <thead className="w-full  bg-blue-100 text-left ">
-                <th className="pl-3">Test</th>
-                <th>Conduction Status</th>
-                <th>Result</th>
+              <thead className="w-full bg-gray-100">
+                <tr className="">
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    S.No
+                  </th>
+
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    Test
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    Conduction Status
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    Result
+                  </th>
+                </tr>
               </thead>
               <tbody className="bg-onPrimary divide-y divide-gray-200">
-                <tr className="">
+                <tr>
                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {radiologyData?.sku?.itemName}
+                    1
+                  </td>
+
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {radiologyData?.testName}
                     <div className="mt-1">
-                      <a className="text-blue-500 cursor-pointer">
+                      <a
+                        className="text-blue-500 cursor-pointer"
+                        onClick={() => setShowDocumentDiv(true)}
+                      >
                         Add Document
                       </a>
-                      |<a className="text-blue-500 cursor-pointer">Add Image</a>
+                      |
+                      <a
+                        className="text-blue-500 cursor-pointer"
+                        onClick={() => setShowImageUpload(true)}
+                      >
+                        Add Image
+                      </a>
                     </div>
                   </td>
-                  <td>
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     <select
                       name=""
                       id=""
                       className="z-10 cursor-pointer  bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
-                    >
-                      <option value=""  hidden>
-                        Select
-                      </option>
-                      {conductionStatus?.map((status:any)=>
-                         <option >
-                         {status}
-                       </option>
-                      )}
-                    </select>
-                  </td>
-                </tr>
-                <tr>
-                  <td></td>
-                  <td></td>
-                  <td>
-                    <select
-                      name=""
-                      id=""
-                      className="z-10 cursor-pointer  bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
+                      onChange={(e) => changeStatus(e.target.value)}
                     >
                       <option value="" hidden>
-                        Select Template
+                        Select
                       </option>
-                      <option value="">1</option>
-                      <option value="">2</option>
-                      <option value="">3</option>
+                      {conductionStatus?.map((status: any) => (
+                        <option>{status}</option>
+                      ))}
                     </select>
                   </td>
+
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500"></td>
                 </tr>
               </tbody>
             </table>
           </div>
+          {/* <div className="relative p-4 right-0 border-b border-gray-200"> */}
+          <div className="flex justify-end relative p-4 border-b border-gray-200">
+            <select
+              name=""
+              id=""
+              className="z-10 cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-48 dark:bg-gray-700"
+              onChange={(e) => selectingTemplate(e)}
+            >
+              <option value="Select Template" hidden>
+                Select Template
+              </option>
+              {/* <option>Select Template </option> */}
+
+              {templatesList?.templateInfo?.map((list: any) => (
+                <option value={list?.templateId}>{list?.templateName}</option>
+              ))}
+            </select>
+          </div>
         </div>
+        {showDocumentDiv ? (
+          <div className="flex  col-span-4 relative p-4 border-b border-gray-200">
+            <div className="pl-12">Upload Documents</div>
+
+
+
+         
+
+
+            <div className="col-span-6 sm:col-span-3 lg:ml-[5rem]">
+              {
+                <label className="pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                  <svg
+                    className=" h-6"
+                    fill="currentColor"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                  >
+                    <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                  </svg>
+                  <span className="pl-2 pt-1 text-xs">Upload Documents</span>
+                  <input type="file" className="hidden"
+                  onChange={(e) => uploadDoc(e)}
+                  />
+                </label>
+              }
+            </div>
+
+
+            <div className="px-2">
+                    <input
+                      onChange={(e) => docNames(e)}
+                      type="text"
+                      name="File Name"
+                      placeholder="Enter File Name"
+                      className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
+                    />
+                    </div>
+
+
+
+            
+            <div>
+              <button
+                type="button"
+                className="bg-white rounded-md p-2 inline-flex items-center justify-center text-gray-400 hover:text-gray-500"
+                onClick={() => setShowDocumentDiv(false)}
+              >
+                <span className="sr-only">Close menu</span>
+                <svg
+                  className="h-6 w-6"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>{" "}
+            </div>
+          </div>
+        ) : null}
+        {showImageUpload ? (
+          <div className="flex col-span-4 relative p-4 border-b border-gray-200">
+            <div className="pl-12">Upload Images</div>
+
+
+       
+
+            <div className="px-2 col-span-6 sm:col-span-3 lg:ml-[5rem]">
+              {
+                <label className="pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                  <svg
+                    className=" h-6"
+                    fill="currentColor"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                  >
+                    <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                  </svg>
+                  <span className="pl-2 pt-1 text-xs">Upload Images</span>
+                  <input type="file" className="hidden"
+                  onChange={(e) => uploadImg(e)}
+                  />
+                </label>
+              }
+            </div>
+
+
+
+            <div className="px-2">
+                    <input
+                      onChange={(e) => imgNames(e)}
+                      type="text"
+                      name="File Name"
+                      placeholder="Enter File Name"
+                      className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
+                    />
+                    </div>
+          
+            <div>
+              <button
+                type="button"
+                className="bg-white rounded-md p-2 inline-flex items-center justify-center text-gray-400 hover:text-gray-500"
+                onClick={() => setShowImageUpload(false)}
+              >
+                <span className="sr-only">Close menu</span>
+                <svg
+                  className="h-6 w-6"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>{" "}
+            </div>
+          </div>
+        ) : null}
       </div>
+      {templateModal ? (
+        <TemplatesModal
+          open={templateModal}
+          setOpen={setTemplateModal}
+          templateInfo={templateInfo}
+          apiBody={apiBody}
+          setApiBody={setApiBody}
+          loading={loading}
+        ></TemplatesModal>
+      ) : null}
     </div>
   );
 }

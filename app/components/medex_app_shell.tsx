@@ -156,6 +156,27 @@ const navigation = [
     current: false,
     value: "sample_transfer",
   },
+  {
+    name: "Radiology Dashboard",
+    href: "/Radiology/radilogyDashboard",
+    icon: ReceiptRefundIcon,
+    current: false,
+    value: "radiologyDashboard",
+  },
+  {
+    name: "Radiology Reports",
+    href: "/Radiology/radiologyReports",
+    icon: ShoppingCartIcon,
+    current: false,
+    value: "radiologyReports",
+  },
+  {
+    name: "Cardiology Dashboard",
+    href: "/cardiology/cardiologyDashboard",
+    icon: ReceiptRefundIcon,
+    current: false,
+    value: "cariologyDashboard",
+  },
   // {
   //   name: "Reports",
   //   href: "/reports/ahllservicetypereports",

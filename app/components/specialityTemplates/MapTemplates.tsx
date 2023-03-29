@@ -82,9 +82,10 @@ export const MapTemplates = () => {
 
   const selectedTestHandler = async (tests: any) => {
     setTestId({ ...testId, testId: tests?.skuId, testName: tests?.skuName });
-
+    let filter: any = {}
+    filter['testId'] = tests?.skuId
     const assignedTemplates = await ordersService.getTemplatesByTest(
-      tests?.skuId
+
     );
 
     console.log(
@@ -241,8 +242,8 @@ export const MapTemplates = () => {
       );
       if (!showAlert?.length) {
         setAlertMessage("Add templates for all the tests");
-              setShowAlert(true);
-              } else {
+        setShowAlert(true);
+      } else {
         ordersService
           .assignTemplatesToTest({ templateToTest: selectedTemplates })
           .then((res) => {
@@ -274,7 +275,7 @@ export const MapTemplates = () => {
           <select
             onChange={(e) => serviceTypeHandler(e)}
             className="max-w-lg h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-            // value={departmentName}
+          // value={departmentName}
           >
             {" "}
             <option value="none">Select Department</option>

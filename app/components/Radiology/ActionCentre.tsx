@@ -4,15 +4,17 @@ import iamService from "../../services/iam.service";
 import ratecardService from "../../services/ratecards.service";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { Combobox } from "@headlessui/react";
+import { ahllServiceTypes } from "../../models/MedexOrder";
+import moment from "moment";
+import radiologyService from "../../services/radiology.service";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
-function ActionCentre({radiologyData}:any) {
-  console.log(radiologyData,'datin test info')
+function ActionCentre({ radiologyData,apiBody ,setApiBody}: any) {
+  console.log(radiologyData, 'datin test info')
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
-
   const getConsultationRateCards = async (searchText: any) => {
     const getRateCards = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.CONSULTATION_RATE_CARDS
@@ -25,18 +27,30 @@ function ActionCentre({radiologyData}:any) {
           ? passingRateCards + "," + id?.doctorRateCardId
           : id?.doctorRateCardId
         : passingRateCards?.length
-        ? passingRateCards + "," + id?.rateCardId
-        : id?.rateCardId;
+          ? passingRateCards + "," + id?.rateCardId
+          : id?.rateCardId;
     });
 
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,
-      searchText
+      searchText,
+      ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION
     );
 
     console.log(doctorFromIam?.data?.ratecards, "doctorFromIam");
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
   };
+  const doctorHandler = (items: any) => {
+    apiBody.conductedInfo.conductedByName = items?.doctorName
+    apiBody.conductedInfo.conductedById = items?.doctorId
+    setApiBody(apiBody)
+  }
+  const postDiagnosisData = async() =>{
+    apiBody.conductedInfo.conductedAt = moment().unix()
+    console.log(apiBody,`apiBodypost`)
+    const postData = await radiologyService.updateDiagnosisItems(apiBody)
+    console.log(postData,`postDatapostData`)
+  }
 
   return (
     <div>
@@ -48,10 +62,7 @@ function ActionCentre({radiologyData}:any) {
               <Combobox
                 className=" w-80 "
                 as="div"
-
-                // onChange={(item: any) => {
-                //   getConsultationRateCards(getConsultationRateCards);
-                // }}
+                onChange={(item) => doctorHandler(item)}
               >
                 <div className="w-100 relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
                   <Combobox.Input
@@ -66,103 +77,79 @@ function ActionCentre({radiologyData}:any) {
                   <ul>
                     {getDocsFromSearch?.length > 0
                       ? getDocsFromSearch && (
-                          <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                            {getDocsFromSearch?.map((items: any, idx) =>
-                              items?.doctorTariffs?.map((item: any) => {
-                                if (
-                                  item?.specialityInfo?.specialityName ===
-                                  "RADIOLOGY"
-                                ) {
-                                  return (
-                                    <Combobox.Option
-                                      key={idx}
-                                      value={item}
-                                      className={({ active }) =>
-                                        classNames(
-                                          "relative  cursor-default select-none py-2 pl-3 pr-9",
-                                          active
-                                            ? "bg-indigo-600 text-white"
-                                            : "text-gray-900"
-                                        )
-                                      }
-                                    >
-                                      {({ active, selected }) => (
-                                        <>
-                                          <li>
-                                            <div className="flex  overflow-y-auto ">
-                                              <span
-                                                className={classNames(
-                                                  "truncate",
-                                                  selected && "font-semibold"
-                                                )}
-                                              >
-                                                {console.log(
-                                                  item?.specialityInfo
-                                                    ?.specialityName,
-                                                  "doc info in dropdown"
-                                                )}
-                                                <div className="text-sm">
-                                                  {item?.doctorName} -{" "}
-                                                  {item?.speciality
-                                                    ? item?.speciality
-                                                    : item?.specialityInfo
-                                                        ?.specialityName}
-                                                  {/* <p className="text-xs">
-                                  {item?.skuCode}
-                                </p> */}
-                                                </div>
-                                              </span>
-                                            </div>
-                                          </li>
-                                          {selected && (
-                                            <span
-                                              className={classNames(
-                                                "absolute inset-y-0 right-0 flex items-center pr-4",
-                                                active
-                                                  ? "text-white"
-                                                  : "text-indigo-600"
-                                              )}
-                                            >
-                                              <CheckIcon
-                                                className="h-5 w-5"
-                                                aria-hidden="true"
-                                              />
-                                            </span>
-                                          )}
-                                        </>
-                                      )}
-                                    </Combobox.Option>
-                                  );
+                        <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                          {getDocsFromSearch?.map((items: any, idx) =>
+                            items?.doctorTariffs?.map((item: any) => (
+                              <Combobox.Option
+                                key={idx}
+                                value={item}
+                                className={({ active }) =>
+                                  classNames(
+                                    "relative  cursor-default select-none py-2 pl-3 pr-9",
+                                    active
+                                      ? "bg-indigo-600 text-white"
+                                      : "text-gray-900"
+                                  )
                                 }
-                              })
-                            )}
-                          </Combobox.Options>
-                        )
+                              >
+                                {({ active, selected }) => (
+                                  <>
+                                    <li>
+                                      <div className="flex  overflow-y-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+
+                                          <div className="text-sm">
+                                            {item?.doctorName} -{" "}
+                                            {item?.speciality
+                                              ? item?.speciality
+                                              : item?.specialityInfo
+                                                ?.specialityName}
+
+                                          </div>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    {selected && (
+                                      <span
+                                        className={classNames(
+                                          "absolute inset-y-0 right-0 flex items-center pr-4",
+                                          active
+                                            ? "text-white"
+                                            : "text-indigo-600"
+                                        )}
+                                      >
+                                        <CheckIcon
+                                          className="h-5 w-5"
+                                          aria-hidden="true"
+                                        />{item?.doctorName}
+                                      </span>
+                                    )}
+                                  </>
+                                )}
+                              </Combobox.Option>
+                            ))
+                          )}
+                        </Combobox.Options>
+                      )
                       : null}
                   </ul>
                 </div>
               </Combobox>
             </div>
           </div>
-          <div className="flex ml-4 mt-2">
-            <p>Complete All</p>
-            <input
-              type="checkbox"
-              className="ml-2 mt-1 rounded cursor-pointer"
-            />
-          </div>
-          <div className="flex ml-4 mt-2">
-            <p>Validate All</p>
-            <input
-              type="checkbox"
-              className="ml-2 mt-1 rounded cursor-pointer"
-            />
-          </div>
+
         </div>
         <div className="flex justify-between">
           <div className="flex mb-4 ">
             <div className="px-4">
-              <button className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded">
+              <button 
+              onClick={postDiagnosisData}
+              className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded">
                 Save
               </button>
               <button className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded">
