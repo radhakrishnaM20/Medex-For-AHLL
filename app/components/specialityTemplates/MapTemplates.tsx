@@ -235,13 +235,12 @@ export const MapTemplates = () => {
   const mapTemplateHandler = async () => {
     if (selectedTemplates?.length > 0) {
       setLoading(true);
-      console.log("assigning templates", selectedTemplates);
-
       let showAlert = selectedTemplates?.filter(
-        (template: any) => template?.templateInfo.length === 0
+        (template: any) => {template?.templateInfo.length === 0
+        return true;
+      }
       );
-
-      if (showAlert) {
+      if (!showAlert?.length) {
         setAlertMessage("Add templates for all the tests");
         setShowAlert(true);
       } else {
