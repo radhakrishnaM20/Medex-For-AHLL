@@ -30,7 +30,7 @@ export default function CreateDeposit() {
   const [selectedOrderItems, setSelectedOrderItems] = useState([]);
   const [depositTotal, setDepositTotal] = useState(0);
   const [emailConfiguration, setEmailConfiguration] = useState({});
-  
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -87,8 +87,8 @@ export default function CreateDeposit() {
         // (depositSchemaFormat.serviceAmount = ""),
         // (depositSchemaFormat.payments = []),
         // depositSchemaFormat.amount = 0 ,
-        (depositSchemaFormat.serviceAmount = 0),
-        (depositSchemaFormat.amount = 0),
+        (depositSchemaFormat.totalAmount = 0),
+        (depositSchemaFormat.paidAmount = 0),
         (depositSchemaFormat.cancelInfo.cancelledAt = ""),
         (depositSchemaFormat.cancelInfo.cancelledBy = ""),
         (depositSchemaFormat.cancelInfo.description = "");
@@ -113,7 +113,7 @@ export default function CreateDeposit() {
       console.log(depositSchemaFormat, "depositschema format");
       setEmailConfiguration(await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES))
 
-      setApiSchemaData((apiSchemaData)=>depositSchemaFormat);
+      setApiSchemaData((apiSchemaData) => depositSchemaFormat);
     }
 
 
@@ -178,8 +178,8 @@ export default function CreateDeposit() {
             (depositSchemaFormat.employerInfo.employerName = res?.data?.depositData?.employerInfo?.employerName),
             (depositSchemaFormat.employerInfo.employerAddress = res?.data?.depositData?.employerInfo?.employerAddress),
 
-            (depositSchemaFormat.serviceAmount =
-              res?.data?.depositData?.serviceAmount),
+            (depositSchemaFormat.totalAmount =
+              res?.data?.depositData?.totalAmount),
             (depositSchemaFormat.payments = res?.data?.depositData?.payments),
             depositSchemaFormat.convertedInfo = res?.data?.depositData?.convertedInfo;
 
@@ -193,12 +193,12 @@ export default function CreateDeposit() {
             facilityName:
               loggedInUser?.decodedTokenInfo?.facility?.facilityName,
           };
-          depositSchemaFormat.amount = res?.data?.depositData?.amount;
+          depositSchemaFormat.paidAmount = res?.data?.depositData?.paidAmount;
           depositSchemaFormat.checkoutId = res?.data?.depositData?.checkoutId;
           depositSchemaFormat.orderId = res?.data?.depositData?.orderId;
           console.log(res?.data?.depositData, "depositschema format");
-          setTableItemData(()=>res?.data?.depositData?.skus);
-          setApiSchemaData(()=>depositSchemaFormat);
+          setTableItemData(() => res?.data?.depositData?.skus);
+          setApiSchemaData(() => depositSchemaFormat);
         });
 
       setEmailConfiguration(await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES))
@@ -263,6 +263,7 @@ export default function CreateDeposit() {
 
   const createPaymentOrder = async () => {
     if (partialAmount > 0) {
+      alert(`${apiSchemaData?.totalAmount}-${partialAmount}`);
       if (partialAmount > 0 && partialAmount <= apiSchemaData?.totalAmount) {
         if ((tableItemData?.[0]?.itemType === "package" &&
           tableItemData?.[0]?.isFullAmountApplicable === true &&
@@ -298,26 +299,31 @@ export default function CreateDeposit() {
                       apiSchemaData?.customerInfo?.appUserId,
                       apiSchemaData?.customerInfo?.appUserId,
                     );
-                    router.push(razorpayLink);
+                    // router.push(razorpayLink);
                   }
                 }
               );
               return
             });
           }
-          else if (depositId && partialAmount > (apiSchemaData?.amountPaid - apiSchemaData?.amount)) {
-            setAlertMessage("You cannot deposit more than " + (apiSchemaData?.amountPaid - apiSchemaData?.amount));
-            setOpen(true);
-            return
-          }
-          else {
-            if (!apiSchemaData?.checkoutId) {
-              checkoutService.paymentCheckoutCreate(paymentOrderCreate).then(
-                (res) => {
+          else if (depositId) {
+            if (depositId && partialAmount > (apiSchemaData?.amountPaid - apiSchemaData?.amount)) {
+              setAlertMessage("You cannot deposit more than " + (apiSchemaData?.amountPaid - apiSchemaData?.amount));
+              setOpen(true);
+              return
+            }
+            else {
+              if(apiSchemaData?.checkoutId){
+                let checkout = paymentOrderCreate;
+                checkoutService
+                .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
+                  checkout,
+                })
+                .then((res) => {
                   if (res?.data?.status === "Success") {
-                    apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
+                    //apiSchemaData.checkoutId = res?.data?.checkoutId;
                     let razorpayLink = checkoutService.connectRazorpaygateway(
-                      res?.data?.checkoutId,
+                      apiSchemaData?.checkoutId,
                       apiSchemaData?.customerInfo?.phone,
                       apiSchemaData?.customerInfo?.email,
                       apiSchemaData?.customerInfo?.appUserId,
@@ -326,8 +332,29 @@ export default function CreateDeposit() {
                     router.push(razorpayLink);
                   }
                 })
+                .catch((err) => {
+                  console.log(err);
+                });
+              }
+              if (!apiSchemaData?.checkoutId) {
+                checkoutService.paymentCheckoutCreate(paymentOrderCreate).then(
+                  (res) => {
+                    if (res?.data?.status === "Success") {
+                      apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
+                      let razorpayLink = checkoutService.connectRazorpaygateway(
+                        res?.data?.checkoutId,
+                        apiSchemaData?.customerInfo?.phone,
+                        apiSchemaData?.customerInfo?.email,
+                        apiSchemaData?.customerInfo?.appUserId,
+                        apiSchemaData?.customerInfo?.appUserId
+                      );
+                      router.push(razorpayLink);
+                    }
+                  })
+              }
             }
           }
+
         }
         else {
           setAlertMessage("You cannot deposit less than " + apiSchemaData?.totalAmount);
@@ -370,7 +397,7 @@ export default function CreateDeposit() {
   useEffect(() => {
     getDeposit();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
-  console.log(depositId,  `depositIddepositId`);
+  console.log(depositId, `depositIddepositId`);
   return (
     <>
       <div>
@@ -397,7 +424,7 @@ export default function CreateDeposit() {
         setApiSchemaData={setApiSchemaData}
         tableItemData={tableItemData}
         setTableItemData={setTableItemData}
-       
+
       />
       <ItemsList
         ApiData={apiSchemaData}
@@ -408,7 +435,7 @@ export default function CreateDeposit() {
         hidecancel={hidecancel}
         depositId={depositId}
         selectedOrderItems={selectedOrderItems}
-        setSelectedOrderItems={ setSelectedOrderItems}
+        setSelectedOrderItems={setSelectedOrderItems}
       />
       <DepositBillTotal
         apiSchemaData={apiSchemaData}
@@ -418,9 +445,9 @@ export default function CreateDeposit() {
         ApiData={apiSchemaData}
         selectedOrderItems={selectedOrderItems}
         depositTotal={depositTotal}
-       
+
       />
-      
+
     </>
   );
 }
