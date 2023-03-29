@@ -23,7 +23,7 @@ export default function ckEditor() {
   const [facilityList, setFacilityList] = useState([]);
   const [selectedFacilityList, setSelectedFacilityList] = useState([]);
   const [alertMessage, setAlertMessage] = useState("");
-const [showAlert, setShowAlert] = useState(false);
+  const [showAlert, setShowAlert] = useState(false);
 
   // let departmentName = "";
 
@@ -47,9 +47,9 @@ const [showAlert, setShowAlert] = useState(false);
   const getFacilityList = () => {
     iamService
       .getFacilities()
-      .then((list: any) => setFacilityList(facilityList => list?.data?.facilities));
-    
-    
+      .then((list: any) =>
+        setFacilityList((facilityList) => list?.data?.facilities)
+      );
   };
 
   const serviceTypeHandler = (e: any) => {
@@ -66,16 +66,18 @@ const [showAlert, setShowAlert] = useState(false);
     setdepartmentInfo(deptInfo);
   };
 
-  console.log("selectedFacilityListselectedFacilityList", selectedFacilityList)
+  console.log("selectedFacilityListselectedFacilityList", selectedFacilityList);
 
   const facilitySelectionHandler = (item: any) => {
     if (selectedFacilityList.length === 0) {
       console.log("check selected facility", item);
       const facilityInfo = {
-        facilityId : item?.facilityId,
-        facilityName : item?.facilityName
-      }
-      setSelectedFacilityList(selectedFacilityList => selectedFacilityList.concat(facilityInfo));
+        facilityId: item?.facilityId,
+        facilityName: item?.facilityName,
+      };
+      setSelectedFacilityList((selectedFacilityList) =>
+        selectedFacilityList.concat(facilityInfo)
+      );
     } else {
       const facilityexists = selectedFacilityList?.filter(
         (facility: any) => facility?.facilityId === item?.facilityId
@@ -85,37 +87,37 @@ const [showAlert, setShowAlert] = useState(false);
         setShowAlert(true);
       } else {
         const facilityInfo = {
-          facilityId : item?.facilityId,
-          facilityName : item?.facilityName
-        }
-        setSelectedFacilityList(selectedFacilityList => selectedFacilityList.concat(facilityInfo));
+          facilityId: item?.facilityId,
+          facilityName: item?.facilityName,
+        };
+        setSelectedFacilityList((selectedFacilityList) =>
+          selectedFacilityList.concat(facilityInfo)
+        );
       }
     }
   };
 
-   
   const deleteFacilityHandler = (facility: any) => {
-    
-    const updatedList = selectedFacilityList?.filter((list: any) => (list?.facilityId !== facility?.facilityId) )
-    setSelectedFacilityList(updatedList)
-    console.log("deleted facility", facility, updatedList)
-
-  }
+    const updatedList = selectedFacilityList?.filter(
+      (list: any) => list?.facilityId !== facility?.facilityId
+    );
+    setSelectedFacilityList(updatedList);
+    console.log("deleted facility", facility, updatedList);
+  };
 
   const submitHandler = async () => {
     console.log("template info", data1, templateName);
 
-    if(templateName === "" || data1 === "" || selectedFacilityList === []){
+    if (templateName === "" || data1 === "" || selectedFacilityList === []) {
       setAlertMessage("Please enter all the required values...");
       setShowAlert(true);
-    }
-    else{
+    } else {
       let templateInfo = {
         templateId: "",
         departmentInfo: departmentInfo,
         templateName: templateName,
         templateContent: data1,
-        facilityInfo : selectedFacilityList,
+        facilityInfo: selectedFacilityList,
         // metaInfo: metaInfo,
         changeLog: [],
         isActive: true,
@@ -127,25 +129,23 @@ const [showAlert, setShowAlert] = useState(false);
       // departmentName = "none"
       setData1("");
       setTemplateName("");
-      setSelectedFacilityList([])
+      setSelectedFacilityList([]);
     }
-
-   
   };
 
   console.log("facilitylisttttt", facilityList);
 
   return (
-    <div className="w-full h-screen">
-      <h1 className="text-l font-bold pt-2 px-5">Create Template</h1>
+    <div className = "w-full h-screen">
+      <h1 className = "text-l font-bold pt-2 px-5">Create Template</h1>
       <div>
-        <div className="m-4 grid grid-cols-4 gap-3">
+        <div className = "m-4 grid grid-cols-4 gap-3">
           {/* drop-down to select department type */}
 
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-            {/* <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                Filter By Status
-              </label> */}
+          <div className = "sm:mt-0 sm:col-span-1 sm:pr-5">
+            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                Department Name
+              </label>
             <select
               onChange={(e) => serviceTypeHandler(e)}
               className="max-w-lg h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -159,7 +159,10 @@ const [showAlert, setShowAlert] = useState(false);
           </div>
 
           {/* template name */}
-          <div>
+          <div className = "sm:mt-0 sm:col-span-1 sm:pr-5">
+          <label className = "ml-1 block text-secondary-700 text-sm font-bold ml-2 pl-1">
+                Template Name
+              </label>
             <input
               value={templateName}
               autoComplete="off"
@@ -172,13 +175,18 @@ const [showAlert, setShowAlert] = useState(false);
             />
           </div>
 
-          <MedexCombobox
-            array={facilityList}
-            idKey="facilityId"
-            nameKey="facilityName"
-            onSelect={(item: any) => facilitySelectionHandler(item)}
-            clearOnSelection={true}
-          />
+          <div className = "sm:mt-0 sm:col-span-1 sm:pr-5">
+          <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                Select Facility/Facilities
+              </label>
+            <MedexCombobox
+              array={facilityList}
+              idKey="facilityId"
+              nameKey="facilityName"
+              onSelect={(item: any) => facilitySelectionHandler(item)}
+              clearOnSelection={true}
+            />
+          </div>
 
           {/* Submit button */}
           <div>
@@ -202,7 +210,7 @@ const [showAlert, setShowAlert] = useState(false);
               role="list"
               className="mt-3 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4"
             >
-              {selectedFacilityList?.map((facility : any) => (
+              {selectedFacilityList?.map((facility: any) => (
                 <li
                   key={facility.facilityId}
                   className="col-span-1 flex rounded-md shadow-sm"
@@ -217,7 +225,8 @@ const [showAlert, setShowAlert] = useState(false);
                       <button
                         type="button"
                         className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white bg-transparent text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                        onClick = {() => deleteFacilityHandler(facility)}                      >
+                        onClick={() => deleteFacilityHandler(facility)}
+                      >
                         <XIcon className="h-5 w-5" aria-hidden="true" />
                       </button>
                     </div>
@@ -226,9 +235,9 @@ const [showAlert, setShowAlert] = useState(false);
               ))}
             </ul>
           </div>
-        ) : 
-        <div className="ml-3 pl-2 py-2"> No facilities are added.</div>
-        }
+        ) : (
+          <div className="ml-3 pl-2 py-2"> No facilities are added.</div>
+        )}
       </div>
 
       <div className="overflow-y-auto  max-h-[42rem]">
@@ -251,10 +260,10 @@ const [showAlert, setShowAlert] = useState(false);
         )}
       </div>
       <AlertMesseages
-          message={alertMessage}
-          open={showAlert}
-          setOpen={setShowAlert}
-        />
+        message={alertMessage}
+        open={showAlert}
+        setOpen={setShowAlert}
+      />
       {/* {JSON.stringify(data)} */}
     </div>
   );
