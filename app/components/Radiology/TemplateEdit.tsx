@@ -14,10 +14,8 @@ function classNames(...classes) {
 }
 
 export default function TemplateEdit({templateInfo , dataTemplate , setDataTemplate}:any) {
-  console.log(templateInfo?.templateContent,`templateInfo1231`)
+
   const [editorLoaded, setEditorLoaded] = useState(false);
-  const [data1, setData1] = useState(templateInfo?.templateContent);
-  
   const [alertMessage, setAlertMessage] = useState("");
 const [showAlert, setShowAlert] = useState(false);
 
@@ -26,7 +24,7 @@ const [showAlert, setShowAlert] = useState(false);
   useEffect(() => {
     setEditorLoaded(true);
   }, []);
-
+console.log(dataTemplate,`dataTemplate12`)
   const editorRef: any = useRef();
   const { CKEditor, ClassicEditor } = editorRef.current || {};
 
