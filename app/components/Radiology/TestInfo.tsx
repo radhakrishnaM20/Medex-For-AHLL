@@ -9,6 +9,7 @@ import { useAppSelector } from "../../redux/hooks";
 import Loader from "../Billing/Loader";
 import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
+import { PaperClipIcon } from "@heroicons/react/outline";
 
 function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
   const conductionStatus = [
@@ -23,18 +24,15 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
   const [loading, setLoading] = useState(false);
 
   const [templateModal, setTemplateModal] = useState(false);
-  const [templateInfo, setTemplateInfo] = useState("")
+  const [templateInfo, setTemplateInfo] = useState("");
 
   const [showDocumentDiv, setShowDocumentDiv] = useState(false);
-  const [uploadedDocuments, setUploadedDocuments]= useState([]);
+  const [uploadedDocuments, setUploadedDocuments] = useState([]);
+  const [uploadedImage, setUploadedImage] = useState([]);
 
   const [showImageUpload, setShowImageUpload] = useState(false);
   const [imgName, setImgName] = useState("");
   const [docName, setDocName] = useState("");
- 
-
-
-
 
   const selectingTemplate = async (e: any) => {
     console.log(e.target.value, "template option");
@@ -45,20 +43,14 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
     console.log(template, "templateeee");
     setTemplateInfo(template?.data?.templates);
     setTemplateModal(true);
-    setLoading(false)
+    setLoading(false);
   };
 
-  
   const changeStatus = (e: any) => {
-    console.log(e, `changeStatus`)
-    apiBody.status = e
-    setApiBody(apiBody)
-  }
-
-    
-
-
-
+    console.log(e, `changeStatus`);
+    apiBody.status = e;
+    setApiBody(apiBody);
+  };
 
   const uploadImg = async (event: any) => {
     setLoading(true);
@@ -69,7 +61,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
       const imageData = { file: e.target?.result };
       //   setGenericDocs(imageData);
     };
-    console.log(file[0],"fileee")
+    console.log(file[0], "fileee");
 
     const formData = new FormData();
     formData.append("file", file[0]);
@@ -80,17 +72,17 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
       thumbnailHeight: 65,
       file: formData,
     };
-    // const uploadResult = await blobService.uploadBlob(data);
-    // const result = JSON.parse(JSON.stringify(uploadResult));
-    // console.log(result.data.data, `blobyrll`);
+    const uploadResult = await blobService.uploadBlob(data);
+    const result = JSON.parse(JSON.stringify(uploadResult));
+    console.log(result.data.data, `blobyrll`);
 
-    // uploadedDocuments.push({
-    //   url: result?.data?.data?.blobUrl,
-    //   documentName: result?.data?.data?.extraInfo?.fileOriginalName,
-    // });
+    uploadedImage.push({
+      url: result?.data?.data?.blobUrl,
+      documentName: result?.data?.data?.extraInfo?.fileOriginalName,
+    });
 
-    // setUploadedDocuments(uploadedDocuments);
-    // console.log(uploadedDocuments, `Uploaded Doc`);
+    setUploadedImage(uploadedImage);
+    console.log(uploadedImage, `Uploaded Img`);
     setLoading(false);
   };
 
@@ -103,7 +95,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
       const imageData = { file: e.target?.result };
       //   setGenericDocs(imageData);
     };
-    console.log(file[0],"fileee")
+    console.log(file[0], "fileee");
 
     const formData = new FormData();
     formData.append("file", file[0]);
@@ -114,20 +106,19 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
       thumbnailHeight: 65,
       file: formData,
     };
-    // const uploadResult = await blobService.uploadBlob(data);
-    // const result = JSON.parse(JSON.stringify(uploadResult));
-    // console.log(result.data.data, `blobyrll`);
+    const uploadResult = await blobService.uploadBlob(data);
+    const result = JSON.parse(JSON.stringify(uploadResult));
+    console.log(result.data.data, `blobyrll`);
 
-    // uploadedDocuments.push({
-    //   url: result?.data?.data?.blobUrl,
-    //   documentName: result?.data?.data?.extraInfo?.fileOriginalName,
-    // });
+    uploadedDocuments.push({
+      url: result?.data?.data?.blobUrl,
+      documentName: result?.data?.data?.extraInfo?.fileOriginalName,
+    });
 
-    // setUploadedDocuments(uploadedDocuments);
-    // console.log(uploadedDocuments, `Uploaded Doc`);
+    setUploadedDocuments(uploadedDocuments);
+    console.log(uploadedDocuments, `Uploaded Doc`);
     setLoading(false);
   };
-
 
   const imgNames = (e: any) => {
     setImgName(e.target.value);
@@ -137,18 +128,14 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
     setDocName(e.target.value);
   };
 
-console.log(imgName,"fileName")
-console.log(docName,"fileName")
+  console.log(imgName, "fileName");
+  console.log(docName, "fileName");
 
   console.log(templatesList, "templatesList in TestInfo component");
 
-  
-
   console.log(radiologyData?.sku?.itemId, "radiology data in test file");
   return (
-
     <div>
-
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
         <div className="py-2 align-middle sm:px-6 lg:px-8">
           <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
@@ -250,11 +237,6 @@ console.log(docName,"fileName")
           <div className="flex  col-span-4 relative p-4 border-b border-gray-200">
             <div className="pl-12">Upload Documents</div>
 
-
-
-         
-
-
             <div className="col-span-6 sm:col-span-3 lg:ml-[5rem]">
               {
                 <label className="pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
@@ -267,27 +249,45 @@ console.log(docName,"fileName")
                     <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                   </svg>
                   <span className="pl-2 pt-1 text-xs">Upload Documents</span>
-                  <input type="file" className="hidden"
-                  onChange={(e) => uploadDoc(e)}
+                  <input
+                    type="file"
+                    className="hidden"
+                    onChange={(e) => uploadDoc(e)}
                   />
                 </label>
               }
+
+              <div className="sm:col-span-2 py-4">
+                {uploadedDocuments
+                  ? uploadedDocuments?.map((docs: any) => (
+                      <div className="flex py-2">
+                        <PaperClipIcon
+                          className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                          aria-hidden="true"
+                        />
+                        <a
+                          href={docs?.url}
+                          className="underline text-blue-800"
+                          target="_blank"
+                        >
+                          {docs?.documentName}
+                        </a>
+                      </div>
+                    ))
+                  : null}
+              </div>
             </div>
 
-
             <div className="px-2">
-                    <input
-                      onChange={(e) => docNames(e)}
-                      type="text"
-                      name="File Name"
-                      placeholder="Enter File Name"
-                      className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
-                    />
-                    </div>
+              <input
+                onChange={(e) => docNames(e)}
+                type="text"
+                name="File Name"
+                placeholder="Enter File Name"
+                className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
+              />
+            </div>
 
-
-
-            
             <div>
               <button
                 type="button"
@@ -318,9 +318,6 @@ console.log(docName,"fileName")
           <div className="flex col-span-4 relative p-4 border-b border-gray-200">
             <div className="pl-12">Upload Images</div>
 
-
-       
-
             <div className="px-2 col-span-6 sm:col-span-3 lg:ml-[5rem]">
               {
                 <label className="pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
@@ -333,25 +330,45 @@ console.log(docName,"fileName")
                     <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
                   </svg>
                   <span className="pl-2 pt-1 text-xs">Upload Images</span>
-                  <input type="file" className="hidden"
-                  onChange={(e) => uploadImg(e)}
+                  <input
+                    type="file"
+                    className="hidden"
+                    onChange={(e) => uploadImg(e)}
                   />
                 </label>
               }
+
+              <div className="sm:col-span-2 py-4">
+                {uploadedImage
+                  ? uploadedImage?.map((docs: any) => (
+                      <div className="flex py-2">
+                        <PaperClipIcon
+                          className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                          aria-hidden="true"
+                        />
+                        <a
+                          href={docs?.url}
+                          className="underline text-blue-800"
+                          target="_blank"
+                        >
+                          {docs?.documentName}
+                        </a>
+                      </div>
+                    ))
+                  : null}
+              </div>
             </div>
 
-
-
             <div className="px-2">
-                    <input
-                      onChange={(e) => imgNames(e)}
-                      type="text"
-                      name="File Name"
-                      placeholder="Enter File Name"
-                      className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
-                    />
-                    </div>
-          
+              <input
+                onChange={(e) => imgNames(e)}
+                type="text"
+                name="File Name"
+                placeholder="Enter File Name"
+                className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
+              />
+            </div>
+
             <div>
               <button
                 type="button"
