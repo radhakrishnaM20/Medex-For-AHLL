@@ -50,6 +50,7 @@ class CONFIG {
           getEmployers: "employers",
           getAgreements: "sponsor/agreements",
           getPackagesByAgreementId: "sponsor/agreements",
+          employers: "employers",
         },
         discounts: {
           getDiscountPlanInfo: "discount/plans/"
@@ -94,7 +95,10 @@ class CONFIG {
         familyTags:{
           tagsAdd:"tags/add",
           tags:"tags"
-        }
+        },
+        specialities:{
+          specialities: "specialities"
+        },
       },
     };
   }

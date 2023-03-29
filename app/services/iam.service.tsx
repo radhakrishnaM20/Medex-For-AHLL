@@ -118,8 +118,19 @@ class IAM {
       url: `${this.iamConfig.url}/${this.iamConfig.path.doctors.getDoctors}/${facilityId}?role=doctor`
     })
   }
+  async getSpecialityBySpecialityId(specialityId:string){
+    return await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.specialities.specialities}/${specialityId}`
+    })
+  }
+  async getEmployerByEmployerId(employerId:string){
+    return await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.employers.employers}/${employerId}`
+    })
+  }
 }
-
 const iamService = new IAM();
 export default iamService;
 
