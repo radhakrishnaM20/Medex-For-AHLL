@@ -123,12 +123,12 @@ const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
       },
       visitType: items?.typeOfVisit,
     };
-    console.log(careProviderInfo, items, `careProviderInfo`)
+    console.log(items,orderData, `careProviderInfo`)
 
 
     let configuration = null;
-
-    if (items?.serviceType === ahllServiceTypes?.AHLL_OP_GP_CONSULTATION && orderData?.orderType === OrderType.CORPORATE_AGREEMENT) {
+    // && orderData?.orderType === OrderType.CORPORATE_AGREEMENT
+    if (items?.serviceType === ahllServiceTypes?.AHLL_OP_GP_CONSULTATION ) {
       // Get order to read employerInfo
       const order = await ordersService.getOrderByOrderId(orderId, orderData?.facilityInfo?.facilityId);
       // Get employer to attach configuration key to encounter
