@@ -204,6 +204,11 @@ export class patientActionButtonTypes {
   static tag_family = "tag_family";
 }
 
+export class OrderType {
+  static CUSTOM = 'custom'; // Items and Price defined by the user at the time of billing
+  static RETAIL = 'retail'; // Items and Price Based on Rate Card
+  static CORPORATE_AGREEMENT = 'corporate_agreement'; // Items and Price Based on Agreement with Coorporate
+}
 export function patientActionButtonTitles(type: patientActionButtonTypes) {
   switch (type) {
     case "edit":
