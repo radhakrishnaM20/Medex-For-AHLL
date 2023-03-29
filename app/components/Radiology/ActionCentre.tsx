@@ -52,6 +52,14 @@ function ActionCentre({ radiologyData,apiBody ,setApiBody}: any) {
     console.log(postData,`postDatapostData`)
   }
 
+
+
+
+  const selectingDoctor =  (e: any) => {
+    console.log(e.target.value, "selected Doctor");
+ 
+  };
+
   return (
     <div>
       <div>

@@ -209,7 +209,7 @@ function RadilogyDashboard() {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    Diagnosis Id
+                    UHID
                   </th>
                   <th
                     scope="col"
@@ -221,14 +221,13 @@ function RadilogyDashboard() {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    Status
+                    Test Name
                   </th>
-
                   <th
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    Test Name
+                   Status
                   </th>
                   <th
                     scope="col"
@@ -251,22 +250,31 @@ function RadilogyDashboard() {
                     <tr key={idx}>
                       {console.log(item,'item details')}
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <input 
+                        type="checkbox"
+                        
+                        />
+                        
+                        
+                      </td>
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item?.fulfillmentDisplayId}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.diagnosisDisplayId}
+                        {item.customerInfo?.appUserDisplayId}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item?.customerInfo?.fullName}
                       </td>
+                      
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.status}
+                        {item.testName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.testName}
+                        {item?.status}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <div
