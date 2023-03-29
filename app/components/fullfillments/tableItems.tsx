@@ -130,7 +130,7 @@ const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
     // && orderData?.orderType === OrderType.CORPORATE_AGREEMENT
     if (items?.serviceType === ahllServiceTypes?.AHLL_OP_GP_CONSULTATION ) {
       // Get order to read employerInfo
-      const order = await ordersService.getOrderByOrderId(orderId, orderData?.facilityInfo?.facilityId);
+      const order = await ordersService.getOrderByOrderId(orderId, fulfillmentData?.facilityInfo?.facilityId);
       // Get employer to attach configuration key to encounter
       const employer = await iamService.getEmployerByEmployerId(order?.employerInfo?.employerId);
       if (employer?.data?.employer?.merCasesheetTemplateId) {
