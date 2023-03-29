@@ -5,8 +5,6 @@ import CustomerInfo from './CustomerInfo'
 import TestInfo from './TestInfo'
 import router from "next/router"
 import { useAppSelector } from '../../redux/hooks'
-import { getTemplateVariables } from '@novu/shared'
-import te from 'date-fns/esm/locale/te/index.js'
 import ordersService from '../../services/orders.service'
 
 function Radiology() {
@@ -59,9 +57,7 @@ function Radiology() {
 
 
   }
-  console.log(apiBody, "templatesList");
-
-  console.log(radiologyData, 'radiologyData in customer of parent')
+  
 
   useEffect(() => {
     getDiagnosisItems(router?.query?.diagnosisId)

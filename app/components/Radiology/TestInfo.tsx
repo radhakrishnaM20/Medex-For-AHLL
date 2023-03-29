@@ -35,17 +35,20 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
   const [docName, setDocName] = useState("");
 
   const selectingTemplate = async (e: any) => {
+    setTemplateModal(true);
     console.log(e.target.value, "template option");
+    setLoading(true);
+    setTemplateInfo("")
     let filter: any = {};
     filter["templateId"] = e.target.value;
     filter["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     const template = await ordersService.getTemplatesByTemplateId(filter);
     console.log(template, "templateeee");
     setTemplateInfo(template?.data?.templates);
-    setTemplateModal(true);
+
     setLoading(false);
   };
-
+console.log(templateInfo,`templateInfo123`)
   const changeStatus = (e: any) => {
     console.log(e, `changeStatus`);
     apiBody.status = e;
@@ -128,12 +131,13 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
     setDocName(e.target.value);
   };
 
-  console.log(imgName, "fileName");
-  console.log(docName, "fileName");
+  const editPreview = () => {
+    setTemplateModal(true);
+    setLoading(true);
+    setTemplateInfo(apiBody?.templateInfo?.templateContent);
+    setLoading(false);
 
-  console.log(templatesList, "templatesList in TestInfo component");
-
-  console.log(radiologyData?.sku?.itemId, "radiology data in test file");
+  }
   return (
     <div>
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
@@ -214,23 +218,35 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
               </tbody>
             </table>
           </div>
-          {/* <div className="relative p-4 right-0 border-b border-gray-200"> */}
-          <div className="flex justify-end relative p-4 border-b border-gray-200">
-            <select
-              name=""
-              id=""
-              className="z-10 cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-48 dark:bg-gray-700"
-              onChange={(e) => selectingTemplate(e)}
-            >
-              <option value="Select Template" hidden>
-                Select Template
-              </option>
-              {/* <option>Select Template </option> */}
 
-              {templatesList?.templateInfo?.map((list: any) => (
-                <option value={list?.templateId}>{list?.templateName}</option>
-              ))}
-            </select>
+          {/* <div className="relative p-4 right-0 border-b border-gray-200"> */}
+          <div className="flex justify-end  p-4 border-b border-gray-200">
+            {apiBody?.templateInfo?.templateContent ?
+              <div className="px-16 mt-4">
+                <button
+                onClick={editPreview}
+                >edit/preview
+                </button> 
+              </div>
+              : null}
+            <div>
+              <select
+                name=""
+                id=""
+                className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-48 dark:bg-gray-700"
+                onChange={(e) => selectingTemplate(e)}
+              >
+                <option value="Select Template" hidden>
+                  Select Template
+                </option>
+                {/* <option>Select Template </option> */}
+
+                {templatesList?.templateInfo?.map((list: any) => (
+                  <option value={list?.templateId}>{list?.templateName}</option>
+                ))}
+              </select>
+            </div>
+
           </div>
         </div>
         {showDocumentDiv ? (
@@ -260,20 +276,20 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
               <div className="sm:col-span-2 py-4">
                 {uploadedDocuments
                   ? uploadedDocuments?.map((docs: any) => (
-                      <div className="flex py-2">
-                        <PaperClipIcon
-                          className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                          aria-hidden="true"
-                        />
-                        <a
-                          href={docs?.url}
-                          className="underline text-blue-800"
-                          target="_blank"
-                        >
-                          {docs?.documentName}
-                        </a>
-                      </div>
-                    ))
+                    <div className="flex py-2">
+                      <PaperClipIcon
+                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                        aria-hidden="true"
+                      />
+                      <a
+                        href={docs?.url}
+                        className="underline text-blue-800"
+                        target="_blank"
+                      >
+                        {docs?.documentName}
+                      </a>
+                    </div>
+                  ))
                   : null}
               </div>
             </div>
@@ -341,20 +357,20 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
               <div className="sm:col-span-2 py-4">
                 {uploadedImage
                   ? uploadedImage?.map((docs: any) => (
-                      <div className="flex py-2">
-                        <PaperClipIcon
-                          className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                          aria-hidden="true"
-                        />
-                        <a
-                          href={docs?.url}
-                          className="underline text-blue-800"
-                          target="_blank"
-                        >
-                          {docs?.documentName}
-                        </a>
-                      </div>
-                    ))
+                    <div className="flex py-2">
+                      <PaperClipIcon
+                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                        aria-hidden="true"
+                      />
+                      <a
+                        href={docs?.url}
+                        className="underline text-blue-800"
+                        target="_blank"
+                      >
+                        {docs?.documentName}
+                      </a>
+                    </div>
+                  ))
                   : null}
               </div>
             </div>
@@ -396,16 +412,16 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
           </div>
         ) : null}
       </div>
-      {templateModal ? (
-        <TemplatesModal
-          open={templateModal}
-          setOpen={setTemplateModal}
-          templateInfo={templateInfo}
-          apiBody={apiBody}
-          setApiBody={setApiBody}
-          loading={loading}
-        ></TemplatesModal>
-      ) : null}
+
+      <TemplatesModal
+        open={templateModal}
+        setOpen={setTemplateModal}
+        templateInfo={templateInfo}
+        apiBody={apiBody}
+        setApiBody={setApiBody}
+        loading={loading}
+      ></TemplatesModal>
+
     </div>
   );
 }
