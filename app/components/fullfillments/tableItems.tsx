@@ -132,7 +132,7 @@ const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
       // Get order to read employerInfo
       const order = await ordersService.getOrderByOrderId(orderId, fulfillmentData?.facilityInfo?.facilityId);
       // Get employer to attach configuration key to encounter
-      const employer = await iamService.getEmployerByEmployerId(order?.employerInfo?.employerId);
+      const employer = await iamService.getEmployerByEmployerId(order?.data?.order?.employerInfo?.employerId);
       if (employer?.data?.employer?.merCasesheetTemplateId) {
         configuration = {
           casesheetOverrideId: employer?.data?.employer?.merCasesheetTemplateId
