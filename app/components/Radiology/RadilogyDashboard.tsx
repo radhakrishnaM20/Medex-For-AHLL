@@ -249,7 +249,7 @@ function RadilogyDashboard() {
                   currentPostInPage?.map((item: any, idx: any) => (
                     <tr key={idx}>
                       {console.log(item,'item details')}
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="text-left px-2 py-1 whitespace-nowrap text-sm text-gray-500">
                         <input 
                         type="checkbox"
                         

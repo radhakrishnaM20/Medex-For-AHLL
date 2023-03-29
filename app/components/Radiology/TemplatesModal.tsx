@@ -1,7 +1,7 @@
 import { Fragment, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import TemplateEdit from "./TemplateEdit";
-import UpdateTemplate from "../specialityTemplates/UpdateTemplate";
+
 import Loader from "../Billing/Loader";
 
 
@@ -17,6 +17,7 @@ const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody,loadi
     setOpen(false)
 
   }
+  console.log(dataTemplate,templateInfo?.templateContent,`dataTemplate`)
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog
@@ -102,7 +103,7 @@ const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody,loadi
                       ) : null}
 
                       {/* CK Edit Component */}
-                      <TemplateEdit templateInfo={templateInfo} setDataTemplate={setDataTemplate} dataTemplate={dataTemplate} />
+                      <TemplateEdit templateInfo={templateInfo} setDataTemplate={setDataTemplate} dataTemplate={templateInfo?.templateContent ? templateInfo?.templateContent : templateInfo} />
                     </div>
                   </div>
                 </div>
