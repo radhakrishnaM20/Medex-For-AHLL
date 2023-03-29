@@ -38,6 +38,14 @@ function ActionCentre({radiologyData}:any) {
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
   };
 
+
+
+
+  const selectingDoctor =  (e: any) => {
+    console.log(e.target.value, "selected Doctor");
+ 
+  };
+
   return (
     <div>
       <div>
@@ -88,7 +96,9 @@ function ActionCentre({radiologyData}:any) {
                                     >
                                       {({ active, selected }) => (
                                         <>
-                                          <li>
+                                          <li
+                                          
+                                          >
                                             <div className="flex  overflow-y-auto ">
                                               <span
                                                 className={classNames(
