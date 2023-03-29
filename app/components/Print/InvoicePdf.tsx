@@ -735,7 +735,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                       <div className="pl-4 text-xs font-serif text-left">
                         {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
                       </div>
-                      <div className="pl-12 w-36  text-xs font-serif text-left ">
+                      <div className="pl-12 w-36  break-all text-xs font-serif text-left ">
                         {data?.paymentMethod ? data?.paymentMethod : "--"}
                       </div>
                       <div className=" pl-2 text-xs font-serif text-right">
