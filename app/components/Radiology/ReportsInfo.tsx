@@ -157,19 +157,37 @@ console.log(templateInfo,`templateInfo123`)
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    Test
+                    Report Name
                   </th>
                   <th
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    Conduction Status
+                    Test Name-(Lab-No)-(Prescribed date)-[Order #]
                   </th>
                   <th
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    Result
+                    Test Result
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    Print
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    Delete
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    Add
                   </th>
                 </tr>
               </thead>
@@ -178,239 +196,36 @@ console.log(templateInfo,`templateInfo123`)
                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     1
                   </td>
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    report name
+                  </td>
 
                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {radiologyData?.testName}
-                    <div className="mt-1">
-                      <a
-                        className="text-blue-500 cursor-pointer"
-                        onClick={() => setShowDocumentDiv(true)}
-                      >
-                        Add Document
-                      </a>
-                      |
-                      <a
-                        className="text-blue-500 cursor-pointer"
-                        onClick={() => setShowImageUpload(true)}
-                      >
-                        Add Image
-                      </a>
-                    </div>
                   </td>
-                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    <select
-                      name=""
-                      id=""
-                      className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
-                      onChange={(e) => changeStatus(e.target.value)}
-                    >
-                      <option value="" hidden>
-                        {radiologyData?.status}
-                      </option>
-                      {conductionStatus?.map((status: any) => (
-                        <option>{status}</option>
-                      ))}
-                    </select>
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
+                    Edit
                   </td>
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
+                    Print
+                  </td>
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
+                    Delete
+                  </td>
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
+                    Add
+                  </td>
+                  
 
-                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500"></td>
+                  
                 </tr>
               </tbody>
             </table>
           </div>
 
-          {/* <div className="relative p-4 right-0 border-b border-gray-200"> */}
-          <div className="flex justify-end  p-4 border-b border-gray-200">
-            {apiBody?.templateInfo?.templateContent ?
-              <div className="px-16 mt-4">
-                <button
-                onClick={editPreview}
-                >edit/preview
-                </button> 
-              </div>
-              : null}
-            <div>
-              <select
-                name=""
-                id=""
-                className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-48 dark:bg-gray-700"
-                onChange={(e) => selectingTemplate(e)}
-              >
-                <option value="Select Template" hidden>
-                  Select Template
-                </option>
-                {/* <option>Select Template </option> */}
-
-                {templatesList?.templateInfo?.map((list: any) => (
-                  <option value={list?.templateId}>{list?.templateName}</option>
-                ))}
-              </select>
-            </div>
-
-          </div>
+    
         </div>
-        {showDocumentDiv ? (
-          <div className="flex  col-span-4 relative p-4 border-b border-gray-200">
-            <div className="pl-12">Upload Documents</div>
-
-            <div className="col-span-6 sm:col-span-3 lg:ml-[5rem]">
-              {
-                <label className="pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-                  <svg
-                    className=" h-6"
-                    fill="currentColor"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
-                  >
-                    <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                  </svg>
-                  <span className="pl-2 pt-1 text-xs">Upload Documents</span>
-                  <input
-                    type="file"
-                    className="hidden"
-                    onChange={(e) => uploadDoc(e)}
-                  />
-                </label>
-              }
-
-              <div className="sm:col-span-2 py-4">
-                {uploadedDocuments
-                  ? uploadedDocuments?.map((docs: any) => (
-                    <div className="flex py-2">
-                      <PaperClipIcon
-                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                        aria-hidden="true"
-                      />
-                      <a
-                        href={docs?.url}
-                        className="underline text-blue-800"
-                        target="_blank"
-                      >
-                        {docs?.documentName}
-                      </a>
-                    </div>
-                  ))
-                  : null}
-              </div>
-            </div>
-
-            <div className="px-2">
-              <input
-                onChange={(e) => docNames(e)}
-                type="text"
-                name="File Name"
-                placeholder="Enter File Name"
-                className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
-              />
-            </div>
-
-            <div>
-              <button
-                type="button"
-                className="bg-white rounded-md p-2 inline-flex items-center justify-center text-gray-400 hover:text-gray-500"
-                onClick={() => setShowDocumentDiv(false)}
-              >
-                <span className="sr-only">Close menu</span>
-                <svg
-                  className="h-6 w-6"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>{" "}
-            </div>
-          </div>
-        ) : null}
-        {showImageUpload ? (
-          <div className="flex col-span-4 relative p-4 border-b border-gray-200">
-            <div className="pl-12">Upload Images</div>
-
-            <div className="px-2 col-span-6 sm:col-span-3 lg:ml-[5rem]">
-              {
-                <label className="pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-                  <svg
-                    className=" h-6"
-                    fill="currentColor"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
-                  >
-                    <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                  </svg>
-                  <span className="pl-2 pt-1 text-xs">Upload Images</span>
-                  <input
-                    type="file"
-                    className="hidden"
-                    onChange={(e) => uploadImg(e)}
-                  />
-                </label>
-              }
-
-              <div className="sm:col-span-2 py-4">
-                {uploadedImage
-                  ? uploadedImage?.map((docs: any) => (
-                    <div className="flex py-2">
-                      <PaperClipIcon
-                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                        aria-hidden="true"
-                      />
-                      <a
-                        href={docs?.url}
-                        className="underline text-blue-800"
-                        target="_blank"
-                      >
-                        {docs?.documentName}
-                      </a>
-                    </div>
-                  ))
-                  : null}
-              </div>
-            </div>
-
-            <div className="px-2">
-              <input
-                onChange={(e) => imgNames(e)}
-                type="text"
-                name="File Name"
-                placeholder="Enter File Name"
-                className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
-              />
-            </div>
-
-            <div>
-              <button
-                type="button"
-                className="bg-white rounded-md p-2 inline-flex items-center justify-center text-gray-400 hover:text-gray-500"
-                onClick={() => setShowImageUpload(false)}
-              >
-                <span className="sr-only">Close menu</span>
-                <svg
-                  className="h-6 w-6"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>{" "}
-            </div>
-          </div>
-        ) : null}
+  
       </div>
 
       <TemplatesModal
