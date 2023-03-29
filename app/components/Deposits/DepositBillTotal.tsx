@@ -144,7 +144,7 @@ export default function BillTotal({
     inclAmt > 0 ? Math.round(inclAmt) : totalBillAmount;
   apiSchemaData.totalPaidAmount =
     inclAmt > 0 ? Math.round(inclAmt) : totalBillAmount;
-  apiSchemaData.serviceAmount = Math.round(
+  apiSchemaData.totalAmount = Math.round(
     inclAmt > 0 ? inclAmt : totalBillAmount
   );
   apiSchemaData.totalAmount = Math.round(
@@ -257,7 +257,7 @@ export default function BillTotal({
                     ? Math.round(inclAmt)
                     : totalBillAmount
                       ? Math.round(totalBillAmount)
-                      : apiSchemaData?.serviceAmount}
+                      : apiSchemaData?.totalAmount}
                   {/* {apiSchemaData?.[0]?.price} */}
 
                   {/* {inclAmt > 0 
@@ -283,7 +283,7 @@ export default function BillTotal({
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
-                  {Number(apiSchemaData?.amount)}
+                  {Number(apiSchemaData?.paidAmount)}
                   {/* {totalPaidAmount > 0 ? (
                 <div
                   onClick={openModel}
@@ -304,8 +304,8 @@ export default function BillTotal({
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {console.log(tableItemData?.[0]?.netValue, apiSchemaData?.amount, convertedOrderSum, "convertedOrderSumconvertedOrderSum")}
-                {tableItemData?.length > 0 ? Number(tableItemData?.[0]?.netValue) - (convertedOrderSum === undefined ? Number(0) : Number(convertedOrderSum)) - Number(apiSchemaData?.amount) : 0}
+                {console.log(tableItemData?.[0]?.netValue, apiSchemaData?.paidAmount, convertedOrderSum, "convertedOrderSumconvertedOrderSum")}
+                {tableItemData?.length > 0 ? Number(tableItemData?.[0]?.netValue) - (convertedOrderSum === undefined ? Number(0) : Number(convertedOrderSum)) - Number(apiSchemaData?.paidAmount) : 0}
               </div>
             </dd>
           </div>
