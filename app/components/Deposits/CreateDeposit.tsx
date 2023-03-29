@@ -299,7 +299,7 @@ export default function CreateDeposit() {
                       apiSchemaData?.customerInfo?.appUserId,
                       apiSchemaData?.customerInfo?.appUserId,
                     );
-                    // router.push(razorpayLink);
+                     router.push(razorpayLink);
                   }
                 }
               );
@@ -329,7 +329,7 @@ export default function CreateDeposit() {
                       apiSchemaData?.customerInfo?.appUserId,
                       apiSchemaData?.customerInfo?.appUserId
                     );
-                    router.push(razorpayLink);
+                    // router.push(razorpayLink);
                   }
                 })
                 .catch((err) => {
@@ -348,7 +348,7 @@ export default function CreateDeposit() {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId
                       );
-                      router.push(razorpayLink);
+                      // router.push(razorpayLink);
                     }
                   })
               }
