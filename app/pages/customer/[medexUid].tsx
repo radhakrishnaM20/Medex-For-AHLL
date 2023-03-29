@@ -30,7 +30,7 @@ import { darkButtonStyle } from "@novu/shared";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import Wallet from "../../components/wallet/wallet";
 // import PatientDeposit from "../../components/Billing/PatientDeposit";
-import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
+// import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
 class TabNames {
   static CUSTOMER_DETAILS = "Customer Details";
   static ORDERS = "Orders";
@@ -313,9 +313,9 @@ export default function MedexUid() {
           "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
         );
       }
-      if (flowName === MedexOrderType.ADD_DEPOSIT) {
-        setShowPatientDeposit(true);
-      }
+      // if (flowName === MedexOrderType.ADD_DEPOSIT) {
+      //   setShowPatientDeposit(true);
+      // }
     }
   };
   const getAgeFromEpoch = (date: any) => {
