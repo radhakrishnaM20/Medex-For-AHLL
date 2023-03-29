@@ -221,7 +221,7 @@ function RadilogyDashboard() {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    Order Id
+                    Status
                   </th>
 
                   <th
@@ -229,12 +229,6 @@ function RadilogyDashboard() {
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
                     Test Name
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Created Date
                   </th>
                   <th
                     scope="col"
@@ -263,19 +257,16 @@ function RadilogyDashboard() {
                         {item?.fulfillmentDisplayId}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item.diagnosisDisplayId}
+                        {item?.diagnosisDisplayId}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item.customerInfo.fullName}
+                        {item?.customerInfo?.fullName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item.orderInfo.orderId}
+                        {item?.status}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item.testName}
-                      </td>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {mapOrderDate(item.createdAt)}
+                        {item?.testName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <div
