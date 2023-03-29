@@ -149,13 +149,14 @@ export default function ckEditor() {
         isActive: true,
       };
       console.log("create template data before hitting API", templateInfo);
-      // await ordersService.createTemplate(templateInfo).then((res: any) => {
-      //   console.log("creating template", res);
-      // });
+      await ordersService.createTemplate(templateInfo).then((res: any) => {
+        console.log("creating template", res);
+      });
       // departmentName = "none"
       setData1("");
       setTemplateName("");
       setSelectedFacilityList([]);
+      setIsChecked(false)
       
     }
   };
@@ -216,6 +217,8 @@ export default function ckEditor() {
             <div>
             <input
               // checked = {!isChecked}
+              defaultChecked = {false}
+              checked = {isChecked}
               type = "checkbox"
               className = "text-sm ml-1 text-blue-600 "
               onClick={(e) => selectAllFacilitiesHandler(e)}
