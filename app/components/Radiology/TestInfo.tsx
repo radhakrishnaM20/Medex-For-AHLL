@@ -197,11 +197,11 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
                     <select
                       name=""
                       id=""
-                      className="z-10 cursor-pointer  bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
+                      className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
                       onChange={(e) => changeStatus(e.target.value)}
                     >
                       <option value="" hidden>
-                        Select
+                        {radiologyData?.status}
                       </option>
                       {conductionStatus?.map((status: any) => (
                         <option>{status}</option>

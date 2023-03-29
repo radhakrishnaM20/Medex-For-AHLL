@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { paginateIndex } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import Fuse from "fuse.js";
-import router from 'next/router'
+import router from "next/router";
 import radiologyService from "../../services/radiology.service";
 import { useAppSelector } from "../../redux/hooks";
 import { ahllServiceTypes } from "../../models/MedexOrder";
@@ -17,8 +17,9 @@ function RadilogyDashboard() {
   const [radiologyData, setRadiologyData] = useState([]);
   const [radiologyDataByFilter, setRadiologyDataByFilter] = useState([]);
   const [totalOrderscount, setTotalOrderCount] = useState(0);
-  const [patientName,setPatientName]=useState("")
-  const [labNumber,setLabNumber]=useState("")
+  const [patientName, setPatientName] = useState("");
+  const [labNumber, setLabNumber] = useState("");
+  const [selectedItem, setSelectedItem] = useState<any>([]);
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -42,9 +43,6 @@ function RadilogyDashboard() {
     indexOfLastPost
   );
 
-
-
-
   const mapOrderDate = (orderDate: any) => {
     let ts: any = orderDate;
 
@@ -62,77 +60,102 @@ function RadilogyDashboard() {
     return dateg;
   };
 
-  const filterOrderByName = (e: any,searchKey:string) => {
-
-    if(searchKey=="mrNumber"){
-        setLabNumber(e.target.value)
-    }else{
-        setPatientName(e.target.value)
+  const filterOrderByName = (e: any, searchKey: string) => {
+    if (searchKey == "mrNumber") {
+      setLabNumber(e.target.value);
+    } else {
+      setPatientName(e.target.value);
     }
 
-
-   if(e.target.value.length > 0){
-    const usingFuse = new Fuse(
-      radiologyData,   
-      {
+    if (e.target.value.length > 0) {
+      const usingFuse = new Fuse(radiologyData, {
         useExtendedSearch: true,
-        keys: [
-            searchKey,
-        ],
-      }
-    );  
-  
+        keys: [searchKey],
+      });
 
-    let result = usingFuse.search((`^${e.target.value}`)).map((search) => search.item);
-    
-    setRadiologyDataByFilter([...result]);
-    
-  }else{
-    setRadiologyDataByFilter(
-          radiologyData
-      );
+      let result = usingFuse
+        .search(`^${e.target.value}`)
+        .map((search) => search.item);
+
+      setRadiologyDataByFilter([...result]);
+    } else {
+      setRadiologyDataByFilter(radiologyData);
     }
     paginate(1);
   };
 
-  const clearFilter=()=>{
-    setPatientName('')
-    setLabNumber('')
-    setRadiologyDataByFilter(radiologyData)
-  }
+  const checkOne = (e: any, item: any) => {
+    if (e.target.checked == true) {
+      setSelectedItem(item);
+    } else {
+      setSelectedItem([]);
+    }
+  };
+
+  console.log(selectedItem, "checkedd");
+
+  const patientArrivedUpdate = async () => {
+    console.log("hello");
+    let body: any = {};
+
+    body = {
+      diagnosisId: selectedItem?.diagnosisId,
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      status: "Patient Arrived",
+      // subStatus: "user not available",
+    };
+
+    console.log(body, "bodyyy");
+    const updateStatus = await radiologyService.updateDiagnosisItems(body);
+    console.log(updateStatus, `postDatapostData`);
+
+    console.log(body, "body of api");
+
+    setSelectedItem([]);
+    getDiagnosisItems();
+  };
+
+  const clearFilter = () => {
+    setPatientName("");
+    setLabNumber("");
+    setRadiologyDataByFilter(radiologyData);
+  };
 
   useEffect(() => {
-
-      getDiagnosisItems()
-  
-    
+    getDiagnosisItems();
   }, [loggedInUser]);
 
-  const getDiagnosisItems=async()=>{
-    let filters:any = {}
-    filters['facilityId'] = loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    filters['serviceType'] = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION
-    
-    const getCollection = await radiologyService.getDiagnosisItems(filters)
-    console.log(getCollection?.data?.diadnosisItems,'getCollection')
-    setRadiologyDataByFilter(getCollection?.data?.diadnosisItems)
-    setRadiologyData(getCollection?.data?.diadnosisItems)
+  const getDiagnosisItems = async () => {
+    let filters: any = {};
+    filters["facilityId"] =
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    filters["serviceType"] = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
+
+    const getCollection = await radiologyService.getDiagnosisItems(filters);
+    console.log(getCollection?.data?.diadnosisItems, "getCollection");
+    setRadiologyDataByFilter(getCollection?.data?.diadnosisItems);
+    setRadiologyData(getCollection?.data?.diadnosisItems);
+  };
+  {
+    console.log(
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      "facilityId1111"
+    );
   }
-  {console.log(loggedInUser?.decodedTokenInfo?.facility?.facilityId,"facilityId1111")}
 
-  {console.log(currentPostInPage,"currentPostInPage11")}
-
-  const routeToRadiology=(diagnosisId:any)=>{
-    router.query.diagnosisId=diagnosisId
-    router.push(`./radiology?diagnosisId=${diagnosisId}`)
+  {
+    console.log(currentPostInPage, "currentPostInPage11");
   }
 
+  const routeToRadiology = (diagnosisId: any) => {
+    router.query.diagnosisId = diagnosisId;
+    router.push(`./radiology?diagnosisId=${diagnosisId}`);
+  };
 
   return (
     <div>
       <h1 className="px-8 pt-4  text-xl bg-surface">Radiology Dashboard</h1>
       <div className="p-4 pt-8 bg-surface pb-4">
-      
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
@@ -141,7 +164,7 @@ function RadilogyDashboard() {
             <input
               value={patientName}
               className="max-w-sm w-80 focus:ring-primary-500  h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              onChange={(e) => filterOrderByName(e,"customerInfo.fullName")}
+              onChange={(e) => filterOrderByName(e, "customerInfo.fullName")}
               type="text"
             />
           </div>
@@ -152,7 +175,7 @@ function RadilogyDashboard() {
             <input
               value={labNumber}
               className="max-w-sm w-80 focus:ring-primary-500 r h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              onChange={(e) => filterOrderByName(e,"mrNumber")}
+              onChange={(e) => filterOrderByName(e, "mrNumber")}
               type="text"
             />
           </div>
@@ -192,7 +215,7 @@ function RadilogyDashboard() {
             <table className="w-full p-2 m-1 divide-gray-200">
               <thead className="w-full bg-gray-100">
                 <tr className="">
-                <th
+                  <th
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
@@ -209,7 +232,7 @@ function RadilogyDashboard() {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                   Fulfillment Id
+                    Fulfillment Id
                   </th>
                   <th
                     scope="col"
@@ -233,7 +256,7 @@ function RadilogyDashboard() {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                   Status
+                    Status
                   </th>
                   <th
                     scope="col"
@@ -254,15 +277,34 @@ function RadilogyDashboard() {
                 {currentPostInPage?.length &&
                   currentPostInPage?.map((item: any, idx: any) => (
                     <tr key={idx}>
-                      {console.log(item,'item details')}
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <input 
-                        type="checkbox"
-                        
-                        />
-                        
-                        
-                      </td>
+                      {console.log(item, "item details")}
+
+                      {item?.status == "Patient Arrived" ? (
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <input
+                            type="checkbox"
+                            className="w-4 h-4 text-gray-400  border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                            onChange={(e: any) => checkOne(e, item)}
+                            disabled={
+                              item?.status == "Patient Arrived" ||
+                              item?.status == "cancelled"
+                            }
+                            defaultChecked={
+                              item?.status == "Patient Arrived" ||
+                              item?.status == "cancelled"
+                            }
+                          />
+                        </td>
+                      ) : (
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <input
+                            type="checkbox"
+                            className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                            onChange={(e: any) => checkOne(e, item)}
+                          />
+                        </td>
+                      )}
+
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
@@ -275,7 +317,7 @@ function RadilogyDashboard() {
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item.customerInfo.fullName}
                       </td>
-                      
+
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item.testName}
                       </td>
@@ -283,40 +325,44 @@ function RadilogyDashboard() {
                         {item?.status}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
-                        <div
-                          onClick={()=>routeToRadiology(item?.diagnosisId)}
-                          className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible "
-                        >
-                        {console.log(item,'searcing for radiologyTestId')}
-                          <a
-                            href="#"
-                            className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                            title="Open Bill"
+                        {item?.status == "Patient Arrived" ? (
+                          <div
+                            onClick={() => routeToRadiology(item?.diagnosisId)}
+                            className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible "
                           >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-6 w-6 hover:fill-slate-300 "
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
+                          
+                            <a
+                              href="#"
+                              className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
                             >
-                              <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                          </a>
-                        </div>
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-6 w-6 hover:fill-slate-300 "
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              </svg>
+                            </a>
+                          </div>
+                        ) : (
+                        null
+                        )}
                       </td>
                     </tr>
                   ))}
               </tbody>
             </table>
-          
           </div>
           <div className="px-4 py-2">
-                          <button
-                            // onClick={}
-                            className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                          >Patient Arrived</button>
-                        </div>
+            <button
+              onClick={() => patientArrivedUpdate()}
+              className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+            >
+              Patient Arrived
+            </button>
+          </div>
         </div>
       </div>
     </div>
