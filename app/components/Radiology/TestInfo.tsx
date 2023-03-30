@@ -10,6 +10,7 @@ import Loader from "../Billing/Loader";
 import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
 import { PaperClipIcon } from "@heroicons/react/outline";
+import AddDocumentModal from "./addDocumentModal";
 
 function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
   const conductionStatus = [
@@ -138,6 +139,10 @@ console.log(templateInfo,`templateInfo123`)
     setLoading(false);
 
   }
+
+  const showDocHandler = () => {
+    setShowDocumentDiv(true)
+  }
   return (
     <div>
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
@@ -183,14 +188,14 @@ console.log(templateInfo,`templateInfo123`)
                     {radiologyData?.testName}
                     <div className="mt-1">
                       <a
-                        className="text-blue-500 cursor-pointer"
-                        onClick={() => setShowDocumentDiv(true)}
+                        className="text-blue-500 underline cursor-pointer"
+                        onClick={() => showDocHandler()}
                       >
                         Add Document
                       </a>
-                      |
+                      {" "}|{" "}
                       <a
-                        className="text-blue-500 cursor-pointer"
+                        className="text-blue-500 underline cursor-pointer"
                         onClick={() => setShowImageUpload(true)}
                       >
                         Add Image
@@ -421,6 +426,13 @@ console.log(templateInfo,`templateInfo123`)
         setApiBody={setApiBody}
         loading={loading}
       ></TemplatesModal>
+
+      {/* <AddDocumentModal
+      openDialog = {showDocumentDiv}
+      setOpenDialog = {setShowDocumentDiv}
+      apiBody = {apiBody}
+      setApiBody = {setApiBody}
+      /> */}
 
     </div>
   );

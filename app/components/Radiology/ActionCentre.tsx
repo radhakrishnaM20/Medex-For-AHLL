@@ -15,7 +15,9 @@ function classNames(...classes: (string | boolean)[]) {
 function ActionCentre({ radiologyData,apiBody ,setApiBody}: any) {
   console.log(radiologyData, 'datin test info')
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
+
   const getConsultationRateCards = async (searchText: any) => {
+    console.log("searchTextsearchText", searchText)
     const getRateCards = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.CONSULTATION_RATE_CARDS
     );
@@ -41,6 +43,7 @@ function ActionCentre({ radiologyData,apiBody ,setApiBody}: any) {
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
   };
   const doctorHandler = (items: any) => {
+    console.log("item9865787568", items)
     apiBody.conductedInfo.conductedByName = items?.doctorName
     apiBody.conductedInfo.conductedById = items?.doctorId
     setApiBody(apiBody)
@@ -51,10 +54,7 @@ function ActionCentre({ radiologyData,apiBody ,setApiBody}: any) {
     const postData = await radiologyService.updateDiagnosisItems(apiBody)
     console.log(postData,`postDatapostData`)
   }
-
-
-
-
+  
   const selectingDoctor =  (e: any) => {
     console.log(e.target.value, "selected Doctor");
  
@@ -71,6 +71,7 @@ function ActionCentre({ radiologyData,apiBody ,setApiBody}: any) {
                 className=" w-80 "
                 as="div"
                 onChange={(item) => doctorHandler(item)}
+                value = {apiBody?.conductedInfo?.conductedByName}
               >
                 <div className="w-100 relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
                   <Combobox.Input
@@ -79,6 +80,7 @@ function ActionCentre({ radiologyData,apiBody ,setApiBody}: any) {
                     onChange={(e) => {
                       getConsultationRateCards(e.target.value);
                     }}
+                    defaultValue = {apiBody?.conductedInfo?.conductedByName}
                     autoComplete="off"
                   />
 
