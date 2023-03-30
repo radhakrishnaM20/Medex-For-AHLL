@@ -11,7 +11,12 @@ import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
 import { PaperClipIcon } from "@heroicons/react/outline";
 
-function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
+function ReportsInfo({
+  radiologyData,
+  templatesList,
+  apiBody,
+  setApiBody,
+}: any) {
   const conductionStatus = [
     "Patient Arrived",
     "Conduction completed",
@@ -38,7 +43,7 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
     setTemplateModal(true);
     console.log(e.target.value, "template option");
     setLoading(true);
-    setTemplateInfo("")
+    setTemplateInfo("");
     let filter: any = {};
     filter["templateId"] = e.target.value;
     filter["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
@@ -48,7 +53,7 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
 
     setLoading(false);
   };
-console.log(templateInfo,`templateInfo123`)
+  console.log(templateInfo, `templateInfo123`);
   const changeStatus = (e: any) => {
     console.log(e, `changeStatus`);
     apiBody.status = e;
@@ -136,13 +141,14 @@ console.log(templateInfo,`templateInfo123`)
     setLoading(true);
     setTemplateInfo(apiBody?.templateInfo?.templateContent);
     setLoading(false);
+  };
 
-  }
-
-  console.log(radiologyData,"radiology data")
+  console.log(radiologyData, "radiology data");
   return (
     <div className="pt-4">
-      <h1 className="font-bold px-6 py-3 text-left text-xs text-black uppercase tracking-wider">Reports Info:</h1>
+      <h1 className="font-bold px-6 py-3 text-left text-xs text-black uppercase tracking-wider">
+        Reports Info:
+      </h1>
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
         <div className="py-2 align-middle sm:px-6 lg:px-8">
           <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
@@ -193,7 +199,6 @@ console.log(templateInfo,`templateInfo123`)
                   >
                     Delete
                   </th>
-                
                 </tr>
               </thead>
               <tbody className="bg-onPrimary divide-y divide-gray-200">
@@ -220,18 +225,11 @@ console.log(templateInfo,`templateInfo123`)
                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
                     Delete
                   </td>
-                  
-                  
-
-                  
                 </tr>
               </tbody>
             </table>
           </div>
-
-    
         </div>
-  
       </div>
 
       <TemplatesModal
@@ -242,7 +240,6 @@ console.log(templateInfo,`templateInfo123`)
         setApiBody={setApiBody}
         loading={loading}
       ></TemplatesModal>
-
     </div>
   );
 }

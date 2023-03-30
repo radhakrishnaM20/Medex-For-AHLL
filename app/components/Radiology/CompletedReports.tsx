@@ -84,10 +84,7 @@ function SignOffReports() {
     paginate(1);
   };
 
-
   console.log(selectedItem, "checkedd");
-
- 
 
   const clearFilter = () => {
     setPatientName("");
@@ -104,9 +101,7 @@ function SignOffReports() {
     filters["facilityId"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     filters["serviceType"] = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
-    filters["status"]= "Completed"; 
-    
-
+    filters["status"] = "Completed";
 
     const getCollection = await radiologyService.getDiagnosisItems(filters);
     console.log(getCollection?.data?.diadnosisItems, "getCollection");
@@ -129,8 +124,6 @@ function SignOffReports() {
     router.push(`./reports?diagnosisId=${diagnosisId}`);
   };
 
-
-
   const checkOne = (e: any, item: any) => {
     if (e.target.checked == true) {
       setSelectedItem(item);
@@ -138,7 +131,6 @@ function SignOffReports() {
       setSelectedItem([]);
     }
   };
-
 
   const signOffUpdate = async () => {
     console.log("hello");
@@ -148,7 +140,6 @@ function SignOffReports() {
       diagnosisId: selectedItem?.diagnosisId,
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       status: "Report Completed",
-      
     };
 
     console.log(body, "bodyyy");
@@ -224,14 +215,13 @@ function SignOffReports() {
             <table className="w-full p-2 m-1 divide-gray-200">
               <thead className="w-full bg-gray-100">
                 <tr className="">
-
-                <th
+                  <th
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
                     Select
                   </th>
-                  
+
                   <th
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
@@ -291,16 +281,16 @@ function SignOffReports() {
                       {console.log(item, "item details")}
 
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          <input
-                            type="checkbox"
-                            className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                            onChange={(e: any) => checkOne(e, item)}
-                          />
-                        </td>
+                        <input
+                          type="checkbox"
+                          className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                          onChange={(e: any) => checkOne(e, item)}
+                        />
+                      </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
-                      
+
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item?.orderInfo?.orderDisplayId}
                       </td>
@@ -323,7 +313,6 @@ function SignOffReports() {
                             onClick={() => routeToReports(item?.diagnosisId)}
                             className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible "
                           >
-                          
                             <a
                               href="#"
                               className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
@@ -339,9 +328,7 @@ function SignOffReports() {
                               </svg>
                             </a>
                           </div>
-                        ) : (
-                        null
-                        )}
+                        ) : null}
                       </td>
                     </tr>
                   ))}
@@ -349,17 +336,15 @@ function SignOffReports() {
             </table>
           </div>
           <div className="flex pt-4">
-         
-          <div className="px-4 py-2">
-            <button
-              onClick={() => signOffUpdate()}
-              className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-            >
-             Revert Sign Off
-            </button>
+            <div className="px-4 py-2">
+              <button
+                onClick={() => signOffUpdate()}
+                className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+              >
+                Revert Sign Off
+              </button>
+            </div>
           </div>
-          </div>
-         
         </div>
       </div>
     </div>

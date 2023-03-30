@@ -2,7 +2,7 @@ import React from "react";
 import style from "../Billing/Billing.module.css";
 import { dateNew } from "../Billing/ReUsableFunctions";
 
-function CustomerInfo({radiologyData}: any) {
+function CustomerInfo({ radiologyData }: any) {
   console.log(
     radiologyData,
     radiologyData?.radiologyData?.mrNumber,
@@ -51,14 +51,13 @@ function CustomerInfo({radiologyData}: any) {
     <div>
       <div>
         <div className=" border-b border-gray-200 px-4 py-4">
-          
           <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-5">
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">
                 Order Id
               </dt>
               <dd className="mt-1 text-sm text-secondary-900">
-              {radiologyData?.orderInfo?.orderDisplayId
+                {radiologyData?.orderInfo?.orderDisplayId
                   ? radiologyData?.orderInfo?.orderDisplayId
                   : "--"}
               </dd>
@@ -67,7 +66,7 @@ function CustomerInfo({radiologyData}: any) {
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">Mr No</dt>
               <dd className="mt-1 text-sm text-secondary-900">
-              {radiologyData?.customerInfo?.appUserDisplayId
+                {radiologyData?.customerInfo?.appUserDisplayId
                   ? radiologyData?.customerInfo?.appUserDisplayId
                   : "--"}
               </dd>
@@ -78,10 +77,8 @@ function CustomerInfo({radiologyData}: any) {
                 Department
               </dt>
               <dd className="mt-1 text-sm text-secondary-900">
-                {radiologyData?.departmentInfo
-                  ?.departmentName
-                  ? radiologyData?.departmentInfo
-                      ?.departmentName
+                {radiologyData?.departmentInfo?.departmentName
+                  ? radiologyData?.departmentInfo?.departmentName
                   : "--"}
               </dd>
             </div>
@@ -98,9 +95,7 @@ function CustomerInfo({radiologyData}: any) {
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">Doctor</dt>
               <dd className="mt-1 text-sm text-secondary-900">
-                {radiologyData?.doctor
-                  ? radiologyData?.doctor
-                  : "--"}
+                {radiologyData?.doctor ? radiologyData?.doctor : "--"}
               </dd>
             </div>
             <div className="sm:col-span-1">
@@ -108,9 +103,7 @@ function CustomerInfo({radiologyData}: any) {
                 Home Collection
               </dt>
               <dd className="mt-1 text-sm text-secondary-900">
-                {radiologyData?.sku?.isHomeCollection
-                  ? "Yes"
-                  : "No"}
+                {radiologyData?.sku?.isHomeCollection ? "Yes" : "No"}
               </dd>
             </div>
           </div>
@@ -130,9 +123,7 @@ function CustomerInfo({radiologyData}: any) {
                   : "--"}{" "}
                 (
                 {getAgeFromEpoch(
-                  dateNew(
-                    radiologyData?.customerInfo?.dobInEpoch
-                  )
+                  dateNew(radiologyData?.customerInfo?.dobInEpoch)
                 )}{" "}
                 |{" "}
                 {radiologyData?.customerInfo?.gender
@@ -162,7 +153,6 @@ function CustomerInfo({radiologyData}: any) {
                 {radiologyData?.customerInfo?.phone
                   ? radiologyData?.customerInfo?.phone
                   : "--"}{" "}
-                
                 {/* <span className="lg:break-all">
                   {radiologyData?.customerInfo?.email
                     ? radiologyData?.customerInfo?.customerInfo
@@ -186,9 +176,7 @@ function CustomerInfo({radiologyData}: any) {
         </div>
       </div>
 
-      <div>
-      
-      </div>
+      <div></div>
     </div>
   );
 }
