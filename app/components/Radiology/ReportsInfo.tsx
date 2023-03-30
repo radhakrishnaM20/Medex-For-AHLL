@@ -171,6 +171,13 @@ console.log(templateInfo,`templateInfo123`)
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
+                    Status
+                  </th>
+
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
                     Test Result
                   </th>
                   <th
@@ -199,6 +206,9 @@ console.log(templateInfo,`templateInfo123`)
 
                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {radiologyData?.testName}
+                  </td>
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {radiologyData?.status}
                   </td>
                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
                     Edit

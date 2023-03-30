@@ -164,7 +164,7 @@ const navigation = [
     value: "radiologyDashboard",
   },
   {
-    name: "Radiology Reports",
+    name: "Manage Reports",
     href: "/Radiology/radiologyReports",
     icon: ShoppingCartIcon,
     current: false,

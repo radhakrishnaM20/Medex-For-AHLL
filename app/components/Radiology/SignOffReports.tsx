@@ -104,6 +104,9 @@ function SignOffReports() {
     filters["facilityId"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     filters["serviceType"] = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
+    filters["status"]= "Report Completed"; 
+    
+
 
     const getCollection = await radiologyService.getDiagnosisItems(filters);
     console.log(getCollection?.data?.diadnosisItems, "getCollection");
@@ -124,6 +127,38 @@ function SignOffReports() {
   const routeToReports = (diagnosisId: any) => {
     router.query.diagnosisId = diagnosisId;
     router.push(`./reports?diagnosisId=${diagnosisId}`);
+  };
+
+
+
+  const checkOne = (e: any, item: any) => {
+    if (e.target.checked == true) {
+      setSelectedItem(item);
+    } else {
+      setSelectedItem([]);
+    }
+  };
+
+
+  const signOffUpdate = async () => {
+    console.log("hello");
+    let body: any = {};
+
+    body = {
+      diagnosisId: selectedItem?.diagnosisId,
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      status: "Validated",
+      
+    };
+
+    console.log(body, "bodyyy");
+    const updateStatus = await radiologyService.updateDiagnosisItems(body);
+    console.log(updateStatus, `postDatapostData`);
+
+    console.log(body, "body of api");
+
+    setSelectedItem([]);
+    getDiagnosisItems();
   };
 
   return (
@@ -189,6 +224,13 @@ function SignOffReports() {
             <table className="w-full p-2 m-1 divide-gray-200">
               <thead className="w-full bg-gray-100">
                 <tr className="">
+
+                <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    Select
+                  </th>
                   
                   <th
                     scope="col"
@@ -201,13 +243,13 @@ function SignOffReports() {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    Fulfillment Id
+                    Order Id
                   </th>
                   <th
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    UHID
+                    Mr No
                   </th>
                   <th
                     scope="col"
@@ -248,12 +290,19 @@ function SignOffReports() {
                     <tr key={idx}>
                       {console.log(item, "item details")}
 
-
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <input
+                            type="checkbox"
+                            className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                            onChange={(e: any) => checkOne(e, item)}
+                          />
+                        </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
+                      
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.fulfillmentDisplayId}
+                        {item?.orderInfo?.orderDisplayId}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item.customerInfo?.appUserDisplayId}
@@ -298,6 +347,24 @@ function SignOffReports() {
                   ))}
               </tbody>
             </table>
+          </div>
+          <div className="flex pt-4">
+          <div className="px-4 py-2">
+            <button
+              onClick={() => signOffUpdate()}
+              className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+            >
+              Sign Off
+            </button>
+          </div>
+          <div className="px-4 py-2">
+            <button
+              onClick={() => signOffUpdate()}
+              className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+            >
+             Revert Sign Off
+            </button>
+          </div>
           </div>
          
         </div>

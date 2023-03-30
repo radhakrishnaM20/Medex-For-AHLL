@@ -50,16 +50,16 @@ function CustomerInfo({radiologyData}: any) {
   return (
     <div>
       <div>
-        <div className=" border-b border-gray-200 px-4 py-6">
+        <div className=" border-b border-gray-200 px-4 py-4">
           
-          <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-5">
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">
-                Visit No
+                Order Id
               </dt>
               <dd className="mt-1 text-sm text-secondary-900">
-                {radiologyData?.radiologyData?.visitId
-                  ? radiologyData?.radiologyData?.visitId
+              {radiologyData?.orderInfo?.orderDisplayId
+                  ? radiologyData?.orderInfo?.orderDisplayId
                   : "--"}
               </dd>
             </div>
@@ -67,8 +67,8 @@ function CustomerInfo({radiologyData}: any) {
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">Mr No</dt>
               <dd className="mt-1 text-sm text-secondary-900">
-                {radiologyData?.radiologyData?.mrNumber
-                  ? radiologyData?.radiologyData?.mrNumber
+              {radiologyData?.customerInfo?.appUserDisplayId
+                  ? radiologyData?.customerInfo?.appUserDisplayId
                   : "--"}
               </dd>
             </div>
@@ -85,13 +85,41 @@ function CustomerInfo({radiologyData}: any) {
                   : "--"}
               </dd>
             </div>
+            {/* <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+                Referred By
+              </dt>
+              <dd className="mt-1 text-sm text-secondary-900">
+                {radiologyData?.referredBy
+                  ? radiologyData?.referredBy
+                  : "--"}
+              </dd>
+            </div> */}
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">Doctor</dt>
+              <dd className="mt-1 text-sm text-secondary-900">
+                {radiologyData?.doctor
+                  ? radiologyData?.doctor
+                  : "--"}
+              </dd>
+            </div>
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+                Home Collection
+              </dt>
+              <dd className="mt-1 text-sm text-secondary-900">
+                {radiologyData?.sku?.isHomeCollection
+                  ? "Yes"
+                  : "No"}
+              </dd>
+            </div>
           </div>
         </div>
       </div>
 
       <div>
-        <div className="border-b border-gray-200 px-4 py-6">
-          <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
+        <div className="border-b border-gray-200 px-4 py-4">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-3">
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">
                 Customer
@@ -114,7 +142,7 @@ function CustomerInfo({radiologyData}: any) {
               </dd>
             </div>
 
-            <div className="sm:col-span-1">
+            {/* <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">
                 Customer Identifier
               </dt>
@@ -123,9 +151,9 @@ function CustomerInfo({radiologyData}: any) {
                   ? radiologyData?.customerInfo?.appUserDisplayId
                   : "--"}
               </dd>
-            </div>
+            </div> */}
 
-            <div className="sm:col-span-1">
+            <div className="sm:col-span-1 pl-20">
               <dt className="text-sm font-medium text-secondary-500">
                 Contact Info
               </dt>
@@ -134,13 +162,13 @@ function CustomerInfo({radiologyData}: any) {
                 {radiologyData?.customerInfo?.phone
                   ? radiologyData?.customerInfo?.phone
                   : "--"}{" "}
-                |{" "}
-                <span className="lg:break-all">
+                
+                {/* <span className="lg:break-all">
                   {radiologyData?.customerInfo?.email
                     ? radiologyData?.customerInfo?.customerInfo
                         ?.email
                     : "--"}
-                </span>
+                </span> */}
               </dd>
             </div>
 
@@ -159,38 +187,7 @@ function CustomerInfo({radiologyData}: any) {
       </div>
 
       <div>
-        <div className="border-b border-gray-200 px-4 py-6">
-          <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
-            <div className="sm:col-span-1">
-              <dt className="text-sm font-medium text-secondary-500">
-                Referred By
-              </dt>
-              <dd className="mt-1 text-sm text-secondary-900">
-                {radiologyData?.referredBy
-                  ? radiologyData?.referredBy
-                  : "--"}
-              </dd>
-            </div>
-            <div className="sm:col-span-1">
-              <dt className="text-sm font-medium text-secondary-500">Doctor</dt>
-              <dd className="mt-1 text-sm text-secondary-900">
-                {radiologyData?.doctor
-                  ? radiologyData?.doctor
-                  : "--"}
-              </dd>
-            </div>
-            <div className="sm:col-span-1">
-              <dt className="text-sm font-medium text-secondary-500">
-                Home Collection
-              </dt>
-              <dd className="mt-1 text-sm text-secondary-900">
-                {radiologyData?.sku?.isHomeCollection
-                  ? "Yes"
-                  : "No"}
-              </dd>
-            </div>
-          </div>
-        </div>
+      
       </div>
     </div>
   );

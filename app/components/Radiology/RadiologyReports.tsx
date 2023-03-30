@@ -202,13 +202,13 @@ function RadiologyReports() {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    Fulfillment Id
+                    Order Id
                   </th>
                   <th
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    UHID
+                    Mr No
                   </th>
                   <th
                     scope="col"
@@ -254,7 +254,7 @@ function RadiologyReports() {
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.fulfillmentDisplayId}
+                        {item?.orderInfo?.orderDisplayId}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item.customerInfo?.appUserDisplayId}
