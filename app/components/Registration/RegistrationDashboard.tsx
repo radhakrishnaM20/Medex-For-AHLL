@@ -195,6 +195,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [showIdentificationNumber, setShowIdentificationNumber] =
     useState(true);
   const [deleteSponsor, setDeleteSponsor] = useState(false)
+  const [isComingFromEditAsBaby,setIsComingFromEditAsBaby]=useState(false)
+  const [dobInEpochFormat,setDobInEpochFormat]=useState(0)
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
 
   let personalInfo;
@@ -627,7 +629,26 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setSearchCity(selectedAddress?.district);
   };
 
+  // useEffect(()=>{
+  //   console.log(generalDetails,'generalDetails?.dob')
+
+  //   if( generalDetails?.dob || dateValue){
+  //     console.log(generalDetails?.dob,dateValue,'passing fields')
+  //     const tempDobInEpoch=moment(
+  //       generalDetails?.dob || dateValue
+  //       ).unix()
+        
+  //    console.log(tempDobInEpoch,'tempDobInEpoch')
+  //       setDobInEpochFormat(tempDobInEpoch)
+  //   }
+  // },[ generalDetails?.dob || dateValue])
+
+  console.log(typeof(generalDetails?.dobInEpoch),typeof(generalDetails?.dobInEpoch)=='number','typeof(generalDetails?.dobInEpoch)')
+
   function onSubmit(e: any) {
+
+
+  console.log(generalDetails?.dobInEpoch,generalDetails?.dob,dobInEpochFormat,'check for all formats')
     let fdeFeedback = []
     let consentFormUrl = []
     if (!validateIdentificationNumber) {
@@ -779,10 +800,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       ageDay: ageDay,
       ageMonth: ageMonth,
       ageYear: ageYear,
-      dobInEpoch: e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch,
+      dobInEpoch: dobInEpochFormat>0 ? dobInEpochFormat:generalDetails?.dobInEpoch ? generalDetails?.dobInEpoch: e.dobInEpoch,
       gender: userGender,
       email: e.emailId,
-      dob: e.dob,
+      dob: generalDetails?.dob?generalDetails?.dob:  e.dob,
       bloodGroup: e.bloodGroup,
       WorkSector: e.WorkSector,
       citizenship: "Indian",
@@ -885,7 +906,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log({ schemaData })
     // if(schemaData)
     //post api call
-    postApiCallForRegistration(schemaPassing);
+    // postApiCallForRegistration(schemaPassing);
   }
 
   console.log(docsUrlForInternationalCustomerType, 'docsUrlForInternationalCustomerType')
@@ -1275,11 +1296,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   // };
   //}
 
+  console.log(dobInEpochFormat,'dobInEpochFormat')
+
   const getDetailsByUhid = async (uhid: any) => {
     const patient = await usersService.getUserByUHID(uhid);
-
+    console.log(patient?.appUserInfo?.title,'data by uhid')
     setPrismUHID(uhid);
     setSchemaData(patient);
+    if(patient?.appUserInfo?.title=="Baby"){
+      setIsComingFromEditAsBaby(true)
+    }
     if (
       patient?.appUserInfo?.title == "Mr" ||
       patient?.appUserInfo?.title == "Master"
@@ -1298,6 +1324,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       generalDetails.gender == "Other";
       setGender("Other");
     }
+    setDobInEpochFormat(moment(
+      patient?.appUserInfo?.dob
+      ).unix())
 
     getRegisteredData(patient);
   };
@@ -1772,7 +1801,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       // setDateVisible(DeathDateTime)
       let newDate = moment.unix(DeathDateTime).format("DD/MM/YYYY")
       console.log("DeathDate", newDate)
-
       if (nowEpoch < DeathDateTime) {
 
         var now = new Date();
@@ -1916,17 +1944,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAgeMonth(ageMonth)
       setAgeDay(ageDay)
     }
-    setGeneralDetails({
-      ...generalDetails,
-      dob: moment(new Date()).format('DD-MM-YYYY'),
-      dobInEpoch: moment(
-        moment(new Date()).format('DD-MM-YYYY')
-      ).unix(),
-    })
-    const date = dateNewc(
-      moment(generalDetails?.dobInEpoch * 1000).unix()
-    );
-    dateValue = moment(date).format('DD-MM-YYYY');
+    if(!isComingFromEditAsBaby){
+      setGeneralDetails({
+        ...generalDetails,
+        dob: moment(new Date()).format('DD-MM-YYYY'),
+        dobInEpoch: moment(
+          moment(new Date()).format('DD-MM-YYYY')
+        ).unix(),
+      })
+      const date = dateNewc(
+        moment(generalDetails?.dobInEpoch * 1000).unix()
+      );
+      dateValue = moment(date).format('DD-MM-YYYY');
+    }
     if (e?.target?.value == "Baby") {
       setBabyField(true);
       return;
@@ -2846,6 +2876,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // setSchemaData(tempSchemaData);
   }
 
+  console.log(generalDetails,babyField,'general details')
+
 
   return (
     <>
@@ -2921,7 +2953,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   ) : null}
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                     {/* title */}
-                    {babyField ? (
+                    {babyField || isComingFromEditAsBaby ? (
 
 
                       <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -3813,7 +3845,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
                     )}
 
-
+{console.log(babyField,'babyField')
+}
                     {router?.query?.prismUHId ? (
                       <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="flex justify-between w-full">
@@ -3826,35 +3859,41 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <span className="text-red-700">*</span>
                             </label>
                             <Controller
-                              render={({ field }) => (
-                                <input
+                              render={({ field }) =>{
+                                console.log(field.value,typeof(field.value),'field .value')
+                                return(
+                                  <input
                                   {...field}
                                   type="date"
                                   name="dobInEpoch"
-                                  disabled={disabled}
+                                  disabled={disabled && !isComingFromEditAsBaby}
                                   id="dateEnd"
                                   max={new Date().toISOString().split("T")[0]}
-                                  onChange={(e) => {
-                                    e.target.value <= new Date() ? (getAge(e.target.value),
+                                  onChangeCapture={(e) => {
+                                    const date=moment(e.target.value).format('DD/MM/YYYY')
+                                    console.log(e.target.value,date,date <= new Date().toLocaleDateString() ,new Date().toLocaleDateString(),'value passing to date')
+                                    date <= new Date().toLocaleDateString() ? (
+                                      getAge(e.target.value),
                                       setIsDateAuthentic(true),
                                       setGeneralDetails({
                                         ...generalDetails,
-                                        dob: e.target.value,
+                                        dob: date,
                                         dobInEpoch: moment(
-                                          e.target.value
+                                          date
                                         ).unix(),
                                       })) : (setTitleDatavalue("Future dates are not allowed"),
                                         setOpen(true));
                                     field.onChange(
-                                      moment(e.target.value).unix()
+                                      moment(date).unix()
                                     );
                                   }}
-
-                                  value={dateValue}
+                                  defaultValue={dateValue}
+                                  value={typeof(field.value)==="string"? field.value: dateValue}
                                   onBlur={(e) => AgeValidationFun(e)}
                                   className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
-                              )}
+                                )
+                              }}
                               name="dobInEpoch"
                               control={control}
                               rules={{ required: true }}
