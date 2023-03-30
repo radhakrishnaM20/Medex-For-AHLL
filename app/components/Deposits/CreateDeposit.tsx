@@ -28,8 +28,8 @@ export default function CreateDeposit() {
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
   const [selectedOrderItems, setSelectedOrderItems] = useState([]);
-  const [depositTotal, setDepositTotal] = useState(0);
   const [emailConfiguration, setEmailConfiguration] = useState({});
+  const [convertToOrder, setConvertToOrder] = useState([]);
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -194,7 +194,7 @@ export default function CreateDeposit() {
               loggedInUser?.decodedTokenInfo?.facility?.facilityName,
           };
           depositSchemaFormat.paidAmount = res?.data?.depositData?.paidAmount;
-          depositSchemaFormat.checkoutId = res?.data?.depositData?.checkoutId;
+          depositSchemaFormat.checkoutId = null;
           depositSchemaFormat.orderId = res?.data?.depositData?.orderId;
           console.log(res?.data?.depositData, "depositschema format");
           setTableItemData(() => res?.data?.depositData?.skus);
@@ -275,6 +275,7 @@ export default function CreateDeposit() {
         ) {
           if (visitId) {
             console.log(paymentOrderCreate, `apiSchemaData`);
+            apiSchemaData.skus=tableItemData;
             depositservice.createDeposit(apiSchemaData).then((res) => {
 
               // let depositId = res?.data?.depositId;
@@ -313,29 +314,6 @@ export default function CreateDeposit() {
               return
             }
             else {
-              if(apiSchemaData?.checkoutId){
-                let checkout = paymentOrderCreate;
-                checkoutService
-                .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
-                  checkout,
-                })
-                .then((res) => {
-                  if (res?.data?.status === "Success") {
-                    //apiSchemaData.checkoutId = res?.data?.checkoutId;
-                    let razorpayLink = checkoutService.connectRazorpaygateway(
-                      apiSchemaData?.checkoutId,
-                      apiSchemaData?.customerInfo?.phone,
-                      apiSchemaData?.customerInfo?.email,
-                      apiSchemaData?.customerInfo?.appUserId,
-                      apiSchemaData?.customerInfo?.appUserId
-                    );
-                    // router.push(razorpayLink);
-                  }
-                })
-                .catch((err) => {
-                  console.log(err);
-                });
-              }
               if (!apiSchemaData?.checkoutId) {
                 checkoutService.paymentCheckoutCreate(paymentOrderCreate).then(
                   (res) => {
@@ -348,7 +326,7 @@ export default function CreateDeposit() {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId
                       );
-                      // router.push(razorpayLink);
+                       router.push(razorpayLink);
                     }
                   })
               }
@@ -398,6 +376,11 @@ export default function CreateDeposit() {
     getDeposit();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
   console.log(depositId, `depositIddepositId`);
+
+  const updateDepositToOrder = async (idx:any) => {
+    alert(`Action firing....${idx}`);
+  }
+
   return (
     <>
       <div>
@@ -408,12 +391,11 @@ export default function CreateDeposit() {
         setApiSchemaData={setApiSchemaData}
         updateHandler={updateHandler}
         partialAmountChange={partialAmountChange}
-        canceRefund={canceRefund}
         hidecancel={hidecancel}
         setHideCancel={setHideCancel}
         tableItemData={tableItemData}
         createPaymentOrder={createPaymentOrder}
-        emailConfiguration={emailConfiguration}
+        updateDepositToOrder={updateDepositToOrder}
       />
       <BillCustomerInfo customerDetails={apiSchemaData} />
 
@@ -436,16 +418,15 @@ export default function CreateDeposit() {
         depositId={depositId}
         selectedOrderItems={selectedOrderItems}
         setSelectedOrderItems={setSelectedOrderItems}
+        updateDepositToOrder={updateDepositToOrder}
+        setConvertToOrder={setConvertToOrder}
+        convertToOrder={convertToOrder}
       />
       <DepositBillTotal
         apiSchemaData={apiSchemaData}
         setApiSchemaData={setApiSchemaData}
         tableItemData={tableItemData}
-        hidecancel={hidecancel}
-        ApiData={apiSchemaData}
         selectedOrderItems={selectedOrderItems}
-        depositTotal={depositTotal}
-
       />
 
     </>

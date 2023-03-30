@@ -20,7 +20,10 @@ const ItemsList = ({
   hidecancel,
   depositId,
   selectedOrderItems,
-  setSelectedOrderItems
+  setSelectedOrderItems,
+  updateDepositToOrder,
+  setConvertToOrder,
+  convertToOrder
 }: any) => {
   const [show, setShow] = useState(false);
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
@@ -73,9 +76,9 @@ const ItemsList = ({
     if (itemId === selectedOrderItems[idx].itemId) {
       selectedOrderItems[idx].quantity = selectedOrderItems[idx]?.quantity + 1;
       selectedOrderItems[idx].price =
-      selectedOrderItems[idx].unitPrice * tableItemData[idx].quantity;
+        selectedOrderItems[idx].unitPrice * tableItemData[idx].quantity;
       selectedOrderItems[idx].netValue =
-      selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity;
+        selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity;
       getTaxData();
     }
     setSelectedOrderItems([...selectedOrderItems]);
@@ -95,9 +98,9 @@ const ItemsList = ({
     if (selectedOrderItems[idx].quantity > 1) {
       selectedOrderItems[idx].quantity = selectedOrderItems[idx]?.quantity - 1;
       selectedOrderItems[idx].price =
-      selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity;
+        selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity;
       selectedOrderItems[idx].netValue =
-      selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity;
+        selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity;
       getTaxData();
     }
     setSelectedOrderItems([...selectedOrderItems]);
@@ -299,7 +302,7 @@ const ItemsList = ({
     // }
     AddIndividualItems();
     console.log("api data in useEffect ", tableItemData);
-  }, [tableItemData?.length,selectedOrderItems?.length]);
+  }, [tableItemData?.length, selectedOrderItems?.length]);
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
     console.log(contest, "contest comming in getTaxs");
@@ -359,8 +362,43 @@ const ItemsList = ({
       });
     setShowApprovalsSlider(true);
   };
-  const updateDepositToOrder = async (idx:any) => {
-    alert(`Action firing....${idx}`);
+
+  const AddConvertToOrder = async (idx: any, content: any, e: any) => {
+    let lineItemSchemaFormat = lineItemsSchema;
+    if (e.target.checked) {
+      lineItemSchemaFormat.targetFacilityInfo = content?.targetFacilityInfo;
+      lineItemSchemaFormat.itemId = content?.itemId;
+      lineItemSchemaFormat.itemName = content?.itemName;
+      lineItemSchemaFormat.itemCode = content?.itemCode;
+      lineItemSchemaFormat.itemDescription = content?.itemDescription;
+      lineItemSchemaFormat.itemType = content?.itemType;
+      lineItemSchemaFormat.status = content?.status;
+      lineItemSchemaFormat.serviceType = content?.serviceType;
+      lineItemSchemaFormat.cancelRequestRaised = content?.cancelRequestRaised;
+      lineItemSchemaFormat.unitPrice = content?.unitPrice;
+      lineItemSchemaFormat.price = content?.price;
+      lineItemSchemaFormat.isCombinedTest = content?.isCombinedTest;
+      lineItemSchemaFormat.isConsentRequired = content?.isConsentRequired;
+      lineItemSchemaFormat.quantity = content?.quantity;
+      lineItemSchemaFormat.maxCustomPrice = content?.maxCustomPrice;
+      lineItemSchemaFormat.group = content?.group;
+      lineItemSchemaFormat.subGroup = content?.subGroup;
+      lineItemSchemaFormat.isHomeCollection = content?.isHomeCollection;
+      lineItemSchemaFormat.sacNumber = content?.sacNumber;
+      lineItemSchemaFormat.samplTypeInfo = content?.samplTypeInfo;
+      lineItemSchemaFormat.departmentInfo = content?.departmentInfo;
+      lineItemSchemaFormat.taxAmount = content?.taxAmount;
+      lineItemSchemaFormat.taxGroup = content?.taxGroup;
+      lineItemSchemaFormat.taxAfterDiscount = content?.taxAmount;
+      lineItemSchemaFormat.netValue = content?.netValue;
+      lineItemSchemaFormat.totalAfterDiscount = content?.netValue;
+      lineItemSchemaFormat.cancellationInfo = content?.cancellationInfo;
+      convertToOrder.push(content);
+    } else {
+      convertToOrder.splice(idx, 1);
+    }
+    setConvertToOrder(() => convertToOrder)
+
   }
 
   return (
@@ -689,7 +727,7 @@ const ItemsList = ({
                       scope="col"
                       className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
                     >
-                     Consumed.Qty
+                      Consumed.Qty
                     </th>
                     <th
                       scope="col"
@@ -701,17 +739,17 @@ const ItemsList = ({
                       scope="col"
                       className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
                     >
-                     Balance.Qty
+                      Balance.Qty
                     </th>
-                   
-                      <th
-                        colSpan={2}
-                        scope="col"
-                        className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                      >
-                        Actions
-                      </th>
-                    
+
+                    <th
+                      colSpan={2}
+                      scope="col"
+                      className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                    >
+                      Actions
+                    </th>
+
                     <th></th>
                   </tr>
                 </thead>
@@ -749,10 +787,10 @@ const ItemsList = ({
                             <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                               {contest?.itemName}
                             </td>
-                           }
+                          }
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                          {contest?.itemCode}
+                            {contest?.itemCode}
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {contest?.group?.groupName}
@@ -765,26 +803,25 @@ const ItemsList = ({
                             {contest?.quantity}
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {contest?.consumedQuantity?contest?.consumedQuantity:0}
+                            {contest?.consumedQuantity ? contest?.consumedQuantity : 0}
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {contest?.cancelledQuantity?contest?.cancelledQuantity:0}
+                            {contest?.cancelledQuantity ? contest?.cancelledQuantity : 0}
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {contest?.consumedQuantity? Number(contest?.quantity)-Number(contest?.consumedQuantity):Number(contest?.quantity)}
+                            {contest?.consumedQuantity ? Number(contest?.quantity) - Number(contest?.consumedQuantity) : Number(contest?.quantity)}
                           </td>
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {(Number(contest?.quantity)-Number(contest?.consumedQuantity)===0) ? null : (
-                              <button
-                                type="button"
-                                onClick={() => updateDepositToOrder(idx)}
-                                className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                              >
-                                -
-                              </button>
+                            {(Number(contest?.quantity) - Number(contest?.consumedQuantity) === 0) ? 'Service Used' : (
+                              <input
+                                type="checkbox"
+                                onClick={(e) => {
+                                  AddConvertToOrder(idx, contest, e);
+                                }}
+                              />
                             )}
-                            
+
                           </td>
                         </tr>
                       );

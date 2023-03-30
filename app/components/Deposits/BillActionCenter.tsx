@@ -51,28 +51,14 @@ function classNames(...classes: any) {
 
 const BillActionCenter = ({
   ApiData,
-  partialAmountChange,
-  canceRefund,
-  partialPayHandler, 
-  createPaymentOrder,
   setApiSchemaData,
-  tableItemData,
   updateHandler,
-  EstimateHandler,
-  setShowEstimateModal,
+  partialAmountChange,
   hidecancel,
   setHideCancel,
-  emailConfiguration,
-  approveDiscount,
-  rejectDiscount,
-  discountAdmin,
-  setOpenCommentBox,
-  approveCustomOrder,
-  checkoutHide,
-  documentsRequired,
-  orderID,
-  cancelledItems,
-  setCancelledItems,
+  tableItemData,
+  createPaymentOrder,
+  updateDepositToOrder
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
@@ -680,15 +666,12 @@ const BillActionCenter = ({
               <button
                 type="button"
                 onClick={() =>
-                  router.push({
-                    pathname: "/Deposits/depositToOrder",
-                    query: { depositId: ApiData?.depositId },
-                  })
+                  updateDepositToOrder()
                 }
                 // className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                 className="m-2 inline-flex text-sm items-center px-2 py-2 border rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
               >
-                Deposit To order
+                Convert To order
               </button>
             ) : null}
             {/* {hidecancel ? " " : } */}

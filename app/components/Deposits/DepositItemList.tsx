@@ -959,8 +959,6 @@ const ItemsList = ({
                                             type="checkbox"
                                             onClick={(e) => {
                                               orderItemsChange(idx, contest, e);
-
-                                              // ordersList(selectedOrderItems)
                                             }}
                                             style={{
                                               display:
@@ -968,11 +966,7 @@ const ItemsList = ({
                                                   ? "none"
                                                   : "block",
                                             }}
-                                            //checked={(idx<orderLength)}
-
                                             disabled={idx < orderLength}
-                                          // id="selectItem"
-                                          // name="selectItem"
                                           />
                                         </>
                                       )}
