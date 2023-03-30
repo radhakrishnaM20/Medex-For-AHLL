@@ -342,6 +342,7 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
     //   await usersService.pushPatientToPrism(schemaPassing);
     // }
     console.log(schemaPassing, `schemaPassing`)
+    console.log(generalDetails, "generalDetails")
 
     const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
@@ -630,6 +631,13 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
   };
 
   function onSubmit(e: any) {
+    if(generalDetails.dob){
+      console.log(generalDetails, "generalDetailsindideIf")
+      generalDetails.dobInEpoch=moment(
+        generalDetails.dob
+        ).unix()
+    }
+    console.log(generalDetails,"generalDetailsoutsideofIf")
     let fdeFeedback = []
     let consentFormUrl = []
     if (!validateIdentificationNumber) {
@@ -644,6 +652,7 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
         return;
       }
     }
+    console.log(generalDetails?.dobInEpoch ,e.dobInEpoch,'validation for dob in alert' )
    if(!(e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch) || !(ageYear || ageMonth || ageDay))
     {
       console.log("e.dob",e.dob, e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch);
@@ -2927,6 +2936,7 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
   }
 console.log(dateValue,birthDate,'datesd in global')
 
+console.log(generalDetails, "generalDetails")
   const babyDobOnChange=(e)=>{
     console.log(birthDate,dateValue,'values from baby dob')
     if(router?.query?.prismUHId){
@@ -3939,7 +3949,7 @@ console.log(dateValue,birthDate,'datesd in global')
                               min="01-01-2020"
                               max= "01-01-2100" 
                               // max={new Date().toISOString().split("T")[0]}
-                              onChangeCapture={(e) => babyDobOnChange(e)}
+                              onChange={(e) => babyDobOnChange(e)}
                               value={field.value || birthDate ? birthDate: dateValue }  
                               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               />
