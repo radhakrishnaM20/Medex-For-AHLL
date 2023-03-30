@@ -10,128 +10,33 @@ import Loader from "../Billing/Loader";
 import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
 import { PaperClipIcon } from "@heroicons/react/outline";
+import ReactToPrint from "react-to-print";
 
 function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
-  const conductionStatus = [
-    "Patient Arrived",
-    "Conduction completed",
-    "Scheduled for transcriptionist",
-    "Report in Progress",
-    "Report Completed",
-    "Validated",
-  ];
-  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
-  const [loading, setLoading] = useState(false);
 
+
+  const [loading, setLoading] = useState(false);
   const [templateModal, setTemplateModal] = useState(false);
   const [templateInfo, setTemplateInfo] = useState("");
+  const printAll = () => {
+    // printArray();
 
-  const [showDocumentDiv, setShowDocumentDiv] = useState(false);
-  const [uploadedDocuments, setUploadedDocuments] = useState([]);
-  const [uploadedImage, setUploadedImage] = useState([]);
+    const printContents = document.getElementById("printAllBarcodes").innerHTML;
+    // alert(JSON.stringify(printContents));
+    console.log(printContents, "printContents");
+    // const originalContents = document.body.innerHTML;
+    document.body.innerHTML = printContents;
+    window.print();
+    // document.body.innerHTML = originalContents;
 
-  const [showImageUpload, setShowImageUpload] = useState(false);
-  const [imgName, setImgName] = useState("");
-  const [docName, setDocName] = useState("");
-
-  const selectingTemplate = async (e: any) => {
-    setTemplateModal(true);
-    console.log(e.target.value, "template option");
-    setLoading(true);
-    setTemplateInfo("")
-    let filter: any = {};
-    filter["templateId"] = e.target.value;
-    filter["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-    const template = await ordersService.getTemplatesByTemplateId(filter);
-    console.log(template, "templateeee");
-    setTemplateInfo(template?.data?.templates);
-
-    setLoading(false);
-  };
-console.log(templateInfo,`templateInfo123`)
-  const changeStatus = (e: any) => {
-    console.log(e, `changeStatus`);
-    apiBody.status = e;
-    setApiBody(apiBody);
   };
 
-  const uploadImg = async (event: any) => {
-    setLoading(true);
-    const file = event.target.files;
-    let reader = new FileReader();
-    reader.readAsDataURL(file[0]);
-    reader.onload = (e) => {
-      const imageData = { file: e.target?.result };
-      //   setGenericDocs(imageData);
-    };
-    console.log(file[0], "fileee");
+  let template =  "<!DOCTYPE html>" +`${apiBody?.templateInfo?.templateContent}`+ "</html"
 
-    const formData = new FormData();
-    formData.append("file", file[0]);
-    const photoid = nanoid();
-    const data = {
-      photoid: photoid,
-      thumbnailWidth: 65,
-      thumbnailHeight: 65,
-      file: formData,
-    };
-    const uploadResult = await blobService.uploadBlob(data);
-    const result = JSON.parse(JSON.stringify(uploadResult));
-    console.log(result.data.data, `blobyrll`);
-
-    uploadedImage.push({
-      url: result?.data?.data?.blobUrl,
-      documentName: result?.data?.data?.extraInfo?.fileOriginalName,
-    });
-
-    setUploadedImage(uploadedImage);
-    console.log(uploadedImage, `Uploaded Img`);
-    setLoading(false);
-  };
-
-  const uploadDoc = async (event: any) => {
-    setLoading(true);
-    const file = event.target.files;
-    let reader = new FileReader();
-    reader.readAsDataURL(file[0]);
-    reader.onload = (e) => {
-      const imageData = { file: e.target?.result };
-      //   setGenericDocs(imageData);
-    };
-    console.log(file[0], "fileee");
-
-    const formData = new FormData();
-    formData.append("file", file[0]);
-    const photoid = nanoid();
-    const data = {
-      photoid: photoid,
-      thumbnailWidth: 65,
-      thumbnailHeight: 65,
-      file: formData,
-    };
-    const uploadResult = await blobService.uploadBlob(data);
-    const result = JSON.parse(JSON.stringify(uploadResult));
-    console.log(result.data.data, `blobyrll`);
-
-    uploadedDocuments.push({
-      url: result?.data?.data?.blobUrl,
-      documentName: result?.data?.data?.extraInfo?.fileOriginalName,
-    });
-
-    setUploadedDocuments(uploadedDocuments);
-    console.log(uploadedDocuments, `Uploaded Doc`);
-    setLoading(false);
-  };
-
-  const imgNames = (e: any) => {
-    setImgName(e.target.value);
-  };
-
-  const docNames = (e: any) => {
-    setDocName(e.target.value);
-  };
+  console.log(template,`apiBody?.templateInfo?.templateContent`)
 
   const editPreview = () => {
+    console.log(apiBody, `EditEditEdit`)
     setTemplateModal(true);
     setLoading(true);
     setTemplateInfo(apiBody?.templateInfo?.templateContent);
@@ -139,7 +44,29 @@ console.log(templateInfo,`templateInfo123`)
 
   }
   return (
-    <div>
+
+
+    <div >
+      <div>
+        <button
+          type="button"
+          // onClick={createOrder}
+          onClick={printAll}
+          className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+        >
+          Print Barcodes
+        </button>
+        <div id="printAllBarcodes" className="hidden">
+          <iframe
+            id="report"
+            frameBorder="0"
+            className="h-screen w-full"
+            allowFullScreen
+            srcDoc={template}
+            src=""
+          ></iframe>
+        </div>
+      </div>
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
         <div className="py-2 align-middle sm:px-6 lg:px-8">
           <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
@@ -204,7 +131,7 @@ console.log(templateInfo,`templateInfo123`)
                     {radiologyData?.testName}
                   </td>
                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
-                    Edit
+                    <button onClick={editPreview}>Edit</button>
                   </td>
                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
                     Print
@@ -215,17 +142,17 @@ console.log(templateInfo,`templateInfo123`)
                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
                     Add
                   </td>
-                  
 
-                  
+
+
                 </tr>
               </tbody>
             </table>
           </div>
 
-    
+
         </div>
-  
+
       </div>
 
       <TemplatesModal
