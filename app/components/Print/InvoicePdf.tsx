@@ -578,10 +578,10 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                             (item?.priceAfterDiscount
                               ? item?.price - item?.priceAfterDiscount
                               : item?.price - item?.price)
-                          : Math.round(item?.unitPrice * item?.quantity) -
+                          : (item?.unitPrice * item?.quantity) -
                           (item?.priceAfterDiscount
                             ? item?.price - item?.priceAfterDiscount
-                            : item?.price - item?.price) + ".00" || "--"}
+                            : item?.price - item?.price) + ".00" || "0.00"}
                       </td>
                     }
                     {ordersData?.orderType ===
@@ -603,7 +603,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                       {" "}
                       {isFloat(item?.taxAfterDiscount) || isFloat(item?.taxAmount)
                         ? (Math.round(item?.taxAfterDiscount) || Math.round(item?.taxAmount))
-                        : ((Math.round(item?.taxAfterDiscount) > 0 || Math.round(item?.taxAmount) > 0) ? (Math.round(item?.taxAfterDiscount) + ".00"|| Math.round(item?.taxAmount)) + " .00" : "0.00")}
+                        : (((item?.taxAfterDiscount) > 0 || (item?.taxAmount) > 0) ? (Math.round(item?.taxAfterDiscount) + ".00" || Math.round(item?.taxAmount)+ ".00")  : "0.00")}
                     </td>
                     {/* {item?.taxGroup?.taxes?.map((taxItem: any, index: number) => (
                        <td className="text-right text-s font-serif">
@@ -735,7 +735,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                       <div className="pl-4 text-xs font-serif text-left">
                         {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
                       </div>
-                      <div className="pl-12 w-36  text-xs font-serif text-left ">
+                      <div className="pl-12 w-36  break-all text-xs font-serif text-left ">
                         {data?.paymentMethod ? data?.paymentMethod : "--"}
                       </div>
                       <div className=" pl-2 text-xs font-serif text-right">
