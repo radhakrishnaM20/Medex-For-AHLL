@@ -138,6 +138,8 @@ console.log(templateInfo,`templateInfo123`)
     setLoading(false);
 
   }
+
+  console.log(radiologyData,"radiology data")
   return (
     <div>
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
@@ -183,12 +185,7 @@ console.log(templateInfo,`templateInfo123`)
                   >
                     Delete
                   </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Add
-                  </th>
+                
                 </tr>
               </thead>
               <tbody className="bg-onPrimary divide-y divide-gray-200">
@@ -212,9 +209,7 @@ console.log(templateInfo,`templateInfo123`)
                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
                     Delete
                   </td>
-                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
-                    Add
-                  </td>
+                  
                   
 
                   

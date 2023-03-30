@@ -177,6 +177,13 @@ const navigation = [
     current: false,
     value: "cariologyDashboard",
   },
+  {
+    name:"SignOff Reports",
+    href:"/Radiology/signOffReports",
+    icon: UserGroupIcon,
+    current:false,
+    value:"sign_off_reports",
+  },
   // {
   //   name: "Reports",
   //   href: "/reports/ahllservicetypereports",

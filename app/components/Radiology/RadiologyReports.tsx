@@ -104,6 +104,7 @@ function RadiologyReports() {
     filters["facilityId"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     filters["serviceType"] = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
+    filters["status"]= "Report Completed";
 
     const getCollection = await radiologyService.getDiagnosisItems(filters);
     console.log(getCollection?.data?.diadnosisItems, "getCollection");
