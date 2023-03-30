@@ -1,0 +1,85 @@
+import React, { useEffect, useState } from 'react'
+import radiologyService from '../../services/radiology.service'
+import ActionCentre from './ActionCentre'
+import CustomerInfo from './CustomerInfo'
+import TestInfo from './TestInfo'
+import router from "next/router"
+import { useAppSelector } from '../../redux/hooks'
+import ordersService from '../../services/orders.service'
+import ReportsInfo from './ReportsInfo'
+
+function Reports() {
+  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
+  const facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId
+
+  const [radiologyData, setRadiologyData] = useState<any>();
+  const [templatesList, setTemplatesList] = useState({});
+  const [apiBody, setApiBody] = useState(
+    {
+      diagnosisId : router?.query?.diagnosisId,
+      facilityId:facilityId,
+      status: "",
+      templateInfo: {
+        templateId: "",
+        templateContent: "",
+      },
+      conductedInfo: {
+        conductedByName: "",
+        conductedAt: "",
+        conductedById:""
+
+      },
+      reportDocuments: []
+    }
+  )
+
+
+  const getDiagnosisItems = async (diagnosisId: any) => {
+    let filters: any = {}
+    filters["diagnosisId"] = router?.query?.diagnosisId
+    filters["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    const getData = await radiologyService.getDiagnosisItems(filters)
+    console.log(getData?.data?.diadnosisItems, 'get data for radiology')
+    getData?.data?.diadnosisItems.map((res: any) => {
+      if (res?.diagnosisId === router?.query?.diagnosisId) {
+        setRadiologyData(res)
+      }
+    }
+
+    )
+    let templateFilter: any = {}
+    if (getData?.data?.diadnosisItems) {
+      templateFilter['testId'] = getData?.data?.diadnosisItems?.[0]?.testId
+      templateFilter["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      const templates = await ordersService.getTemplatesByTest(templateFilter)
+      console.log(templates?.data?.templateAssign?.[0], `templatestemplates`)
+      setTemplatesList(templates?.data?.templateAssign?.[0]);
+    }
+
+
+  }
+  
+
+  useEffect(() => {
+    getDiagnosisItems(router?.query?.diagnosisId)
+
+
+  }, [router?.query?.diagnosisId, loggedInUser])
+  return (
+    <div>
+      <CustomerInfo radiologyData={radiologyData} />
+      <ReportsInfo
+        radiologyData={radiologyData}
+        templatesList={templatesList}
+        apiBody={apiBody}
+        setApiBody={setApiBody} />
+      <ActionCentre
+        radiologyData={radiologyData}
+        apiBody={apiBody}
+        setApiBody={setApiBody}
+      />
+    </div>
+  )
+}
+
+export default Reports

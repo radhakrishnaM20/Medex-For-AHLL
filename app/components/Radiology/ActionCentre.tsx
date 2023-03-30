@@ -7,15 +7,19 @@ import { Combobox } from "@headlessui/react";
 import { ahllServiceTypes } from "../../models/MedexOrder";
 import moment from "moment";
 import radiologyService from "../../services/radiology.service";
+import { useAppSelector } from "../../redux/hooks";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
+
 function ActionCentre({ radiologyData,apiBody ,setApiBody}: any) {
   console.log(radiologyData, 'datin test info')
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
-
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
   const getConsultationRateCards = async (searchText: any) => {
     console.log("searchTextsearchText", searchText)
     const getRateCards = await iamService.getPreferenceByPreferenceType(
@@ -32,6 +36,9 @@ function ActionCentre({ radiologyData,apiBody ,setApiBody}: any) {
           ? passingRateCards + "," + id?.rateCardId
           : id?.rateCardId;
     });
+
+
+  
 
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,
@@ -51,6 +58,7 @@ function ActionCentre({ radiologyData,apiBody ,setApiBody}: any) {
   const postDiagnosisData = async() =>{
     apiBody.conductedInfo.conductedAt = moment().unix()
     console.log(apiBody,`apiBodypost`)
+    apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId
     const postData = await radiologyService.updateDiagnosisItems(apiBody)
     console.log(postData,`postDatapostData`)
   }
