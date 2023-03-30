@@ -256,6 +256,9 @@ export default function MedexUid() {
     if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
       employerInfo = medexUser?.employerInfo;
     }
+    console.log("medexUsermedexUser3344", medexUser)
+
+    
     // console.log(medexUser?.employerInfo?.employerId !== null || medexUser?.employerInfo?.employerId !== undefined || medexUser?.employerInfo?.employerId !== "" , "emp id check")
     medexUser?.employerInfo?.employerId !== null ||
       medexUser?.employerInfo?.employerId !== undefined ||
@@ -266,7 +269,7 @@ export default function MedexUid() {
       patientId: AppUserId,
       patientDetails: [
         {
-          patientName: MName ? PTitle + " " + FName + " " + MName + " " + LName : PTitle + " " + FName + " " + LName,
+          patientName: "",
           mobileNo: Mnumber,
           emailId: Emailid,
           dobInEpoch: Dob,
@@ -288,6 +291,16 @@ export default function MedexUid() {
         registrationFeeStatus: registrationInfo?.registrationFeeStatus,
       },
     };
+    billingObject.patientDetails.map((details: any) =>{
+      if (PTitle === "Baby" && (FName === "" || FName === undefined ) ){
+        details.patientName = `Baby of ${name}`
+      }
+      else{
+        details.patientName =  MName ? (PTitle + " " + FName + " " + MName + " " + LName) : PTitle + " " + FName + " " + LName
+      }
+    })
+    
+   
     if (flowName === MedexOrderType.LEADS) {
       Router.push({
         pathname: "/leads/createLead",
@@ -663,7 +676,8 @@ export default function MedexUid() {
                     (MName ? MName : "") +
                     " " +
                     LName
-                    :"Baby Of "+ name}
+                    :
+                    "Baby Of "+ name}
                 </dd>
                 <div className="relative flex items-start grid grid-cols-6">
                   {console.log(
