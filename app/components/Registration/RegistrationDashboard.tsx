@@ -3940,7 +3940,7 @@ console.log(dateValue,birthDate,'datesd in global')
                               max= "01-01-2100" 
                               // max={new Date().toISOString().split("T")[0]}
                               onChangeCapture={(e) => babyDobOnChange(e)}
-                                 value={birthDate ? birthDate: dateValue}
+                              value={field.value || birthDate ? birthDate: dateValue }  
                               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               />
                             )}
