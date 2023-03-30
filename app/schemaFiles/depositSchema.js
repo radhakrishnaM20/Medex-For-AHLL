@@ -97,7 +97,10 @@ const cancellationInfo = {
 }
 
 export const lineItemsSchema = {
-
+  aggrementInfo:{
+    aggrementId:"",
+    aggrementName:""
+  },
   itemId: "",
   itemName: "",
   itemCode: "",
@@ -112,6 +115,11 @@ export const lineItemsSchema = {
   isConsentRequired: "",
   quantity: 0,
   maxCustomPrice: 0,
+  samplTypeInfo:"",
+  rateCardInfo:{
+    rateCardId:"",
+    rateCardName:""
+  },
   group: {
     groupId: "",
     groupName: "",
@@ -155,7 +163,14 @@ export const lineItemsSchema = {
   totalAfterDiscount: 0,
   cancellationInfo: cancellationInfo,
   consumedQuantity: 0,
-  cancelledQuantity: 0
+  cancelledQuantity: 0,
+  inclusions:[],
+  statusLog:[],
+  sponsorshipAmount:0,
+  taxGroupInfo:{
+    taxGroupId:"",
+    taxGroupName:""
+  }
 }
 
 

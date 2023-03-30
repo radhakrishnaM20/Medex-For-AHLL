@@ -8,7 +8,7 @@ export default function BillTotal({
   setApiSchemaData,
   tableItemData,
   selectedOrderItems,
-
+convertedInfo
 
 }: any) {
 
@@ -212,7 +212,7 @@ export default function BillTotal({
             </dd>
           </div>
 
-          {isDepositToOrder && selectedOrderItems?.length ?
+          { convertedInfo?.length && tableItemData?.[0]?.itemType===Sku_Type?.ITEM ?
             <div className="px-4 py-5 sm:p-6">
               <dt className="text-base font-normal text-gray-900">
                 Consuming Deposit Amount
@@ -222,16 +222,8 @@ export default function BillTotal({
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
-                  {selectedOrderItems?.[0]?.netValue}
-                  {/* {apiSchemaData?.[0]?.price} */}
-
-                  {/* {inclAmt > 0 
-                ? Math.round(inclAmt)
-                : totalBillAmount
-                ? Math.round(totalBillAmount)
-                : tableItemData?.[0]?.netValue} */}
-                  {console.log("for total amount", tableItemData?.[0]?.netValue)}
-
+                  {convertedInfo?.[0]?.netValue}
+                  {console.log("for total amount", convertedInfo?.[0]?.netValue)}
                 </div>
               </dd>
             </div>

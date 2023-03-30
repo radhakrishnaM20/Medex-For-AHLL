@@ -16,6 +16,10 @@ import BillSponsorInfo from "../Billing/BillSponsorInfo";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import checkoutService from "../../services/checkout.service";
+import { Sku_Type } from "../../models/MedexSku";
+import { ordersSchema } from "../../schemaFiles/orders";
+import OrderStatus from "../Billing/OrdersStatus";
+import { MedexOrderStatus } from "../../models/MedexOrder";
 
 export default function CreateDeposit() {
   const [depositDetails, setDepositDetails] = useState([]);
@@ -30,7 +34,7 @@ export default function CreateDeposit() {
   const [selectedOrderItems, setSelectedOrderItems] = useState([]);
   const [emailConfiguration, setEmailConfiguration] = useState({});
   const [convertToOrder, setConvertToOrder] = useState([]);
-
+  const orderSchemaFormat = ordersSchema;
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -114,8 +118,8 @@ export default function CreateDeposit() {
       setEmailConfiguration(await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES))
 
       setApiSchemaData((apiSchemaData) => depositSchemaFormat);
-    }
 
+    }
 
     if (depositId) {
       const medexDeposit: any = await depositservice
@@ -378,7 +382,42 @@ export default function CreateDeposit() {
   console.log(depositId, `depositIddepositId`);
 
   const updateDepositToOrder = async (idx:any) => {
-    alert(`Action firing....${idx}`);
+    if(convertToOrder?.length===0){
+      alert(`Action firing....${idx}`);
+    }
+    else{
+      orderSchemaFormat.clientId=depositSchemaFormat?.clientId;
+      orderSchemaFormat.status=MedexOrderStatus?.CLOSED;
+      orderSchemaFormat.customerInfo=depositSchemaFormat?.customerInfo;
+      orderSchemaFormat.facilityInfo=depositSchemaFormat?.facilityInfo;
+      orderSchemaFormat.employerInfo=depositSchemaFormat?.employerInfo;
+      orderSchemaFormat.referralInfo=depositSchemaFormat?.referralInfo;
+      orderSchemaFormat.agreementInfo=depositSchemaFormat?.agreementInfo;
+      orderSchemaFormat.lineItems=convertToOrder;
+      orderSchemaFormat.totalAmount=depositSchemaFormat?.totalAmount;
+      orderSchemaFormat.employerToPay=0;
+      orderSchemaFormat.customerToPay=depositSchemaFormat?.totalAmount;
+      orderSchemaFormat.amountPaid=depositSchemaFormat?.amountPaid;
+      orderSchemaFormat.openInfo=depositSchemaFormat?.openInfo;
+      orderSchemaFormat.sponsorInfo=depositSchemaFormat?.sponsorInfo;
+      orderSchemaFormat.orderType=depositSchemaFormat?.orderType;
+      orderSchemaFormat.supportedDocuments=depositSchemaFormat?.supportedDocuments;
+      orderSchemaFormat.totalAfterDiscount=depositSchemaFormat?.totalAfterDiscount;
+      
+      
+      if(tableItemData?.[0]?.itemType===Sku_Type?.ITEM){
+        if(apiSchemaData?.paidAmount<convertToOrder?.[0]?.netValue){
+          setTitleDatavalue("Available Amount Is Less Then Service Amount");
+          setOpen(true);
+          return;
+        }
+        else{
+          
+
+        }
+      }
+    }
+    
   }
 
   return (

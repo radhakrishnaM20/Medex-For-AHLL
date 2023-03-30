@@ -237,15 +237,19 @@ const ItemsList = ({
           lineItemSchemaFormat.departmentInfo = tableItemData?.[j]?.departmentInfo;
           lineItemSchemaFormat.taxAmount = tableItemData?.[j]?.taxAmount;
           lineItemSchemaFormat.taxGroup = tableItemData?.[j]?.taxGroup;
+          lineItemSchemaFormat.taxGroupInfo = tableItemData?.[j]?.taxGroupInfo;
           lineItemSchemaFormat.taxAfterDiscount = tableItemData?.[j]?.taxAmount;
           lineItemSchemaFormat.netValue = tableItemData?.[j]?.netValue;
           lineItemSchemaFormat.totalAfterDiscount = tableItemData?.[j]?.netValue;
           lineItemSchemaFormat.cancellationInfo = tableItemData?.[j]?.cancellationInfo;
           lineItemSchemaFormat.consumedQuantity = tableItemData?.[j]?.consumedQuantity;
           lineItemSchemaFormat.cancelledQuantity = tableItemData?.[j]?.cancelledQuantity;
+          lineItemSchemaFormat.aggrementInfo = tableItemData?.[j]?.aggrementInfo;
+          lineItemSchemaFormat.sponsorshipAmount = tableItemData?.[j]?.sponsorshipAmount;
+          lineItemSchemaFormat.inclusions = tableItemData?.[j]?.inclusions;
+          lineItemSchemaFormat.rateCardInfo = tableItemData?.[j]?.rateCardInfo;
           selectedOrderItems.push(lineItemSchemaFormat);
         }
-
       }
       else if (tableItemData?.[j]?.itemType === Sku_Type?.PACKAGE) {
         const objExist = selectedOrderItems?.filter((items: any) => tableItemData?.some((itemData: any) => items?.itemId === itemData?.itemId));
@@ -276,12 +280,18 @@ const ItemsList = ({
             lineItemSchemaFormat.departmentInfo = tableItemData?.[j]?.inclusions?.[k]?.departmentInfo;
             lineItemSchemaFormat.taxAmount = tableItemData?.[j]?.inclusions?.[k]?.taxAmount;
             lineItemSchemaFormat.taxGroup = tableItemData?.[j]?.inclusions?.[k]?.taxGroup;
+            lineItemSchemaFormat.taxGroupInfo = tableItemData?.[j]?.inclusions?.[k]?.taxGroupInfo;
             lineItemSchemaFormat.taxAfterDiscount = tableItemData?.[j]?.inclusions?.[k]?.taxAmount;
             lineItemSchemaFormat.netValue = tableItemData?.[j]?.inclusions?.[k]?.netValue;
             lineItemSchemaFormat.totalAfterDiscount = tableItemData?.[j]?.inclusions?.[k]?.netValue;
             lineItemSchemaFormat.cancellationInfo = tableItemData?.[j]?.inclusions?.[k]?.cancellationInfo;
             lineItemSchemaFormat.consumedQuantity = tableItemData?.[j]?.inclusions?.[k]?.consumedQuantity;
             lineItemSchemaFormat.cancelledQuantity = tableItemData?.[j]?.inclusions?.[k]?.cancelledQuantity;
+            lineItemSchemaFormat.aggrementInfo = tableItemData?.[j]?.inclusions?.[k]?.aggrementInfo;
+            lineItemSchemaFormat.sponsorshipAmount = tableItemData?.[j]?.inclusions?.[k]?.sponsorshipAmount;
+            lineItemSchemaFormat.inclusions = tableItemData?.[j]?.inclusions?.[k]?.inclusions;
+            lineItemSchemaFormat.rateCardInfo = tableItemData?.[j]?.inclusions?.[k]?.rateCardInfo;
+
             selectedOrderItems.push(lineItemSchemaFormat);
           }
         }
@@ -379,7 +389,7 @@ const ItemsList = ({
       lineItemSchemaFormat.price = content?.price;
       lineItemSchemaFormat.isCombinedTest = content?.isCombinedTest;
       lineItemSchemaFormat.isConsentRequired = content?.isConsentRequired;
-      lineItemSchemaFormat.quantity = content?.quantity;
+      lineItemSchemaFormat.quantity = 1;
       lineItemSchemaFormat.maxCustomPrice = content?.maxCustomPrice;
       lineItemSchemaFormat.group = content?.group;
       lineItemSchemaFormat.subGroup = content?.subGroup;
@@ -397,10 +407,9 @@ const ItemsList = ({
     } else {
       convertToOrder.splice(idx, 1);
     }
-    setConvertToOrder(() => convertToOrder)
-
+    setConvertToOrder(()=>[...convertToOrder]);
   }
-
+console.log(convertToOrder,"convertToOrder");
   return (
     <>
       <div className="flex flex-col border p-4">
