@@ -104,6 +104,14 @@ const actions = [
     value: "radiologyReports",
   },
   {
+    icon:CashIcon,
+    name: "Completed Reports",
+    href: "/Radiology/completedReports",
+    iconForeground: "text-sky-700",
+    iconBackground: "bg-sky-50",
+    value: "completedReports",
+  },
+  {
     icon: ReceiptRefundIcon,
     name: "Cardiology Dashboard",
     href: "/cardiology/cardiologyDashboard",

@@ -104,7 +104,7 @@ function SignOffReports() {
     filters["facilityId"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     filters["serviceType"] = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
-    filters["status"]= "Report Completed"; 
+    filters["status"]= "Validated"; 
     
 
 
@@ -357,14 +357,7 @@ function SignOffReports() {
               Sign Off
             </button>
           </div>
-          <div className="px-4 py-2">
-            <button
-              onClick={() => signOffUpdate()}
-              className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-            >
-             Revert Sign Off
-            </button>
-          </div>
+        
           </div>
          
         </div>

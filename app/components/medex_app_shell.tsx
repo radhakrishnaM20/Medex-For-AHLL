@@ -184,6 +184,13 @@ const navigation = [
     current:false,
     value:"sign_off_reports",
   },
+  {
+    name:"Completed Reports",
+    href:"/Radiology/completedReports",
+    icon: CashIcon,
+    current:false,
+    value:"completedReports",
+  },
   // {
   //   name: "Reports",
   //   href: "/reports/ahllservicetypereports",

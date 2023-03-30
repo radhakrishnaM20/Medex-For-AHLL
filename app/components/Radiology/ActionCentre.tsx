@@ -75,6 +75,10 @@ function ActionCentre({ radiologyData,apiBody ,setApiBody}: any) {
     router.query.diagnosisId = diagnosisId;
     router.push(`./reports?diagnosisId=${diagnosisId}`);
   };
+  const routeToTests = (diagnosisId: any) => {
+    router.query.diagnosisId = diagnosisId;
+    router.push(`./radiology?diagnosisId=${diagnosisId}`);
+  };
 
 
   return (
@@ -206,10 +210,12 @@ onClick={() => routeToReports(radiologyData?.diagnosisId)}
 <p className=" mt-2 px-3">|</p>
 }
 
-          <div className="mt-2 flex ">
+          <div className="mt-2 flex "
+          onClick={() => routeToTests(radiologyData?.diagnosisId)}
+          >
             <a className="text-blue-500 cursor-pointer "
             
-            href = "/Radiology/radiologyReports"
+            
             >
               Radiology Report List
             </a>
