@@ -12,7 +12,8 @@ import blobService from "../../services/blob.service";
 import { PaperClipIcon } from "@heroicons/react/outline";
 // import AddDocumentModal from "./addDocumentModal";
 
-function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
+function TestInfo({ radiologyData, templatesList, apiBody, setApiBody, 
+  changeStatus, uploadedDocuments, setUploadedDocuments, setUploadedImage, uploadedImage}: any) {
   const conductionStatus = [
     "Patient Arrived",
     "Conduction completed",
@@ -29,12 +30,13 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
   const [templateInfo, setTemplateInfo] = useState("");
 
   const [showDocumentDiv, setShowDocumentDiv] = useState(false);
-  const [uploadedDocuments, setUploadedDocuments] = useState([]);
-  const [uploadedImage, setUploadedImage] = useState([]);
-
   const [showImageUpload, setShowImageUpload] = useState(false);
+
+
   const [imgName, setImgName] = useState("");
   const [docName, setDocName] = useState("");
+
+  console.log("showDocumentDivshowDocument", showDocumentDiv || apiBody?.reportDocuments?.length > 0)
 
   const selectingTemplate = async (e: any) => {
     setTemplateModal(true);
@@ -51,13 +53,12 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
     setLoading(false);
   };
   console.log(templateInfo, `templateInfo123`);
-  const changeStatus = (e: any) => {
-    console.log(e, `changeStatus`);
-    apiBody.status = e;
-    setApiBody(apiBody);
-  };
+ 
 
   const uploadImg = async (event: any) => {
+    if (apiBody?.reportImages?.length > 0 ) {
+      uploadedImage = apiBody?.reportImages
+    }
     setLoading(true);
     const file = event.target.files;
     let reader = new FileReader();
@@ -83,7 +84,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
 
     uploadedImage.push({
       url: result?.data?.data?.blobUrl,
-      documentName: imgName,
+      documentName: imgName ? imgName : result?.data?.data?.extraInfo?.fileOriginalName ,
     });
 
     setImgName("")
@@ -93,6 +94,11 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
   };
 
   const uploadDoc = async (event: any) => {
+
+    if (apiBody?.reportDocuments?.length > 0 ) {
+      uploadedDocuments = apiBody?.reportDocuments
+    }
+
     setLoading(true);
     const file = event.target.files;
     let reader = new FileReader();
@@ -118,11 +124,12 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
 
     uploadedDocuments.push({
       url: result?.data?.data?.blobUrl,
-      documentName: docName,
+      documentName: docName ? docName : result?.data?.data?.extraInfo?.fileOriginalName,
     });
 
     setDocName("");
     setUploadedDocuments(uploadedDocuments);
+    // apiBody.uploadedDocuments.push(uploadedDocuments)
     console.log(uploadedDocuments, `Uploaded Doc`);
     setLoading(false);
   };
@@ -236,13 +243,15 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
                       name=""
                       id=""
                       className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
+                      defaultValue={apiBody?.status}
+                      // value = {apiBody?.status}
                       onChange={(e) => changeStatus(e.target.value)}
                     >
-                      <option value="" hidden>
-                        {radiologyData?.status}
+                      <option value = {apiBody?.status} hidden>
+                        {apiBody?.status}
                       </option>
                       {conductionStatus?.map((status: any) => (
-                        <option>{status}</option>
+                        <option value = {status}>{status}</option>
                       ))}
                     </select>
                   </td>
@@ -280,7 +289,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
             </div>
           </div>
         </div>
-        {showDocumentDiv ? (
+        {showDocumentDiv || apiBody?.reportDocuments?.length > 0 ? (
           <div className="flex  col-span-4 relative p-4 border-b border-gray-200">
             <div className="px-2">
               <input
@@ -384,7 +393,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
             </div>
           </div>
         ) : null}
-        {showImageUpload ? (
+        {showImageUpload || apiBody?.reportImages?.length > 0 ? (
           <div className="flex col-span-4 relative p-4 border-b border-gray-200">
             <div className="px-2">
               <input
@@ -396,8 +405,6 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
                 className="max-w-lg ml-4 pl-2 block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
               />
             </div>
-            <div className="pl-12">Upload Images</div>
-
             <div className="px-2 col-span-6 sm:col-span-3 lg:ml-[5rem]">
               {
                 <label className="pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">

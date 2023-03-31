@@ -1,3 +1,4 @@
+//@ts-nocheck
 import React, { useEffect, useState } from "react";
 import { PREFERENCE_TYPES } from "../../constants";
 import iamService from "../../services/iam.service";
@@ -10,14 +11,17 @@ import radiologyService from "../../services/radiology.service";
 import { useAppSelector } from "../../redux/hooks";
 import router from "next/router";
 
+
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
-function ActionCentre({ radiologyData, apiBody, setApiBody }: any) {
+function ActionCentre({ radiologyData, apiBody, setApiBody, changeStatus,
+   isComplete, setIsComplete, isValidated, setIsValidated, 
+   uploadedDocuments, uploadedImage }: any) {
   console.log(radiologyData, "datin test info");
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
-  const loggedInUser: any = useAppSelector(
+    const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
   const getConsultationRateCards = async (searchText: any) => {
@@ -50,14 +54,19 @@ function ActionCentre({ radiologyData, apiBody, setApiBody }: any) {
     console.log("item9865787568", items)
     apiBody.conductedInfo.conductedByName = items?.doctorName
     apiBody.conductedInfo.conductedById = items?.doctorId
+    apiBody.conductedInfo.conductedAt = moment().unix()
     setApiBody(apiBody)
   }
   const postDiagnosisData = async() =>{
-    apiBody.conductedInfo.conductedAt = moment().unix()
+  
+    
     console.log(apiBody,`apiBodypost`)
     apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    apiBody.reportDocuments = uploadedDocuments
+    apiBody.reportImages = uploadedImage
     const postData = await radiologyService.updateDiagnosisItems(apiBody)
-    console.log(postData,`postDatapostData`)
+    console.log(postData,apiBody, `postDatapostData`)
+    setApiBody(apiBody)
   }
   
   const selectingDoctor =  (e: any) => {
@@ -72,6 +81,24 @@ function ActionCentre({ radiologyData, apiBody, setApiBody }: any) {
     router.query.diagnosisId = diagnosisId;
     router.push(`./radiology?diagnosisId=${diagnosisId}`);
   };
+
+  const reportStatusHandler = (event) => {
+    if (event.target.value === "completed"){
+      setIsComplete(!isComplete)
+      setIsValidated(!isValidated)
+      changeStatus("Completed")
+      // apiBody.status = "Completed"
+      // setApiBody(apiBody) 
+    }
+    else if( event.target.value === "validate" ){
+      changeStatus("Validated")
+      setIsValidated(!isValidated)
+      // apiBody.status = "Validated"
+      // setApiBody(apiBody) 
+    }
+    
+    // showStatus()
+  }
 
   return (
     <div>
@@ -200,6 +227,31 @@ function ActionCentre({ radiologyData, apiBody, setApiBody }: any) {
               <a className="text-blue-500 cursor-pointer ">
                 Radiology Report List
               </a>
+            </div>
+          </div>
+          <div>
+            <div>
+            <input 
+            type="checkbox" 
+            className = "mr-1"
+            value = "completed"
+            defaultChecked = {isComplete}
+            checked = {isComplete}
+            onClick = {(e:any) => reportStatusHandler(e)  }
+            />
+            <label> Complete</label>
+            </div>
+            <div>
+            <input 
+            type="checkbox" 
+            className = "mr-1"
+            value = "validate"
+            disabled = {isComplete}
+            defaultChecked = {isValidated}
+            checked = {isValidated}
+            onClick = {(e:any) => reportStatusHandler(e)  }
+            />
+            <label> Validate</label>
             </div>
           </div>
           <div className="mr-6 mb-4">
