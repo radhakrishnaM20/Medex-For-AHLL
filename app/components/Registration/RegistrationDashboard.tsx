@@ -800,7 +800,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       ageDay: ageDay,
       ageMonth: ageMonth,
       ageYear: ageYear,
-      dobInEpoch: dobInEpochFormat>0 ? dobInEpochFormat:generalDetails?.dobInEpoch ? generalDetails?.dobInEpoch: e.dobInEpoch,
+      dobInEpoch: generalDetails?.dobInEpoch ? generalDetails?.dobInEpoch:dobInEpochFormat>0 ? dobInEpochFormat: e.dobInEpoch,
       gender: userGender,
       email: e.emailId,
       dob: generalDetails?.dob?generalDetails?.dob:  e.dob,
@@ -906,7 +906,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log({ schemaData })
     // if(schemaData)
     //post api call
-    // postApiCallForRegistration(schemaPassing);
+    postApiCallForRegistration(schemaPassing);
   }
 
   console.log(docsUrlForInternationalCustomerType, 'docsUrlForInternationalCustomerType')
