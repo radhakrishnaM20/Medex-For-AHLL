@@ -26,7 +26,7 @@ const BillAddItem = ({
   setApiSchemaData,
   tableItemData,
   setTableItemData,
-  
+
 }: any) => {
   const [selectedItem, setSelectedItem] = useState();
   const [skuFilterList, setSkuFilterList] = useState([]);
@@ -211,8 +211,16 @@ const BillAddItem = ({
           subGroup: subGroup,
           departmentInfo: departmentInfo,
           discountInfo: discountInfo,
+          taxGroupInfo: {
+            taxGroupId: items?.sku?.taxGroup?.taxGroupId
+              ? items?.sku?.taxGroup?.taxGroupId
+              : items?.taxGroup?.taxGroupId,
+            taxGroupName: items?.sku?.taxGroup?.taxGroupName
+              ? items?.sku?.taxGroup?.taxGroupName
+              : items?.taxGroup?.taxGroupName,
+          },
           targetFacilityInfo: targetFacilityInfo,
-          serviceType:items?.sku?.serviceType,
+          serviceType: items?.sku?.serviceType,
           remarks: "",
           isCancelled: false,
           taxGroup: {
@@ -226,15 +234,15 @@ const BillAddItem = ({
         tableItemData.push(lineItem);
       }
     }
-    
-     setTableItemData([...tableItemData]);
+
+    setTableItemData([...tableItemData]);
 
     // setTableItemData(()=>tableItemData);
     console.log(tableItemData, "tableItemData while adding");
     setSubFilterData([]);
     setSkuFilterList([]);
     setSearchKey('')
-   
+
     return tableItemData;
   };
 

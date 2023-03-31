@@ -273,8 +273,6 @@ const ItemsList = ({
         const objExist = selectedOrderItems?.filter((items: any) => tableItemData?.some((itemData: any) => items?.itemId === itemData?.itemId));
         if (objExist?.length === 0) {
           for (const obj of tableItemData?.[j]?.inclusions) {
-            //var k = 0; k < tableItemData?.[j]?.inclusions?.length; k++
-            // setSchemaObject(schemaObject);
             const objConsumedQty = ApiData?.convertedInfo?.reduce(function (
               accumulator: any,
               item: any
@@ -290,14 +288,10 @@ const ItemsList = ({
               return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === tableItemData?.[j]?.inclusions?.[k]?.itemId && orderItem?.status === "cancelled")?.length);
             },
               0);
-            //   for (const obj of sourceArray) {
-            //     destinationArray.push(copy(obj));
-            // }
-
+           
             schemaObject.rateCardInfo = obj?.rateCardInfo;
             schemaObject.itemId = obj?.skuId;
             schemaObject.itemName = obj?.skuName;
-
             schemaObject.itemCode = obj?.skuCode;
             schemaObject.itemDescription = obj?.skuDescription;
             schemaObject.itemType = obj?.skuType;
@@ -325,71 +319,15 @@ const ItemsList = ({
             schemaObject.remarks = obj?.remarks;
             schemaObject.sponsorshipAmount = obj?.sponsorshipAmount;
             schemaObject.taxAmount = Math.round(Number(obj?.taxAmount));
-            schemaObject.taxAfterDiscount = Math.round(Number(obj?.taxAmount));
+            schemaObject.taxAfterDiscount =  Math.round(Number(obj?.taxAmount));
             schemaObject.netValue = Math.round(Number(obj?.netValue));
             schemaObject.taxGroup = obj?.taxGroup;
-            schemaObject.totalAfterDiscount = Math.round(Number(obj?.netValue));
+            schemaObject.totalAfterDiscount = Math.round(Number(obj?.skuPrice));
             schemaObject.consumedQuantity = ApiData?.convertedInfo ? objConsumedQty : obj?.consumedQuantity;
             schemaObject.cancelledQuantity = ApiData?.convertedInfo ? objCancelledQty : obj?.cancelledQuantity;
-
             
-            
-            selectedOrderItems.push.apply(schemaObject);
-            setSchemaObject(() => lineItemsSchema);
+            selectedOrderItems.push({...schemaObject});
             console.log(selectedOrderItems, "selectedOrderItems");
-            
-
-            // lineItemSchemaFormat = lineItemsSchema
-            // lineItemSchemaFormat.rateCardInfo.rateCardId = "";
-            // lineItemSchemaFormat.rateCardInfo.rateCardName = "";
-            // lineItemSchemaFormat.itemId = "";
-            // lineItemSchemaFormat.itemName = "";
-            // lineItemSchemaFormat.itemCode = "";
-            // lineItemSchemaFormat.itemDescription = "";
-            // lineItemSchemaFormat.itemType = "";
-            // lineItemSchemaFormat.serviceType = "";
-            // lineItemSchemaFormat.sampleTypeInfo.sampleTypeId = "";
-            // lineItemSchemaFormat.sampleTypeInfo.sampleTypeName = "";
-            // lineItemSchemaFormat.departmentInfo.departmentId = "";
-            // lineItemSchemaFormat.departmentInfo.departmentName = "";
-            // lineItemSchemaFormat.isHomeCollectionApplicable;
-            // lineItemSchemaFormat.isConsentRequired = "";
-            // lineItemSchemaFormat.isCombinedTest = "";
-            // lineItemSchemaFormat.careProviderInfo = "";
-            // lineItemSchemaFormat.status = "";
-            // lineItemSchemaFormat.cancelRequestRaised;
-            // lineItemSchemaFormat.parameters = "";
-            // lineItemSchemaFormat.attachments = "";
-            // lineItemSchemaFormat.inclusions = [];
-            // lineItemSchemaFormat.unitPrice = 0;
-            // lineItemSchemaFormat.quantity = 0;
-            // lineItemSchemaFormat.price = 0;
-
-            // lineItemSchemaFormat.group.groupId = "";
-            // lineItemSchemaFormat.group.groupName = "";
-            // lineItemSchemaFormat.subGroup.subGroupId = "";
-            // lineItemSchemaFormat.subGroup.subGroupName = "";
-            // lineItemSchemaFormat.taxGroupInfo.taxGroupId = "";
-            // lineItemSchemaFormat.taxGroupInfo.taxGroupName = "";
-            // lineItemSchemaFormat.priceAfterDiscount = 0;
-            // lineItemSchemaFormat.discountInfo.discountPercent = 0;
-            // lineItemSchemaFormat.discountInfo.isDiscountApplicable;
-            // lineItemSchemaFormat.targetFacilityInfo.facilityId = "";
-            // lineItemSchemaFormat.targetFacilityInfo.facilityName = "";
-            // lineItemSchemaFormat.remarks = "";
-            //   lineItemSchemaFormat.sponsorshipAmount = 0,
-            //   lineItemSchemaFormat.taxAmount = 0;
-            // lineItemSchemaFormat.taxAfterDiscount = 0;
-            // lineItemSchemaFormat.netValue = 0;
-            // lineItemSchemaFormat.taxGroup.clientId = "";
-            // lineItemSchemaFormat.taxGroup.metaInfo = "";
-            // lineItemSchemaFormat.taxGroup.taxGroupId = "";
-            // lineItemSchemaFormat.taxGroup.taxGroupName = "";
-            // lineItemSchemaFormat.taxGroup.taxes = [];
-            // lineItemSchemaFormat.totalAfterDiscount = 0;
-            // lineItemSchemaFormat.consumedQuantity = 0;
-            // lineItemSchemaFormat.cancelledQuantity = 0;
-
           }
         }
       }
@@ -924,6 +862,7 @@ const ItemsList = ({
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {(Number(contest?.quantity) - Number(contest?.consumedQuantity) === 0) ? 'Service Used' : (
+                              tableItemData?.[0]?.itemType===Sku_Type?.PACKAGE?'---':
                               <input
                                 type="checkbox"
                                 onClick={(e) => {

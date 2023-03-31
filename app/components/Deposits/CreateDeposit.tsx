@@ -268,7 +268,6 @@ export default function CreateDeposit() {
 
   const createPaymentOrder = async () => {
     if (partialAmount > 0) {
-      alert(`${apiSchemaData?.totalAmount}-${partialAmount}`);
       let totalAmount = apiSchemaData?.totalAmount ? Number(apiSchemaData?.totalAmount) : 0;
       let paidAmount = apiSchemaData?.paidAmount ? Number(apiSchemaData?.paidAmount) : 0;
       if (partialAmount > 0 && partialAmount <= (Number(totalAmount) - Number(paidAmount))) {
@@ -385,10 +384,55 @@ export default function CreateDeposit() {
   console.log(depositId, `depositIddepositId`);
 
   const updateDepositToOrder = async (idx: any) => {
-    if (convertToOrder?.length === 0) {
+
+    if (convertToOrder?.length === 0 && tableItemData?.[0]?.itemType===Sku_Type?.ITEM) {
       setAlertMessage("Please Select Atleast One Item");
       setOpen(true);
+      return;
     }
+    else if(tableItemData?.[0]?.itemType===Sku_Type?.PACKAGE){
+      for(const content of selectedOrderItems){
+        let ConvertToOrderFormat = {
+          rateCardInfo: content?.rateCardInfo,
+          itemId: content?.itemId,
+          itemName: content?.itemName,
+          itemCode: content?.itemCode,
+          itemDescription: content?.itemDescription,
+          itemType: content?.itemType,
+          serviceType: content?.serviceType,
+          sampleTypeInfo: content?.sampleTypeInfo,
+          departmentInfo: content?.departmentInfo,
+          isHomeCollectionApplicable: content?.isHomeCollectionApplicable,
+          isConsentRequired: content?.isConsentRequired,
+          isCombinedTest: content?.isCombinedTest,
+          careProviderInfo: content?.careProviderInfo,
+          status: 'created',
+          cancelRequestRaised: false,
+          parameters: content?.parameters,
+          attachments: content?.attachments,
+          inclusions: content?.inclusions,
+          unitPrice: content?.unitPrice,
+          quantity: 1,
+          price: Math.round(Number(content?.price)),
+          group: content?.group,
+          subGroup: content?.subGroup,
+          taxGroupInfo: content?.taxGroupInfo,
+          priceAfterDiscount: content?.priceAfterDiscount,
+          discountInfo: content?.discountInfo,
+          targetFacilityInfo: content?.targetFacilityInfo,
+          remarks: content?.remarks,
+          sponsorshipAmount: content?.sponsorshipAmount,
+          taxAmount: Math.round(Number(content?.taxAmount)),
+          taxAfterDiscount: Math.round(Number(content?.taxAmount)),
+          netValue: Math.round(Number(content?.netValue)),
+          taxGroup: content?.taxGroup,
+          totalAfterDiscount: Math.round(Number(content?.netValue)),
+        }
+        convertToOrder.push({...ConvertToOrderFormat});
+      }
+    }
+
+    
     else {
       orderSchemaFormat.clientId = depositSchemaFormat?.clientId;
       orderSchemaFormat.status = MedexOrderStatus?.CLOSED;
@@ -431,20 +475,20 @@ export default function CreateDeposit() {
         }
       }
 
-      depositservice.depositToOrder(convertDepositToOrder).then((res) => {
-        let orderId: any = res?.data?.data
-        console.log(res, `ressssssssss`);
-        if (res?.data?.data?.status == "Unsuccessfull") {
-          setTitleDatavalue(res?.data?.data?.message);
-          setOpen(true);
-        } else {
-          console.log(res?.data?.depositToOrder, "api data for route")
-          router.push({
-            pathname: "../billing/retailBill",
-            query: { orderId: orderId },
-          });
-        }
-      });
+      // depositservice.depositToOrder(convertDepositToOrder).then((res) => {
+      //   let orderId: any = res?.data?.data
+      //   console.log(res, `ressssssssss`);
+      //   if (res?.data?.data?.status == "Unsuccessfull") {
+      //     setTitleDatavalue(res?.data?.data?.message);
+      //     setOpen(true);
+      //   } else {
+      //     console.log(res?.data?.depositToOrder, "api data for route")
+      //     router.push({
+      //       pathname: "../billing/retailBill",
+      //       query: { orderId: orderId },
+      //     });
+      //   }
+      // });
     }
 
   }
