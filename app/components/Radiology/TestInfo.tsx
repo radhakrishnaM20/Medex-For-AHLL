@@ -19,6 +19,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
     "Report in Progress",
     "Report Completed",
     "Validated",
+    "Completed",
   ];
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
   const [loading, setLoading] = useState(false);
@@ -38,7 +39,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
     setTemplateModal(true);
     console.log(e.target.value, "template option");
     setLoading(true);
-    setTemplateInfo("")
+    setTemplateInfo("");
     let filter: any = {};
     filter["templateId"] = e.target.value;
     filter["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
@@ -48,7 +49,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
 
     setLoading(false);
   };
-console.log(templateInfo,`templateInfo123`)
+  console.log(templateInfo, `templateInfo123`);
   const changeStatus = (e: any) => {
     console.log(e, `changeStatus`);
     apiBody.status = e;
@@ -136,11 +137,13 @@ console.log(templateInfo,`templateInfo123`)
     setLoading(true);
     setTemplateInfo(apiBody?.templateInfo?.templateContent);
     setLoading(false);
-
-  }
+  };
   return (
-    <div>
-      <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
+    <div className="pt-4">
+      <h1 className="font-bold px-6 py-3 text-left text-xs text-black uppercase tracking-wider">
+        Test Info
+      </h1>
+      <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12 ">
         <div className="py-2 align-middle sm:px-6 lg:px-8">
           <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="w-full p-2 m-1 divide-gray-200">
@@ -221,14 +224,11 @@ console.log(templateInfo,`templateInfo123`)
 
           {/* <div className="relative p-4 right-0 border-b border-gray-200"> */}
           <div className="flex justify-end  p-4 border-b border-gray-200">
-            {apiBody?.templateInfo?.templateContent ?
+            {apiBody?.templateInfo?.templateContent ? (
               <div className="px-16 mt-4">
-                <button
-                onClick={editPreview}
-                >edit/preview
-                </button> 
+                <button onClick={editPreview}>edit/preview</button>
               </div>
-              : null}
+            ) : null}
             <div>
               <select
                 name=""
@@ -246,7 +246,6 @@ console.log(templateInfo,`templateInfo123`)
                 ))}
               </select>
             </div>
-
           </div>
         </div>
         {showDocumentDiv ? (
@@ -276,20 +275,20 @@ console.log(templateInfo,`templateInfo123`)
               <div className="sm:col-span-2 py-4">
                 {uploadedDocuments
                   ? uploadedDocuments?.map((docs: any) => (
-                    <div className="flex py-2">
-                      <PaperClipIcon
-                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                        aria-hidden="true"
-                      />
-                      <a
-                        href={docs?.url}
-                        className="underline text-blue-800"
-                        target="_blank"
-                      >
-                        {docs?.documentName}
-                      </a>
-                    </div>
-                  ))
+                      <div className="flex py-2">
+                        <PaperClipIcon
+                          className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                          aria-hidden="true"
+                        />
+                        <a
+                          href={docs?.url}
+                          className="underline text-blue-800"
+                          target="_blank"
+                        >
+                          {docs?.documentName}
+                        </a>
+                      </div>
+                    ))
                   : null}
               </div>
             </div>
@@ -357,20 +356,20 @@ console.log(templateInfo,`templateInfo123`)
               <div className="sm:col-span-2 py-4">
                 {uploadedImage
                   ? uploadedImage?.map((docs: any) => (
-                    <div className="flex py-2">
-                      <PaperClipIcon
-                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                        aria-hidden="true"
-                      />
-                      <a
-                        href={docs?.url}
-                        className="underline text-blue-800"
-                        target="_blank"
-                      >
-                        {docs?.documentName}
-                      </a>
-                    </div>
-                  ))
+                      <div className="flex py-2">
+                        <PaperClipIcon
+                          className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                          aria-hidden="true"
+                        />
+                        <a
+                          href={docs?.url}
+                          className="underline text-blue-800"
+                          target="_blank"
+                        >
+                          {docs?.documentName}
+                        </a>
+                      </div>
+                    ))
                   : null}
               </div>
             </div>
@@ -421,7 +420,6 @@ console.log(templateInfo,`templateInfo123`)
         setApiBody={setApiBody}
         loading={loading}
       ></TemplatesModal>
-
     </div>
   );
 }

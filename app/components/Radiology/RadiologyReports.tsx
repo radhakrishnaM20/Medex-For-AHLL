@@ -84,10 +84,7 @@ function RadiologyReports() {
     paginate(1);
   };
 
-
   console.log(selectedItem, "checkedd");
-
- 
 
   const clearFilter = () => {
     setPatientName("");
@@ -104,6 +101,7 @@ function RadiologyReports() {
     filters["facilityId"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     filters["serviceType"] = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
+    filters["status"] = "Report Completed";
 
     const getCollection = await radiologyService.getDiagnosisItems(filters);
     console.log(getCollection?.data?.diadnosisItems, "getCollection");
@@ -189,7 +187,6 @@ function RadiologyReports() {
             <table className="w-full p-2 m-1 divide-gray-200">
               <thead className="w-full bg-gray-100">
                 <tr className="">
-                  
                   <th
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
@@ -201,13 +198,13 @@ function RadiologyReports() {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    Fulfillment Id
+                    Order Id
                   </th>
                   <th
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    UHID
+                    Mr No
                   </th>
                   <th
                     scope="col"
@@ -248,12 +245,11 @@ function RadiologyReports() {
                     <tr key={idx}>
                       {console.log(item, "item details")}
 
-
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.fulfillmentDisplayId}
+                        {item?.orderInfo?.orderDisplayId}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item.customerInfo?.appUserDisplayId}
@@ -274,7 +270,6 @@ function RadiologyReports() {
                             onClick={() => routeToReports(item?.diagnosisId)}
                             className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible "
                           >
-                          
                             <a
                               href="#"
                               className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
@@ -290,16 +285,13 @@ function RadiologyReports() {
                               </svg>
                             </a>
                           </div>
-                        ) : (
-                        null
-                        )}
+                        ) : null}
                       </td>
                     </tr>
                   ))}
               </tbody>
             </table>
           </div>
-         
         </div>
       </div>
     </div>

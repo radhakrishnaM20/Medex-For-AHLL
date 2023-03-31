@@ -164,7 +164,7 @@ const navigation = [
     value: "radiologyDashboard",
   },
   {
-    name: "Radiology Reports",
+    name: "Manage Reports",
     href: "/Radiology/radiologyReports",
     icon: ShoppingCartIcon,
     current: false,
@@ -176,6 +176,20 @@ const navigation = [
     icon: ReceiptRefundIcon,
     current: false,
     value: "cariologyDashboard",
+  },
+  {
+    name:"SignOff Reports",
+    href:"/Radiology/signOffReports",
+    icon: UserGroupIcon,
+    current:false,
+    value:"sign_off_reports",
+  },
+  {
+    name:"Completed Reports",
+    href:"/Radiology/completedReports",
+    icon: CashIcon,
+    current:false,
+    value:"completedReports",
   },
   // {
   //   name: "Reports",

@@ -2,16 +2,9 @@
 
 import React from "react";
 import { Fragment, useEffect, useState } from "react";
-import AlertMesseages from "../Billing/AlertMesseages";
 import TemplatesModal from "./TemplatesModal";
-import ordersService from "../../services/orders.service";
-import { useAppSelector } from "../../redux/hooks";
-import Loader from "../Billing/Loader";
-import { nanoid } from "nanoid";
-import blobService from "../../services/blob.service";
-import { PaperClipIcon } from "@heroicons/react/outline";
-import ReactToPrint from "react-to-print";
 
+  
 function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
 
 
@@ -41,8 +34,9 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
     setLoading(true);
     setTemplateInfo(apiBody?.templateInfo?.templateContent);
     setLoading(false);
+  };
 
-  }
+  console.log(radiologyData, "radiology data");
   return (
 
 
@@ -67,6 +61,10 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
           ></iframe>
         </div>
       </div>
+    <div className="pt-4">
+      <h1 className="font-bold px-6 py-3 text-left text-xs text-black uppercase tracking-wider">
+        Reports Info:
+      </h1>
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
         <div className="py-2 align-middle sm:px-6 lg:px-8">
           <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
@@ -96,6 +94,13 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
+                    Status
+                  </th>
+
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
                     Test Result
                   </th>
                   <th
@@ -109,12 +114,6 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
                     Delete
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Add
                   </th>
                 </tr>
               </thead>
@@ -130,6 +129,9 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {radiologyData?.testName}
                   </td>
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {radiologyData?.status}
+                  </td>
                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
                     <button onClick={editPreview}>Edit</button>
                   </td>
@@ -139,12 +141,6 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
                     Delete
                   </td>
-                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
-                    Add
-                  </td>
-
-
-
                 </tr>
               </tbody>
             </table>
@@ -153,6 +149,7 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
 
         </div>
 
+        </div>
       </div>
 
       <TemplatesModal
@@ -163,7 +160,6 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
         setApiBody={setApiBody}
         loading={loading}
       ></TemplatesModal>
-
     </div>
   );
 }

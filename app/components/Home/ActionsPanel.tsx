@@ -97,11 +97,19 @@ const actions = [
   },
   {
     icon: ShoppingCartIcon,
-    name: "Radiology Reports",
+    name: "Manage Reports",
     href: "/Radiology/radiologyReports",
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
     value: "radiologyReports",
+  },
+  {
+    icon:CashIcon,
+    name: "Completed Reports",
+    href: "/Radiology/completedReports",
+    iconForeground: "text-sky-700",
+    iconBackground: "bg-sky-50",
+    value: "completedReports",
   },
   {
     icon: ReceiptRefundIcon,
@@ -110,6 +118,14 @@ const actions = [
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
     value: "cariologyDashboard",
+  },
+  {
+    icon: UserGroupIcon,
+    name: "SignOff Reports",
+    href: "/Radiology/signOffReports",
+    iconForeground: "text-sky-700",
+    iconBackground: "bg-sky-50",
+    value: "sign_off_reports",
   }
 
 ];
