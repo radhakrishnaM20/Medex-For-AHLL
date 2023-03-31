@@ -501,13 +501,13 @@ const CreditNotePdf = ({
                     Unit Price
                   </th>
                   <th className="text-right font-semibold text-xs font-serif">
-                    Quantity
+                    Qty
                   </th>
                   <th className="text-right font-semibold text-xs font-serif">
                     Price
                   </th>
                   <th className="text-right font-semibold text-xs font-serif">
-                    Tax Amount
+                    Tax Amt
                   </th>
                   <th className="text-right font-semibold text-xs font-serif">
                     Amount After Discount
@@ -525,7 +525,7 @@ const CreditNotePdf = ({
                       {index + 1}
                     </td>
                     <td
-                       className="text-left  font-serif  text-xs"
+                       className="text-left break-all  font-serif  text-xs"
                     >
                       {item?.itemName ? item?.itemName : "--"}
                     </td>
