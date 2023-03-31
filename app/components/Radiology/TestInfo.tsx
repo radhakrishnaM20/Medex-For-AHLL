@@ -287,10 +287,10 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
                 className="max-w-lg ml-4 pl-2 block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
               />
             </div>
-            <div className="pl-12">Upload Documents</div>
+
             <div className="col-span-6 sm:col-span-3 lg:ml-[5rem]">
               {
-                <label className="pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                <label className=" pl-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                   <svg
                     className=" h-6"
                     fill="currentColor"
