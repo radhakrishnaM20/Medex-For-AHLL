@@ -224,9 +224,10 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
 
           {/* <div className="relative p-4 right-0 border-b border-gray-200"> */}
           <div className="flex justify-end  p-4 border-b border-gray-200">
+            {console.log(apiBody?.templateInfo?.templateContent,`apiBody?.templateInfo?.templateContent`)}
             {apiBody?.templateInfo?.templateContent ? (
               <div className="px-16 mt-4">
-                <button onClick={editPreview}>edit/preview</button>
+                <button onClick={editPreview}>{apiBody?.templateInfo?.templateName}</button>
               </div>
             ) : null}
             <div>

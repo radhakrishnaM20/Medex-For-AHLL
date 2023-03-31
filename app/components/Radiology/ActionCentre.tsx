@@ -54,6 +54,7 @@ function ActionCentre({ radiologyData, apiBody, setApiBody }: any) {
     apiBody.conductedInfo.conductedAt = moment().unix();
     console.log(apiBody, `apiBodypost`);
     apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    
     const postData = await radiologyService.updateDiagnosisItems(apiBody);
     console.log(postData, `postDatapostData`);
   };
