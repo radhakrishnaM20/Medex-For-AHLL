@@ -24,7 +24,10 @@ function SignOffReports() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-
+  console.log(
+    loggedInUser,
+    "1231231s"
+  );
   const currentPost = paginateIndex(currentPage, postPerPage, radiologyData);
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber),
@@ -101,23 +104,16 @@ function SignOffReports() {
     filters["facilityId"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     filters["serviceType"] = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
-    filters["status"] = "Validated";
+    filters["status"] = "Completed";
+    filters["doctorId"] = loggedInUser?.resourceId;
 
     const getCollection = await radiologyService.getDiagnosisItems(filters);
     console.log(getCollection?.data?.diadnosisItems, "getCollection");
     setRadiologyDataByFilter(getCollection?.data?.diadnosisItems);
     setRadiologyData(getCollection?.data?.diadnosisItems);
   };
-  {
-    console.log(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      "facilityId1111"
-    );
-  }
+  
 
-  {
-    console.log(currentPostInPage, "currentPostInPage11");
-  }
 
   const routeToReports = (diagnosisId: any) => {
     router.query.diagnosisId = diagnosisId;
