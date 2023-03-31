@@ -257,27 +257,36 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
           <div className="flex justify-end  p-4 border-b border-gray-200">
             {console.log(apiBody?.templateInfo?.templateContent,`apiBody?.templateInfo?.templateContent`)}
             {apiBody?.templateInfo?.templateContent ? (
-              <div className="px-16 mt-4">
-                <button onClick={editPreview}>{apiBody?.templateInfo?.templateName}</button>
+              <div className="px-16 mt-4 ">
+                <button onClick={editPreview}>
+                  <a className="text-blue-500 underline cursor-pointer">{apiBody?.templateInfo?.templateName}</a></button>
               </div>
             ) : null}
-            <div>
-              <select
-                name=""
-                id=""
-                className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-48 dark:bg-gray-700"
-                onChange={(e) => selectingTemplate(e)}
-              >
-                <option value="Select Template" hidden>
-                  Select Template
-                </option>
-                {/* <option>Select Template </option> */}
 
-                {templatesList?.templateInfo?.map((list: any) => (
-                  <option value={list?.templateId}>{list?.templateName}</option>
-                ))}
-              </select>
-            </div>
+{(radiologyData?.status == "Patient Arrived" || radiologyData?.status == "Conduction completed") ?
+
+<div>
+<select
+  name=""
+  id=""
+  className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-48 dark:bg-gray-700"
+  onChange={(e) => selectingTemplate(e)}
+>
+  <option value="Select Template" hidden>
+    Select Template
+  </option>
+  {/* <option>Select Template </option> */}
+
+  {templatesList?.templateInfo?.map((list: any) => (
+    <option value={list?.templateId}>{list?.templateName}</option>
+  ))}
+</select>
+</div> 
+: null
+}
+
+
+
           </div>
         </div>
         {showDocumentDiv ? (

@@ -9,12 +9,12 @@ import moment from "moment";
 import radiologyService from "../../services/radiology.service";
 import { useAppSelector } from "../../redux/hooks";
 import router from "next/router";
-
+import { toast } from "react-toastify";
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
-function ActionCentre({ radiologyData, apiBody, setApiBody }: any) {
+function ActionCentre({ radiologyData, apiBody, setApiBody, getDiagnosisItems }: any) {
   console.log(radiologyData, "datin test info");
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const loggedInUser: any = useAppSelector(
@@ -56,7 +56,18 @@ function ActionCentre({ radiologyData, apiBody, setApiBody }: any) {
     apiBody.conductedInfo.conductedAt = moment().unix()
     console.log(apiBody,`apiBodypost`)
     apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    const postData = await radiologyService.updateDiagnosisItems(apiBody)
+    const postData = await radiologyService.updateDiagnosisItems(apiBody).then((response: any) => {
+      console.log("next response", response);
+      toast.success(response?.data?.message);
+      location.reload();
+    })
+    .catch((err) => {
+      const message = `Error Updating`;
+      console.log(message, err);
+      toast.error(message);
+    });
+
+
     console.log(postData,`postDatapostData`)
   }
   
@@ -181,17 +192,17 @@ function ActionCentre({ radiologyData, apiBody, setApiBody }: any) {
             </div>
             {/* <p className="mt-2">|</p> */}
 
-            {radiologyData?.status == "Report Completed" ? null : (
+           
               <div
                 className="mt-2 flex ml-2"
                 onClick={() => routeToReports(radiologyData?.diagnosisId)}
               >
                 <a className="text-blue-500 cursor-pointer ">Manage Reports</a>
               </div>
-            )}
-            {radiologyData?.status == "Report Completed" ? null : (
+           
+          
               <p className=" mt-2 px-3">|</p>
-            )}
+           
 
             <div
               className="mt-2 flex "

@@ -46,6 +46,7 @@ function Radiology() {
         apiBody.templateInfo.templateContent = res?.templateInfo?.templateContent
         apiBody.templateInfo.templateId = res?.templateInfo?.templateId
         apiBody.templateInfo.templateName= res?.templateInfo?.templateName
+        apiBody.status = res?.status
         setApiBody(apiBody)
       }
     }
@@ -74,7 +75,9 @@ console.log(apiBody,radiologyData,`apiBodyapiBody`)
         radiologyData={radiologyData}
         templatesList={templatesList}
         apiBody={apiBody}
-        setApiBody={setApiBody} />
+        setApiBody={setApiBody} 
+        getDiagnosisItems={getDiagnosisItems}
+        />
       <ActionCentre
         radiologyData={radiologyData}
         apiBody={apiBody}
