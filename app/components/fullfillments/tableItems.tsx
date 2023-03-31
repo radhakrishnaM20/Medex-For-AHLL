@@ -8,10 +8,11 @@ import ConsultationForm from "../Billing/ConsultationForm";
 import {
   medexFulfillmentDisplayName,
   MedexFulfillmentStatus,
-  MedexOrderType,
+  MedexOrderType, ahllServiceTypes, OrderType,
 } from "../../models/MedexOrder";
 import fulfillmentService from "../../services/fulfillment.service";
 import ordersService from "../../services/orders.service";
+import iamService from "../../services/iam.service";
 import DailogBox from "../Billing/DailogBox";
 import moment from "moment";
 import { Dialog, Transition } from "@headlessui/react";
@@ -122,21 +123,50 @@ const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
       },
       visitType: items?.typeOfVisit,
     };
-    console.log(careProviderInfo, items, `careProviderInfo`)
-    let CareProviderInfo = { careProviderInfo };
+    console.log(items,orderData, `careProviderInfo`)
+
+
+    let configuration = null;
+    // && orderData?.orderType === OrderType.CORPORATE_AGREEMENT
+    if (items?.serviceType === ahllServiceTypes?.AHLL_OP_GP_CONSULTATION ) {
+      // Get order to read employerInfo
+      const order = await ordersService.getOrderByOrderId(orderId, fulfillmentData?.facilityInfo?.facilityId);
+      // Get employer to attach configuration key to encounter
+      const employer = await iamService.getEmployerByEmployerId(order?.data?.order?.employerInfo?.employerId);
+      if (employer?.data?.employer?.merCasesheetTemplateId) {
+        configuration = {
+          casesheetOverrideId: employer?.data?.employer?.merCasesheetTemplateId
+        }
+      }
+
+    } else if (careProviderInfo?.specialityInfo?.specialityId) {
+      // Get speciality info to attach configuration key to encounter
+      const speciality = await iamService.getSpecialityBySpecialityId(careProviderInfo?.specialityInfo?.specialityId);
+      if (speciality?.data?.speciality?.casesheetInfo?.casesheetId) {
+        configuration = {
+          casesheetOverrideId: speciality?.data?.speciality?.casesheetInfo?.casesheetId
+        }
+      }
+    }
+    console.log(configuration, "configuration-casesheet");
+    // const encounterData = await this.fulfillmentService.createEncounterForItem(fulfillment, encounterConfiguration);
+    // encounterId = encounterData.encounterId;
+
+    let objcareProviderInfo = { careProviderInfo: careProviderInfo, configuration: configuration };
+
     ordersService
       .updateConsultionInfo(
         consultationData?.orderInfo?.orderId,
         consultationData?.lineItemInfo?.lineItemId,
         consultationData?.itemInfo?.itemId,
-        careProviderInfo
+        objcareProviderInfo
       )
       .then((res) => {
         if (res?.data?.status === "Success") {
           fulfillmentService
             .addDoctorInfoToFulfillment(
               consultationData?.fulfillmentId,
-              CareProviderInfo
+              objcareProviderInfo
             )
             .then((res) => {
               if (res?.data?.status === "Success") {

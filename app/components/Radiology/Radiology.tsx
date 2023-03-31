@@ -21,6 +21,7 @@ function Radiology() {
       templateInfo: {
         templateId: "",
         templateContent: "",
+        templateName:""
       },
       conductedInfo: {
         conductedByName: "",
@@ -42,6 +43,10 @@ function Radiology() {
     getData?.data?.diadnosisItems.map((res: any) => {
       if (res?.diagnosisId === router?.query?.diagnosisId) {
         setRadiologyData(res)
+        apiBody.templateInfo.templateContent = res?.templateInfo?.templateContent
+        apiBody.templateInfo.templateId = res?.templateInfo?.templateId
+        apiBody.templateInfo.templateName= res?.templateInfo?.templateName
+        setApiBody(apiBody)
       }
     }
 
@@ -58,11 +63,9 @@ function Radiology() {
 
   }
   
-
+console.log(apiBody,radiologyData,`apiBodyapiBody`)
   useEffect(() => {
     getDiagnosisItems(router?.query?.diagnosisId)
-
-
   }, [router?.query?.diagnosisId, loggedInUser])
   return (
     <div>

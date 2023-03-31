@@ -2,7 +2,7 @@
 //@ts-nocheck
 import { Fragment, useEffect, useState } from "react";
 import { CheckCircleIcon, OfficeBuildingIcon } from "@heroicons/react/outline";
-
+import packageInfo from "../package.json"
 import {
   Dialog,
   Disclosure,
@@ -286,6 +286,8 @@ function MedeXAppShell({
     );
   };
 
+  console.log({loggedInUser})
+
   const list = async () => {
     let filters: any = {};
     let sourceFacilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
@@ -414,14 +416,9 @@ function MedeXAppShell({
 
         <Menu as="div" className="flex-shrink-0 relative ml-1">
           <div>
-            <Menu.Button className="bg-white rounded-full flex focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500">
+            <Menu.Button className="bg-white rounded-full flex focus:outline-none focus:ring-2 focus:ring-offset-2">
               <span className="sr-only">Open user menu</span>
-              {/* <img
-                          className="h-8 w-8 rounded-full"
-                          src={user.imageUrl}
-                          alt=""
-                        /> */}
-              <svg
+              {/* <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="#4c87cf"
                 viewBox="0 0 24 24"
@@ -434,6 +431,16 @@ function MedeXAppShell({
                   stroke-linejoin="round"
                   d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"
                 />
+              </svg> */}
+              <svg 
+                viewBox="0 0 24 24" 
+                fill="none" 
+                xmlns="http://www.w3.org/2000/svg"
+                stroke-width="1.5"
+                stroke="currentColor"
+                className="w-9 h-9 text-white "
+              >
+                <g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g id="User / User_Circle"> <path id="Vector" d="M17.2166 19.3323C15.9349 17.9008 14.0727 17 12 17C9.92734 17 8.06492 17.9008 6.7832 19.3323M12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21ZM12 14C10.3431 14 9 12.6569 9 11C9 9.34315 10.3431 8 12 8C13.6569 8 15 9.34315 15 11C15 12.6569 13.6569 14 12 14Z" stroke="#404040" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"></path> </g> </g>
               </svg>
             </Menu.Button>
           </div>
@@ -446,7 +453,7 @@ function MedeXAppShell({
             leaveFrom="transform opacity-100 scale-100"
             leaveTo="transform opacity-0 scale-95"
           >
-            <Menu.Items className="origin-top-right absolute z-10 right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 py-1 focus:outline-none">
+            {/* <Menu.Items className="origin-top-right absolute z-10 right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 py-1 focus:outline-none">
               {secondaryNavigation.map((item) => (
                 <Menu.Item key={item.name}>
                   {({ active }) => (
@@ -476,7 +483,51 @@ function MedeXAppShell({
                   </a>
                 )}
               </Menu.Item>
-            </Menu.Items>
+
+              <Menu.Item>
+                {({ active }) => (
+                  <p className={classNames(
+                    active ? "bg-gray-100" : "",
+                    "block py-2 px-4 text-sm text-gray-700"
+                  )}>Version</p>
+                )}
+              </Menu.Item>
+            </Menu.Items> */}
+            <div className=" p-3 flex flex-col origin-top-right absolute z-10 right-0 mt-1 w-96 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 py-1 focus:outline-none">
+              <div className="flex items-center justify-center mb-3">
+                <svg 
+                  viewBox="0 0 24 24" 
+                  fill="none" 
+                  xmlns="http://www.w3.org/2000/svg"
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                  className="w-14 h-14 text-white "
+                >
+                  <g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g id="User / User_Circle"> <path id="Vector" d="M17.2166 19.3323C15.9349 17.9008 14.0727 17 12 17C9.92734 17 8.06492 17.9008 6.7832 19.3323M12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21ZM12 14C10.3431 14 9 12.6569 9 11C9 9.34315 10.3431 8 12 8C13.6569 8 15 9.34315 15 11C15 12.6569 13.6569 14 12 14Z" stroke="#404040" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"></path> </g> </g>
+                </svg>
+                <div className="flex flex-col items-center justify-center p-2">
+                  <span className="text-sm text-gray-800 mb-2">{loggedInUser?.email}</span>
+                  <span className="text-xs text-gray-500 pr-[225px]">{loggedInUser?.decodedTokenInfo?.facility?.facilityName}</span>
+                </div>
+              </div>
+
+              <div className="m-2 pb-5">
+                <button
+                  type="button"
+                  onClick={localLogout}
+                  className="inline-flex w-full items-center gap-x-1.5 rounded-[4px] bg-red-500 px-2.5 text-center justify-center py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                  </svg>
+
+                  Logout
+                </button>
+              </div>
+              <div className="border-t-[1.5px] border-gray-400 pt-6 pb-4 flex items-center justify-center text-[12px] text-gray-500">
+                Version: <span className="text-gray-600 pl-1">{packageInfo?.version}</span>
+              </div>
+            </div>
           </Transition>
         </Menu>
       </div>

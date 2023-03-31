@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState } from "react";
+import { forwardRef, Fragment, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import TemplateEdit from "./TemplateEdit";
 
@@ -12,6 +12,7 @@ const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody,loadi
   const AddTemplateInfo = () => {
     apiBody.templateInfo.templateId = templateInfo?.templateId
     apiBody.templateInfo.templateContent = dataTemplate
+    apiBody.templateInfo.templateName = templateInfo?.templateName
     setApiBody(apiBody)
     console.log(apiBody, `apiBodyapiBody`)
     setOpen(false)

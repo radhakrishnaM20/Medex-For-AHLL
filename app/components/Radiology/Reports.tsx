@@ -22,6 +22,7 @@ function Reports() {
       templateInfo: {
         templateId: "",
         templateContent: "",
+        templateName:""
       },
       conductedInfo: {
         conductedByName: "",
@@ -39,22 +40,20 @@ function Reports() {
     filters["diagnosisId"] = router?.query?.diagnosisId
     filters["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId
     const getData = await radiologyService.getDiagnosisItems(filters)
-    console.log(getData?.data?.diadnosisItems, 'get data for radiology')
+    
     getData?.data?.diadnosisItems.map((res: any) => {
       if (res?.diagnosisId === router?.query?.diagnosisId) {
+        console.log(res?.templateInfo, 'get data for radiology')
         setRadiologyData(res)
+        apiBody.templateInfo.templateId = res?.templateInfo?.templateId
+        apiBody.templateInfo.templateName = res?.templateInfo?.templateName
+        apiBody.templateInfo.templateContent = res?.templateInfo?.templateContent
+
       }
     }
 
     )
-    let templateFilter: any = {}
-    if (getData?.data?.diadnosisItems) {
-      templateFilter['testId'] = getData?.data?.diadnosisItems?.[0]?.testId
-      templateFilter["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId
-      const templates = await ordersService.getTemplatesByTest(templateFilter)
-      console.log(templates?.data?.templateAssign?.[0], `templatestemplates`)
-      setTemplatesList(templates?.data?.templateAssign?.[0]);
-    }
+    
 
 
   }
