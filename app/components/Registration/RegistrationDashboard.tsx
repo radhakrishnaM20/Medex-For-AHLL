@@ -196,7 +196,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     useState(true);
   const [deleteSponsor, setDeleteSponsor] = useState(false)
   const [isComingFromEditAsBaby,setIsComingFromEditAsBaby]=useState(false)
-  const [dobInEpochFormat,setDobInEpochFormat]=useState(0)
+
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
 
   let personalInfo;
@@ -629,26 +629,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setSearchCity(selectedAddress?.district);
   };
 
-  // useEffect(()=>{
-  //   console.log(generalDetails,'generalDetails?.dob')
-
-  //   if( generalDetails?.dob || dateValue){
-  //     console.log(generalDetails?.dob,dateValue,'passing fields')
-  //     const tempDobInEpoch=moment(
-  //       generalDetails?.dob || dateValue
-  //       ).unix()
-        
-  //    console.log(tempDobInEpoch,'tempDobInEpoch')
-  //       setDobInEpochFormat(tempDobInEpoch)
-  //   }
-  // },[ generalDetails?.dob || dateValue])
-
-  console.log(typeof(generalDetails?.dobInEpoch),typeof(generalDetails?.dobInEpoch)=='number','typeof(generalDetails?.dobInEpoch)')
-
   function onSubmit(e: any) {
 
+    const dateString = generalDetails?.dob;
+    const formatString = 'DD/MM/YYYY';
+    const timestamp = moment.utc(dateString, formatString).valueOf();
+    console.log(timestamp,generalDetails?.dob ,'tempDobInEpoch')
 
-  console.log(generalDetails?.dobInEpoch,generalDetails?.dob,dobInEpochFormat,'check for all formats')
     let fdeFeedback = []
     let consentFormUrl = []
     if (!validateIdentificationNumber) {
@@ -800,7 +787,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       ageDay: ageDay,
       ageMonth: ageMonth,
       ageYear: ageYear,
-      dobInEpoch: generalDetails?.dobInEpoch ? generalDetails?.dobInEpoch:dobInEpochFormat>0 ? dobInEpochFormat: e.dobInEpoch,
+      dobInEpoch: generalDetails?.dobInEpoch ? generalDetails?.dobInEpoch:timestamp ? timestamp: e.dobInEpoch,
       gender: userGender,
       email: e.emailId,
       dob: generalDetails?.dob?generalDetails?.dob:  e.dob,
@@ -908,7 +895,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //post api call
     postApiCallForRegistration(schemaPassing);
   }
-
   console.log(docsUrlForInternationalCustomerType, 'docsUrlForInternationalCustomerType')
 
   function addressHide(e: any) {
@@ -1296,7 +1282,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   // };
   //}
 
-  console.log(dobInEpochFormat,'dobInEpochFormat')
 
   const getDetailsByUhid = async (uhid: any) => {
     const patient = await usersService.getUserByUHID(uhid);
@@ -1324,9 +1309,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       generalDetails.gender == "Other";
       setGender("Other");
     }
-    setDobInEpochFormat(moment(
-      patient?.appUserInfo?.dob
-      ).unix())
+
 
     getRegisteredData(patient);
   };
