@@ -418,21 +418,21 @@ const CreditNotePdf = ({
           <table className="w-full mt-2">
               <thead className=" border-t-2 border-b-2 border-gray-800">
                 <tr>
-                  <th className="text-right font-semibold text-xs font-serif">S.NO</th>
-                  <th className=" text-right font-semibold text-xs font-serif">
+                  <th className="text-left font-semibold text-xs font-serif">S.NO</th>
+                  <th className=" text-left font-semibold text-xs font-serif">
                     Total Item Details
                   </th>
                   <th className="text-right font-semibold text-xs font-serif">
                     Unit Price
                   </th>
                   <th className="text-right font-semibold text-xs font-serif">
-                    Quantity
+                    Qty
                   </th>
                   <th className="text-right font-semibold text-xs font-serif">
                     Price
                   </th>
                   <th className="text-right font-semibold text-xs font-serif">
-                    Tax Amount
+                    Tax Amt
                   </th>
                   <th className="text-right font-semibold text-xs font-serif">
                     Amount After Discount
@@ -450,12 +450,12 @@ const CreditNotePdf = ({
                       //     ? classNameForPrint
                       //     : classNameForDownload
                       // }
-                      className="text-right font-serif  text-xs"
+                      className="text-left font-serif  text-xs"
                     >
                       {index + 1}
                     </td>
                     <td
-                       className="text-right font-serif  text-xs"
+                       className="text-left break-all font-serif  text-xs"
                     >
                       {item?.itemName ? item?.itemName : "--"}
                     </td>
@@ -493,8 +493,8 @@ const CreditNotePdf = ({
             <table className="w-full mt-2">
               <thead className=" border-t-2 border-b-2 border-gray-800">
                 <tr>
-                  <th className="text-right font-semibold text-xs font-serif">S.NO</th>
-                  <th className="text-right font-semibold text-xs font-serif">
+                  <th className="text-left font-semibold text-xs font-serif">S.NO</th>
+                  <th className="text-left font-semibold text-xs font-serif">
                     Cancelled Item Details
                   </th>
                   <th className="text-right font-semibold text-xs font-serif">
@@ -520,12 +520,12 @@ const CreditNotePdf = ({
 
                   <tr key={index}>
                     <td
-                       className="text-right font-serif  text-xs"
+                       className="text-left font-serif  text-xs"
                     >
                       {index + 1}
                     </td>
                     <td
-                       className="text-right  font-serif  text-xs"
+                       className="text-left  font-serif  text-xs"
                     >
                       {item?.itemName ? item?.itemName : "--"}
                     </td>

@@ -290,24 +290,24 @@ const RetailItemsList = ({
     console.log(contest, `contestcontest123`);
 
     setPriceOfItemForCustom(e.target.value);
-    if(contest?.isIncrementAllowed===true && (contest?.isDecrementAllowed===false||contest?.isDecrementAllowed===undefined))
-    {
-      // alert(`incremental -${contest?.isIncrementAllowed}`);
-      if(e.target.value<contest?.minimumUnitPrice){
-        setAlertMessageStatus(true);
-        setAlertMessage(`Unitprice should not be decreased then ${contest?.minimumUnitPrice}`);
-        return;
-      }
-    }
-    if((contest?.isIncrementAllowed===false ||contest?.isIncrementAllowed===undefined) && contest?.isDecrementAllowed===true)
-    {
-      // alert(`decremental -${contest?.isDecrementAllowed}-${e.target.value}-${contest?.maximumUnitPrice}`);
-      if(e.target.value>contest?.maximumUnitPrice){
-        setAlertMessageStatus(true);
-        setAlertMessage(`Unitprice should not be increased then ${contest?.maximumUnitPrice}`);
-        return;
-      }
-    }
+    // if(contest?.isIncrementAllowed===true && (contest?.isDecrementAllowed===false||contest?.isDecrementAllowed===undefined))
+    // {
+    //   // alert(`incremental -${contest?.isIncrementAllowed}`);
+    //   if(e.target.value<contest?.minimumUnitPrice){
+    //     setAlertMessageStatus(true);
+    //     setAlertMessage(`Unitprice should not be decreased then ${contest?.minimumUnitPrice}`);
+    //     return;
+    //   }
+    // }
+    // if((contest?.isIncrementAllowed===false ||contest?.isIncrementAllowed===undefined) && contest?.isDecrementAllowed===true)
+    // {
+    //   // alert(`decremental -${contest?.isDecrementAllowed}-${e.target.value}-${contest?.maximumUnitPrice}`);
+    //   if(e.target.value>contest?.maximumUnitPrice){
+    //     setAlertMessageStatus(true);
+    //     setAlertMessage(`Unitprice should not be increased then ${contest?.maximumUnitPrice}`);
+    //     return;
+    //   }
+    // }
     if (e.target.value < 0) {
       e.target.value = 0;
     } else {
@@ -352,32 +352,32 @@ const RetailItemsList = ({
     }
   };
 
-  // useEffect(() => {
-  //   const disable = tableItemData.filter((item: any) => {
-  //     if(item?.isIncrementAllowed &&item?.isDecrementAllowed){
-  //       return
-  //     }
-  //     if (
-  //       item?.isIncrementAllowed &&
-  //       item?.minimumUnitPrice > item?.unitPrice
-  //     ) {
-  //       return item;
-  //     } else if (
-  //       item?.isDecrementAllowed &&
-  //       item?.maximumUnitPrice < item?.unitPrice
-  //     ) {
-  //       return item;
-  //     }
-  //   });
-  //   console.log(disable.length > 0, disable, `disable123`);
-  //   if (disable.length > 0) {
-  //     console.log("true", `disable123`);
-  //     setActionDisabled(true);
-  //   } else {
-  //     console.log("false", `disable123`);
-  //     setActionDisabled(false);
-  //   }
-  // }, [tableItemData]);
+  useEffect(() => {
+    const disable = tableItemData.filter((item: any) => {
+      if(item?.isIncrementAllowed &&item?.isDecrementAllowed){
+        return
+      }
+      if (
+        item?.isIncrementAllowed &&
+        item?.minimumUnitPrice > item?.unitPrice
+      ) {
+        return item;
+      } else if (
+        item?.isDecrementAllowed &&
+        item?.maximumUnitPrice < item?.unitPrice
+      ) {
+        return item;
+      }
+    });
+    console.log(disable.length > 0, disable, `disable123`);
+    if (disable.length > 0) {
+      console.log("true", `disable123`);
+      setActionDisabled(true);
+    } else {
+      console.log("false", `disable123`);
+      setActionDisabled(false);
+    }
+  }, [tableItemData]);
 
   
   const showSlider = (contest: any) => {

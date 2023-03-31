@@ -29,8 +29,8 @@ import CustomerFeedbackSlider from "../../components/CustomerDashboard/CustomerF
 import { darkButtonStyle } from "@novu/shared";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import Wallet from "../../components/wallet/wallet";
-import PatientDeposit from "../../components/Billing/PatientDeposit";
-import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
+// import PatientDeposit from "../../components/Billing/PatientDeposit";
+// import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
 class TabNames {
   static CUSTOMER_DETAILS = "Customer Details";
   static ORDERS = "Orders";
@@ -38,7 +38,7 @@ class TabNames {
   static Wallet = "Wallet";
   static Appointments = "Appointments";
   static Reports = "Reports";
-  static PatientDeposit = "Patient Deposit";
+  // static PatientDeposit = "Patient Deposit";
 }
 
 export default function MedexUid() {
@@ -77,7 +77,7 @@ export default function MedexUid() {
   const [Emailid, SetEmailid] = useState<string>();
   const [LocationData, setLocationData] = useState([]);
   const [PincodeData, setPincodeData] = useState([]);
-  const [showPatientDeposit, setShowPatientDeposit] = useState(false);
+  // const [showPatientDeposit, setShowPatientDeposit] = useState(false);
   // const [customerType, setCustomerType] = useState<any>()
   const [Prisamuhid, SetPrisamuhid] = useState("");
   const [getFlowType, setGetFlowType] = useState("");
@@ -256,6 +256,9 @@ export default function MedexUid() {
     if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
       employerInfo = medexUser?.employerInfo;
     }
+    console.log("medexUsermedexUser3344", medexUser)
+
+    
     // console.log(medexUser?.employerInfo?.employerId !== null || medexUser?.employerInfo?.employerId !== undefined || medexUser?.employerInfo?.employerId !== "" , "emp id check")
     medexUser?.employerInfo?.employerId !== null ||
       medexUser?.employerInfo?.employerId !== undefined ||
@@ -266,7 +269,7 @@ export default function MedexUid() {
       patientId: AppUserId,
       patientDetails: [
         {
-          patientName: MName ? PTitle + " " + FName + " " + MName + " " + LName : PTitle + " " + FName + " " + LName,
+          patientName: "",
           mobileNo: Mnumber,
           emailId: Emailid,
           dobInEpoch: Dob,
@@ -288,6 +291,16 @@ export default function MedexUid() {
         registrationFeeStatus: registrationInfo?.registrationFeeStatus,
       },
     };
+    billingObject.patientDetails.map((details: any) =>{
+      if (PTitle === "Baby" && (FName === "" || FName === undefined ) ){
+        details.patientName = `Baby of ${name}`
+      }
+      else{
+        details.patientName =  MName ? (PTitle + " " + FName + " " + MName + " " + LName) : PTitle + " " + FName + " " + LName
+      }
+    })
+    
+   
     if (flowName === MedexOrderType.LEADS) {
       Router.push({
         pathname: "/leads/createLead",
@@ -313,9 +326,9 @@ export default function MedexUid() {
           "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
         );
       }
-      if (flowName === MedexOrderType.ADD_DEPOSIT) {
-        setShowPatientDeposit(true);
-      }
+      // if (flowName === MedexOrderType.ADD_DEPOSIT) {
+      //   setShowPatientDeposit(true);
+      // }
     }
   };
   const getAgeFromEpoch = (date: any) => {
@@ -333,6 +346,7 @@ export default function MedexUid() {
       })
     );
   }
+
   const getScopesFromPreference = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.BILLING_BUTTONS
@@ -588,7 +602,7 @@ export default function MedexUid() {
           />
         );
       case TabNames.DEPOSITS:
-        return <DepositPanel Mnumber={medexUser?.appUserId} />;
+        return <DepositPanel medexUser = {medexUser} />;
       case TabNames.Wallet:
         return (
           <CustomerWalletHistory
@@ -596,13 +610,13 @@ export default function MedexUid() {
             patientNumber={patientNumber}
           />
         );
-      case TabNames.PatientDeposit:
-        return (
-          <PatientDepositHistory
-            medexUser={medexUser}
-            patientNumber={AppUserId}
-          />
-        );
+      // case TabNames.PatientDeposit:
+      //   return (
+      //     <PatientDepositHistory
+      //       medexUser={medexUser}
+      //       patientNumber={AppUserId}
+      //     />
+      //   );
       case TabNames.Appointments:
         return <AppointmentPanel medexUser={medexUser} />;
       case TabNames.Reports:
@@ -616,13 +630,13 @@ export default function MedexUid() {
   const classNameForPaidPayment = "bg-surface border-b";
   const classNameForPendingPayment = "bg-yellow-200 border-b";
 
-  const addDepositHandler = () => {
-    setShowPatientDeposit(true);
-    // Router.push({
-    //   pathname: "/billing/patientDeposit",
-    //   query: { medexUID: medexUID },
-    // });
-  };
+  // const addDepositHandler = () => {
+  //   setShowPatientDeposit(true);
+  //   // Router.push({
+  //   //   pathname: "/billing/patientDeposit",
+  //   //   query: { medexUID: medexUID },
+  //   // });
+  // };
   return (
     <div className="max-h-screen scrollbar-hide overflow-y-auto">
       <div className="bg-background h-full w-full">
@@ -662,7 +676,8 @@ export default function MedexUid() {
                     (MName ? MName : "") +
                     " " +
                     LName
-                    :"Baby Of "+ name}
+                    :
+                    "Baby Of "+ name}
                 </dd>
                 <div className="relative flex items-start grid grid-cols-6">
                   {console.log(
@@ -1003,7 +1018,7 @@ export default function MedexUid() {
           </div>
         </div>
 
-        {showPatientDeposit ? (
+        {/* {showPatientDeposit ? (
           // <PatientDeposit/>
           <div className="mb-3">
             <PatientDeposit
@@ -1011,7 +1026,7 @@ export default function MedexUid() {
             // getPatientData={getPatientData}x
             />
           </div>
-        ) : null}
+        ) : null} */}
         <div className="mx-auto h-full bg-background  grid grid-cols-8 gap-6 mb-4">
           <div className="col-span-8 sm:col-span-8 lg:col-span-8 w-full">
             <div className="text-left" style={{ minHeight: "350px" }}>

@@ -96,7 +96,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [inputDisabledMName, setInputDisabledMName] = useState(true);
   const [inputDisabledLName, setInputDisabledLName] = useState(true);
   const [inputDisabledDOB, setInputDisabledDOB] = useState(true);
-  const [inputDisabledGender, setInputDisabledGender] = useState(true);
+  const [inputDisabledGender, setInputDisabledGender] = useState(false);
   const [inputDisabledEmail, setInputDisabledEmail] = useState(true)
   const [disabled, setDisabled] = useState(
     router?.query?.prismUHId ? true : false
@@ -1340,13 +1340,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setSelectedSponsor(schemaData?.employerInfo?.employerName);
       setPatientAge(schemaData?.appUserInfo?.age);
-      console.log(schemaData?.appUserInfo?.dob, 'schemaData?.appUserInfo?.dob')
-      // setAgeDay(schemaData?.appUserInfo?.ageDay);      
-      // setAgeMonth(schemaData?.appUserInfo?.ageMonth);
-      // setAgeYear(schemaData?.appUserInfo?.ageYear);
-      // setAgeDay(schemaData?.appUserInfo?.ageDay);
-      // setAgeMonth(schemaData?.appUserInfo?.ageMonth);
-      // setAgeYear(schemaData?.appUserInfo?.ageYear);
       setDocsUrl(schemaData?.employerInfo?.documents);
       setIsCustomerDomestic(schemaData?.appUserInfo?.identificationDetails?.isCustomerDomestic);
       setIsCustomerInternational(schemaData?.appUserInfo?.identificationDetails?.isCustomerInternational);
@@ -1431,10 +1424,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       } else {
         setInputDisabledDOB(true)
       }
-      if (schemaData?.appUserInfo?.gender == '' || schemaData?.appUserInfo?.gender == null || schemaData?.appUserInfo?.gender == undefined) {
-        setInputDisabledGender(false)
-      } else {
+      // if (schemaData?.appUserInfo?.gender == '' || schemaData?.appUserInfo?.gender == null || schemaData?.appUserInfo?.gender == undefined) {
+      //   setInputDisabledGender(false)
+      // } else {
+      //   setInputDisabledGender(true)
+      // }
+      if(schemaData?.appUserInfo?.title == 'Dr' ){
         setInputDisabledGender(true)
+      }
+      else{
+        setInputDisabledDOB(false)
       }
       if(schemaData?.appUserInfo?.ageDay == 0 || schemaData?.appUserInfo?.ageDay == '' || schemaData?.appUserInfo?.ageDay == null || schemaData?.appUserInfo?.ageDay == undefined)
       {
@@ -3134,8 +3133,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               Gender is required
                             </p>
                           )}
-                      </div>
+                      </div> //setInputDisabledGender
                     ) : (
+                      <>
+                      {inputDisabledGender ? 
                       <div className="col-span-6 sm:col-span-3 -mt-2">
                         <label className="text-base font-semibold text-gray-900">
                           Gender<span className="text-red-700">*</span>
@@ -3153,12 +3154,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       {...field}
                                       id={gender}
                                       type="radio"
-                                      disabled={
-                                        disabled || disableGenderRadioButtons
+                                      disabled={ 
+                                          disableGenderRadioButtons
                                       }
                                       radioGroup="a"
                                       // defaultChecked={gender === schemaData?.appUserInfo?.gender}
-                                      checked={gender === userGender}
+                                     checked={gender === userGender}
                                       className="h-4 w-4 border-gray-300 -mt-2 text-indigo-600 focus:ring-indigo-500"
                                       onChange={(e: any) => {
                                         setGeneralDetails({
@@ -3199,7 +3200,73 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               Gender is required
                             </p>
                           )}
-                      </div>
+                      </div> : 
+                      <div className="col-span-6 sm:col-span-3 -mt-2">
+                      <label className="text-base font-semibold text-gray-900">
+                        Gender<span className="text-red-700">*</span>
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <fieldset className="mt-2">
+                            <div className="space-y-4 sm:flex sm:items-center sm:space-y-0 sm:space-x-10">
+                              {genders.map((gender) => (
+                                <div
+                                  key={gender}
+                                  className="flex items-center"
+                                >
+                                  <input
+                                    {...field}
+                                    id={gender}
+                                    type="radio"
+                                    disabled={ disabled || 
+                                        disableGenderRadioButtons
+                                    }
+                                    radioGroup="a"
+                                    // defaultChecked={gender === schemaData?.appUserInfo?.gender}
+                                    checked={gender === userGender}
+                                    className="h-4 w-4 border-gray-300 -mt-2 text-indigo-600 focus:ring-indigo-500"
+                                    onChange={(e: any) => {
+                                      setGeneralDetails({
+                                        ...generalDetails,
+                                        gender: e.target.value,
+                                      });
+                                      setGender(e.target.value);
+                                      field.onChange(e.target.value);
+                                    }}
+                                    value={gender}
+                                    name={gender}
+                                  />
+
+                                  <label
+                                    htmlFor={gender}
+                                    className="ml-3 -mt-2 block text-sm font-medium text-gray-700 capitalize"
+                                  >
+                                    {gender}
+                                  </label>
+                                </div>
+                              ))}
+                            </div>
+                          </fieldset>
+                        )}
+                        name="gender"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {(generalDetails?.gender === null ||
+                        generalDetails?.gender === "" ||
+                        generalDetails?.gender === undefined) &&
+                        errors.gender &&
+                        errors.gender.type === "required" && (
+                          <p
+                            role="alert"
+                            className="text-red-500 text-xs pt-1"
+                          >
+                            Gender is required
+                          </p>
+                        )}
+                    </div>
+                      }
+                      </>
                     )}
                     {babyField ? (
                       <>{inputDisabledBPName ? <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -3696,7 +3763,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             errors.lastName.type === "required" && (
                               <p
                                 role="alert"
-                                className="text-red-500 text-xs pt-1 -mt-3"
+                                className="text-red-500 text-xs pt-1 -mt-3 "
                               >
                                 Last Name is required
                               </p>
@@ -4007,7 +4074,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
 
                                       id="age"
-                                      className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-8 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
 
                                       value={!ageMonth ? '' : ageMonth}
                                     />

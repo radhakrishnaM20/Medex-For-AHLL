@@ -213,6 +213,10 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
   const classNameForPrint = "text-right text-xs text font-serif";
   const classNameForDownload = "text-right pl-6 text-xs text font-serif";
 
+  function isFloat(n : any){
+    return Number(n) === n && n % 1 !== 0;
+}
+
   return (
     <>
       <div className="m-2 pl-3 bg-white">
@@ -400,7 +404,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                           : classNameForDownload
                       }
                     >
-                      {item?.unitPrice ? item?.unitPrice : "--"}
+                      {isFloat(item?.unitPrice) ? Math.round(item?.unitPrice) : (item?.unitPrice) + ".00" || "0.00"}
                     </td>
                     <td
                       className={
@@ -409,7 +413,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                           : classNameForDownload
                       }
                     >
-                      {item?.quantity ? item?.quantity : "--"}
+                      {(item?.quantity) ? (item?.quantity) : "--"}
                     </td>
                     <td
                       className={
@@ -418,7 +422,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                           : classNameForDownload
                       }
                     >
-                      {item?.price ? item?.price : "--"}
+                      {isFloat(item?.price) ? Math.round(item?.price) : (item?.price) + ".00" || "0.00"}
                     </td>
                     <td
                       className={
@@ -427,7 +431,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                           : classNameForDownload
                       }
                     >
-                      {item?.taxAmount ? item?.taxAmount : "--"}
+                      {isFloat(item?.taxAmount) ? Math.round(item?.taxAmount) : item?.taxAmount + ".00" || "0.00"}
                     </td>
                     <td
                       className={
@@ -436,9 +440,9 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                           : classNameForDownload
                       }
                     >
-                      {item?.totalAfterDiscount
+                      {isFloat(item?.totalAfterDiscount)
                         ? Math.round(item?.totalAfterDiscount)
-                        : "--"}
+                        : item?.totalAfterDiscount + ".00" || "0.00"}
                     </td>
                   </tr>
                 ))}
@@ -473,9 +477,9 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                     : "--"}
                 </div>
                 <div className="pl-6 text-xs font-serif text-right">
-                  {creditNoteData?.totalAmount
-                    ? creditNoteData?.totalAmount
-                    : "--"}
+                  {isFloat(creditNoteData?.totalAmount)
+                    ? Math.round(creditNoteData?.totalAmount)
+                    : creditNoteData?.totalAmount + ".00" || "0.00"}
                 </div>
               </div>
             </div>
@@ -522,9 +526,6 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                   {Math.round(ordersData?.totalAfterDiscount - creditNoteData?.creditAmount)}
                 </div>
               </div>
-
-              {/* :null
-           ))}    */}
             </div>
           </div>
           <div className="flex justify-between mt-10">

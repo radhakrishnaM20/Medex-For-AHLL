@@ -432,7 +432,7 @@ console.log(estimateData,`estimateData`)
                     {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null :(
                     <td className="text-right  pt-3 text-xs font-serif">
-                        {isFloat(item?.price - item?.priceAfterDiscount) ? Math.round(item?.price - item?.priceAfterDiscount) : (item?.price - item?.priceAfterDiscount)+ ".00" || "0.00"}
+                        {isFloat(item?.price - item?.priceAfterDiscount) ? Math.round(item?.price - item?.priceAfterDiscount) : ((item?.price - item?.priceAfterDiscount) > 0 ?  (item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
                     </td>
                       )}
                     {estimateData?.orderType ===
@@ -449,12 +449,14 @@ console.log(estimateData,`estimateData`)
                          </td>}
                      
                     <td className="text-right pt-3 text-xs font-serif">
-                      {isFloat(item?.taxAfterDiscount)? Math.round(item?.taxAfterDiscount) : (item?.taxAfterDiscount) + ".00" || "0.00"}
+                    {isFloat(item?.taxAfterDiscount) || isFloat(item?.taxAmount)
+                        ? (Math.round(item?.taxAfterDiscount) || Math.round(item?.taxAmount))
+                        : (((item?.taxAfterDiscount) > 0 || (item?.taxAmount) > 0) ? (Math.round(item?.taxAfterDiscount) + ".00" || Math.round(item?.taxAmount)+ ".00")  : "0.00")}
                     </td>
                     <td className="pt-3 text-right text-xs font-serif">
                     {isFloat(item?.totalAfterDiscount >= 0) || isFloat(item?.netValue)
                         ? Math.round(item.totalAfterDiscount) ||  Math.round(item?.netValue)
-                        : Math.round(item.totalAfterDiscount)+ ".00" ||  Math.round(item?.netValue)+ ".00" || "0.00"}
+                        : (item.totalAfterDiscount)+ ".00" || (item?.netValue)+ ".00" || "0.00"}
                     </td>
                   </tr>
                 ))}
@@ -488,7 +490,7 @@ console.log(estimateData,`estimateData`)
                         ? Math.floor( item?.paymentAmount / 100)
                         : (item?.paymentAmount / 100)+ ".00" || "0.00"}
                     </div>
-                    <div className=" font-serif pl-16  w-56 text-xs">
+                    <div className=" font-serif pl-16 break-all  w-56 text-xs">
                       {item?.paymentMethod ? item?.paymentMethod : "--"}
                     </div>
                     <div className="font-serif text-xs">
