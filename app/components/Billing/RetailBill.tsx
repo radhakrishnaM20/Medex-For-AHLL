@@ -175,6 +175,8 @@ const RetailBill = () => {
         apiSchemaFormat.customerInfo.email = medexOrder?.customerInfo?.email;
         apiSchemaFormat.customerInfo.dobInEpoch =
           medexOrder?.customerInfo?.dobInEpoch;
+        apiSchemaFormat.customerInfo.ahllDobInEpoch =
+          medexOrder?.customerInfo?.ahllDobInEpoch;
         apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.customerInfo?.address;
