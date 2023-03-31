@@ -167,7 +167,7 @@ export default function MedexUid() {
     SetFname(medexUserData?.appUserInfo?.firstName);
     SetMname(medexUserData?.appUserInfo?.middleName);
     SetLname(medexUserData?.appUserInfo?.lastName);
-    SetDob(medexUserData?.appUserInfo?.dobInEpoch);
+    SetDob(medexUserData?.appUserInfo?.ahllDobInEpoch ? medexUserData?.appUserInfo?.ahllDobInEpoch: medexUserData?.appUserInfo?.dobInEpoch);
     SetGender(medexUserData?.appUserInfo?.gender);
     SetMnumber(medexUserData?.appUserInfo?.mobileNumber);
     SetAltnumber(medexUserData?.appUserInfo?.alternativeMobileNumber);
@@ -413,6 +413,7 @@ export default function MedexUid() {
   const clearData = (e: any) => {
     setMedexUser([]);
   };
+
   const renderSelectedTab = () => {
     const selectedTab = tabs.find((t: any) => t.current && t.isActive === true);
     switch (selectedTab?.name) {

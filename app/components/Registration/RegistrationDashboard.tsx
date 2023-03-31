@@ -38,6 +38,7 @@ import * as fs from 'fs';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import { title } from "process";
+import { timeStamp } from "console";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -633,7 +634,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     const dateString = generalDetails?.dob;
     const formatString = 'DD/MM/YYYY';
-    const timestamp = moment.utc(dateString, formatString).valueOf();
+    const timestamp = moment.utc(dateString, formatString).valueOf() /1000;
     console.log(timestamp,generalDetails?.dob ,'tempDobInEpoch')
 
     let fdeFeedback = []
@@ -1477,7 +1478,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           editStatus === "true" ? schemaData?.appUserInfo?.lastName : null,
         gender: editStatus === "true" ? schemaData?.appUserInfo?.gender : null,
         dobInEpoch:
-          editStatus === "true" ? schemaData.appUserInfo.dobInEpoch : null,
+          editStatus === "true" ? schemaData.appUserInfo.ahllDobInEpoch ? schemaData.appUserInfo.ahllDobInEpoch : schemaData.appUserInfo.dobInEpoch : null,
+          ahllDobInEpoch:
+          editStatus === "true" ? schemaData.appUserInfo.ahllDobInEpoch : null,
         age: editStatus === "true" ? schemaData?.appUserInfo?.age : null,
         ageDay :editStatus === "true" ? schemaData?.appUserInfo?.ageDay : null,
         ageMonth: editStatus === "true" ? schemaData?.appUserInfo?.ageMonth : null,
@@ -1687,11 +1690,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   var toSet = false;
   if (editStatus === "true" && toSet == false) {
+    console.log('date value setting here 1', schemaData?.appUserInfo?.ahllDobInEpoch )
     dateValue = dateNewc(
+      schemaData?.appUserInfo?.ahllDobInEpoch ?   moment(schemaData?.appUserInfo?.ahllDobInEpoch * 1000).unix():
       moment(schemaData?.appUserInfo?.dobInEpoch * 1000).unix()
     );
   } else {
-    dateValue = dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix());
+    console.log('date value setting here 2')
+    dateValue = generalDetails?.ahllDobInEpoch ? dateNewr(moment(generalDetails?.ahllDobInEpoch * 1000).unix()):
+    dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix());
   }
 
 
@@ -1936,10 +1943,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         dobInEpoch: moment(
           moment(new Date()).format('DD-MM-YYYY')
         ).unix(),
+        ahllDobInEpoch: moment(
+          moment(new Date()).format('DD-MM-YYYY')
+        ).unix(),
       })
-      const date = dateNewc(
+      const date = generalDetails?.ahllDobInEpoch ? 
+      dateNewc(
+        moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+      ):
+      dateNewc(
         moment(generalDetails?.dobInEpoch * 1000).unix()
       );
+      console.log('date value setting here 3')
       dateValue = moment(date).format('DD-MM-YYYY');
     }
     if (e?.target?.value == "Baby") {
@@ -2362,10 +2377,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         dobInEpoch: moment(
           moment(new Date()).format('DD-MM-YYYY')
         ).unix(),
+        ahllDobInEpoch: moment(
+          moment(new Date()).format('DD-MM-YYYY')
+        ).unix(),
       })
-      const date = dateNewc(
+      const date =generalDetails?.ahllDobInEpoch ? 
+      dateNewc(
+        moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+      ):
+      dateNewc(
         moment(generalDetails?.dobInEpoch * 1000).unix()
       );
+      console.log('date value setting here 4')
       dateValue = moment(date).format('DD-MM-YYYY');
     }
   }
@@ -2395,9 +2418,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log("inside  calculateDOB")
     birthDate = moment().subtract(ageYear, 'years').subtract(ageMonth, 'month').subtract(ageDay, 'days')
     setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix() });
-    const date = dateNewc(
+    const date =
+    generalDetails?.ahllDobInEpoch? dateNewc(
+      moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+    ):
+    dateNewc(
       moment(generalDetails?.dobInEpoch * 1000).unix()
     );
+    console.log('date value setting here 4')
     dateValue = moment(date).format('DD-MM-YYYY');
     // setNewDateSelected(false)
 
@@ -2408,9 +2436,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log("inside  calculateDOB")
     birthDate = moment().subtract(year, 'years').subtract(month, 'month').subtract(day, 'days')
     setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix() });
-    const date = dateNewc(
+    const date = generalDetails?.ahllDobInEpoch? dateNewc(
+      moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+    ):
+    dateNewc(
       moment(generalDetails?.dobInEpoch * 1000).unix()
     );
+    console.log('date value setting here 5')
     dateValue = moment(date).format('DD-MM-YYYY');
     // setNewDateSelected(false)
 
@@ -2574,10 +2606,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         dobInEpoch: moment(
           moment(new Date()).format('DD-MM-YYYY')
         ).unix(),
+        ahllDobInEpoch: moment(
+          moment(new Date()).format('DD-MM-YYYY')
+        ).unix(),
       })
-      const date = dateNewc(
+      const date = generalDetails?.ahllDobInEpoch ? 
+      dateNewc(
+        moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+      ):
+      dateNewc(
         moment(generalDetails?.dobInEpoch * 1000).unix()
       );
+    console.log('date value setting here 6')
       dateValue = moment(date).format('DD-MM-YYYY');
     }
 
@@ -2627,9 +2667,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           moment(new Date()).format('DD-MM-YYYY')
         ).unix(),
       })
-      const date = dateNewc(
+      const date =generalDetails?.ahllDobInEpoch ? 
+       dateNewc(
+        moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+      ):
+       dateNewc(
         moment(generalDetails?.dobInEpoch * 1000).unix()
       );
+    console.log('date value setting here 7')
       dateValue = moment(date).format('DD-MM-YYYY');
     }
   }
@@ -2684,10 +2729,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         dobInEpoch: moment(
           moment(new Date()).format('DD-MM-YYYY')
         ).unix(),
+        ahllDobInEpoch:moment(
+          moment(new Date()).format('DD-MM-YYYY')
+        ).unix(),
       })
-      const date = dateNewc(
+      const date =generalDetails?.ahllDobInEpoch? 
+
+       dateNewc(
+        moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+      ):
+       dateNewc(
         moment(generalDetails?.dobInEpoch * 1000).unix()
       );
+    console.log('date value setting here 8')
       dateValue = moment(date).format('DD-MM-YYYY');
     }
   }
@@ -2740,10 +2794,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         dobInEpoch: moment(
           moment(new Date()).format('DD-MM-YYYY')
         ).unix(),
+        ahllDobInEpoch: moment(
+          moment(new Date()).format('DD-MM-YYYY')
+        ).unix(),
       })
-      const date = dateNewc(
+      const date = generalDetails?.ahllDobInEpoch?
+      dateNewc(
+        moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+      ):
+      dateNewc(
         moment(generalDetails?.dobInEpoch * 1000).unix()
       );
+    console.log('date value setting here 9')
       dateValue = moment(date).format('DD-MM-YYYY');
     }
   }
@@ -2860,9 +2922,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // tempSchemaData.employerInfo = employerInfo;
     // setSchemaData(tempSchemaData);
   }
-
-  console.log(generalDetails,babyField,'general details')
-
 
   return (
     <>
