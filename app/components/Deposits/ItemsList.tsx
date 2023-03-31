@@ -277,7 +277,7 @@ const ItemsList = ({
               accumulator: any,
               item: any
             ) {
-              return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === tableItemData?.[j]?.inclusions?.[k]?.itemId)?.length);
+              return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === obj?.itemId)?.length);
             },
               0);
 
@@ -285,7 +285,7 @@ const ItemsList = ({
               accumulator: any,
               item: any
             ) {
-              return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === tableItemData?.[j]?.inclusions?.[k]?.itemId && orderItem?.status === "cancelled")?.length);
+              return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === obj?.itemId && orderItem?.status === "cancelled")?.length);
             },
               0);
            
@@ -865,6 +865,7 @@ const ItemsList = ({
                               tableItemData?.[0]?.itemType===Sku_Type?.PACKAGE?'---':
                               <input
                                 type="checkbox"
+                                 disabled={(ApiData?.availableAmount<contest?.netValue|| ApiData?.paidAmount===0)?true:false}
                                 onClick={(e) => {
                                   AddConvertToOrder(idx, contest, e);
                                 }}

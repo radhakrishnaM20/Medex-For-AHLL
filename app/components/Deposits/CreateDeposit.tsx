@@ -314,8 +314,8 @@ export default function CreateDeposit() {
             });
           }
           else if (depositId) {
-            if (depositId && partialAmount > (apiSchemaData?.amountPaid - apiSchemaData?.amount)) {
-              setAlertMessage("You cannot deposit more than " + (apiSchemaData?.amountPaid - apiSchemaData?.amount));
+            if (depositId && partialAmount > (apiSchemaData?.totalAmount - apiSchemaData?.paidAmount)) {
+              setAlertMessage("You cannot deposit more than " + (apiSchemaData?.totalAmount - apiSchemaData?.paidAmount));
               setOpen(true);
               return
             }
@@ -347,7 +347,7 @@ export default function CreateDeposit() {
 
       }
       else {
-        setAlertMessage("You cannot deposit more than " + apiSchemaData?.totalAmount);
+        setAlertMessage("You cannot deposit more than " + (Number(totalAmount) - Number(paidAmount)));
         setOpen(true);
       }
     }
@@ -385,54 +385,16 @@ export default function CreateDeposit() {
 
   const updateDepositToOrder = async (idx: any) => {
 
-    if (convertToOrder?.length === 0 && tableItemData?.[0]?.itemType===Sku_Type?.ITEM) {
+    if (convertToOrder?.length === 0 && tableItemData?.[0]?.itemType === Sku_Type?.ITEM) {
       setAlertMessage("Please Select Atleast One Item");
       setOpen(true);
       return;
     }
-    else if(tableItemData?.[0]?.itemType===Sku_Type?.PACKAGE){
-      for(const content of selectedOrderItems){
-        let ConvertToOrderFormat = {
-          rateCardInfo: content?.rateCardInfo,
-          itemId: content?.itemId,
-          itemName: content?.itemName,
-          itemCode: content?.itemCode,
-          itemDescription: content?.itemDescription,
-          itemType: content?.itemType,
-          serviceType: content?.serviceType,
-          sampleTypeInfo: content?.sampleTypeInfo,
-          departmentInfo: content?.departmentInfo,
-          isHomeCollectionApplicable: content?.isHomeCollectionApplicable,
-          isConsentRequired: content?.isConsentRequired,
-          isCombinedTest: content?.isCombinedTest,
-          careProviderInfo: content?.careProviderInfo,
-          status: 'created',
-          cancelRequestRaised: false,
-          parameters: content?.parameters,
-          attachments: content?.attachments,
-          inclusions: content?.inclusions,
-          unitPrice: content?.unitPrice,
-          quantity: 1,
-          price: Math.round(Number(content?.price)),
-          group: content?.group,
-          subGroup: content?.subGroup,
-          taxGroupInfo: content?.taxGroupInfo,
-          priceAfterDiscount: content?.priceAfterDiscount,
-          discountInfo: content?.discountInfo,
-          targetFacilityInfo: content?.targetFacilityInfo,
-          remarks: content?.remarks,
-          sponsorshipAmount: content?.sponsorshipAmount,
-          taxAmount: Math.round(Number(content?.taxAmount)),
-          taxAfterDiscount: Math.round(Number(content?.taxAmount)),
-          netValue: Math.round(Number(content?.netValue)),
-          taxGroup: content?.taxGroup,
-          totalAfterDiscount: Math.round(Number(content?.netValue)),
-        }
-        convertToOrder.push({...ConvertToOrderFormat});
-      }
+    else if (orderSchemaFormat?.totalAmount !== orderSchemaFormat?.amountPaid && tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE) {
+      setAlertMessage("Please Pay The Package Amount Before Converting To Order");
+      setOpen(true);
+      return;
     }
-
-    
     else {
       orderSchemaFormat.clientId = depositSchemaFormat?.clientId;
       orderSchemaFormat.status = MedexOrderStatus?.CLOSED;
@@ -441,20 +403,20 @@ export default function CreateDeposit() {
       orderSchemaFormat.employerInfo = depositSchemaFormat?.employerInfo;
       orderSchemaFormat.referralInfo = depositSchemaFormat?.referralInfo;
       orderSchemaFormat.agreementInfo = depositSchemaFormat?.agreementInfo;
-      orderSchemaFormat.lineItems = convertToOrder;
-      orderSchemaFormat.totalAmount = convertToOrder?.[0]?.netValue;
+      orderSchemaFormat.lineItems = tableItemData?.[0]?.itemType === Sku_Type?.ITEM ? convertToOrder : tableItemData;
+      orderSchemaFormat.totalAmount = tableItemData?.[0]?.itemType === Sku_Type?.ITEM ? convertToOrder?.[0]?.netValue : tableItemData?.[0]?.netValue;
       orderSchemaFormat.employerToPay = 0;
-      orderSchemaFormat.customerToPay = convertToOrder?.[0]?.netValue;
-      orderSchemaFormat.amountPaid = convertToOrder?.[0]?.netValue;
+      orderSchemaFormat.customerToPay = tableItemData?.[0]?.itemType === Sku_Type?.ITEM ? convertToOrder?.[0]?.netValue : tableItemData?.[0]?.netValue;
+      orderSchemaFormat.amountPaid = tableItemData?.[0]?.itemType === Sku_Type?.ITEM ? convertToOrder?.[0]?.netValue : tableItemData?.[0]?.netValue;
       orderSchemaFormat.openInfo = depositSchemaFormat?.openInfo;
       orderSchemaFormat.sponsorInfo = depositSchemaFormat?.sponsorInfo;
       orderSchemaFormat.orderType = MedexOrderType?.RETAIL;
       orderSchemaFormat.supportedDocuments = depositSchemaFormat?.supportedDocuments;
-      orderSchemaFormat.totalAfterDiscount = convertToOrder?.[0]?.netValue;
+      orderSchemaFormat.totalAfterDiscount = tableItemData?.[0]?.itemType === Sku_Type?.ITEM ? convertToOrder?.[0]?.netValue : tableItemData?.[0]?.netValue;
 
       let convertDepositToOrder = null;
       if (tableItemData?.[0]?.itemType === Sku_Type?.ITEM) {
-        alert(`${apiSchemaData?.availableAmount}-${(convertToOrder?.[0]?.netValue)}-${convertToOrder?.[0]?.quantity}`);
+        // alert(`${apiSchemaData?.availableAmount}-${(convertToOrder?.[0]?.netValue)}-${convertToOrder?.[0]?.quantity}`);
         if (Number(apiSchemaData?.availableAmount) < Number(convertToOrder?.[0]?.netValue)) {
           setAlertMessage("Available Amount Is Less Then Service Amount");
           setOpen(true);
@@ -474,21 +436,76 @@ export default function CreateDeposit() {
 
         }
       }
-
-      // depositservice.depositToOrder(convertDepositToOrder).then((res) => {
-      //   let orderId: any = res?.data?.data
-      //   console.log(res, `ressssssssss`);
-      //   if (res?.data?.data?.status == "Unsuccessfull") {
-      //     setTitleDatavalue(res?.data?.data?.message);
-      //     setOpen(true);
-      //   } else {
-      //     console.log(res?.data?.depositToOrder, "api data for route")
-      //     router.push({
-      //       pathname: "../billing/retailBill",
-      //       query: { orderId: orderId },
-      //     });
-      //   }
-      // });
+      else if (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE) {
+        for (const content of selectedOrderItems) {
+          let ConvertToOrderFormat = {
+            rateCardInfo: content?.rateCardInfo,
+            itemId: content?.itemId,
+            itemName: content?.itemName,
+            itemCode: content?.itemCode,
+            itemDescription: content?.itemDescription,
+            itemType: content?.itemType,
+            serviceType: content?.serviceType,
+            sampleTypeInfo: content?.sampleTypeInfo,
+            departmentInfo: content?.departmentInfo,
+            isHomeCollectionApplicable: content?.isHomeCollectionApplicable,
+            isConsentRequired: content?.isConsentRequired,
+            isCombinedTest: content?.isCombinedTest,
+            careProviderInfo: content?.careProviderInfo,
+            status: 'created',
+            cancelRequestRaised: false,
+            parameters: content?.parameters,
+            attachments: content?.attachments,
+            inclusions: content?.inclusions,
+            unitPrice: content?.unitPrice,
+            quantity: 1,
+            price: Math.round(Number(content?.price)),
+            group: content?.group,
+            subGroup: content?.subGroup,
+            taxGroupInfo: content?.taxGroupInfo,
+            priceAfterDiscount: content?.priceAfterDiscount,
+            discountInfo: content?.discountInfo,
+            targetFacilityInfo: content?.targetFacilityInfo,
+            remarks: content?.remarks,
+            sponsorshipAmount: content?.sponsorshipAmount,
+            taxAmount: Math.round(Number(content?.taxAmount)),
+            taxAfterDiscount: Math.round(Number(content?.taxAmount)),
+            netValue: Math.round(Number(content?.netValue)),
+            taxGroup: content?.taxGroup,
+            totalAfterDiscount: Math.round(Number(content?.netValue)),
+          }
+          convertToOrder.push({ ...ConvertToOrderFormat });
+        }
+        tableItemData?.[0]?.inclusions.splice(0, convertToOrder.length, ...convertToOrder);
+        orderSchemaFormat.lineItems = tableItemData;
+        convertDepositToOrder = {
+          depositId: depositId,
+          convertedInfo: {
+            convertedAt: moment(new Date()).unix(),
+            convertedBy: "",
+            convertedOrder:
+              convertToOrder?.length > 0 ? convertToOrder : apiSchemaData?.lineItems,
+          },
+          createOrder: orderSchemaFormat,
+        };
+        setAlertMessage("Something went wrong");
+        setOpen(true);
+      }
+      console.log(orderSchemaFormat, "orderSchemaFormat123");
+      depositservice.depositToOrder(convertDepositToOrder).then((res) => {
+        let orderId: any = res?.data?.data
+        console.log(res, `ressssssssss`);
+        if (res?.data?.data?.status == "Unsuccessfull") {
+          setTitleDatavalue(res?.data?.data?.message);
+          setOpen(true);
+        } else {
+          console.log(res?.data?.depositToOrder, "api data for route")
+          router.push({
+            pathname: "../billing/retailBill",
+            query: { orderId: orderId },
+          });
+        }
+      });
     }
 
   }
