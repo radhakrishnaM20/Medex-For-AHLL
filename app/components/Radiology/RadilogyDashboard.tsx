@@ -7,7 +7,7 @@ import router from "next/router";
 import radiologyService from "../../services/radiology.service";
 import { useAppSelector } from "../../redux/hooks";
 import { ahllServiceTypes } from "../../models/MedexOrder";
-
+import { toast } from "react-toastify";
 function RadilogyDashboard() {
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -106,13 +106,26 @@ function RadilogyDashboard() {
     };
 
     console.log(body, "bodyyy");
-    const updateStatus = await radiologyService.updateDiagnosisItems(body);
+    const updateStatus = await radiologyService.updateDiagnosisItems(body).then((response: any) => {
+      console.log("next response", response);
+      toast.success(response?.data?.message);
+      setSelectedItem([]);
+      getDiagnosisItems();
+
+    })
+    .catch((err) => {
+      const message = `Error Updating fulfillment status`;
+      console.log(message, err);
+      toast.error(message);
+    });
+
+;
     console.log(updateStatus, `postDatapostData`);
 
     console.log(body, "body of api");
 
-    setSelectedItem([]);
-    getDiagnosisItems();
+    
+    
   };
 
   const clearFilter = () => {
@@ -211,7 +224,7 @@ function RadilogyDashboard() {
       </div>
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
         <div className="py-2 align-middle sm:px-6 lg:px-8">
-          <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
+          <div className="lg:h-[32rem] overflow-x-scroll border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="w-full p-2 m-1 divide-gray-200">
               <thead className="w-full bg-gray-100">
                 <tr className="">
