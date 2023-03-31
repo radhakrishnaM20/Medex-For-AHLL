@@ -21,6 +21,7 @@ function ActionCentre({ radiologyData, apiBody, setApiBody }: any) {
     (state: any) => state.loggedInUserInfo
   );
   const getConsultationRateCards = async (searchText: any) => {
+    console.log("searchTextsearchText", searchText)
     const getRateCards = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.CONSULTATION_RATE_CARDS
     );
@@ -46,20 +47,20 @@ function ActionCentre({ radiologyData, apiBody, setApiBody }: any) {
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
   };
   const doctorHandler = (items: any) => {
-    apiBody.conductedInfo.conductedByName = items?.doctorName;
-    apiBody.conductedInfo.conductedById = items?.doctorId;
-    setApiBody(apiBody);
-  };
-  const postDiagnosisData = async () => {
-    apiBody.conductedInfo.conductedAt = moment().unix();
-    console.log(apiBody, `apiBodypost`);
-    apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-    
-    const postData = await radiologyService.updateDiagnosisItems(apiBody);
-    console.log(postData, `postDatapostData`);
-  };
-
-  const selectingDoctor = (e: any) => {
+    console.log("item9865787568", items)
+    apiBody.conductedInfo.conductedByName = items?.doctorName
+    apiBody.conductedInfo.conductedById = items?.doctorId
+    setApiBody(apiBody)
+  }
+  const postDiagnosisData = async() =>{
+    apiBody.conductedInfo.conductedAt = moment().unix()
+    console.log(apiBody,`apiBodypost`)
+    apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    const postData = await radiologyService.updateDiagnosisItems(apiBody)
+    console.log(postData,`postDatapostData`)
+  }
+  
+  const selectingDoctor =  (e: any) => {
     console.log(e.target.value, "selected Doctor");
   };
 

@@ -10,6 +10,7 @@ import Loader from "../Billing/Loader";
 import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
 import { PaperClipIcon } from "@heroicons/react/outline";
+// import AddDocumentModal from "./addDocumentModal";
 
 function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
   const conductionStatus = [
@@ -82,9 +83,10 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
 
     uploadedImage.push({
       url: result?.data?.data?.blobUrl,
-      documentName: result?.data?.data?.extraInfo?.fileOriginalName,
+      documentName: imgName,
     });
 
+    setImgName("")
     setUploadedImage(uploadedImage);
     console.log(uploadedImage, `Uploaded Img`);
     setLoading(false);
@@ -116,12 +118,37 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
 
     uploadedDocuments.push({
       url: result?.data?.data?.blobUrl,
-      documentName: result?.data?.data?.extraInfo?.fileOriginalName,
+      documentName: docName,
     });
 
+    setDocName("");
     setUploadedDocuments(uploadedDocuments);
     console.log(uploadedDocuments, `Uploaded Doc`);
     setLoading(false);
+  };
+
+  const deleteDocs = async (uploadedFile: any) => {
+    setLoading(true);
+    console.log(uploadedFile, `uploadedFile123`);
+    let newBlobUrl = uploadedDocuments?.filter(
+      (value: any) => value.url !== uploadedFile.url
+    );
+    console.log(newBlobUrl, `newBlobUrl`);
+    setUploadedDocuments(newBlobUrl);
+    setLoading(false);
+    // apiData.supportedDocuments = newBlobUrl;
+  };
+
+  const deleteImgs = async (uploadedFile: any) => {
+    setLoading(true);
+    console.log(uploadedFile, `uploadedFile123`);
+    let newBlobUrl = uploadedImage?.filter(
+      (value: any) => value.url !== uploadedFile.url
+    );
+    console.log(newBlobUrl, `newBlobUrl`);
+    setUploadedImage(newBlobUrl);
+    setLoading(false);
+    // apiData.supportedDocuments = newBlobUrl;
   };
 
   const imgNames = (e: any) => {
@@ -137,6 +164,10 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
     setLoading(true);
     setTemplateInfo(apiBody?.templateInfo?.templateContent);
     setLoading(false);
+  };
+
+  const showDocHandler = () => {
+    setShowDocumentDiv(true);
   };
   return (
     <div className="pt-4">
@@ -186,14 +217,14 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
                     {radiologyData?.testName}
                     <div className="mt-1">
                       <a
-                        className="text-blue-500 cursor-pointer"
-                        onClick={() => setShowDocumentDiv(true)}
+                        className="text-blue-500 underline cursor-pointer"
+                        onClick={() => showDocHandler()}
                       >
                         Add Document
-                      </a>
-                      |
+                      </a>{" "}
+                      |{" "}
                       <a
-                        className="text-blue-500 cursor-pointer"
+                        className="text-blue-500 underline cursor-pointer"
                         onClick={() => setShowImageUpload(true)}
                       >
                         Add Image
@@ -251,11 +282,20 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
         </div>
         {showDocumentDiv ? (
           <div className="flex  col-span-4 relative p-4 border-b border-gray-200">
-            <div className="pl-12">Upload Documents</div>
+            <div className="px-2">
+              <input
+                onChange={(e) => docNames(e)}
+                value={docName}
+                type="text"
+                name="File Name"
+                placeholder="Enter File Name"
+                className="max-w-lg ml-4 pl-2 block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
+              />
+            </div>
 
             <div className="col-span-6 sm:col-span-3 lg:ml-[5rem]">
               {
-                <label className="pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                <label className=" pl-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                   <svg
                     className=" h-6"
                     fill="currentColor"
@@ -276,32 +316,46 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
               <div className="sm:col-span-2 py-4">
                 {uploadedDocuments
                   ? uploadedDocuments?.map((docs: any) => (
-                      <div className="flex py-2">
-                        <PaperClipIcon
-                          className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                          aria-hidden="true"
-                        />
-                        <a
-                          href={docs?.url}
-                          className="underline text-blue-800"
-                          target="_blank"
-                        >
-                          {docs?.documentName}
-                        </a>
+                      <div>
+                        <div className="flex">
+                          <div className="flex py-2">
+                            <PaperClipIcon
+                              className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                              aria-hidden="true"
+                            />
+                            <a
+                              href={docs?.url}
+                              className="underline text-blue-800"
+                              target="_blank"
+                            >
+                              {docs?.documentName}
+                            </a>
+                          </div>
+                          <button
+                            onClick={(e) => deleteDocs(docs)}
+                            style={{
+                              pointerEvents: "initial",
+                            }}
+                          >
+                            <a href="#">
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-6 w-6 fill-error"
+                                viewBox="0 0 20 20"
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                  clipRule="evenodd"
+                                />
+                              </svg>
+                            </a>
+                          </button>
+                        </div>
                       </div>
                     ))
                   : null}
               </div>
-            </div>
-
-            <div className="px-2">
-              <input
-                onChange={(e) => docNames(e)}
-                type="text"
-                name="File Name"
-                placeholder="Enter File Name"
-                className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
-              />
             </div>
 
             <div>
@@ -332,6 +386,16 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
         ) : null}
         {showImageUpload ? (
           <div className="flex col-span-4 relative p-4 border-b border-gray-200">
+            <div className="px-2">
+              <input
+                onChange={(e) => imgNames(e)}
+                type="text"
+                name="File Name"
+                value = {imgName} 
+                placeholder="Enter File Name"
+                className="max-w-lg ml-4 pl-2 block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
+              />
+            </div>
             <div className="pl-12">Upload Images</div>
 
             <div className="px-2 col-span-6 sm:col-span-3 lg:ml-[5rem]">
@@ -369,21 +433,33 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
                         >
                           {docs?.documentName}
                         </a>
+                        <button
+                            onClick={(e) => deleteImgs(docs)}
+                            style={{
+                              pointerEvents: "initial",
+                            }}
+                          >
+                            <a href="#">
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-6 w-6 fill-error"
+                                viewBox="0 0 20 20"
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                  clipRule="evenodd"
+                                />
+                              </svg>
+                            </a>
+                          </button>
                       </div>
                     ))
                   : null}
               </div>
             </div>
 
-            <div className="px-2">
-              <input
-                onChange={(e) => imgNames(e)}
-                type="text"
-                name="File Name"
-                placeholder="Enter File Name"
-                className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
-              />
-            </div>
+            
 
             <div>
               <button
