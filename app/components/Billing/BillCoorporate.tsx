@@ -5,7 +5,7 @@ import { useAppSelector } from "../../redux/hooks";
 import blobService from "../../services/blob.service";
 import React, { useState, useEffect } from "react";
 import { nanoid } from "nanoid";
-import { MedexOrderStatus, LineItemStatus } from "../../models/MedexOrder";
+import { MedexOrderStatus, LineItemStatus, MedexOrderType } from "../../models/MedexOrder";
 import Loader from "./Loader";
 import MedexCombobox from "../../utilities/combobox";
 import AgreementSlider from "./AgreementSlider";
@@ -392,6 +392,21 @@ const BillInfo = ({
     apiData.supportedDocuments = newBlobUrl;
   };
   console.log(apiData?.employerInfo?.employerName, "Full data set");
+
+
+  useEffect(()=>{
+      getAgreementName()
+  },[apiData?.agreementInfo?.agreementName])
+
+  const getAgreementName=()=>{
+    if(apiData?.orderType==MedexOrderType.CORPORATE_AGREEMENT && apiData?.status==MedexOrderStatus.OPEN  ){
+    document.getElementsByName("randomComboBoxUnique")[0].value=apiData?.agreementInfo?.agreementName
+    }
+    if(apiData?.orderType==MedexOrderType.CORPORATE_AGREEMENT && apiData?.status==MedexOrderStatus.NEW && !apiData?.agreementInfo?.agreementName ){
+    document.getElementsByName("randomComboBoxUnique")[0].value=""
+    }
+
+  }
 
   return (
     <>

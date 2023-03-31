@@ -651,6 +651,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         return;
       }
     }
+
     if (!(e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch) || !(ageYear || ageMonth || ageDay)) {
       console.log("e.dob", e.dob, e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch);
       console.log("e.dob ageyyy", ageYear)
@@ -1312,6 +1313,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       generalDetails.gender == "Other";
       setGender("Other");
     }
+    if(patient?.appUserInfo?.identificationDetails?.addressProof == "No ID Proof Available"){
+      setShowIdentificationNumber(true);
+    }
+    else{
+      setShowIdentificationNumber(false);
+    }
 
 
     getRegisteredData(patient);
@@ -1439,16 +1446,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       } else {
         setInputDisabledDOB(true)
       }
-      // if (schemaData?.appUserInfo?.gender == '' || schemaData?.appUserInfo?.gender == null || schemaData?.appUserInfo?.gender == undefined) {
-      //   setInputDisabledGender(false)
-      // } else {
-      //   setInputDisabledGender(true)
-      // }
-      if(schemaData?.appUserInfo?.title == 'Dr' ){
+      if (schemaData?.appUserInfo?.gender == '' || schemaData?.appUserInfo?.gender == null || schemaData?.appUserInfo?.gender == undefined) {
         setInputDisabledGender(true)
-      }
-      else{
-        setInputDisabledDOB(false)
+      } else {
+        setInputDisabledGender(false)
       }
       if(schemaData?.appUserInfo?.ageDay == 0 || schemaData?.appUserInfo?.ageDay == '' || schemaData?.appUserInfo?.ageDay == null || schemaData?.appUserInfo?.ageDay == undefined)
       {
@@ -1917,14 +1918,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setGender("Other");
       setDisableGenderRadioButtons(true);
     }
-    if (
-      e?.target?.value == "Dr" ||
-      e?.target?.value == "Baby"
-    ) {
+    if (e?.target?.value == "Dr" || e?.target?.value == "Baby") {
       generalDetails.gender = "";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("");
       setDisableGenderRadioButtons(false);
+      setInputDisabledGender(true);
     }
     if (!editStatus == true) {
       setAgeYear(0)
@@ -3209,9 +3208,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               Gender is required
                             </p>
                           )}
-                      </div> //setInputDisabledGender
+                      </div> 
                     ) : (
                       <>
+                      {console.log(inputDisabledGender," inputDisabledGender")}
                       {inputDisabledGender ? 
                       <div className="col-span-6 sm:col-span-3 -mt-2">
                         <label className="text-base font-semibold text-gray-900">
@@ -6073,9 +6073,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </p>
                         )}
                     </div>
-
-                    {
-                      showIdentificationNumber === false ? (
+                        {console.log(showIdentificationNumber, "showIdentificationNumber")}
+                    {showIdentificationNumber === false ? (
                         <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                           <label
                             htmlFor="identificationNumber"
@@ -6091,6 +6090,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 name="IdentificationNumber"
                                 id="IdentificationNumber"
                                 value={identificatioinNumber}
+                                value={field.value}
                                 placeholder="Identification Number"
                                 onChangeCapture={(e) => addressCheck(e)}
                                 autoComplete="IdentificationNumber"
