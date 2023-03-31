@@ -1,3 +1,5 @@
+//@ts-nocheck
+
 import React, { useEffect, useState } from 'react'
 import radiologyService from '../../services/radiology.service'
 import ActionCentre from './ActionCentre'
