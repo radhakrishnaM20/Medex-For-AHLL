@@ -35,6 +35,8 @@ const ValueTransferBillInfo = ({
   const [modifiedTableItemData, setModifiedTableItemData] = useState([]);
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [loaderForPackage,setLoaderForPackage]=useState(false)
+
 
 
 
@@ -70,6 +72,7 @@ const ValueTransferBillInfo = ({
 
   const agreementSelectionhandler = async (agreement: any) => {
     setDocumentsRequired(false);
+    setLoaderForPackage(true)
     console.log(agreement, "agreement info for displq");
     setAgreementData("");
     // modifiedTableItemData = [];
@@ -100,6 +103,7 @@ const ValueTransferBillInfo = ({
     // setDocumentsRequired(filterPackages?.[0]?.supportingDocumentsRequired);
     const hunderPercentSponsoredPackages=getPackages?.data?.agreement?.filter((item:any)=>item?.sponsorshipPercent==100)
     setAgreementPackages(hunderPercentSponsoredPackages);
+    setLoaderForPackage(false)
   };
   console.log(billInstructions, `documentsRequired`);
 
@@ -547,6 +551,7 @@ console.log(apiData, "api data in Valuetransfer")
               </label>
               {/*<dt className="text-sm font-medium text-gray-500">Select an Agreement</dt>*/}
               <div className="sm:col-span-3 items-center text-sm text-gray-900 ml-7 w-full">
+
                 <MedexCombobox
                   array={agreementPackages}
                   idKey="packageId"
@@ -554,6 +559,13 @@ console.log(apiData, "api data in Valuetransfer")
                   onSelect={packageSelectionhandler}
                   // clearOnSelection={true}
                 />
+              </div>
+              <div className="sm:col-span-1 mr-16 mb-6 items-center text-sm text-gray-900  w-full">
+                {
+                  loaderForPackage ? 
+                  <Loader />
+                  :null
+                }
               </div>
             </div>
           </div>
