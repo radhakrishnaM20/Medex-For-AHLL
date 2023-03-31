@@ -34,6 +34,11 @@ function Radiology() {
   )
 
 
+  const [isValidated, setIsValidated] = useState(false)
+  const [isComplete, setIsComplete] = useState(false)
+console.log(isValidated,`apiBody?.status === "Validated"`)
+
+
   const getDiagnosisItems = async (diagnosisId: any) => {
     let filters: any = {}
     filters["diagnosisId"] = router?.query?.diagnosisId
@@ -46,6 +51,9 @@ function Radiology() {
         apiBody.templateInfo.templateContent = res?.templateInfo?.templateContent
         apiBody.templateInfo.templateId = res?.templateInfo?.templateId
         apiBody.templateInfo.templateName= res?.templateInfo?.templateName
+        apiBody.status = res?.status
+        setIsValidated(apiBody?.status === "Validated" || apiBody?.status === "Completed" ? true : false)
+        setIsComplete(apiBody?.status === "Completed" ? true : false)
         setApiBody(apiBody)
       }
     }
@@ -59,14 +67,21 @@ function Radiology() {
       console.log(templates?.data?.templateAssign?.[0], `templatestemplates`)
       setTemplatesList(templates?.data?.templateAssign?.[0]);
     }
-
-
   }
+  console.log("apidfknkjnfdkjnfd", apiBody?.status)
+
+  const changeStatus = (e: any) => {
+    console.log(e, `changeStatus`);
+    apiBody.status = e;
+    setApiBody(apiBody);
+  };
   
 console.log(apiBody,radiologyData,`apiBodyapiBody`)
   useEffect(() => {
     getDiagnosisItems(router?.query?.diagnosisId)
   }, [router?.query?.diagnosisId, loggedInUser])
+
+
   return (
     <div>
       <CustomerInfo radiologyData={radiologyData} />
@@ -74,11 +89,18 @@ console.log(apiBody,radiologyData,`apiBodyapiBody`)
         radiologyData={radiologyData}
         templatesList={templatesList}
         apiBody={apiBody}
-        setApiBody={setApiBody} />
+        setApiBody={setApiBody}
+        changeStatus = {changeStatus}
+        />
       <ActionCentre
         radiologyData={radiologyData}
         apiBody={apiBody}
         setApiBody={setApiBody}
+        changeStatus = {changeStatus}
+        isComplete = {isComplete}
+        setIsComplete = {setIsComplete}
+        isValidated = {isValidated}
+        setIsValidated = {setIsValidated}
       />
     </div>
   )

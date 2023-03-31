@@ -12,7 +12,7 @@ import blobService from "../../services/blob.service";
 import { PaperClipIcon } from "@heroicons/react/outline";
 // import AddDocumentModal from "./addDocumentModal";
 
-function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
+function TestInfo({ radiologyData, templatesList, apiBody, setApiBody, changeStatus}: any) {
   const conductionStatus = [
     "Patient Arrived",
     "Conduction completed",
@@ -51,11 +51,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
     setLoading(false);
   };
   console.log(templateInfo, `templateInfo123`);
-  const changeStatus = (e: any) => {
-    console.log(e, `changeStatus`);
-    apiBody.status = e;
-    setApiBody(apiBody);
-  };
+ 
 
   const uploadImg = async (event: any) => {
     setLoading(true);
@@ -236,13 +232,15 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
                       name=""
                       id=""
                       className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
+                      defaultValue={apiBody?.status}
+                      // value = {apiBody?.status}
                       onChange={(e) => changeStatus(e.target.value)}
                     >
-                      <option value="" hidden>
-                        {radiologyData?.status}
+                      <option value = {apiBody?.status} hidden>
+                        {apiBody?.status}
                       </option>
                       {conductionStatus?.map((status: any) => (
-                        <option>{status}</option>
+                        <option value = {status}>{status}</option>
                       ))}
                     </select>
                   </td>
@@ -396,8 +394,6 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
                 className="max-w-lg ml-4 pl-2 block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
               />
             </div>
-            <div className="pl-12">Upload Images</div>
-
             <div className="px-2 col-span-6 sm:col-span-3 lg:ml-[5rem]">
               {
                 <label className="pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
