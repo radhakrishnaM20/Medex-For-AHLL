@@ -1,3 +1,5 @@
+import { patientActionButtonTypes } from "../models/MedexOrder";
+
 //@ts-nocheck
 export const depositsSchema = {
   depositId: "",
@@ -39,6 +41,7 @@ export const depositsSchema = {
   skus: [],
   totalAmount:0,
   paidAmount:0,
+  availableAmount: 0,
   payments: [],
   depositStatus: "",
   convertedInfo: [],
@@ -52,7 +55,7 @@ export const depositsSchema = {
     facilityId: "",
     facilityName: "",
   },
-  openInfo: [],
+  // openInfo: [],
   closedInfo: {
     closedAt: 0,
     closedBy: "",
@@ -85,10 +88,9 @@ export const depositsSchema = {
     description: "",
   },
   checkoutId: "",
-  orderId: ""
-};
+}
 
-const cancellationInfo = {
+export const cancellationInfo = {
   isApproved: "",
   approvedAmount: 0,
   remarks: "",
@@ -108,7 +110,7 @@ export const lineItemsSchema = {
   itemType: "",
   status: "",
   serviceType: "",
-  cancelRequestRaised: "",
+  cancelRequestRaised: false,
   unitPrice: 0,
   price: 0,
   isCombinedTest: "",
@@ -116,6 +118,7 @@ export const lineItemsSchema = {
   quantity: 0,
   maxCustomPrice: 0,
   samplTypeInfo:"",
+  priceAfterDiscount:0,
   rateCardInfo:{
     rateCardId:"",
     rateCardName:""
@@ -143,13 +146,13 @@ export const lineItemsSchema = {
     isDiscountApplicable: Boolean,
     discountPercent: 0
   },
-  isHomeCollection: Boolean,
+  isHomeCollectionApplicable: Boolean,
   sacNumber: '',
   targetFacilityInfo: {
     facilityId: "",
     facilityName: "",
   },
-  samplTypeInfo: {
+  sampleTypeInfo: {
     sampleTypeId: '',
     sampleTypeName: '',
   },
@@ -170,7 +173,11 @@ export const lineItemsSchema = {
   taxGroupInfo:{
     taxGroupId:"",
     taxGroupName:""
-  }
+  },
+  careProviderInfo:{},
+  parameters:{},
+  attachments:{},
+  remarks:""
 }
 
 

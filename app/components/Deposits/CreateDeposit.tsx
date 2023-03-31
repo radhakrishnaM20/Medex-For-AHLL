@@ -19,7 +19,8 @@ import checkoutService from "../../services/checkout.service";
 import { Sku_Type } from "../../models/MedexSku";
 import { ordersSchema } from "../../schemaFiles/orders";
 import OrderStatus from "../Billing/OrdersStatus";
-import { MedexOrderStatus } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import * as moment from "moment";
 
 export default function CreateDeposit() {
   const [depositDetails, setDepositDetails] = useState([]);
@@ -93,7 +94,8 @@ export default function CreateDeposit() {
         // depositSchemaFormat.amount = 0 ,
         (depositSchemaFormat.totalAmount = 0),
         (depositSchemaFormat.paidAmount = 0),
-        (depositSchemaFormat.cancelInfo.cancelledAt = ""),
+        depositSchemaFormat.availableAmount = 0;
+      (depositSchemaFormat.cancelInfo.cancelledAt = ""),
         (depositSchemaFormat.cancelInfo.cancelledBy = ""),
         (depositSchemaFormat.cancelInfo.description = "");
       depositSchemaFormat.checkoutId = null;
@@ -198,13 +200,12 @@ export default function CreateDeposit() {
               loggedInUser?.decodedTokenInfo?.facility?.facilityName,
           };
           depositSchemaFormat.paidAmount = res?.data?.depositData?.paidAmount;
+          depositSchemaFormat.availableAmount = res?.data?.depositData?.availableAmount;
           depositSchemaFormat.checkoutId = null;
-          depositSchemaFormat.orderId = res?.data?.depositData?.orderId;
           console.log(res?.data?.depositData, "depositschema format");
           setTableItemData(() => res?.data?.depositData?.skus);
           setApiSchemaData(() => depositSchemaFormat);
         });
-
       setEmailConfiguration(await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES))
     }
   };
@@ -268,7 +269,9 @@ export default function CreateDeposit() {
   const createPaymentOrder = async () => {
     if (partialAmount > 0) {
       alert(`${apiSchemaData?.totalAmount}-${partialAmount}`);
-      if (partialAmount > 0 && partialAmount <= apiSchemaData?.totalAmount) {
+      let totalAmount = apiSchemaData?.totalAmount ? Number(apiSchemaData?.totalAmount) : 0;
+      let paidAmount = apiSchemaData?.paidAmount ? Number(apiSchemaData?.paidAmount) : 0;
+      if (partialAmount > 0 && partialAmount <= (Number(totalAmount) - Number(paidAmount))) {
         if ((tableItemData?.[0]?.itemType === "package" &&
           tableItemData?.[0]?.isFullAmountApplicable === true &&
           (Number(tableItemData?.[0]?.netValue) * Number(tableItemData?.[0]?.quantity)) ==
@@ -279,7 +282,7 @@ export default function CreateDeposit() {
         ) {
           if (visitId) {
             console.log(paymentOrderCreate, `apiSchemaData`);
-            apiSchemaData.skus=tableItemData;
+            apiSchemaData.skus = tableItemData;
             depositservice.createDeposit(apiSchemaData).then((res) => {
 
               // let depositId = res?.data?.depositId;
@@ -304,7 +307,7 @@ export default function CreateDeposit() {
                       apiSchemaData?.customerInfo?.appUserId,
                       apiSchemaData?.customerInfo?.appUserId,
                     );
-                     router.push(razorpayLink);
+                    router.push(razorpayLink);
                   }
                 }
               );
@@ -330,7 +333,7 @@ export default function CreateDeposit() {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId
                       );
-                       router.push(razorpayLink);
+                      router.push(razorpayLink);
                     }
                   })
               }
@@ -381,43 +384,69 @@ export default function CreateDeposit() {
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
   console.log(depositId, `depositIddepositId`);
 
-  const updateDepositToOrder = async (idx:any) => {
-    if(convertToOrder?.length===0){
-      alert(`Action firing....${idx}`);
+  const updateDepositToOrder = async (idx: any) => {
+    if (convertToOrder?.length === 0) {
+      setAlertMessage("Please Select Atleast One Item");
+      setOpen(true);
     }
-    else{
-      orderSchemaFormat.clientId=depositSchemaFormat?.clientId;
-      orderSchemaFormat.status=MedexOrderStatus?.CLOSED;
-      orderSchemaFormat.customerInfo=depositSchemaFormat?.customerInfo;
-      orderSchemaFormat.facilityInfo=depositSchemaFormat?.facilityInfo;
-      orderSchemaFormat.employerInfo=depositSchemaFormat?.employerInfo;
-      orderSchemaFormat.referralInfo=depositSchemaFormat?.referralInfo;
-      orderSchemaFormat.agreementInfo=depositSchemaFormat?.agreementInfo;
-      orderSchemaFormat.lineItems=convertToOrder;
-      orderSchemaFormat.totalAmount=depositSchemaFormat?.totalAmount;
-      orderSchemaFormat.employerToPay=0;
-      orderSchemaFormat.customerToPay=depositSchemaFormat?.totalAmount;
-      orderSchemaFormat.amountPaid=depositSchemaFormat?.amountPaid;
-      orderSchemaFormat.openInfo=depositSchemaFormat?.openInfo;
-      orderSchemaFormat.sponsorInfo=depositSchemaFormat?.sponsorInfo;
-      orderSchemaFormat.orderType=depositSchemaFormat?.orderType;
-      orderSchemaFormat.supportedDocuments=depositSchemaFormat?.supportedDocuments;
-      orderSchemaFormat.totalAfterDiscount=depositSchemaFormat?.totalAfterDiscount;
-      
-      
-      if(tableItemData?.[0]?.itemType===Sku_Type?.ITEM){
-        if(apiSchemaData?.paidAmount<convertToOrder?.[0]?.netValue){
-          setTitleDatavalue("Available Amount Is Less Then Service Amount");
+    else {
+      orderSchemaFormat.clientId = depositSchemaFormat?.clientId;
+      orderSchemaFormat.status = MedexOrderStatus?.CLOSED;
+      orderSchemaFormat.customerInfo = depositSchemaFormat?.customerInfo;
+      orderSchemaFormat.facilityInfo = depositSchemaFormat?.facilityInfo;
+      orderSchemaFormat.employerInfo = depositSchemaFormat?.employerInfo;
+      orderSchemaFormat.referralInfo = depositSchemaFormat?.referralInfo;
+      orderSchemaFormat.agreementInfo = depositSchemaFormat?.agreementInfo;
+      orderSchemaFormat.lineItems = convertToOrder;
+      orderSchemaFormat.totalAmount = convertToOrder?.[0]?.netValue;
+      orderSchemaFormat.employerToPay = 0;
+      orderSchemaFormat.customerToPay = convertToOrder?.[0]?.netValue;
+      orderSchemaFormat.amountPaid = convertToOrder?.[0]?.netValue;
+      orderSchemaFormat.openInfo = depositSchemaFormat?.openInfo;
+      orderSchemaFormat.sponsorInfo = depositSchemaFormat?.sponsorInfo;
+      orderSchemaFormat.orderType = MedexOrderType?.RETAIL;
+      orderSchemaFormat.supportedDocuments = depositSchemaFormat?.supportedDocuments;
+      orderSchemaFormat.totalAfterDiscount = convertToOrder?.[0]?.netValue;
+
+      let convertDepositToOrder = null;
+      if (tableItemData?.[0]?.itemType === Sku_Type?.ITEM) {
+        alert(`${apiSchemaData?.availableAmount}-${(convertToOrder?.[0]?.netValue)}-${convertToOrder?.[0]?.quantity}`);
+        if (Number(apiSchemaData?.availableAmount) < Number(convertToOrder?.[0]?.netValue)) {
+          setAlertMessage("Available Amount Is Less Then Service Amount");
           setOpen(true);
           return;
         }
-        else{
-          
+        else {
+          convertDepositToOrder = {
+            depositId: depositId,
+            convertedInfo: {
+              convertedAt: moment(new Date()).unix(),
+              convertedBy: "",
+              convertedOrder:
+                convertToOrder?.length > 0 ? convertToOrder : apiSchemaData?.lineItems,
+            },
+            createOrder: orderSchemaFormat,
+          };
 
         }
       }
+
+      depositservice.depositToOrder(convertDepositToOrder).then((res) => {
+        let orderId: any = res?.data?.data
+        console.log(res, `ressssssssss`);
+        if (res?.data?.data?.status == "Unsuccessfull") {
+          setTitleDatavalue(res?.data?.data?.message);
+          setOpen(true);
+        } else {
+          console.log(res?.data?.depositToOrder, "api data for route")
+          router.push({
+            pathname: "../billing/retailBill",
+            query: { orderId: orderId },
+          });
+        }
+      });
     }
-    
+
   }
 
   return (
@@ -445,29 +474,35 @@ export default function CreateDeposit() {
         setApiSchemaData={setApiSchemaData}
         tableItemData={tableItemData}
         setTableItemData={setTableItemData}
+      />
+      {
+        apiSchemaData?.customerInfo ? (<>
+          <ItemsList
+            ApiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            setTableItemData={setTableItemData}
+            tableItemData={tableItemData}
+            setHideCancel={setHideCancel}
+            hidecancel={hidecancel}
+            depositId={depositId}
+            selectedOrderItems={selectedOrderItems}
+            setSelectedOrderItems={setSelectedOrderItems}
+            updateDepositToOrder={updateDepositToOrder}
+            setConvertToOrder={setConvertToOrder}
+            convertToOrder={convertToOrder}
+          />
 
-      />
-      <ItemsList
-        ApiData={apiSchemaData}
-        setApiSchemaData={setApiSchemaData}
-        setTableItemData={setTableItemData}
-        tableItemData={tableItemData}
-        setHideCancel={setHideCancel}
-        hidecancel={hidecancel}
-        depositId={depositId}
-        selectedOrderItems={selectedOrderItems}
-        setSelectedOrderItems={setSelectedOrderItems}
-        updateDepositToOrder={updateDepositToOrder}
-        setConvertToOrder={setConvertToOrder}
-        convertToOrder={convertToOrder}
-      />
-      <DepositBillTotal
-        apiSchemaData={apiSchemaData}
-        setApiSchemaData={setApiSchemaData}
-        tableItemData={tableItemData}
-        selectedOrderItems={selectedOrderItems}
-      />
+          <DepositBillTotal
+            apiSchemaData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            tableItemData={tableItemData}
+            selectedOrderItems={selectedOrderItems}
+            convertToOrder={convertToOrder}
+          />
+        </>) : null
+      }
 
     </>
+
   );
 }

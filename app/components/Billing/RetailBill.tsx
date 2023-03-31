@@ -262,7 +262,7 @@ const RetailBill = () => {
         apiSchemaFormat.orderType = medexOrder?.orderType;
         apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
 
-        setTableItemData(medexOrder?.lineItems);
+        setTableItemData(()=>medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         console.log(medexOrder?.discountInfo, apiSchemaFormat?.discountInfo, 'medexOrder?.discountInfo')
         console.log(apiSchemaFormat, 'setting api of order 1')

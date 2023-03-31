@@ -8,7 +8,7 @@ export default function BillTotal({
   setApiSchemaData,
   tableItemData,
   selectedOrderItems,
-convertedInfo
+  convertToOrder
 
 }: any) {
 
@@ -167,7 +167,8 @@ convertedInfo
     apiSchemaData.totalAfterDiscount = Math.round(Number(tableItemData?.[0]?.netValue) );
     apiSchemaData.totalAmount = Math.round(Number(tableItemData?.[0]?.netValue) );
     apiSchemaData.deposistTotalDueAmount = Math.round(totalDueAmount)
-  }, [tableItemData, convertedOrderSum, apiSchemaData?.convertedInfo?.length])
+  }, [tableItemData?.length, convertedOrderSum,apiSchemaData?.convertedInfo?.length])
+  // 
 
   return (
     <>
@@ -212,7 +213,7 @@ convertedInfo
             </dd>
           </div>
 
-          { convertedInfo?.length && tableItemData?.[0]?.itemType===Sku_Type?.ITEM ?
+          { convertToOrder?.length && tableItemData?.[0]?.itemType===Sku_Type?.ITEM ?
             <div className="px-4 py-5 sm:p-6">
               <dt className="text-base font-normal text-gray-900">
                 Consuming Deposit Amount
@@ -222,8 +223,8 @@ convertedInfo
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
-                  {convertedInfo?.[0]?.netValue}
-                  {console.log("for total amount", convertedInfo?.[0]?.netValue)}
+                  {convertToOrder?.[0]?.netValue}
+                  {console.log("for total amount", convertToOrder?.[0]?.netValue)}
                 </div>
               </dd>
             </div>
@@ -240,7 +241,7 @@ convertedInfo
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
-                  {Number(apiSchemaData?.paidAmount)}
+                  {Number(apiSchemaData?.availableAmount)}
                   {/* {totalPaidAmount > 0 ? (
                 <div
                   onClick={openModel}
@@ -262,7 +263,7 @@ convertedInfo
                   INR
                 </span>
                 {console.log(tableItemData?.[0]?.netValue, apiSchemaData?.paidAmount, convertedOrderSum, "convertedOrderSumconvertedOrderSum")}
-                {tableItemData?.length > 0 ? Number(tableItemData?.[0]?.netValue) - (convertedOrderSum === undefined ? Number(0) : Number(convertedOrderSum)) - Number(apiSchemaData?.paidAmount) : 0}
+                {tableItemData?.length > 0 ? Number(tableItemData?.[0]?.netValue) - (convertedOrderSum === undefined ? Number(0) : Number(convertedOrderSum)) - Number(apiSchemaData?.availableAmount) : 0}
               </div>
             </dd>
           </div>

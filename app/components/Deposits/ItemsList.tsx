@@ -7,7 +7,7 @@ import TaxModel from "../Billing/TaxModal";
 import ConsultationForm from "../Billing/ConsultationForm";
 import ordersService from "../../services/orders.service";
 import TrackApprovalsSlider from "../Billing/TrackApprovalsSlider";
-import { lineItemsSchema } from "../../schemaFiles/depositSchema";
+import { lineItemsSchema, cancellationInfo } from "../../schemaFiles/depositSchema";
 import { Sku_Type } from "../../models/MedexSku";
 import { async } from "rxjs";
 
@@ -33,7 +33,7 @@ const ItemsList = ({
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
-
+  const [schemaObject, setSchemaObject] = useState(lineItemsSchema);
   const openTaxModal = () => {
     setopen(true);
   };
@@ -124,7 +124,7 @@ const ItemsList = ({
     }
   };
   const getTaxData = async () => {
-    if (tableItemData.length > 0) {
+    if (tableItemData?.length > 0) {
       console.log("calling in condition");
       let tempTableItemData = [...tableItemData];
       const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
@@ -214,105 +214,197 @@ const ItemsList = ({
         const objExist = selectedOrderItems?.filter((items: any) => tableItemData?.some((itemData: any) => items?.itemId === itemData?.itemId));
         if (objExist?.length === 0) {
           console.log("api data in useEffect", tableItemData?.[j]?.netValue);
-          lineItemSchemaFormat.targetFacilityInfo = tableItemData?.[j]?.targetFacilityInfo;
-          lineItemSchemaFormat.itemId = tableItemData?.[j]?.itemId;
-          lineItemSchemaFormat.itemName = tableItemData?.[j]?.itemName;
-          lineItemSchemaFormat.itemCode = tableItemData?.[j]?.itemCode;
-          lineItemSchemaFormat.itemDescription = tableItemData?.[j]?.itemDescription;
-          lineItemSchemaFormat.itemType = tableItemData?.[j]?.itemType;
-          lineItemSchemaFormat.status = tableItemData?.[j]?.status;
-          lineItemSchemaFormat.serviceType = tableItemData?.[j]?.serviceType;
-          lineItemSchemaFormat.cancelRequestRaised = tableItemData?.[j]?.cancelRequestRaised;
-          lineItemSchemaFormat.unitPrice = tableItemData?.[j]?.unitPrice;
-          lineItemSchemaFormat.price = tableItemData?.[j]?.price;
-          lineItemSchemaFormat.isCombinedTest = tableItemData?.[j]?.isCombinedTest;
-          lineItemSchemaFormat.isConsentRequired = tableItemData?.[j]?.isConsentRequired;
-          lineItemSchemaFormat.quantity = tableItemData?.[j]?.quantity;
-          lineItemSchemaFormat.maxCustomPrice = tableItemData?.[j]?.maxCustomPrice;
-          lineItemSchemaFormat.group = tableItemData?.[j]?.group;
-          lineItemSchemaFormat.subGroup = tableItemData?.[j]?.subGroup;
-          lineItemSchemaFormat.isHomeCollection = tableItemData?.[j]?.isHomeCollection;
-          lineItemSchemaFormat.sacNumber = tableItemData?.[j]?.sacNumber;
-          lineItemSchemaFormat.samplTypeInfo = tableItemData?.[j]?.samplTypeInfo;
-          lineItemSchemaFormat.departmentInfo = tableItemData?.[j]?.departmentInfo;
-          lineItemSchemaFormat.taxAmount = tableItemData?.[j]?.taxAmount;
-          lineItemSchemaFormat.taxGroup = tableItemData?.[j]?.taxGroup;
-          lineItemSchemaFormat.taxGroupInfo = tableItemData?.[j]?.taxGroupInfo;
-          lineItemSchemaFormat.taxAfterDiscount = tableItemData?.[j]?.taxAmount;
-          lineItemSchemaFormat.netValue = tableItemData?.[j]?.netValue;
-          lineItemSchemaFormat.totalAfterDiscount = tableItemData?.[j]?.netValue;
-          lineItemSchemaFormat.cancellationInfo = tableItemData?.[j]?.cancellationInfo;
-          lineItemSchemaFormat.consumedQuantity = tableItemData?.[j]?.consumedQuantity;
-          lineItemSchemaFormat.cancelledQuantity = tableItemData?.[j]?.cancelledQuantity;
-          lineItemSchemaFormat.aggrementInfo = tableItemData?.[j]?.aggrementInfo;
-          lineItemSchemaFormat.sponsorshipAmount = tableItemData?.[j]?.sponsorshipAmount;
-          lineItemSchemaFormat.inclusions = tableItemData?.[j]?.inclusions;
-          lineItemSchemaFormat.rateCardInfo = tableItemData?.[j]?.rateCardInfo;
+          const objConsumedQty = ApiData?.convertedInfo?.reduce(function (
+            accumulator: any,
+            item: any
+          ) {
+            return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === tableItemData?.[0]?.itemId)?.length);
+          },
+            0);
+          const objCancelledQty = ApiData?.convertedInfo?.reduce(function (
+            accumulator: any,
+            item: any
+          ) {
+            return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === tableItemData?.[0]?.itemId && orderItem?.status === "cancelled")?.length);
+          },
+            0);
+          //  alert(objConsumedQty);
+          lineItemSchemaFormat.rateCardInfo = tableItemData?.[j]?.rateCardInfo,
+            lineItemSchemaFormat.itemId = tableItemData?.[j]?.itemId,
+            lineItemSchemaFormat.itemName = tableItemData?.[j]?.itemName,
+            lineItemSchemaFormat.itemCode = tableItemData?.[j]?.itemCode,
+            lineItemSchemaFormat.itemDescription = tableItemData?.[j]?.itemDescription,
+            lineItemSchemaFormat.itemType = tableItemData?.[j]?.itemType,
+            lineItemSchemaFormat.serviceType = tableItemData?.[j]?.serviceType,
+            lineItemSchemaFormat.sampleTypeInfo = tableItemData?.[j]?.sampleTypeInfo,
+            lineItemSchemaFormat.departmentInfo = tableItemData?.[j]?.departmentInfo,
+            lineItemSchemaFormat.isHomeCollectionApplicable = tableItemData?.[j]?.isHomeCollectionApplicable,
+            lineItemSchemaFormat.isConsentRequired = tableItemData?.[j]?.isConsentRequired,
+            lineItemSchemaFormat.isCombinedTest = tableItemData?.[j]?.isCombinedTest,
+            lineItemSchemaFormat.careProviderInfo = tableItemData?.[j]?.careProviderInfo,
+            lineItemSchemaFormat.status = 'created',
+            lineItemSchemaFormat.cancelRequestRaised = false,
+            lineItemSchemaFormat.parameters = tableItemData?.[j]?.parameters,
+            lineItemSchemaFormat.attachments = tableItemData?.[j]?.attachments,
+            lineItemSchemaFormat.inclusions = tableItemData?.[j]?.inclusions,
+            lineItemSchemaFormat.unitPrice = tableItemData?.[j]?.unitPrice,
+            lineItemSchemaFormat.quantity = tableItemData?.[j]?.quantity,
+            lineItemSchemaFormat.price = Math.round(Number(tableItemData?.[j]?.price) / Number(tableItemData?.[j]?.quantity)),
+            lineItemSchemaFormat.group = tableItemData?.[j]?.group,
+            lineItemSchemaFormat.subGroup = tableItemData?.[j]?.subGroup,
+            lineItemSchemaFormat.taxGroupInfo = tableItemData?.[j]?.taxGroupInfo,
+            lineItemSchemaFormat.priceAfterDiscount = tableItemData?.[j]?.priceAfterDiscount,
+            lineItemSchemaFormat.discountInfo = tableItemData?.[j]?.discountInfo,
+            lineItemSchemaFormat.targetFacilityInfo = tableItemData?.[j]?.targetFacilityInfo,
+            lineItemSchemaFormat.remarks = tableItemData?.[j]?.remarks,
+            lineItemSchemaFormat.sponsorshipAmount = tableItemData?.[j]?.sponsorshipAmount,
+            lineItemSchemaFormat.taxAmount = Math.round(Number(tableItemData?.[j]?.taxAmount) / Number(tableItemData?.[j]?.quantity)),
+            lineItemSchemaFormat.taxAfterDiscount = Math.round(Number(tableItemData?.[j]?.taxAmount) / Number(tableItemData?.[j]?.quantity)),
+            lineItemSchemaFormat.netValue = Math.round(Number(tableItemData?.[j]?.netValue) / Number(tableItemData?.[j]?.quantity)),
+            lineItemSchemaFormat.taxGroup = tableItemData?.[j]?.taxGroup,
+            lineItemSchemaFormat.totalAfterDiscount = Math.round(Number(tableItemData?.[j]?.netValue) / Number(tableItemData?.[j]?.quantity)),
+            lineItemSchemaFormat.consumedQuantity = ApiData?.convertedInfo ? objConsumedQty : tableItemData?.[j]?.consumedQuantity;
+          lineItemSchemaFormat.cancelledQuantity = ApiData?.convertedInfo ? objCancelledQty : tableItemData?.[j]?.cancelledQuantity;
+
           selectedOrderItems.push(lineItemSchemaFormat);
         }
       }
       else if (tableItemData?.[j]?.itemType === Sku_Type?.PACKAGE) {
         const objExist = selectedOrderItems?.filter((items: any) => tableItemData?.some((itemData: any) => items?.itemId === itemData?.itemId));
         if (objExist?.length === 0) {
-          for (var k = 0; k < tableItemData?.[j]?.inclusions?.length; k++) {
-            lineItemSchemaFormat = lineItemsSchema;
+          for (const obj of tableItemData?.[j]?.inclusions) {
+            //var k = 0; k < tableItemData?.[j]?.inclusions?.length; k++
+            // setSchemaObject(schemaObject);
+            const objConsumedQty = ApiData?.convertedInfo?.reduce(function (
+              accumulator: any,
+              item: any
+            ) {
+              return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === tableItemData?.[j]?.inclusions?.[k]?.itemId)?.length);
+            },
+              0);
 
-            lineItemSchemaFormat.targetFacilityInfo = tableItemData?.[j]?.inclusions?.[k]?.targetFacilityInfo;
-            lineItemSchemaFormat.itemId = tableItemData?.[j]?.inclusions?.[k]?.itemId;
-            lineItemSchemaFormat.itemName = tableItemData?.[j]?.inclusions?.[k]?.itemName;
-            lineItemSchemaFormat.itemCode = tableItemData?.[j]?.inclusions?.[k]?.itemCode;
-            lineItemSchemaFormat.itemDescription = tableItemData?.[j]?.inclusions?.[k]?.itemDescription;
-            lineItemSchemaFormat.itemType = tableItemData?.[j]?.inclusions?.[k]?.itemType;
-            lineItemSchemaFormat.status = tableItemData?.[j]?.inclusions?.[k]?.status;
-            lineItemSchemaFormat.serviceType = tableItemData?.[j]?.inclusions?.[k]?.serviceType;
-            lineItemSchemaFormat.cancelRequestRaised = tableItemData?.[j]?.inclusions?.[k]?.cancelRequestRaised;
-            lineItemSchemaFormat.unitPrice = tableItemData?.[j]?.inclusions?.[k]?.unitPrice;
-            lineItemSchemaFormat.price = tableItemData?.[j]?.inclusions?.[k]?.price;
-            lineItemSchemaFormat.isCombinedTest = tableItemData?.[j]?.inclusions?.[k]?.isCombinedTest;
-            lineItemSchemaFormat.isConsentRequired = tableItemData?.[j]?.inclusions?.[k]?.isConsentRequired;
-            lineItemSchemaFormat.quantity = tableItemData?.[j]?.inclusions?.[k]?.quantity;
-            lineItemSchemaFormat.maxCustomPrice = tableItemData?.[j]?.inclusions?.[k]?.maxCustomPrice;
-            lineItemSchemaFormat.group = tableItemData?.[j]?.inclusions?.[k]?.group;
-            lineItemSchemaFormat.subGroup = tableItemData?.[j]?.inclusions?.[k]?.subGroup;
-            lineItemSchemaFormat.isHomeCollection = tableItemData?.[j]?.inclusions?.[k]?.isHomeCollection;
-            lineItemSchemaFormat.sacNumber = tableItemData?.[j]?.inclusions?.[k]?.sacNumber;
-            lineItemSchemaFormat.samplTypeInfo = tableItemData?.[j]?.inclusions?.[k]?.samplTypeInfo;
-            lineItemSchemaFormat.departmentInfo = tableItemData?.[j]?.inclusions?.[k]?.departmentInfo;
-            lineItemSchemaFormat.taxAmount = tableItemData?.[j]?.inclusions?.[k]?.taxAmount;
-            lineItemSchemaFormat.taxGroup = tableItemData?.[j]?.inclusions?.[k]?.taxGroup;
-            lineItemSchemaFormat.taxGroupInfo = tableItemData?.[j]?.inclusions?.[k]?.taxGroupInfo;
-            lineItemSchemaFormat.taxAfterDiscount = tableItemData?.[j]?.inclusions?.[k]?.taxAmount;
-            lineItemSchemaFormat.netValue = tableItemData?.[j]?.inclusions?.[k]?.netValue;
-            lineItemSchemaFormat.totalAfterDiscount = tableItemData?.[j]?.inclusions?.[k]?.netValue;
-            lineItemSchemaFormat.cancellationInfo = tableItemData?.[j]?.inclusions?.[k]?.cancellationInfo;
-            lineItemSchemaFormat.consumedQuantity = tableItemData?.[j]?.inclusions?.[k]?.consumedQuantity;
-            lineItemSchemaFormat.cancelledQuantity = tableItemData?.[j]?.inclusions?.[k]?.cancelledQuantity;
-            lineItemSchemaFormat.aggrementInfo = tableItemData?.[j]?.inclusions?.[k]?.aggrementInfo;
-            lineItemSchemaFormat.sponsorshipAmount = tableItemData?.[j]?.inclusions?.[k]?.sponsorshipAmount;
-            lineItemSchemaFormat.inclusions = tableItemData?.[j]?.inclusions?.[k]?.inclusions;
-            lineItemSchemaFormat.rateCardInfo = tableItemData?.[j]?.inclusions?.[k]?.rateCardInfo;
+            const objCancelledQty = ApiData?.convertedInfo?.reduce(function (
+              accumulator: any,
+              item: any
+            ) {
+              return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === tableItemData?.[j]?.inclusions?.[k]?.itemId && orderItem?.status === "cancelled")?.length);
+            },
+              0);
+            //   for (const obj of sourceArray) {
+            //     destinationArray.push(copy(obj));
+            // }
 
-            selectedOrderItems.push(lineItemSchemaFormat);
+            schemaObject.rateCardInfo = obj?.rateCardInfo;
+            schemaObject.itemId = obj?.skuId;
+            schemaObject.itemName = obj?.skuName;
+
+            schemaObject.itemCode = obj?.skuCode;
+            schemaObject.itemDescription = obj?.skuDescription;
+            schemaObject.itemType = obj?.skuType;
+            schemaObject.serviceType = obj?.serviceType;
+            schemaObject.sampleTypeInfo = obj?.sampleTypeInfo;
+            schemaObject.departmentInfo = obj?.departmentInfo;
+            schemaObject.isHomeCollectionApplicable = obj?.isHomeCollectionApplicable;
+            schemaObject.isConsentRequired = obj?.isConsentRequired;
+            schemaObject.isCombinedTest = obj?.isCombinedTest;
+            schemaObject.careProviderInfo = obj?.careProviderInfo;
+            schemaObject.status = 'created';
+            schemaObject.cancelRequestRaised = false;
+            schemaObject.parameters = obj?.parameters;
+            schemaObject.attachments = obj?.attachments;
+            schemaObject.inclusions = obj?.inclusions;
+            schemaObject.unitPrice = obj?.skuPrice;
+            schemaObject.quantity = obj?.skuQuantity;
+            schemaObject.price = Math.round(Number(obj?.skuPrice));
+            schemaObject.group = obj?.skuGroup;
+            schemaObject.subGroup = obj?.skuSubGroup;
+            schemaObject.taxGroupInfo = obj?.taxGroupInfo;
+            schemaObject.priceAfterDiscount = obj?.skuPrice;
+            schemaObject.discountInfo = obj?.discountInfo;
+            schemaObject.targetFacilityInfo = obj?.targetFacilityInfo;
+            schemaObject.remarks = obj?.remarks;
+            schemaObject.sponsorshipAmount = obj?.sponsorshipAmount;
+            schemaObject.taxAmount = Math.round(Number(obj?.taxAmount));
+            schemaObject.taxAfterDiscount = Math.round(Number(obj?.taxAmount));
+            schemaObject.netValue = Math.round(Number(obj?.netValue));
+            schemaObject.taxGroup = obj?.taxGroup;
+            schemaObject.totalAfterDiscount = Math.round(Number(obj?.netValue));
+            schemaObject.consumedQuantity = ApiData?.convertedInfo ? objConsumedQty : obj?.consumedQuantity;
+            schemaObject.cancelledQuantity = ApiData?.convertedInfo ? objCancelledQty : obj?.cancelledQuantity;
+
+            
+            
+            selectedOrderItems.push.apply(schemaObject);
+            setSchemaObject(() => lineItemsSchema);
+            console.log(selectedOrderItems, "selectedOrderItems");
+            
+
+            // lineItemSchemaFormat = lineItemsSchema
+            // lineItemSchemaFormat.rateCardInfo.rateCardId = "";
+            // lineItemSchemaFormat.rateCardInfo.rateCardName = "";
+            // lineItemSchemaFormat.itemId = "";
+            // lineItemSchemaFormat.itemName = "";
+            // lineItemSchemaFormat.itemCode = "";
+            // lineItemSchemaFormat.itemDescription = "";
+            // lineItemSchemaFormat.itemType = "";
+            // lineItemSchemaFormat.serviceType = "";
+            // lineItemSchemaFormat.sampleTypeInfo.sampleTypeId = "";
+            // lineItemSchemaFormat.sampleTypeInfo.sampleTypeName = "";
+            // lineItemSchemaFormat.departmentInfo.departmentId = "";
+            // lineItemSchemaFormat.departmentInfo.departmentName = "";
+            // lineItemSchemaFormat.isHomeCollectionApplicable;
+            // lineItemSchemaFormat.isConsentRequired = "";
+            // lineItemSchemaFormat.isCombinedTest = "";
+            // lineItemSchemaFormat.careProviderInfo = "";
+            // lineItemSchemaFormat.status = "";
+            // lineItemSchemaFormat.cancelRequestRaised;
+            // lineItemSchemaFormat.parameters = "";
+            // lineItemSchemaFormat.attachments = "";
+            // lineItemSchemaFormat.inclusions = [];
+            // lineItemSchemaFormat.unitPrice = 0;
+            // lineItemSchemaFormat.quantity = 0;
+            // lineItemSchemaFormat.price = 0;
+
+            // lineItemSchemaFormat.group.groupId = "";
+            // lineItemSchemaFormat.group.groupName = "";
+            // lineItemSchemaFormat.subGroup.subGroupId = "";
+            // lineItemSchemaFormat.subGroup.subGroupName = "";
+            // lineItemSchemaFormat.taxGroupInfo.taxGroupId = "";
+            // lineItemSchemaFormat.taxGroupInfo.taxGroupName = "";
+            // lineItemSchemaFormat.priceAfterDiscount = 0;
+            // lineItemSchemaFormat.discountInfo.discountPercent = 0;
+            // lineItemSchemaFormat.discountInfo.isDiscountApplicable;
+            // lineItemSchemaFormat.targetFacilityInfo.facilityId = "";
+            // lineItemSchemaFormat.targetFacilityInfo.facilityName = "";
+            // lineItemSchemaFormat.remarks = "";
+            //   lineItemSchemaFormat.sponsorshipAmount = 0,
+            //   lineItemSchemaFormat.taxAmount = 0;
+            // lineItemSchemaFormat.taxAfterDiscount = 0;
+            // lineItemSchemaFormat.netValue = 0;
+            // lineItemSchemaFormat.taxGroup.clientId = "";
+            // lineItemSchemaFormat.taxGroup.metaInfo = "";
+            // lineItemSchemaFormat.taxGroup.taxGroupId = "";
+            // lineItemSchemaFormat.taxGroup.taxGroupName = "";
+            // lineItemSchemaFormat.taxGroup.taxes = [];
+            // lineItemSchemaFormat.totalAfterDiscount = 0;
+            // lineItemSchemaFormat.consumedQuantity = 0;
+            // lineItemSchemaFormat.cancelledQuantity = 0;
+
           }
         }
       }
+      setSelectedOrderItems([...selectedOrderItems]);
     }
 
-    setSelectedOrderItems([...selectedOrderItems]);
+
   }
   useEffect(() => {
     getTaxData();
     console.log("calling in useEffect");
 
-    // if (ApiData?.skus) {
-    //   ApiData.skus = tableItemData;
-
-    //   setApiSchemaData(()=>ApiData);
-    //   console.log(tableItemData, "use effect table item data");
-    // }
     AddIndividualItems();
     console.log("api data in useEffect ", tableItemData);
-  }, [tableItemData?.length, selectedOrderItems?.length]);
+  }, [tableItemData?.length]);
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
     console.log(contest, "contest comming in getTaxs");
@@ -374,42 +466,51 @@ const ItemsList = ({
   };
 
   const AddConvertToOrder = async (idx: any, content: any, e: any) => {
-    let lineItemSchemaFormat = lineItemsSchema;
+
     if (e.target.checked) {
-      lineItemSchemaFormat.targetFacilityInfo = content?.targetFacilityInfo;
-      lineItemSchemaFormat.itemId = content?.itemId;
-      lineItemSchemaFormat.itemName = content?.itemName;
-      lineItemSchemaFormat.itemCode = content?.itemCode;
-      lineItemSchemaFormat.itemDescription = content?.itemDescription;
-      lineItemSchemaFormat.itemType = content?.itemType;
-      lineItemSchemaFormat.status = content?.status;
-      lineItemSchemaFormat.serviceType = content?.serviceType;
-      lineItemSchemaFormat.cancelRequestRaised = content?.cancelRequestRaised;
-      lineItemSchemaFormat.unitPrice = content?.unitPrice;
-      lineItemSchemaFormat.price = content?.price;
-      lineItemSchemaFormat.isCombinedTest = content?.isCombinedTest;
-      lineItemSchemaFormat.isConsentRequired = content?.isConsentRequired;
-      lineItemSchemaFormat.quantity = 1;
-      lineItemSchemaFormat.maxCustomPrice = content?.maxCustomPrice;
-      lineItemSchemaFormat.group = content?.group;
-      lineItemSchemaFormat.subGroup = content?.subGroup;
-      lineItemSchemaFormat.isHomeCollection = content?.isHomeCollection;
-      lineItemSchemaFormat.sacNumber = content?.sacNumber;
-      lineItemSchemaFormat.samplTypeInfo = content?.samplTypeInfo;
-      lineItemSchemaFormat.departmentInfo = content?.departmentInfo;
-      lineItemSchemaFormat.taxAmount = content?.taxAmount;
-      lineItemSchemaFormat.taxGroup = content?.taxGroup;
-      lineItemSchemaFormat.taxAfterDiscount = content?.taxAmount;
-      lineItemSchemaFormat.netValue = content?.netValue;
-      lineItemSchemaFormat.totalAfterDiscount = content?.netValue;
-      lineItemSchemaFormat.cancellationInfo = content?.cancellationInfo;
-      convertToOrder.push(content);
+      let ConvertToOrderFormat = {
+        rateCardInfo: content?.rateCardInfo,
+        itemId: content?.itemId,
+        itemName: content?.itemName,
+        itemCode: content?.itemCode,
+        itemDescription: content?.itemDescription,
+        itemType: content?.itemType,
+        serviceType: content?.serviceType,
+        sampleTypeInfo: content?.sampleTypeInfo,
+        departmentInfo: content?.departmentInfo,
+        isHomeCollectionApplicable: content?.isHomeCollectionApplicable,
+        isConsentRequired: content?.isConsentRequired,
+        isCombinedTest: content?.isCombinedTest,
+        careProviderInfo: content?.careProviderInfo,
+        status: 'created',
+        cancelRequestRaised: false,
+        parameters: content?.parameters,
+        attachments: content?.attachments,
+        inclusions: content?.inclusions,
+        unitPrice: content?.unitPrice,
+        quantity: 1,
+        price: Math.round(Number(content?.price)),
+        group: content?.group,
+        subGroup: content?.subGroup,
+        taxGroupInfo: content?.taxGroupInfo,
+        priceAfterDiscount: content?.priceAfterDiscount,
+        discountInfo: content?.discountInfo,
+        targetFacilityInfo: content?.targetFacilityInfo,
+        remarks: content?.remarks,
+        sponsorshipAmount: content?.sponsorshipAmount,
+        taxAmount: Math.round(Number(content?.taxAmount)),
+        taxAfterDiscount: Math.round(Number(content?.taxAmount)),
+        netValue: Math.round(Number(content?.netValue)),
+        taxGroup: content?.taxGroup,
+        totalAfterDiscount: Math.round(Number(content?.netValue)),
+      }
+      convertToOrder.push(ConvertToOrderFormat);
     } else {
       convertToOrder.splice(idx, 1);
     }
-    setConvertToOrder(()=>[...convertToOrder]);
+    setConvertToOrder(() => [...convertToOrder]);
   }
-console.log(convertToOrder,"convertToOrder");
+  console.log(convertToOrder, "convertToOrder");
   return (
     <>
       <div className="flex flex-col border p-4">
@@ -763,7 +864,7 @@ console.log(convertToOrder,"convertToOrder");
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {selectedOrderItems ? (
+                  {selectedOrderItems?.length > 0 ? (
                     selectedOrderItems?.map((contest: any, idx: any) => {
                       return (
                         <tr

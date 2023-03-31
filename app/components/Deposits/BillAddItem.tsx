@@ -226,7 +226,8 @@ const BillAddItem = ({
         tableItemData.push(lineItem);
       }
     }
-    setTableItemData([...tableItemData]);
+    
+     setTableItemData([...tableItemData]);
 
     // setTableItemData(()=>tableItemData);
     console.log(tableItemData, "tableItemData while adding");
