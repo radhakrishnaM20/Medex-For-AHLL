@@ -29,14 +29,17 @@ function Radiology() {
         conductedById:""
 
       },
-      reportDocuments: []
+      reportDocuments: [],
+      reportImages: []
     }
   )
 
 
   const [isValidated, setIsValidated] = useState(false)
   const [isComplete, setIsComplete] = useState(false)
-console.log(isValidated,`apiBody?.status === "Validated"`)
+
+  const [uploadedDocuments, setUploadedDocuments] = useState([]);
+  const [uploadedImage, setUploadedImage] = useState([]);
 
 
   const getDiagnosisItems = async (diagnosisId: any) => {
@@ -44,7 +47,7 @@ console.log(isValidated,`apiBody?.status === "Validated"`)
     filters["diagnosisId"] = router?.query?.diagnosisId
     filters["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId
     const getData = await radiologyService.getDiagnosisItems(filters)
-    console.log(getData?.data?.diadnosisItems, 'get data for radiology')
+    console.log(getData?.data, 'get data for radiology')
     getData?.data?.diadnosisItems.map((res: any) => {
       if (res?.diagnosisId === router?.query?.diagnosisId) {
         setRadiologyData(res)
@@ -52,6 +55,8 @@ console.log(isValidated,`apiBody?.status === "Validated"`)
         apiBody.templateInfo.templateId = res?.templateInfo?.templateId
         apiBody.templateInfo.templateName= res?.templateInfo?.templateName
         apiBody.status = res?.status
+        apiBody.reportDocuments = res?.reportDocuments
+        apiBody.reportImages = res?.reportImages
         setIsValidated(apiBody?.status === "Validated" || apiBody?.status === "Completed" ? true : false)
         setIsComplete(apiBody?.status === "Completed" ? true : false)
         setApiBody(apiBody)
@@ -68,10 +73,8 @@ console.log(isValidated,`apiBody?.status === "Validated"`)
       setTemplatesList(templates?.data?.templateAssign?.[0]);
     }
   }
-  console.log("apidfknkjnfdkjnfd", apiBody?.status)
 
   const changeStatus = (e: any) => {
-    console.log(e, `changeStatus`);
     apiBody.status = e;
     setApiBody(apiBody);
   };
@@ -91,6 +94,10 @@ console.log(apiBody,radiologyData,`apiBodyapiBody`)
         apiBody={apiBody}
         setApiBody={setApiBody}
         changeStatus = {changeStatus}
+        uploadedDocuments = {uploadedDocuments}
+        setUploadedDocuments = { setUploadedDocuments}
+        uploadedImage = {uploadedImage}
+        setUploadedImage = {setUploadedImage}
         />
       <ActionCentre
         radiologyData={radiologyData}
@@ -101,6 +108,8 @@ console.log(apiBody,radiologyData,`apiBodyapiBody`)
         setIsComplete = {setIsComplete}
         isValidated = {isValidated}
         setIsValidated = {setIsValidated}
+        uploadedDocuments = {uploadedDocuments}
+        uploadedImage = {uploadedImage}
       />
     </div>
   )

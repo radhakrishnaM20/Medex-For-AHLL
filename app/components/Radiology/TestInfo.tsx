@@ -12,7 +12,8 @@ import blobService from "../../services/blob.service";
 import { PaperClipIcon } from "@heroicons/react/outline";
 // import AddDocumentModal from "./addDocumentModal";
 
-function TestInfo({ radiologyData, templatesList, apiBody, setApiBody, changeStatus}: any) {
+function TestInfo({ radiologyData, templatesList, apiBody, setApiBody, 
+  changeStatus, uploadedDocuments, setUploadedDocuments, setUploadedImage, uploadedImage}: any) {
   const conductionStatus = [
     "Patient Arrived",
     "Conduction completed",
@@ -29,12 +30,13 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody, changeSta
   const [templateInfo, setTemplateInfo] = useState("");
 
   const [showDocumentDiv, setShowDocumentDiv] = useState(false);
-  const [uploadedDocuments, setUploadedDocuments] = useState([]);
-  const [uploadedImage, setUploadedImage] = useState([]);
-
   const [showImageUpload, setShowImageUpload] = useState(false);
+
+
   const [imgName, setImgName] = useState("");
   const [docName, setDocName] = useState("");
+
+  console.log("showDocumentDivshowDocument", showDocumentDiv || apiBody?.reportDocuments?.length > 0)
 
   const selectingTemplate = async (e: any) => {
     setTemplateModal(true);
@@ -54,6 +56,9 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody, changeSta
  
 
   const uploadImg = async (event: any) => {
+    if (apiBody?.reportImages?.length > 0 ) {
+      uploadedImage = apiBody?.reportImages
+    }
     setLoading(true);
     const file = event.target.files;
     let reader = new FileReader();
@@ -79,7 +84,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody, changeSta
 
     uploadedImage.push({
       url: result?.data?.data?.blobUrl,
-      documentName: imgName,
+      documentName: imgName ? imgName : result?.data?.data?.extraInfo?.fileOriginalName ,
     });
 
     setImgName("")
@@ -89,6 +94,11 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody, changeSta
   };
 
   const uploadDoc = async (event: any) => {
+
+    if (apiBody?.reportDocuments?.length > 0 ) {
+      uploadedDocuments = apiBody?.reportDocuments
+    }
+
     setLoading(true);
     const file = event.target.files;
     let reader = new FileReader();
@@ -114,11 +124,12 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody, changeSta
 
     uploadedDocuments.push({
       url: result?.data?.data?.blobUrl,
-      documentName: docName,
+      documentName: docName ? docName : result?.data?.data?.extraInfo?.fileOriginalName,
     });
 
     setDocName("");
     setUploadedDocuments(uploadedDocuments);
+    // apiBody.uploadedDocuments.push(uploadedDocuments)
     console.log(uploadedDocuments, `Uploaded Doc`);
     setLoading(false);
   };
@@ -278,7 +289,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody, changeSta
             </div>
           </div>
         </div>
-        {showDocumentDiv ? (
+        {showDocumentDiv || apiBody?.reportDocuments?.length > 0 ? (
           <div className="flex  col-span-4 relative p-4 border-b border-gray-200">
             <div className="px-2">
               <input
@@ -382,7 +393,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody, changeSta
             </div>
           </div>
         ) : null}
-        {showImageUpload ? (
+        {showImageUpload || apiBody?.reportImages?.length > 0 ? (
           <div className="flex col-span-4 relative p-4 border-b border-gray-200">
             <div className="px-2">
               <input

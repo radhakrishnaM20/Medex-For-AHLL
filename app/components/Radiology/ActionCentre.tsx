@@ -17,7 +17,8 @@ function classNames(...classes: (string | boolean)[]) {
 }
 
 function ActionCentre({ radiologyData, apiBody, setApiBody, changeStatus,
-   isComplete, setIsComplete, isValidated, setIsValidated }: any) {
+   isComplete, setIsComplete, isValidated, setIsValidated, 
+   uploadedDocuments, uploadedImage }: any) {
   console.log(radiologyData, "datin test info");
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
     const loggedInUser: any = useAppSelector(
@@ -53,14 +54,19 @@ function ActionCentre({ radiologyData, apiBody, setApiBody, changeStatus,
     console.log("item9865787568", items)
     apiBody.conductedInfo.conductedByName = items?.doctorName
     apiBody.conductedInfo.conductedById = items?.doctorId
+    apiBody.conductedInfo.conductedAt = moment().unix()
     setApiBody(apiBody)
   }
   const postDiagnosisData = async() =>{
-    apiBody.conductedInfo.conductedAt = moment().unix()
+  
+    
     console.log(apiBody,`apiBodypost`)
     apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    apiBody.reportDocuments = uploadedDocuments
+    apiBody.reportImages = uploadedImage
     const postData = await radiologyService.updateDiagnosisItems(apiBody)
-    console.log(postData,`postDatapostData`)
+    console.log(postData,apiBody, `postDatapostData`)
+    setApiBody(apiBody)
   }
   
   const selectingDoctor =  (e: any) => {
@@ -75,9 +81,6 @@ function ActionCentre({ radiologyData, apiBody, setApiBody, changeStatus,
     router.query.diagnosisId = diagnosisId;
     router.push(`./radiology?diagnosisId=${diagnosisId}`);
   };
-
-  console.log("eeeeeeeeee", apiBody?.status === "Validated" || apiBody?.status === "Completed", apiBody?.status)
-
 
   const reportStatusHandler = (event) => {
     if (event.target.value === "completed"){
