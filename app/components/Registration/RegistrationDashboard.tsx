@@ -1299,6 +1299,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       generalDetails.gender == "Other";
       setGender("Other");
     }
+    if(patient?.appUserInfo?.identificationDetails?.addressProof == "No ID Proof Available"){
+      setShowIdentificationNumber(true);
+    }
+    else{
+      setShowIdentificationNumber(false);
+    }
 
     getRegisteredData(patient);
   };
@@ -5984,9 +5990,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </p>
                         )}
                     </div>
-
-                    {
-                      showIdentificationNumber === false ? (
+                        {console.log(showIdentificationNumber, "showIdentificationNumber")}
+                    {showIdentificationNumber === false ? (
                         <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                           <label
                             htmlFor="identificationNumber"
@@ -6002,6 +6007,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 name="IdentificationNumber"
                                 id="IdentificationNumber"
                                 value={identificatioinNumber}
+                                value={field.value}
                                 placeholder="Identification Number"
                                 onChangeCapture={(e) => addressCheck(e)}
                                 autoComplete="IdentificationNumber"
