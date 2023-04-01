@@ -42,8 +42,16 @@ const BillAddItem = ({
   const [limit, setLimit] = useState(20);
   const [loading, setLoading] = useState(false);
   const [searchKey, setSearchKey] = useState("");
-  const [parameters, setParameters] = useState([]);
-  const [attachmentInfo, setAttachementInfo] = useState([])
+  const [parameters, setParameters] = useState<any>([]);
+  const [attachmentInfo, setAttachementInfo] = useState<any>([]);
+
+  const objparamsSchema = {
+    parameterType: "",
+    parameterValue: ""
+  }
+  const [addParameters, setAddParameters] = useState(objparamsSchema);
+  
+  
 
   let isEditable = apiData?.status
     ? apiData?.status === MedexOrderStatus.CLOSED ||
@@ -148,18 +156,13 @@ const BillAddItem = ({
         : null;
       if (!itemStatus) {
         if (items?.sku?.parameters?.length > 0) {
-          items?.sku?.parameters?.map((params: any) => {
-            let objparamsSchema = {
-              parameterType: params,
-              parameterValue: ""
-            }
-            parameters.push(objparamsSchema);
-            objparamsSchema = {
-              parameterType: '',
-              parameterValue: ""
-            }
-          });
-          setParameters(parameters);
+          for (const obj of items?.sku?.parameters)
+          {
+            addParameters.parameterType=obj;
+            addParameters.parameterValue="";
+            parameters.push({...addParameters});
+          }
+          setParameters([...parameters]);
         }
   
         if (items?.sku?.attachments?.length > 0) {
@@ -174,7 +177,7 @@ const BillAddItem = ({
               documentUrl: ""
             }
           });
-          setAttachementInfo(attachmentInfo);
+          setAttachementInfo({...attachmentInfo});
         }
         const group: any = {
           groupId: items?.sku?.skuGroup?.skuGroupId
