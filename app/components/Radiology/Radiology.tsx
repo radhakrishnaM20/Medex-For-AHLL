@@ -79,7 +79,7 @@ function Radiology() {
   }
 
   const changeStatus = (e: any) => {
-    if (e === "Completed"){
+    if (e === "Complete"){
       setIsComplete(true)
       setIsValidated(true)
     }
@@ -94,9 +94,7 @@ function Radiology() {
 
     // apiBody.status = e;
     setApiBody((apiBody)=>({...apiBody,status:e}));
-    console.log("eeeeee", e, apiBody.status)
-
-
+    // console.log("eeeeee", e, apiBody.status)
   };
   
   useEffect(() => {
