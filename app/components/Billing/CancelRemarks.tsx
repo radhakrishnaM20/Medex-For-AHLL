@@ -13,6 +13,8 @@ const CancelRemarksDialogBox = ({
   cancelPackage,
   reason, 
   setReason,
+  tableItemData,
+  closeOrder,
   // blobUrl,
   // setBlobUrl,
   // refundDetailsBank,
@@ -41,6 +43,24 @@ const CancelRemarksDialogBox = ({
     ApiData.cancelInfo.cancelReason = reason;
     // apiSchemaData.closedInfo.cancelReason = reason;
   }
+
+  const onSubmit=()=>{
+    // let cancellingItemsAmount=0
+    // tableItemData?.map((item:any)=>{
+    //   if(item.status==='cancel_requested'){
+    //       cancellingItemsAmount=cancellingItemsAmount+item.totalAfterDiscount
+    //   }
+    // })
+    // if(cancellingItemsAmount+ApiData?.totalPaidAmount==ApiData?.totalAfterDiscount){
+      if(ApiData?.refundableAmount>0){
+        // cancelPackage()
+        alert('going to progress')
+      }else{
+        closeOrder()
+    }
+  }
+
+
 
   return (
     <Transition.Root show={openCancelRemarks} as={Fragment}>

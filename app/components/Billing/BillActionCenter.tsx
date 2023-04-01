@@ -2572,6 +2572,31 @@ const BillActionCenter = ({
     setRefundReceiptShowPopup(true);
   }
 
+
+
+  const closeOrder=async()=>{
+    let amountOfCancellingOrders=0
+    tableItemData?.map((item:any)=>{
+      if(item.status==='cancel_requested' || item.status==='cancelled'){
+          amountOfCancellingOrders=amountOfCancellingOrders+item.totalAfterDiscount
+          item.status='cancelled'
+      }
+    })
+    apiSchemaData.lineItems=tableItemData
+    console.log(amountOfCancellingOrders,'amountOfCancellingOrders')
+    if(amountOfCancellingOrders+ApiData?.totalPaidAmount==ApiData?.totalAfterDiscount){
+      apiSchemaData.status='closed'
+    }
+
+    await ordersService.createOrdersData(apiSchemaData).then((res)=>{
+      if(res?.data?.status=='Success'){
+        router.push(`/billing/retailBill?orderId=${ApiData?.orderId}`)
+      }
+    })
+    setOpenCancelRemarks(false)
+    console.log(apiSchemaData,'api schema data for direct cancel')
+  }
+
   return (
     <>
       <DailogBox
@@ -3325,6 +3350,8 @@ const BillActionCenter = ({
           cancelPackage={cancelPackage}
           reason={reason}
           setReason={setReason}
+          tableItemData={tableItemData}
+          closeOrder={closeOrder}
           // blobUrl={blobUrl}
           // setBlobUrl={setBlobUrl}
           // refundDetailsBank={refundDetailsBank}
