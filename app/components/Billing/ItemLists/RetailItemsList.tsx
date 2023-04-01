@@ -996,7 +996,8 @@ const RetailItemsList = ({
                                           ApiData?.status ===
                                             MedexOrderStatus?.CLOSED ||
                                           ApiData?.status ===
-                                            MedexOrderStatus?.CANCELLED) &&
+                                            MedexOrderStatus?.CANCELLED || ApiData?.status ===
+                                            MedexOrderStatus?.PENDING) &&
                                         contest?.status ===
                                           LineItemStatus.CANCELLED
                                         // || contest?.status === LineItemStatus.CREATED
