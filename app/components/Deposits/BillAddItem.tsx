@@ -130,8 +130,6 @@ const BillAddItem = ({
         ? tableItemData.map((res: any, idx: any) => {
           console.log(res?.itemId, items?.skuId, `add another`);
           compareId = res?.itemId;
-
-          //console.log(res?.itemId === items?.itemInfo?.itemId , res?.rateCardId===items?.rateCardId , apiData?.orderType===MedexOrderType.RETAIL,"Retail");
           if (
             res?.itemId === items?.skuId &&
             res?.rateCardId === items?.rateCardId
@@ -238,13 +236,8 @@ const BillAddItem = ({
             : items?.itemInfo?.itemType,
           isFullAmountApplicable: items?.sku?.isFullAmountApplicable,
           inclusions: items?.sku?.inclusions ? items?.sku?.inclusions : [],
-          unitPrice:
-            // items?.skuPrice === 0 || items?.skuPrice
-            //   ? items?.skuPrice
-            //   : items?.itemInfo?.itemPrice,
-
-            items?.sku?.skuPrice ? Number(items?.sku?.skuPrice) : 0,
-          //  quantity: items?.sku?.skuQuantity ? 1 : items?.sku?.skuQuantity,
+          unitPrice:items?.sku?.skuPrice ? Number(items?.sku?.skuPrice) : 0,
+        
           quantity: items?.sku?.skuQuantity ? items?.sku?.skuQuantity : 1,
           price:
             items?.sku?.skuPrice *

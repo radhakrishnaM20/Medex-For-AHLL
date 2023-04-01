@@ -132,34 +132,43 @@ const ItemsList = ({
       console.log(taxGroups, "tax groups form iam");
 
       tempTableItemData?.map((data: any) => {
-        if (data?.itemType == "package") {
-          let totalPackageTaxAmount = 0,
-            totalPackageNetAmount = 0;
 
-          data.inclusions.map((inc: any) => {
-            console.log(inc, "inc data for inclusion");
-            const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
-            console.log({ taxAmount, taxGroup }, `getTaxAmount`);
-            totalPackageTaxAmount += taxAmount;
-            totalPackageNetAmount += taxAmount + inc.skuPrice;
+        const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
+        data.taxAmount = taxAmount;
+        data.netValue = data.price + taxAmount;
+        data.taxGroup = taxGroup;
+        console.log(taxAmount, "tax amount calculatin");
 
-            data.taxGroup = taxGroup;
-            console.log(
-              totalPackageNetAmount,
-              totalPackageTaxAmount,
-              "getting total amount dor rax"
-            );
-          });
+        //#region 
+        // if (data?.itemType == "package") {
+        //   let totalPackageTaxAmount = 0,
+        //     totalPackageNetAmount = 0;
 
-          data.taxAmount = totalPackageTaxAmount;
-          // data.netValue = totalPackageNetAmount;
-        } else {
-          const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
-          data.taxAmount = taxAmount;
-          data.netValue = data.price + taxAmount;
-          data.taxGroup = taxGroup;
-          console.log(taxAmount, "tax amount calculatin");
-        }
+        //   data.inclusions.map((inc: any) => {
+        //     console.log(inc, "inc data for inclusion");
+        //     const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
+        //     console.log({ taxAmount, taxGroup }, `getTaxAmount`);
+        //     totalPackageTaxAmount += taxAmount;
+        //     totalPackageNetAmount += taxAmount + inc.skuPrice;
+
+        //     data.taxGroup = taxGroup;
+        //     console.log(
+        //       totalPackageNetAmount,
+        //       totalPackageTaxAmount,
+        //       "getting total amount dor rax"
+        //     );
+        //   });
+
+        //   data.taxAmount = totalPackageTaxAmount;
+        // } else {
+        //   const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
+        //   data.taxAmount = taxAmount;
+        //   data.netValue = data.price + taxAmount;
+        //   data.taxGroup = taxGroup;
+        //   console.log(taxAmount, "tax amount calculatin");
+        // }
+
+        //#endregion
       });
       setTableItemData(() => tempTableItemData);
     }
@@ -545,15 +554,16 @@ const ItemsList = ({
                     >
                       NET VALUE
                     </th>
-                    {(ApiData?.depositStatus === "" || ApiData?.depositStatus === DepositStatus?.NEW) ? (
-                      <th
-                        colSpan={2}
-                        scope="col"
-                        className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                      >
-                        Actions
-                      </th>
-                    ) : null}
+                    {
+                      ApiData?.paidAmount > 0 ? null : <>
+                        <th
+                          colSpan={2}
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          Actions
+                        </th></>
+                    }
                     <th></th>
                   </tr>
                 </thead>
@@ -717,28 +727,33 @@ const ItemsList = ({
                               contest?.netValue
                             }
                           </td>
-                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            <div className="space-x-3 space-y-3">
-                              <div
-                                className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                data-tip="Delete"
-                              >
-                                <a onClick={(e) => onItemRemove(idx, contest, e)}>
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-6 w-6 fill-error"
-                                    viewBox="0 0 20 20"
+                          {
+                            ApiData?.paidAmount > 0 ? null : <>
+                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                <div className="space-x-3 space-y-3">
+                                  <div
+                                    className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                    data-tip="Delete"
                                   >
-                                    <path
-                                      fillRule="evenodd"
-                                      d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                      clipRule="evenodd"
-                                    />
-                                  </svg>
-                                </a>
-                              </div>
-                            </div>
-                          </td>
+                                    <a onClick={(e) => onItemRemove(idx, contest, e)}>
+                                      <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        className="h-6 w-6 fill-error"
+                                        viewBox="0 0 20 20"
+                                      >
+                                        <path
+                                          fillRule="evenodd"
+                                          d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                          clipRule="evenodd"
+                                        />
+                                      </svg>
+                                    </a>
+                                  </div>
+                                </div>
+                              </td>
+                            </>
+                          }
+
                         </tr>
                       );
                     })
