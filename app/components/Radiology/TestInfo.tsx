@@ -70,7 +70,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody,
     console.log(file[0], "fileee");
 
     const formData = new FormData();
-    formData.append("file", file[0]);
+    formData.append("file", file[0]); 
     const photoid = nanoid();
     const data = {
       photoid: photoid,
