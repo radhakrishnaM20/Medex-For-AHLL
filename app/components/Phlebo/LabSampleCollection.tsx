@@ -391,13 +391,15 @@ function LabSampleCollection() {
     const res = await iamService.getPreferenceByPreferenceType(
       "PHLEBO_CONCENT_FORM"
     );
+
+    console.log(res?.preferenceInfo?.template, "sampledata in consent");
+
     setConsentTemplate(res?.preferenceInfo?.template);
   };
 
   // let signurl=consentTemplate.document.getElementById('sig-dataUrl').innerHTML;
 
   // console.log(schemaData?.appUserInfo,signatureURL, "schema data ")
-  console.log(consentSample, "sampledata in consent");
 
   const data: any = {
     customerName: consentSample?.customerInfo?.fullName,
@@ -773,7 +775,7 @@ function LabSampleCollection() {
                                     <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                       <div className="ml-1 mt-1">
                                         <select
-                                          className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                          className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                           name="substatus"
                                           id="substatus"
                                           onChange={(e) =>
@@ -800,7 +802,7 @@ function LabSampleCollection() {
                                     <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                       <div className="ml-1 mt-1">
                                         <select
-                                          className="sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                          className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                           name="substatus"
                                           id="substatus"
                                           onChange={(e) =>

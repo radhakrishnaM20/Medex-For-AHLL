@@ -5,6 +5,7 @@ import Loader from "../Billing/Loader";
 import PaginationAndFilter from "../Billing/PaginationAndFilter";
 import phleboservice from "../../services/phlebo.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
+import moment from "moment";
 
 export const SamplesCancelled = () => {
   const loggedInUser: any = useAppSelector(
@@ -22,6 +23,8 @@ export const SamplesCancelled = () => {
   const labSampleCollection = async () => {
     let filter: any = {};
     filter["status"] = "cancelled";
+    filter['from'] = moment().subtract(3, 'days').unix()
+    filter['to'] = moment().unix()
     console.log(filter, `filter`);
     setGetSamples([]);
     setLoading(true);

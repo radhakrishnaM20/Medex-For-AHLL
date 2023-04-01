@@ -156,6 +156,49 @@ const navigation = [
     current: false,
     value: "sample_transfer",
   },
+  {
+    name: "Radiology Dashboard",
+    href: "/Radiology/radilogyDashboard",
+    icon: ReceiptRefundIcon,
+    current: false,
+    value: "radiologyDashboard",
+  },
+  {
+    name: "Manage Reports",
+    href: "/Radiology/radiologyReports",
+    icon: ShoppingCartIcon,
+    current: false,
+    value: "radiologyReports",
+  },
+  {
+    name: "Cardiology Dashboard",
+    href: "/cardiology/cardiologyDashboard",
+    icon: ReceiptRefundIcon,
+    current: false,
+    value: "cardiologyDashboard",
+  },
+  {
+    name: "Manage Reports",
+    href: "/cardiology/cardiologyReports",
+    icon: ShoppingCartIcon,
+    current: false,
+    value: "cardiologyReports",
+  },
+
+  {
+    name:"SignOff Reports",
+    href:"/Radiology/signOffReports",
+    icon: UserGroupIcon,
+    current:false,
+    value:"sign_off_reports",
+  },
+  {
+    name:"Completed Reports",
+    href:"/Radiology/completedReports",
+    icon: CashIcon,
+    current:false,
+    value:"completedReports",
+  },
   // {
   //   name: "Reports",
   //   href: "/reports/ahllservicetypereports",
@@ -234,7 +277,7 @@ function MedeXAppShell({
       PREFERENCE_TYPES.AHLL_APP_SCOPES
     );
     const scopesFromPreference = getAppScopes?.preferenceInfo?.appScopes;
-    console.log(scopesFromPreference, navigation, "app scopes from preference");
+    console.log(scopesFromPreference, "app scopes from preference");
     const scopesToDisplay: any = [];
     navigation.map((allScopes) => {
       scopesFromPreference?.map((preferenceScopes: any) => {

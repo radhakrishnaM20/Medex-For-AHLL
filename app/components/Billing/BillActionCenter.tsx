@@ -3297,7 +3297,7 @@ const BillActionCenter = ({
           ApiData={ApiData}
         />
       </div>
-      <div>
+      <div> 
         <RefundReceiptPopup
         open={refundReceiptShowPopup}
         setOpen={setRefundReceiptShowPopup}

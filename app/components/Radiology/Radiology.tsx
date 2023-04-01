@@ -1,34 +1,137 @@
+//@ts-nocheck
+
 import React, { useEffect, useState } from 'react'
 import radiologyService from '../../services/radiology.service'
 import ActionCentre from './ActionCentre'
 import CustomerInfo from './CustomerInfo'
 import TestInfo from './TestInfo'
 import router from "next/router"
+import { useAppSelector } from '../../redux/hooks'
+import ordersService from '../../services/orders.service'
 
 function Radiology() {
+  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
+  const [facilityId , setFacilityId] = useState(loggedInUser?.decodedTokenInfo?.facility?.facilityId)
 
-  const [radiologyData,setRadiologyData]=useState<any>()
+  const [radiologyData, setRadiologyData] = useState<any>();
+  const [templatesList, setTemplatesList] = useState({});
+  const [apiBody, setApiBody] = useState(
+    {
+      diagnosisId : router?.query?.diagnosisId,
+      facilityId : facilityId,
+      status: "",
+      templateInfo: {
+        templateId: "",
+        templateContent: "",
+        templateName:""
+      },
+      conductedInfo: {
+        conductedByName: "",
+        conductedAt: "",
+        conductedById:""
 
-console.log(router?.query?.radiologyTestId,'router details')
+      },
+      reportDocuments: [],
+      reportImages: []
+    }
+  )
 
-  const getRadiologyByRadiologyTestId=async(radiloygTestId:any)=>{
-    const getData=await radiologyService.getRadiologyByRadiologyTestId(radiloygTestId)
-    console.log(getData?.data?.getRadiologyByRadiologyOrder,'get data for radiology')
-    setRadiologyData(getData?.data?.getRadiologyByRadiologyOrder)
-  }
+  const [isValidated, setIsValidated] = useState(false)
+  const [isComplete, setIsComplete] = useState(false)
 
-  console.log(radiologyData,'radiologyData in customer of parent')
+  const [uploadedDocuments, setUploadedDocuments] = useState([]);
+  const [uploadedImage, setUploadedImage] = useState([]);
 
-  useEffect(()=>{
-    getRadiologyByRadiologyTestId(router?.query?.radiologyTestId)
-  },[router?.query?.radiologyTestId])
+  const getDiagnosisItems = async (diagnosisId: any) => {
+    let filters: any = {};
+    filters["diagnosisId"] = router?.query?.diagnosisId;
+    filters["facilityId"] =
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    const getData = await radiologyService.getDiagnosisItems(filters);
+    console.log(getData?.data, "get data for radiology");
+    getData?.data?.diadnosisItems.map((res: any) => {
+      if (res?.diagnosisId === router?.query?.diagnosisId) {
+        setRadiologyData(res)
+        apiBody.templateInfo.templateContent = res?.templateInfo?.templateContent
+        apiBody.templateInfo.templateId = res?.templateInfo?.templateId
+        apiBody.templateInfo.templateName= res?.templateInfo?.templateName
+        apiBody.status = res?.status
+        apiBody.reportDocuments = res?.reportDocuments
+        apiBody.reportImages = res?.reportImages
+        apiBody.conductedInfo.conductedByName = res?.conductedInfo?.conductedByName ? res?.conductedInfo?.conductedByName : ""
+        apiBody.conductedInfo.conductedById = res?.conductedInfo?.doctorId ? res?.conductedInfo?.doctorId : ""
+        apiBody.conductedInfo.conductedAt = res?.conductedInfo?.conductedAt ? res?.conductedInfo?.conductedAt : ""
+        setIsValidated(apiBody?.status === "Validated" || apiBody?.status === "Completed" ? true : false)
+        setIsComplete(apiBody?.status === "Completed" ? true : false)
+        setApiBody(apiBody)
+      }
+    });
+    let templateFilter: any = {};
+    if (getData?.data?.diadnosisItems) {
+      templateFilter["testId"] = getData?.data?.diadnosisItems?.[0]?.testId;
+      templateFilter["facilityId"] =
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+      const templates = await ordersService.getTemplatesByTest(templateFilter);
+      console.log(templates?.data?.templateAssign?.[0], `templatestemplates`);
+      setTemplatesList(templates?.data?.templateAssign?.[0]);
+    }
+  };
+
+  const changeStatus = (e: any) => {
+    if (e === "Complete"){
+      setIsComplete(true)
+      setIsValidated(true)
+    }
+    else if (e === "Validated"){
+      setIsComplete(false)
+      setIsValidated(true)
+    }
+    else {
+      setIsComplete(false)
+      setIsValidated(false)
+    }
+
+    // apiBody.status = e;
+    setApiBody((apiBody)=>({...apiBody,status:e}));
+    // console.log("eeeeee", e, apiBody.status)
+  };
+  
+  useEffect(() => {
+    setFacilityId(loggedInUser?.decodedTokenInfo?.facility?.facilityId)
+    getDiagnosisItems(router?.query?.diagnosisId)
+  }, [router?.query?.diagnosisId, loggedInUser])
+
+  console.log(apiBody, radiologyData, `apiBodyapiBody`);
+ 
+
   return (
     <div>
-        <CustomerInfo radiologyData={radiologyData}/>
-        <TestInfo radiologyData={radiologyData} />
-        <ActionCentre radiologyData={radiologyData}/>
+      <CustomerInfo radiologyData={radiologyData} />
+      <TestInfo
+        radiologyData={radiologyData}
+        templatesList={templatesList}
+        apiBody={apiBody}
+        setApiBody={setApiBody}
+        changeStatus={changeStatus}
+        uploadedDocuments={uploadedDocuments}
+        setUploadedDocuments={setUploadedDocuments}
+        uploadedImage={uploadedImage}
+        setUploadedImage={setUploadedImage}
+      />
+      <ActionCentre
+        radiologyData={radiologyData}
+        apiBody={apiBody}
+        setApiBody={setApiBody}
+        changeStatus={changeStatus}
+        isComplete={isComplete}
+        setIsComplete={setIsComplete}
+        isValidated={isValidated}
+        setIsValidated={setIsValidated}
+        uploadedDocuments={uploadedDocuments}
+        uploadedImage={uploadedImage}
+      />
     </div>
-  )
+  );
 }
 
-export default Radiology
+export default Radiology;
