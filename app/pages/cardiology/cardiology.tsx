@@ -2,13 +2,12 @@ import React from 'react'
 import Cardiology from '../../components/Cardiology/Cardiology'
 
 
-function cardiology() {
+function radiology() {
   return (
     <div>
-        <Cardiology/>
-
+        <Cardiology />
     </div>
   )
 }
 
-export default cardiology
+export default radiology

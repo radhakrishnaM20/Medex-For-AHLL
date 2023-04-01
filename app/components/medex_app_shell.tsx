@@ -175,8 +175,16 @@ const navigation = [
     href: "/cardiology/cardiologyDashboard",
     icon: ReceiptRefundIcon,
     current: false,
-    value: "cariologyDashboard",
+    value: "cardiologyDashboard",
   },
+  {
+    name: "Manage Reports",
+    href: "/cardiology/cardiologyReports",
+    icon: ShoppingCartIcon,
+    current: false,
+    value: "cardiologyReports",
+  },
+
   {
     name:"SignOff Reports",
     href:"/Radiology/signOffReports",
@@ -269,7 +277,7 @@ function MedeXAppShell({
       PREFERENCE_TYPES.AHLL_APP_SCOPES
     );
     const scopesFromPreference = getAppScopes?.preferenceInfo?.appScopes;
-    console.log(scopesFromPreference, navigation, "app scopes from preference");
+    console.log(scopesFromPreference, "app scopes from preference");
     const scopesToDisplay: any = [];
     navigation.map((allScopes) => {
       scopesFromPreference?.map((preferenceScopes: any) => {

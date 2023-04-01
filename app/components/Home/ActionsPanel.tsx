@@ -117,7 +117,15 @@ const actions = [
     href: "/cardiology/cardiologyDashboard",
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
-    value: "cariologyDashboard",
+    value: "cardiologyDashboard",
+  },
+  {
+    icon: ShoppingCartIcon,
+    name: "Manage Reports",
+    href: "/cardiology/cardiologyReports",
+    iconForeground: "text-indigo-700",
+    iconBackground: "bg-indigo-50",
+    value: "cardiologyReports",
   },
   {
     icon: UserGroupIcon,
