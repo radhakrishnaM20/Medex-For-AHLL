@@ -84,7 +84,6 @@ const BillActionCenter = ({
   const [refundMode, setRefundMode] = useState("");
 
   const cancelbillHandler = () => {
-    // MedexOrderStatus.HIDDEN = true;
 
     setHideCancel(true);
     setPrintInvoice(false);
@@ -92,12 +91,6 @@ const BillActionCenter = ({
   if (ApiData.depositStatus === "") {
     ApiData?.depositStatus === DepositStatus.NEW;
   }
-
-  // const ReviewButtonHandler = () => {
-  //   // MedexOrderStatus.HIDDEN = true;
-  //   setOpenCancelRemarks(true);
-  //   setPrintInvoice(false);
-  // };
 
   const ReviewButtonHandler = () => {
     let validation: any = [];
@@ -179,7 +172,7 @@ const BillActionCenter = ({
       refundAmount: 0,
     };
 
-    ApiData.refundInfo = refundInfoSchema;
+    ApiData.refundInfo = ApiData?.availableAmount;
 
     // ApiData.lineItems.map((items: any) => {
     //   const objLineItem = cancelledItems.filter(
@@ -255,30 +248,15 @@ const BillActionCenter = ({
     };
     if (ApiData === undefined || ApiData === null) {
     } else {
-      ApiData.depositStatus = MedexOrderStatus.CANCELLATION_IN_PROGRESS;
-      ApiData.cancelInfo = cancelInfo;
-      // ApiData.amountPaid = paidAmount / 100;
-    }
-    console.log(ApiData, "ApiData while cancelled");
-
-    const orderSchema = {
-      ApiData,
-      //   creditNote: creditNoteShema,
-    };
-    // console.log(orderSchema, "api data on console");
-
-    // console.log(cancelledItems?.filter((itemstatus:any)=>itemstatus?.status===LineItemStatus?.CANCEL_REQUESTED),"cancelleditemsstatus");
-
-    depositservice.createDeposit(ApiData).then((res) => {
-      console.log(ApiData, "ApiData while cancelled");
-      if (res?.data?.status === "Success") {
-        setTitleDatavalue("Updated Successfully");
-        setOpen(true);
-        setOpenCancelRemarks(false);
-        router.push("./depositDashboard");
+      if (ApiData?.availableAmount === 0) {
+        ApiData.depositStatus = MedexOrderStatus.CANCELLED;
+        ApiData.cancelInfo = cancelInfo;
       }
-    });
-    var source = `<!DOCTYPE html>
+      else {
+        ApiData.depositStatus = MedexOrderStatus.CANCELLATION_IN_PROGRESS;
+        ApiData.cancelInfo = cancelInfo;
+
+        var source = `<!DOCTYPE html>
     <html>
       <script>
        function approve(url) {
@@ -423,100 +401,116 @@ const BillActionCenter = ({
   
     </html>`;
 
-    // let source  = ""
+        // let source  = ""
 
-    // await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.DEPOSIT_APPROVAL_TEMPLATE).then((res:any)=>
-    // source = res?.preferenceInfo?.template
-    // )
+        // await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.DEPOSIT_APPROVAL_TEMPLATE).then((res:any)=>
+        // source = res?.preferenceInfo?.template
+        // )
 
-    var data: any = {
-      customerName: ApiData?.customerInfo?.fullName,
-      // customerAge: ApiData?.customerInfo?.age,
-      customerGender: ApiData?.customerInfo?.gender,
-      customerUhid: ApiData?.customerInfo?.appUserDisplayId,
-      customerMobile: ApiData?.customerInfo?.phone,
-      customerEmail: ApiData?.customerInfo?.email,
-      customerAdress: ApiData?.customerInfo?.address,
-      email: approverEmailId,
-      approvalHierarchyId: approvalHierarchyId,
-      approvalLog: [],
-      baseUrlRoute: "",
-
-      orderInfo: {
-        orderId: ApiData.depositId,
-        depositId: ApiData.depositId,
-        cancellationReason: ApiData?.cancelInfo?.cancelReason,
-
-        lineItems: [],
-
-        unitPrice: 0,
-        quantity: 0,
-        gross: 0,
-        price: 0,
-
-        totalAmount: ApiData?.totalAmount,
-        availableDepositAmount: ApiData?.availableAmount,
-        amountDue: Number(ApiData?.totalAmount) - Number(ApiData?.paidAmount),
-        refundamount: ApiData?.refundInfo?.availableAmount,
-        depositedAmount: ApiData?.paidAmount,
-      },
-    };
-
-    if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app") {
-      data.baseUrlRoute = "approvalEmail.html"
-    } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
-      data.baseUrlRoute = "approvalEmailDemo.html"
-    }
-
-    if (ApiData?.skus.length > 0) {
-      ApiData?.skus?.map((lineItemsData: any) => {
-        data?.orderInfo?.lineItems.push(lineItemsData);
-      });
-    }
-
-    if (approvalLogList.length > 0) {
-      // console.log("logggg1", approvalLogList,ApiData?.lineItems)
-      approvalLogList.map((item: any) => {
-        data.approvalLog.push(item);
-      });
-    }
-
-    var template: any = Handlebars.compile(source);
-    let finalTemplateData: any = template(data);
-    console.log("depositsTemplate", finalTemplateData);
-    console.log("deposistsdata", data);
-    // let emailBody = {
-    //   emails: [
-    //     {
-    //       userReferenceId: ApiData?.customerInfo?.medexUID,
-    //       templateId: "ahll_deposit_cancellation_approval",
-    //       email: approverEmailId,
-    //       subject: "Sample Email",
-    //       content: String(finalTemplateData),
-    //     },
-    //   ],
-    // };
-    // console.log("88888", emailBody)
-    // await communicationService.sendEmail(emailBody).then((res: any) => {
-    //   console.log(res,finalTemplateData,data, "remailResponse");
-    // });
-
-    let emailBody = {
-      emails: [
-        {
-          templateId: "email_trigger",
+        var data: any = {
+          customerName: ApiData?.customerInfo?.fullName,
+          // customerAge: ApiData?.customerInfo?.age,
+          customerGender: ApiData?.customerInfo?.gender,
+          customerUhid: ApiData?.customerInfo?.appUserDisplayId,
+          customerMobile: ApiData?.customerInfo?.phone,
+          customerEmail: ApiData?.customerInfo?.email,
+          customerAdress: ApiData?.customerInfo?.address,
           email: approverEmailId,
-          subject: "Deposit Cancellation Requested",
-          templateData: String(finalTemplateData),
-        },
-      ],
-    };
+          approvalHierarchyId: approvalHierarchyId,
+          approvalLog: [],
+          baseUrlRoute: "",
 
-    await ordersService
-      .approvalEmailTriggering(emailBody.emails)
-      .then((res: any) => {
-        console.log("depositsMailRes", res, emailBody.emails);
-      });
+          orderInfo: {
+            orderId: ApiData.depositId,
+            depositId: ApiData.depositId,
+            cancellationReason: ApiData?.cancelInfo?.cancelReason,
+
+            lineItems: [],
+
+            unitPrice: 0,
+            quantity: 0,
+            gross: 0,
+            price: 0,
+
+            totalAmount: ApiData?.totalAmount,
+            availableDepositAmount: ApiData?.availableAmount,
+            amountDue: Number(ApiData?.totalAmount) - Number(ApiData?.paidAmount),
+            refundamount: ApiData?.refundInfo?.availableAmount,
+            depositedAmount: ApiData?.paidAmount,
+          },
+        };
+
+        if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app") {
+          data.baseUrlRoute = "approvalEmail.html"
+        } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
+          data.baseUrlRoute = "approvalEmailDemo.html"
+        }
+
+        if (ApiData?.skus.length > 0) {
+          ApiData?.skus?.map((lineItemsData: any) => {
+            data?.orderInfo?.lineItems.push(lineItemsData);
+          });
+        }
+
+        if (approvalLogList.length > 0) {
+          // console.log("logggg1", approvalLogList,ApiData?.lineItems)
+          approvalLogList.map((item: any) => {
+            data.approvalLog.push(item);
+          });
+        }
+
+        var template: any = Handlebars.compile(source);
+        let finalTemplateData: any = template(data);
+        console.log("depositsTemplate", finalTemplateData);
+        console.log("deposistsdata", data);
+        // let emailBody = {
+        //   emails: [
+        //     {
+        //       userReferenceId: ApiData?.customerInfo?.medexUID,
+        //       templateId: "ahll_deposit_cancellation_approval",
+        //       email: approverEmailId,
+        //       subject: "Sample Email",
+        //       content: String(finalTemplateData),
+        //     },
+        //   ],
+        // };
+        // console.log("88888", emailBody)
+        // await communicationService.sendEmail(emailBody).then((res: any) => {
+        //   console.log(res,finalTemplateData,data, "remailResponse");
+        // });
+
+        let emailBody = {
+          emails: [
+            {
+              templateId: "email_trigger",
+              email: approverEmailId,
+              subject: "Deposit Cancellation Requested",
+              templateData: String(finalTemplateData),
+            },
+          ],
+        };
+
+        await ordersService
+          .approvalEmailTriggering(emailBody.emails)
+          .then((res: any) => {
+            console.log("depositsMailRes", res, emailBody.emails);
+          });
+      }
+    }
+    console.log(ApiData, "ApiData while cancelled");
+
+    depositservice.createDeposit(ApiData).then((res) => {
+      console.log(ApiData, "ApiData while cancelled");
+      if (res?.data?.status === "Success") {
+        setTitleDatavalue("Updated Successfully");
+        setOpen(true);
+        setOpenCancelRemarks(false);
+        router.push(`/customer/${ApiData?.customerInfo?.medexUID}`);
+        // router.push("./depositDashboard");
+      }
+    });
+
+
   };
 
   // (ApiData.depositStatus = DepositStatus.CANCELLATION_IN_PROGRESS),
@@ -663,13 +657,12 @@ const BillActionCenter = ({
           <div className="flex">
             {ApiData?.depositId &&
               !hidecancel &&
-              ApiData?.depositStatus !== DepositStatus.CLOSED ? (
+              (ApiData?.depositStatus === DepositStatus.DEPOSITED||ApiData?.depositStatus === DepositStatus.CONVERTED) && ApiData?.availableAmount > 0 ? (
               <button
                 type="button"
                 onClick={() =>
                   updateDepositToOrder()
                 }
-                // className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                 className="m-2 inline-flex text-sm items-center px-2 py-2 border rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
               >
                 Convert To order
