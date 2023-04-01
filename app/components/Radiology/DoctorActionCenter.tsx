@@ -114,7 +114,7 @@ function DoctorActionCenter({
     body = {
       diagnosisId: radiologyData?.diagnosisId,
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      status: "Complete",
+      status: "in_progress",
     };
 
     console.log(body, "bodyyy");
@@ -169,20 +169,25 @@ function DoctorActionCenter({
               </button>
 
              
-              {radiologyData?.status == "Completed" ? (
-                <button
-                  className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-                  onClick={() => revertSignOffUpdate()}
-                >
-                  Revert Sign Off
-                </button>
-              ) :  
+           {radiologyData?.status == "Completed" ? 
+             <button
+             className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+             onClick={() => revertSignOffUpdate()}
+           >
+             Revert Sign Off
+           </button> 
+           : null
+           }
+              
+              {radiologyData?.status == "Complete" ? 
               <button
               className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
               onClick={() => signOffUpdate()}
             >
               Sign Off
-            </button>}
+            </button>
+             : null
+            }
             </div>
             {/* <p className="mt-2">|</p> */}
 
