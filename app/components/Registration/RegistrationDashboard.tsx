@@ -1805,9 +1805,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         var currentDay = now.getDate();
         console.log("currD", currentDay)
 
-        setAgeYear(currentYear)
-        setAgeMonth(currentMonth)
-        setAgeDay(currentDay);
+        setAgeYear(()=>currentYear)
+        setAgeMonth(()=>currentMonth)
+        setAgeDay(()=>currentDay);
         setTitleDatavalue("Future dates are not allowed");
         setOpen(true);
       }

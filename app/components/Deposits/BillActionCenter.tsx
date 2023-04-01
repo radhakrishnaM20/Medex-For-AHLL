@@ -18,6 +18,7 @@ import communicationService from "../../services/communication.service";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
+import { Sku_Type } from "../../models/MedexSku";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -51,28 +52,14 @@ function classNames(...classes: any) {
 
 const BillActionCenter = ({
   ApiData,
-  partialAmountChange,
-  canceRefund,
-  partialPayHandler, 
-  createPaymentOrder,
   setApiSchemaData,
-  tableItemData,
   updateHandler,
-  EstimateHandler,
-  setShowEstimateModal,
+  partialAmountChange,
   hidecancel,
   setHideCancel,
-  emailConfiguration,
-  approveDiscount,
-  rejectDiscount,
-  discountAdmin,
-  setOpenCommentBox,
-  approveCustomOrder,
-  checkoutHide,
-  documentsRequired,
-  orderID,
-  cancelledItems,
-  setCancelledItems,
+  tableItemData,
+  createPaymentOrder,
+  updateDepositToOrder
 }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
@@ -368,7 +355,7 @@ const BillActionCenter = ({
                   <tr>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">DGC0001 </td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemCode}} </td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{group.groupName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;"> {{subGroup.subGroupName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
@@ -468,10 +455,10 @@ const BillActionCenter = ({
         price: 0,
 
         totalAmount: ApiData?.totalAmount,
-        availableDepositAmount: ApiData?.amount,
-        amountDue: ApiData?.deposistTotalDueAmount,
-        refundamount: ApiData?.refundInfo?.refundAmount,
-        depositedAmount: ApiData?.amount,
+        availableDepositAmount: ApiData?.availableAmount,
+        amountDue: Number(ApiData?.totalAmount) - Number(ApiData?.paidAmount),
+        refundamount: ApiData?.refundInfo?.availableAmount,
+        depositedAmount: ApiData?.paidAmount,
       },
     };
 
@@ -586,20 +573,20 @@ const BillActionCenter = ({
           },
             0);
         });
-
-        // let objCashLimitPerDay = process?.env?.NEXT_PUBLIC_CASHLIMIT_PER_DAY;
-        const getCancellationDate: any =
-          await iamService.getPreferenceByPreferenceType(
-            PREFERENCE_TYPES.CASH_LIMIT_PER_DAY
-          );
-        if (Number(totalCashPerDay) <= Number(getCancellationDate?.preferenceInfo?.limit)) {
-          return createPaymentOrder();
-        } else {
-          setAlertMessage(
-            "Sorry,User should not pay more then 2 lacs in cash mode"
-          );
-          setAlertMessageStatus(true);
-        }
+        return createPaymentOrder();
+        // // let objCashLimitPerDay = process?.env?.NEXT_PUBLIC_CASHLIMIT_PER_DAY;
+        // const getCancellationDate: any =
+        //   await iamService.getPreferenceByPreferenceType(
+        //     PREFERENCE_TYPES.CASH_LIMIT_PER_DAY
+        //   );
+        // if (Number(totalCashPerDay) <= Number(getCancellationDate?.preferenceInfo?.limit)) {
+        //   return createPaymentOrder();
+        // } else {
+        //   setAlertMessage(
+        //     "Sorry,User should not pay more then 2 lacs in cash mode"
+        //   );
+        //   setAlertMessageStatus(true);
+        // }
       }
       else {
         return createPaymentOrder();
@@ -680,45 +667,43 @@ const BillActionCenter = ({
               <button
                 type="button"
                 onClick={() =>
-                  router.push({
-                    pathname: "/Deposits/depositToOrder",
-                    query: { depositId: ApiData?.depositId },
-                  })
+                  updateDepositToOrder()
                 }
                 // className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                 className="m-2 inline-flex text-sm items-center px-2 py-2 border rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
               >
-                Deposit To order
+                Convert To order
               </button>
             ) : null}
             {/* {hidecancel ? " " : } */}
-            {tableItemData.length > 0 &&
+            {tableItemData?.length > 0 &&
               !hidecancel &&
               ApiData?.depositStatus !== DepositStatus.CLOSED ? (
               <div className="justify-end float-right md:flex md:items-center">
-                {ApiData?.depositStatus === "" ||
-                  ApiData?.depositStatus === DepositStatus.DEPOSITED ||
-                  ApiData?.deposistTotalDueAmount != "0" ? (
-                  <div className="mt-4 flex md:mt-0 ">
-                    <input
-                      type="number"
-                      placeholder="Enter Deposit Amount: "
-                      className="m-2 w-44 inline-flex items-start px-2 py-2 border  text-xs font-medium rounded-md shadow-sm text-black bg-black-800 hover:grey-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-300"
-                      onChange={(e) => {
-                        partialAmountChange(e);
-                      }}
-                    />
+                {/* (ApiData?.depositStatus === "" ||
+                  ApiData?.depositStatus === DepositStatus.DEPOSITED) ||  */}
+                {
+                  ApiData?.totalAmount !== ApiData?.paidAmount ? (
+                    <div className="mt-4 flex md:mt-0 ">
+                      <input
+                        type="number"
+                        placeholder="Enter Deposit Amount: "
+                        className="m-2 w-44 inline-flex items-start px-2 py-2 border  text-xs font-medium rounded-md shadow-sm text-black bg-black-800 hover:grey-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-300"
+                        onChange={(e) => {
+                          partialAmountChange(e);
+                        }}
+                      />
 
-                    <button
-                      type="button"
-                      onClick={callingCheckout}
-                      // className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                      className="m-2 inline-flex items-center px-2 py-2 border  text-sm font-medium rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                    >
-                      Checkout
-                    </button>
-                  </div>
-                ) : null}
+                      <button
+                        type="button"
+                        onClick={callingCheckout}
+                        // className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                        className="m-2 inline-flex items-center px-2 py-2 border  text-sm font-medium rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      >
+                        Checkout
+                      </button>
+                    </div>
+                  ) : null}
               </div>
             ) : null}
 
@@ -727,13 +712,14 @@ const BillActionCenter = ({
               {(ApiData?.depositStatus === DepositStatus.DEPOSITED ||
                 ApiData?.depositStatus === DepositStatus.CONVERTED) &&
                 !hidecancel ? (
-                <button
-                  onClick={cancelbillHandler}
-                  type="submit"
-                  className="inline-flex items-center px-2 py-2 my-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
-                  Cancel
-                </button>
+                (ApiData?.convertedInfo?.length > 0 && tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE) ? null :
+                  <button
+                    onClick={cancelbillHandler}
+                    type="submit"
+                    className="inline-flex items-center px-2 py-2 my-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  >
+                    Cancel
+                  </button>
               ) : null}
 
               {hidecancel ? (

@@ -132,8 +132,8 @@ const RetailBill = () => {
   let creditNoteID;
   // let getDiscountStatus;
   const getData = async () => {
-    setTableItemData(()=>[])
-    setMappedItems(()=>[])
+    setTableItemData([])
+    setMappedItems([])
     // setApiSchemaData(apiSchemaFormat);
     apiSchemaData.lineItems = [];
     apiSchemaData.payments = [];
@@ -264,7 +264,7 @@ const RetailBill = () => {
         apiSchemaFormat.orderType = medexOrder?.orderType;
         apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
 
-        setTableItemData(medexOrder?.lineItems);
+        setTableItemData([...medexOrder?.lineItems]);
         //apiSchemaData.push(apiSchemaFormat)
         console.log(medexOrder?.discountInfo, apiSchemaFormat?.discountInfo, 'medexOrder?.discountInfo')
         console.log(apiSchemaFormat, 'setting api of order 1')
@@ -1721,7 +1721,7 @@ const RetailBill = () => {
       })
     })
 
-    setTableItemData(()=>tempTableItemData)
+    setTableItemData([...tempTableItemData]);
 
     console.log(updatedTableItemData, 'updatedTableItemData')
 
@@ -1827,7 +1827,7 @@ const RetailBill = () => {
       tempApiSchemaData.customerToPay = Math.round(tempTotalAfterDiscount)
       tempApiSchemaData.lineItems = tempTableItemData
       setDiscountInfo(item);
-      setTableItemData(()=>tempTableItemData)
+      setTableItemData([...tempTableItemData])
       console.log('step 4 calling in apply discount')
       console.log(tempApiData, 'setting api of order 8')
       setApiSchemaData({ ...tempApiSchemaData })
@@ -1873,7 +1873,7 @@ const RetailBill = () => {
             (res.unitPrice * res.quantity * item?.discountInfo?.discountValue) /
             100;
           console.log(tempTableItemData, "temp table item data");
-          setTableItemData(()=>tempTableItemData);
+          setTableItemData([...tempTableItemData]);
         } else if (item?.discountInfo?.discountType === DiscountType.RUPEE) {
           let tempPriceAfterDiscount =
             res.unitPrice * res.quantity - item?.discountInfo?.discountValue;
@@ -1914,7 +1914,7 @@ const RetailBill = () => {
           //   res.priceAfterDiscount=tempPriceAfterDiscount
           // }
 
-          setTableItemData(()=>tempTableItemData);
+          setTableItemData([...tempTableItemData]);
         }
       }
     });
