@@ -18,6 +18,7 @@ import communicationService from "../../services/communication.service";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
+import { Sku_Type } from "../../models/MedexSku";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -711,13 +712,14 @@ const BillActionCenter = ({
               {(ApiData?.depositStatus === DepositStatus.DEPOSITED ||
                 ApiData?.depositStatus === DepositStatus.CONVERTED) &&
                 !hidecancel ? (
-                <button
-                  onClick={cancelbillHandler}
-                  type="submit"
-                  className="inline-flex items-center px-2 py-2 my-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
-                  Cancel
-                </button>
+                (ApiData?.convertedInfo?.length > 0 && tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE) ? null :
+                  <button
+                    onClick={cancelbillHandler}
+                    type="submit"
+                    className="inline-flex items-center px-2 py-2 my-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  >
+                    Cancel
+                  </button>
               ) : null}
 
               {hidecancel ? (

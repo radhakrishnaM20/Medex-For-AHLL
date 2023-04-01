@@ -5,7 +5,7 @@ import { useRouter } from "next/router";
 import { DepositStatus } from "../../models/MedexOrder";
 import Loader from "../Billing/Loader";
 import { useAppSelector } from "../../redux/hooks";
-
+import { dateNew } from "../../components/Billing/ReUsableFunctions";
 
 function DepositsServicePanel({medexUser}: any) {
   console.log(medexUser, `mobileNumberMnumber9999`);
@@ -95,6 +95,12 @@ function DepositsServicePanel({medexUser}: any) {
                           scope="col"
                           className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                         >
+                          Created At
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        >
                           Amount
                         </th>
                         <th
@@ -153,12 +159,15 @@ function DepositsServicePanel({medexUser}: any) {
                             <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.fullName}
                             </td>
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                            {dateNew(contest?.metaInfo?.createdAt)}
+                            </td>
                           
                             <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                              {contest?.serviceAmount}
+                              {contest?.totalAmount}
                             </td>
                             <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                              {contest?.amount}
+                              {contest?.paidAmount}
                             </td>
                             <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                               {contest?.skus?.[0]?.quantity}
