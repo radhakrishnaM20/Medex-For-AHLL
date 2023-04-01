@@ -65,7 +65,7 @@ function CustomerInfo({radiologyData}: any) {
             </div>
 
             <div className="sm:col-span-1">
-              <dt className="text-sm font-medium text-secondary-500">Mr No</dt>
+              <dt className="text-sm font-medium text-secondary-500">UHID</dt>
               <dd className="mt-1 text-sm text-secondary-900">
                 {radiologyData?.radiologyData?.mrNumber
                   ? radiologyData?.radiologyData?.mrNumber

@@ -1,0 +1,226 @@
+//@ts-nocheck
+import React, { useEffect, useState } from "react";
+import { PREFERENCE_TYPES } from "../../constants";
+import iamService from "../../services/iam.service";
+import ratecardService from "../../services/ratecards.service";
+import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
+import { Combobox } from "@headlessui/react";
+import { ahllServiceTypes } from "../../models/MedexOrder";
+import moment from "moment";
+import radiologyService from "../../services/radiology.service";
+import { useAppSelector } from "../../redux/hooks";
+import router from "next/router";
+import { toast } from "react-toastify";
+function classNames(...classes: (string | boolean)[]) {
+  return classes.filter(Boolean).join(" ");
+}
+
+function DoctorActionCenter({
+  radiologyData,
+  apiBody,
+  setApiBody,
+  changeStatus,
+  isComplete,
+  setIsComplete,
+  isValidated,
+  setIsValidated,
+  uploadedDocuments,
+  uploadedImage,
+}: any) {
+  console.log(radiologyData, "datin test info");
+  const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  const getConsultationRateCards = async (searchText: any) => {
+    console.log("searchTextsearchText", searchText);
+    const getRateCards = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.CONSULTATION_RATE_CARDS
+    );
+
+    let passingRateCards: any;
+    getRateCards?.preferenceInfo?.rateCards?.map((id: any) => {
+      passingRateCards = id?.doctorRateCardId
+        ? passingRateCards?.length
+          ? passingRateCards + "," + id?.doctorRateCardId
+          : id?.doctorRateCardId
+        : passingRateCards?.length
+        ? passingRateCards + "," + id?.rateCardId
+        : id?.rateCardId;
+    });
+
+    const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
+      passingRateCards,
+      searchText,
+      ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION
+    );
+
+    console.log(doctorFromIam?.data?.ratecards, "doctorFromIam");
+    setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
+  };
+  const doctorHandler = (items: any) => {
+    console.log("item9865787568", items);
+    apiBody.conductedInfo.conductedByName = items?.doctorName;
+    apiBody.conductedInfo.conductedById = items?.doctorId;
+    apiBody.conductedInfo.conductedAt = moment().unix();
+    setApiBody(apiBody);
+  };
+  const postDiagnosisData = async () => {
+    console.log(apiBody, `apiBodypost`);
+    apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    const postData = await radiologyService
+      .updateDiagnosisItems(apiBody)
+      .then((response: any) => {
+        console.log("next response", response);
+        toast.success(response?.data?.message);
+        location.reload();
+      })
+      .catch((err) => {
+        const message = `Error Updating`;
+        console.log(message, err);
+        toast.error(message);
+      });
+
+    console.log(postData, `postDatapostData`);
+  };
+
+  const selectingDoctor = (e: any) => {
+    console.log(e.target.value, "selected Doctor");
+  };
+
+  const signOffUpdate = async () => {
+    console.log("hello");
+    let body: any = {};
+
+    body = {
+      diagnosisId: radiologyData?.diagnosisId,
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      status: "Completed",
+    };
+
+    console.log(body, "bodyyy");
+    const updateStatus = await radiologyService.updateDiagnosisItems(body);
+    console.log(updateStatus, `postDatapostData`);
+
+    console.log(body, "body of api");
+
+    location.reload();
+  };
+
+  const revertSignOffUpdate = async () => {
+    console.log("hello");
+    let body: any = {};
+
+    body = {
+      diagnosisId: radiologyData?.diagnosisId,
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      status: "Complete",
+    };
+
+    console.log(body, "bodyyy");
+    const updateStatus = await radiologyService.updateDiagnosisItems(body);
+    console.log(updateStatus, `postDatapostData`);
+
+    console.log(body, "body of api");
+
+    location.reload();
+  };
+
+  const routeToReports = (diagnosisId: any) => {
+    router.query.diagnosisId = diagnosisId;
+    router.push(`./reports?diagnosisId=${diagnosisId}`);
+  };
+  const routeToTests = (diagnosisId: any) => {
+    router.query.diagnosisId = diagnosisId;
+    router.push(`./radiology?diagnosisId=${diagnosisId}`);
+  };
+
+  const reportStatusHandler = (event) => {
+    if (event.target.value === "completed") {
+      setIsComplete(!isComplete);
+      setIsValidated(!isValidated);
+      changeStatus("Completed");
+      // apiBody.status = "Completed"
+      // setApiBody(apiBody)
+    } else if (event.target.value === "validate") {
+      changeStatus("Validated");
+      setIsValidated(!isValidated);
+      // apiBody.status = "Validated"
+      // setApiBody(apiBody)
+    }
+
+    // showStatus()
+  };
+
+  return (
+    <div>
+      <div>
+        <div className="flex justify-between">
+          <div className="flex mb-4 ">
+            <div className="px-4">
+              <button
+                onClick={postDiagnosisData}
+                className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+              >
+                Save
+              </button>
+              <button className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded">
+                Save & Print
+              </button>
+
+             
+              {radiologyData?.status == "Completed" ? (
+                <button
+                  className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                  onClick={() => revertSignOffUpdate()}
+                >
+                  Revert Sign Off
+                </button>
+              ) :  
+              <button
+              className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+              onClick={() => signOffUpdate()}
+            >
+              Sign Off
+            </button>}
+            </div>
+            {/* <p className="mt-2">|</p> */}
+
+            <div
+              className="mt-2 flex ml-2"
+              onClick={() => routeToReports(radiologyData?.diagnosisId)}
+            >
+              <a className="text-blue-500 cursor-pointer ">Manage Reports</a>
+            </div>
+
+            <p className=" mt-2 px-3">|</p>
+
+            <div
+              className="mt-2 flex "
+              onClick={() => routeToTests(radiologyData?.diagnosisId)}
+            >
+              <a className="text-blue-500 cursor-pointer ">Report Details</a>
+            </div>
+          </div>
+
+          {/* <div className="mr-6 mb-4">
+            <select
+              name=""
+              id=""
+              className="z-10 cursor-pointer  bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
+            >
+              <option value="" hidden>
+                Select
+              </option>
+              <option value="">1</option>
+              <option value="">2</option>
+              <option value="">3</option>
+            </select>
+          </div> */}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default DoctorActionCenter;

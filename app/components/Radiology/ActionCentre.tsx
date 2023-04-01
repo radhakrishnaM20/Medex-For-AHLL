@@ -232,7 +232,7 @@ function ActionCentre({ radiologyData, apiBody, setApiBody, changeStatus,
               onClick={() => routeToTests(radiologyData?.diagnosisId)}
             >
               <a className="text-blue-500 cursor-pointer ">
-                Radiology Report List
+                Report Details
               </a>
             </div>
           </div>

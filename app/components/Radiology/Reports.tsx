@@ -7,6 +7,7 @@ import router from "next/router"
 import { useAppSelector } from '../../redux/hooks'
 import ordersService from '../../services/orders.service'
 import ReportsInfo from './ReportsInfo'
+import DoctorActionCenter from './DoctorActionCenter'
 
 function Reports() {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
@@ -72,7 +73,7 @@ function Reports() {
         templatesList={templatesList}
         apiBody={apiBody}
         setApiBody={setApiBody} />
-      <ActionCentre
+      <DoctorActionCenter
         radiologyData={radiologyData}
         apiBody={apiBody}
         setApiBody={setApiBody}

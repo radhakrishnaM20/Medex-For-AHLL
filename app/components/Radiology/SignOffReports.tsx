@@ -104,7 +104,7 @@ function SignOffReports() {
     filters["facilityId"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     filters["serviceType"] = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
-    filters["status"] = "Completed";
+    filters["status"] = "Complete";
     filters["doctorId"] = loggedInUser?.resourceId;
 
     const getCollection = await radiologyService.getDiagnosisItems(filters);
@@ -155,7 +155,7 @@ function SignOffReports() {
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-              Mr No/Patient Name
+              UHID/Patient Name
             </label>
             <input
               value={patientName}
@@ -211,12 +211,7 @@ function SignOffReports() {
             <table className="w-full p-2 m-1 divide-gray-200">
               <thead className="w-full bg-gray-100">
                 <tr className="">
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Select
-                  </th>
+                  
 
                   <th
                     scope="col"
@@ -235,7 +230,7 @@ function SignOffReports() {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    Mr No
+                    UHID
                   </th>
                   <th
                     scope="col"
@@ -276,13 +271,7 @@ function SignOffReports() {
                     <tr key={idx}>
                       {console.log(item, "item details")}
 
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <input
-                          type="checkbox"
-                          className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                          onChange={(e: any) => checkOne(e, item)}
-                        />
-                      </td>
+                 
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
@@ -331,16 +320,7 @@ function SignOffReports() {
               </tbody>
             </table>
           </div>
-          <div className="flex pt-4">
-            <div className="px-4 py-2">
-              <button
-                onClick={() => signOffUpdate()}
-                className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-              >
-                Sign Off
-              </button>
-            </div>
-          </div>
+      
         </div>
       </div>
     </div>

@@ -71,17 +71,12 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
                       S.No
                     </th>
 
+                 
                     <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                     >
-                      Report Name
-                    </th>
-                    <th
-                      scope="col"
-                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                    >
-                      Test Name-(Lab-No)-(Prescribed date)-[Order #]
+                      Test Name
                     </th>
                     <th
                       scope="col"
@@ -102,12 +97,7 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
                     >
                       Print
                     </th>
-                    <th
-                      scope="col"
-                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                    >
-                      Delete
-                    </th>
+                  
                   </tr>
                 </thead>
                 <tbody className="bg-onPrimary divide-y divide-gray-200">
@@ -115,9 +105,7 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       1
                     </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {radiologyData?.templateInfo?.templateName}
-                    </td>
+              
 
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {radiologyData?.testName}
@@ -131,9 +119,7 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
                       <button onClick={printAll}>Print</button>
                     </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
-                      Delete
-                    </td>
+                   
                   </tr>
                 </tbody>
               </table>

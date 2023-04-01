@@ -21,7 +21,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody,
     "Report in Progress",
     "Report Completed",
     "Validated",
-    "Completed",
+    "Complete"
   ];
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
   const [loading, setLoading] = useState(false);
@@ -206,12 +206,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody,
                   >
                     Conduction Status
                   </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Result
-                  </th>
+                 
                 </tr>
               </thead>
               <tbody className="bg-onPrimary divide-y divide-gray-200">
@@ -256,7 +251,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody,
                     </select>
                   </td>
 
-                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500"></td>
+                  
                 </tr>
               </tbody>
             </table>

@@ -131,7 +131,7 @@ function RadiologyReports() {
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-              Mr No/Patient Name
+              UHID/Patient Name
             </label>
             <input
               value={patientName}
@@ -204,7 +204,7 @@ function RadiologyReports() {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    Mr No
+                    UHID
                   </th>
                   <th
                     scope="col"

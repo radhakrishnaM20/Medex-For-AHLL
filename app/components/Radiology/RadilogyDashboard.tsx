@@ -172,7 +172,7 @@ function RadilogyDashboard() {
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-              Mr No/Patient Name
+              UHID/Patient Name
             </label>
             <input
               value={patientName}
@@ -251,7 +251,7 @@ function RadilogyDashboard() {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
-                    Mr No
+                    UHID
                   </th>
                   <th
                     scope="col"
@@ -292,19 +292,18 @@ function RadilogyDashboard() {
                     <tr key={idx}>
                       {console.log(item, "item details")}
 
-                      {item?.status == "Patient Arrived" ? (
+                      { item?.status != "in_progress" ? (
                         <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           <input
                             type="checkbox"
                             className="w-4 h-4 text-gray-400  border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                             onChange={(e: any) => checkOne(e, item)}
                             disabled={
-                              item?.status == "Patient Arrived" ||
-                              item?.status == "cancelled"
+                              item?.status != "in_progress"
+                           
                             }
                             defaultChecked={
-                              item?.status == "Patient Arrived" ||
-                              item?.status == "cancelled"
+                              item?.status != "in_progress" 
                             }
                           />
                         </td>
@@ -316,7 +315,7 @@ function RadilogyDashboard() {
                             onChange={(e: any) => checkOne(e, item)}
                           />
                         </td>
-                      )}
+                      )} 
 
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}

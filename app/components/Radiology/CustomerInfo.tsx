@@ -51,7 +51,7 @@ function CustomerInfo({ radiologyData }: any) {
     <div>
       <div>
         <div className=" border-b border-gray-200 px-4 py-4">
-          <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-5">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-4">
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">
                 Order Id
@@ -64,7 +64,7 @@ function CustomerInfo({ radiologyData }: any) {
             </div>
 
             <div className="sm:col-span-1">
-              <dt className="text-sm font-medium text-secondary-500">Mr No</dt>
+              <dt className="text-sm font-medium text-secondary-500">UHID</dt>
               <dd className="mt-1 text-sm text-secondary-900">
                 {radiologyData?.customerInfo?.appUserDisplayId
                   ? radiologyData?.customerInfo?.appUserDisplayId
@@ -98,14 +98,7 @@ function CustomerInfo({ radiologyData }: any) {
                 {radiologyData?.doctor ? radiologyData?.doctor : "--"}
               </dd>
             </div>
-            <div className="sm:col-span-1">
-              <dt className="text-sm font-medium text-secondary-500">
-                Home Collection
-              </dt>
-              <dd className="mt-1 text-sm text-secondary-900">
-                {radiologyData?.sku?.isHomeCollection ? "Yes" : "No"}
-              </dd>
-            </div>
+            
           </div>
         </div>
       </div>
