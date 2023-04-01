@@ -15,16 +15,26 @@ function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
-function ActionCentre({ radiologyData, apiBody, setApiBody, changeStatus,
-   isComplete, setIsComplete, isValidated, setIsValidated, 
-   uploadedDocuments, uploadedImage }: any) {
+function ActionCentre({
+  radiologyData,
+  apiBody,
+  setApiBody,
+  changeStatus,
+  isComplete,
+  setIsComplete,
+  isValidated,
+  setIsValidated,
+  uploadedDocuments,
+  uploadedImage,
+}: any) {
   console.log(radiologyData, "datin test info");
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
-    const loggedInUser: any = useAppSelector(
+  const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
   const getConsultationRateCards = async (searchText: any) => {
-    console.log("searchTextsearchText", searchText)
+    console.log("searchTextsearchText", searchText);
     const getRateCards = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.CONSULTATION_RATE_CARDS
     );
@@ -50,33 +60,40 @@ function ActionCentre({ radiologyData, apiBody, setApiBody, changeStatus,
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
   };
   const doctorHandler = (items: any) => {
-    console.log("item9865787568", items)
-    apiBody.conductedInfo.conductedByName = items?.doctorName
-    apiBody.conductedInfo.conductedById = items?.doctorId
-    apiBody.conductedInfo.conductedAt = moment().unix()
-    setApiBody(apiBody)
-  }
-  const postDiagnosisData = async() =>{
-  
-    
-    console.log(apiBody,`apiBodypost`)
-    apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    const postData = await radiologyService.updateDiagnosisItems(apiBody).then((response: any) => {
-      console.log("next response", response);
-      toast.success(response?.data?.message);
-      location.reload();
-    })
-    .catch((err) => {
-      const message = `Error Updating`;
-      console.log(message, err);
-      toast.error(message);
-    });
+    let conductedBySchema = {
+      conductedByName : items?.doctorName,
+      conductedById : items?.doctorId,
+      conductedAt : moment().unix(),
+    };
+    setApiBody((apiBody) => ({
+      ...apiBody,
+      conductedInfo: conductedBySchema,
+    }));
+    console.log("item9865787568", apiBody);
+  };
 
+  const postDiagnosisData = async () => {
+    apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    console.log(apiBody, `apiBodypost11`);
 
-    console.log(postData,`postDatapostData`)
-  }
-  
-  const selectingDoctor =  (e: any) => {
+    const postData = await radiologyService
+      .updateDiagnosisItems(apiBody)
+      .then((response: any) => {
+        console.log("next response", response);
+        toast.success(response?.data?.message);
+        location.reload();
+      })
+      .catch((err) => {
+        const message = `Error Updating`;
+        console.log(message, err);
+        toast.error(message);
+      });
+
+    console.log(apiBody, `apiBodypost`);
+    console.log(postData, `postDatapostData`);
+  };
+
+  const selectingDoctor = (e: any) => {
     console.log(e.target.value, "selected Doctor");
   };
 
@@ -90,22 +107,31 @@ function ActionCentre({ radiologyData, apiBody, setApiBody, changeStatus,
   };
 
   const reportStatusHandler = (event) => {
-    if (event.target.value === "completed"){
-      setIsComplete(!isComplete)
-      setIsValidated(!isValidated)
-      changeStatus("Completed")
+    if (event.target.value === "completed"  && event.target.checked === true) {
+      setIsComplete(!isComplete);
+      setIsValidated(!isValidated);
+      changeStatus("Completed");
       // apiBody.status = "Completed"
-      // setApiBody(apiBody) 
+      // setApiBody(apiBody)}
     }
-    else if( event.target.value === "validate" ){
-      changeStatus("Validated")
-      setIsValidated(!isValidated)
-      // apiBody.status = "Validated"
-      // setApiBody(apiBody) 
+    else 
+    if (event.target.value === "completed" && apiBody?.status === "Completed" && event.target.checked === false) {
+    changeStatus("Validated");
+
+      // apiBody.status = "Completed"
+      // setApiBody(apiBody)
     }
     
+    
+    else if (event.target.value === "validate") {
+      changeStatus("Validated");
+      setIsValidated(!isValidated);
+      // apiBody.status = "Validated"
+      // setApiBody(apiBody)
+    }
+
     // showStatus()
-  }
+  };
 
   return (
     <div>
@@ -115,9 +141,12 @@ function ActionCentre({ radiologyData, apiBody, setApiBody, changeStatus,
             <p className="mt-2">Set Conducting Doctor As </p>
             <div>
               <div className="col-span-3 w-full ml-4  items-center flex justify-between sm:grid-cols-3">
+                {console.log("Apidddd", apiBody)}
                 <Combobox
                   className=" w-80 "
                   as="div"
+                  defaultValue={apiBody?.conductedInfo?.conductedByName}
+                  value={apiBody?.conductedInfo?.conductedByName}
                   onChange={(item) => doctorHandler(item)}
                 >
                   <div className="w-100 relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
@@ -215,17 +244,14 @@ function ActionCentre({ radiologyData, apiBody, setApiBody, changeStatus,
             </div>
             {/* <p className="mt-2">|</p> */}
 
-           
-              <div
-                className="mt-2 flex ml-2"
-                onClick={() => routeToReports(radiologyData?.diagnosisId)}
-              >
-                <a className="text-blue-500 cursor-pointer ">Manage Reports</a>
-              </div>
-           
-          
-              <p className=" mt-2 px-3">|</p>
-           
+            <div
+              className="mt-2 flex ml-2"
+              onClick={() => routeToReports(radiologyData?.diagnosisId)}
+            >
+              <a className="text-blue-500 cursor-pointer ">Manage Reports</a>
+            </div>
+
+            <p className=" mt-2 px-3">|</p>
 
             <div
               className="mt-2 flex "
@@ -238,27 +264,27 @@ function ActionCentre({ radiologyData, apiBody, setApiBody, changeStatus,
           </div>
           <div>
             <div>
-            <input 
-            type="checkbox" 
-            className = "mr-1"
-            value = "completed"
-            defaultChecked = {isComplete}
-            checked = {isComplete}
-            onClick = {(e:any) => reportStatusHandler(e)  }
-            />
-            <label> Complete</label>
+              <input
+                type="checkbox"
+                className="mr-1"
+                value="completed"
+                defaultChecked={isComplete}
+                checked={isComplete}
+                onClick={(e: any) => reportStatusHandler(e)}
+              />
+              <label> Complete</label>
             </div>
             <div>
-            <input 
-            type="checkbox" 
-            className = "mr-1"
-            value = "validate"
-            disabled = {isComplete}
-            defaultChecked = {isValidated}
-            checked = {isValidated}
-            onClick = {(e:any) => reportStatusHandler(e)  }
-            />
-            <label> Validate</label>
+              <input
+                type="checkbox"
+                className="mr-1"
+                value="validate"
+                disabled={isComplete}
+                defaultChecked={isValidated}
+                checked={isValidated}
+                onClick={(e: any) => reportStatusHandler(e)}
+              />
+              <label> Validate</label>
             </div>
           </div>
           <div className="mr-6 mb-4">
