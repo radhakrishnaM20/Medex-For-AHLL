@@ -225,9 +225,16 @@ export const MapTemplates = () => {
     setLoading(false);
   };
 
-  // const deleteTestHandler = (test: any) => {
+  const deleteTestHandler = (test, idx) => {
+    // console.log("testtest", test)
 
-  // }
+    selectedTemplates?.splice(idx, 1);
+    
+    setSelectedTemplates([...selectedTemplates]);
+    // console.log("delete check", selectedTemplates, template);
+   
+    // console.log("updatedListupdatedList", selectedTemplates)
+  }
 
   console.log("deleted temps", selectedTemplates, loading);
 
@@ -412,11 +419,11 @@ export const MapTemplates = () => {
                       </div>
                     ))}
                   </td>
-                  {/* <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
                     <div
                       className="space-x-3 space-y-3 flex justify-center"
                       onClick={(template: any) =>
-                        deleteTestHandler(items)
+                        deleteTestHandler(items, idx)
                       }
                     >
                       <div
@@ -445,7 +452,7 @@ export const MapTemplates = () => {
                         </a>
                       </div>
                     </div>
-                  </td> */}
+                  </td>
                 </tr>
               ))
             ) : (
