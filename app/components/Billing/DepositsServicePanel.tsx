@@ -5,7 +5,7 @@ import { useRouter } from "next/router";
 import { DepositStatus } from "../../models/MedexOrder";
 import Loader from "../Billing/Loader";
 import { useAppSelector } from "../../redux/hooks";
-
+import { dateNew } from "../../components/Billing/ReUsableFunctions";
 
 function DepositsServicePanel({medexUser}: any) {
   console.log(medexUser, `mobileNumberMnumber9999`);
@@ -95,6 +95,12 @@ function DepositsServicePanel({medexUser}: any) {
                           scope="col"
                           className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                         >
+                          Created At
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        >
                           Amount
                         </th>
                         <th
@@ -125,14 +131,14 @@ function DepositsServicePanel({medexUser}: any) {
                           scope="col"
                           className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                         >
-                          Deposit
+                          Action(s)
                         </th>
-                        <th
+                        {/* <th
                           scope="col"
                           className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                         >
                           Create Order
-                        </th>
+                        </th> */}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200 bg-white">
@@ -153,14 +159,15 @@ function DepositsServicePanel({medexUser}: any) {
                             <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.fullName}
                             </td>
-                            {/* <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                              {contest?.customerInfo?.phone}
-                            </td> */}
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                            {dateNew(contest?.metaInfo?.createdAt)}
+                            </td>
+                          
                             <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                              {contest?.serviceAmount}
+                              {contest?.totalAmount}
                             </td>
                             <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                              {contest?.amount}
+                              {contest?.paidAmount}
                             </td>
                             <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                               {contest?.skus?.[0]?.quantity}
@@ -176,22 +183,10 @@ function DepositsServicePanel({medexUser}: any) {
                                 },
                                   0)
                               }
-                              {/* {contest?.convertedInfo?.length
-                                  ? contest?.convertedInfo?.length
-                                  : "0"} */}
+                            
                             </td>
 
                             <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
-                              {/* className={
-                                (contest?.depositStatus === DepositStatus.DEPOSITED )
-                                ? "inline-flex items-center px-3 py-1.5 border border-transparent text-xs  shadow-sm text-black "
-                                : ( contest?.depositStatus === DepositStatus.CONVERTED) 
-                                ?  "inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-black bg-green-200 hover:bg-green-300  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500" 
-                                : (contest?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS || contest?.depositStatus === DepositStatus.CANCELLED) 
-                                ?  "inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-black bg-red-200 hover:bg-red-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500" 
-                                : "inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-black bg-blue-200 hover:bg-blue-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" 
-                                } */}
-
                               {contest?.depositStatus}
                             </td>
 
@@ -225,20 +220,15 @@ function DepositsServicePanel({medexUser}: any) {
                               </div>
                             </td>
 
-                            <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
+                            {/* <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                               <button
                         className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                         type="button"
                                 disabled={
-                                  //   contest?.skus?.[0]?.quantity <=
-                                  //     contest?.convertedInfo?.length ||
                                   contest?.depositStatus ===
                                   DepositStatus.CANCELLATION_IN_PROGRESS ||
                                   contest?.depositStatus ===
                                   DepositStatus.CANCELLED
-                                  //     //||
-                                  //   // contest?.depositStatus ===
-                                  //   //   DepositStatus.CLOSED
                                 }
                                 onClick={() =>
                                   router.push({
@@ -249,7 +239,7 @@ function DepositsServicePanel({medexUser}: any) {
                               >
                                 Create Order
                               </button>
-                            </td>
+                            </td> */}
                           </tr>
                         ))
                         : ""}

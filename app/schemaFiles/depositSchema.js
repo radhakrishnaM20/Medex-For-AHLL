@@ -1,14 +1,16 @@
+import { patientActionButtonTypes } from "../models/MedexOrder";
+
 //@ts-nocheck
 export const depositsSchema = {
   depositId: "",
   clientId: "",
-  depositDisplayId:"",
+  depositDisplayId: "",
   customerInfo: {
     medexUID: '',
     appUserId: '',
     appUserDisplayId: '',
     fullName: '',
-    dobInEpoch:0,
+    dobInEpoch: 0,
     gender: '',
     email: '',
     phone: '',
@@ -16,12 +18,12 @@ export const depositsSchema = {
   },
 
   referralInfo: {
-    clientId:"",
+    clientId: "",
     referralId: "",
     referralType: "",
     referralTypeId: "",
     referralName: "",
-    contactInfo:{
+    contactInfo: {
       email: "",
       phoneNumber: "",
       address: "",
@@ -32,13 +34,14 @@ export const depositsSchema = {
     employeeId: "",
     employerId: "",
     employerName: "",
-    documents: [], //selectedEmployerSettings?.documents ? selectedEmployerSettings?.documents : blobUrl,
+    documents: [],
     employerAddress: "",
   },
 
   skus: [],
-  serviceAmount: 0,
-  amount: 0,     // amount
+  totalAmount:0,
+  paidAmount:0,
+  availableAmount: 0,
   payments: [],
   depositStatus: "",
   convertedInfo: [],
@@ -52,7 +55,7 @@ export const depositsSchema = {
     facilityId: "",
     facilityName: "",
   },
-  openInfo: [],
+  // openInfo: [],
   closedInfo: {
     closedAt: 0,
     closedBy: "",
@@ -67,12 +70,12 @@ export const depositsSchema = {
   refundInfo: {
     refundMode: "",
     refundAmount: 0,
-    bankDetails:{
+    bankDetails: {
       accountName: "",
       accountNo: "",
       ifsc: "",
       supportingDocuments: [],
-    }, 
+    },
     upiDetails: {
       upiId: "",
     },
@@ -80,12 +83,104 @@ export const depositsSchema = {
 
   rejectInfo: {
     rejectedAt: "",
-   rejectedBy: "",
+    rejectedBy: "",
     rejectedReason: "",
     description: "",
   },
-  checkoutId:""
+  checkoutId: "",
+}
 
-};
+export const cancellationInfo = {
+  isApproved: "",
+  approvedAmount: 0,
+  remarks: "",
+  approverId: "",
+  processedAt: 0,
+}
+
+export const lineItemsSchema = {
+  aggrementInfo:{
+    aggrementId:"",
+    aggrementName:""
+  },
+  itemId: "",
+  itemName: "",
+  itemCode: "",
+  itemDescription: "",
+  itemType: "",
+  status: "",
+  serviceType: "",
+  cancelRequestRaised: false,
+  unitPrice: 0,
+  price: 0,
+  isCombinedTest: "",
+  isConsentRequired: "",
+  quantity: 0,
+  maxCustomPrice: 0,
+  samplTypeInfo:"",
+  priceAfterDiscount:0,
+  rateCardInfo:{
+    rateCardId:"",
+    rateCardName:""
+  },
+  group: {
+    groupId: "",
+    groupName: "",
+  },
+  subGroup: {
+    subGroupId: "",
+    subGroupName: "",
+  },
+  taxGroup: {
+    clientId: "",
+    metaInfo: {},
+    taxGroupId: "",
+    taxGroupName: "",
+    taxes:[]
+  },
+  sponsorshipInfo: {
+    sponsorship: 0,
+    sponsorshipType: "",
+  },
+  discountInfo: {
+    isDiscountApplicable: Boolean,
+    discountPercent: 0
+  },
+  isHomeCollectionApplicable: Boolean,
+  sacNumber: '',
+  targetFacilityInfo: {
+    facilityId: "",
+    facilityName: "",
+  },
+  sampleTypeInfo: {
+    sampleTypeId: '',
+    sampleTypeName: '',
+  },
+  departmentInfo: {
+    departmentId: '',
+    departmentName: '',
+  },
+  taxAmount: 0,
+  taxAfterDiscount: 0,
+  netValue: 0,
+  totalAfterDiscount: 0,
+  cancellationInfo: cancellationInfo,
+  consumedQuantity: 0,
+  cancelledQuantity: 0,
+  inclusions:[],
+  statusLog:[],
+  sponsorshipAmount:0,
+  taxGroupInfo:{
+    taxGroupId:"",
+    taxGroupName:""
+  },
+  careProviderInfo:{},
+  parameters:{},
+  attachments:{},
+  remarks:""
+}
+
+
+
 
 

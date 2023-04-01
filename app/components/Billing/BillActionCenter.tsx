@@ -1343,7 +1343,7 @@ const BillActionCenter = ({
     } else {
       setSendingOrderIdForTemplate(true);
       if (router.query.orderId) {
-        getApprovalAuthorityForDiscount(apiSchemaData.orderId);
+        getApprovalAuthorityForDiscount(ApiData?.orderId);
       }
       updateHandler();
     }
