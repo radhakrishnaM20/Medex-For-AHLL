@@ -60,7 +60,7 @@ const BillActionCenter = ({
   tableItemData,
   createPaymentOrder,
   updateDepositToOrder
-}: any) => {
+ }: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
@@ -607,7 +607,7 @@ const BillActionCenter = ({
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
-
+      <div className="overflow-y-scroll scrollbar-hide">
       <div className="w-full">
         <div className="justify-between px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
           <div className="flex">
@@ -742,7 +742,6 @@ const BillActionCenter = ({
           </div>
         </div>
       </div>
-
       <div>
         <CancelRemarksDialogBox
           openCancelRemarks={openCancelRemarks}
@@ -763,6 +762,7 @@ const BillActionCenter = ({
           refundMode={refundMode}
           setRefundMode={setRefundMode}
         />
+      </div>
       </div>
     </>
   );
