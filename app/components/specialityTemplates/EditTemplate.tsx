@@ -14,12 +14,15 @@ export default function EditTemplate({
   setSelectedFacilityList,
   setShowAlert,
   setAlertMessage,
+  isChecked,
+  setIsChecked
 }: any) {
   const [editorLoaded, setEditorLoaded] = useState(false);
   const [facilityList, setFacilityList] = useState([]);
 
+
   useEffect(() => {
-    setEditorLoaded(true);
+    setEditorLoaded(true); 
     getFacilityList();
   }, []);
 
@@ -67,6 +70,19 @@ export default function EditTemplate({
     console.log("deleted facility", facility, updatedList);
   };
 
+  const selectAllFacilitiesHandler = (e) => {
+    console.log(isChecked,e.target.checked, "isCheckedisChecked333")
+    
+    if(e.target.checked){
+      setSelectedFacilityList(facilityList);
+      setIsChecked(e.target.checked)
+    }
+    else{
+      setSelectedFacilityList([])
+      setIsChecked(e.target.checked)
+    }    
+  };
+
   const editorRef: any = useRef();
   const { CKEditor, ClassicEditor } = editorRef.current || {};
 
@@ -104,11 +120,24 @@ export default function EditTemplate({
               onSelect={(item: any) => facilitySelectionHandler(item)}
               clearOnSelection={true}
             />
+            <input
+              // checked = {!isChecked}
+              defaultChecked = {false}
+              checked = {isChecked}
+              type = "checkbox"
+              className = "text-sm ml-1 text-blue-600 "
+              onClick={(e) => selectAllFacilitiesHandler(e)}
+            />
+            <label className="text-sm mt-2 ml-1 text-blue-600 ">
+              Select All Facilities</label>
           </div>
         </div>
       </div>
 
-      {selectedFacilityList?.length > 0 ? (
+      { isChecked ?  
+      <div className = "ml-2 pl-3 text-blue-600"> Added All Facilities </div> :
+
+      (selectedFacilityList?.length > 0 ? (
         <div className="ml-2 px-4 py-2">
           <h2 className="text-sm font-medium text-gray-500 pl-2">
             Selected Facilities
@@ -144,7 +173,8 @@ export default function EditTemplate({
         </div>
       ) : (
         <div className="ml-3 pl-2 py-2"> No facilities are added.</div>
-      )}
+      ))}
+     
 
       <div className="overflow-y-auto  max-h-[42rem]">
         {editorLoaded ? (
