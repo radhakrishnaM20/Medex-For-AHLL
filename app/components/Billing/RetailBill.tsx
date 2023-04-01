@@ -132,8 +132,8 @@ const RetailBill = () => {
   let creditNoteID;
   // let getDiscountStatus;
   const getData = async () => {
-    setTableItemData([])
-    setMappedItems([])
+    setTableItemData(()=>[])
+    setMappedItems(()=>[])
     // setApiSchemaData(apiSchemaFormat);
     apiSchemaData.lineItems = [];
     apiSchemaData.payments = [];
@@ -175,6 +175,8 @@ const RetailBill = () => {
         apiSchemaFormat.customerInfo.email = medexOrder?.customerInfo?.email;
         apiSchemaFormat.customerInfo.dobInEpoch =
           medexOrder?.customerInfo?.dobInEpoch;
+        apiSchemaFormat.customerInfo.ahllDobInEpoch =
+          medexOrder?.customerInfo?.ahllDobInEpoch;
         apiSchemaFormat.customerInfo.gender = medexOrder?.customerInfo?.gender;
         apiSchemaFormat.customerInfo.address =
           medexOrder?.customerInfo?.address;
@@ -941,6 +943,10 @@ const RetailBill = () => {
     </body>
     
     </html>`;
+
+    // let source = ""; 
+    // await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.DISCOUNT_APPROVAL_TEMPLATE).then(
+    //   (res:any) => source = res?.preferenceInfo.template)
     console.log(apiSchemaData, 'api schema data while sending mail')
     const data: any = {
       customerName: apiSchemaData?.customerInfo?.fullName,
@@ -1715,7 +1721,7 @@ const RetailBill = () => {
       })
     })
 
-    setTableItemData(tempTableItemData)
+    setTableItemData(()=>tempTableItemData)
 
     console.log(updatedTableItemData, 'updatedTableItemData')
 
@@ -1812,16 +1818,16 @@ const RetailBill = () => {
         if (items?.discountInfo?.discount) {
           items.discountInfo.discount = 0
           items.priceAfterDiscount = items.unitPrice * items.quantity
-          items.totalAfterDiscount = (items.unitPrice * items.quantity) + items.taxAmount
+          items.totalAfterDiscount =Math.round((items.unitPrice * items.quantity) + items.taxAmount).toFixed(2);
 
         }
-      })
+      }) 
 
       tempApiSchemaData.totalAfterDiscount = Math.round(tempTotalAfterDiscount)
       tempApiSchemaData.customerToPay = Math.round(tempTotalAfterDiscount)
       tempApiSchemaData.lineItems = tempTableItemData
       setDiscountInfo(item);
-      setTableItemData(tempTableItemData)
+      setTableItemData(()=>tempTableItemData)
       console.log('step 4 calling in apply discount')
       console.log(tempApiData, 'setting api of order 8')
       setApiSchemaData({ ...tempApiSchemaData })
@@ -1867,7 +1873,7 @@ const RetailBill = () => {
             (res.unitPrice * res.quantity * item?.discountInfo?.discountValue) /
             100;
           console.log(tempTableItemData, "temp table item data");
-          setTableItemData(tempTableItemData);
+          setTableItemData(()=>tempTableItemData);
         } else if (item?.discountInfo?.discountType === DiscountType.RUPEE) {
           let tempPriceAfterDiscount =
             res.unitPrice * res.quantity - item?.discountInfo?.discountValue;
@@ -1908,7 +1914,7 @@ const RetailBill = () => {
           //   res.priceAfterDiscount=tempPriceAfterDiscount
           // }
 
-          setTableItemData(tempTableItemData);
+          setTableItemData(()=>tempTableItemData);
         }
       }
     });
@@ -2039,7 +2045,7 @@ const RetailBill = () => {
           // debugger
 
           itemStatus = true;
-          setAlertMessageStatus(true);
+          setAlertMessageStatus(true); 
           setAlertMessage("Are you sure want to Add Another Item");
           setQuantity(res);
         } else if (

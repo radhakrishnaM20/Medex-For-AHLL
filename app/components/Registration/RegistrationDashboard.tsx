@@ -39,6 +39,7 @@ import * as fs from 'fs';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import { title } from "process";
+import { timeStamp } from "console";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -97,7 +98,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [inputDisabledMName, setInputDisabledMName] = useState(true);
   const [inputDisabledLName, setInputDisabledLName] = useState(true);
   const [inputDisabledDOB, setInputDisabledDOB] = useState(true);
-  const [inputDisabledGender, setInputDisabledGender] = useState(true);
+  const [inputDisabledGender, setInputDisabledGender] = useState(false);
   const [inputDisabledEmail, setInputDisabledEmail] = useState(true)
   const [disabled, setDisabled] = useState(
     router?.query?.prismUHId ? true : false
@@ -196,6 +197,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [showIdentificationNumber, setShowIdentificationNumber] =
     useState(true);
   const [deleteSponsor, setDeleteSponsor] = useState(false)
+  const [isComingFromEditAsBaby,setIsComingFromEditAsBaby]=useState(false)
+
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
 
   let personalInfo;
@@ -629,6 +632,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   function onSubmit(e: any) {
+
+    const dateString = generalDetails?.dob;
+    const formatString = 'DD/MM/YYYY';
+    const timestamp = moment.utc(dateString, formatString).valueOf() /1000;
+    console.log(timestamp,generalDetails?.dob ,'tempDobInEpoch')
+
     let fdeFeedback = []
     let consentFormUrl = []
     if (!validateIdentificationNumber) {
@@ -643,6 +652,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         return;
       }
     }
+
     if (!(e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch) || !(ageYear || ageMonth || ageDay)) {
       console.log("e.dob", e.dob, e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch);
       console.log("e.dob ageyyy", ageYear)
@@ -780,10 +790,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       ageDay: ageDay,
       ageMonth: ageMonth,
       ageYear: ageYear,
-      dobInEpoch: e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch,
+      dobInEpoch: generalDetails?.dobInEpoch ? generalDetails?.dobInEpoch:timestamp ? timestamp: e.dobInEpoch,
+      ahllDobInEpoch: generalDetails?.dobInEpoch ? generalDetails?.dobInEpoch:timestamp ? timestamp: e.dobInEpoch,
       gender: userGender,
       email: e.emailId,
-      dob: e.dob,
+      dob: generalDetails?.dob?generalDetails?.dob:  e.dob,
       bloodGroup: e.bloodGroup,
       WorkSector: e.WorkSector,
       citizenship: "Indian",
@@ -888,7 +899,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //post api call
     postApiCallForRegistration(schemaPassing);
   }
-
   console.log(docsUrlForInternationalCustomerType, 'docsUrlForInternationalCustomerType')
 
   function addressHide(e: any) {
@@ -919,6 +929,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     babyOf: "",
     age: ageYear,
     dobInEpoch: "",
+    ahllDobInEpoch:"",
     gender: "",
     dob: "",
     bloodGroup: "",
@@ -1276,11 +1287,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   // };
   //}
 
+
   const getDetailsByUhid = async (uhid: any) => {
     const patient = await usersService.getUserByUHID(uhid);
-
+    console.log(patient?.appUserInfo?.title,'data by uhid')
     setPrismUHID(uhid);
     setSchemaData(patient);
+    if(patient?.appUserInfo?.title=="Baby"){
+      setIsComingFromEditAsBaby(true)
+    }
     if (
       patient?.appUserInfo?.title == "Mr" ||
       patient?.appUserInfo?.title == "Master"
@@ -1299,6 +1314,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       generalDetails.gender == "Other";
       setGender("Other");
     }
+    if(patient?.appUserInfo?.identificationDetails?.addressProof == "No ID Proof Available"){
+      setShowIdentificationNumber(true);
+    }
+    else{
+      setShowIdentificationNumber(false);
+    }
+
 
     getRegisteredData(patient);
   };
@@ -1341,13 +1363,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setSelectedSponsor(schemaData?.employerInfo?.employerName);
       setPatientAge(schemaData?.appUserInfo?.age);
-      console.log(schemaData?.appUserInfo?.dob, 'schemaData?.appUserInfo?.dob')
-      // setAgeDay(schemaData?.appUserInfo?.ageDay);      
-      // setAgeMonth(schemaData?.appUserInfo?.ageMonth);
-      // setAgeYear(schemaData?.appUserInfo?.ageYear);
-      // setAgeDay(schemaData?.appUserInfo?.ageDay);
-      // setAgeMonth(schemaData?.appUserInfo?.ageMonth);
-      // setAgeYear(schemaData?.appUserInfo?.ageYear);
       setDocsUrl(schemaData?.employerInfo?.documents);
       setIsCustomerDomestic(schemaData?.appUserInfo?.identificationDetails?.isCustomerDomestic);
       setIsCustomerInternational(schemaData?.appUserInfo?.identificationDetails?.isCustomerInternational);
@@ -1433,9 +1448,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setInputDisabledDOB(true)
       }
       if (schemaData?.appUserInfo?.gender == '' || schemaData?.appUserInfo?.gender == null || schemaData?.appUserInfo?.gender == undefined) {
-        setInputDisabledGender(false)
-      } else {
         setInputDisabledGender(true)
+      } else {
+        setInputDisabledGender(false)
       }
       if(schemaData?.appUserInfo?.ageDay == 0 || schemaData?.appUserInfo?.ageDay == '' || schemaData?.appUserInfo?.ageDay == null || schemaData?.appUserInfo?.ageDay == undefined)
       {
@@ -1465,7 +1480,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           editStatus === "true" ? schemaData?.appUserInfo?.lastName : null,
         gender: editStatus === "true" ? schemaData?.appUserInfo?.gender : null,
         dobInEpoch:
-          editStatus === "true" ? schemaData.appUserInfo.dobInEpoch : null,
+          editStatus === "true" ? schemaData.appUserInfo.ahllDobInEpoch ? schemaData.appUserInfo.ahllDobInEpoch : schemaData.appUserInfo.dobInEpoch : null,
+          ahllDobInEpoch:
+          editStatus === "true" ? schemaData.appUserInfo.ahllDobInEpoch : null,
         age: editStatus === "true" ? schemaData?.appUserInfo?.age : null,
         ageDay :editStatus === "true" ? schemaData?.appUserInfo?.ageDay : null,
         ageMonth: editStatus === "true" ? schemaData?.appUserInfo?.ageMonth : null,
@@ -1675,11 +1692,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   var toSet = false;
   if (editStatus === "true" && toSet == false) {
+    console.log('date value setting here 1', schemaData?.appUserInfo?.ahllDobInEpoch )
     dateValue = dateNewc(
+      schemaData?.appUserInfo?.ahllDobInEpoch ?   moment(schemaData?.appUserInfo?.ahllDobInEpoch * 1000).unix():
       moment(schemaData?.appUserInfo?.dobInEpoch * 1000).unix()
     );
   } else {
-    dateValue = dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix());
+    console.log('date value setting here 2')
+    dateValue = generalDetails?.ahllDobInEpoch ? dateNewr(moment(generalDetails?.ahllDobInEpoch * 1000).unix()):
+    dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix());
   }
 
 
@@ -1774,7 +1795,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       // setDateVisible(DeathDateTime)
       let newDate = moment.unix(DeathDateTime).format("DD/MM/YYYY")
       console.log("DeathDate", newDate)
-
       if (nowEpoch < DeathDateTime) {
 
         var now = new Date();
@@ -1899,14 +1919,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setGender("Other");
       setDisableGenderRadioButtons(true);
     }
-    if (
-      e?.target?.value == "Dr" ||
-      e?.target?.value == "Baby"
-    ) {
+    if (e?.target?.value == "Dr" || e?.target?.value == "Baby") {
       generalDetails.gender = "";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("");
       setDisableGenderRadioButtons(false);
+      setInputDisabledGender(true);
     }
     if (!editStatus == true) {
       setAgeYear(0)
@@ -1918,17 +1936,27 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAgeMonth(ageMonth)
       setAgeDay(ageDay)
     }
-    setGeneralDetails({
-      ...generalDetails,
-      dob: moment(new Date()).format('DD-MM-YYYY'),
-      dobInEpoch: moment(
-        moment(new Date()).format('DD-MM-YYYY')
-      ).unix(),
-    })
-    const date = dateNewc(
-      moment(generalDetails?.dobInEpoch * 1000).unix()
-    );
-    dateValue = moment(date).format('DD-MM-YYYY');
+    if(!isComingFromEditAsBaby){
+      setGeneralDetails({
+        ...generalDetails,
+        dob: moment(new Date()).format('DD-MM-YYYY'),
+        dobInEpoch: moment(
+          moment(new Date()).format('DD-MM-YYYY')
+        ).unix(),
+        ahllDobInEpoch: moment(
+          moment(new Date()).format('DD-MM-YYYY')
+        ).unix(),
+      })
+      const date = generalDetails?.ahllDobInEpoch ? 
+      dateNewc(
+        moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+      ):
+      dateNewc(
+        moment(generalDetails?.dobInEpoch * 1000).unix()
+      );
+      console.log('date value setting here 3')
+      dateValue = moment(date).format('DD-MM-YYYY');
+    }
     if (e?.target?.value == "Baby") {
       setBabyField(true);
       return;
@@ -2349,10 +2377,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         dobInEpoch: moment(
           moment(new Date()).format('DD-MM-YYYY')
         ).unix(),
+        ahllDobInEpoch: moment(
+          moment(new Date()).format('DD-MM-YYYY')
+        ).unix(),
       })
-      const date = dateNewc(
+      const date =generalDetails?.ahllDobInEpoch ? 
+      dateNewc(
+        moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+      ):
+      dateNewc(
         moment(generalDetails?.dobInEpoch * 1000).unix()
       );
+      console.log('date value setting here 4')
       dateValue = moment(date).format('DD-MM-YYYY');
     }
   }
@@ -2382,9 +2418,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log("inside  calculateDOB")
     birthDate = moment().subtract(ageYear, 'years').subtract(ageMonth, 'month').subtract(ageDay, 'days')
     setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix() });
-    const date = dateNewc(
+    const date =
+    generalDetails?.ahllDobInEpoch? dateNewc(
+      moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+    ):
+    dateNewc(
       moment(generalDetails?.dobInEpoch * 1000).unix()
     );
+    console.log('date value setting here 4')
     dateValue = moment(date).format('DD-MM-YYYY');
     // setNewDateSelected(false)
 
@@ -2395,9 +2436,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log("inside  calculateDOB")
     birthDate = moment().subtract(year, 'years').subtract(month, 'month').subtract(day, 'days')
     setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix() });
-    const date = dateNewc(
+    const date = generalDetails?.ahllDobInEpoch? dateNewc(
+      moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+    ):
+    dateNewc(
       moment(generalDetails?.dobInEpoch * 1000).unix()
     );
+    console.log('date value setting here 5')
     dateValue = moment(date).format('DD-MM-YYYY');
     // setNewDateSelected(false)
 
@@ -2561,10 +2606,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         dobInEpoch: moment(
           moment(new Date()).format('DD-MM-YYYY')
         ).unix(),
+        ahllDobInEpoch: moment(
+          moment(new Date()).format('DD-MM-YYYY')
+        ).unix(),
       })
-      const date = dateNewc(
+      const date = generalDetails?.ahllDobInEpoch ? 
+      dateNewc(
+        moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+      ):
+      dateNewc(
         moment(generalDetails?.dobInEpoch * 1000).unix()
       );
+    console.log('date value setting here 6')
       dateValue = moment(date).format('DD-MM-YYYY');
     }
 
@@ -2614,9 +2667,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           moment(new Date()).format('DD-MM-YYYY')
         ).unix(),
       })
-      const date = dateNewc(
+      const date =generalDetails?.ahllDobInEpoch ? 
+       dateNewc(
+        moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+      ):
+       dateNewc(
         moment(generalDetails?.dobInEpoch * 1000).unix()
       );
+    console.log('date value setting here 7')
       dateValue = moment(date).format('DD-MM-YYYY');
     }
   }
@@ -2671,10 +2729,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         dobInEpoch: moment(
           moment(new Date()).format('DD-MM-YYYY')
         ).unix(),
+        ahllDobInEpoch:moment(
+          moment(new Date()).format('DD-MM-YYYY')
+        ).unix(),
       })
-      const date = dateNewc(
+      const date =generalDetails?.ahllDobInEpoch? 
+
+       dateNewc(
+        moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+      ):
+       dateNewc(
         moment(generalDetails?.dobInEpoch * 1000).unix()
       );
+    console.log('date value setting here 8')
       dateValue = moment(date).format('DD-MM-YYYY');
     }
   }
@@ -2727,10 +2794,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         dobInEpoch: moment(
           moment(new Date()).format('DD-MM-YYYY')
         ).unix(),
+        ahllDobInEpoch: moment(
+          moment(new Date()).format('DD-MM-YYYY')
+        ).unix(),
       })
-      const date = dateNewc(
+      const date = generalDetails?.ahllDobInEpoch?
+      dateNewc(
+        moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+      ):
+      dateNewc(
         moment(generalDetails?.dobInEpoch * 1000).unix()
       );
+    console.log('date value setting here 9')
       dateValue = moment(date).format('DD-MM-YYYY');
     }
   }
@@ -2848,7 +2923,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // setSchemaData(tempSchemaData);
   }
 
-
   return (
     <>
       <PatientConsentFormModal
@@ -2923,7 +2997,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   ) : null}
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                     {/* title */}
-                    {babyField ? (
+                    {babyField || isComingFromEditAsBaby ? (
 
 
                       <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -3135,8 +3209,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               Gender is required
                             </p>
                           )}
-                      </div>
+                      </div> 
                     ) : (
+                      <>
+                      {console.log(inputDisabledGender," inputDisabledGender")}
+                      {inputDisabledGender ? 
                       <div className="col-span-6 sm:col-span-3 -mt-2">
                         <label className="text-base font-semibold text-gray-900">
                           Gender<span className="text-red-700">*</span>
@@ -3154,12 +3231,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       {...field}
                                       id={gender}
                                       type="radio"
-                                      disabled={
-                                        disabled || disableGenderRadioButtons
+                                      disabled={ 
+                                          disableGenderRadioButtons
                                       }
                                       radioGroup="a"
                                       // defaultChecked={gender === schemaData?.appUserInfo?.gender}
-                                      checked={gender === userGender}
+                                     checked={gender === userGender}
                                       className="h-4 w-4 border-gray-300 -mt-2 text-indigo-600 focus:ring-indigo-500"
                                       onChange={(e: any) => {
                                         setGeneralDetails({
@@ -3200,7 +3277,73 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               Gender is required
                             </p>
                           )}
-                      </div>
+                      </div> : 
+                      <div className="col-span-6 sm:col-span-3 -mt-2">
+                      <label className="text-base font-semibold text-gray-900">
+                        Gender<span className="text-red-700">*</span>
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <fieldset className="mt-2">
+                            <div className="space-y-4 sm:flex sm:items-center sm:space-y-0 sm:space-x-10">
+                              {genders.map((gender) => (
+                                <div
+                                  key={gender}
+                                  className="flex items-center"
+                                >
+                                  <input
+                                    {...field}
+                                    id={gender}
+                                    type="radio"
+                                    disabled={ disabled || 
+                                        disableGenderRadioButtons
+                                    }
+                                    radioGroup="a"
+                                    // defaultChecked={gender === schemaData?.appUserInfo?.gender}
+                                    checked={gender === userGender}
+                                    className="h-4 w-4 border-gray-300 -mt-2 text-indigo-600 focus:ring-indigo-500"
+                                    onChange={(e: any) => {
+                                      setGeneralDetails({
+                                        ...generalDetails,
+                                        gender: e.target.value,
+                                      });
+                                      setGender(e.target.value);
+                                      field.onChange(e.target.value);
+                                    }}
+                                    value={gender}
+                                    name={gender}
+                                  />
+
+                                  <label
+                                    htmlFor={gender}
+                                    className="ml-3 -mt-2 block text-sm font-medium text-gray-700 capitalize"
+                                  >
+                                    {gender}
+                                  </label>
+                                </div>
+                              ))}
+                            </div>
+                          </fieldset>
+                        )}
+                        name="gender"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {(generalDetails?.gender === null ||
+                        generalDetails?.gender === "" ||
+                        generalDetails?.gender === undefined) &&
+                        errors.gender &&
+                        errors.gender.type === "required" && (
+                          <p
+                            role="alert"
+                            className="text-red-500 text-xs pt-1"
+                          >
+                            Gender is required
+                          </p>
+                        )}
+                    </div>
+                      }
+                      </>
                     )}
                     {babyField ? (
                       <>{inputDisabledBPName ? <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -3697,7 +3840,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             errors.lastName.type === "required" && (
                               <p
                                 role="alert"
-                                className="text-red-500 text-xs pt-1 -mt-3"
+                                className="text-red-500 text-xs pt-1 -mt-3 "
                               >
                                 Last Name is required
                               </p>
@@ -3747,7 +3890,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
                     )}
 
-
+{console.log(babyField,'babyField')
+}
                     {router?.query?.prismUHId ? (
                       <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="flex justify-between w-full">
@@ -3760,35 +3904,41 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <span className="text-red-700">*</span>
                             </label>
                             <Controller
-                              render={({ field }) => (
-                                <input
+                              render={({ field }) =>{
+                                console.log(field.value,typeof(field.value),'field .value')
+                                return(
+                                  <input
                                   {...field}
                                   type="date"
                                   name="dobInEpoch"
-                                  disabled={disabled}
+                                  disabled={disabled && !isComingFromEditAsBaby}
                                   id="dateEnd"
                                   max={new Date().toISOString().split("T")[0]}
-                                  onChange={(e) => {
-                                    e.target.value <= new Date() ? (getAge(e.target.value),
+                                  onChangeCapture={(e) => {
+                                    const date=moment(e.target.value).format('DD/MM/YYYY')
+                                    console.log(e.target.value,date,date <= new Date().toLocaleDateString() ,new Date().toLocaleDateString(),'value passing to date')
+                                    date <= new Date().toLocaleDateString() ? (
+                                      getAge(e.target.value),
                                       setIsDateAuthentic(true),
                                       setGeneralDetails({
                                         ...generalDetails,
-                                        dob: e.target.value,
+                                        dob: date,
                                         dobInEpoch: moment(
-                                          e.target.value
+                                          date
                                         ).unix(),
                                       })) : (setTitleDatavalue("Future dates are not allowed"),
                                         setOpen(true));
                                     field.onChange(
-                                      moment(e.target.value).unix()
+                                      moment(date).unix()
                                     );
                                   }}
-
-                                  value={dateValue}
+                                  defaultValue={dateValue}
+                                  value={typeof(field.value)==="string"? field.value: dateValue}
                                   onBlur={(e) => AgeValidationFun(e)}
                                   className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
-                              )}
+                                )
+                              }}
                               name="dobInEpoch"
                               control={control}
                               rules={{ required: true }}
@@ -3805,7 +3955,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </div>
                           <div className="flex-col">
                             {
-                              editStatus ? <input className="ml-4 -mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" disabled={disabled} /> :
+                              editStatus ? <input className="ml-4 -mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" disabled={disabled && !isComingFromEditAsBaby} /> :
                                 <input className="ml-4 -mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
                             }
                           </div>
@@ -3955,7 +4105,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age is years"
-                                    disabled={disabled || isDateAuthentic}
+                                    disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                     max={new Date()}
                                     id="age"
                                     onChange={(e: any) => {
@@ -4000,7 +4150,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
 
                                       onChange={(e) => {
                                         AgeValidationFunForBabyMonth(e)
@@ -4008,7 +4158,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
 
                                       id="age"
-                                      className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-8 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
 
                                       value={!ageMonth ? '' : ageMonth}
                                     />
@@ -4040,7 +4190,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     <input
                                       {...field}
                                       type="text"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                       name="age"
                                       maxLength={2}
                                       placeholder="Age in Days"
@@ -4090,7 +4240,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     type="text"
                                     name="age"
                                     maxLength={3}
-                                    disabled={disabled || isDateAuthentic}
+                                    disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                     placeholder="Age is years"
                                     //disabled={disabled ? disabled : true}
                                     id="age"
@@ -4134,7 +4284,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                       //disabled={disabled ? disabled : true}
                                       maxLength={2}
                                       // onChange={(e: any) => {
@@ -4183,7 +4333,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       type="text"
                                       //disabled={disabled ? disabled : true}
                                       name="age"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                       maxLength={2}
                                       placeholder="Age in Days"
                                       // onChange={(e: any) => {
@@ -4241,7 +4391,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age in years"
-                                    disabled={disabled || isDateAuthentic}
+                                    disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                     id="age"
                                     onChange={(e: any) => {
                                       e.target.value <= 125 ? (setAgeYear(e.target.value),
@@ -4287,7 +4437,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                       // maxLength={2}
                                       placeholder="Age in Months"
                                       // onChange={(e: any) => {
@@ -4336,7 +4486,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                       maxLength={2}
                                       placeholder="Age in Days"
                                       // onChange={(e: any) => {
@@ -5924,9 +6074,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </p>
                         )}
                     </div>
-
-                    {
-                      showIdentificationNumber === false ? (
+                        {console.log(showIdentificationNumber, "showIdentificationNumber")}
+                    {showIdentificationNumber === false ? (
                         <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                           <label
                             htmlFor="identificationNumber"
@@ -5942,6 +6091,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 name="IdentificationNumber"
                                 id="IdentificationNumber"
                                 value={identificatioinNumber}
+                                value={field.value}
                                 placeholder="Identification Number"
                                 onChangeCapture={(e) => addressCheck(e)}
                                 autoComplete="IdentificationNumber"

@@ -87,7 +87,7 @@ const TemplatesDashboard = () => {
   const filterDepartmentHandler = (e: any) => {
     console.log(e.target.value, templateList, "dfjhgjdbfjkh");
     //e.target.value === template?.departmentInfo?.departmentId
-    setDeptVal(e.target.value)
+    setDeptVal(e.target.value);
     if (e.target.value != "") {
       const tempByDept = templateList?.filter(
         (template: any) =>
@@ -103,7 +103,8 @@ const TemplatesDashboard = () => {
 
     filters["startepoch"] = dateFilters?.from;
     filters["endepoch"] = dateFilters?.to;
-    filters["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    filters["facilityId"] =
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId;
 
     console.log(filters, `filters123`);
     Promise.all([await ordersService.getTemplatesList(filters)])
@@ -122,11 +123,11 @@ const TemplatesDashboard = () => {
   useEffect(() => {
     getTemplate();
     // filterDepartmentHandler()
-  }, [dateFilters,loggedInUser]);
+  }, [dateFilters, loggedInUser]);
 
   const resetFiltersHandler = () => {
     setTemplateListByDeptId(templateList);
-    setDeptVal("")
+    setDeptVal("");
   };
 
   console.log("templates list from date", templateList);
@@ -193,7 +194,7 @@ const TemplatesDashboard = () => {
                   onChange={(e: any) => filterDepartmentHandler(e)}
                   className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer 
                 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                value = {deptVal}
+                  value={deptVal}
                 >
                   {" "}
                   <option value="">Filter By Department</option>
@@ -282,7 +283,9 @@ const TemplatesDashboard = () => {
                         {temp?.departmentInfo?.departmentName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                        {temp?.metaInfo?.createdAt ? dateNew(temp?.metaInfo?.createdAt): ""}
+                        {temp?.metaInfo?.createdAt
+                          ? dateNew(temp?.metaInfo?.createdAt)
+                          : ""}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
                         <div className="flex">
@@ -338,6 +341,7 @@ const TemplatesDashboard = () => {
         setOpen={setShowModal}
         templateInfo={templateInfo}
         setTemplateInfo={setTemplateInfo}
+        getTemplate={getTemplate}
       />
     </div>
   );
