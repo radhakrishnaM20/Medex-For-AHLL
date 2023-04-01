@@ -110,7 +110,7 @@ function ActionCentre({
     if (event.target.value === "completed"  && event.target.checked === true) {
       setIsComplete(!isComplete);
       setIsValidated(!isValidated);
-      changeStatus("Completed");
+      changeStatus("Complete");
       // apiBody.status = "Completed"
       // setApiBody(apiBody)}
     }
