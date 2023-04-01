@@ -469,7 +469,7 @@ const ItemsList = ({
   }
   return (
     <>
-      <div className="flex flex-col border p-4">
+      <div className="flex flex-col">
         <div>
           <h1></h1>
         </div>
@@ -483,7 +483,6 @@ const ItemsList = ({
             </button>
           </div>
         ) : null}
-
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
@@ -771,10 +770,10 @@ const ItemsList = ({
         </div>
         {
           tableItemData?.length > 0 ? <>
-            <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
+            <div className="overflow-x-auto sm:-mx-6 lg:-mx-8 overflow-y-scroll scrollbar-hide h-[15rem]">
               <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
-                Available Service(s) :
-                <div className="shadow overflow-hidden border-b border-gray-200 ">
+                <span className="pl-4">Available Service(s) : </span>
+                <div className="shadow overflow-hidden border-b border-gray-200">
                   <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-200">
                       <tr>
@@ -934,9 +933,7 @@ const ItemsList = ({
             </div>
           </> : null
         }
-
-
-      </div>
+        </div>
 
       <DepositPackageSlider
         show={show}
