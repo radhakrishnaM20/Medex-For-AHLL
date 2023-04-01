@@ -517,7 +517,9 @@ function OpenBill() {
                 <option value="Cancellation_Request_Rejected">
                   Cancellation Rejected
                 </option>
-                <option value="Discount_In_Progress">Discount In Progress</option>
+                <option value="Discount_In_Progress">
+                  Discount In Progress
+                </option>
                 <option value="Value_Transfer_In_Progress">
                   Value Transfer Pending
                 </option>
@@ -576,278 +578,262 @@ function OpenBill() {
         <div className="-my-2 pb-12">
           <div className="py-2 align-middle">
             <div className="border-b border-gray-200 sm:rounded-lg shadow-lg overflow-y-scroll scrollbar-hide">
-              <div className="lg:h-[30rem] overflow-x-scroll">
-              <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll scrollbar-hide">
-                <thead className="w-full bg-gray-100">
-                  <tr className="">
-                    <th
-                      scope="col"
-                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                    >
-                      S.No
-                    </th>
+              <div className="lg:h-[27rem] overflow-x-scroll">
+                <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll scrollbar-hide">
+                  <thead className="w-full bg-gray-100">
+                    <tr className="">
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        S.No
+                      </th>
 
-                    <th
-                      scope="col"
-                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                    >
-                      Visit No
-                    </th>
-                    <th
-                      scope="col"
-                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                    >
-                      Bill No
-                    </th>
-                    <th
-                      scope="col"
-                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                    >
-                      UHID
-                    </th>
-                    <th
-                      scope="col"
-                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                    >
-                      OPEN DATE
-                    </th>
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Visit No
+                      </th>
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Bill No
+                      </th>
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        UHID
+                      </th>
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        OPEN DATE
+                      </th>
 
-                    <th
-                      scope="col"
-                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                    >
-                      Customer
-                    </th>
-                    <th
-                      scope="col"
-                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                    >
-                      Mobile NO
-                    </th>
-                    <th
-                      scope="col"
-                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                    >
-                      Amount
-                    </th>
-                    <th
-                      scope="col"
-                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                    >
-                      Order Type
-                    </th>
-                    <th
-                      scope="col"
-                      className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
-                    >
-                      Status
-                    </th>
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Customer
+                      </th>
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Mobile NO
+                      </th>
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Amount
+                      </th>
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Order Type
+                      </th>
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Status
+                      </th>
 
-                    <th
-                      colSpan={3}
-                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                    >
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-
-                <tbody className="bg-onPrimary divide-y divide-gray-200">
-                  {loading && (
-                    <tr>
-                      <td>
-                        <Loader />
-                      </td>
+                      <th
+                        colSpan={3}
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Actions
+                      </th>
                     </tr>
-                  )}
-                  {currentPostInPage.length
-                    ? currentPostInPage.map((contest: any, idx: any) => (
-                        <tr key={idx}>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {(currentPage - 1) * postPerPage + (idx + 1)}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderDisplayId}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.invoiceInfo?.invoiceDisplayId}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.customerInfo?.appUserDisplayId}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.openInfo?.openedAt
-                              ? // mapOrderDate(contest?.openInfo?.openedAt)
-                                dateNew(contest?.openInfo?.openedAt)
-                              : ""}
-                          </td>
-                          <td className="text-left px-6 py-4 text-left text-sm text-gray-500">
-                            {contest?.customerInfo?.fullName}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                            {contest?.customerInfo?.phone}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                            {contest?.totalAfterDiscount
-                              ? contest?.totalAfterDiscount
-                              : contest?.totalAmount}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                            {contest?.orderType === "corporate_agreement"
-                              ? "Corporate Agreement"
-                              : contest?.orderType}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
-                            <span
-                              className={
-                                contest?.status === MedexOrderStatus.OPEN
-                                  ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                                  : contest?.status === MedexOrderStatus.PENDING
-                                  ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                                  : contest?.status === MedexOrderStatus.CLOSED
-                                  ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                  : contest?.status ===
-                                    MedexOrderStatus.CANCELLED
-                                  ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                  : contest?.status ===
-                                    MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                                  ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                  : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                              }
-                            >
-                              {medexOrderStatusDisplayName(contest?.status)}
-                            </span>
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
-                            <div className="flex">
-                              <div
-                                className="space-x-3 space-y-3"
-                                onClick={() => {
-                                  routeHandler(contest);
-                                }}
+                  </thead>
+
+                  <tbody className="bg-onPrimary divide-y divide-gray-200">
+                    {loading && (
+                      <tr>
+                        <td>
+                          <Loader />
+                        </td>
+                      </tr>
+                    )}
+                    {currentPostInPage.length
+                      ? currentPostInPage.map((contest: any, idx: any) => (
+                          <tr key={idx}>
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {(currentPage - 1) * postPerPage + (idx + 1)}
+                            </td>
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.orderDisplayId}
+                            </td>
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.invoiceInfo?.invoiceDisplayId}
+                            </td>
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.customerInfo?.appUserDisplayId}
+                            </td>
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {contest?.openInfo?.openedAt
+                                ? // mapOrderDate(contest?.openInfo?.openedAt)
+                                  dateNew(contest?.openInfo?.openedAt)
+                                : ""}
+                            </td>
+                            <td className="text-left px-6 py-4 text-left text-sm text-gray-500">
+                              {contest?.customerInfo?.fullName}
+                            </td>
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                              {contest?.customerInfo?.phone}
+                            </td>
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
+                              {contest?.totalAfterDiscount
+                                ? contest?.totalAfterDiscount
+                                : contest?.totalAmount}
+                            </td>
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
+                              {contest?.orderType === "corporate_agreement"
+                                ? "Corporate Agreement"
+                                : contest?.orderType}
+                            </td>
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
+                              <span
+                                className={
+                                  contest?.status === MedexOrderStatus.OPEN
+                                    ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                    : contest?.status ===
+                                      MedexOrderStatus.PENDING
+                                    ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                    : contest?.status ===
+                                      MedexOrderStatus.CLOSED
+                                    ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                    : contest?.status ===
+                                      MedexOrderStatus.CANCELLED
+                                    ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                    : contest?.status ===
+                                      MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                                    ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                    : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                }
                               >
+                                {medexOrderStatusDisplayName(contest?.status)}
+                              </span>
+                            </td>
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
+                              <div className="flex">
                                 <div
-                                  className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                  data-tip="open bill"
+                                  className="space-x-3 space-y-3"
+                                  onClick={() => {
+                                    routeHandler(contest);
+                                  }}
                                 >
-                                  <a
-                                    href="#"
-                                    className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                                    title="Open Bill"
-                                  >
-                                    <svg
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      className="h-6 w-6 hover:fill-slate-300 "
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                      stroke="currentColor"
-                                    >
-                                      <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
-                                  </a>
-                                </div>
-                              </div>
-                              <div>
-                                <div className="space-x-3 space-y-3">
                                   <div
                                     className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                    data-tip="Track Approval"
+                                    data-tip="open bill"
                                   >
-                                    <button
-                                      className="-mt-[5px] ml-2"
-                                      onClick={(e) =>
-                                        showTrackApprovalsSlider(contest)
-                                      }
+                                    <a
+                                      href="#"
+                                      className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
+                                      title="Open Bill"
                                     >
-                                      <img
-                                        className="h-7 w-auto mt-1"
-                                        src="/images/viewApprovals.png"
-                                        alt="AHLL"
-                                      />
-                                    </button>
+                                      <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        className="h-6 w-6 hover:fill-slate-300 "
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                      >
+                                        <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                      </svg>
+                                    </a>
+                                  </div>
+                                </div>
+                                <div>
+                                  <div className="space-x-3 space-y-3">
+                                    <div
+                                      className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                      data-tip="Track Approval"
+                                    >
+                                      <button
+                                        className="-mt-[5px] ml-2"
+                                        onClick={(e) =>
+                                          showTrackApprovalsSlider(contest)
+                                        }
+                                      >
+                                        <img
+                                          className="h-7 w-auto mt-1"
+                                          src="/images/viewApprovals.png"
+                                          alt="AHLL"
+                                        />
+                                      </button>
+                                    </div>
                                   </div>
                                 </div>
                               </div>
-                            </div>
-                          </td>
-                        </tr>
-                      ))
-                    : currentPost
-                    ? currentPost.map((contest: any, idx: any) => (
-                        <tr key={idx}>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                            {(currentPage - 1) * postPerPage + (idx + 1)}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                            {contest?.orderDisplayId}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                            {contest?.openInfo?.openedAt
-                              ? mapOrderDate(contest?.openInfo?.openedAt)
-                              : ""}
-                          </td>
+                            </td>
+                          </tr>
+                        ))
+                      : currentPost
+                      ? currentPost.map((contest: any, idx: any) => (
+                          <tr key={idx}>
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                              {(currentPage - 1) * postPerPage + (idx + 1)}
+                            </td>
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                              {contest?.orderDisplayId}
+                            </td>
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                              {contest?.openInfo?.openedAt
+                                ? mapOrderDate(contest?.openInfo?.openedAt)
+                                : ""}
+                            </td>
 
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
-                            {contest?.customerInfo?.fullName}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
-                            {contest?.customerInfo?.phone}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
-                            {contest?.totalAmount}
-                          </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-secondary-500">
-                            <p
-                              className={
-                                contest.Staus === MedexOrderStatus.OPEN
-                                  ? "text-left flex-shrink-0 px-2 py-0.5 text-green-800 text-lg font-medium bg-green-100 rounded-full"
-                                  : ""
-                              }
-                            >
-                              {contest?.status}
-                            </p>
-                          </td>
-                          {billStatus == MedexOrderStatus.CLOSED ? (
-                            <td
-                              onClick={() => {
-                                Router.push({
-                                  pathname: "/billing/reOpen",
-                                  query: { orderId: contest?.orderId },
-                                });
-                              }}
-                              className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium"
-                            >
-                              <a
-                                href="#"
-                                className="text-primary-600 hover:text-primary-900"
-                              >
-                                ReOpen
-                              </a>
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
+                              {contest?.customerInfo?.fullName}
                             </td>
-                          ) : (
-                            <td
-                              className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium"
-                              onClick={() => {
-                                Router.push({
-                                  pathname: "/billing/AllComponentViewPage",
-                                  query: { orderId: contest?.orderId },
-                                });
-                              }}
-                            >
-                              <a
-                                href="#"
-                                className="text-primary-600 hover:text-primary-900"
-                              >
-                                Edit
-                              </a>
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
+                              {contest?.customerInfo?.phone}
                             </td>
-                          )}
-                          {billStatus == MedexOrderStatus.CLOSED ? (
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
-                              <div
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
+                              {contest?.totalAmount}
+                            </td>
+                            <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-secondary-500">
+                              <p
+                                className={
+                                  contest.Staus === MedexOrderStatus.OPEN
+                                    ? "text-left flex-shrink-0 px-2 py-0.5 text-green-800 text-lg font-medium bg-green-100 rounded-full"
+                                    : ""
+                                }
+                              >
+                                {contest?.status}
+                              </p>
+                            </td>
+                            {billStatus == MedexOrderStatus.CLOSED ? (
+                              <td
                                 onClick={() => {
                                   Router.push({
-                                    pathname: "/billing/billReciept",
+                                    pathname: "/billing/reOpen",
+                                    query: { orderId: contest?.orderId },
+                                  });
+                                }}
+                                className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium"
+                              >
+                                <a
+                                  href="#"
+                                  className="text-primary-600 hover:text-primary-900"
+                                >
+                                  ReOpen
+                                </a>
+                              </td>
+                            ) : (
+                              <td
+                                className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium"
+                                onClick={() => {
+                                  Router.push({
+                                    pathname: "/billing/AllComponentViewPage",
                                     query: { orderId: contest?.orderId },
                                   });
                                 }}
@@ -856,42 +842,60 @@ function OpenBill() {
                                   href="#"
                                   className="text-primary-600 hover:text-primary-900"
                                 >
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-6 w-6"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                                    />
-                                  </svg>
+                                  Edit
                                 </a>
-                              </div>
+                              </td>
+                            )}
+                            {billStatus == MedexOrderStatus.CLOSED ? (
+                              <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <div
+                                  onClick={() => {
+                                    Router.push({
+                                      pathname: "/billing/billReciept",
+                                      query: { orderId: contest?.orderId },
+                                    });
+                                  }}
+                                >
+                                  <a
+                                    href="#"
+                                    className="text-primary-600 hover:text-primary-900"
+                                  >
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      className="h-6 w-6"
+                                      fill="none"
+                                      viewBox="0 0 24 24"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                                      />
+                                    </svg>
+                                  </a>
+                                </div>
 
-                              <button
-                                className="text-left"
-                                onClick={(e) =>
-                                  showTrackApprovalsSlider(contest)
-                                }
-                              >
-                                <img
-                                  className="h-6 w-auto mt-1"
-                                  src="/customerType/arrogant.png"
-                                  alt="AHLL"
-                                />
-                              </button>
-                            </td>
-                          ) : null}
-                        </tr>
-                      ))
-                    : null}
-                </tbody>
-              </table>
+                                <button
+                                  className="text-left"
+                                  onClick={(e) =>
+                                    showTrackApprovalsSlider(contest)
+                                  }
+                                >
+                                  <img
+                                    className="h-6 w-auto mt-1"
+                                    src="/customerType/arrogant.png"
+                                    alt="AHLL"
+                                  />
+                                </button>
+                              </td>
+                            ) : null}
+                          </tr>
+                        ))
+                      : null}
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
