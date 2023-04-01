@@ -231,12 +231,12 @@ function RadilogyDashboard() {
             <table className="w-full p-2 m-1 divide-gray-200">
               <thead className="w-full bg-gray-100">
                 <tr className="">
-                  <th
+                  {/* <th
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
                     Select
-                  </th>
+                  </th> */}
                   <th
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
@@ -295,7 +295,7 @@ function RadilogyDashboard() {
                     <tr key={idx}>
                       {console.log(item, "item details")}
 
-                      { item?.status != "in_progress" ? (
+                      {/* { item?.status != "in_progress" ? (
                         <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           <input
                             type="checkbox"
@@ -318,7 +318,7 @@ function RadilogyDashboard() {
                             onChange={(e: any) => checkOne(e, item)}
                           />
                         </td>
-                      )} 
+                      )}  */}
 
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
@@ -367,14 +367,14 @@ function RadilogyDashboard() {
               </tbody>
             </table>
           </div>
-          <div className="px-4 py-2">
+          {/* <div className="px-4 py-2">
             <button
               onClick={() => patientArrivedUpdate()}
               className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
             >
               Patient Arrived
             </button>
-          </div>
+          </div> */}
         </div>
       </div>
     </div>
