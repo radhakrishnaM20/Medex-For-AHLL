@@ -7,12 +7,12 @@ import Loader from "../Billing/Loader";
 
 const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody,loading }: any) => {
   const cancelButtonRef = useRef(null);
-  const [dataTemplate, setDataTemplate] = useState(templateInfo?.templateContent)
+  const [dataTemplate, setDataTemplate] = useState(templateInfo?.templateContent ? templateInfo?.templateContent : apiBody?.templateInfo?.templateContent) 
 
   const AddTemplateInfo = () => {
-    apiBody.templateInfo.templateId = templateInfo?.templateId
+    apiBody.templateInfo.templateId = templateInfo?.templateId ? templateInfo?.templateId : apiBody?.templateInfo?.templateId
     apiBody.templateInfo.templateContent = dataTemplate
-    apiBody.templateInfo.templateName = templateInfo?.templateName
+    apiBody.templateInfo.templateName = templateInfo?.templateName ? templateInfo?.templateName : apiBody?.templateInfo?.templateName
     setApiBody(apiBody)
     console.log(apiBody, `apiBodyapiBody`)
     setOpen(false)
@@ -61,15 +61,7 @@ const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody,loadi
                   >
                     X
                   </button>
-                  {/* {apiSchemaData?.orderType !== MedexOrderType?.CORPORATE_AGREEMENT ? (
-                    <button
-                      type="button"
-                      className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                      onClick={addItemHandler}
-                    >
-                      Add
-                    </button>
-                  ) : ""} */}
+                 
                 </div>
 
 
