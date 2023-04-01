@@ -244,7 +244,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody,
                       id=""
                       className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
                       defaultValue={apiBody?.status}
-                      // value = {apiBody?.status}
+                      value = {apiBody?.status}
                       onChange={(e) => changeStatus(e.target.value)}
                     >
                       <option value = {apiBody?.status} hidden>
@@ -332,7 +332,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody,
               }
 
               <div className="sm:col-span-2 py-4">
-                {uploadedDocuments
+                {uploadedDocuments?.length > 0 || apiBody?.reportDocuments?.length > 0 
                   ? uploadedDocuments?.map((docs: any) => (
                       <div>
                         <div className="flex">

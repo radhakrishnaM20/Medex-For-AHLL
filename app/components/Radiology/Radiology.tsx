@@ -11,14 +11,14 @@ import ordersService from '../../services/orders.service'
 
 function Radiology() {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
-  const facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId
+  const [facilityId , setFacilityId] = useState(loggedInUser?.decodedTokenInfo?.facility?.facilityId)
 
   const [radiologyData, setRadiologyData] = useState<any>();
   const [templatesList, setTemplatesList] = useState({});
   const [apiBody, setApiBody] = useState(
     {
       diagnosisId : router?.query?.diagnosisId,
-      facilityId:facilityId,
+      facilityId : facilityId,
       status: "",
       templateInfo: {
         templateId: "",
@@ -35,7 +35,6 @@ function Radiology() {
       reportImages: []
     }
   )
-
 
   const [isValidated, setIsValidated] = useState(false)
   const [isComplete, setIsComplete] = useState(false)
@@ -59,6 +58,9 @@ function Radiology() {
         apiBody.status = res?.status
         apiBody.reportDocuments = res?.reportDocuments
         apiBody.reportImages = res?.reportImages
+        apiBody.conductedInfo.conductedByName = res?.conductedInfo?.conductedByName ? res?.conductedInfo?.conductedByName : ""
+        apiBody.conductedInfo.conductedById = res?.conductedInfo?.doctorId ? res?.conductedInfo?.doctorId : ""
+        apiBody.conductedInfo.conductedAt = res?.conductedInfo?.conductedAt ? res?.conductedInfo?.conductedAt : ""
         setIsValidated(apiBody?.status === "Validated" || apiBody?.status === "Completed" ? true : false)
         setIsComplete(apiBody?.status === "Completed" ? true : false)
         setApiBody(apiBody)
@@ -77,12 +79,28 @@ function Radiology() {
   }
 
   const changeStatus = (e: any) => {
-    apiBody.status = e;
-    setApiBody(apiBody);
+    if (e === "Completed"){
+      setIsComplete(true)
+      setIsValidated(true)
+    }
+    else if (e === "Validated"){
+      setIsComplete(false)
+      setIsValidated(true)
+    }
+    else {
+      setIsComplete(false)
+      setIsValidated(false)
+    }
+
+    // apiBody.status = e;
+    setApiBody((apiBody)=>({...apiBody,status:e}));
+    console.log("eeeeee", e, apiBody.status)
+
+
   };
   
-console.log(apiBody,radiologyData,`apiBodyapiBody`)
   useEffect(() => {
+    setFacilityId(loggedInUser?.decodedTokenInfo?.facility?.facilityId)
     getDiagnosisItems(router?.query?.diagnosisId)
   }, [router?.query?.diagnosisId, loggedInUser])
 

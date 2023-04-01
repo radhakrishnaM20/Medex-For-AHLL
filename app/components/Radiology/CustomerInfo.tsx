@@ -98,14 +98,7 @@ function CustomerInfo({ radiologyData }: any) {
                 {radiologyData?.doctor ? radiologyData?.doctor : "--"}
               </dd>
             </div>
-            <div className="sm:col-span-1">
-              <dt className="text-sm font-medium text-secondary-500">
-                Home Collection
-              </dt>
-              <dd className="mt-1 text-sm text-secondary-900">
-                {radiologyData?.sku?.isHomeCollection ? "Yes" : "No"}
-              </dd>
-            </div>
+            
           </div>
         </div>
       </div>
