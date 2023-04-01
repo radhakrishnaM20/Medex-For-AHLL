@@ -288,7 +288,7 @@ const ItemsList = ({
               return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === obj?.itemId && orderItem?.status === "cancelled")?.length);
             },
               0);
-           
+
             schemaObject.rateCardInfo = obj?.rateCardInfo;
             schemaObject.itemId = obj?.skuId;
             schemaObject.itemName = obj?.skuName;
@@ -319,14 +319,14 @@ const ItemsList = ({
             schemaObject.remarks = obj?.remarks;
             schemaObject.sponsorshipAmount = obj?.sponsorshipAmount;
             schemaObject.taxAmount = Math.round(Number(obj?.taxAmount));
-            schemaObject.taxAfterDiscount =  Math.round(Number(obj?.taxAmount));
+            schemaObject.taxAfterDiscount = Math.round(Number(obj?.taxAmount));
             schemaObject.netValue = Math.round(Number(obj?.netValue));
             schemaObject.taxGroup = obj?.taxGroup;
             schemaObject.totalAfterDiscount = Math.round(Number(obj?.skuPrice));
             schemaObject.consumedQuantity = ApiData?.convertedInfo ? objConsumedQty : obj?.consumedQuantity;
             schemaObject.cancelledQuantity = ApiData?.convertedInfo ? objCancelledQty : obj?.cancelledQuantity;
-            
-            selectedOrderItems.push({...schemaObject});
+
+            selectedOrderItems.push({ ...schemaObject });
             console.log(selectedOrderItems, "selectedOrderItems");
           }
         }
@@ -449,6 +449,15 @@ const ItemsList = ({
     setConvertToOrder(() => [...convertToOrder]);
   }
   console.log(convertToOrder, "convertToOrder");
+
+  const onItemRemove = async (idx: any, contest: any, e: any) => {
+    var objConfirm = confirm('Are you sure want to delete it....?');
+    if (objConfirm) {
+      tableItemData.splice(0, 1);
+      setSelectedOrderItems(() => []);
+      setTableItemData(() => []);
+    }
+  }
   return (
     <>
       <div className="flex flex-col border p-4">
@@ -536,7 +545,7 @@ const ItemsList = ({
                     >
                       NET VALUE
                     </th>
-                    {isEditable && (
+                    {(ApiData?.depositStatus === "" || ApiData?.depositStatus === DepositStatus?.NEW) ? (
                       <th
                         colSpan={2}
                         scope="col"
@@ -544,7 +553,7 @@ const ItemsList = ({
                       >
                         Actions
                       </th>
-                    )}
+                    ) : null}
                     <th></th>
                   </tr>
                 </thead>
@@ -707,10 +716,29 @@ const ItemsList = ({
                             {
                               contest?.netValue
                             }
-
                           </td>
-
-
+                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                            <div className="space-x-3 space-y-3">
+                              <div
+                                className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                data-tip="Delete"
+                              >
+                                <a onClick={(e) => onItemRemove(idx, contest, e)}>
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-6 w-6 fill-error"
+                                    viewBox="0 0 20 20"
+                                  >
+                                    <path
+                                      fillRule="evenodd"
+                                      d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                      clipRule="evenodd"
+                                    />
+                                  </svg>
+                                </a>
+                              </div>
+                            </div>
+                          </td>
                         </tr>
                       );
                     })
@@ -726,168 +754,172 @@ const ItemsList = ({
             </div>
           </div>
         </div>
-
-        <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
-          <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
-            Available Service(s) :
-            <div className="shadow overflow-hidden border-b border-gray-200 ">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-200">
-                  <tr>
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      S.NO
-                    </th>
-
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Item Name
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      SKU Code
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Group
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Sub Group
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      QUANTITY
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Consumed.Qty
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Cancelled.Qty
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Balance.Qty
-                    </th>
-
-                    <th
-                      colSpan={2}
-                      scope="col"
-                      className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      Actions
-                    </th>
-
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {selectedOrderItems?.length > 0 ? (
-                    selectedOrderItems?.map((contest: any, idx: any) => {
-                      return (
-                        <tr
-                          key={idx}
-                          className={
-                            (ApiData?.status === MedexOrderStatus.OPEN ||
-                              ApiData?.status === MedexOrderStatus.NEW) &&
-                              ApiData?.orderType !==
-                              MedexOrderType?.CORPORATE_AGREEMENT
-                              ? ""
-                              : (
-                                ApiData?.orderType ===
-                                  MedexOrderType?.CORPORATE_AGREEMENT ||
-                                  ApiData?.lineItems?.filter(
-                                    (items: any) =>
-                                      items.itemId === contest?.itemId &&
-                                      items.isCancelled === true
-                                  )
-                                  ? true
-                                  : false
-                              )
-                                ? "bg-gray-100"
-                                : ""
-                          }
+        {
+          tableItemData?.length > 0 ? <>
+            <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
+              <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
+                Available Service(s) :
+                <div className="shadow overflow-hidden border-b border-gray-200 ">
+                  <table className="min-w-full divide-y divide-gray-200">
+                    <thead className="bg-gray-200">
+                      <tr>
+                        <th
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
                         >
-                          <td className=" px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {idx + 1}
-                          </td>
-                          {
-                            <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                              {contest?.itemName}
-                            </td>
-                          }
+                          S.NO
+                        </th>
 
-                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {contest?.itemCode}
-                          </td>
-                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {contest?.group?.groupName}
-                          </td>
-                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {contest?.subGroup?.subGroupName}
-                          </td>
+                        <th
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          Item Name
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          SKU Code
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          Group
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          Sub Group
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          QUANTITY
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          Consumed.Qty
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          Cancelled.Qty
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          Balance.Qty
+                        </th>
 
-                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {contest?.quantity}
-                          </td>
-                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {contest?.consumedQuantity ? contest?.consumedQuantity : 0}
-                          </td>
-                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {contest?.cancelledQuantity ? contest?.cancelledQuantity : 0}
-                          </td>
-                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {contest?.consumedQuantity ? Number(contest?.quantity) - Number(contest?.consumedQuantity) : Number(contest?.quantity)}
-                          </td>
+                        <th
+                          colSpan={2}
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          Actions
+                        </th>
 
-                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {(Number(contest?.quantity) - Number(contest?.consumedQuantity) === 0) ? 'Service Used' : (
-                              tableItemData?.[0]?.itemType===Sku_Type?.PACKAGE?'---':
-                              <input
-                                type="checkbox"
-                                 disabled={(ApiData?.availableAmount<contest?.netValue|| ApiData?.paidAmount===0)?true:false}
-                                onClick={(e) => {
-                                  AddConvertToOrder(idx, contest, e);
-                                }}
-                              />
-                            )}
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white divide-y divide-gray-200">
+                      {selectedOrderItems?.length > 0 ? (
+                        selectedOrderItems?.map((contest: any, idx: any) => {
+                          return (
+                            <tr
+                              key={idx}
+                              className={
+                                (ApiData?.status === MedexOrderStatus.OPEN ||
+                                  ApiData?.status === MedexOrderStatus.NEW) &&
+                                  ApiData?.orderType !==
+                                  MedexOrderType?.CORPORATE_AGREEMENT
+                                  ? ""
+                                  : (
+                                    ApiData?.orderType ===
+                                      MedexOrderType?.CORPORATE_AGREEMENT ||
+                                      ApiData?.lineItems?.filter(
+                                        (items: any) =>
+                                          items.itemId === contest?.itemId &&
+                                          items.isCancelled === true
+                                      )
+                                      ? true
+                                      : false
+                                  )
+                                    ? "bg-gray-100"
+                                    : ""
+                              }
+                            >
+                              <td className=" px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                {idx + 1}
+                              </td>
+                              {
+                                <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                  {contest?.itemName}
+                                </td>
+                              }
 
+                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                {contest?.itemCode}
+                              </td>
+                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                {contest?.group?.groupName}
+                              </td>
+                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                {contest?.subGroup?.subGroupName}
+                              </td>
+
+                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                {contest?.quantity}
+                              </td>
+                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                {contest?.consumedQuantity ? contest?.consumedQuantity : 0}
+                              </td>
+                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                {contest?.cancelledQuantity ? contest?.cancelledQuantity : 0}
+                              </td>
+                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                {contest?.consumedQuantity ? Number(contest?.quantity) - Number(contest?.consumedQuantity) : Number(contest?.quantity)}
+                              </td>
+
+                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                {(Number(contest?.quantity) - Number(contest?.consumedQuantity) === 0) ? 'Service Used' : (
+                                  tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE ? '---' :
+                                    <input
+                                      type="checkbox"
+                                      disabled={(ApiData?.availableAmount < contest?.netValue || ApiData?.paidAmount === 0) ? true : false}
+                                      onClick={(e) => {
+                                        AddConvertToOrder(idx, contest, e);
+                                      }}
+                                    />
+                                )}
+
+                              </td>
+                            </tr>
+                          );
+                        })
+                      ) : (
+                        <tr>
+                          <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">
+                            No Items Added
                           </td>
                         </tr>
-                      );
-                    })
-                  ) : (
-                    <tr>
-                      <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">
-                        No Items Added
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
+          </> : null
+        }
+
 
       </div>
 

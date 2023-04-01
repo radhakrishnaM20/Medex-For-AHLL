@@ -488,8 +488,6 @@ export default function CreateDeposit() {
           },
           createOrder: orderSchemaFormat,
         };
-        setAlertMessage("Something went wrong");
-        setOpen(true);
       }
       console.log(orderSchemaFormat, "orderSchemaFormat123");
       depositservice.depositToOrder(convertDepositToOrder).then((res) => {
