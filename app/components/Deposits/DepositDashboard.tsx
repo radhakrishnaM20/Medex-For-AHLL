@@ -76,7 +76,7 @@ function DepositDashboard() {
 
         {loading && <Loader />}
         <div className="flex flex-col overflow-y-scroll scrollbar-hide">
-          <div className="lg:h-[27rem] overflow-x-scroll">
+          <div className="lg:h-[29rem] overflow-x-scroll">
                     <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll scrollbar-hide">
                       <thead className="bg-gray-100">
                         <tr>
