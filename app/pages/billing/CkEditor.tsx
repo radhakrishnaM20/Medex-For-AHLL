@@ -10,6 +10,7 @@ import { XIcon } from "@heroicons/react/solid";
 
 // import "./styles.css";
 import AlertMesseages from "../../components/Billing/AlertMesseages";
+import ahllCustomerReports from "../../services/reports.service";
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -24,8 +25,11 @@ export default function ckEditor() {
   const [selectedFacilityList, setSelectedFacilityList] = useState([]);
   const [alertMessage, setAlertMessage] = useState("");
   const [showAlert, setShowAlert] = useState(false);
+  const [isChecked , setIsChecked] = useState(false)
+  const [deptSelected, setDeptSelected] = useState(false)
 
   // let departmentName = "";
+
 
   useEffect(() => {
     setEditorLoaded(true);
@@ -54,6 +58,8 @@ export default function ckEditor() {
 
   const serviceTypeHandler = (e: any) => {
     // departmentName = e.target.value
+    if( e.target.value !== "none"){
+      console.log("jbfjhsvbdfs", e.target.value)
     let deptInfo = {
       departmentId: "",
       departmentName: e.target.value,
@@ -64,9 +70,14 @@ export default function ckEditor() {
       deptInfo.departmentId = ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION;
     }
     setdepartmentInfo(deptInfo);
-  };
+    setDeptSelected(true)
 
-  console.log("selectedFacilityListselectedFacilityList", selectedFacilityList);
+    }
+    else{
+      setDeptSelected(false)
+    }
+    
+  };
 
   const facilitySelectionHandler = (item: any) => {
     if (selectedFacilityList.length === 0) {
@@ -97,6 +108,19 @@ export default function ckEditor() {
     }
   };
 
+  const selectAllFacilitiesHandler = (e) => {
+    console.log(isChecked,e.target.checked, "isCheckedisChecked333")
+    
+    if(e.target.checked){
+      setSelectedFacilityList(facilityList);
+      setIsChecked(e.target.checked)
+    }
+    else{
+      setSelectedFacilityList([])
+      setIsChecked(e.target.checked)
+    }    
+  };
+
   const deleteFacilityHandler = (facility: any) => {
     const updatedList = selectedFacilityList?.filter(
       (list: any) => list?.facilityId !== facility?.facilityId
@@ -106,9 +130,11 @@ export default function ckEditor() {
   };
 
   const submitHandler = async () => {
-    console.log("template info", data1, templateName);
+    console.log("template info", data1 === "", templateName === "", selectedFacilityList?.length === 0 , !deptSelected);
+    console.log("checkvalidationnnnn", templateName === " " || data1 === "" || selectedFacilityList?.length === 0 || !deptSelected)
 
-    if (templateName === "" || data1 === "" || selectedFacilityList === []) {
+
+    if (templateName === "" || data1 === "" || selectedFacilityList?.length === 0 || !deptSelected ) {
       setAlertMessage("Please enter all the required values...");
       setShowAlert(true);
     } else {
@@ -130,22 +156,24 @@ export default function ckEditor() {
       setData1("");
       setTemplateName("");
       setSelectedFacilityList([]);
+      setIsChecked(false)
+      
     }
   };
 
   console.log("facilitylisttttt", facilityList);
 
   return (
-    <div className = "w-full h-screen">
-      <h1 className = "text-l font-bold pt-2 px-5">Create Template</h1>
+    <div className="w-full h-screen">
+      <h1 className="text-l font-bold pt-2 px-5">Create Template</h1>
       <div>
-        <div className = "m-4 grid grid-cols-4 gap-3">
+        <div className="m-4 grid grid-cols-4 gap-3">
           {/* drop-down to select department type */}
 
-          <div className = "sm:mt-0 sm:col-span-1 sm:pr-5">
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                Department Name
-              </label>
+              Department Name
+            </label>
             <select
               onChange={(e) => serviceTypeHandler(e)}
               className="max-w-lg h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -159,10 +187,10 @@ export default function ckEditor() {
           </div>
 
           {/* template name */}
-          <div className = "sm:mt-0 sm:col-span-1 sm:pr-5">
-          <label className = "ml-1 block text-secondary-700 text-sm font-bold ml-2 pl-1">
-                Template Name
-              </label>
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            <label className="ml-1 block text-secondary-700 text-sm font-bold ml-2 pl-1">
+              Template Name
+            </label>
             <input
               value={templateName}
               autoComplete="off"
@@ -175,10 +203,10 @@ export default function ckEditor() {
             />
           </div>
 
-          <div className = "sm:mt-0 sm:col-span-1 sm:pr-5">
-          <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                Select Facility/Facilities
-              </label>
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+              Select Facility/Facilities
+            </label>
             <MedexCombobox
               array={facilityList}
               idKey="facilityId"
@@ -186,23 +214,38 @@ export default function ckEditor() {
               onSelect={(item: any) => facilitySelectionHandler(item)}
               clearOnSelection={true}
             />
-          </div>
+            <div>
+            <input
+              // checked = {!isChecked}
+              defaultChecked = {false}
+              checked = {isChecked}
+              type = "checkbox"
+              className = "text-sm ml-1 text-blue-600 "
+              onClick={(e) => selectAllFacilitiesHandler(e)}
+            />
+            <label className="text-sm mt-2 ml-1 text-blue-600 ">
+              Select All Facilities</label>
+            </div>
+          
+            </div>
 
           {/* Submit button */}
-          <div>
-            <button
-              onClick={() => submitHandler()}
-              className="w-full inline-flex justify-center rounded-md border border-transparent 
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            <div className="mt-3 pt-3 ">
+              <button
+                onClick={() => submitHandler()}
+                className="w-full inline-flex justify-center rounded-md border border-transparent 
             shadow-sm px-4 py-2 bg-primary-500 text-base font-medium text-white hover:bg-primary-600 
             focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-400 sm:ml-3 sm:w-auto 
             sm:text-sm"
-            >
-              submit
-            </button>
+              >
+                Submit
+              </button>
+            </div>
           </div>
         </div>
-        {selectedFacilityList?.length > 0 ? (
-          <div className="ml-2 pl-1 py-2">
+        {isChecked ? <div className = "ml-2 pl-2"> Added All Facilities </div> : ( selectedFacilityList?.length > 0 ? (
+          <div className="ml-2 pl-1 py-2 text-blue-600">
             <h2 className="text-sm font-medium text-gray-500 pl-2">
               Selected Facilities
             </h2>
@@ -237,7 +280,9 @@ export default function ckEditor() {
           </div>
         ) : (
           <div className="ml-3 pl-2 py-2"> No facilities are added.</div>
-        )}
+        ))
+        }
+        
       </div>
 
       <div className="overflow-y-auto  max-h-[42rem]">

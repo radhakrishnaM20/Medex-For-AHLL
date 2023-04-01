@@ -7,6 +7,9 @@ import TaxModel from "../Billing/TaxModal";
 import ConsultationForm from "../Billing/ConsultationForm";
 import ordersService from "../../services/orders.service";
 import TrackApprovalsSlider from "../Billing/TrackApprovalsSlider";
+import { lineItemsSchema, cancellationInfo } from "../../schemaFiles/depositSchema";
+import { Sku_Type } from "../../models/MedexSku";
+import { async } from "rxjs";
 
 const ItemsList = ({
   tableItemData,
@@ -16,6 +19,11 @@ const ItemsList = ({
   setHideCancel,
   hidecancel,
   depositId,
+  selectedOrderItems,
+  setSelectedOrderItems,
+  updateDepositToOrder,
+  setConvertToOrder,
+  convertToOrder
 }: any) => {
   const [show, setShow] = useState(false);
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
@@ -25,7 +33,7 @@ const ItemsList = ({
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
-
+  const [schemaObject, setSchemaObject] = useState(lineItemsSchema);
   const openTaxModal = () => {
     setopen(true);
   };
@@ -64,6 +72,16 @@ const ItemsList = ({
       getTaxData();
     }
     setTableItemData([...tableItemData]);
+
+    if (itemId === selectedOrderItems[idx].itemId) {
+      selectedOrderItems[idx].quantity = selectedOrderItems[idx]?.quantity + 1;
+      selectedOrderItems[idx].price =
+        selectedOrderItems[idx].unitPrice * tableItemData[idx].quantity;
+      selectedOrderItems[idx].netValue =
+        selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity;
+      getTaxData();
+    }
+    setSelectedOrderItems([...selectedOrderItems]);
   };
 
   const quantityDecrementhanler = async (idx: any) => {
@@ -76,6 +94,16 @@ const ItemsList = ({
       getTaxData();
     }
     setTableItemData([...tableItemData]);
+
+    if (selectedOrderItems[idx].quantity > 1) {
+      selectedOrderItems[idx].quantity = selectedOrderItems[idx]?.quantity - 1;
+      selectedOrderItems[idx].price =
+        selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity;
+      selectedOrderItems[idx].netValue =
+        selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity;
+      getTaxData();
+    }
+    setSelectedOrderItems([...selectedOrderItems]);
   };
 
   const checkBoxHandler = (e: any, context: any, idx: any) => {
@@ -96,9 +124,58 @@ const ItemsList = ({
     }
   };
   const getTaxData = async () => {
-    if (tableItemData.length > 0) {
+    if (tableItemData?.length > 0) {
       console.log("calling in condition");
       let tempTableItemData = [...tableItemData];
+      const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
+
+      console.log(taxGroups, "tax groups form iam");
+
+      tempTableItemData?.map((data: any) => {
+
+        const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
+        data.taxAmount = taxAmount;
+        data.netValue = data.price + taxAmount;
+        data.taxGroup = taxGroup;
+        console.log(taxAmount, "tax amount calculatin");
+
+        //#region 
+        // if (data?.itemType == "package") {
+        //   let totalPackageTaxAmount = 0,
+        //     totalPackageNetAmount = 0;
+
+        //   data.inclusions.map((inc: any) => {
+        //     console.log(inc, "inc data for inclusion");
+        //     const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
+        //     console.log({ taxAmount, taxGroup }, `getTaxAmount`);
+        //     totalPackageTaxAmount += taxAmount;
+        //     totalPackageNetAmount += taxAmount + inc.skuPrice;
+
+        //     data.taxGroup = taxGroup;
+        //     console.log(
+        //       totalPackageNetAmount,
+        //       totalPackageTaxAmount,
+        //       "getting total amount dor rax"
+        //     );
+        //   });
+
+        //   data.taxAmount = totalPackageTaxAmount;
+        // } else {
+        //   const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
+        //   data.taxAmount = taxAmount;
+        //   data.netValue = data.price + taxAmount;
+        //   data.taxGroup = taxGroup;
+        //   console.log(taxAmount, "tax amount calculatin");
+        // }
+
+        //#endregion
+      });
+      setTableItemData(() => tempTableItemData);
+    }
+
+    if (selectedOrderItems.length > 0) {
+      console.log("calling in condition");
+      let tempTableItemData = [...selectedOrderItems];
       const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
 
       console.log(taxGroups, "tax groups form iam");
@@ -132,29 +209,148 @@ const ItemsList = ({
           data.taxGroup = taxGroup;
           console.log(taxAmount, "tax amount calculatin");
         }
-        setTableItemData(tempTableItemData);
       });
-      // data.inclusions?.map((inc:any)=>{
-      //   const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
-      //   totalPackageTaxAmount += taxAmount;
-      //   totalPackageNetAmount += taxAmount + inc.price;
-      //   tempTableItemData[0].taxGroup=taxGroup
-      //   tempTableItemData[0].taxAmount = totalPackageTaxAmount;
-      //   console.log(totalPackageNetAmount,totalPackageTaxAmount,taxAmount,"tax in inclusion")
-      // })
+      setSelectedOrderItems(() => selectedOrderItems);
     }
+
   };
 
+  const AddIndividualItems = async () => {
+    let lineItemSchemaFormat = lineItemsSchema;
+
+    for (var j = 0; j < tableItemData?.length; j++) {
+      if (tableItemData?.[j]?.itemType === Sku_Type?.ITEM) {
+        const objExist = selectedOrderItems?.filter((items: any) => tableItemData?.some((itemData: any) => items?.itemId === itemData?.itemId));
+        if (objExist?.length === 0) {
+          console.log("api data in useEffect", tableItemData?.[j]?.netValue);
+          const objConsumedQty = ApiData?.convertedInfo?.reduce(function (
+            accumulator: any,
+            item: any
+          ) {
+            return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === tableItemData?.[0]?.itemId)?.length);
+          },
+            0);
+          const objCancelledQty = ApiData?.convertedInfo?.reduce(function (
+            accumulator: any,
+            item: any
+          ) {
+            return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === tableItemData?.[0]?.itemId && orderItem?.status === "cancelled")?.length);
+          },
+            0);
+          //  alert(objConsumedQty);
+          lineItemSchemaFormat.rateCardInfo = tableItemData?.[j]?.rateCardInfo,
+            lineItemSchemaFormat.itemId = tableItemData?.[j]?.itemId,
+            lineItemSchemaFormat.itemName = tableItemData?.[j]?.itemName,
+            lineItemSchemaFormat.itemCode = tableItemData?.[j]?.itemCode,
+            lineItemSchemaFormat.itemDescription = tableItemData?.[j]?.itemDescription,
+            lineItemSchemaFormat.itemType = tableItemData?.[j]?.itemType,
+            lineItemSchemaFormat.serviceType = tableItemData?.[j]?.serviceType,
+            lineItemSchemaFormat.sampleTypeInfo = tableItemData?.[j]?.sampleTypeInfo,
+            lineItemSchemaFormat.departmentInfo = tableItemData?.[j]?.departmentInfo,
+            lineItemSchemaFormat.isHomeCollectionApplicable = tableItemData?.[j]?.isHomeCollectionApplicable,
+            lineItemSchemaFormat.isConsentRequired = tableItemData?.[j]?.isConsentRequired,
+            lineItemSchemaFormat.isCombinedTest = tableItemData?.[j]?.isCombinedTest,
+            lineItemSchemaFormat.careProviderInfo = tableItemData?.[j]?.careProviderInfo,
+            lineItemSchemaFormat.status = 'created',
+            lineItemSchemaFormat.cancelRequestRaised = false,
+            lineItemSchemaFormat.parameters = tableItemData?.[j]?.parameters,
+            lineItemSchemaFormat.attachments = tableItemData?.[j]?.attachments,
+            lineItemSchemaFormat.inclusions = tableItemData?.[j]?.inclusions,
+            lineItemSchemaFormat.unitPrice = tableItemData?.[j]?.unitPrice,
+            lineItemSchemaFormat.quantity = tableItemData?.[j]?.quantity,
+            lineItemSchemaFormat.price = Math.round(Number(tableItemData?.[j]?.price) / Number(tableItemData?.[j]?.quantity)),
+            lineItemSchemaFormat.group = tableItemData?.[j]?.group,
+            lineItemSchemaFormat.subGroup = tableItemData?.[j]?.subGroup,
+            lineItemSchemaFormat.taxGroupInfo = tableItemData?.[j]?.taxGroupInfo,
+            lineItemSchemaFormat.priceAfterDiscount = tableItemData?.[j]?.priceAfterDiscount,
+            lineItemSchemaFormat.discountInfo = tableItemData?.[j]?.discountInfo,
+            lineItemSchemaFormat.targetFacilityInfo = tableItemData?.[j]?.targetFacilityInfo,
+            lineItemSchemaFormat.remarks = tableItemData?.[j]?.remarks,
+            lineItemSchemaFormat.sponsorshipAmount = tableItemData?.[j]?.sponsorshipAmount,
+            lineItemSchemaFormat.taxAmount = Math.round(Number(tableItemData?.[j]?.taxAmount) / Number(tableItemData?.[j]?.quantity)),
+            lineItemSchemaFormat.taxAfterDiscount = Math.round(Number(tableItemData?.[j]?.taxAmount) / Number(tableItemData?.[j]?.quantity)),
+            lineItemSchemaFormat.netValue = Math.round(Number(tableItemData?.[j]?.netValue) / Number(tableItemData?.[j]?.quantity)),
+            lineItemSchemaFormat.taxGroup = tableItemData?.[j]?.taxGroup,
+            lineItemSchemaFormat.totalAfterDiscount = Math.round(Number(tableItemData?.[j]?.netValue) / Number(tableItemData?.[j]?.quantity)),
+            lineItemSchemaFormat.consumedQuantity = ApiData?.convertedInfo ? objConsumedQty : tableItemData?.[j]?.consumedQuantity;
+          lineItemSchemaFormat.cancelledQuantity = ApiData?.convertedInfo ? objCancelledQty : tableItemData?.[j]?.cancelledQuantity;
+
+          selectedOrderItems.push(lineItemSchemaFormat);
+        }
+      }
+      else if (tableItemData?.[j]?.itemType === Sku_Type?.PACKAGE) {
+        const objExist = selectedOrderItems?.filter((items: any) => tableItemData?.some((itemData: any) => items?.itemId === itemData?.itemId));
+        if (objExist?.length === 0) {
+          for (const obj of tableItemData?.[j]?.inclusions) {
+            const objConsumedQty = ApiData?.convertedInfo?.reduce(function (
+              accumulator: any,
+              item: any
+            ) {
+              return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === obj?.itemId)?.length);
+            },
+              0);
+
+            const objCancelledQty = ApiData?.convertedInfo?.reduce(function (
+              accumulator: any,
+              item: any
+            ) {
+              return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === obj?.itemId && orderItem?.status === "cancelled")?.length);
+            },
+              0);
+
+            schemaObject.rateCardInfo = obj?.rateCardInfo;
+            schemaObject.itemId = obj?.skuId;
+            schemaObject.itemName = obj?.skuName;
+            schemaObject.itemCode = obj?.skuCode;
+            schemaObject.itemDescription = obj?.skuDescription;
+            schemaObject.itemType = obj?.skuType;
+            schemaObject.serviceType = obj?.serviceType;
+            schemaObject.sampleTypeInfo = obj?.sampleTypeInfo;
+            schemaObject.departmentInfo = obj?.departmentInfo;
+            schemaObject.isHomeCollectionApplicable = obj?.isHomeCollectionApplicable;
+            schemaObject.isConsentRequired = obj?.isConsentRequired;
+            schemaObject.isCombinedTest = obj?.isCombinedTest;
+            schemaObject.careProviderInfo = obj?.careProviderInfo;
+            schemaObject.status = 'created';
+            schemaObject.cancelRequestRaised = false;
+            schemaObject.parameters = obj?.parameters;
+            schemaObject.attachments = obj?.attachments;
+            schemaObject.inclusions = obj?.inclusions;
+            schemaObject.unitPrice = obj?.skuPrice;
+            schemaObject.quantity = obj?.skuQuantity;
+            schemaObject.price = Math.round(Number(obj?.skuPrice));
+            schemaObject.group = obj?.skuGroup;
+            schemaObject.subGroup = obj?.skuSubGroup;
+            schemaObject.taxGroupInfo = obj?.taxGroupInfo;
+            schemaObject.priceAfterDiscount = obj?.skuPrice;
+            schemaObject.discountInfo = obj?.discountInfo;
+            schemaObject.targetFacilityInfo = obj?.targetFacilityInfo;
+            schemaObject.remarks = obj?.remarks;
+            schemaObject.sponsorshipAmount = obj?.sponsorshipAmount;
+            schemaObject.taxAmount = Math.round(Number(obj?.taxAmount));
+            schemaObject.taxAfterDiscount = Math.round(Number(obj?.taxAmount));
+            schemaObject.netValue = Math.round(Number(obj?.netValue));
+            schemaObject.taxGroup = obj?.taxGroup;
+            schemaObject.totalAfterDiscount = Math.round(Number(obj?.skuPrice));
+            schemaObject.consumedQuantity = ApiData?.convertedInfo ? objConsumedQty : obj?.consumedQuantity;
+            schemaObject.cancelledQuantity = ApiData?.convertedInfo ? objCancelledQty : obj?.cancelledQuantity;
+
+            selectedOrderItems.push({ ...schemaObject });
+            console.log(selectedOrderItems, "selectedOrderItems");
+          }
+        }
+      }
+      setSelectedOrderItems([...selectedOrderItems]);
+    }
+
+
+  }
   useEffect(() => {
     getTaxData();
     console.log("calling in useEffect");
-    console.log("api data in useEffect ", tableItemData);
-    if (ApiData?.skus) {
-      ApiData.skus = tableItemData;
 
-      setApiSchemaData(ApiData);
-      console.log(tableItemData, "use effect table item data");
-    }
+    AddIndividualItems();
+    console.log("api data in useEffect ", tableItemData);
   }, [tableItemData?.length]);
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
@@ -216,6 +412,61 @@ const ItemsList = ({
     setShowApprovalsSlider(true);
   };
 
+  const AddConvertToOrder = async (idx: any, content: any, e: any) => {
+
+    if (e.target.checked) {
+      let ConvertToOrderFormat = {
+        rateCardInfo: content?.rateCardInfo,
+        itemId: content?.itemId,
+        itemName: content?.itemName,
+        itemCode: content?.itemCode,
+        itemDescription: content?.itemDescription,
+        itemType: content?.itemType,
+        serviceType: content?.serviceType,
+        sampleTypeInfo: content?.sampleTypeInfo,
+        departmentInfo: content?.departmentInfo,
+        isHomeCollectionApplicable: content?.isHomeCollectionApplicable,
+        isConsentRequired: content?.isConsentRequired,
+        isCombinedTest: content?.isCombinedTest,
+        careProviderInfo: content?.careProviderInfo,
+        status: 'created',
+        cancelRequestRaised: false,
+        parameters: content?.parameters,
+        attachments: content?.attachments,
+        inclusions: content?.inclusions,
+        unitPrice: content?.unitPrice,
+        quantity: 1,
+        price: Math.round(Number(content?.price)),
+        group: content?.group,
+        subGroup: content?.subGroup,
+        taxGroupInfo: content?.taxGroupInfo,
+        priceAfterDiscount: content?.priceAfterDiscount,
+        discountInfo: content?.discountInfo,
+        targetFacilityInfo: content?.targetFacilityInfo,
+        remarks: content?.remarks,
+        sponsorshipAmount: content?.sponsorshipAmount,
+        taxAmount: Math.round(Number(content?.taxAmount)),
+        taxAfterDiscount: Math.round(Number(content?.taxAmount)),
+        netValue: Math.round(Number(content?.netValue)),
+        taxGroup: content?.taxGroup,
+        totalAfterDiscount: Math.round(Number(content?.netValue)),
+      }
+      convertToOrder.push(ConvertToOrderFormat);
+    } else {
+      convertToOrder.splice(idx, 1);
+    }
+    setConvertToOrder(() => [...convertToOrder]);
+  }
+  console.log(convertToOrder, "convertToOrder");
+
+  const onItemRemove = async (idx: any, contest: any, e: any) => {
+    var objConfirm = confirm('Are you sure want to delete it....?');
+    if (objConfirm) {
+      tableItemData.splice(0, 1);
+      setSelectedOrderItems(() => []);
+      setTableItemData(() => []);
+    }
+  }
   return (
     <>
       <div className="flex flex-col border p-4">
@@ -245,24 +496,7 @@ const ItemsList = ({
                     >
                       S.NO
                     </th>
-                    {/* {ApiData?.orderType === MedexOrderType.RETAIL ? (
-                      <th
-                        scope="col"
-                        className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                      >
-                        Rate Card
-                      </th>
-                    ) : null} */}
 
-                    {/* {ApiData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? ( */}
-                    {/* <th
-                        scope="col"
-                        className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                      >
-                        Package Name
-                      </th> */}
-                    {/* ) : null} */}
                     <th
                       scope="col"
                       className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
@@ -287,12 +521,7 @@ const ItemsList = ({
                     >
                       Sub Group
                     </th>
-                    {/* <th
-                      scope="col"
-                      className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                    >
-                      ITEM Details
-                    </th> */}
+
                     <th
                       scope="col"
                       className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
@@ -325,22 +554,22 @@ const ItemsList = ({
                     >
                       NET VALUE
                     </th>
-                    {isEditable && (
-                      <th
-                        colSpan={2}
-                        scope="col"
-                        className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                      >
-                        Actions
-                      </th>
-                    )}
+                    {
+                      ApiData?.paidAmount > 0 ? null : <>
+                        <th
+                          colSpan={2}
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          Actions
+                        </th></>
+                    }
                     <th></th>
-                    {/* {depositId ?(): null} */}
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {tableItemData ? (
-                    tableItemData.map((contest: any, idx: any) => {
+                    tableItemData?.map((contest: any, idx: any) => {
                       console.log(contest, ApiData?.orderType, "packageName");
                       console.log(ApiData, "apiiiiii");
                       console.log(contest, tableItemData, "for slider");
@@ -390,29 +619,10 @@ const ItemsList = ({
                             </td>
                           ) : null}
 
-                          {/* {MedexOrderType.CORPORATE_AGREEMENT ===
-                          ApiData?.orderType ? (
-                            <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                              <div>
-                                {contest.inclusions.length > 0 ? (
-                                  <a
-                                    // onClick={(e) => showSlider()}
-                                    className="underline text-center text-grey-700 mt-2 mr-2 cursor-pointer"
-                                  >
-                                    {contest?.itemName}
-                                  </a>
-                                ) : (
-                                  contest?.itemName
-                                )}
-                              </div>
-                            </td>
-                          ) : null} */}
-
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             <div>
                               {contest.inclusions.length > 0 ? (
                                 <a
-                                  // onClick={(e) => showSlider(contest)}
                                   onClick={(e) => showSlider(contest)}
                                   className="underline text-center text-grey-700 mt-2 mr-2 cursor-pointer"
                                 >
@@ -434,41 +644,11 @@ const ItemsList = ({
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {contest?.subGroup?.subGroupName}
                           </td>
-                          {/* <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {contest?.item?.itemName
-                              ? contest?.item?.itemName
-                              : contest?.itemName}
-                          </td> */}
+
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {contest?.unitPrice}
                           </td>
 
-                          {/* <td className="px-2 py-4  text-center whitespace-nowrap text-sm text-gray-500">
-                            <input
-                              type="number"
-                              disabled={
-                                contest?.depositStatus ===
-                                  DepositStatus.DEPOSITED ||
-                                contest?.depositStatus ===
-                                  DepositStatus.CANCELLATION_IN_PROGRESS ||
-                                contest?.depositStatus ===
-                                  DepositStatus.CANCELLED
-                                  ? // depositId
-                                    true
-                                  : !isEditable
-                              }
-                              value={
-                                contest?.unitPrice > 0
-                                  ? contest?.unitPrice
-                                  : null
-                              }
-                              //disabled={!isEditable}
-                              className="w-24 py-1 px-2 text-center rounded-lg"
-                              onChange={(e) => {
-                                settingTotalAmount(e, contest, idx);
-                              }}
-                            />
-                          </td> */}
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {depositId ||
                               contest?.itemType === "package" ||
@@ -546,76 +726,34 @@ const ItemsList = ({
                             {
                               contest?.netValue
                             }
-                            {/* {tableItemData[idx].quantity > 1 ?Math.round(Number(contest.netValue) +(Number(
-                              (contest?.taxAmount ? (contest.taxAmount * tableItemData[idx].quantity) : 0)))) : Math.round(Number(contest.netValue))
-                            } */}
                           </td>
-
-                          {/* <td
-                            className="px-2 py-3 whitespace-nowrap  text-sm text-gray-600 "
-                            colSpan={3}
-                          >
-                            {!depositId ? null : (
-                              <button
-                                onClick={(e) =>
-                                  deleteItems(
-                                    contest?.item?.itemId
-                                      ? contest?.item?.itemId
-                                      : contest?.itemId,
-                                    e
-                                  )
-                                }
-                                style={{
-                                  pointerEvents: "initial",
-                                }}
-                              >
-                                
-                                <a href="#">
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-6 w-6"
-                                    viewBox="0 0 20 20"
-                                    fill="#E83A14"
+                          {
+                            ApiData?.paidAmount > 0 ? null : <>
+                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                <div className="space-x-3 space-y-3">
+                                  <div
+                                    className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                    data-tip="Delete"
                                   >
-                                    <path
-                                      fillRule="evenodd"
-                                      d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                      clipRule="evenodd"
-                                    />
-                                  </svg>
-                                </a>
-                              </button>
-                            )}
-                          </td> */}
+                                    <a onClick={(e) => onItemRemove(idx, contest, e)}>
+                                      <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        className="h-6 w-6 fill-error"
+                                        viewBox="0 0 20 20"
+                                      >
+                                        <path
+                                          fillRule="evenodd"
+                                          d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                          clipRule="evenodd"
+                                        />
+                                      </svg>
+                                    </a>
+                                  </div>
+                                </div>
+                              </td>
+                            </>
+                          }
 
-                          {/* {  ApiData?.lineItems?.filter(
-                              (items: any) =>
-                                items.itemId === contest?.itemId &&
-                                items.isCancelled === true
-                            ) && hidecancel === false ? (
-                              <td>
-                                <input
-                                  type="checkbox"
-                                  disabled={contest?.isCancelled}
-                                  checked={contest?.isCancelled}
-                                  onClick={(e) =>
-                                    checkBoxHandler(e, contest, idx)
-                                  }
-                                />
-                              </td>
-                            ) : (
-                              <td>
-                                <input
-                                  type="checkbox"
-                                  checked={contest?.isCancelled}
-                                  onClick={(e) =>
-                                    checkBoxHandler(e, contest, idx)
-                                  }
-                                />
-                              </td>
-                            )
-                         
-                          } */}
                         </tr>
                       );
                     })
@@ -631,6 +769,173 @@ const ItemsList = ({
             </div>
           </div>
         </div>
+        {
+          tableItemData?.length > 0 ? <>
+            <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
+              <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
+                Available Service(s) :
+                <div className="shadow overflow-hidden border-b border-gray-200 ">
+                  <table className="min-w-full divide-y divide-gray-200">
+                    <thead className="bg-gray-200">
+                      <tr>
+                        <th
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          S.NO
+                        </th>
+
+                        <th
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          Item Name
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          SKU Code
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          Group
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          Sub Group
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          QUANTITY
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          Consumed.Qty
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          Cancelled.Qty
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          Balance.Qty
+                        </th>
+
+                        <th
+                          colSpan={2}
+                          scope="col"
+                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                        >
+                          Actions
+                        </th>
+
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white divide-y divide-gray-200">
+                      {selectedOrderItems?.length > 0 ? (
+                        selectedOrderItems?.map((contest: any, idx: any) => {
+                          return (
+                            <tr
+                              key={idx}
+                              className={
+                                (ApiData?.status === MedexOrderStatus.OPEN ||
+                                  ApiData?.status === MedexOrderStatus.NEW) &&
+                                  ApiData?.orderType !==
+                                  MedexOrderType?.CORPORATE_AGREEMENT
+                                  ? ""
+                                  : (
+                                    ApiData?.orderType ===
+                                      MedexOrderType?.CORPORATE_AGREEMENT ||
+                                      ApiData?.lineItems?.filter(
+                                        (items: any) =>
+                                          items.itemId === contest?.itemId &&
+                                          items.isCancelled === true
+                                      )
+                                      ? true
+                                      : false
+                                  )
+                                    ? "bg-gray-100"
+                                    : ""
+                              }
+                            >
+                              <td className=" px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                {idx + 1}
+                              </td>
+                              {
+                                <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                  {contest?.itemName}
+                                </td>
+                              }
+
+                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                {contest?.itemCode}
+                              </td>
+                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                {contest?.group?.groupName}
+                              </td>
+                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                {contest?.subGroup?.subGroupName}
+                              </td>
+
+                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                {contest?.quantity}
+                              </td>
+                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                {contest?.consumedQuantity ? contest?.consumedQuantity : 0}
+                              </td>
+                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                {contest?.cancelledQuantity ? contest?.cancelledQuantity : 0}
+                              </td>
+                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                {contest?.consumedQuantity ? Number(contest?.quantity) - Number(contest?.consumedQuantity) : Number(contest?.quantity)}
+                              </td>
+
+                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                {(Number(contest?.quantity) - Number(contest?.consumedQuantity) === 0) ? 'Service Used' : (
+                                  tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE ? '---' :
+                                    <input
+                                      type="checkbox"
+                                      disabled={(ApiData?.availableAmount < contest?.netValue || ApiData?.paidAmount === 0) ? true : false}
+                                      onClick={(e) => {
+                                        AddConvertToOrder(idx, contest, e);
+                                      }}
+                                    />
+                                )}
+
+                              </td>
+                            </tr>
+                          );
+                        })
+                      ) : (
+                        <tr>
+                          <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">
+                            No Items Added
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </> : null
+        }
+
+
       </div>
 
       <DepositPackageSlider
@@ -639,16 +944,10 @@ const ItemsList = ({
         inclusions={sliderInclusions}
         tableItemData={tableItemData}
         apiData={ApiData}
-      // depositId={depositId}
       ></DepositPackageSlider>
 
       <TaxModel open={open} setOpen={setopen} taxGroup={selectedTaxGroup} />
 
-      {/* <Slider
-        show={show}
-        setShow={setShow}
-        tableItemData={tableItemData}
-      ></Slider> */}
       <TrackApprovalsSlider
         show={showApprovalsSlider}
         setShow={setShowApprovalsSlider}
