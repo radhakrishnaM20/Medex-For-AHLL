@@ -193,16 +193,16 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
     case MedexOrderStatus.PENDING:
       return "Pending";
     case MedexOrderStatus.CANCELLATION_IN_PROGRESS:
-      return "Pending Approval";
+      return "Cancellation In Progress";
     case MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS:
       return "Pending Approval";
     case MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS:
-      return "Pending Approval";
+      return "EMI Approval In Progress";
     case MedexOrderStatus.REJECTED:
       return "Rejected";
-    case MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING:
-      return "Pending Approval";
-    case MedexOrderStatus.DISCOUNT_PENDING:
+      case MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING:
+      return "Value Transfer In Progress";
+      case MedexOrderStatus.DISCOUNT_PENDING:
       return "Discount In Progress";
     case MedexOrderStatus.DEPOSITED:
       return "Deposited";
