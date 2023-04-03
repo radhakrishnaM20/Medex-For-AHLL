@@ -483,7 +483,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                   <th className=" font-semibold text-xs font-serif">
                     Department
                   </th>
-                  <th className=" break-all font-semibold text-xs font-serif">
+                  <th className=" break-words font-semibold text-xs font-serif">
                     Description of Service
                   </th>
                   <th className=" font-semibold text-xs font-serif">
@@ -542,7 +542,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                     <td className=" text-xs font-serif text-center">
                       {index + 1}
                     </td>
-                    <td className=" text-xs break-all text-center font-serif">
+                    <td className=" text-xs break-words	 text-center font-serif">
                       {item?.itemDescription === "Registration"
                         ? "Registration"
                         : item?.departmentInfo?.departmentName ||
@@ -552,7 +552,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                             ?.departmentName ||
                           "--"}
                     </td>
-                    <td className=" text-xs break-all text-center font-serif">
+                    <td className=" pt-2 text-xs break-words text-center font-serif">
                       {item?.itemName ? item?.itemName : "--"}
                     </td>
                     <td className="text-xs text-center font-serif">
@@ -732,13 +732,13 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                           ? dateNew(data?.paymentDate)
                           : "-"}
                       </div>
-                      <div className="pl-4 text-xs font-serif text-left">
+                      <div className="pl-4 w-40 text-xs font-serif text-left">
                         {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
                       </div>
-                      <div className="pl-12 w-36  break-all text-xs font-serif text-left ">
+                      <div className=" w-24  break-words text-xs font-serif text-left ">
                         {data?.paymentMethod ? data?.paymentMethod : "--"}
                       </div>
-                      <div className=" pl-2 text-xs font-serif text-right">
+                      <div className=" text-xs font-serif text-right">
                       {isFloat(data?.paymentAmount / 100)
                       ? data?.paymentAmount / 100
                       : data?.paymentAmount / 100 + ".00" || "0.00"}

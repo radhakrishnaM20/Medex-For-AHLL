@@ -35,6 +35,8 @@ import CreditNoteModel from "../Print/CreditNoteModel";
 import EachCreditNote from "../Print/EachCreditNote";
 import creditNoteService from "../../services/creditNote.service";
 import RefundReceiptPopup from "../Utility/RefundReceiptPopup";
+import RefeundReceiptmodel from "../Print/RefundReceiptmodel";
+import EachRefundReceipt from "../Print/EachRefundReceipt";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -3298,13 +3300,21 @@ const BillActionCenter = ({
         />
       </div>
       <div>
-        <RefundReceiptPopup
+        {/* <RefundReceiptPopup
         open={refundReceiptShowPopup}
         setOpen={setRefundReceiptShowPopup}
         creditNoteData={creditNote} 
         creditNoteID={creditNoteID}
-        />
+        /> */}
       </div>
+      <div> 
+        <RefeundReceiptmodel
+         title="AddItem"
+         onClose={() => setRefundReceiptShowPopup(false)}
+         show={refundReceiptShowPopup}
+        >
+          <EachRefundReceipt creditNote={creditNote}/>
+        </RefeundReceiptmodel></div>
       <div>
         <CreditNoteModel
           title="AddItem"
