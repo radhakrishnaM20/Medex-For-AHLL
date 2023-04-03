@@ -10,6 +10,7 @@ import Loader from "../Billing/Loader";
 import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
 import { PaperClipIcon } from "@heroicons/react/outline";
+import { MedexDiagnosisStatus, medexDiagnosisStatusDisplayName } from "../../models/MedexOrder";
 // import AddDocumentModal from "./addDocumentModal";
 
 function TestInfo({ radiologyData, templatesList, apiBody, setApiBody,
@@ -246,7 +247,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody,
                         {apiBody?.status}
                       </option>
                       {conductionStatus?.map((status: any) => (
-                        <option value={status}>{status}</option>
+                        <option value={status}>{medexDiagnosisStatusDisplayName(status)}</option>
                       ))}
                     </select>
                   </td>
