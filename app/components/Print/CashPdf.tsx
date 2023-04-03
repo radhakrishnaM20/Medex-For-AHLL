@@ -429,8 +429,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                       : "--"}
                   </div>
                   <div className="text-xs  font-serif">
-                    {invoiceData?.facilityInfo?.facilityName
-                      ? invoiceData?.facilityInfo?.facilityName
+                    {cashPdfData?.facilityInfo?.facilityName
+                      ? cashPdfData?.facilityInfo?.facilityName
                       : "--"}
                   </div>
                   {cashPdfData?.orderType ===

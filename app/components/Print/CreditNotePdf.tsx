@@ -455,7 +455,7 @@ const CreditNotePdf = ({
                       {index + 1}
                     </td>
                     <td
-                       className="text-left break-all font-serif  text-xs"
+                       className="text-left break-words font-serif  text-xs"
                     >
                       {item?.itemName ? item?.itemName : "--"}
                     </td>
@@ -525,7 +525,7 @@ const CreditNotePdf = ({
                       {index + 1}
                     </td>
                     <td
-                       className="text-left break-all  font-serif  text-xs"
+                       className="text-left break-words font-serif  text-xs"
                     >
                       {item?.itemName ? item?.itemName : "--"}
                     </td>
