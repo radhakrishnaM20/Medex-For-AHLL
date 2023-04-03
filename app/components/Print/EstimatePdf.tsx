@@ -368,7 +368,7 @@ console.log(estimateData,`estimateData`)
                   <th className="  font-semibold text-xs font-serif">
                     Department
                   </th>
-                  <th className=" font-semibold text-xs font-serif">
+                  <th className=" font-semibold text-center text-xs font-serif">
                     Description of Service
                   </th>
                   <th className=" font-semibold text-xs font-serif">

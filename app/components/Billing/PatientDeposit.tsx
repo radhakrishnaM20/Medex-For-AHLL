@@ -9,6 +9,8 @@ import patientDepositService from "../../services/patientDeposit.service";
 import Router from "next/router";
 import AlertMesseages from "./AlertMesseages";
 import PatientDepositHistory from "./PatientDepositHistory";
+import DepositPrintReceipt from "../Print/DepositPrintReceipt";
+import DepositReceiptPopup from "../Utility/DepositReceiptPopup";
 
 const PatientDeposit = ({ medexUser }: any) => {
   //   console.log("ooooooooo", medexUser);
@@ -25,6 +27,7 @@ const PatientDeposit = ({ medexUser }: any) => {
   const [loading, setLoading] = useState(false);
   const [showAlert, setShowAlert] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
+  const [openDepositPopup, setOpenDepositPopup] = useState(false);
 
   //===============State Declaration Ends ==================//
 
@@ -180,6 +183,10 @@ const PatientDeposit = ({ medexUser }: any) => {
     });
   };
 
+  const openDepositPopupFun = () => {
+    setOpenDepositPopup(true);
+  }
+
   //===============patient deposit Add Money Handler Fucntion Ends ==================//
   useEffect(() => {
     patientDepositHandler();
@@ -188,10 +195,11 @@ const PatientDeposit = ({ medexUser }: any) => {
   return (
     <>
       <div>
-        <div className="flex">
+        <div className=" flex">
           {patientDepositData?.data?.singlePatientDepositData !== null ? (
+            <div className="flex w-full justify-between">
+
             <div className="flex">
-              {/****************** patient deposiit  Amount Disply  JSX Starts  ***************/}
 
               <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-80 mr-3 ml-2">
                 <div className="grid grid-cols-1 my-2">
@@ -237,6 +245,17 @@ const PatientDeposit = ({ medexUser }: any) => {
                 </section>
               </div>
             </div>
+
+              <div className="flex items-center mr-8 pt-4 ">
+              <button className="text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                  type="submit"
+                  onClick={() => openDepositPopupFun()}
+                  >
+                    Deposit Receipt
+                  </button>
+              </div>
+             
+            </div>
           ) : (
             <div className=" mt-2  ml-4 pl-2">
               {/*<p className="my-2 text-gray-500">User Don't Have A deposit. Want To Create One ?</p>*/}
@@ -250,6 +269,9 @@ const PatientDeposit = ({ medexUser }: any) => {
             </div>
           )}
         </div>
+
+
+        
 
         <Transition.Root show={open} as={Fragment}>
           <Dialog as="div" className="relative z-10" onClose={setOpen}>
@@ -320,6 +342,12 @@ const PatientDeposit = ({ medexUser }: any) => {
         </Transition.Root>
 
         <PatientDepositHistory appUserId = {medexUser?.appUserId}/>
+
+        <DepositReceiptPopup
+        medexUser={medexUser}
+        open={openDepositPopup}
+        setOpen={setOpenDepositPopup}
+        />
 
         <AlertMesseages
           open={showAlert}
