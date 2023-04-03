@@ -151,6 +151,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [selectedArea, setSelectedArea] = useState<any>({
     localityName: "",
   });
+  const [updatedValueOfDateValue, setUpdatedValueofDateValue]= useState('');
   const [areaSearch, setAreaSearch] = useState("");
   const [locationData, setLocationData] = useState([]);
   const [addressSearch, setAddressSearch] = useState("");
@@ -1841,6 +1842,8 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
   const getAge = (dob: any) => {
   
     var currentDate = new Date(dob);
+   
+    setUpdatedValueofDateValue(currentDate.toLocaleDateString())
     console.log("currrentDate", currentDate.toLocaleDateString())
     console.log("curren", moment.unix(dob).format("DD/MM/YYYY"));
 
@@ -3895,6 +3898,7 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
                     {router?.query?.prismUHId ? (
                      <>{
                       babyField ? 
+                      
                    <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <div className="flex justify-between w-full">
                         <div className="flex-col">
@@ -3905,6 +3909,7 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
                             Date of Birth
                             <span className="text-red-700">*</span>
                           </label>
+                          {console.log("inside 1st")}
                           <Controller
                             render={({ field }) => (
                               <input
@@ -3927,7 +3932,7 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
                                 getAge(e.target.value),
                                 setIsDateAuthentic(true)
                                   }}
-                                 value={birthDate ? birthDate: dateValue}
+                                 value={babyField ? updatedValueOfDateValue: dateValue}
                               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               />
                             )}
@@ -3964,6 +3969,7 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
                            Date of Birth
                            <span className="text-red-700">*</span>
                          </label>
+                         {console.log("inside 2nd")}
                          <Controller
                            render={({ field }) => (
                              <input
@@ -4028,7 +4034,7 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
                               Date of Birth
                               <span className="text-red-700">*</span>
                             </label>
-
+                            {console.log("inside 3ed")}
                             <Controller
                               render={({ field }) => (
                                 <input
@@ -4087,7 +4093,7 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
                               Date of Birth
                               <span className="text-red-700">*</span>
                             </label>
-
+                            {console.log("inside 4th")}
                             <Controller
                               render={({ field }) => (
 
