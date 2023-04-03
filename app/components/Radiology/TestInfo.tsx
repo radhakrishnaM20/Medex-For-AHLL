@@ -293,7 +293,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody,
 
           </div>
         </div>
-        {showDocumentDiv || apiBody?.reportDocuments?.length > 0 ? (
+        {showDocumentDiv ? (
           <div className="flex  col-span-4 relative p-4 border-b border-gray-200">
             <div className="px-2">
               <input
@@ -397,7 +397,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody,
             </div>
           </div>
         ) : null}
-        {showImageUpload || apiBody?.reportImages?.length > 0 ? (
+        {showImageUpload ? (
           <div className="flex col-span-4 relative p-4 border-b border-gray-200">
             <div className="px-2">
               <input
@@ -430,7 +430,7 @@ function TestInfo({ radiologyData, templatesList, apiBody, setApiBody,
               }
 
               <div className="sm:col-span-2 py-4">
-                {uploadedImage
+                {uploadedImage?.length > 0 || apiBody?.reportImages?.length > 0
                   ? uploadedImage?.map((docs: any) => (
                     <div className="flex py-2">
                       <PaperClipIcon
