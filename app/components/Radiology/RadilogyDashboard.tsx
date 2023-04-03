@@ -9,7 +9,7 @@ import Fuse from "fuse.js";
 import router from "next/router";
 import radiologyService from "../../services/radiology.service";
 import { useAppSelector } from "../../redux/hooks";
-import { ahllServiceTypes } from "../../models/MedexOrder";
+import { ahllServiceTypes, MedexDiagnosisStatus, medexDiagnosisStatusDisplayName, MedexDiagnosisStatusDisplayName } from "../../models/MedexOrder";
 import { toast } from "react-toastify";
 function RadilogyDashboard() {
   const [loading, setLoading] = useState(false);
@@ -116,19 +116,19 @@ function RadilogyDashboard() {
       getDiagnosisItems();
 
     })
-    .catch((err) => {
-      const message = `Error Updating fulfillment status`;
-      console.log(message, err);
-      toast.error(message);
-    });
+      .catch((err) => {
+        const message = `Error Updating fulfillment status`;
+        console.log(message, err);
+        toast.error(message);
+      });
 
-;
+    ;
     console.log(updateStatus, `postDatapostData`);
 
     console.log(body, "body of api");
 
-    
-    
+
+
   };
 
   const clearFilter = () => {
@@ -337,7 +337,28 @@ function RadilogyDashboard() {
                         {item.testName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.status}
+                        <span
+                          className={
+                            item?.status === MedexDiagnosisStatus.IN_PROGRESS
+                              ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                              : item?.status ===
+                                MedexDiagnosisStatus.CONDUCTION_COMPLETED
+                                ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                : item?.status ===
+                                  MedexDiagnosisStatus.REPORT_COMPLETED
+                                  ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                  : item?.status ===
+                                    MedexDiagnosisStatus.COMPLETE
+                                    ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                    : item?.status ===
+                                      MedexDiagnosisStatus.COMPLETED
+                                      ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                      : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                          }
+                        >
+                          {medexDiagnosisStatusDisplayName(item?.status)}
+                        </span>
+                        {/* {item?.status} */}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
                         {item?.status !== "cancelled" ? (
