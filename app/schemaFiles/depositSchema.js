@@ -124,12 +124,12 @@ export const lineItemsSchema = {
     rateCardName:""
   },
   group: {
-    groupId: "",
-    groupName: "",
+    skuGroupId: "",
+    skuGroupName: "",
   },
   subGroup: {
-    subGroupId: "",
-    subGroupName: "",
+    skuSubGroupId: "",
+    skuSubGroupName: "",
   },
   taxGroup: {
     clientId: "",
@@ -177,7 +177,8 @@ export const lineItemsSchema = {
   careProviderInfo:{},
   parameters:{},
   attachments:{},
-  remarks:""
+  remarks:"",
+  packageCategory:"",
 }
 
 
