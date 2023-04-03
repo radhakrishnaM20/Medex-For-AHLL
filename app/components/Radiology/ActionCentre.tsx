@@ -74,6 +74,8 @@ function ActionCentre({
 
   const postDiagnosisData = async () => {
     apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    apiBody.reportDocuments = uploadedDocuments;
+    apiBody.reportImages = uploadedImage
     console.log(apiBody, `apiBodypost11`);
 
     const postData = await radiologyService
