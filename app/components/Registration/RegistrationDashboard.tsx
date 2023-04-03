@@ -343,6 +343,7 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
     //   await usersService.pushPatientToPrism(schemaPassing);
     // }
     console.log(schemaPassing, `schemaPassing`)
+    console.log(generalDetails, "generalDetails")
 
     const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
@@ -631,6 +632,13 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
   };
 
   function onSubmit(e: any) {
+    if(generalDetails.dob){
+      console.log(generalDetails, "generalDetailsindideIf")
+      generalDetails.dobInEpoch=moment(
+        generalDetails.dob
+        ).unix()
+    }
+    console.log(generalDetails,"generalDetailsoutsideofIf")
     let fdeFeedback = []
     let consentFormUrl = []
     if (!validateIdentificationNumber) {
@@ -645,6 +653,7 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
         return;
       }
     }
+    console.log(generalDetails?.dobInEpoch ,e.dobInEpoch,'validation for dob in alert' )
    if(!(e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch) || !(ageYear || ageMonth || ageDay))
     {
       console.log("e.dob",e.dob, e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch);
@@ -1877,11 +1886,13 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
       }
       else {
         if (babyField) {
+
            calculateAgeOfBaby(dob);
           const date = dateNewc(
             moment(generalDetails?.ahllDobInEpoch * 1000).unix()
           );
           dateValue = moment(date).format('DD-MM-YYYY');
+          console.log(dateValue,'date value setting')
           // dateValue =  new Date(generalDetails?.ahllDobInEpoch * 1000).toLocaleDateString('en-GB');
         }
         else {
@@ -2926,6 +2937,29 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
     // tempSchemaData.employerInfo = employerInfo;
     // setSchemaData(tempSchemaData);
   }
+console.log(dateValue,birthDate,'datesd in global')
+
+console.log(generalDetails, "generalDetails")
+  const babyDobOnChange=(e)=>{
+    console.log(birthDate,dateValue,'values from baby dob')
+    if(router?.query?.prismUHId){
+      dateValue=new Date()
+      birthDate=''
+    }
+    setGeneralDetails((generalDetails) => ({ ...generalDetails, dob: e.target.value, 
+      dobInEpoch: moment(
+      e.target.value
+    ).unix(), 
+      ahllDobInEpoch:moment(
+        e.target.value
+      ).unix(), 
+    })),  
+    dateNew(e.target.value)
+    const paddDateToFunc= moment(date).format('DD-MM-YYYY')
+    // console.log(paddDateToFunc,'paddDateToFunc')
+    getAge(e.target.value),
+    setIsDateAuthentic(true)
+  }
 
 
   return (
@@ -3920,19 +3954,8 @@ let formattedDate: string = dateValue.toLocaleDateString('en-GB');
                               min="01-01-2020"
                               max= "01-01-2100" 
                               // max={new Date().toISOString().split("T")[0]}
-                              onChange={(e) => {       
-                                setGeneralDetails((generalDetails) => ({ ...generalDetails, dob: e.target.value, 
-                                  dobInEpoch: moment(
-                                  e.target.value
-                                ).unix(), 
-                                  ahllDobInEpoch:moment(
-                                    e.target.value
-                                  ).unix(), 
-                                })),  
-                                getAge(e.target.value),
-                                setIsDateAuthentic(true)
-                                  }}
-                                 value={babyField ? updatedValueOfDateValue: dateValue}
+                              onChange={(e) => babyDobOnChange(e)}
+                              value={field.value || birthDate ? birthDate: dateValue }  
                               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               />
                             )}
