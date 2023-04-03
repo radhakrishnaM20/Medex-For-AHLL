@@ -78,6 +78,8 @@ const BillTotal = ({
   let locatTotalPaidAfterPostBillDiscount=0
 
   useEffect(() => {
+    let isAnyItemSelectedForCancel=false
+    tableItemData?.filter((item:any)=>{if(item.status==LineItemStatus.CANCEL_REQUESTED){isAnyItemSelectedForCancel=true}})
     setTotalBillAmount((totalBillAmount)=>0)
     setTotalDueAmount((totalDueAmount)=>0)
     setTotalPaidAmount((totalPaidAmount)=>0)
@@ -431,14 +433,15 @@ const BillTotal = ({
           0);
           console.log(localTotalRefundableAmount,'coming in else 12.1')
       } else {
-        console.log(localTotalRefundableAmount,'comsing in se')
+        console.log(localTotalRefundableAmount,localTotalPaidAmount,'comsing in se')
         console.log(postBillDiscountForLineItemPercent /100,"line item cancellation calculation1")
         localTotalRefundableAmount =
           localTotalAfterDiscount -
             (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
             (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
             tableItemData?.reduce(function (accumulator: any, item: any) {
-              return item?.status === LineItemStatus.CANCEL_REQUESTED
+              return item?.status === LineItemStatus.CANCEL_REQUESTED 
+              ||( item?.status === LineItemStatus.CANCELLED && isAnyItemSelectedForCancel)
                 ? Number(accumulator) + Number(item?.totalAfterDiscount)
                 : Number(accumulator) + Number(0);
             }, 0) <
@@ -460,7 +463,7 @@ const BillTotal = ({
                 : 0) -
               (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
               tableItemData?.reduce(function (accumulator: any, item: any) {
-                return item?.status === LineItemStatus.CANCEL_REQUESTED
+                return item?.status === LineItemStatus.CANCEL_REQUESTED || item?.status === LineItemStatus.CANCEL_REQUESTED || ( item?.status === LineItemStatus.CANCELLED && isAnyItemSelectedForCancel)
                   ? item?.refundAmount? Number(accumulator)+ Number(item?.refundAmount): Number(accumulator) + Number(item?.totalAfterDiscount)- (Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100 )-
               
               
@@ -476,6 +479,53 @@ const BillTotal = ({
 
             console.log(localTotalRefundableAmount,'comsing in se....')
       }
+    }else if(apiSchemaData.status==MedexOrderStatus.PENDING){
+      console.log('coming for cancel in pending',)
+      localTotalRefundableAmount =
+      localTotalAfterDiscount -
+        (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
+        (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+        tableItemData?.reduce(function (accumulator: any, item: any) {
+          console.log(
+          ( item?.status == LineItemStatus.CANCELLED && isAnyItemSelectedForCancel),isAnyItemSelectedForCancel
+,'checking if condition working'
+          )
+          return item?.status === LineItemStatus.CANCEL_REQUESTED || ( item?.status == LineItemStatus.CANCELLED && isAnyItemSelectedForCancel)
+            ? Number(accumulator) + Number(item?.totalAfterDiscount)
+            : Number(accumulator) + Number(0);
+        }, 0) <
+        0
+        ? -(
+          (localTotalAfterDiscount
+            ? Math.round(localTotalAfterDiscount)
+            : tableItemData?.reduce(function (accumulator: any, item: any) {
+              return (33
+                // Number(accumulator) + Number(item?.totalAfterDiscount)
+              );
+            }, 0)) -
+          (apiSchemaData?.employerToPay
+            ? apiSchemaData?.employerToPay
+            : 0) -
+          (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
+          tableItemData?.reduce(function (accumulator: any, item: any) {
+            return item?.status === LineItemStatus.CANCEL_REQUESTED || ( item?.status === LineItemStatus.CANCELLED && isAnyItemSelectedForCancel)
+              ? 
+                (item?.refundAmount ? Number(accumulator)+item?.refundAmount :     (Number(accumulator) +
+                Number(item?.refundAmount)? Number(item?.refundAmount):
+                Number(item?.totalAfterDiscount) - (Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100))-
+             
+             
+               ( apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount ?  
+               apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.PERCENTAGE ? 
+               (Number(item?.totalAfterDiscount)*Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)/100)
+               : Number(item?.totalAfterDiscount)-Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
+               :0))
+          
+              : 
+              Number(accumulator) + Number(0)
+          }, 0)
+        )
+        : 0;
     } else {
       console.log('coming in else 10')
       localTotalRefundableAmount =
@@ -1067,7 +1117,7 @@ const BillTotal = ({
                 </dd>
               </div>
             ) : null}
-            {totalRefundableAmount > 0 ? (
+            {totalRefundableAmount > 0  || apiSchemaData?.refundableAmount >0 ? (
               <div className="ml-4 px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
                   Refundable Amount To Patient
@@ -1077,8 +1127,8 @@ const BillTotal = ({
                     <span className="mr-2 text-sm font-medium text-gray-500">
                       INR
                     </span>
-                      {console.log(totalRefundableAmount,'totalRefundableAmount')}
-                    {Math.round(totalRefundableAmount)}
+                      {console.log(totalRefundableAmount,apiSchemaData?.refundableAmount,'totalRefundableAmount in api ')}
+                      {apiSchemaData?.refundableAmount >0 ? Math.round(apiSchemaData?.refundableAmount) :Math.round(totalRefundableAmount) }
                   </div>
                 </dd>
               </div>
