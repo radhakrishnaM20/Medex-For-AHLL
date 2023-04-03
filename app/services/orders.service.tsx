@@ -284,10 +284,18 @@ class OrdersService {
       data
     });
   }
-  getTemplatesByTest(testId: any){
+  getTemplatesByTest(data: any){
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateAssignedToTest}?testId=${testId}`
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateAssignedToTest}`,
+      params:data
+    })
+  }
+  getTemplatesByTemplateId(data: any){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateByTemplateId}`,
+      params:data
     })
   }
 

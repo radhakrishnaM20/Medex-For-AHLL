@@ -238,12 +238,12 @@ const PatientDeposit = ({ medexUser }: any) => {
               </div>
             </div>
           ) : (
-            <div className=" mt-3 ">
+            <div className=" mt-2  ml-4 pl-2">
               {/*<p className="my-2 text-gray-500">User Don't Have A deposit. Want To Create One ?</p>*/}
               <button
                 onClick={createPatientDepositHandler}
                 type="button"
-                className="ml-2 inline-flex items-center px-3 py-3 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                className="ml-2 inline-flex items-center px-3 py-3 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
               >
                 Create Patient Deposit
               </button>

@@ -86,7 +86,56 @@ const actions = [
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
     value: "sample_transfer",
+  },
+  {
+    icon: ReceiptRefundIcon,
+    name: "Radiology Dashboard",
+    href: "/Radiology/radilogyDashboard",
+    iconForeground: "text-indigo-700",
+    iconBackground: "bg-indigo-50",
+    value: "radiologyDashboard",
+  },
+  {
+    icon: ShoppingCartIcon,
+    name: "Manage Reports",
+    href: "/Radiology/radiologyReports",
+    iconForeground: "text-sky-700",
+    iconBackground: "bg-sky-50",
+    value: "radiologyReports",
+  },
+  {
+    icon:CashIcon,
+    name: "Completed Reports",
+    href: "/Radiology/completedReports",
+    iconForeground: "text-sky-700",
+    iconBackground: "bg-sky-50",
+    value: "completedReports",
+  },
+  {
+    icon: ReceiptRefundIcon,
+    name: "Cardiology Dashboard",
+    href: "/cardiology/cardiologyDashboard",
+    iconForeground: "text-sky-700",
+    iconBackground: "bg-sky-50",
+    value: "cardiologyDashboard",
+  },
+  {
+    icon: ShoppingCartIcon,
+    name: "Manage Reports",
+    href: "/cardiology/cardiologyReports",
+    iconForeground: "text-indigo-700",
+    iconBackground: "bg-indigo-50",
+    value: "cardiologyReports",
+  },
+  {
+    icon: UserGroupIcon,
+    name: "SignOff Reports",
+    href: "/Radiology/signOffReports",
+    iconForeground: "text-sky-700",
+    iconBackground: "bg-sky-50",
+    value: "sign_off_reports",
   }
+
 ];
 
 const secondaryActions = [

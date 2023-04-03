@@ -1,6 +1,20 @@
-import React from "react";
+//@ts-nocheck
 
-function TestInfo({radiologyData}:any) {
+import React from "react";
+import { Fragment, useEffect, useState } from "react";
+import AlertMesseages from "../Billing/AlertMesseages";
+import TemplatesModal from "./TemplatesModal";
+import ordersService from "../../services/orders.service";
+import { useAppSelector } from "../../redux/hooks";
+import Loader from "../Billing/Loader";
+import { nanoid } from "nanoid";
+import blobService from "../../services/blob.service";
+import { PaperClipIcon } from "@heroicons/react/outline";
+import { MedexDiagnosisStatus, medexDiagnosisStatusDisplayName } from "../../models/MedexOrder";
+// import AddDocumentModal from "./addDocumentModal";
+
+function TestInfo({ radiologyData, templatesList, apiBody, setApiBody,
+  changeStatus, uploadedDocuments, setUploadedDocuments, setUploadedImage, uploadedImage }: any) {
   const conductionStatus = [
     "Patient Arrived",
     "Conduction completed",
@@ -8,105 +22,492 @@ function TestInfo({radiologyData}:any) {
     "Report in Progress",
     "Report Completed",
     "Validated",
+    "Complete"
   ];
+  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
+  const [loading, setLoading] = useState(false);
 
-  // const uploadDocuments = async (event: any) => {
-  //   // setLoading(true);
-  //   const file = event.target.files;
-  //   let reader = new FileReader();
-  //   reader.readAsDataURL(file[0]);
-  //   reader.onload = (e) => {
-  //     const imageData = { file: e.target?.result };
-  //     // setEmployeeDocuments(imageData);
-  //   };
-  //   const formData = new FormData();
-  //   formData.append("file", file[0]);
-  //   const photoid = nanoid();
-  //   const data = {
-  //     photoid: photoid,
-  //     thumbnailWidth: 65,
-  //     thumbnailHeight: 65,
-  //     file: formData,
-  //   };
-  //   const uploadResult = await blobService.uploadBlob(data);
-  //   const result = JSON.parse(JSON.stringify(uploadResult));
-  //   console.log(result, `blobyrll`);
-  //   setBlobUrl(result.data.data.blobUrl);
-  //   let passUrlToMedex = [
-  //     {
-  //       documentName: result?.data?.data?.extraInfo?.fileOriginalName,
-  //       url: result?.data?.data?.blobUrl,
-  //     },
-  //   ];
-  //   setPassUrlForMedex(passUrlToMedex);
+  const [templateModal, setTemplateModal] = useState(false);
+  const [templateInfo, setTemplateInfo] = useState("");
 
-  //   apiSchemaData.discountInfo.documentsForDiscount = passUrlToMedex;
-  //   setApiSchemaData(apiSchemaData);
-  //   setLoading(false);
-  // };
-  console.log(radiologyData,'radiology data in test file')
+  const [showDocumentDiv, setShowDocumentDiv] = useState(false);
+  const [showImageUpload, setShowImageUpload] = useState(false);
+
+
+  const [imgName, setImgName] = useState("");
+  const [docName, setDocName] = useState("");
+
+  console.log("showDocumentDivshowDocument", showDocumentDiv || apiBody?.reportDocuments?.length > 0)
+
+  const selectingTemplate = async (e: any) => {
+    setTemplateModal(true);
+    console.log(e.target.value, "template option");
+    setLoading(true);
+    setTemplateInfo("");
+    let filter: any = {};
+    filter["templateId"] = e.target.value;
+    filter["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    const template = await ordersService.getTemplatesByTemplateId(filter);
+    console.log(template, "templateeee");
+    setTemplateInfo(template?.data?.templates);
+
+    setLoading(false);
+  };
+  console.log(templateInfo, `templateInfo123`);
+
+
+  const uploadImg = async (event: any) => {
+    if (apiBody?.reportImages?.length > 0) {
+      uploadedImage = apiBody?.reportImages
+    }
+    setLoading(true);
+    const file = event.target.files;
+    let reader = new FileReader();
+    reader.readAsDataURL(file[0]);
+    reader.onload = (e) => {
+      const imageData = { file: e.target?.result };
+      //   setGenericDocs(imageData);
+    };
+    console.log(file[0], "fileee");
+
+    const formData = new FormData();
+    formData.append("file", file[0]); 
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
+    const uploadResult = await blobService.uploadBlob(data);
+    const result = JSON.parse(JSON.stringify(uploadResult));
+    console.log(result.data.data, `blobyrll`);
+
+    uploadedImage.push({
+      url: result?.data?.data?.blobUrl,
+      documentName: imgName ? imgName : result?.data?.data?.extraInfo?.fileOriginalName,
+    });
+
+    setImgName("")
+    setUploadedImage(uploadedImage);
+    console.log(uploadedImage, `Uploaded Img`);
+    setLoading(false);
+  };
+
+  const uploadDoc = async (event: any) => {
+
+    if (apiBody?.reportDocuments?.length > 0) {
+      uploadedDocuments = apiBody?.reportDocuments
+    }
+
+    setLoading(true);
+    const file = event.target.files;
+    let reader = new FileReader();
+    reader.readAsDataURL(file[0]);
+    reader.onload = (e) => {
+      const imageData = { file: e.target?.result };
+      //   setGenericDocs(imageData);
+    };
+    console.log(file[0], "fileee");
+
+    const formData = new FormData();
+    formData.append("file", file[0]);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
+    const uploadResult = await blobService.uploadBlob(data);
+    const result = JSON.parse(JSON.stringify(uploadResult));
+    console.log(result.data.data, `blobyrll`);
+
+    uploadedDocuments.push({
+      url: result?.data?.data?.blobUrl,
+      documentName: docName ? docName : result?.data?.data?.extraInfo?.fileOriginalName,
+    });
+
+    setDocName("");
+    setUploadedDocuments(uploadedDocuments);
+    // apiBody.uploadedDocuments.push(uploadedDocuments)
+    console.log(uploadedDocuments, `Uploaded Doc`);
+    setLoading(false);
+  };
+
+  const deleteDocs = async (uploadedFile: any) => {
+    setLoading(true);
+    console.log(uploadedFile, `uploadedFile123`);
+    let newBlobUrl = uploadedDocuments?.filter(
+      (value: any) => value.url !== uploadedFile.url
+    );
+    console.log(newBlobUrl, `newBlobUrl`);
+    setUploadedDocuments(newBlobUrl);
+    setLoading(false);
+    // apiData.supportedDocuments = newBlobUrl;
+  };
+
+  const deleteImgs = async (uploadedFile: any) => {
+    setLoading(true);
+    console.log(uploadedFile, `uploadedFile123`);
+    let newBlobUrl = uploadedImage?.filter(
+      (value: any) => value.url !== uploadedFile.url
+    );
+    console.log(newBlobUrl, `newBlobUrl`);
+    setUploadedImage(newBlobUrl);
+    setLoading(false);
+    // apiData.supportedDocuments = newBlobUrl;
+  };
+
+  const imgNames = (e: any) => {
+    setImgName(e.target.value);
+  };
+
+  const docNames = (e: any) => {
+    setDocName(e.target.value);
+  };
+
+  const editPreview = () => {
+    setTemplateModal(true);
+    setLoading(true);
+    setTemplateInfo(apiBody?.templateInfo?.templateContent);
+    setLoading(false);
+  };
+
+  const showDocHandler = () => {
+    setShowDocumentDiv(true);
+  };
   return (
-    <div>
-      <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
-        <div className="py-2  sm:px-6 lg:px-8">
-          <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
+    <div className="pt-4">
+      <h1 className="font-bold px-6 py-3 text-left text-xs text-black uppercase tracking-wider">
+        Test Info
+      </h1>
+      <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12 ">
+        <div className="py-2 align-middle sm:px-6 lg:px-8">
+          <div className=" border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="w-full p-2 m-1 divide-gray-200">
-              <thead className="w-full  bg-blue-100 text-left ">
-                <th className="pl-3">Test</th>
-                <th>Conduction Status</th>
-                <th>Result</th>
+              <thead className="w-full bg-gray-100">
+                <tr className="">
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    S.No
+                  </th>
+
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    Test
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    Conduction Status
+                  </th>
+
+                </tr>
               </thead>
               <tbody className="bg-onPrimary divide-y divide-gray-200">
-                <tr className="">
+                <tr>
                   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {radiologyData?.sku?.itemName}
+                    1
+                  </td>
+
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {radiologyData?.testName}
                     <div className="mt-1">
-                      <a className="text-blue-500 cursor-pointer">
+                      <a
+                        className="text-blue-500 underline cursor-pointer"
+                        onClick={() => showDocHandler()}
+                      >
                         Add Document
+                      </a>{" "}
+                      |{" "}
+                      <a
+                        className="text-blue-500 underline cursor-pointer"
+                        onClick={() => setShowImageUpload(true)}
+                      >
+                        Add Image
                       </a>
-                      |<a className="text-blue-500 cursor-pointer">Add Image</a>
                     </div>
                   </td>
-                  <td>
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     <select
                       name=""
                       id=""
-                      className="z-10 cursor-pointer  bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
+                      className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
+                      defaultValue={apiBody?.status}
+                      value = {apiBody?.status}
+                      onChange={(e) => changeStatus(e.target.value)}
                     >
-                      <option value=""  hidden>
-                        Select
+                      <option value={apiBody?.status} hidden>
+                        {apiBody?.status}
                       </option>
-                      {conductionStatus?.map((status:any)=>
-                         <option >
-                         {status}
-                       </option>
-                      )}
+                      {conductionStatus?.map((status: any) => (
+                        <option value={status}>{medexDiagnosisStatusDisplayName(status)}</option>
+                      ))}
                     </select>
                   </td>
-                </tr>
-                <tr>
-                  <td></td>
-                  <td></td>
-                  <td>
-                    <select
-                      name=""
-                      id=""
-                      className="z-10 cursor-pointer  bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
-                    >
-                      <option value="" hidden>
-                        Select Template
-                      </option>
-                      <option value="">1</option>
-                      <option value="">2</option>
-                      <option value="">3</option>
-                    </select>
-                  </td>
+
+
                 </tr>
               </tbody>
             </table>
           </div>
+
+          {/* <div className="relative p-4 right-0 border-b border-gray-200"> */}
+          <div className="flex justify-end  p-4 border-b border-gray-200">
+            {console.log(apiBody?.templateInfo?.templateContent, `apiBody?.templateInfo?.templateContent`)}
+            {apiBody?.templateInfo?.templateContent ? (
+              <div className="px-16 mt-4 ">
+                <button onClick={editPreview}>
+                  <a className="text-blue-500 underline cursor-pointer">{apiBody?.templateInfo?.templateName}</a></button>
+              </div>
+            ) : null}
+
+           
+
+              <div>
+                <select
+                  name=""
+                  id=""
+                  className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-48 dark:bg-gray-700"
+                  onChange={(e) => selectingTemplate(e)}
+                >
+                  <option value="Select Template" hidden>
+                    Select Template
+                  </option>
+                  {/* <option>Select Template </option> */}
+
+                  {templatesList?.templateInfo?.map((list: any) => (
+                    <option value={list?.templateId}>{list?.templateName}</option>
+                  ))}
+                </select>
+              </div>
+            
+
+
+
+          </div>
         </div>
+        {showDocumentDiv ? (
+          <div className="flex  col-span-4 relative p-4 border-b border-gray-200">
+            <div className="px-2">
+              <input
+                onChange={(e) => docNames(e)}
+                value={docName}
+                type="text"
+                name="File Name"
+                placeholder="Enter File Name"
+                className="max-w-lg ml-4 pl-2 block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
+              />
+            </div>
+
+            <div className="col-span-6 sm:col-span-3 lg:ml-[5rem]">
+              {
+                <label className=" pl-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                  <svg
+                    className=" h-6"
+                    fill="currentColor"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                  >
+                    <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                  </svg>
+                  <span className="pl-2 pt-1 text-xs">Upload Documents</span>
+                  <input
+                    type="file"
+                    className="hidden"
+                    onChange={(e) => uploadDoc(e)}
+                  />
+                </label>
+              }
+
+              <div className="sm:col-span-2 py-4">
+                {uploadedDocuments?.length > 0 || apiBody?.reportDocuments?.length > 0 
+                  ? uploadedDocuments?.map((docs: any) => (
+                    <div>
+                      <div className="flex">
+                        <div className="flex py-2">
+                          <PaperClipIcon
+                            className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                            aria-hidden="true"
+                          />
+                          <a
+                            href={docs?.url}
+                            className="underline text-blue-800"
+                            target="_blank"
+                          >
+                            {docs?.documentName}
+                          </a>
+                        </div>
+                        <button
+                          onClick={(e) => deleteDocs(docs)}
+                          style={{
+                            pointerEvents: "initial",
+                          }}
+                        >
+                          <a href="#">
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-6 w-6 fill-error"
+                              viewBox="0 0 20 20"
+                            >
+                              <path
+                                fillRule="evenodd"
+                                d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                clipRule="evenodd"
+                              />
+                            </svg>
+                          </a>
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                  : null}
+              </div>
+            </div>
+
+            <div>
+              <button
+                type="button"
+                className="bg-white rounded-md p-2 inline-flex items-center justify-center text-gray-400 hover:text-gray-500"
+                onClick={() => setShowDocumentDiv(false)}
+              >
+                <span className="sr-only">Close menu</span>
+                <svg
+                  className="h-6 w-6"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>{" "}
+            </div>
+          </div>
+        ) : null}
+        {showImageUpload ? (
+          <div className="flex col-span-4 relative p-4 border-b border-gray-200">
+            <div className="px-2">
+              <input
+                onChange={(e) => imgNames(e)}
+                type="text"
+                name="File Name"
+                value={imgName}
+                placeholder="Enter File Name"
+                className="max-w-lg ml-4 pl-2 block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
+              />
+            </div>
+            <div className="px-2 col-span-6 sm:col-span-3 lg:ml-[5rem]">
+              {
+                <label className="pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                  <svg
+                    className=" h-6"
+                    fill="currentColor"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                  >
+                    <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                  </svg>
+                  <span className="pl-2 pt-1 text-xs">Upload Images</span>
+                  <input
+                    type="file"
+                    className="hidden"
+                    onChange={(e) => uploadImg(e)}
+                  />
+                </label>
+              }
+
+              <div className="sm:col-span-2 py-4">
+                {uploadedImage?.length > 0 || apiBody?.reportImages?.length > 0
+                  ? uploadedImage?.map((docs: any) => (
+                    <div className="flex py-2">
+                      <PaperClipIcon
+                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                        aria-hidden="true"
+                      />
+                      <a
+                        href={docs?.url}
+                        className="underline text-blue-800"
+                        target="_blank"
+                      >
+                        {docs?.documentName}
+                      </a>
+                      <button
+                        onClick={(e) => deleteImgs(docs)}
+                        style={{
+                          pointerEvents: "initial",
+                        }}
+                      >
+                        <a href="#">
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-6 w-6 fill-error"
+                            viewBox="0 0 20 20"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        </a>
+                      </button>
+                    </div>
+                  ))
+                  : null}
+              </div>
+            </div>
+
+
+
+            <div>
+              <button
+                type="button"
+                className="bg-white rounded-md p-2 inline-flex items-center justify-center text-gray-400 hover:text-gray-500"
+                onClick={() => setShowImageUpload(false)}
+              >
+                <span className="sr-only">Close menu</span>
+                <svg
+                  className="h-6 w-6"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>{" "}
+            </div>
+          </div>
+        ) : null}
       </div>
+
+      <TemplatesModal
+        open={templateModal}
+        setOpen={setTemplateModal}
+        templateInfo={templateInfo}
+        apiBody={apiBody}
+        setApiBody={setApiBody}
+        loading={loading}
+      ></TemplatesModal>
     </div>
   );
 }

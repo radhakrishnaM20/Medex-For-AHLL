@@ -78,7 +78,6 @@ const ItemsList = ({
             data.netValue = data?.price;
             data.totalAfterDiscount =
               data?.netValue - data?.sponsorshipAmount;
-            
           }
         
           data.taxAmount = taxAmount;

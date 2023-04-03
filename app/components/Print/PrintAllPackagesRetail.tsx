@@ -192,6 +192,31 @@ const PrintAllPackagesRetail = () => {
                   </div>
                 </div>
               </div>
+              <div className="flex justify-between mt-10">
+                <div>
+                  {ordersData?.lineItems?.map((item: any, index: number) => (
+                    <>
+                      <div className="flex">
+                        <div className="font-serif font-semibold text-xs">
+                          Package Name :
+                        </div>
+                        <div className="text-xs capitalize font-serif">
+                          {item?.itemName ? item?.itemName : "--"}
+                        </div>
+                      </div>
+                    </>
+                  ))}
+                </div>
+                <div>
+                  {ordersData?.lineItems?.map((item: any, index: number) => (
+                    <div key={index}>
+                      {item?.inclusions?.length == 0
+                        ? <div className="text-xs font-serif lg:mr-6">No Inclusions Available</div>
+                        : ""}
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
             <div>
               <div className="flex pl-4">
@@ -207,155 +232,49 @@ const PrintAllPackagesRetail = () => {
                 <div></div>
               </div>
               <div className="lg:mt-16 sm:mt-24">
-              <div className="flex pl-4">
-                <div className="font-serif font-semibold text-xs">OP No :</div>
-                <div className="text-xs font-serif">
-                  {ordersData?.customerInfo?.opNumer
-                    ? ordersData?.customerInfo?.opNumer
-                    : "--"}
+                <div className="flex pl-4">
+                  <div className="font-serif font-semibold text-xs">
+                    OP No :
+                  </div>
+                  <div className="text-xs font-serif">
+                    {ordersData?.customerInfo?.opNumer
+                      ? ordersData?.customerInfo?.opNumer
+                      : "--"}
+                  </div>
                 </div>
-              </div>
-              <div className="flex pl-4">
-                <div className="font-serif font-semibold text-xs">Bill No :</div>
-                <div className="text-xs font-ser if">
-                  {invoiceData?.invoiceDisplayId
-                    ? invoiceData?.invoiceDisplayId
-                    : "--"}
+                <div className="flex pl-4">
+                  <div className="font-serif font-semibold text-xs">
+                    Bill No :
+                  </div>
+                  <div className="text-xs font-ser if">
+                    {invoiceData?.invoiceDisplayId
+                      ? invoiceData?.invoiceDisplayId
+                      : "--"}
+                  </div>
                 </div>
-              </div>
-              <div className="flex pl-4">
-                <div className="font-serif font-semibold text-xs">Date :</div>
-                <div className="text-xs font-serif">
-                  {ordersData?.openInfo?.openedAt
-                    ? moment
-                        .unix(ordersData?.openInfo?.openedAt)
-                        .format(" MMM Do, YYYY, h:mm A")
-                    : "--"}
+                <div className="flex pl-4">
+                  <div className="font-serif font-semibold text-xs">Date :</div>
+                  <div className="text-xs font-serif">
+                    {ordersData?.openInfo?.openedAt
+                      ? moment
+                          .unix(ordersData?.openInfo?.openedAt)
+                          .format(" MMM Do, YYYY, h:mm A")
+                      : "--"}
+                  </div>
                 </div>
-              </div>
               </div>
             </div>
           </div>
-          {/* <div className="flex justify-between">
-            <div className="flex gap-2">
-              <div className="">
-                <div className="font-semibold text-xs font-serif">Name</div>
-
-                <div className="font-serif font-semibold text-xs">Address</div>
-
-                <div className="font-serif font-semibold text-xs">plan</div>
-              </div>
-              <div className="">
-                <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs">:</div>
-              </div>
-              <div>
-                <div className="text-xs capitalize font-serif">
-                  {console.log(ordersData, "fullName")}
-                  {ordersData?.customerInfo?.fullName
-                    ? ordersData?.customerInfo?.fullName
-                    : "--"}
-                </div>
-                <div className="text-xs capitalize font-serif">
-                  {ordersData?.customerInfo?.address
-                    ? ordersData?.customerInfo?.address
-                    : "--"}
-                </div>
-                <div className="text-xs capitalize font-serif">
-                  {ordersData?.agreementInfo?.agreementName
-                    ? ordersData?.agreementInfo?.agreementName
-                    : "--"}
-                </div>
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <div>
-                <div className="font-serif font-semibold text-xs">Age</div>
-                <div className="font-serif font-semibold text-xs">sex</div>
-              </div>
-              <div>
-                <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs">:</div>
-              </div>
-              <div>
-                <div className="text-xs font-serif">
-                  {getAgeFromEpoch(
-                    dateNew(ordersData?.customerInfo?.dobInEpoch)
-                  )
-                    ? getAgeFromEpoch(
-                        dateNew(ordersData?.customerInfo?.dobInEpoch)
-                      )
-                    : "--"}
-                </div>
-                <div className="text-xs font-serif">
-                  {ordersData?.customerInfo?.gender
-                    ? ordersData?.customerInfo?.gender
-                    : "--"}
-                </div>
-              </div>
-            </div>
-            <div className="border-r-2 border-onSecondary"></div>
-            <div className="flex gap-2">
-              <div className="">
-                <div className="font-semibold text-xs font-serif">UHID</div>
-                <div className="flex-col p-0">
-                  <div className=" h-4 w-4  scale-50  ">
-                    <Barcode
-                      options={"height:30px"}
-                      value={ordersData?.customerInfo?.appUserDisplayId}
-                    />
-                  </div>
-                </div>
-
-                <div className="font-serif font-semibold text-xs">OP No.</div>
-
-                <div className="font-serif font-semibold text-xs">Bill No.</div>
-                <div className="font-serif font-semibold text-xs">Date</div>
-              </div>
-              <div className="">
-                <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs">:</div>
-                <div className="font-serif font-semibold text-xs">:</div>
-              </div>
-              <div>
-                <div className="text-xs font-serif">
-                  {ordersData?.customerInfo?.appUserDisplayId
-                    ? ordersData?.customerInfo?.appUserDisplayId
-                    : "--"}
-                </div>
-
-                <div className="text-xs font-serif">
-                  {ordersData?.customerInfo?.opNumer
-                    ? ordersData?.customerInfo?.opNumer
-                    : "--"}
-                </div>
-                <div className="text-xs font-ser if">
-                  {invoiceData?.invoiceDisplayId
-                    ? invoiceData?.invoiceDisplayId
-                    : "--"}
-                </div>
-                <div className="text-xs font-serif">
-                  {ordersData?.openInfo?.openedAt
-                    ? moment
-                        .unix(ordersData?.openInfo?.openedAt)
-                        .format(" MMM Do, YYYY, h:mm A")
-                    : "--"}
-                </div>
-              </div>
-            </div>
-          </div> */}
           {ordersData?.lineItems?.map((item: any, index: number) => (
             <div key={index}>
-              <div className="flex -mt-4 mb-2">
+              {/* <div className="flex -mt-4 mb-2">
                 <div className="font-serif font-semibold text-xs">
                   Package Name :
                 </div>
                 <div className="text-xs capitalize font-serif">
                   {item?.itemName ? item?.itemName : "--"}
                 </div>
-              </div>
+              </div> */}
 
               {item?.inclusions?.length ? (
                 <table className="w-full">
@@ -395,7 +314,7 @@ const PrintAllPackagesRetail = () => {
                   </tbody>
                 </table>
               ) : (
-                "No Inclusions Availble"
+                ""
               )}
             </div>
           ))}

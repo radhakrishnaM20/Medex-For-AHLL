@@ -156,6 +156,49 @@ const navigation = [
     current: false,
     value: "sample_transfer",
   },
+  {
+    name: "Radiology Dashboard",
+    href: "/Radiology/radilogyDashboard",
+    icon: ReceiptRefundIcon,
+    current: false,
+    value: "radiologyDashboard",
+  },
+  {
+    name: "Manage Reports",
+    href: "/Radiology/radiologyReports",
+    icon: ShoppingCartIcon,
+    current: false,
+    value: "radiologyReports",
+  },
+  {
+    name: "Cardiology Dashboard",
+    href: "/cardiology/cardiologyDashboard",
+    icon: ReceiptRefundIcon,
+    current: false,
+    value: "cardiologyDashboard",
+  },
+  {
+    name: "Manage Reports",
+    href: "/cardiology/cardiologyReports",
+    icon: ShoppingCartIcon,
+    current: false,
+    value: "cardiologyReports",
+  },
+
+  {
+    name:"SignOff Reports",
+    href:"/Radiology/signOffReports",
+    icon: UserGroupIcon,
+    current:false,
+    value:"sign_off_reports",
+  },
+  {
+    name:"Completed Reports",
+    href:"/Radiology/completedReports",
+    icon: CashIcon,
+    current:false,
+    value:"completedReports",
+  },
   // {
   //   name: "Reports",
   //   href: "/reports/ahllservicetypereports",
@@ -234,7 +277,7 @@ function MedeXAppShell({
       PREFERENCE_TYPES.AHLL_APP_SCOPES
     );
     const scopesFromPreference = getAppScopes?.preferenceInfo?.appScopes;
-    console.log(scopesFromPreference, navigation, "app scopes from preference");
+    console.log(scopesFromPreference, "app scopes from preference");
     const scopesToDisplay: any = [];
     navigation.map((allScopes) => {
       scopesFromPreference?.map((preferenceScopes: any) => {
@@ -767,13 +810,13 @@ function MedeXAppShell({
                       {/* <label htmlFor="search-field" className="sr-only">
                         Search for Customer by Mobile Number Or UHID
                       </label> */}
-                      <div className="relative w-1/2 text-gray-400 focus-within:text-gray-600">
+                      <div className="relative lg:w-1/2 text-gray-400 focus-within:text-gray-600 lg:-ml-5">
                         <div className="absolute inset-y-0 left-0 flex items-center pointer-events-none">
                           <SearchIcon className="h-5 w-5" aria-hidden="true" />
                         </div>
                         <button
                           id="search-field"
-                          className="block w-full h-full pl-6 pr-3 py-2 border-transparent text-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-0 focus:border-transparent sm:text-sm"
+                          className="block w-full h-full lg:pl-6 lg:pr-3 py-2 border-transparent text-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-0 focus:border-transparent sm:text-sm"
                           // placeholder="Search for Customer by Mobile Number or UHID"
                           // type="search"
                           name="search"
@@ -798,13 +841,13 @@ function MedeXAppShell({
               </div>
             </div>
 
-            <main className="flex-1 w-full">{children}</main>
+            <main className="flex-1 w-full overflow-y-scroll scrollbar-hide h-screen">{children}</main>
           </Popover>
         </div>
       </div>
     </div>
   ) : (
-    <main className="w-full flex-1">{children}</main>
+    <main className="flex-1 w-full overflow-y-scroll scrollbar-hide h-screen">{children}</main>
   );
 }
 

@@ -82,9 +82,10 @@ export const MapTemplates = () => {
 
   const selectedTestHandler = async (tests: any) => {
     setTestId({ ...testId, testId: tests?.skuId, testName: tests?.skuName });
-
+    let filter: any = {}
+    filter['testId'] = tests?.skuId
     const assignedTemplates = await ordersService.getTemplatesByTest(
-      tests?.skuId
+
     );
 
     console.log(
@@ -225,9 +226,16 @@ export const MapTemplates = () => {
     setLoading(false);
   };
 
-  // const deleteTestHandler = (test: any) => {
+  const deleteTestHandler = (test, idx) => {
+    // console.log("testtest", test)
 
-  // }
+    selectedTemplates?.splice(idx, 1);
+    
+    setSelectedTemplates([...selectedTemplates]);
+    // console.log("delete check", selectedTemplates, template);
+   
+    // console.log("updatedListupdatedList", selectedTemplates)
+  }
 
   console.log("deleted temps", selectedTemplates, loading);
 
@@ -241,8 +249,8 @@ export const MapTemplates = () => {
       );
       if (!showAlert?.length) {
         setAlertMessage("Add templates for all the tests");
-              setShowAlert(true);
-              } else {
+        setShowAlert(true);
+      } else {
         ordersService
           .assignTemplatesToTest({ templateToTest: selectedTemplates })
           .then((res) => {
@@ -274,7 +282,7 @@ export const MapTemplates = () => {
           <select
             onChange={(e) => serviceTypeHandler(e)}
             className="max-w-lg h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-            // value={departmentName}
+          // value={departmentName}
           >
             {" "}
             <option value="none">Select Department</option>
@@ -412,11 +420,11 @@ export const MapTemplates = () => {
                       </div>
                     ))}
                   </td>
-                  {/* <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
+                  <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
                     <div
                       className="space-x-3 space-y-3 flex justify-center"
                       onClick={(template: any) =>
-                        deleteTestHandler(items)
+                        deleteTestHandler(items, idx)
                       }
                     >
                       <div
@@ -445,7 +453,7 @@ export const MapTemplates = () => {
                         </a>
                       </div>
                     </div>
-                  </td> */}
+                  </td>
                 </tr>
               ))
             ) : (

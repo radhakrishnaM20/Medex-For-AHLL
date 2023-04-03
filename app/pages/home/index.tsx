@@ -31,7 +31,7 @@ const announcements = [
 const HomePage = () => {
     return (
         <>
-            <div className="bg-background h-full overflow-hidden">
+            <div className="bg-background h-screen overflow-y-scroll scrollbar-hide">
                 <main className="pb-8">
                     {/* Welcome panel */}
                     <WelcomePanel/>

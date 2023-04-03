@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unknown-property */
 /* eslint-disable react/no-unescaped-entities */
 //@ts-noCheck
 import { useEffect, useState } from "react";
@@ -38,6 +39,7 @@ import * as fs from 'fs';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import { title } from "process";
+import { timeStamp } from "console";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -195,6 +197,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [showIdentificationNumber, setShowIdentificationNumber] =
     useState(true);
   const [deleteSponsor, setDeleteSponsor] = useState(false)
+  const [isComingFromEditAsBaby,setIsComingFromEditAsBaby]=useState(false)
+
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
 
   let personalInfo;
@@ -628,6 +632,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   function onSubmit(e: any) {
+
+    const dateString = generalDetails?.dob;
+    const formatString = 'DD/MM/YYYY';
+    const timestamp = moment.utc(dateString, formatString).valueOf() /1000;
+    console.log(timestamp,generalDetails?.dob ,'tempDobInEpoch')
+
     let fdeFeedback = []
     let consentFormUrl = []
     if (!validateIdentificationNumber) {
@@ -780,10 +790,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       ageDay: ageDay,
       ageMonth: ageMonth,
       ageYear: ageYear,
-      dobInEpoch: e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch,
+      dobInEpoch: generalDetails?.dobInEpoch ? generalDetails?.dobInEpoch:timestamp ? timestamp: e.dobInEpoch,
+      ahllDobInEpoch: generalDetails?.dobInEpoch ? generalDetails?.dobInEpoch:timestamp ? timestamp: e.dobInEpoch,
       gender: userGender,
       email: e.emailId,
-      dob: e.dob,
+      dob: generalDetails?.dob?generalDetails?.dob:  e.dob,
       bloodGroup: e.bloodGroup,
       WorkSector: e.WorkSector,
       citizenship: "Indian",
@@ -888,7 +899,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //post api call
     postApiCallForRegistration(schemaPassing);
   }
-
   console.log(docsUrlForInternationalCustomerType, 'docsUrlForInternationalCustomerType')
 
   function addressHide(e: any) {
@@ -919,6 +929,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     babyOf: "",
     age: ageYear,
     dobInEpoch: "",
+    ahllDobInEpoch:"",
     gender: "",
     dob: "",
     bloodGroup: "",
@@ -1276,11 +1287,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   // };
   //}
 
+
   const getDetailsByUhid = async (uhid: any) => {
     const patient = await usersService.getUserByUHID(uhid);
-
+    console.log(patient?.appUserInfo?.title,'data by uhid')
     setPrismUHID(uhid);
     setSchemaData(patient);
+    if(patient?.appUserInfo?.title=="Baby"){
+      setIsComingFromEditAsBaby(true)
+    }
     if (
       patient?.appUserInfo?.title == "Mr" ||
       patient?.appUserInfo?.title == "Master"
@@ -1305,6 +1320,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     else{
       setShowIdentificationNumber(false);
     }
+
 
     getRegisteredData(patient);
   };
@@ -1464,7 +1480,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           editStatus === "true" ? schemaData?.appUserInfo?.lastName : null,
         gender: editStatus === "true" ? schemaData?.appUserInfo?.gender : null,
         dobInEpoch:
-          editStatus === "true" ? schemaData.appUserInfo.dobInEpoch : null,
+          editStatus === "true" ? schemaData.appUserInfo.ahllDobInEpoch ? schemaData.appUserInfo.ahllDobInEpoch : schemaData.appUserInfo.dobInEpoch : null,
+          ahllDobInEpoch:
+          editStatus === "true" ? schemaData.appUserInfo.ahllDobInEpoch : null,
         age: editStatus === "true" ? schemaData?.appUserInfo?.age : null,
         ageDay :editStatus === "true" ? schemaData?.appUserInfo?.ageDay : null,
         ageMonth: editStatus === "true" ? schemaData?.appUserInfo?.ageMonth : null,
@@ -1674,11 +1692,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   var toSet = false;
   if (editStatus === "true" && toSet == false) {
+    console.log('date value setting here 1', schemaData?.appUserInfo?.ahllDobInEpoch )
     dateValue = dateNewc(
+      schemaData?.appUserInfo?.ahllDobInEpoch ?   moment(schemaData?.appUserInfo?.ahllDobInEpoch * 1000).unix():
       moment(schemaData?.appUserInfo?.dobInEpoch * 1000).unix()
     );
   } else {
-    dateValue = dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix());
+    console.log('date value setting here 2')
+    dateValue = generalDetails?.ahllDobInEpoch ? dateNewr(moment(generalDetails?.ahllDobInEpoch * 1000).unix()):
+    dateNewr(moment(generalDetails?.dobInEpoch * 1000).unix());
   }
 
 
@@ -1773,7 +1795,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       // setDateVisible(DeathDateTime)
       let newDate = moment.unix(DeathDateTime).format("DD/MM/YYYY")
       console.log("DeathDate", newDate)
-
       if (nowEpoch < DeathDateTime) {
 
         var now = new Date();
@@ -1784,9 +1805,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         var currentDay = now.getDate();
         console.log("currD", currentDay)
 
-        setAgeYear(currentYear)
-        setAgeMonth(currentMonth)
-        setAgeDay(currentDay);
+        setAgeYear(()=>currentYear)
+        setAgeMonth(()=>currentMonth)
+        setAgeDay(()=>currentDay);
         setTitleDatavalue("Future dates are not allowed");
         setOpen(true);
       }
@@ -1915,17 +1936,27 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAgeMonth(ageMonth)
       setAgeDay(ageDay)
     }
-    setGeneralDetails({
-      ...generalDetails,
-      dob: moment(new Date()).format('DD-MM-YYYY'),
-      dobInEpoch: moment(
-        moment(new Date()).format('DD-MM-YYYY')
-      ).unix(),
-    })
-    const date = dateNewc(
-      moment(generalDetails?.dobInEpoch * 1000).unix()
-    );
-    dateValue = moment(date).format('DD-MM-YYYY');
+    if(!isComingFromEditAsBaby){
+      setGeneralDetails({
+        ...generalDetails,
+        dob: moment(new Date()).format('DD-MM-YYYY'),
+        dobInEpoch: moment(
+          moment(new Date()).format('DD-MM-YYYY')
+        ).unix(),
+        ahllDobInEpoch: moment(
+          moment(new Date()).format('DD-MM-YYYY')
+        ).unix(),
+      })
+      const date = generalDetails?.ahllDobInEpoch ? 
+      dateNewc(
+        moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+      ):
+      dateNewc(
+        moment(generalDetails?.dobInEpoch * 1000).unix()
+      );
+      console.log('date value setting here 3')
+      dateValue = moment(date).format('DD-MM-YYYY');
+    }
     if (e?.target?.value == "Baby") {
       setBabyField(true);
       return;
@@ -2346,10 +2377,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         dobInEpoch: moment(
           moment(new Date()).format('DD-MM-YYYY')
         ).unix(),
+        ahllDobInEpoch: moment(
+          moment(new Date()).format('DD-MM-YYYY')
+        ).unix(),
       })
-      const date = dateNewc(
+      const date =generalDetails?.ahllDobInEpoch ? 
+      dateNewc(
+        moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+      ):
+      dateNewc(
         moment(generalDetails?.dobInEpoch * 1000).unix()
       );
+      console.log('date value setting here 4')
       dateValue = moment(date).format('DD-MM-YYYY');
     }
   }
@@ -2379,9 +2418,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log("inside  calculateDOB")
     birthDate = moment().subtract(ageYear, 'years').subtract(ageMonth, 'month').subtract(ageDay, 'days')
     setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix() });
-    const date = dateNewc(
+    const date =
+    generalDetails?.ahllDobInEpoch? dateNewc(
+      moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+    ):
+    dateNewc(
       moment(generalDetails?.dobInEpoch * 1000).unix()
     );
+    console.log('date value setting here 4')
     dateValue = moment(date).format('DD-MM-YYYY');
     // setNewDateSelected(false)
 
@@ -2392,9 +2436,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log("inside  calculateDOB")
     birthDate = moment().subtract(year, 'years').subtract(month, 'month').subtract(day, 'days')
     setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix() });
-    const date = dateNewc(
+    const date = generalDetails?.ahllDobInEpoch? dateNewc(
+      moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+    ):
+    dateNewc(
       moment(generalDetails?.dobInEpoch * 1000).unix()
     );
+    console.log('date value setting here 5')
     dateValue = moment(date).format('DD-MM-YYYY');
     // setNewDateSelected(false)
 
@@ -2558,10 +2606,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         dobInEpoch: moment(
           moment(new Date()).format('DD-MM-YYYY')
         ).unix(),
+        ahllDobInEpoch: moment(
+          moment(new Date()).format('DD-MM-YYYY')
+        ).unix(),
       })
-      const date = dateNewc(
+      const date = generalDetails?.ahllDobInEpoch ? 
+      dateNewc(
+        moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+      ):
+      dateNewc(
         moment(generalDetails?.dobInEpoch * 1000).unix()
       );
+    console.log('date value setting here 6')
       dateValue = moment(date).format('DD-MM-YYYY');
     }
 
@@ -2611,9 +2667,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           moment(new Date()).format('DD-MM-YYYY')
         ).unix(),
       })
-      const date = dateNewc(
+      const date =generalDetails?.ahllDobInEpoch ? 
+       dateNewc(
+        moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+      ):
+       dateNewc(
         moment(generalDetails?.dobInEpoch * 1000).unix()
       );
+    console.log('date value setting here 7')
       dateValue = moment(date).format('DD-MM-YYYY');
     }
   }
@@ -2668,10 +2729,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         dobInEpoch: moment(
           moment(new Date()).format('DD-MM-YYYY')
         ).unix(),
+        ahllDobInEpoch:moment(
+          moment(new Date()).format('DD-MM-YYYY')
+        ).unix(),
       })
-      const date = dateNewc(
+      const date =generalDetails?.ahllDobInEpoch? 
+
+       dateNewc(
+        moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+      ):
+       dateNewc(
         moment(generalDetails?.dobInEpoch * 1000).unix()
       );
+    console.log('date value setting here 8')
       dateValue = moment(date).format('DD-MM-YYYY');
     }
   }
@@ -2724,10 +2794,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         dobInEpoch: moment(
           moment(new Date()).format('DD-MM-YYYY')
         ).unix(),
+        ahllDobInEpoch: moment(
+          moment(new Date()).format('DD-MM-YYYY')
+        ).unix(),
       })
-      const date = dateNewc(
+      const date = generalDetails?.ahllDobInEpoch?
+      dateNewc(
+        moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+      ):
+      dateNewc(
         moment(generalDetails?.dobInEpoch * 1000).unix()
       );
+    console.log('date value setting here 9')
       dateValue = moment(date).format('DD-MM-YYYY');
     }
   }
@@ -2845,7 +2923,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // setSchemaData(tempSchemaData);
   }
 
-
   return (
     <>
       <PatientConsentFormModal
@@ -2920,7 +2997,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   ) : null}
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                     {/* title */}
-                    {babyField ? (
+                    {babyField || isComingFromEditAsBaby ? (
 
 
                       <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -2941,7 +3018,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             >
                               <option hidden>Select</option>
                               {salutionsTitles?.map((title: any, idx: any) => (
-                                <option key={idx} value={title} className="ml-4">
+                                <option key={idx} value={title} style={{marginLeft: "20px"}}>
                                   {title}
                                 </option>
                               ))}
@@ -2981,7 +3058,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 >
                                   <option hidden>Select</option>
                                   {salutionsTitles?.map((title: any, idx: any) => (
-                                    <option key={idx} value={title} className="ml-4">
+                                    <option key={idx} value={title} style={{marginLeft: "20px"}}>
                                       {title}
                                     </option>
                                   ))}
@@ -3017,7 +3094,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 >
                                   <option hidden>Select</option>
                                   {salutionsTitles?.map((title: any, idx: any) => (
-                                    <option key={idx} value={title} className="ml-4">
+                                    <option key={idx} value={title} style={{marginLeft: "20px"}}>
                                       {title}
                                     </option>
                                   ))}
@@ -3054,7 +3131,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       //       >
                       //         <option hidden>Select</option>
                       //         {salutionsTitles?.map((title: any, idx: any) => (
-                      //           <option key={idx} value={title} className="ml-4">
+                      //           <option key={idx} value={title} style={{marginLeft: "20px"}}>
                       //             {title}
                       //           </option>
                       //         ))}
@@ -3283,7 +3360,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               type="text"
                               name="babyOf"
                               pattern="[A-Za-z\\s]*"
-                              maxlength="50"
+                              maxLength="50"
                               disabled={disabled}
                               onChangeCapture={(e) => BabyNameValidation(e)}
                               id="babyOf"
@@ -3318,7 +3395,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 type="text"
                                 name="babyOf"
                                 pattern="^[a-zA-Z' ]*$"
-                                maxlength="50"
+                                maxLength="50"
                                 disabled={disabled}
                                 onChangeCapture={(e) => BabyNameValidation(e)}
                                 id="babyOf"
@@ -3359,7 +3436,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   {...field}
                                   type="text"
                                   name="firstName"
-                                  maxlength="50"
+                                  maxLength="50"
                                   disabled={disabled}
                                   pattern="^[a-zA-Z' ]*$"
                                   onChangeCapture={(e) => FNameValidation(e)}
@@ -3390,7 +3467,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   {...field}
                                   type="text"
                                   name="firstName"
-                                  maxlength="50"
+                                  maxLength="50"
                                   pattern="^[a-zA-Z' ]*$"
                                   onChangeCapture={(e) => FNameValidation(e)}
                                   onInput={(e) => getPatientName(e)}
@@ -3512,7 +3589,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   type="text"
                                   name="middleName"
                                   pattern="^[a-zA-Z' ]*$"
-                                  maxlength="50"
+                                  maxLength="50"
                                   id="middleName"
                                   disabled={disabled}
                                   onChangeCapture={(e) => MNameValidation(e)}
@@ -3552,7 +3629,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   name="middleName"
                                   // disabled={disabled}
                                   pattern="^[a-zA-Z' ]*$"
-                                  maxlength="50"
+                                  maxLength="50"
                                   id="middleName"
                                   onChangeCapture={(e) => MNameValidation(e)}
                                   onInput={(e) => getMiddlename(e)}
@@ -3595,7 +3672,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   type="text"
                                   name="middleName"
                                   pattern="^[a-zA-Z' ]*$"
-                                  maxlength="50"
+                                  maxLength="50"
                                   id="middleName"
                                   disabled={disabled}
                                   onChangeCapture={(e) => MNameValidation(e)}
@@ -3634,7 +3711,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   type="text"
                                   name="middleName"
                                   pattern="^[a-zA-Z' ]*$"
-                                  maxlength="50"
+                                  maxLength="50"
                                   id="middleName"
                                   // disabled={disabled}
                                   onChangeCapture={(e) => MNameValidation(e)}
@@ -3677,7 +3754,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   {...field}
                                   type="text"
                                   pattern="^[a-zA-Z' ]*$"
-                                  maxlength="50"
+                                  maxLength="50"
                                   name="lastName"
                                   id="lastName"
                                   disabled={disabled}
@@ -3708,7 +3785,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   {...field}
                                   type="text"
                                   pattern="^[a-zA-Z' ]*$"
-                                  maxlength="50"
+                                  maxLength="50"
                                   name="lastName"
                                   id="lastName"
                                   className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3743,7 +3820,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 type="text"
                                 pattern="^[a-zA-Z' ]*$"
                                 name="lastName"
-                                maxlength="50"
+                                maxLength="50"
                                 disabled={disabled}
                                 id="lastName"
                                 className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3783,7 +3860,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   type="text"
                                   pattern="^[a-zA-Z' ]*$"
                                   name="lastName"
-                                  maxlength="50"
+                                  maxLength="50"
                                   //  disabled={disabled}
                                   id="lastName"
                                   className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -3813,7 +3890,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
                     )}
 
-
+{console.log(babyField,'babyField')
+}
                     {router?.query?.prismUHId ? (
                       <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="flex justify-between w-full">
@@ -3826,35 +3904,41 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <span className="text-red-700">*</span>
                             </label>
                             <Controller
-                              render={({ field }) => (
-                                <input
+                              render={({ field }) =>{
+                                console.log(field.value,typeof(field.value),'field .value')
+                                return(
+                                  <input
                                   {...field}
                                   type="date"
                                   name="dobInEpoch"
-                                  disabled={disabled}
+                                  disabled={disabled && !isComingFromEditAsBaby}
                                   id="dateEnd"
                                   max={new Date().toISOString().split("T")[0]}
-                                  onChange={(e) => {
-                                    e.target.value <= new Date() ? (getAge(e.target.value),
+                                  onChangeCapture={(e) => {
+                                    const date=moment(e.target.value).format('DD/MM/YYYY')
+                                    console.log(e.target.value,date,date <= new Date().toLocaleDateString() ,new Date().toLocaleDateString(),'value passing to date')
+                                    date <= new Date().toLocaleDateString() ? (
+                                      getAge(e.target.value),
                                       setIsDateAuthentic(true),
                                       setGeneralDetails({
                                         ...generalDetails,
-                                        dob: e.target.value,
+                                        dob: date,
                                         dobInEpoch: moment(
-                                          e.target.value
+                                          date
                                         ).unix(),
                                       })) : (setTitleDatavalue("Future dates are not allowed"),
                                         setOpen(true));
                                     field.onChange(
-                                      moment(e.target.value).unix()
+                                      moment(date).unix()
                                     );
                                   }}
-
-                                  value={dateValue}
+                                  defaultValue={dateValue}
+                                  value={typeof(field.value)==="string"? field.value: dateValue}
                                   onBlur={(e) => AgeValidationFun(e)}
                                   className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 />
-                              )}
+                                )
+                              }}
                               name="dobInEpoch"
                               control={control}
                               rules={{ required: true }}
@@ -3871,7 +3955,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </div>
                           <div className="flex-col">
                             {
-                              editStatus ? <input className="ml-4 -mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" disabled={disabled} /> :
+                              editStatus ? <input className="ml-4 -mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" disabled={disabled && !isComingFromEditAsBaby} /> :
                                 <input className="ml-4 -mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
                             }
                           </div>
@@ -4021,7 +4105,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age is years"
-                                    disabled={disabled || isDateAuthentic}
+                                    disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                     max={new Date()}
                                     id="age"
                                     onChange={(e: any) => {
@@ -4066,7 +4150,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
 
                                       onChange={(e) => {
                                         AgeValidationFunForBabyMonth(e)
@@ -4106,7 +4190,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     <input
                                       {...field}
                                       type="text"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                       name="age"
                                       maxLength={2}
                                       placeholder="Age in Days"
@@ -4156,7 +4240,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     type="text"
                                     name="age"
                                     maxLength={3}
-                                    disabled={disabled || isDateAuthentic}
+                                    disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                     placeholder="Age is years"
                                     //disabled={disabled ? disabled : true}
                                     id="age"
@@ -4200,7 +4284,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                       //disabled={disabled ? disabled : true}
                                       maxLength={2}
                                       // onChange={(e: any) => {
@@ -4249,7 +4333,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       type="text"
                                       //disabled={disabled ? disabled : true}
                                       name="age"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                       maxLength={2}
                                       placeholder="Age in Days"
                                       // onChange={(e: any) => {
@@ -4307,7 +4391,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age in years"
-                                    disabled={disabled || isDateAuthentic}
+                                    disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                     id="age"
                                     onChange={(e: any) => {
                                       e.target.value <= 125 ? (setAgeYear(e.target.value),
@@ -4353,7 +4437,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                       // maxLength={2}
                                       placeholder="Age in Months"
                                       // onChange={(e: any) => {
@@ -4402,7 +4486,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                       maxLength={2}
                                       placeholder="Age in Days"
                                       // onChange={(e: any) => {
@@ -4461,9 +4545,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 className="block w-full h-6 -mt-1 border-0 p-0 text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               >
                                 <option hidden>Select Language</option>
-                                <option value="English" className="ml-4">English</option>
-                                <option value="Hindi" className="ml-4">Hindi</option>
-                                <option value="Telugu" className="ml-4">Telugu</option>
+                                <option value="English" style={{marginLeft: "20px"}}>English</option>
+                                <option value="Hindi" style={{marginLeft: "20px"}}>Hindi</option>
+                                <option value="Telugu" style={{marginLeft: "20px"}}>Telugu</option>
                               </select>
                             )}
                             name="preferredLanguage"
@@ -5966,17 +6050,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             className="block w-full h-6 -mt-1 border-0 p-0 text-gray-500 text-sm placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden className="pl-20">SELECT</option>
-                            <option value="No ID Proof Available" className="ml-4">
+                            <option value="No ID Proof Available" style={{marginLeft: "20px"}}>
                               No ID Proof Available
                             </option>
-                            <option value="Aadhar Number" className="ml-4">Aadhar Number</option>
-                            <option value="Driving License" className="ml-4">
+                            <option value="Aadhar Number" style={{marginLeft: "20px"}}>Aadhar Number</option>
+                            <option value="Driving License" style={{marginLeft: "20px"}}>
                               Driving License
                             </option>
-                            <option value="Pan Card" className="ml-4">Pan Card</option>
-                            <option value="Passport" className="ml-4">Passport</option>
-                            <option value="Ration Card" className="ml-4">Ration Card</option>
-                            <option value="Voter ID" className="ml-4">Voter ID</option>
+                            <option value="Pan Card" style={{marginLeft: "20px"}}>Pan Card</option>
+                            <option value="Passport" style={{marginLeft: "20px"}}>Passport</option>
+                            <option value="Ration Card" style={{marginLeft: "20px"}}>Ration Card</option>
+                            <option value="Voter ID" style={{marginLeft: "20px"}}>Voter ID</option>
                           </select>
                         )}
                         name="addressProof"
@@ -6763,15 +6847,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             className="block w-full h-6 -mt-1 border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden >SELECT</option>
-                            <option value="Not applicable" className="ml-4">
+                            <option value="Not applicable" style={{marginLeft: "20px"}}>
                               Not applicable
                             </option>
-                            <option value="Married" className="ml-4">Married</option>
-                            <option value="Unmarried" className="ml-4">Unmarried</option>
-                            <option value="Spouse Expired" className="ml-4">
+                            <option value="Married" style={{marginLeft: "20px"}}>Married</option>
+                            <option value="Unmarried" style={{marginLeft: "20px"}}>Unmarried</option>
+                            <option value="Spouse Expired" style={{marginLeft: "20px"}}>
                               Spouse Expired
                             </option>
-                            <option value="Divorced" className="ml-4">Divorced</option>
+                            <option value="Divorced" style={{marginLeft: "20px"}}>Divorced</option>
                           </select>
                         )}
                         name="MaritalStatus"
@@ -6796,25 +6880,25 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             className="block w-full h-6 -mt-1 border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden >SELECT</option>
-                            <option value="Clerical/Shop Owner" className="ml-4">
+                            <option value="Clerical/Shop Owner" style={{marginLeft: "20px"}}>
                               Clerical/Shop Owner
                             </option>
-                            <option value="Semi Professional" className="ml-4">
+                            <option value="Semi Professional" style={{marginLeft: "20px"}}>
                               Semi Professional
                             </option>
-                            <option value="Skilled Worker" className="ml-4">
+                            <option value="Skilled Worker" style={{marginLeft: "20px"}}>
                               Skilled Worker
                             </option>
-                            <option value="Semi-Skilled Worker" className="ml-4">
+                            <option value="Semi-Skilled Worker" style={{marginLeft: "20px"}}>
                               Semi-Skilled Worker
                             </option>
-                            <option value="Professional (white collar)" className="ml-4">
+                            <option value="Professional (white collar)" style={{marginLeft: "20px"}}>
                               Professional (white collar)
                             </option>
-                            <option value="Unskilled Worker" className="ml-4">
+                            <option value="Unskilled Worker" style={{marginLeft: "20px"}}>
                               Unskilled Worker
                             </option>
-                            <option value="Unemployed" className="ml-4">Unemployed</option>
+                            <option value="Unemployed" style={{marginLeft: "20px"}}>Unemployed</option>
                           </select>
                         )}
                         name="occupation"
@@ -6840,10 +6924,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             className="block w-full h-6 -mt-1 border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden >SELECT</option>
-                            <option value="HIGH" className="ml-4">HIGH</option>
-                            <option value="MIDDLE" className="ml-4">MIDDLE</option>
-                            <option value="LOW" className="ml-4">LOW</option>
-                            <option value="BPL" className="ml-4">BPL</option>
+                            <option value="HIGH" style={{marginLeft: "20px"}}>HIGH</option>
+                            <option value="MIDDLE" style={{marginLeft: "20px"}}>MIDDLE</option>
+                            <option value="LOW" style={{marginLeft: "20px"}}>LOW</option>
+                            <option value="BPL" style={{marginLeft: "20px"}}>BPL</option>
                           </select>
                         )}
                         name="incomeGroup"
@@ -6868,22 +6952,22 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             className="block w-full h-6 -mt-1 border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden >SELECT</option>
-                            <option value="Graduate/Post Graduate" className="ml-4">
+                            <option value="Graduate/Post Graduate" style={{marginLeft: "20px"}}>
                               Graduate/Post Graduate
                             </option>
-                            <option value="High School Certificate" className="ml-4">
+                            <option value="High School Certificate" style={{marginLeft: "20px"}}>
                               High School Certificate
                             </option>
-                            <option value="Intermediate or Post high School Diploma" className="ml-4">
+                            <option value="Intermediate or Post high School Diploma" style={{marginLeft: "20px"}}>
                               Intermediate or Post high School Diploma
                             </option>
-                            <option value="Middle School Certificate" className="ml-4">
+                            <option value="Middle School Certificate" style={{marginLeft: "20px"}}>
                               Middle School Certificate
                             </option>
-                            <option value="Professional Degree" className="ml-4">
+                            <option value="Professional Degree" style={{marginLeft: "20px"}}>
                               Professional Degree
                             </option>
-                            <option value="Primary School Certificate" className="ml-4">
+                            <option value="Primary School Certificate" style={{marginLeft: "20px"}}>
                               Primary School Certificate
                             </option>
                           </select>
@@ -6910,15 +6994,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             className="block h-6 -mt-1 w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden >SELECT</option>
-                            <option value="Unknown" className="ml-4">Unknown</option>
-                            <option value="A+" className="ml-4">A+</option>
-                            <option value="A" className="ml-4">A</option>
-                            <option value="B+" className="ml-4">B+</option>
-                            <option value="B" className="ml-4">B-</option>
-                            <option value="AB+" className="ml-4">AB+</option>
-                            <option value="AB" className="ml-4">AB-</option>
-                            <option value="O+" className="ml-4">O+</option>
-                            <option value="O" className="ml-4">O-</option>
+                            <option value="Unknown" style={{marginLeft: "20px"}}>Unknown</option>
+                            <option value="A+" style={{marginLeft: "20px"}}>A+</option>
+                            <option value="A" style={{marginLeft: "20px"}}>A</option>
+                            <option value="B+" style={{marginLeft: "20px"}}>B+</option>
+                            <option value="B" style={{marginLeft: "20px"}}>B-</option>
+                            <option value="AB+" style={{marginLeft: "20px"}}>AB+</option>
+                            <option value="AB" style={{marginLeft: "20px"}}>AB-</option>
+                            <option value="O+" style={{marginLeft: "20px"}}>O+</option>
+                            <option value="O" style={{marginLeft: "20px"}}>O-</option>
                           </select>
                         )}
                         name="bloodGroup"
@@ -6955,16 +7039,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <option value="Not applicable">
                               Not applicable
                             </option>
-                            <option value="Architecture and engineering" className="ml-4">Architecture and engineering</option>
-                            <option value="Arts, culture and entertainment" className="ml-4">Arts, culture and entertainment</option>
-                            <option value=" Business, management and administration" className="ml-4">
+                            <option value="Architecture and engineering" style={{marginLeft: "20px"}}>Architecture and engineering</option>
+                            <option value="Arts, culture and entertainment" style={{marginLeft: "20px"}}>Arts, culture and entertainment</option>
+                            <option value=" Business, management and administration" style={{marginLeft: "20px"}}>
                               Business, management and administration
                             </option>
-                            <option value=" Farming, fishing and forestry" className="ml-4"> Farming, fishing and forestry</option>
-                            <option value="Government" className="ml-4">Government</option>
-                            <option value="Health and medicine" className="ml-4">Health and medicine</option>
-                            <option value="Law and public policy" className="ml-4">Law and public policy</option>
-                            <option value="Sales" className="ml-4">Sales</option>
+                            <option value=" Farming, fishing and forestry" style={{marginLeft: "20px"}}> Farming, fishing and forestry</option>
+                            <option value="Government" style={{marginLeft: "20px"}}>Government</option>
+                            <option value="Health and medicine" style={{marginLeft: "20px"}}>Health and medicine</option>
+                            <option value="Law and public policy" style={{marginLeft: "20px"}}>Law and public policy</option>
+                            <option value="Sales" style={{marginLeft: "20px"}}>Sales</option>
                           </select>
                         )}
                         name="WorkSector"

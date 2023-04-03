@@ -254,12 +254,17 @@ class CONFIG {
           getTemplatesList:'radiology/templatesList',
           getTemplateByDept: 'radiology/templatesListByDept',
           assignTemplatesToTest:'radiology/TemplateAssignToTest',
-          getTemplateAssignedToTest: 'radiology/templateListByTest'
+          getTemplateAssignedToTest: 'radiology/templateListByTest',
+          getTemplateByTemplateId:'radiology/getTemplateByTemplateId'
         },
         radiology:{
           createRadiologyOrder:'Radiology/create',
           getRadiologyOrders:'Radiology/getAllRadiologyOrders',
-          getRadiologyByRadiologyTestId:'Radiology/getRadiologyByRadiologyTestId'
+          getRadiologyByRadiologyTestId:'Radiology/getRadiologyByRadiologyTestId',
+          getDiagnosisItems:'Radiology/getDiagnosisItems',
+          updateDiagnosisItems:'Radiology/updateDiagnosisItems'
+
+
         }
 
 

@@ -26,7 +26,7 @@ const BillAddItem = ({
   setApiSchemaData,
   tableItemData,
   setTableItemData,
-  depositSkus, setDepositSkus
+
 }: any) => {
   const [selectedItem, setSelectedItem] = useState();
   const [skuFilterList, setSkuFilterList] = useState([]);
@@ -42,6 +42,16 @@ const BillAddItem = ({
   const [limit, setLimit] = useState(20);
   const [loading, setLoading] = useState(false);
   const [searchKey, setSearchKey] = useState("");
+  const [parameters, setParameters] = useState<any>([]);
+  const [attachmentInfo, setAttachementInfo] = useState<any>([]);
+
+  const objparamsSchema = {
+    parameterType: "",
+    parameterValue: ""
+  }
+  const [addParameters, setAddParameters] = useState(objparamsSchema);
+  
+  
 
   let isEditable = apiData?.status
     ? apiData?.status === MedexOrderStatus.CLOSED ||
@@ -120,8 +130,6 @@ const BillAddItem = ({
         ? tableItemData.map((res: any, idx: any) => {
           console.log(res?.itemId, items?.skuId, `add another`);
           compareId = res?.itemId;
-
-          //console.log(res?.itemId === items?.itemInfo?.itemId , res?.rateCardId===items?.rateCardId , apiData?.orderType===MedexOrderType.RETAIL,"Retail");
           if (
             res?.itemId === items?.skuId &&
             res?.rateCardId === items?.rateCardId
@@ -145,6 +153,30 @@ const BillAddItem = ({
         })
         : null;
       if (!itemStatus) {
+        if (items?.sku?.parameters?.length > 0) {
+          for (const obj of items?.sku?.parameters)
+          {
+            addParameters.parameterType=obj;
+            addParameters.parameterValue="";
+            parameters.push({...addParameters});
+          }
+          setParameters([...parameters]);
+        }
+  
+        if (items?.sku?.attachments?.length > 0) {
+          items?.sku?.attachments?.map((params: any) => {
+            let objAttachsSchema = {
+              documentType: params,
+              documentUrl: ""
+            }
+            attachmentInfo.push(objAttachsSchema);
+            objAttachsSchema = {
+              documentType: '',
+              documentUrl: ""
+            }
+          });
+          setAttachementInfo({...attachmentInfo});
+        }
         const group: any = {
           groupId: items?.sku?.skuGroup?.skuGroupId
             ? items?.sku?.skuGroup?.skuGroupId
@@ -175,6 +207,17 @@ const BillAddItem = ({
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
         };
+        const careProviderInfo = {
+          careProviderId: items?.doctorId,
+          careProviderName: items?.doctorName,
+          specialityInfo: {
+            specialityId: items?.specialityInfo?.specialityId,
+            specialityName: items?.specialityInfo?.specialityName
+              ? items?.specialityInfo?.specialityName
+              : items?.speciality,
+          },
+          visitType: items?.typeOfVisit,
+        };
         let lineItem = {
           itemId: items?.sku?.skuId
             ? items?.sku?.skuId
@@ -193,13 +236,7 @@ const BillAddItem = ({
             : items?.itemInfo?.itemType,
           isFullAmountApplicable: items?.sku?.isFullAmountApplicable,
           inclusions: items?.sku?.inclusions ? items?.sku?.inclusions : [],
-          unitPrice:
-            // items?.skuPrice === 0 || items?.skuPrice
-            //   ? items?.skuPrice
-            //   : items?.itemInfo?.itemPrice,
-
-            items?.sku?.skuPrice ? Number(items?.sku?.skuPrice) : 0,
-          //  quantity: items?.sku?.skuQuantity ? 1 : items?.sku?.skuQuantity,
+          unitPrice:items?.sku?.skuPrice ? Number(items?.sku?.skuPrice) : 0,
           quantity: items?.sku?.skuQuantity ? items?.sku?.skuQuantity : 1,
           price:
             items?.sku?.skuPrice *
@@ -211,14 +248,26 @@ const BillAddItem = ({
           subGroup: subGroup,
           departmentInfo: departmentInfo,
           discountInfo: discountInfo,
+          taxGroupInfo: {
+            taxGroupId: items?.sku?.taxGroup?.taxGroupId
+              ? items?.sku?.taxGroup?.taxGroupId
+              : items?.taxGroup?.taxGroupId,
+            taxGroupName: items?.sku?.taxGroup?.taxGroupName
+              ? items?.sku?.taxGroup?.taxGroupName
+              : items?.taxGroup?.taxGroupName,
+          },
           targetFacilityInfo: targetFacilityInfo,
-          serviceType:items?.sku?.serviceType,
+          serviceType: items?.sku?.serviceType,
           remarks: "",
           isCancelled: false,
           taxGroup: {
             taxGroupId: items?.sku?.taxGroup?.taxGroupId,
             taxGroupName: items?.sku?.taxGroup?.taxGroupName,
           },
+          parameters: parameters,
+          attachments: attachmentInfo,
+          careProviderInfo: careProviderInfo,
+          packageCategory:items?.sku?.packageCategory,
         };
 
         setApiSchemaData(apiData);
@@ -228,12 +277,13 @@ const BillAddItem = ({
     }
 
     setTableItemData([...tableItemData]);
+
+    // setTableItemData(()=>tableItemData);
     console.log(tableItemData, "tableItemData while adding");
     setSubFilterData([]);
     setSkuFilterList([]);
     setSearchKey('')
-    // depositSkus.push(tableItemData)
-    setDepositSkus(tableItemData);
+
     return tableItemData;
   };
 
@@ -288,9 +338,10 @@ const BillAddItem = ({
     //   preferenceList(searchKey);
     //   alert(e.keyCode);
     // }
-    console.log(e.target.value, e.target.value.length, "e.target.value");
+    console.log(e.target.value, e.target.value.length,apiData, "e.target.value");
     setSearchKey(e.target.value);
   };
+  console.log(apiData,"apiData-disabled");
   return (
     <div className="border-t bg-white">
       <div className="p-4 flex">
@@ -300,6 +351,7 @@ const BillAddItem = ({
         <div className="relative col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
           <input
             type="text"
+            disabled={(apiData?.depositStatus===DepositStatus?.NEW || apiData?.depositStatus==="")?false:true}
             placeholder="Search by items..."
             className="border pl-4 w-96 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
             // onKeyUp={(e: any) => saerchingSkuFromSearchBar(e)}
