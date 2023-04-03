@@ -36,8 +36,10 @@ export class MedexDiagnosisStatus {
   static REPORT_COMPLETED = "Report Completed";
   static VALIDATED = "Validated";
   static COMPLETE = "Complete";
-  static COMPLETED = "Completed"
-  static IN_PROGRESS = "in_progress"
+  static COMPLETED = "Completed";
+  static IN_PROGRESS = "in_progress";
+  static CANCELLED = "cancelled";
+
 
 
 }
@@ -230,6 +232,8 @@ export function medexDiagnosisStatusDisplayName(status: MedexOrderStatus) {
       return "In Progress";
       case MedexDiagnosisStatus.VALIDATED:
         return "Validate";
+        case MedexDiagnosisStatus.CANCELLED:
+        return "Cancelled";
 
   }
 }
