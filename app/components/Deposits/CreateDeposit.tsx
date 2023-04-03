@@ -479,7 +479,7 @@ export default function CreateDeposit() {
       }
       else if (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE && tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE) {
         orderSchemaFormat.totalAfterDiscount = 0;// convertToOrder?.[0]?.netValue ;
-        orderSchemaFormat.lineItems = convertToOrder;
+        orderSchemaFormat.lineItems = tableItemData;
         orderSchemaFormat.totalAmount =0;// convertToOrder?.[0]?.netValue ;
         orderSchemaFormat.customerToPay =0;// convertToOrder?.[0]?.netValue;
         orderSchemaFormat.amountPaid =0;// convertToOrder?.[0]?.netValue;
