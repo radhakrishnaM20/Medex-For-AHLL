@@ -399,7 +399,7 @@ console.log(estimateData,`estimateData`)
                   Gross Value
                   </th>
                   
-                  <th className=" text-right font-semibold text-xs font-serif">Tax</th>
+                  <th className=" text-right pl-2 font-semibold text-xs font-serif">Tax</th>
                   <th className="text-right font-semibold text-xs font-serif">
                     Net Value
                   </th>
@@ -411,12 +411,12 @@ console.log(estimateData,`estimateData`)
                     <td className=" text-xs font-serif text-center">
                       {index + 1}
                     </td>
-                    <td className=" text-xs text-center font-serif">
+                    <td className=" text-xs text-center break-words font-serif">
                     {item?.itemDescription === "Registration"
                         ? "Registration"
                         : item?.departmentInfo?.departmentName || item?.careProviderInfo?.specialityInfo?.specialityName ||  item?.inclusions?.[0]?.departmentInfo?.departmentName || "--"}
                     </td>
-                    <td className="break-all text-xs text-center font-serif">
+                    <td className="break-words pt-2 text-xs text-center font-serif">
                       {item?.itemName ? item?.itemName : "--"}
                     </td>
                     <td className="text-center flex-start pt-3 text-xs font-serif">
@@ -448,7 +448,7 @@ console.log(estimateData,`estimateData`)
                                  : ((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price)) +".00" ||  "0.00"}
                          </td>}
                      
-                    <td className="text-right pt-3 text-xs font-serif">
+                    <td className="text-right pt-3 pl-2 text-xs font-serif">
                     {isFloat(item?.taxAfterDiscount) || isFloat(item?.taxAmount)
                         ? (Math.round(item?.taxAfterDiscount) || Math.round(item?.taxAmount))
                         : (((item?.taxAfterDiscount) > 0 || (item?.taxAmount) > 0) ? (Math.round(item?.taxAfterDiscount) + ".00" || Math.round(item?.taxAmount)+ ".00")  : "0.00")}

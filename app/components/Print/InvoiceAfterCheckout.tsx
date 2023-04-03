@@ -570,11 +570,11 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                         <span>({item?.sponsorshipInfo?.sponsorship}%)</span>
                       </td>
                     ) : null}
-                    <td className="text-right text-xs font-serif">
+                      <td className="text-right text-xs font-serif">
                       {" "}
                       {isFloat(item?.taxAfterDiscount) || isFloat(item?.taxAmount)
                         ? (Math.round(item?.taxAfterDiscount) || Math.round(item?.taxAmount))
-                        : ((Math.round(item?.taxAfterDiscount) > 0 || Math.round(item?.taxAmount) > 0) ? (Math.round(item?.taxAfterDiscount) + ".00"|| Math.round(item?.taxAmount)) + " .00" : "0.00")}
+                        : (((item?.taxAfterDiscount) > 0 || (item?.taxAmount) > 0) ? (Math.round(item?.taxAfterDiscount) + ".00" || Math.round(item?.taxAmount)+ ".00")  : "0.00")}
                     </td>
                     {/* {item?.taxGroup?.taxes?.map((taxItem: any, index: number) => (
                        <td className="text-right text-xs font-serif">
