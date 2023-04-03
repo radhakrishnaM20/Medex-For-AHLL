@@ -93,9 +93,7 @@ function ActionCentre({
     console.log(postData, `postDatapostData`);
   };
 
-  const selectingDoctor = (e: any) => {
-    console.log(e.target.value, "selected Doctor");
-  };
+ 
 
   const routeToReports = (diagnosisId: any) => {
     router.query.diagnosisId = diagnosisId;
