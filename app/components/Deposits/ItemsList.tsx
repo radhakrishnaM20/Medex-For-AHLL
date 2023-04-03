@@ -8,7 +8,7 @@ import ConsultationForm from "../Billing/ConsultationForm";
 import ordersService from "../../services/orders.service";
 import TrackApprovalsSlider from "../Billing/TrackApprovalsSlider";
 import { lineItemsSchema, cancellationInfo } from "../../schemaFiles/depositSchema";
-import { Sku_Type } from "../../models/MedexSku";
+import { Sku_Type, Sku_Category } from "../../models/MedexSku";
 import { async } from "rxjs";
 
 const ItemsList = ({
@@ -214,7 +214,7 @@ const ItemsList = ({
     }
 
   };
-
+  console.log(ApiData?.convertedInfo, " ApiData?.convertedInfo");
   const AddIndividualItems = async () => {
     let lineItemSchemaFormat = lineItemsSchema;
 
@@ -279,14 +279,15 @@ const ItemsList = ({
         }
       }
       else if (tableItemData?.[j]?.itemType === Sku_Type?.PACKAGE) {
-        const objExist = selectedOrderItems?.filter((items: any) => tableItemData?.some((itemData: any) => items?.itemId === itemData?.itemId));
+        const objExist = selectedOrderItems?.filter((items: any) => tableItemData?.some((itemData: any) => items?.itemId === itemData?.skuId));
         if (objExist?.length === 0) {
           for (const obj of tableItemData?.[j]?.inclusions) {
+
             const objConsumedQty = ApiData?.convertedInfo?.reduce(function (
               accumulator: any,
               item: any
             ) {
-              return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === obj?.itemId)?.length);
+              return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === obj?.skuId)?.length);
             },
               0);
 
@@ -294,10 +295,10 @@ const ItemsList = ({
               accumulator: any,
               item: any
             ) {
-              return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === obj?.itemId && orderItem?.status === "cancelled")?.length);
+              return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === obj?.skuId && orderItem?.status === "cancelled")?.length);
             },
               0);
-
+            console.log(obj, objConsumedQty, objCancelledQty, "objobjobjobjobj");
             schemaObject.rateCardInfo = obj?.rateCardInfo;
             schemaObject.itemId = obj?.skuId;
             schemaObject.itemName = obj?.skuName;
@@ -434,22 +435,22 @@ const ItemsList = ({
         parameters: content?.parameters,
         attachments: content?.attachments,
         inclusions: content?.inclusions,
-        unitPrice: content?.unitPrice,
+        unitPrice: tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE ? 0 : content?.unitPrice,
         quantity: 1,
-        price: Math.round(Number(content?.price)),
+        price: tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE ? 0 : Math.round(Number(content?.price)),
         group: content?.group,
         subGroup: content?.subGroup,
         taxGroupInfo: content?.taxGroupInfo,
-        priceAfterDiscount: content?.priceAfterDiscount,
+        priceAfterDiscount: tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE ? 0 : content?.priceAfterDiscount,
         discountInfo: content?.discountInfo,
         targetFacilityInfo: content?.targetFacilityInfo,
         remarks: content?.remarks,
-        sponsorshipAmount: content?.sponsorshipAmount,
-        taxAmount: Math.round(Number(content?.taxAmount)),
-        taxAfterDiscount: Math.round(Number(content?.taxAmount)),
-        netValue: Math.round(Number(content?.netValue)),
+        sponsorshipAmount: tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE ? 0 : content?.sponsorshipAmount,
+        taxAmount: tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE ? 0 : Math.round(Number(content?.taxAmount)),
+        taxAfterDiscount: tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE ? 0 : Math.round(Number(content?.taxAmount)),
+        netValue: tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE ? 0 : Math.round(Number(content?.netValue)),
         taxGroup: content?.taxGroup,
-        totalAfterDiscount: Math.round(Number(content?.netValue)),
+        totalAfterDiscount: tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE ? 0 : Math.round(Number(content?.netValue)),
       }
       convertToOrder.push(ConvertToOrderFormat);
     } else {
@@ -884,10 +885,10 @@ const ItemsList = ({
                                 {contest?.itemCode}
                               </td>
                               <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                                {contest?.group?.groupName}
+                                {contest?.group?.groupName ? contest?.group?.groupName : contest?.group?.skuGroupName}
                               </td>
                               <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                                {contest?.subGroup?.subGroupName}
+                                {contest?.subGroup?.subGroupName ? contest?.subGroup?.subGroupName : contest?.subGroup?.skuSubGroupName}
                               </td>
 
                               <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
@@ -904,8 +905,8 @@ const ItemsList = ({
                               </td>
 
                               <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                                {(Number(contest?.quantity) - Number(contest?.consumedQuantity) === 0) ? 'Service Used' : (
-                                  tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE ? '---' :
+                                {(Number(contest?.quantity) - Number(contest?.consumedQuantity) === 0) ? 'Service(s) Used' : (
+                                  (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE && tableItemData?.[0]?.packageCategory !== Sku_Category?.MULTI_VISIT_PACKAGE) ? '---' :
                                     <input
                                       type="checkbox"
                                       disabled={(ApiData?.availableAmount < contest?.netValue || ApiData?.paidAmount === 0) ? true : false}
@@ -933,7 +934,7 @@ const ItemsList = ({
             </div>
           </> : null
         }
-        </div>
+      </div>
 
       <DepositPackageSlider
         show={show}
