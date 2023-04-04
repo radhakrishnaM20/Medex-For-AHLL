@@ -5,7 +5,10 @@ import iamService from "../../services/iam.service";
 import ordersService from "../../services/orders.service";
 import { ahllServiceTypes } from "../../models/MedexOrder";
 import { XIcon } from "@heroicons/react/solid";
-
+import Essentials from '@ckeditor/ckeditor5-essentials/src/essentials';
+import Bold from '@ckeditor/ckeditor5-basic-styles/src/bold';
+import Italic from '@ckeditor/ckeditor5-basic-styles/src/italic';
+import Paragraph from '@ckeditor/ckeditor5-paragraph/src/paragraph';
 // import "./styles.css";
 import AlertMesseages from "../../components/Billing/AlertMesseages";
 
@@ -18,6 +21,7 @@ export default function TemplateEdit({ templateInfo, dataTemplate, setDataTempla
   const [editorLoaded, setEditorLoaded] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [showAlert, setShowAlert] = useState(false);
+  
 
   // let departmentName = "";
 
@@ -26,24 +30,22 @@ export default function TemplateEdit({ templateInfo, dataTemplate, setDataTempla
   }, []);
   console.log(dataTemplate, `dataTemplate12`)
   const editorRef: any = useRef();
-  const { CKEditor, ClassicEditor } = editorRef.current || {};
+  const { CKEditor, ClassicEditor,Essentials } = editorRef.current || {};
 
   useEffect(() => {
     editorRef.current = {
       CKEditor: require("@ckeditor/ckeditor5-react").CKEditor, // v3+
       ClassicEditor: require("@ckeditor/ckeditor5-build-classic"),
-      Bold: require('@ckeditor/ckeditor5-basic-styles/src/bold'),
-      Italic: require('@ckeditor/ckeditor5-basic-styles/src/italic'),
-      Essentials: require('@ckeditor/ckeditor5-essentials/src/essentials'),
-      Paragraph: require('@ckeditor/ckeditor5-paragraph/src/paragraph'),
-      Context: require('@ckeditor/ckeditor5-paragraph/src/paragraph')
+
+
     };
 
   }, []);
 
-
-
-
+//   const editorConfiguration = {
+//     plugins: [ Essentials ],
+//     toolbar: [ 'bold', 'italic', 'bulletedList', 'numberedList', 'blockQuote' , 'link' ,'Essentials','Paragraph' ]
+// };
 
 
   return (
@@ -58,6 +60,7 @@ export default function TemplateEdit({ templateInfo, dataTemplate, setDataTempla
               type=""
               name="radiology"
               editor={ClassicEditor}
+              // config={ editorConfiguration }
               data={dataTemplate}
               onChange={(event: any, editor: any) => {
                 const data = editor.getData();
