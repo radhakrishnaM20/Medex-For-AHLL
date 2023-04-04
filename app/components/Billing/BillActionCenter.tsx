@@ -576,7 +576,7 @@ const BillActionCenter = ({
               <tbody>
                   {{#each orderInfo.cancelledLineItems}}
                   <tr>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{cancelledIndex}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}, {{group.groupName}} {{subGroup.subGroupName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
@@ -609,7 +609,7 @@ const BillActionCenter = ({
               <tbody>
                   {{#each orderInfo.lineItems}}
                   <tr>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}},{{group.groupName}} {{subGroup.subGroupName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
@@ -785,7 +785,7 @@ const BillActionCenter = ({
                 <tbody>
                     {{#each orderInfo.cancelledLineItems}}
                     <tr>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{cancelledIndex}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
@@ -814,7 +814,7 @@ const BillActionCenter = ({
                 <tbody>
                     {{#each orderInfo.lineItems}}
                     <tr>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
@@ -1146,9 +1146,9 @@ const BillActionCenter = ({
     ) {
       data.baseUrlRoute = "approvalEmailDemo.html";
     }
-
+    let objCancelledIndex = 0;
     if (tableItemData?.length > 0) {
-      tableItemData?.map((lineItemsData: any) => {
+      tableItemData?.map((lineItemsData: any, idx: any) => {
         if (
           lineItemsData?.discountInfo?.discountType ===
           DiscountType.PERCENTAGE &&
@@ -1168,8 +1168,11 @@ const BillActionCenter = ({
         } else {
           lineItemsData.discountInRupees = 0;
         }
+        lineItemsData.index = idx + 1;
         data?.orderInfo?.lineItems.push(lineItemsData);
         if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
+          objCancelledIndex = objCancelledIndex + 1;
+          lineItemsData.cancelledIndex = objCancelledIndex;
           data?.orderInfo?.cancelledLineItems?.push(lineItemsData);
           console.log(
             data?.orderInfo?.cancelledLineItems,
@@ -1180,6 +1183,7 @@ const BillActionCenter = ({
       });
     }
 
+    console.log(data?.orderInfo?.cancelledLineItems, "data?.orderInfo?.cancelledLineItems");
     if (approvalLogList.length > 0) {
       approvalLogList.map((item: any) => {
         data.approvalLog.push(item);
@@ -2155,7 +2159,7 @@ const BillActionCenter = ({
           console.log(res, "value transfer api call");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          
+
           router.push({
             pathname: '/billing/corporatebill',
             query: { orderId: res?.data?.orderId }
