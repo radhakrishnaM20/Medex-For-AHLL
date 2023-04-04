@@ -7,7 +7,7 @@ import Loader from "../Billing/Loader";
 import { useAppSelector } from "../../redux/hooks";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
 
-function DepositsServicePanel({medexUser}: any) {
+function DepositsServicePanel({ medexUser }: any) {
   console.log(medexUser, `mobileNumberMnumber9999`);
   const [depositPanel, setDepositPanel] = useState([]);
   const [convertedOrderSum, setConvertedOrderSum] = useState(0);
@@ -19,7 +19,7 @@ function DepositsServicePanel({medexUser}: any) {
   const DepositsByPhoneNumber = async () => {
     setLoading(true);
     const getDepositsByPhoneNumber: any = await depositservice.getDepositList(
-        medexUser?.appUserId,
+      medexUser?.appUserId,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
     setDepositPanel(getDepositsByPhoneNumber?.data?.depositData);
@@ -84,6 +84,12 @@ function DepositsServicePanel({medexUser}: any) {
                           className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                         >
                           Service Name
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        >
+                          Service Type
                         </th>
                         <th
                           scope="col"
@@ -157,12 +163,15 @@ function DepositsServicePanel({medexUser}: any) {
                               {contest?.skus?.[0]?.itemName}
                             </td>
                             <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.skus?.[0]?.packageCategory ? contest?.skus?.[0]?.packageCategory : contest?.skus?.[0]?.itemType}
+                            </td>
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.fullName}
                             </td>
                             <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                            {dateNew(contest?.metaInfo?.createdAt)}
+                              {dateNew(contest?.metaInfo?.createdAt)}
                             </td>
-                          
+
                             <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.totalAmount}
                             </td>
@@ -174,7 +183,8 @@ function DepositsServicePanel({medexUser}: any) {
                             </td>
 
                             <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
-                              {
+                            {(contest?.depositStatus===DepositStatus?.CLOSED||contest?.depositStatus===DepositStatus?.CANCELLED)?contest?.skus?.[0]?.quantity:0}
+                              {/* {
                                 contest?.convertedInfo?.reduce(function (
                                   accumulator: any,
                                   item: any
@@ -182,8 +192,8 @@ function DepositsServicePanel({medexUser}: any) {
                                   return accumulator = Number(accumulator) + Number(item?.convertedOrder?.length)
                                 },
                                   0)
-                              }
-                            
+                              } */}
+
                             </td>
 
                             <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
@@ -204,7 +214,7 @@ function DepositsServicePanel({medexUser}: any) {
                                       query: {
                                         depositId: contest?.depositId,
                                       },
-                                    },'deposit')
+                                    })
                                   }
                                 >
                                   <svg

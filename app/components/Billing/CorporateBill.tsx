@@ -1073,6 +1073,8 @@ const CorporateBill = () => {
                   setRefundableAmountForEmail={setRefundableAmountForEmail}
                   setAmountPaidForEmail={setAmountPaidForEmail}
                   setTotalAmountForEmail={setTotalAmountForEmail}
+                  setHideCancel={setHideCancel}
+
                 />
               </div>
               {apiSchemaData?.status === MedexOrderStatus.NEW ||
