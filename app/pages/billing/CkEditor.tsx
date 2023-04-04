@@ -11,6 +11,8 @@ import { XIcon } from "@heroicons/react/solid";
 // import "./styles.css";
 import AlertMesseages from "../../components/Billing/AlertMesseages";
 import ahllCustomerReports from "../../services/reports.service";
+import { PREFERENCE_TYPES } from "../../constants";
+import ratecardService from "../../services/ratecards.service";
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -25,15 +27,16 @@ export default function ckEditor() {
   const [selectedFacilityList, setSelectedFacilityList] = useState([]);
   const [alertMessage, setAlertMessage] = useState("");
   const [showAlert, setShowAlert] = useState(false);
-  const [isChecked , setIsChecked] = useState(false)
-  const [deptSelected, setDeptSelected] = useState(false)
+  const [isChecked, setIsChecked] = useState(false);
+  const [deptSelected, setDeptSelected] = useState(false);
+  const [rateCardIds, setRateCardIds] = useState([]);
 
   // let departmentName = "";
-
 
   useEffect(() => {
     setEditorLoaded(true);
     getFacilityList();
+    getRateCardList();
   }, []);
 
   const editorRef: any = useRef();
@@ -58,26 +61,43 @@ export default function ckEditor() {
 
   const serviceTypeHandler = (e: any) => {
     // departmentName = e.target.value
-    if( e.target.value !== "none"){
-      console.log("jbfjhsvbdfs", e.target.value)
-    let deptInfo = {
-      departmentId: "",
-      departmentName: e.target.value,
-    };
-    if (e.target.value === "radiology") {
-      deptInfo.departmentId = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
-    } else if (e.target.value === "cardiology") {
-      deptInfo.departmentId = ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION;
+    if (e.target.value !== "none") {
+      console.log("jbfjhsvbdfs", e.target.value);
+      let deptInfo = {
+        departmentId: "",
+        departmentName: e.target.value,
+      };
+      if (e.target.value === "radiology") {
+        deptInfo.departmentId = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
+      } else if (e.target.value === "cardiology") {
+        deptInfo.departmentId = ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION;
+      }
+      setdepartmentInfo(deptInfo);
+      setDeptSelected(true);
+    } else {
+      setDeptSelected(false);
     }
-    setdepartmentInfo(deptInfo);
-    setDeptSelected(true)
-
-    }
-    else{
-      setDeptSelected(false)
-    }
-    
   };
+
+  const getRateCardList = async () => {
+    await iamService
+      .getPreferenceByPreferenceType(PREFERENCE_TYPES.RATE_CARDS)
+      .then((rateCards: any) => {
+        rateCards?.preferenceInfo?.rateCards?.map((rateCard) => {
+          rateCardIds.push(rateCard?.rateCardId);
+        });
+        setRateCardIds(rateCardIds)
+      });
+    getSkus(rateCardIds)
+  };
+
+  const getSkus = async (rateCarIds) => {
+    await ratecardService.allRateCardSkus(rateCarIds).then((skus: any) => {
+      console.log(skus, "skus allllll")
+    })
+  }
+
+  console.log("get ratecards templates", rateCardIds);
 
   const facilitySelectionHandler = (item: any) => {
     if (selectedFacilityList.length === 0) {
@@ -109,16 +129,15 @@ export default function ckEditor() {
   };
 
   const selectAllFacilitiesHandler = (e) => {
-    console.log(isChecked,e.target.checked, "isCheckedisChecked333")
-    
-    if(e.target.checked){
+    console.log(isChecked, e.target.checked, "isCheckedisChecked333");
+
+    if (e.target.checked) {
       setSelectedFacilityList(facilityList);
-      setIsChecked(e.target.checked)
+      setIsChecked(e.target.checked);
+    } else {
+      setSelectedFacilityList([]);
+      setIsChecked(e.target.checked);
     }
-    else{
-      setSelectedFacilityList([])
-      setIsChecked(e.target.checked)
-    }    
   };
 
   const deleteFacilityHandler = (facility: any) => {
@@ -130,11 +149,27 @@ export default function ckEditor() {
   };
 
   const submitHandler = async () => {
-    console.log("template info", data1 === "", templateName === "", selectedFacilityList?.length === 0 , !deptSelected);
-    console.log("checkvalidationnnnn", templateName === " " || data1 === "" || selectedFacilityList?.length === 0 || !deptSelected)
+    console.log(
+      "template info",
+      data1 === "",
+      templateName === "",
+      selectedFacilityList?.length === 0,
+      !deptSelected
+    );
+    console.log(
+      "checkvalidationnnnn",
+      templateName === " " ||
+        data1 === "" ||
+        selectedFacilityList?.length === 0 ||
+        !deptSelected
+    );
 
-
-    if (templateName === "" || data1 === "" || selectedFacilityList?.length === 0 || !deptSelected ) {
+    if (
+      templateName === "" ||
+      data1 === "" ||
+      selectedFacilityList?.length === 0 ||
+      !deptSelected
+    ) {
       setAlertMessage("Please enter all the required values...");
       setShowAlert(true);
     } else {
@@ -156,8 +191,7 @@ export default function ckEditor() {
       setData1("");
       setTemplateName("");
       setSelectedFacilityList([]);
-      setIsChecked(false)
-      
+      setIsChecked(false);
     }
   };
 
@@ -215,19 +249,19 @@ export default function ckEditor() {
               clearOnSelection={true}
             />
             <div>
-            <input
-              // checked = {!isChecked}
-              defaultChecked = {false}
-              checked = {isChecked}
-              type = "checkbox"
-              className = "text-sm ml-1 text-blue-600 "
-              onClick={(e) => selectAllFacilitiesHandler(e)}
-            />
-            <label className="text-sm mt-2 ml-1 text-blue-600 ">
-              Select All Facilities</label>
+              <input
+                // checked = {!isChecked}
+                defaultChecked={false}
+                checked={isChecked}
+                type="checkbox"
+                className="text-sm ml-1 text-blue-600 "
+                onClick={(e) => selectAllFacilitiesHandler(e)}
+              />
+              <label className="text-sm mt-2 ml-1 text-blue-600 ">
+                Select All Facilities
+              </label>
             </div>
-          
-            </div>
+          </div>
 
           {/* Submit button */}
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -244,7 +278,9 @@ export default function ckEditor() {
             </div>
           </div>
         </div>
-        {isChecked ? <div className = "ml-2 pl-2"> Added All Facilities </div> : ( selectedFacilityList?.length > 0 ? (
+        {isChecked ? (
+          <div className="ml-2 pl-2"> Added All Facilities </div>
+        ) : selectedFacilityList?.length > 0 ? (
           <div className="ml-2 pl-1 py-2 text-blue-600">
             <h2 className="text-sm font-medium text-gray-500 pl-2">
               Selected Facilities
@@ -280,9 +316,7 @@ export default function ckEditor() {
           </div>
         ) : (
           <div className="ml-3 pl-2 py-2"> No facilities are added.</div>
-        ))
-        }
-        
+        )}
       </div>
 
       <div className="overflow-y-auto  max-h-[42rem]">
