@@ -389,7 +389,7 @@ export default function CreateDeposit() {
 
   const updateDepositToOrder = async (idx: any) => {
 
-    if (convertToOrder?.length === 0 && tableItemData?.[0]?.itemType === Sku_Type?.ITEM) {
+    if (convertToOrder?.length === 0 && tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE) {
       setAlertMessage("Please Select Atleast One Item");
       setOpen(true);
       return;
@@ -416,7 +416,7 @@ export default function CreateDeposit() {
 
 
       let convertDepositToOrder = null;
-      if (tableItemData?.[0]?.itemType === Sku_Type?.ITEM) {
+      if (tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE) {
         orderSchemaFormat.totalAfterDiscount = convertToOrder?.[0]?.netValue;
         orderSchemaFormat.lineItems = convertToOrder;
         orderSchemaFormat.totalAmount = convertToOrder?.[0]?.netValue;
