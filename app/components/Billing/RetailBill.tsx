@@ -740,7 +740,7 @@ const RetailBill = () => {
 
     const tempTableItemData=tableItemData
 
-    if(Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)>0){
+    // if(Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)>0){
       tempTableItemData?.map((lineItemsData: any, idx: any) => {
         if (
           lineItemsData?.discountInfo?.discountType ===
@@ -762,7 +762,7 @@ const RetailBill = () => {
           lineItemsData.discountInRupees = 0;
         }
       });
-    }
+    // }
     apiSchemaData.lineItems = tempTableItemData;
     setTableItemData(tempTableItemData)
 
@@ -1267,8 +1267,35 @@ const RetailBill = () => {
       apiSchemaData.openInfo.openedAt = openDate;
       apiSchemaData.status = MedexOrderStatus.OPEN;
       apiSchemaData.orderType = MedexOrderType.RETAIL;
+      const tempTableItemData=tableItemData
+
+      // if(Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)>0){
+        tempTableItemData?.map((lineItemsData: any, idx: any) => {
+          if (
+            lineItemsData?.discountInfo?.discountType ===
+            DiscountType.PERCENTAGE &&
+            Number(lineItemsData?.discountInfo?.discount) > 0
+          ) {
+            let tempDiscountInRupees=(lineItemsData?.netValue *
+              Number(lineItemsData?.discountInfo?.discount)) /
+            100;
+            lineItemsData.discountInRupees =Number(tempDiscountInRupees.toFixed(2))
+          } else if (
+            lineItemsData?.discountInfo?.discountType === DiscountType.RUPEE &&
+            Number(lineItemsData?.discountInfo?.discount) > 0
+          ) {
+            lineItemsData.discountInRupees = Number(
+              lineItemsData?.discountInfo?.discount
+            );
+          } else {
+            lineItemsData.discountInRupees = 0;
+          }
+        });
+      // }
+      apiSchemaData.lineItems = tempTableItemData;
       console.log(apiSchemaData, 'setting api of order 6')
       setApiSchemaData(apiSchemaData);
+
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
