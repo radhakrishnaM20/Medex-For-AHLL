@@ -21,6 +21,7 @@ import { ordersSchema } from "../../schemaFiles/orders";
 import OrderStatus from "../Billing/OrdersStatus";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import * as moment from "moment";
+import DepositCheckoutPrint from "../Print/DepositCheckoutPrint";
 
 export default function CreateDeposit() {
   const [depositDetails, setDepositDetails] = useState([]);
