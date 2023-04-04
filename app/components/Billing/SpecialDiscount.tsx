@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import AlertMesseages from './AlertMesseages'
 import SpecialDiscountModel from './SpecialDiscountModel'
-function SpecialDiscount({discountFromOrder, setDiscountForOrder,updateHandler,getApprovalAuthorityForDiscount,tableItemData}:any) {
+function SpecialDiscount({discountFromOrder, setDiscountForOrder,updateHandler,getApprovalAuthorityForDiscount,tableItemData,setHideCancel}:any) {
     const [open,setOpen]=useState(false)
     const [alertMessage,setAlertMessage]=useState('')
     const [alertMessageStatus,setAlertMessageStatus]=useState(false)
@@ -15,6 +15,7 @@ function SpecialDiscount({discountFromOrder, setDiscountForOrder,updateHandler,g
         }
       });
 
+
       if (isItemOnCancellationProgress) {
         setAlertMessage(
           "Please unselect the item of cancel to apply Post Bill Discount"
@@ -22,6 +23,7 @@ function SpecialDiscount({discountFromOrder, setDiscountForOrder,updateHandler,g
         setAlertMessageStatus(true);
         return;
       }
+      setHideCancel(false)
       setOpen(true);
     };
   return (

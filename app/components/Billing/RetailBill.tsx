@@ -2888,6 +2888,7 @@ const RetailBill = () => {
             setTotalAmountForEmail={setTotalAmountForEmail}
             getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
             discountInfo={discountInfo}
+            setHideCancel={setHideCancel}
           />
 
 
