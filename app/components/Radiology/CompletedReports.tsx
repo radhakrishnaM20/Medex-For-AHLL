@@ -238,8 +238,8 @@ function SignOffReports() {
 
   return (
     <div>
-      <h1 className="px-8 pt-4  text-xl bg-surface">Completed Reports Dashboards</h1>
-      <div className="p-4 pt-8 bg-surface pb-4">
+       <div className="p-4 pt-8 bg-surface">
+      <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">Completed Reports Dashboard</h1>
         <div className="flex">
         <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -288,7 +288,7 @@ function SignOffReports() {
                 );
               }}
             />
-        </div>
+          </div>
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
             Search by UHID/Patient Name/Order Id/status

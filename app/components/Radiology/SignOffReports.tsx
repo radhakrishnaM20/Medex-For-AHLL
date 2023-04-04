@@ -234,8 +234,8 @@ console.log(currentPostInPage,"currentPostInPage")
 
   return (
     <div>
-      <h1 className="px-8 pt-4  text-xl bg-surface">Radiology Doctor Dashboard</h1>
-      <div className="p-4 pt-8 bg-surface pb-4">
+       <div className="p-4 pt-8 bg-surface">
+      <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">Radiology Doctor Dashboard</h1>
         <div className="flex">
         <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -443,9 +443,7 @@ console.log(currentPostInPage,"currentPostInPage")
                           {medexDiagnosisStatusDisplayName(item?.status)}
                         </span>
                         {/* {item?.status} */}
-                      </td> <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.status}
-                      </td>
+                      </td> 
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
                         {item?.status !== "cancelled" ? (
                           <div
