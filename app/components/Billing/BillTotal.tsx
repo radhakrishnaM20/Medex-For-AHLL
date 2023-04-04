@@ -717,6 +717,7 @@ const BillTotal = ({
         let tempPassLocalPaidAmount=localTotalPaidAmount
         let isAnyItemCancelled=false
         let allItemCancelled=true
+        let cancelledItems=0
         
         
 
@@ -731,19 +732,25 @@ const BillTotal = ({
           allItemCancelled=false
         }
       })
+
+
    
         locatTotalPaidAfterPostBillDiscount=tempPassLocalPaidAmount- (tempPassLocalPaidAmount*apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)
         setTotalPaidAfterPostBillDiscount(locatTotalPaidAfterPostBillDiscount)
        
+       const paidAmountMinusCancelItem=localTotalPaidAmount - localTotalRefundedAmount
        
-        let tempRefundAfterPostBill=(localTotalPaidAmount ) - (localTotalPaidAmount-  (localTotalPaidAmount* apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)) 
-          console.log(localTotalPaidAmount,tempRefundAfterPostBill,registrationFeeAmount,'localTotalPaidAmount in post bill')
+        let tempRefundAfterPostBill=(paidAmountMinusCancelItem ) - (paidAmountMinusCancelItem-  (paidAmountMinusCancelItem* apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)) 
+       
 
-       
           if(allItemCancelled){
           tempRefundAfterPostBill=(localTotalPaidAmount - registrationFeeAmount) * (apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100) 
         }
-        console.log(tempRefundAfterPostBill,'tempRefundAfterPostBill 1')
+        console.log(tempRefundAfterPostBill,localTotalRefundedAmount,'tempRefundAfterPostBill 1')
+
+
+
+
         
         setRefundAfterPostBill(tempRefundAfterPostBill)
       }
@@ -1046,6 +1053,7 @@ const BillTotal = ({
                   INR
                 </span>
                 {console.log(locatTotalPaidAfterPostBillDiscount,refundAfterPostBill,'locatTotalPaidAfterPostBillDiscount')}
+               
                 {apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.rejected ? 0 : Math.round(refundAfterPostBill)}
               </div>
             </dd>

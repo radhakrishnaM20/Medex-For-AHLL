@@ -167,7 +167,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       tableItemData?.map((item:any)=>{
         if(item.status=='cancelled'){
         isAnyItemCancelled=true
-        tempPassLocalPaidAmount=tempPassLocalPaidAmount-item.netValue
+        tempPassLocalPaidAmount=tempPassLocalPaidAmount-item.totalAfterDiscount
       }})
 
       console.log(tempPassLocalPaidAmount,'tempPassLocalPaidAmount in email')
@@ -393,7 +393,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
         totalAmount: tempApiSchemaData?.totalAmount,
         afterDiscountAmount: tempApiSchemaData?.totalAfterDiscount,
         amountPaid: tempApiSchemaData?.totalPaidAmount,
-        refundableAmount:refundableAmount
+        refundableAmount:Math.round(refundableAmount)
 
 
         },
