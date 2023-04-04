@@ -222,7 +222,6 @@ const BillActionCenter = ({
         ApprovalType.ORDERS_APPROVAL
       )
       .then((res) => {
-        console.log(res, "get approver details for order cancellation2");
 
         res.data.list.hierarchyList.map((authorityInfo: any) => {
           authorityInfo.status = "Pending";
@@ -1189,14 +1188,6 @@ const BillActionCenter = ({
     ApiData.lineItems = tableItemData
     // ApiData.customerToPay=ApiData?.customerToPay;
     ApiData.totalAmount = ApiData?.totalAmount;
-
-
-    console.log(
-      ApiData,
-      MedexOrderStatus.CANCELLATION_IN_PROGRESS,
-      ApiData.status,
-      "table item data before calling order service in email"
-    );
 
     ordersService.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
@@ -2504,7 +2495,7 @@ const BillActionCenter = ({
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo.sponsorship) /
             100;
-          console.log(lineItemsData, "line items data for order item");
+          // console.log(lineItemsData, "line items data for order item");
           data?.orderInfo?.lineItems.push(lineItemsData);
         });
         tempApiData?.valueTransferInfo?.lineItems?.map((lineItemsData: any) => {
@@ -2801,7 +2792,7 @@ const BillActionCenter = ({
                   ? ApiData?.status === ""
                     ? MedexOrderStatus.OPEN
                     : // : medexOrderStatusDisplayName(ApiData?.status)
-                    ApiData?.status
+                    medexOrderStatusDisplayName(ApiData?.status) 
                   : MedexOrderStatus.NEW}
               </div>
             </dd>

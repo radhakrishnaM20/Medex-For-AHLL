@@ -515,9 +515,9 @@ function OpenBill() {
                   Cancellation In Progress
                 </option>
                 <option value="emi_approval_in_progress">EMI Approval</option>
-                <option value="Cancellation_Request_Rejected">
+                {/* <option value="Cancellation_Request_Rejected">
                   Cancellation Rejected
-                </option>
+                </option> */}
                 <option value="Discount_In_Progress">
                   Discount In Progress
                 </option>
