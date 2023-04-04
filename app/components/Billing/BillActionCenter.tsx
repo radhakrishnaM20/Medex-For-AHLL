@@ -1236,14 +1236,14 @@ const BillActionCenter = ({
       router.push({
         pathname: '/billing/retailBill',
         query: { orderId: ApiData?.orderId },
-      }, );
+      });
     } else if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
       router.push({
         pathname: '/billing/corporateBill',
         query: { orderId: ApiData?.orderId }
-      }, );
+      });
     } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
-      router.push({ pathname: '/billing/viewCustomPage', query: { orderId: ApiData?.orderId } }, 'custombill');
+      router.push({ pathname: '/billing/viewCustomPage', query: { orderId: ApiData?.orderId } });
     }
   };
 
@@ -1663,19 +1663,19 @@ const BillActionCenter = ({
             router.push({
               pathname: '/billing/retailBill',
               query: { orderId: res?.data?.orderId }
-            }, );
+            });
           } else if (
             ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
           ) {
             router.push({
               pathname: '/billing/corporateBill',
               query: { orderId: res?.data?.orderId }
-            }, );
+            });
           } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
             router.push({
               pathname: '/billing/viewCustomPage',
               query: { orderId: res?.data?.orderId }
-            }, );
+            });
           }
         }
       });
@@ -1750,7 +1750,7 @@ const BillActionCenter = ({
         router.push({
           pathname: '/billing/corporateBill',
           query: { orderId: res?.data?.orderId }
-        }, );
+        });
         //router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
       }
     });
@@ -2150,7 +2150,7 @@ const BillActionCenter = ({
           router.push({
             pathname: '/billing/corporateBill',
             query: { orderId: res?.data?.orderId }
-          },);
+          });
 
           // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
         }
@@ -2554,7 +2554,7 @@ const BillActionCenter = ({
           router.push({
             pathname: '/billing/corporateBill',
             query: { orderId: res?.data?.orderId }
-          },);
+          });
           // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
 
           // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
