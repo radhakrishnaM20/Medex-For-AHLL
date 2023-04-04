@@ -229,7 +229,7 @@ const PatientDeposit = ({ medexUser }: any) => {
               </section>
 
               <div className="flex">
-                <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-90 flex">
+                <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-[25rem] flex">
                   <div className="grid grid-cols-1 ">
                     <div className="flex ">
                       <input
@@ -241,7 +241,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                         max={depositLimit}
                         maxLength={8}
                         onChange={(e) => amountValidationHandler(e)}
-                        className="shadow-sm py-3 mr-3 focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                        className="shadow-sm mr-3 focus:ring-indigo-500 focus:border-indigo-500 block w-[14rem] sm:text-sm border-gray-300 rounded-md"
                         placeholder="Amount"
                       />
                     </div>
@@ -250,7 +250,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                     <button
                       onClick={patientDepositRechargehandler}
                       type="button"
-                      className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                      className="ml-2 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                     >
                       Add Money
                     </button>
