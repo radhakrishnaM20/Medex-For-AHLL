@@ -3524,7 +3524,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               errors.firstName.type === "required" && (
                                 <p
                                   role="alert"
-                                  className="text-red-500 text-xs"
+                                  className="text-red-500 text-xs pt-1"
                                 >
                                   First Name is required
                                 </p>
@@ -3563,7 +3563,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               errors.firstName.type === "required" && (
                                 <p
                                   role="alert"
-                                  className="text-red-500 text-xs"
+                                  className="text-red-500 text-xs pt-1"
                                 >
                                   First Name is required
                                 </p>
@@ -3840,7 +3840,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             errors.lastName.type === "required" && (
                               <p
                                 role="alert"
-                                className="text-red-500 text-xs pt-1 -mt-3 "
+                                className="text-red-500 text-xs pt-1"
                               >
                                 Last Name is required
                               </p>
@@ -3880,7 +3880,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               errors.lastName.type === "required" && (
                                 <p
                                   role="alert"
-                                  className="text-red-500 text-xs pt-1 -mt-3"
+                                  className="text-red-500 text-xs pt-1"
                                 >
                                   Last Name is required
                                 </p>
@@ -6518,7 +6518,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 errors.passportNumber.type === "required" && (
                                   <p
                                     role="alert"
-                                    className="text-red-500 text-xs pt-1"
+                                    className="text-red-500 text-xs -mt-2"
                                   >
                                     Passport Number is required
                                   </p>

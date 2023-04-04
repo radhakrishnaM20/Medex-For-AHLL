@@ -343,6 +343,7 @@ function OpenBill() {
   };
 
   const routeHandler = (contest) => {
+   
     if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
       Router.push({
         pathname: "../billing/corporatebill",

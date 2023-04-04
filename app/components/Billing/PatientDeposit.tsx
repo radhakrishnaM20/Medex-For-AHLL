@@ -9,6 +9,8 @@ import patientDepositService from "../../services/patientDeposit.service";
 import Router from "next/router";
 import AlertMesseages from "./AlertMesseages";
 import PatientDepositHistory from "./PatientDepositHistory";
+import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
 
 const PatientDeposit = ({ medexUser }: any) => {
   //   console.log("ooooooooo", medexUser);
@@ -25,7 +27,7 @@ const PatientDeposit = ({ medexUser }: any) => {
   const [loading, setLoading] = useState(false);
   const [showAlert, setShowAlert] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
-
+  const [depositLimit, setDepositLimit] = useState(0);
   //===============State Declaration Ends ==================//
 
   const router = useRouter();
@@ -38,8 +40,19 @@ const PatientDeposit = ({ medexUser }: any) => {
     var regex = /^[0-9]*$/;
     let isValid = regex.test(e.target.value);
     if (isValid) {
-      setPatientDepositTransferAmount(e.target.value);
+      if (e.target.value != "") {
+        if (Number(e.target.value) <= Number(depositLimit)) {
+          setPatientDepositTransferAmount(e.target.value);
+        }else{
+          setShowAlert(true);
+          setAlertMessage(`Deposit Amount should not be greater then ${depositLimit}`);
+        }
+      }
+      else{
+        setPatientDepositTransferAmount(e.target.value);
+      }
     }
+    // alert(`${e.target.value}-${e.max}`);
   };
   //===============getting patient deposit data and patient Data  Handler Fucntion Starts {Running in UseEffect} ==================//
   const patientDepositHandler = async () => {
@@ -52,6 +65,11 @@ const PatientDeposit = ({ medexUser }: any) => {
       setPatientAppUserId(medexUser?.appUserId);
       setPatientDepositData(patientDeposit);
     }
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.DEPOSIT_LIMIT
+    );
+    console.log(getScopes?.preferenceInfo?.limit,"getScopes?.preferenceInfo.DEPOSIT_LIMIT") ;
+    setDepositLimit(()=>getScopes?.preferenceInfo?.limit);
   };
   //===============getting patient deposit data and patient Data  Handler Fucntion Ends ==================//
 
@@ -59,7 +77,7 @@ const PatientDeposit = ({ medexUser }: any) => {
   const createPatientDepositHandler = async () => {
     const patientDepositFilter: any = await patientDepositService
       .getPatientDepositByAppUserId(medexUser?.appUserId)
-      .then((res: any) => {});
+      .then((res: any) => { });
 
     if (
       patientDepositFilter?.data?.singlePatientDepositData === null ||
@@ -183,6 +201,7 @@ const PatientDeposit = ({ medexUser }: any) => {
   //===============patient deposit Add Money Handler Fucntion Ends ==================//
   useEffect(() => {
     patientDepositHandler();
+
   }, [medexUser, open]);
 
   return (
@@ -211,17 +230,19 @@ const PatientDeposit = ({ medexUser }: any) => {
               </section>
 
               <div className="flex">
-                <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-90 flex">
+                <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-[25rem] flex">
                   <div className="grid grid-cols-1 ">
                     <div className="flex ">
                       <input
                         type="number"
                         name="amount"
+                        value={patientDepositTransferAmount}
                         id="amount"
-                        min={0}
-                        max={9999999999}
+                        min="0"
+                        max={depositLimit}
+                        maxLength={8}
                         onChange={(e) => amountValidationHandler(e)}
-                        className="shadow-sm py-3 mr-3 focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                        className="shadow-sm mr-3 focus:ring-indigo-500 focus:border-indigo-500 block w-[14rem] sm:text-sm border-gray-300 rounded-md"
                         placeholder="Amount"
                       />
                     </div>
@@ -230,7 +251,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                     <button
                       onClick={patientDepositRechargehandler}
                       type="button"
-                      className=" text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                      className="ml-2 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                     >
                       Add Money
                     </button>
@@ -324,7 +345,7 @@ const PatientDeposit = ({ medexUser }: any) => {
           </Dialog>
         </Transition.Root>
 
-        <PatientDepositHistory appUserId = {medexUser?.appUserId}/>
+        <PatientDepositHistory appUserId={medexUser?.appUserId} />
 
         <AlertMesseages
           open={showAlert}
