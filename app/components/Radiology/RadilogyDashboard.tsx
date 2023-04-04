@@ -71,9 +71,19 @@ function RadilogyDashboard() {
     }
 
     if (e.target.value.length > 0) {
+      console.log(radiologyData,"radiooooooo")
       const usingFuse = new Fuse(radiologyData, {
         useExtendedSearch: true,
-        keys: [searchKey],
+        keys: [
+        "customerInfo.fullName",
+        "customerInfo.appUserDisplayId",
+        "customerInfo.phone",
+        "orderInfo.orderDisplayId",
+        "orderInfo.orderId",
+        "status",
+        "testName"
+        ],
+
       });
 
       let result = usingFuse
@@ -175,7 +185,7 @@ function RadilogyDashboard() {
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-              UHID/Patient Name
+             Search by UHID/Patient Name/Order Id/status
             </label>
             <input
               value={patientName}
@@ -184,7 +194,7 @@ function RadilogyDashboard() {
               type="text"
             />
           </div>
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+          {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
               Lab No
             </label>
@@ -194,7 +204,7 @@ function RadilogyDashboard() {
               onChange={(e) => filterOrderByName(e, "mrNumber")}
               type="text"
             />
-          </div>
+          </div> */}
 
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
             <button
