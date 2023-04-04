@@ -432,30 +432,30 @@ console.log(estimateData,`estimateData`)
                     {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null :(
                     <td className="text-right pl-2 pt-3 text-xs font-serif">
-                        {isFloat(item?.price - item?.priceAfterDiscount) ? Math.round(item?.price - item?.priceAfterDiscount) : ((item?.price - item?.priceAfterDiscount) > 0 ?  (item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
+                        {isFloat(item?.price - item?.priceAfterDiscount) ? (item?.price - item?.priceAfterDiscount) : ((item?.price - item?.priceAfterDiscount) > 0 ?  (item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
                     </td>
                       )}
                     {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
                         <td className="text-right pl-2  pt-3 text-xs font-serif">
-                        {isFloat(item?.sponsorshipAmount) ? Math.floor(item?.sponsorshipAmount) : (item?.sponsorshipAmount) + ".00" || "0.00"}<span>({item?.sponsorshipInfo?.sponsorship}%)</span>
+                        {isFloat(item?.sponsorshipAmount) ? (item?.sponsorshipAmount) : (item?.sponsorshipAmount) + ".00" || "0.00"}<span>({item?.sponsorshipInfo?.sponsorship}%)</span>
                         </td> 
                       ): null
                       }
                       { <td className=" pt-3 pl-2 text-right text-xs font-serif">
-                               {isFloat(Math.round(item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price))
-                                 ? (Math.round(item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price))
+                               {isFloat((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price))
+                                 ? ((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price))
                                  : ((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price)) +".00" ||  "0.00"}
                          </td>}
                      
                     <td className="text-right pl-2 pt-3 text-xs font-serif">
                     {isFloat(item?.taxAfterDiscount) || isFloat(item?.taxAmount)
-                        ? (Math.round(item?.taxAfterDiscount) || Math.round(item?.taxAmount))
+                        ? ((item?.taxAfterDiscount) ||(item?.taxAmount))
                         : (((item?.taxAfterDiscount) > 0 || (item?.taxAmount) > 0) ? (Math.round(item?.taxAfterDiscount) + ".00" || Math.round(item?.taxAmount)+ ".00")  : "0.00")}
                     </td>
                     <td className="pt-3 text-right pl-2 break-words text-xs font-serif">
                     {isFloat(item?.totalAfterDiscount >= 0) || isFloat(item?.netValue)
-                        ? Math.round(item.totalAfterDiscount) ||  Math.round(item?.netValue)
+                        ? (item.totalAfterDiscount) ||  (item?.netValue)
                         : (item.totalAfterDiscount)+ ".00" || (item?.netValue)+ ".00" || "0.00"}
                     </td>
                   </tr>

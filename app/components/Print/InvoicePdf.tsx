@@ -570,11 +570,11 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                     </td>
                     {
                       <td className="pl-1  text-right text-xs font-serif">
-                        {isFloat(Math.round(item?.unitPrice * item?.quantity) -
+                        {isFloat((item?.unitPrice * item?.quantity) -
                             (item?.priceAfterDiscount
                               ? item?.price - item?.priceAfterDiscount
                               : item?.price - item?.price))
-                          ? Math.round(item?.unitPrice * item?.quantity) -
+                          ? Math.floor(item?.unitPrice * item?.quantity) -
                             (item?.priceAfterDiscount
                               ? item?.price - item?.priceAfterDiscount
                               : item?.price - item?.price)
@@ -588,21 +588,21 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
                       <td className="pl-1 text-right text-xs font-serif">
                         {isFloat(item?.discountInfo?.discount)
-                          ? Math.round(item?.price - item?.priceAfterDiscount)
+                          ? (item?.price - item?.priceAfterDiscount)
                           :( Math.round(item?.price - item?.priceAfterDiscount) > 0 ? Math.round(item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
                       </td>
                     )}
                     {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? (
                       <td className="pl-1 text-right text-xs font-serif">
-                        {isFloat(item?.sponsorshipAmount) ? Math.round(item?.sponsorshipAmount) : (Math.round(item?.sponsorshipAmount) > 0 ? Math.round(item?.sponsorshipAmount) + ".00" : "0.00")}
+                        {isFloat(item?.sponsorshipAmount) ? (item?.sponsorshipAmount) : (Math.round(item?.sponsorshipAmount) > 0 ? Math.round(item?.sponsorshipAmount) + ".00" : "0.00")}
                         <span>({item?.sponsorshipInfo?.sponsorship}%)</span>
                       </td>
                     ) : null}
                     <td className="pl-1 text-right text-xs font-serif">
                       {" "}
                       {isFloat(item?.taxAfterDiscount) || isFloat(item?.taxAmount)
-                        ? (Math.round(item?.taxAfterDiscount) || Math.round(item?.taxAmount))
+                        ? ((item?.taxAfterDiscount) || (item?.taxAmount))
                         : (((item?.taxAfterDiscount) > 0 || (item?.taxAmount) > 0) ? (Math.round(item?.taxAfterDiscount) + ".00" || Math.round(item?.taxAmount)+ ".00")  : "0.00")}
                     </td>
                     {/* {item?.taxGroup?.taxes?.map((taxItem: any, index: number) => (
@@ -632,7 +632,27 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                         item?.taxGroup?.taxes.length
                     ].taxPercentage ? (
                       <td className="pl-1 text-right text-xs font-serif">
-                        {Math.round(
+                        {isFloat((item?.taxGroup?.taxes[
+                            item?.taxGroup?.taxes.length -
+                              item?.taxGroup?.taxes.length
+                          ].taxPercentage /
+                            100) *
+                            (item?.unitPrice * item?.quantity -
+                              (item?.price -
+                                (item?.priceAfterDiscount
+                                  ? item?.priceAfterDiscount
+                                  : item?.price)))) ? 
+                                  (item?.taxGroup?.taxes[
+                                    item?.taxGroup?.taxes.length -
+                                      item?.taxGroup?.taxes.length
+                                  ].taxPercentage /
+                                    100) *
+                                    (item?.unitPrice * item?.quantity -
+                                      (item?.price -
+                                        (item?.priceAfterDiscount
+                                          ? item?.priceAfterDiscount
+                                          : item?.price))):
+                        Math.round(
                           (item?.taxGroup?.taxes[
                             item?.taxGroup?.taxes.length -
                               item?.taxGroup?.taxes.length
@@ -643,7 +663,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                                 (item?.priceAfterDiscount
                                   ? item?.priceAfterDiscount
                                   : item?.price)))
-                        )}
+                        )+'.00'}
                       </td>
                     ) : (
                       <td className="pl-1 text-right text-xs font-serif">{"0.00"}</td>
@@ -674,7 +694,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                     ].taxPercentage ? (
                       <td className="pl-1 text-right text-xs font-serif">
                         {" "}
-                        {Math.round(
+                        {isFloat(
                           (item?.taxGroup?.taxes[
                             item?.taxGroup?.taxes.length <= 2
                               ? item?.taxGroup?.taxes.length - 1
@@ -685,15 +705,41 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                               (item?.price -
                                 (item?.priceAfterDiscount
                                   ? item?.priceAfterDiscount
-                                  : item?.price)))
-                        )}
+                                  : item?.price)))) ?
+                                  (
+                                    (item?.taxGroup?.taxes[
+                                      item?.taxGroup?.taxes.length <= 2
+                                        ? item?.taxGroup?.taxes.length - 1
+                                        : item?.taxGroup?.taxes.length - 2
+                                    ].taxPercentage /
+                                      100) *
+                                      (item?.unitPrice * item?.quantity -
+                                        (item?.price -
+                                          (item?.priceAfterDiscount
+                                            ? item?.priceAfterDiscount
+                                            : item?.price)))
+                                  ) :
+                                  Math.round(
+                                    (item?.taxGroup?.taxes[
+                                      item?.taxGroup?.taxes.length <= 2
+                                        ? item?.taxGroup?.taxes.length - 1
+                                        : item?.taxGroup?.taxes.length - 2
+                                    ].taxPercentage /
+                                      100) *
+                                      (item?.unitPrice * item?.quantity -
+                                        (item?.price -
+                                          (item?.priceAfterDiscount
+                                            ? item?.priceAfterDiscount
+                                            : item?.price)))
+                                  )
+                                  }
                       </td>
                     ) : (
                       <td className="pl-1 text-right text-xs font-serif"> {"0.00"}</td>
                     )}
                     <td className="pl-1  text-xs font-serif text-right">
                       {isFloat(item?.totalAfterDiscount >= 0) || isFloat(item?.netValue)
-                        ? Math.round(item.totalAfterDiscount) ||  Math.round(item?.netValue)
+                        ? (item.totalAfterDiscount) ||  (item?.netValue)
                         : Math.round(item.totalAfterDiscount)+ ".00" ||  Math.round(item?.netValue)+ ".00" || "0.00"}
                     </td>
                   </tr>
