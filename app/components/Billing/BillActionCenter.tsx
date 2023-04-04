@@ -574,7 +574,7 @@ const BillActionCenter = ({
               <tbody>
                   {{#each orderInfo.cancelledLineItems}}
                   <tr>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{@index}} : {{this}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}, {{group.groupName}} {{subGroup.subGroupName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
