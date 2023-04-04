@@ -480,25 +480,25 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                   <th className="font-serif font-semibold text-xs pt-1 pb-1 text-xs">
                     #
                   </th>
-                  <th className=" font-semibold text-xs font-serif">
+                  <th className=" font-semibold pl-1  break-words text-center text-xs font-serif">
                     Department
                   </th>
-                  <th className=" break-words font-semibold text-xs font-serif">
+                  <th className=" break-words pl-1  text-center font-semibold text-xs font-serif">
                     Description of Service
                   </th>
-                  <th className=" font-semibold text-xs font-serif">
+                  <th className=" font-semibold pl-1  text-xs font-serif">
                     SAC Code
                   </th>
-                  <th className=" font-semibold text-xs font-serif">Qty</th>
-                  <th className=" text-right font-semibold text-xs font-serif">
+                  <th className=" font-semibold pl-1  text-xs font-serif">Qty</th>
+                  <th className=" text-right pl-1  font-semibold text-xs font-serif">
                     Rate
                   </th>
-                  <th className="  text-right font-semibold text-xs font-serif">
+                  <th className="  text-right pl-1  font-semibold text-xs font-serif">
                     Gross Value
                   </th>
                   {ordersData?.orderType ===
                   MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                    <th className="  text-right font-semibold text-xs font-serif">
+                    <th className="  text-right pl-1  font-semibold text-xs font-serif">
                       Discount
                     </th>
                   )}
@@ -506,32 +506,32 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                   MedexOrderType.CORPORATE_AGREEMENT ? (
                     <th
                       scope="col"
-                      className="  text-right font-semibold text-xs font-serif"
+                      className="  text-right pl-1  font-semibold text-xs font-serif"
                     >
                       Sponsored Amt(%)
                     </th>
                   ) : null}
-                  <th className="  text-right font-semibold text-xs font-serif">
-                    Tax Amt
+                  <th className=" text-right pl-1 font-semibold text-xs font-serif">
+                    Tax
                   </th>
                   {/* {invoiceData?.lineItems?.taxGroup?.taxes?.map((taxItem: any, index: number) => (
                       <th className="pl-3 font-semibold text-s font-serif">
                       {taxItem.taxType}
                     </th>
                     ))} */}
-                  <th className="  text-right font-semibold text-xs font-serif">
+                  <th className=" text-right pl-1 font-semibold text-xs font-serif">
                     CGST Rate
                   </th>
-                  <th className="  text-right font-semibold text-xs font-serif">
+                  <th className="pl-1  text-right font-semibold text-xs font-serif">
                     CGST Amt
                   </th>
-                  <th className="  text-right font-semibold text-xs font-serif">
+                  <th className="pl-1 break-words  text-right  text-xs font-serif">
                     SGST/UTGST Rate
                   </th>
-                  <th className="  text-right font-semibold text-xs font-serif">
+                  <th className="pl-1 break-words  text-right text-xs font-serif">
                     SGST/UTGST Amt
                   </th>
-                  <th className="  text-right font-semibold text-xs font-serif">
+                  <th className="pl-1  text-right font-semibold text-xs font-serif">
                     Net Value
                   </th>
                 </tr>
@@ -542,7 +542,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                     <td className=" text-xs font-serif text-center">
                       {index + 1}
                     </td>
-                    <td className=" text-xs break-words	 text-center font-serif">
+                    <td className="pl-1  text-xs break-words	 text-center font-serif">
                       {item?.itemDescription === "Registration"
                         ? "Registration"
                         : item?.departmentInfo?.departmentName ||
@@ -552,24 +552,24 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                             ?.departmentName ||
                           "--"}
                     </td>
-                    <td className=" pt-2 text-xs break-words text-center font-serif">
+                    <td className="pl-1 lowercase pt-2 text-xs break-words text-center font-serif">
                       {item?.itemName ? item?.itemName : "--"}
                     </td>
-                    <td className="text-xs text-center font-serif">
+                    <td className="pl-1 text-xs break-words text-center font-serif">
                       {item?.group?.sacNumber ? item?.group?.sacNumber : "--"}
                     </td>
-                    <td className="text-center text-xs font-serif">
+                    <td className="pl-1 text-center text-xs font-serif">
                       {item?.quantity ? item?.quantity : "--"}
                     </td>
                     
-                    <td className="text-right  text-xs font-serif">
+                    <td className="pl-1 text-right  text-xs font-serif">
                       {" "}
                       {isFloat(item?.unitPrice)
                             ? item?.unitPrice
                             : item?.unitPrice + '.00' || "0.00"}
                     </td>
                     {
-                      <td className=" text-right text-xs font-serif">
+                      <td className="pl-1  text-right text-xs font-serif">
                         {isFloat(Math.round(item?.unitPrice * item?.quantity) -
                             (item?.priceAfterDiscount
                               ? item?.price - item?.priceAfterDiscount
@@ -586,7 +586,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                     }
                     {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                      <td className="text-right text-xs font-serif">
+                      <td className="pl-1 text-right text-xs font-serif">
                         {isFloat(item?.discountInfo?.discount)
                           ? Math.round(item?.price - item?.priceAfterDiscount)
                           :( Math.round(item?.price - item?.priceAfterDiscount) > 0 ? Math.round(item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
@@ -594,12 +594,12 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                     )}
                     {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? (
-                      <td className="text-right text-xs font-serif">
+                      <td className="pl-1 text-right text-xs font-serif">
                         {isFloat(item?.sponsorshipAmount) ? Math.round(item?.sponsorshipAmount) : (Math.round(item?.sponsorshipAmount) > 0 ? Math.round(item?.sponsorshipAmount) + ".00" : "0.00")}
                         <span>({item?.sponsorshipInfo?.sponsorship}%)</span>
                       </td>
                     ) : null}
-                    <td className="text-right text-xs font-serif">
+                    <td className="pl-1 text-right text-xs font-serif">
                       {" "}
                       {isFloat(item?.taxAfterDiscount) || isFloat(item?.taxAmount)
                         ? (Math.round(item?.taxAfterDiscount) || Math.round(item?.taxAmount))
@@ -615,7 +615,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                       item?.taxGroup?.taxes.length -
                         item?.taxGroup?.taxes.length
                     ].taxPercentage ? (
-                      <td className="text-right text-xs font-serif">
+                      <td className="pl-1 text-right text-xs font-serif">
                         {
                           item?.taxGroup?.taxes[
                             item?.taxGroup?.taxes.length -
@@ -625,13 +625,13 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                         %
                       </td>
                     ) : (
-                      <td className="text-right text-xs font-serif">{"0.00"}</td>
+                      <td className="pl-1 text-right text-xs font-serif">{"0.00"}</td>
                     )}
                     {item?.taxGroup?.taxes[
                       item?.taxGroup?.taxes.length -
                         item?.taxGroup?.taxes.length
                     ].taxPercentage ? (
-                      <td className="text-right text-xs font-serif">
+                      <td className="pl-1 text-right text-xs font-serif">
                         {Math.round(
                           (item?.taxGroup?.taxes[
                             item?.taxGroup?.taxes.length -
@@ -646,14 +646,14 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                         )}
                       </td>
                     ) : (
-                      <td className="text-right text-xs font-serif">{"0.00"}</td>
+                      <td className="pl-1 text-right text-xs font-serif">{"0.00"}</td>
                     )}
                     {item?.taxGroup?.taxes[
                       item?.taxGroup?.taxes.length <= 2
                         ? item?.taxGroup?.taxes.length - 1
                         : item?.taxGroup?.taxes.length - 2
                     ].taxPercentage ? (
-                      <td className="text-right text-xs font-serif">
+                      <td className="pl-1 text-right text-xs font-serif">
                         {" "}
                         {
                           item?.taxGroup?.taxes[
@@ -665,14 +665,14 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                         %
                       </td>
                     ) : (
-                      <td className="text-right text-xs font-serif"> {"0.00"}</td>
+                      <td className="pl-1 text-right text-xs font-serif"> {"0.00"}</td>
                     )}
                     {item?.taxGroup?.taxes[
                       item?.taxGroup?.taxes.length <= 2
                         ? item?.taxGroup?.taxes.length - 1
                         : item?.taxGroup?.taxes.length - 2
                     ].taxPercentage ? (
-                      <td className="text-right text-xs font-serif">
+                      <td className="pl-1 text-right text-xs font-serif">
                         {" "}
                         {Math.round(
                           (item?.taxGroup?.taxes[
@@ -689,9 +689,9 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                         )}
                       </td>
                     ) : (
-                      <td className="text-right text-xs font-serif"> {"0.00"}</td>
+                      <td className="pl-1 text-right text-xs font-serif"> {"0.00"}</td>
                     )}
-                    <td className=" text-xs font-serif text-right">
+                    <td className="pl-1  text-xs font-serif text-right">
                       {isFloat(item?.totalAfterDiscount >= 0) || isFloat(item?.netValue)
                         ? Math.round(item.totalAfterDiscount) ||  Math.round(item?.netValue)
                         : Math.round(item.totalAfterDiscount)+ ".00" ||  Math.round(item?.netValue)+ ".00" || "0.00"}
@@ -707,16 +707,16 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
               <div className="flex">
                 {ApiData?.payments || invoiceData?.payments ? (
                   <>
-                    <div className="border-t-2 pt-2 font-semibold text-xs font-serif border-b-2 pr-4 border-gray-800">
+                    <div className="border-t-2 font-semibold text-xs font-serif border-b-2 pr-4 border-gray-800">
                       Payments
                     </div>
-                    <div className="border-t-2 pt-2 font-semibold text-xs font-serif border-b-2 ml-3 pr-16 border-gray-800">
+                    <div className="border-t-2 font-semibold text-xs font-serif border-b-2 ml-3 pr-16 border-gray-800">
                       Receipt No
                     </div>
-                    <div className="border-t-2 pt-2 font-semibold text-xs font-serif border-b-2 pr-16 ml-3 border-gray-800">
+                    <div className="border-t-2 font-semibold text-xs font-serif border-b-2 pr-16 ml-3 border-gray-800">
                        Mode
                     </div>
-                    <div className="border-t-2 pt-2 font-semibold text-xs font-serif border-b-2 ml-2 pr-2 border-gray-800">
+                    <div className="border-t-2 font-semibold text-xs font-serif border-b-2 ml-2 pr-2 border-gray-800">
                       Amount 
                     </div>
                   </>
@@ -732,7 +732,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                           ? dateNew(data?.paymentDate)
                           : "-"}
                       </div>
-                      <div className="pl-4 w-40 text-xs font-serif text-left">
+                      <div className="pl-6 w-40 text-xs font-serif text-left">
                         {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
                       </div>
                       <div className=" w-24  break-words text-xs font-serif text-left ">
@@ -752,7 +752,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
             <div className="">
               <div className="flex m-2">
                 <div className="flex">
-                  <div className="ml-4">
+                  <div className="ml-2">
                     <div className="text-xs text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                       Bill Amount
                     </div>
@@ -785,31 +785,31 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                       </div>
                     ) : null}
                   </div>
-                  <div className="ml-2">
-                    <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
+                  <div className="">
+                    <div className="text-xs font-serif  text-gray-800 font-serif">
                       :
                     </div>
-                    <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
+                    <div className="text-xs font-serif  text-gray-800 font-serif">
                       :
                     </div>
                     {ApiData?.payments || invoiceData?.payments ? (
-                      <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
+                      <div className="text-xs font-serif  text-gray-800 font-serif">
                         :
                       </div>
                     ) : null}
                     {ApiData?.payments || invoiceData?.payments ? (
-                      <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
+                      <div className="text-xs font-serif  text-gray-800 font-serif">
                         :
                       </div>
                     ) : null}
                     {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? (
-                      <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
+                      <div className="text-xs font-serif  text-gray-800 font-serif">
                         :
                       </div> ) : null}
                   </div>
                   <div>
-                    <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                    <div className="text-xs text-right font-serif text-gray-600 ml-2">
                       {isFloat(invoiceData?.totalAmount)
                         ? Math.floor(invoiceData?.totalAmount)
                         : (invoiceData?.totalAmount) + ".00" || "0.00"}
