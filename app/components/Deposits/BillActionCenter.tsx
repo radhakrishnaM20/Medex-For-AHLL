@@ -595,13 +595,6 @@ const BillActionCenter = ({
     }
   };
 
-  useEffect(()=>{
-    if (router?.query?.print == 'yes'){
-      router.push(`/print/depositCheckoutPrint?depositId=${ApiData?.depositId}&authToken=${exchangeToken}`)
-       // localStorage.setItem("orderIdForPayments", objOrderId)
-    }
-  },[])
-
   //console.log(ApiData.lineItems.filter((items:any)=>{items.isCancelled===true}).length,"length")
   return (
     <>
