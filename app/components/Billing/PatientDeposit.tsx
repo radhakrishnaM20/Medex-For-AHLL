@@ -207,10 +207,11 @@ const PatientDeposit = ({ medexUser }: any) => {
   return (
     <>
       <div>
-        <div className="flex">
+        <div className=" flex">
           {patientDepositData?.data?.singlePatientDepositData !== null ? (
+            <div className="flex w-full justify-between">
+
             <div className="flex">
-              {/****************** patient deposiit  Amount Disply  JSX Starts  ***************/}
 
               <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-80 mr-3 ml-2">
                 <div className="grid grid-cols-1 my-2">
@@ -258,6 +259,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                 </section>
               </div>
             </div>
+            </div>
           ) : (
             <div className=" mt-2  ml-4 pl-2">
               {/*<p className="my-2 text-gray-500">User Don't Have A deposit. Want To Create One ?</p>*/}
@@ -271,6 +273,9 @@ const PatientDeposit = ({ medexUser }: any) => {
             </div>
           )}
         </div>
+
+
+        
 
         <Transition.Root show={open} as={Fragment}>
           <Dialog as="div" className="relative z-10" onClose={setOpen}>
