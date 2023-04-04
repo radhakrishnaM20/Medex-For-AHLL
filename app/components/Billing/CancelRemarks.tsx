@@ -60,9 +60,10 @@ const CancelRemarksDialogBox = ({
         localTotalDueAmount = localTotalDueAmount - item?.totalAfterDiscount;
       }
     });
+    console.log(localTotalDueAmount,ApiData?.refundableAmount,'localTotalDueAmount on cancellation')
 
     if (
-      localTotalDueAmount == 0 &&
+      localTotalDueAmount <= 0 &&
       ApiData?.refundableAmount == 0 &&
       ApiData?.status == MedexOrderStatus.PENDING &&
       ApiData?.orderType == OrderType.RETAIL
@@ -82,9 +83,11 @@ const CancelRemarksDialogBox = ({
 
       console.log(ApiData, "api data for cancellation");
       await ordersService.createOrdersData(ApiData).then((res) => {
+        setApiSchemaData(ApiData)
         setTitleDataValue("Updated Successfully");
         setOpen(true);
         setOpenCancelRemarks(false);
+        router.push(`/billing/retailBill?orderId=${res?.data?.orderId}`);
       });
     } else if (
       localTotalDueAmount > 0 &&
@@ -103,14 +106,16 @@ const CancelRemarksDialogBox = ({
       ApiData.lineItems = tempTableItemData;
       setTableItemData(tempTableItemData)
       setMappedItems(tempTableItemData)
-
       console.log(ApiData, "api data for cancellation");
       await ordersService.createOrdersData(ApiData).then((res) => {
+        setApiSchemaData(ApiData)
         setTitleDataValue("Updated Successfully");
         setOpen(true);
         setOpenCancelRemarks(false);
+        router.push(`/billing/retailBill?orderId=${res?.data?.orderId}`);
       });
     } else {
+      alert('going in else')
       cancelPackage();
     }
 

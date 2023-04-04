@@ -441,7 +441,7 @@ const BillTotal = ({
             (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
             tableItemData?.reduce(function (accumulator: any, item: any) {
               return item?.status === LineItemStatus.CANCEL_REQUESTED 
-              ||( item?.status === LineItemStatus.CANCELLED && isAnyItemSelectedForCancel)
+              // ||( item?.status === LineItemStatus.CANCELLED && isAnyItemSelectedForCancel)
                 ? Number(accumulator) + Number(item?.totalAfterDiscount)
                 : Number(accumulator) + Number(0);
             }, 0) <
@@ -463,7 +463,7 @@ const BillTotal = ({
                 : 0) -
               (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
               tableItemData?.reduce(function (accumulator: any, item: any) {
-                return item?.status === LineItemStatus.CANCEL_REQUESTED || item?.status === LineItemStatus.CANCEL_REQUESTED || ( item?.status === LineItemStatus.CANCELLED && isAnyItemSelectedForCancel)
+                return item?.status === LineItemStatus.CANCEL_REQUESTED  || ( item?.status === LineItemStatus.CANCELLED && isAnyItemSelectedForCancel)
                   ? item?.refundAmount? Number(accumulator)+ Number(item?.refundAmount): Number(accumulator) + Number(item?.totalAfterDiscount)- (Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100 )-
               
               
