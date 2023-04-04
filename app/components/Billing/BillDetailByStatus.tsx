@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 //@ts-nocheck
 import React from "react";
-import Router from "next/router";
+import Router from "next/router"; 
 import { useEffect, useState } from "react";
 import Pagination from "./Pagination";
 import { useAppSelector } from "../../redux/hooks";
@@ -512,7 +512,7 @@ function OpenBill() {
                 <option value="open">Open</option>
                 <option value="pending">Pending</option>
                 <option value="Cancellation_In_Progress">
-                  Pending Cancellation
+                  Cancellation In Progress
                 </option>
                 <option value="emi_approval_in_progress">EMI Approval</option>
                 <option value="Cancellation_Request_Rejected">
