@@ -13,20 +13,20 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
   const [templateInfo, setTemplateInfo] = useState("");
   const printAll = () => {
     // printArray();
+    let template = apiBody?.templateInfo?.templateContent
 
-    const printContents = document.getElementById("printAllBarcodes").innerHTML;
+    // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
-    console.log(printContents, "printContents");
+    // console.log(printContents, "printContents");
     // const originalContents = document.body.innerHTML;
-    document.body.innerHTML = printContents;
+    document.body.innerHTML = template;
     window.print();
     // document.body.innerHTML = originalContents;
     location.reload()
   };
 
-  let template = "<!DOCTYPE html> <html>" + `${apiBody?.templateInfo?.templateContent}` + "</html"
 
-  console.log(template, `apiBody?.templateInfo?.templateContent`)
+
 
   const editPreview = () => {
     console.log(apiBody, `EditEditEdit`)
@@ -43,16 +43,7 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
     <div >
       <div>
 
-        <div id="printAllBarcodes" className="hidden">
-          <iframe
-            id="report"
-            frameBorder="0"
-            className="h-screen w-full"
-            allowFullScreen
-            srcDoc={template}
-            src=""
-          ></iframe>
-        </div>
+      
       </div>
       <div className="pt-4">
         <h1 className="font-bold px-6 py-3 text-left text-xs text-black uppercase tracking-wider">

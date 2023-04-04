@@ -13,18 +13,18 @@ function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
 }
 
-export default function TemplateEdit({templateInfo , dataTemplate , setDataTemplate}:any) {
+export default function TemplateEdit({ templateInfo, dataTemplate, setDataTemplate }: any) {
 
   const [editorLoaded, setEditorLoaded] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
-const [showAlert, setShowAlert] = useState(false);
+  const [showAlert, setShowAlert] = useState(false);
 
   // let departmentName = "";
 
   useEffect(() => {
     setEditorLoaded(true);
   }, []);
-console.log(dataTemplate,`dataTemplate12`)
+  console.log(dataTemplate, `dataTemplate12`)
   const editorRef: any = useRef();
   const { CKEditor, ClassicEditor } = editorRef.current || {};
 
@@ -32,15 +32,15 @@ console.log(dataTemplate,`dataTemplate12`)
     editorRef.current = {
       CKEditor: require("@ckeditor/ckeditor5-react").CKEditor, // v3+
       ClassicEditor: require("@ckeditor/ckeditor5-build-classic"),
+      Bold: require('@ckeditor/ckeditor5-basic-styles/src/bold'),
+      Italic: require('@ckeditor/ckeditor5-basic-styles/src/italic'),
+      Essentials: require('@ckeditor/ckeditor5-essentials/src/essentials'),
+      Paragraph: require('@ckeditor/ckeditor5-paragraph/src/paragraph'),
+      Context: require('@ckeditor/ckeditor5-paragraph/src/paragraph')
     };
-    
+
   }, []);
 
-  
-
-
-
- 
 
 
 
@@ -49,7 +49,7 @@ console.log(dataTemplate,`dataTemplate12`)
   return (
     <div className="w-full h-screen">
       {/* <h1 className="text-l font-bold p-4">Create Template</h1> */}
-  
+
 
       <div className="overflow-y-auto  max-h-[42rem]">
         {editorLoaded ? (
@@ -71,10 +71,10 @@ console.log(dataTemplate,`dataTemplate12`)
         )}
       </div>
       <AlertMesseages
-          message={alertMessage}
-          open={showAlert}
-          setOpen={setShowAlert}
-        />
+        message={alertMessage}
+        open={showAlert}
+        setOpen={setShowAlert}
+      />
       {/* {JSON.stringify(data)} */}
     </div>
   );
