@@ -7,6 +7,7 @@ import router from "next/router";
 import radiologyService from "../../services/radiology.service";
 import { useAppSelector } from "../../redux/hooks";
 import { ahllServiceTypes } from "../../models/MedexOrder";
+import { MedexDiagnosisStatus, medexDiagnosisStatusDisplayName } from "../../models/MedexOrder";
 
 function RadiologyReports() {
   const [loading, setLoading] = useState(false);
@@ -270,7 +271,27 @@ function RadiologyReports() {
                         {item.testName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {item?.status}
+                        <span
+                          className={
+                            item?.status === MedexDiagnosisStatus.IN_PROGRESS
+                              ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                              : item?.status ===
+                                MedexDiagnosisStatus.CONDUCTION_COMPLETED
+                                ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                : item?.status ===
+                                  MedexDiagnosisStatus.REPORT_COMPLETED
+                                  ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"                                  : item?.status ===
+                                MedexDiagnosisStatus.COMPLETE
+                                ? "bg-stone-100 text-stone-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-stone-200 dark:text-stone-900 capitalize"
+                                : item?.status ===
+                                MedexDiagnosisStatus.COMPLETED
+                                ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                          }
+                        >
+                          {medexDiagnosisStatusDisplayName(item?.status)}
+                        </span>
+                        {/* {item?.status} */}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
                         {item?.status !== "cancelled" ? (
