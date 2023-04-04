@@ -436,7 +436,7 @@ const BillInfo = ({
                 htmlFor="country"
                 className="col-span-2 flex text-sm font-medium text-secondary-700 sm:mt-px sm:pt-2"
               >
-                {apiData?.agreementInfo.agreementName}
+                {apiData?.agreementInfo?.agreementName}
               </label>
             )}
             {selectedAgreement ? (
@@ -451,7 +451,7 @@ const BillInfo = ({
             ) : null}
           </div>
 
-          {billInstructions?.length > 0 && (apiData.status==MedexOrderStatus.NEW || apiData.status==MedexOrderStatus.OPEN) ? (
+          {billInstructions?.length > 0 && (apiData?.status==MedexOrderStatus?.NEW || apiData?.status==MedexOrderStatus?.OPEN) ? (
             <div className="py-4 col-start-2 col-span-3">
               <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
                 <div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">

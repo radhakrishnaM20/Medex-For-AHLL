@@ -343,24 +343,25 @@ function OpenBill() {
   };
 
   const routeHandler = (contest) => {
+   
     if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
       Router.push({
         pathname: "../billing/corporatebill",
         query: { orderId: contest?.orderId },
-      });
+      },'corporateBill');
     }
 
     if (MedexOrderType.RETAIL === contest.orderType) {
       Router.push({
         pathname: "/billing/retailBill",
         query: { orderId: contest?.orderId },
-      });
+      },'retailBill');
     }
     if (MedexOrderType.CUSTOM === contest.orderType) {
       Router.push({
         pathname: "../billing/viewCustomPage",
         query: { orderId: contest?.orderId },
-      });
+      },'customBill');
     }
   };
 
