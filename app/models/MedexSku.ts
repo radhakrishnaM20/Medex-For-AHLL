@@ -7,3 +7,6 @@ export class Sku_Type {
     static REGISTRATION = 'Registration';
     static SCM_PACKAGE = 'scm_package';
 }
+export class Sku_Category {
+    static MULTI_VISIT_PACKAGE = 'MULTI_VISIT_PACKAGE';
+}

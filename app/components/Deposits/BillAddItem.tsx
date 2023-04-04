@@ -237,7 +237,6 @@ const BillAddItem = ({
           isFullAmountApplicable: items?.sku?.isFullAmountApplicable,
           inclusions: items?.sku?.inclusions ? items?.sku?.inclusions : [],
           unitPrice:items?.sku?.skuPrice ? Number(items?.sku?.skuPrice) : 0,
-        
           quantity: items?.sku?.skuQuantity ? items?.sku?.skuQuantity : 1,
           price:
             items?.sku?.skuPrice *
@@ -268,6 +267,7 @@ const BillAddItem = ({
           parameters: parameters,
           attachments: attachmentInfo,
           careProviderInfo: careProviderInfo,
+          packageCategory:items?.sku?.packageCategory,
         };
 
         setApiSchemaData(apiData);

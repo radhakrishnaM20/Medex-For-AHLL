@@ -204,7 +204,7 @@ function DepositsServicePanel({medexUser}: any) {
                                       query: {
                                         depositId: contest?.depositId,
                                       },
-                                    })
+                                    },'deposit')
                                   }
                                 >
                                   <svg

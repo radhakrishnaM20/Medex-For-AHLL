@@ -95,9 +95,7 @@ function ActionCentre({
     console.log(postData, `postDatapostData`);
   };
 
-  const selectingDoctor = (e: any) => {
-    console.log(e.target.value, "selected Doctor");
-  };
+ 
 
   const routeToReports = (diagnosisId: any) => {
     router.query.diagnosisId = diagnosisId;
@@ -138,7 +136,7 @@ function ActionCentre({
   return (
     <div>
       <div>
-        {radiologyData?.status == "Report Completed" ? null : (
+        
           <div className="flex px-4 mb-4">
             <p className="mt-2">Set Conducting Doctor As </p>
             <div>
@@ -229,7 +227,7 @@ function ActionCentre({
               </div>
             </div>
           </div>
-        )}
+     
 
         <div className="flex justify-between">
           <div className="flex mb-4 ">
