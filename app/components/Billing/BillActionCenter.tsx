@@ -187,7 +187,7 @@ const BillActionCenter = ({
       return;
     }
     setHideCancel(true);
-    setPrintInvoice(false);
+    // setPrintInvoice(false);
   };
 
   const getPreferenceInfo = async () => {
