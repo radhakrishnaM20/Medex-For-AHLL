@@ -985,6 +985,7 @@ const CorporateBill = () => {
             amountPaidForEmail={amountPaidForEmail}
             totalAmountForEmail={totalAmountForEmail}
             billInstructionsForValidation={billInstructions}
+            setMappedItems={setMappedItems}
           />
           {loading ? <Loader /> : null}
         </div>

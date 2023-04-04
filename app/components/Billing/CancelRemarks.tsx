@@ -2,7 +2,9 @@ import { Dialog, Transition } from "@headlessui/react";
 import { Fragment, useState } from "react";
 import { useRouter } from "next/router";
 import Message from "../Billing/Message";
-import { MedexOrderStatus } from "../../models/MedexOrder";
+import { LineItemStatus, MedexOrderStatus, OrderType } from "../../models/MedexOrder";
+import ordersService from "../../services/orders.service";
+import DailogBox from "./DailogBox";
 
 const CancelRemarksDialogBox = ({
   openCancelRemarks,
@@ -13,6 +15,9 @@ const CancelRemarksDialogBox = ({
   cancelPackage,
   reason, 
   setReason,
+  tableItemData,
+  setTableItemData,
+  setMappedItems,
   // blobUrl,
   // setBlobUrl,
   // refundDetailsBank,
@@ -23,7 +28,9 @@ const CancelRemarksDialogBox = ({
   // setRefundMode
 }: any) => {
   const router = useRouter();
-  console.log(reason, "reasonnnn");
+  const [titleDataValue,setTitleDataValue]=useState('')
+  const [open,setOpen]=useState(false)
+
  
   const disableModule = () => {
     setOpenCancelRemarks(false);
@@ -41,6 +48,73 @@ const CancelRemarksDialogBox = ({
     ApiData.cancelInfo.cancelReason = reason;
     // apiSchemaData.closedInfo.cancelReason = reason;
   }
+
+  const cancelOrder = async () => {
+    let localTotalDueAmount =
+      ApiData?.totalAfterDiscount - ApiData?.totalPaidAmount;
+    tableItemData?.map((item: any) => {
+      if (
+        item?.status === LineItemStatus.CANCEL_REQUESTED ||
+        item?.status === LineItemStatus.CANCELLED
+      ) {
+        localTotalDueAmount = localTotalDueAmount - item?.totalAfterDiscount;
+      }
+    });
+
+    if (
+      localTotalDueAmount == 0 &&
+      ApiData?.refundableAmount == 0 &&
+      ApiData?.status == MedexOrderStatus.PENDING &&
+      ApiData?.orderType == OrderType.RETAIL
+    ) {
+      const tempTableItemData = tableItemData;
+      tempTableItemData?.map((item: any) => {
+        if (item?.status == LineItemStatus.CANCEL_REQUESTED) {
+          item.status = LineItemStatus.CANCELLED;
+        }
+      });
+
+      ApiData.status = MedexOrderStatus.CLOSED;
+      ApiData.lineItems = tempTableItemData;
+      setTableItemData(tempTableItemData)
+      setMappedItems(tempTableItemData)
+
+
+      console.log(ApiData, "api data for cancellation");
+      await ordersService.createOrdersData(ApiData).then((res) => {
+        setTitleDataValue("Updated Successfully");
+        setOpen(true);
+        setOpenCancelRemarks(false);
+      });
+    } else if (
+      localTotalDueAmount > 0 &&
+      ApiData?.refundableAmount == 0 &&
+      ApiData?.status == MedexOrderStatus.PENDING &&
+      ApiData?.orderType == OrderType.RETAIL
+    ) {
+      const tempTableItemData = tableItemData;
+      tempTableItemData?.map((item: any) => {
+        if (item?.status == LineItemStatus.CANCEL_REQUESTED) {
+          item.status = LineItemStatus.CANCELLED;
+        }
+      });
+
+      ApiData.status = MedexOrderStatus.PENDING;
+      ApiData.lineItems = tempTableItemData;
+      setTableItemData(tempTableItemData)
+      setMappedItems(tempTableItemData)
+
+      console.log(ApiData, "api data for cancellation");
+      await ordersService.createOrdersData(ApiData).then((res) => {
+        setTitleDataValue("Updated Successfully");
+        setOpen(true);
+        setOpenCancelRemarks(false);
+      });
+    } else {
+      cancelPackage();
+    }
+
+  };
 
   return (
     <Transition.Root show={openCancelRemarks} as={Fragment}>
@@ -118,7 +192,7 @@ const CancelRemarksDialogBox = ({
                         ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
                         : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                     }
-                    onClick={cancelPackage}
+                    onClick={cancelOrder}
                   >
                     Submit 
                   </button>
@@ -127,8 +201,16 @@ const CancelRemarksDialogBox = ({
             </Transition.Child>
           </div>
         </div>
+        <div>
+        <DailogBox
+          open={open}
+          setOpen={setOpen}
+          titleDataValue={titleDataValue}
+        />
+        </div>
       </Dialog>
     </Transition.Root>
+
   );
 };
 export default CancelRemarksDialogBox;

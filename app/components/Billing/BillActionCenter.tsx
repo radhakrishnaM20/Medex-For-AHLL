@@ -113,6 +113,7 @@ const BillActionCenter = ({
   actionDisabled,
   discountInfo,
   saveOrderAsDraft,
+  setMappedItems
 }: any) => {
   console.log(actionDisabled, `actionDisabled`);
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
@@ -3319,12 +3320,15 @@ const BillActionCenter = ({
           openCancelRemarks={openCancelRemarks}
           setOpenCancelRemarks={setOpenCancelRemarks}
           ApiData={ApiData}
+          tableItemData={tableItemData}
           // creditAt={creditAt}
           // setCreditAt={setCreditAt}
           setApiSchemaData={setApiSchemaData}
           cancelPackage={cancelPackage}
           reason={reason}
           setReason={setReason}
+          setTableItemData={setTableItemData}
+          setMappedItems={setMappedItems}
           // blobUrl={blobUrl}
           // setBlobUrl={setBlobUrl}
           // refundDetailsBank={refundDetailsBank}
