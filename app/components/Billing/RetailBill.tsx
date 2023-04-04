@@ -727,7 +727,7 @@ const RetailBill = () => {
     apiSchemaData.openInfo.openedAt = openDate;
     // apiSchemaData.status = MedexOrderStatus.OPEN;
     apiSchemaData.orderType = MedexOrderType.RETAIL;
-    apiSchemaData.lineItems = tableItemData;
+
     apiSchemaData.genericDocumentsUpload = [];
 
     if (isDiscountCleared) {
@@ -737,6 +737,34 @@ const RetailBill = () => {
     if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount && (apiSchemaData.status == MedexOrderStatus.NEW || apiSchemaData.status == MedexOrderStatus.OPEN)) {
       apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount
     }
+
+    const tempTableItemData=tableItemData
+
+    if(Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)>0){
+      tempTableItemData?.map((lineItemsData: any, idx: any) => {
+        if (
+          lineItemsData?.discountInfo?.discountType ===
+          DiscountType.PERCENTAGE &&
+          Number(lineItemsData?.discountInfo?.discount) > 0
+        ) {
+          let tempDiscountInRupees=(lineItemsData?.netValue *
+            Number(lineItemsData?.discountInfo?.discount)) /
+          100;
+          lineItemsData.discountInRupees =Number(tempDiscountInRupees.toFixed(2))
+        } else if (
+          lineItemsData?.discountInfo?.discountType === DiscountType.RUPEE &&
+          Number(lineItemsData?.discountInfo?.discount) > 0
+        ) {
+          lineItemsData.discountInRupees = Number(
+            lineItemsData?.discountInfo?.discount
+          );
+        } else {
+          lineItemsData.discountInRupees = 0;
+        }
+      });
+    }
+    apiSchemaData.lineItems = tempTableItemData;
+    setTableItemData(tempTableItemData)
 
     // apiSchemaData.totalAfterDiscount = apiSchemaData.totalAfterDiscount * 100;
     console.log(apiSchemaData, 'setting api of order 3')
@@ -767,7 +795,7 @@ const RetailBill = () => {
   };
   console.log(sendingOrderIdFortemplate, "sendingOrderIdFortemplate");
 
-  const sendingOrderIdToTemplateHandler = async (currentAuthorityApproverEmail: any, approvalsList: any, approvalHierarchyId: any) => {
+  const sendingOrderIdToTemplateHandler = async (currentAuthorityApproverEmail: any, approvalsList: any, approvalHierarchyId: any,orderId:any) => {
     console.log(currentAuthorityApproverEmail, 'approvalHierarchyIdForDiscount')
     console.log(approvalsList, 'approvalsList')
     console.log(approvalHierarchyId, 'approvalHierarchyId')
@@ -872,7 +900,7 @@ const RetailBill = () => {
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInfo.discount}} %</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInRupees}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                 </tr>
@@ -997,6 +1025,8 @@ const RetailBill = () => {
         // amountDue: apiSchemaData?.customerToPay,
       },
     };
+    
+
     if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app") {
       data.baseUrlRoute = "approvalEmail.html"
     } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
@@ -2545,7 +2575,7 @@ const RetailBill = () => {
 
   const getApprovalAuthorityForDiscount = async (orderId: any) => {
     if (apiSchemaData?.discountInfo?.planCategory == DiscountApplyingAs.DiscretionaryDiscount) {
-      console.log('coming in if of calling approval lsit')
+      console.log('coming in if of calling approval lsit',orderId)
       const tempAuthorityApprover = { email: authorityApproverForDiscretionary }
 
       console.log(authorityApproverForDiscretionary, 'authorityApproverForDiscretionary')
@@ -2592,7 +2622,7 @@ const RetailBill = () => {
       approvalHierarchyId = res?.data?.approvalHierarchyLog
       console.log(res?.data?.approvalHierarchyLog, "approval log creation")
     })
-    sendingOrderIdToTemplateHandler(currentAuthorityApprover.email, approvalsList, approvalHierarchyId);
+    sendingOrderIdToTemplateHandler(currentAuthorityApprover.email, approvalsList, approvalHierarchyId,orderId);
   }
 
 
