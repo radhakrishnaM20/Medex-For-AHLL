@@ -388,8 +388,8 @@ export default function CreateDeposit() {
   console.log(depositId, `depositIddepositId`);
 
   const updateDepositToOrder = async (idx: any) => {
-
-    if (convertToOrder?.length === 0 && tableItemData?.[0]?.itemType === Sku_Type?.ITEM) {
+    let convertDepositToOrder = null;
+    if (convertToOrder?.length === 0 && tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE) {
       setAlertMessage("Please Select Atleast One Item");
       setOpen(true);
       return;
@@ -414,9 +414,8 @@ export default function CreateDeposit() {
       orderSchemaFormat.orderType = MedexOrderType?.RETAIL;
       orderSchemaFormat.supportedDocuments = depositSchemaFormat?.supportedDocuments;
 
-
-      let convertDepositToOrder = null;
-      if (tableItemData?.[0]?.itemType === Sku_Type?.ITEM) {
+    
+      if (tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE) {
         orderSchemaFormat.totalAfterDiscount = convertToOrder?.[0]?.netValue;
         orderSchemaFormat.lineItems = convertToOrder;
         orderSchemaFormat.totalAmount = convertToOrder?.[0]?.netValue;
@@ -427,10 +426,20 @@ export default function CreateDeposit() {
           setOpen(true);
           return;
         }
+        convertDepositToOrder = {
+          depositId: depositId,
+          convertedInfo: {
+            convertedAt: moment(new Date()).unix(),
+            convertedBy: "",
+            convertedOrder:
+            convertToOrder?.length > 0 ? convertToOrder : apiSchemaData?.lineItems,
+          },
+          createOrder: orderSchemaFormat,
+        };
       }
-      else if (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE && !tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE) {
+      else if (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE && tableItemData?.[0]?.packageCategory !== Sku_Category?.MULTI_VISIT_PACKAGE) {
         orderSchemaFormat.totalAfterDiscount = tableItemData?.[0]?.netValue;
-        orderSchemaFormat.lineItems = tableItemData;
+        // orderSchemaFormat.lineItems = tableItemData;
         orderSchemaFormat.totalAmount = tableItemData?.[0]?.netValue;
         orderSchemaFormat.customerToPay = tableItemData?.[0]?.netValue;
         orderSchemaFormat.amountPaid = tableItemData?.[0]?.netValue;
@@ -475,27 +484,40 @@ export default function CreateDeposit() {
           convertToOrder.push({ ...ConvertToOrderFormat });
         }
         tableItemData?.[0]?.inclusions.splice(0, convertToOrder.length, ...convertToOrder);
+        orderSchemaFormat.lineItems = tableItemData;
+        convertDepositToOrder = {
+          depositId: depositId,
+          convertedInfo: {
+            convertedAt: moment(new Date()).unix(),
+            convertedBy: "",
+            convertedOrder:
+            convertToOrder?.length > 0 ? convertToOrder : apiSchemaData?.lineItems,
+          },
+          createOrder: orderSchemaFormat,
+        };
         
       }
       else if (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE && tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE) {
         orderSchemaFormat.totalAfterDiscount = 0;// convertToOrder?.[0]?.netValue ;
-        orderSchemaFormat.lineItems = tableItemData;
+        orderSchemaFormat.lineItems = convertToOrder;
         orderSchemaFormat.totalAmount =0;// convertToOrder?.[0]?.netValue ;
         orderSchemaFormat.customerToPay =0;// convertToOrder?.[0]?.netValue;
         orderSchemaFormat.amountPaid =0;// convertToOrder?.[0]?.netValue;
+
+        convertDepositToOrder = {
+          depositId: depositId,
+          convertedInfo: {
+            convertedAt: moment(new Date()).unix(),
+            convertedBy: "",
+            convertedOrder:
+              convertToOrder?.length > 0 ? convertToOrder : apiSchemaData?.lineItems,
+          },
+          createOrder: orderSchemaFormat,
+        };
       }
       console.log(orderSchemaFormat, "orderSchemaFormat123");
 
-      convertDepositToOrder = {
-        depositId: depositId,
-        convertedInfo: {
-          convertedAt: moment(new Date()).unix(),
-          convertedBy: "",
-          convertedOrder:
-            convertToOrder?.length > 0 ? convertToOrder : apiSchemaData?.lineItems,
-        },
-        createOrder: orderSchemaFormat,
-      };
+    
       depositservice.depositToOrder(convertDepositToOrder).then((res) => {
         let orderId: any = res?.data?.data
         console.log(res, `ressssssssss`);
