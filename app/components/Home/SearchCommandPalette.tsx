@@ -183,7 +183,7 @@ export const SearchCommandPalette = ({
       router.push({
         pathname: "/Registrations/registrationDashboard",
         query: { userPhoneNumber: phnNumber },
-      }, 'registration');
+      });
     } else {
       getValidUHIDNumber();
     }
@@ -536,7 +536,7 @@ export const SearchCommandPalette = ({
                                                 relation: relation,
                                                 medexUID: primaryUser.medexUID,
                                               },
-                                            }, 'registration');
+                                            });
                                             addnewpatientRelation;
                                           }}
                                           className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
@@ -789,7 +789,7 @@ export const SearchCommandPalette = ({
                         Router.push({
                           pathname: "/Registrations/registrationDashboard",
                           query: { userPhoneNumber: phnNumber },
-                        }, 'registration');
+                        });
                       }}
                     >
                       Register New Customer

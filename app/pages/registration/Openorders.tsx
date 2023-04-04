@@ -50,7 +50,7 @@ const Openorders = ({ medexUserId }: any) => {
       router.push({
         pathname: "../billing/corporatebill",
         query: { orderId: contest?.orderId },
-      },'corporateBill');
+      });
     }
 
     if (MedexOrderType.RETAIL === contest.orderType) {
@@ -58,7 +58,7 @@ const Openorders = ({ medexUserId }: any) => {
       router.push({
        pathname: "/billing/retailBill",
        query:{ orderId: contest?.orderId },
-      },'retailBill');
+      });
 
       // Router.push({
       //   pathname: "/billing/retailBill",
@@ -70,7 +70,7 @@ const Openorders = ({ medexUserId }: any) => {
       router.push({
         pathname: "../billing/viewCustomPage",
         query: { orderId: contest?.orderId },
-      },'customBill');
+      });
     }
   };
 
