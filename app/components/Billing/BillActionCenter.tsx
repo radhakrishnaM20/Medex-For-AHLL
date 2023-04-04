@@ -576,7 +576,7 @@ const BillActionCenter = ({
               <tbody>
                   {{#each orderInfo.cancelledLineItems}}
                   <tr>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{idx}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}, {{group.groupName}} {{subGroup.subGroupName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
@@ -1179,7 +1179,13 @@ const BillActionCenter = ({
         }
       });
     }
-
+    for (let j = 0; j < data?.orderInfo?.cancelledLineItems; j++) {
+       data.orderInfo.cancelledLineItems[j].index = j + 1;
+       Object.assign(data.orderInfo.cancelledLineItems[j], {key3: j + 1});
+      // Object.assign(data.orderInfo.cancelledLineItems[j], { idx: j + 1 });
+      console.log(data?.orderInfo?.cancelledLineItems[j], "data?.orderInfo?.cancelledLineItems");
+    }
+   
     if (approvalLogList.length > 0) {
       approvalLogList.map((item: any) => {
         data.approvalLog.push(item);
@@ -2155,7 +2161,7 @@ const BillActionCenter = ({
           console.log(res, "value transfer api call");
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
-          
+
           router.push({
             pathname: '/billing/corporatebill',
             query: { orderId: res?.data?.orderId }
