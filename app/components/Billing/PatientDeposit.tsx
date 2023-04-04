@@ -9,8 +9,6 @@ import patientDepositService from "../../services/patientDeposit.service";
 import Router from "next/router";
 import AlertMesseages from "./AlertMesseages";
 import PatientDepositHistory from "./PatientDepositHistory";
-import DepositPrintReceipt from "../Print/DepositPrintReceipt";
-import DepositReceiptPopup from "../Utility/DepositReceiptPopup";
 
 const PatientDeposit = ({ medexUser }: any) => {
   //   console.log("ooooooooo", medexUser);
@@ -27,7 +25,6 @@ const PatientDeposit = ({ medexUser }: any) => {
   const [loading, setLoading] = useState(false);
   const [showAlert, setShowAlert] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
-  const [openDepositPopup, setOpenDepositPopup] = useState(false);
 
   //===============State Declaration Ends ==================//
 
@@ -183,10 +180,6 @@ const PatientDeposit = ({ medexUser }: any) => {
     });
   };
 
-  const openDepositPopupFun = () => {
-    setOpenDepositPopup(true);
-  }
-
   //===============patient deposit Add Money Handler Fucntion Ends ==================//
   useEffect(() => {
     patientDepositHandler();
@@ -245,16 +238,6 @@ const PatientDeposit = ({ medexUser }: any) => {
                 </section>
               </div>
             </div>
-
-              <div className="flex items-center mr-8 pt-4 ">
-              <button className="text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                  type="submit"
-                  onClick={() => openDepositPopupFun()}
-                  >
-                    Deposit Receipt
-                  </button>
-              </div>
-             
             </div>
           ) : (
             <div className=" mt-2  ml-4 pl-2">
@@ -342,12 +325,6 @@ const PatientDeposit = ({ medexUser }: any) => {
         </Transition.Root>
 
         <PatientDepositHistory appUserId = {medexUser?.appUserId}/>
-
-        <DepositReceiptPopup
-        medexUser={medexUser}
-        open={openDepositPopup}
-        setOpen={setOpenDepositPopup}
-        />
 
         <AlertMesseages
           open={showAlert}

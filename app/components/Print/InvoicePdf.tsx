@@ -525,10 +525,10 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                   <th className="pl-1  text-right font-semibold text-xs font-serif">
                     CGST Amt
                   </th>
-                  <th className="pl-1 break-words  text-right  text-xs font-serif">
+                  <th className="pl-1 break-words font-semibold  text-right  text-xs font-serif">
                     SGST/UTGST Rate
                   </th>
-                  <th className="pl-1 break-words  text-right text-xs font-serif">
+                  <th className="pl-1 break-words font-semibold text-right text-xs font-serif">
                     SGST/UTGST Amt
                   </th>
                   <th className="pl-1  text-right font-semibold text-xs font-serif">
