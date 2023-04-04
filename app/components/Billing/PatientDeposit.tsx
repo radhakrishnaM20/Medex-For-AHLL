@@ -34,6 +34,8 @@ const PatientDeposit = ({ medexUser }: any) => {
     (state: any) => state.loggedInUserInfo
   );
 
+  console.log(loggedInUser, "loggedInUserloggedInUser11111")
+
   const amountValidationHandler = async (e: any) => {
     var regex = /^[0-9]*$/;
     let isValid = regex.test(e.target.value);
@@ -73,7 +75,7 @@ const PatientDeposit = ({ medexUser }: any) => {
         };
 
         const createPatientDepositObj = {
-          clientId: medexUser?.appUserId,
+          clientId: loggedInUser?.clientId,
           customerInfo: {
             medexUID: medexUser?.medexUID,
             appUserId: medexUser?.appUserId,
