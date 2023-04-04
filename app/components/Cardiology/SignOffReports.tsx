@@ -10,7 +10,72 @@ import { ahllServiceTypes } from "../../models/MedexOrder";
 import { MedexDiagnosisStatus, medexDiagnosisStatusDisplayName } from "../../models/MedexOrder";
 
 
+
+
+import { toast } from "react-toastify";
+import "antd/dist/antd.css";
+import { DatePicker, Button } from "antd";
+import moment from "moment";
+
+const { RangePicker } = DatePicker;
+
+
 function SignOffReports() {
+
+
+
+  const DEFAULT_DATE_RANGE: any = [
+    moment().subtract(1, "d").startOf("day"),
+    moment().endOf("day"),
+  ];
+  const [dateFilters, setDateFilters] = useState<any>({
+    from: DEFAULT_DATE_RANGE[0].unix(),
+    to: DEFAULT_DATE_RANGE[1].unix(),
+  });
+  const [openCalendar, setOpenCalendar] = useState<boolean>(false);
+  const [selectedDateRanges, setSelectedDateRanges] =
+    useState<any>(DEFAULT_DATE_RANGE);
+
+  const onDateChange = (dates: any, dateStrings: any) => {
+    console.log({ dates });
+    setSelectedDateRanges(dates);
+    if (!dates) {
+      setOpenCalendar(false);
+      setDateFilters({});
+    }
+  };
+  const onDaterangeCancel = () => {
+    setOpenCalendar(false);
+    // setting api last used date ranges in calendar UI accordingly
+    if (!dateFilters.from || !dateFilters.to) {
+      setSelectedDateRanges(null);
+    } else {
+      setSelectedDateRanges([
+        moment(dateFilters.from * 1000),
+        moment(dateFilters.to * 1000),
+      ]);
+    }
+  };
+  const addDateFilter = () => {
+    const dates = selectedDateRanges;
+    if (dates && dates.length === 2) {
+      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
+      const dateFilters = {
+        from: dates[0].startOf("day").unix(),
+        to: dates[1].endOf("day").unix(),
+      };
+      setDateFilters(dateFilters);
+      console.log(dateFilters, "dateFilters");
+    } else {
+      console.log("Daterange filter removed");
+      setDateFilters({});
+    }
+    setOpenCalendar(false);
+  };
+
+
+
+
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState<number>(10);
@@ -103,11 +168,12 @@ function SignOffReports() {
     setPatientName("");
     setLabNumber("");
     setRadiologyDataByFilter(radiologyData);
+    setSelectedDateRanges(DEFAULT_DATE_RANGE);
   };
 
   useEffect(() => {
     getDiagnosisItems();
-  }, [loggedInUser]);
+  }, [loggedInUser,dateFilters]);
 
   const getDiagnosisItems = async () => {
     let filters: any = {};
@@ -116,6 +182,12 @@ function SignOffReports() {
     filters["serviceType"] = ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION;
     filters["status"] = "Complete";
     filters["doctorId"] = loggedInUser?.resourceId;
+
+
+    if (dateFilters.from) {
+      Object.assign(filters, dateFilters);
+    }
+    console.log(filters, "getCollection");
 
     const getCollection = await radiologyService.getDiagnosisItems(filters);
     console.log(getCollection?.data?.diadnosisItems, "getCollection");
@@ -162,9 +234,57 @@ function SignOffReports() {
 
   return (
     <div>
-      <h1 className="px-8 pt-4  text-xl bg-surface">Doctor Reports Dashboard</h1>
-      <div className="p-4 pt-8 bg-surface pb-4">
+      <div className="p-4 pt-8 bg-surface">
+      <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">Doctor Reports Dashboard</h1>
         <div className="flex">
+        <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            <label className="block text-gray-700 text-sm font-bold mb-2">
+              Filter By Date
+            </label>
+            <RangePicker
+              className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+              ranges={{
+                Today: [moment().startOf("day"), moment().endOf("day")],
+                "Last Week": [
+                  moment().subtract(6, "d").startOf("day"),
+                  moment().endOf("day"),
+                ],
+                "This Month": [
+                  moment().startOf("month"),
+                  moment().endOf("month"),
+                ],
+              }}
+              open={openCalendar}
+              onChange={onDateChange}
+              onOpenChange={(value: boolean) => {
+                console.log({ value });
+                value && setOpenCalendar(true);
+              }}
+              value={selectedDateRanges}
+              renderExtraFooter={() => {
+                return (
+                  <>
+                    <Button
+                      type="primary"
+                      size={"small"}
+                      className="float-right mt-2"
+                      onClick={addDateFilter}
+                    >
+                      Ok
+                    </Button>
+                    <Button
+                      type="default"
+                      size={"small"}
+                      className="float-right mt-2 mr-2"
+                      onClick={onDaterangeCancel}
+                    >
+                      Cancel
+                    </Button>
+                  </>
+                );
+              }}
+            />
+          </div>
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
             Search by UHID/Patient Name/Order Id/status

@@ -1,6 +1,5 @@
 //@ts-nocheck
 
-
 import Pagination from "../Billing/Pagination";
 import React, { useEffect, useState } from "react";
 import { paginateIndex } from "../Billing/ReUsableFunctions";
@@ -9,9 +8,69 @@ import Fuse from "fuse.js";
 import router from "next/router";
 import radiologyService from "../../services/radiology.service";
 import { useAppSelector } from "../../redux/hooks";
-import { ahllServiceTypes, MedexDiagnosisStatus, medexDiagnosisStatusDisplayName, MedexDiagnosisStatusDisplayName } from "../../models/MedexOrder";
+import {
+  ahllServiceTypes,
+  MedexDiagnosisStatus,
+  medexDiagnosisStatusDisplayName,
+  MedexDiagnosisStatusDisplayName,
+} from "../../models/MedexOrder";
 import { toast } from "react-toastify";
+import "antd/dist/antd.css";
+import { DatePicker, Button } from "antd";
+import moment from "moment";
+
+const { RangePicker } = DatePicker;
+
 function RadilogyDashboard() {
+  const DEFAULT_DATE_RANGE: any = [
+    moment().subtract(1, "d").startOf("day"),
+    moment().endOf("day"),
+  ];
+  const [dateFilters, setDateFilters] = useState<any>({
+    from: DEFAULT_DATE_RANGE[0].unix(),
+    to: DEFAULT_DATE_RANGE[1].unix(),
+  });
+  const [openCalendar, setOpenCalendar] = useState<boolean>(false);
+  const [selectedDateRanges, setSelectedDateRanges] =
+    useState<any>(DEFAULT_DATE_RANGE);
+
+  const onDateChange = (dates: any, dateStrings: any) => {
+    console.log({ dates });
+    setSelectedDateRanges(dates);
+    if (!dates) {
+      setOpenCalendar(false);
+      setDateFilters({});
+    }
+  };
+  const onDaterangeCancel = () => {
+    setOpenCalendar(false);
+    // setting api last used date ranges in calendar UI accordingly
+    if (!dateFilters.from || !dateFilters.to) {
+      setSelectedDateRanges(null);
+    } else {
+      setSelectedDateRanges([
+        moment(dateFilters.from * 1000),
+        moment(dateFilters.to * 1000),
+      ]);
+    }
+  };
+  const addDateFilter = () => {
+    const dates = selectedDateRanges;
+    if (dates && dates.length === 2) {
+      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
+      const dateFilters = {
+        from: dates[0].startOf("day").unix(),
+        to: dates[1].endOf("day").unix(),
+      };
+      setDateFilters(dateFilters);
+      console.log(dateFilters, "dateFilters");
+    } else {
+      console.log("Daterange filter removed");
+      setDateFilters({});
+    }
+    setOpenCalendar(false);
+  };
+
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState<number>(10);
@@ -71,19 +130,18 @@ function RadilogyDashboard() {
     }
 
     if (e.target.value.length > 0) {
-      console.log(radiologyData,"radiooooooo")
+      console.log(radiologyData, "radiooooooo");
       const usingFuse = new Fuse(radiologyData, {
         useExtendedSearch: true,
         keys: [
-        "customerInfo.fullName",
-        "customerInfo.appUserDisplayId",
-        "customerInfo.phone",
-        "orderInfo.orderDisplayId",
-        "orderInfo.orderId",
-        "status",
-        "testName"
+          "customerInfo.fullName",
+          "customerInfo.appUserDisplayId",
+          "customerInfo.phone",
+          "orderInfo.orderDisplayId",
+          "orderInfo.orderId",
+          "status",
+          "testName",
         ],
-
       });
 
       let result = usingFuse
@@ -119,46 +177,48 @@ function RadilogyDashboard() {
     };
 
     console.log(body, "bodyyy");
-    const updateStatus = await radiologyService.updateDiagnosisItems(body).then((response: any) => {
-      console.log("next response", response);
-      toast.success(response?.data?.message);
-      setSelectedItem([]);
-      getDiagnosisItems();
-
-    })
+    const updateStatus = await radiologyService
+      .updateDiagnosisItems(body)
+      .then((response: any) => {
+        console.log("next response", response);
+        toast.success(response?.data?.message);
+        setSelectedItem([]);
+        getDiagnosisItems();
+      })
       .catch((err) => {
         const message = `Error Updating fulfillment status`;
         console.log(message, err);
         toast.error(message);
       });
 
-    ;
     console.log(updateStatus, `postDatapostData`);
 
     console.log(body, "body of api");
-
-
-
   };
 
   const clearFilter = () => {
     setPatientName("");
     setLabNumber("");
     setRadiologyDataByFilter(radiologyData);
+    setSelectedDateRanges(DEFAULT_DATE_RANGE);
   };
 
   useEffect(() => {
     getDiagnosisItems();
-  }, [loggedInUser]);
+  }, [loggedInUser, dateFilters]);
 
   const getDiagnosisItems = async () => {
     let filters: any = {};
     filters["facilityId"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     filters["serviceType"] = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
+    // filters[]
+    if (dateFilters.from) {
+      Object.assign(filters, dateFilters);
+    }
+    console.log(filters, "getCollection");
 
     const getCollection = await radiologyService.getDiagnosisItems(filters);
-    console.log(getCollection?.data?.diadnosisItems, "getCollection");
     setRadiologyDataByFilter(getCollection?.data?.diadnosisItems);
     setRadiologyData(getCollection?.data?.diadnosisItems);
   };
@@ -180,12 +240,63 @@ function RadilogyDashboard() {
 
   return (
     <div>
-      <h1 className="px-8 pt-4  text-xl bg-surface">Radiology Dashboard</h1>
-      <div className="p-4 pt-8 bg-surface pb-4">
+      <div className="p-4 pt-8 bg-surface ">
+        <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">
+          Radiology Dashboard
+        </h1>
         <div className="flex">
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            <label className="block text-gray-700 text-sm font-bold mb-2">
+              Filter By Date
+            </label>
+            <RangePicker
+              className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+              ranges={{
+                Today: [moment().startOf("day"), moment().endOf("day")],
+                "Last Week": [
+                  moment().subtract(6, "d").startOf("day"),
+                  moment().endOf("day"),
+                ],
+                "This Month": [
+                  moment().startOf("month"),
+                  moment().endOf("month"),
+                ],
+              }}
+              open={openCalendar}
+              onChange={onDateChange}
+              onOpenChange={(value: boolean) => {
+                console.log({ value });
+                value && setOpenCalendar(true);
+              }}
+              value={selectedDateRanges}
+              renderExtraFooter={() => {
+                return (
+                  <>
+                    <Button
+                      type="primary"
+                      size={"small"}
+                      className="float-right mt-2"
+                      onClick={addDateFilter}
+                    >
+                      Ok
+                    </Button>
+                    <Button
+                      type="default"
+                      size={"small"}
+                      className="float-right mt-2 mr-2"
+                      onClick={onDaterangeCancel}
+                    >
+                      Cancel
+                    </Button>
+                  </>
+                );
+              }}
+            />
+          </div>
+
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-             Search by UHID/Patient Name/Order Id/status
+              Search by UHID/Patient Name/Order Id/status
             </label>
             <input
               value={patientName}
@@ -194,6 +305,7 @@ function RadilogyDashboard() {
               type="text"
             />
           </div>
+
           {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
               Lab No
@@ -354,16 +466,15 @@ function RadilogyDashboard() {
                               ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
                               : item?.status ===
                                 MedexDiagnosisStatus.CONDUCTION_COMPLETED
-                                ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                                : item?.status ===
-                                  MedexDiagnosisStatus.REPORT_COMPLETED
-                                  ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"                                  : item?.status ===
-                                MedexDiagnosisStatus.COMPLETE
-                                ? "bg-stone-100 text-stone-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-stone-200 dark:text-stone-900 capitalize"
-                                : item?.status ===
-                                MedexDiagnosisStatus.COMPLETED
-                                ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                              ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                              : item?.status ===
+                                MedexDiagnosisStatus.REPORT_COMPLETED
+                              ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                              : item?.status === MedexDiagnosisStatus.COMPLETE
+                              ? "bg-stone-100 text-stone-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-stone-200 dark:text-stone-900 capitalize"
+                              : item?.status === MedexDiagnosisStatus.COMPLETED
+                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                              : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                           }
                         >
                           {medexDiagnosisStatusDisplayName(item?.status)}
@@ -371,12 +482,7 @@ function RadilogyDashboard() {
                         {/* {item?.status} */}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
-
-                        <div
-
-
-                          className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible "
-                        >
+                        <div className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible ">
                           <button
                             onClick={() => routeToRadiology(item?.diagnosisId)}
                             disabled={item?.status === "cancelled"}
@@ -393,7 +499,6 @@ function RadilogyDashboard() {
                             </svg>
                           </button>
                         </div>
-
                       </td>
                     </tr>
                   ))}
