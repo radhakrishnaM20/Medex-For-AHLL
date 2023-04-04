@@ -1,6 +1,6 @@
 import { ClipboardListIcon, PaperClipIcon } from "@heroicons/react/outline";
 
-import Router, { useRouter } from "next/router";
+import  { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
 import "react-tabs/style/react-tabs.css";
 
@@ -42,6 +42,7 @@ class TabNames {
 }
 
 export default function MedexUid() {
+   
   const [Otype, SetOtype] = useState("");
   const [AppUserId, SetAppUserId] = useState<string>();
   const [medexUID, SetMedexUID] = useState<string>();
@@ -302,29 +303,35 @@ export default function MedexUid() {
     
    
     if (flowName === MedexOrderType.LEADS) {
-      Router.push({
+      router.push({
         pathname: "/leads/createLead",
         query: { medexUID: medexUID },
       });
     } else {
       const visitdetails = await ordersService.PatientNewVisit(billingObject);
       if (flowName === MedexOrderType.DEPOSIT) {
-        Router.push({
+        router.push({
           pathname: "/Deposits/createDeposit",
           query: { visitId: visitdetails.data.ahllVisitId },
         });
       }
 
       if (flowName === MedexOrderType.RETAIL) {
-        Router.push(
-          "../billing/retailBill?visitId=" + visitdetails.data.ahllVisitId
-        );
+        router.push({
+          pathname: "../billing/retailBill",
+          query: { visitId: visitdetails.data.ahllVisitId },
+        });
+       
       }
 
       if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
-        Router.push(
-          "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
-        );
+        router.push({
+          pathname: "../billing/corporatebill",
+          query: { visitId: visitdetails.data.ahllVisitId },
+        });
+        // Router.push(
+        //   "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
+        // );
       }
       // if (flowName === MedexOrderType.ADD_DEPOSIT) {
       //   setShowPatientDeposit(true);
