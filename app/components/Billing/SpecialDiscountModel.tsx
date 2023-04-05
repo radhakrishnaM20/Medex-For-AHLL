@@ -246,7 +246,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                 </thead>
                 <tbody>
                     <tr>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderID}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderDisplayID}}</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.billNo}}</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">
                             Post Bill Discount</td>
@@ -271,13 +271,13 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
             <tbody>
                 {{#each orderInfo.lineItems}}
                 <tr>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}} </td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInfo.discount}} %</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInRupees}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                 </tr>
@@ -405,6 +405,11 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
             }
 
       console.log(data, "SendingData")
+      if(data?.orderInfo?.lineItems?.length > 0) {
+        data?.orderInfo?.lineItems?.map((item: any, idx : any) => {
+          item.index = idx + 1
+        })
+      }
 
       const template: any = Handlebars.compile(source);
       let finalTemplateData: any = template(data);
