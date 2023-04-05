@@ -1806,18 +1806,18 @@ const BillActionCenter = ({
       }
       console.log(employerToPay, "employer to pay in value transfer");
 
-      tempApiData.totalAmount = totalAmount;
-      tempApiData.totalAfterDiscount = totalAmount;
-      tempApiData.employerToPay = employerToPay;
-      (tempApiData.openInfo.openedAt = openDate),
-        (tempApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
+      // tempApiData.totalAmount = totalAmount;
+      // tempApiData.totalAfterDiscount = totalAmount;
+      // tempApiData.employerToPay = employerToPay;
+      // (tempApiData.openInfo.openedAt = openDate),
+      //   (tempApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
       tempApiData.status = MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING;
       tempApiData.lineItems = tableItemData;
 
-      tempApiData.customerToPay =
-        Math.round(tempApiData?.totalAmount) -
-        Math.round(tempApiData?.employerToPay);
-      apiSchemaData.employerToPay = employerToPay;
+      // tempApiData.customerToPay =
+      //   Math.round(tempApiData?.totalAmount) -
+      //   Math.round(tempApiData?.employerToPay);
+      // apiSchemaData.employerToPay = employerToPay;
       //   setApiSchemaData(tempApiData);
       console.log(tempApiData, "passing data in condition 1");
       let approvalHierarchyId: any = "";
@@ -2167,9 +2167,9 @@ const BillActionCenter = ({
         (tempApiData.status = MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING),
         (tempApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
       tempApiData.lineItems = tableItemData;
-      tempApiData.customerToPay =
-        Math.round(tempApiData?.totalAmount) -
-        Math.round(tempApiData?.employerToPay);
+      // tempApiData.customerToPay =
+      //   Math.round(tempApiData?.totalAmount) -
+      //   Math.round(tempApiData?.employerToPay);
 
       let employerToPay = 0;
       let totalAmount = 0;
@@ -2189,12 +2189,12 @@ const BillActionCenter = ({
       }
       console.log(employerToPay, "employer to pay in value transfer 2");
 
-      tempApiData.totalAmount = totalAmount;
-      tempApiData.totalAfterDiscount = totalAmount;
-      tempApiData.employerToPay = employerToPay;
+      // tempApiData.totalAmount = totalAmount;
+      // tempApiData.totalAfterDiscount = totalAmount;
+      // tempApiData.employerToPay = employerToPay;
       //setApiSchemaData(tempApiData);
       console.log(tempApiData, "passing data in condition 2");
-      apiSchemaData.employerToPay = employerToPay;
+      // apiSchemaData.employerToPay = employerToPay;
 
       let approvalHierarchyId: any = "";
       let approvalLogList: any;
