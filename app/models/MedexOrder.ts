@@ -209,7 +209,7 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
     case MedexOrderStatus.DEPOSITED:
       return "Deposited";
     case MedexOrderStatus.CONVERTED:
-      return "Converted";
+      return "Partially Converted";
   }
 }
 export function medexDiagnosisStatusDisplayName(status: MedexOrderStatus) {

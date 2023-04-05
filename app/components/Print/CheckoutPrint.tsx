@@ -577,7 +577,7 @@ const CheckoutPrint = ({}: any) => {
           </div>
         </div>
       </div>
-      {/* } */}
+      {/* } */} 
     </>
   );
 };
