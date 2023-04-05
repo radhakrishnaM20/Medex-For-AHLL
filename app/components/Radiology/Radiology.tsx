@@ -78,7 +78,7 @@ console.log(isComplete,apiBody?.status,`isComplete1212`)
     }
   };
 
-  const changeStatus = (e: any) => {
+  const changeStatus = (e: any) => { 
     if (e === "Complete"){
       setIsComplete(true)
       setIsValidated(true)
