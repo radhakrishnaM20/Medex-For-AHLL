@@ -146,12 +146,12 @@ function DepositDashboard() {
                           >
                             Deposit
                           </th>
-                          <th
+                          {/* <th
                             scope="col"
                             className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                           >
                             Create Order
-                          </th>
+                          </th> */}
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-200 bg-white">
@@ -177,10 +177,10 @@ function DepositDashboard() {
                               {contest?.customerInfo?.phone}
                             </td> */}
                                 <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                  {contest?.serviceAmount}
+                                  {contest?.totalAmount}
                                 </td>
                                 <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                  {contest?.amount}
+                                  {contest?.paidAmount}
                                 </td>
                                 <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                                   {contest?.skus?.[0]?.quantity}
@@ -229,7 +229,7 @@ function DepositDashboard() {
                                   </div>
                                 </td>
 
-                                <td className="whitespace-nowrap  text-  px-3 py-4 text-sm text-gray-500">
+                                {/* <td className="whitespace-nowrap  text-  px-3 py-4 text-sm text-gray-500">
                                   <button
                                     className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-violet-500 hover:bg-violet-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                     type="button"
@@ -263,7 +263,7 @@ function DepositDashboard() {
                                   >
                                     Create Order
                                   </button>
-                                </td>
+                                </td> */}
                               </tr>
                             ))
                           : ""}
