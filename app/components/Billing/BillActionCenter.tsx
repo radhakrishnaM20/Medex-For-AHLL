@@ -1934,7 +1934,7 @@ const BillActionCenter = ({
           </thead>
          <tbody>
             <tr>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderID}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderDisplayID}}</td>
             </tr>
           </tbody>
         </table>
