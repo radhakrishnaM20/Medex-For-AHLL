@@ -271,7 +271,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
             <tbody>
                 {{#each orderInfo.lineItems}}
                 <tr>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}} </td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
@@ -405,6 +405,11 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
             }
 
       console.log(data, "SendingData")
+      if(data?.orderInfo?.lineItems?.length > 0) {
+        data?.orderInfo?.lineItems?.map((item: any, idx : any) => {
+          item.index = idx + 1
+        })
+      }
 
       const template: any = Handlebars.compile(source);
       let finalTemplateData: any = template(data);
