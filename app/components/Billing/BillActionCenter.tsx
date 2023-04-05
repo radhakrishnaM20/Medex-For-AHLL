@@ -316,7 +316,7 @@ const BillActionCenter = ({
     data();
     creditNoteData();
     getCancellationDateFun();
-  }, [router?.query?.orderId]);
+  }, [router?.query?.orderId,ApiData?.orderId]);
 
   const PrintEstimateFun = () => {
     if (router?.query?.orderId) {
