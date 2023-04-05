@@ -67,7 +67,9 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
     </div>
     
     <div class="center ; p1">
-    <h2>Provisional Report</h2>
+  ${radiologyData?.status !== "Complete" ? `<h2>Provisional Report</h2>` : null }
+   
+
     <hr>
     <h3>DEPARTMENT OF RADIOLOGY</h3>
     <hr>
@@ -170,9 +172,9 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
     // const originalContents = document.body.innerHTML;
     // document.body.innerHTML = originalContents;
 
-    document.body.innerHTML = finalTemplate;
-    window.print();
-    location.reload()
+    // document.body.innerHTML = finalTemplate;
+    // window.print();
+    // location.reload()
   };
 
 
