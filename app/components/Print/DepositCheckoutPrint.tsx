@@ -2,14 +2,11 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
-import ordersService from "../../services/orders.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
-import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import Barcode from "react-barcode";
-import { MedexOrderType } from "../../models/MedexOrder";
 import depositservice from "../../services/deposit.service";
 
 const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
@@ -21,32 +18,26 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
 
   const [depositData, setDepositData] = useState<any>({});
   const [payment, setPayment] = useState<any>();
-  const [cashPdfData, setCashPdfData] = useState<any>();
-  const [loading, setLoading] = useState(false);
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const [epochAge, setEpochAge] = useState<any>();
 
   const exchangeToken = localStorage.getItem("exchangeToken");
+  const depositID = localStorage.getItem("depositId");
   console.log(router.query.authToken, "router details in prints");
 
   useEffect(() => {
     (async () => {
       await depositservice
-        .getDepositsByDepositId(depositId)
+        .getDepositHistoryByUhid( depositId ? depositId : depositID)
         .then((response: any) => {
           console.log(response, "deposit data1");
-
-          setDepositData({ ...response?.data?.depositData });
+          setDepositData({ ...response?.data?.depositData[0] });
         })
         .catch((err) => {
           console.log(err);
         });
     })();
-
-    // const medexDeposit: any = await depositservice
-    //     .getDepositsByDepositId(depositId)
-    //     .then((res) => {
 
     iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
@@ -191,8 +182,8 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
   const classNameForPrint = "text-right text-xs text font-serif";
   const classNameForDownload = "text-right text-xs text font-serif";
 
-  if (cashPdfData?.payments) {
-    localTotalPaidAmount = cashPdfData?.payments?.reduce(
+  if (depositData?.payments) {
+    localTotalPaidAmount = depositData?.payments?.reduce(
       (accumulator: any, item: any) => {
         return Number(accumulator) + Number(item?.paymentAmount / 100);
       },
@@ -204,9 +195,29 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
     return Number(n) === n && n % 1 !== 0;
 }
 
+const RouteToCustomer = () => {
+    router.push(`../Deposits/createDeposit?depositId=${depositId ? depositId : depositID}`)
+}
+
   return (
     <>
       <div className="m-2 pl-3 bg-white">
+        <button onClick={() => RouteToCustomer()}>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+            className="w-6 h-6"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"
+            />
+          </svg>
+        </button>
         <div className="flex justify-between">
           <img
             className="h-20"
@@ -223,13 +234,13 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
             <div className="  h-2 w-2 scale-50 ">
               <Barcode
                 options={"height:30px"}
-                value={cashPdfData?.customerInfo?.appUserDisplayId}
+                value={depositData?.customerInfo?.appUserDisplayId}
               />
             </div>
           </div>
           <div className=" text-center ml-8">
             <div className="font-black text-2xl pt-8 font-serif">
-              Deposit Payments
+              Invoice
             </div>
           </div>
         </div>
@@ -245,130 +256,78 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
                   <div className="font-serif font-semibold text-xs">
                     Contact No.
                   </div>
-                  <div className="font-serif font-semibold text-xs">Address</div>
-                  <div className="font-serif font-semibold text-xs">UHID</div>
                   <div className="font-serif font-semibold text-xs">
-                    Department
+                    Address
                   </div>
-                  <div className="font-serif font-semibold text-xs">
-                    Rate Plan
-                  </div>
-                  {cashPdfData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
-                    <div className="font-serif font-semibold text-xs">
-                      Sponsor
-                    </div>
-                  ) : null}
                 </div>
                 <div>
                   <div className="font-serif font-semibold text-xs">:</div>
                   <div className="font-serif font-semibold text-xs">:</div>
                   <div className="font-serif font-semibold text-xs">:</div>
                   <div className="font-serif font-semibold text-xs">:</div>
-                  <div className="font-serif font-semibold text-xs">:</div>
-                  <div className="font-serif font-semibold text-xs">:</div>
-                  <div className="font-serif font-semibold text-xs">:</div>
-                  {cashPdfData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
-                    <div>:</div>
-                  ) : null}
                 </div>
                 <div>
                   <div className="text-xs capitalize font-serif">
-                    {cashPdfData?.customerInfo?.fullName
-                      ? cashPdfData?.customerInfo?.fullName
+                    {depositData?.customerInfo?.fullName
+                      ? depositData?.customerInfo?.fullName
                       : "--"}
                   </div>
                   <div className="text-xs font-serif">
-                    {getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.dobInEpoch)) : "--"} /{" "}
-                    {cashPdfData?.customerInfo?.gender
-                      ? cashPdfData?.customerInfo?.gender
+                    {getAgeFromEpoch(
+                      dateNew(depositData?.customerInfo?.dobInEpoch)
+                    )
+                      ? getAgeFromEpoch(
+                          dateNew(depositData?.customerInfo?.dobInEpoch)
+                        )
+                      : "--"}{" "}
+                    /{" "}
+                    {depositData?.customerInfo?.gender
+                      ? depositData?.customerInfo?.gender
                       : "--"}{" "}
                   </div>
                   <div className="text-xs font-serif">
-                    {cashPdfData?.customerInfo?.phone
-                      ? cashPdfData?.customerInfo?.phone
+                    {depositData?.customerInfo?.phone
+                      ? depositData?.customerInfo?.phone
                       : "--"}
                   </div>
                   <div className="text-xs font-serif">
                     {" "}
-                    {cashPdfData?.customerInfo?.address
-                      ? cashPdfData?.customerInfo?.address
+                    {depositData?.customerInfo?.address
+                      ? depositData?.customerInfo?.address
                       : "--"}
                   </div>
-                  <div className="text-xs font-serif">
-                    {cashPdfData?.customerInfo?.appUserDisplayId
-                      ? cashPdfData?.customerInfo?.appUserDisplayId
-                      : "--"}
-                  </div>
-                  <div className="text-xs font-serif">
-                    {"GENERAL"}
-                    {/* {invoiceData?.lineItems?.departmentInfo?.departmentName
-                      ? invoiceData?.lineItems?.departmentInfo?.departmentName
-                      : "--"} */}
-                  </div>
-                  <div className="text-xs font-serif">
-                    {cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName
-                      ? cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName
-                      : "--"}
-                  </div>
-                  {cashPdfData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
-                    <div className="text-xs font-serif">
-                      {cashPdfData?.employerInfo?.employerName
-                        ? cashPdfData?.employerInfo?.employerName
-                        : "--"}
-                    </div>
-                  ) : null}
                 </div>
               </div>
               <div className=" flex gap-4">
                 <div>
                   <div className="font-semibold text-xs font-serif">
-                    Bill No.
+                    Deposit Id
                   </div>
                   <div className="font-semibold text-xs font-serif">
                     Registered Date
                   </div>
+                  <div className="font-serif font-semibold text-xs">UHID</div>
                   {/* <div className="font-semibold text-xs font-serif">
                     Receipt Date
                   </div> */}
-                  <div className="font-semibold text-xs font-serif">
-                    Referred by
-                  </div>
-                  <div className="font-semibold text-xs font-serif">
-                    Visit ID
-                  </div>
-                 
-                  <div className="font-semibold text-xs font-serif">Center</div>
-                  {cashPdfData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
-                    <div className="font-semibold text-xs font-serif">
-                      Emp No/Auth Code
-                    </div>
-                  ) : null}
                 </div>
                 <div>
                   <div className="font-serif font-semibold text-xs">:</div>
-                  {/* <div>:</div> */}
                   <div className="font-serif font-semibold text-xs">:</div>
                   <div className="font-serif font-semibold text-xs">:</div>
-                  <div className="font-serif font-semibold text-xs">:</div>
-                  <div className="font-serif font-semibold text-xs">:</div>
-                  {cashPdfData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
-                    <div>:</div>
-                  ) : null}
                 </div>
                 <div>
                   <div className="text-xs font-serif">
-                    {depositData?.invoiceDisplayId
-                      ? depositData?.invoiceDisplayId
+                    {depositData?.depositId ? depositData?.depositId : "--"}
+                  </div>
+                  <div className="text-xs font-serif">
+                    {dateNew(depositData?.createdAt)
+                      ? dateNew(depositData?.createdAt)
                       : "--"}
                   </div>
                   <div className="text-xs font-serif">
-                    {dateNew(cashPdfData?.openInfo?.openedAt)
-                      ? dateNew(cashPdfData?.openInfo?.openedAt)
+                    {depositData?.customerInfo?.appUserDisplayId
+                      ? depositData?.customerInfo?.appUserDisplayId
                       : "--"}
                   </div>
                   {/* <div className="text-xs font-serif">
@@ -378,32 +337,6 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
                           .format(" MMM Do, YYYY, h:mm A")
                       : "--"}
                   </div> */}
-                  <div className="text-xs font-serif">
-                    {" "}
-                    {cashPdfData?.referralInfo?.referralType == "Doctor"
-                      ? cashPdfData?.referralInfo?.referralName
-                      : "Self"}
-                  </div>
-                  <div className="text-xs font-serif">
-                    {cashPdfData?.orderDisplayId
-                      ? cashPdfData?.orderDisplayId
-                      : "--"}
-                  </div>
-                  
-                  <div className="text-xs font-serif">
-                    {cashPdfData?.facilityInfo?.facilityName
-                      ? cashPdfData?.facilityInfo?.facilityName
-                      : "--"}
-                  </div>
-                  {cashPdfData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
-                    <div className="text-xs font-serif">
-                      {" "}
-                      {cashPdfData?.employerInfo?.employeeId
-                        ? cashPdfData?.employerInfo?.employeeId
-                        : "--"}
-                    </div>
-                  ) : null}
                 </div>
               </div>
             </>
@@ -412,11 +345,15 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
             <table className="w-full  lg:mt-4">
               <thead className="border-t-2 border-b-2 border-gray-800">
                 <tr>
-                  <th className="font-serif text-right font-semibold text-xs">#</th>
+                  <th className="font-serif text-right font-semibold text-xs">
+                    #
+                  </th>
                   <th className="font-semibold text-right text-xs font-serif">
                     Payment Date
                   </th>
-                  <th className="font-semibold text-right text-xs font-serif">Receipt No.</th>
+                  <th className="font-semibold text-right text-xs font-serif">
+                    Receipt No.
+                  </th>
                   <th className="font-semibold text-right text-xs font-serif">
                     Payment Mode
                   </th>
@@ -426,59 +363,64 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
                 </tr>
               </thead>
               <tbody>
-                {cashPdfData?.payments?.map((data: any, idx: any) => (
-                    <tr key={idx}>
-                      <td className={
-                      router.query.authToken
-                        ? classNameForPrint
-                        : classNameForDownload
-                    }>
-                        {idx + 1}
-                      </td>
-                    
-                    
-                      <td className={
-                      router.query.authToken
-                        ? classNameForPrint
-                        : classNameForDownload
-                    }>
-                        {dateNew(data?.paymentDate)
-                          ? moment
-                              .unix(data?.paymentDate)
-                              .format(" MMM Do, YYYY, h:mm A")
-                          : "--"}
-                      </td>
-                   
-                    
-                      <td className={
-                      router.query.authToken
-                        ? classNameForPrint
-                        : classNameForDownload
-                    }>
-                        {data?.paymentDisplayId
-                          ? data?.paymentDisplayId
-                          : "--"}
-                      </td>
-                    
-                   
-                      <td className={
-                      router.query.authToken
-                        ? classNameForPrint
-                        : classNameForDownload
-                    }>
-                        {data?.paymentMethod ? data?.paymentMethod : "--"}
-                      </td>
-                    
-                      <td className={
-                      router.query.authToken
-                        ? classNameForPrint
-                        : classNameForDownload
-                    }>
-                        {isFloat(data?.paymentAmount / 100)
-                          ? Math.floor( data?.paymentAmount / 100)
-                          : ( data?.paymentAmount / 100) + ".00" ||  "0.00"}
-                      </td>
-                    </tr>
+                {depositData?.payments?.map((data: any, idx: any) => (
+                  <tr key={idx}>
+                    <td
+                      className={
+                        router.query.authToken
+                          ? classNameForPrint
+                          : classNameForDownload
+                      }
+                    >
+                      {idx + 1}
+                    </td>
+
+                    <td
+                      className={
+                        router.query.authToken
+                          ? classNameForPrint
+                          : classNameForDownload
+                      }
+                    >
+                      {dateNew(data?.paymentDate)
+                        ? moment
+                            .unix(data?.paymentDate)
+                            .format(" MMM Do, YYYY, h:mm A")
+                        : "--"}
+                    </td>
+
+                    <td
+                      className={
+                        router.query.authToken
+                          ? classNameForPrint
+                          : classNameForDownload
+                      }
+                    >
+                      {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
+                    </td>
+
+                    <td
+                      className={
+                        router.query.authToken
+                          ? classNameForPrint
+                          : classNameForDownload
+                      }
+                    >
+                      {data?.paymentMethod ? data?.paymentMethod : "--"}
+                    </td>
+
+                    <td
+                      className={
+                        router.query.authToken
+                          ? classNameForPrint
+                          : classNameForDownload
+                      }
+                    >
+                      {isFloat(data?.paymentAmount / 100)
+                        ? Math.floor(data?.paymentAmount / 100)
+                        : data?.paymentAmount / 100 + ".00" || "0.00"}
+                    </td>
+                  </tr>
                 ))}
               </tbody>
             </table>
@@ -486,59 +428,37 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
           <div className="flex justify-end">
             <div className="flex"></div>
             <div className="flex m-4">
-            <div className=" ml-4">
-              <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">
-                Total Amount
+              <div className=" ml-4">
+                <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">
+                  Total Deposit Amount
+                </div>
+                <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">
+                  Total Amount Paid
+                </div>
               </div>
-              <div className=" text-xs text-left font-serif font-bold  text-gray-800 font-serif">
-                Discount Amount
+              <div className="ml-2">
+                <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
+                  :
+                </div>
+                <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
+                  :
+                </div>
               </div>
-              <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">
-                Total After Discount
-              </div>
-              <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">
-                Total Amount Paid
-              </div>
-            </div>
-            <div className="ml-2">
-              <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
-                :
-              </div>
-              <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
-                :
-              </div>
-              <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
-                :
-              </div>
-              <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
-                :
-              </div>
-            </div>
-            <div className="">
-              <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                {isFloat(cashPdfData?.totalAmount) ? Math.floor(cashPdfData?.totalAmount) : (cashPdfData?.totalAmount)+  ".00" ||  "0.00"}
-              </div>
-              <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                {isFloat(
-                  cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount)
-                    ? Math.floor(cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount)
-                    : (cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount) + ".00" || "0.00"
-                }
-              </div>
-              <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                {isFloat(cashPdfData?.totalAfterDiscount)
-                  ? Math.floor(cashPdfData?.totalAfterDiscount)
-                  :  cashPdfData?.totalAfterDiscount + ".00" || "0.00"}
-              </div>
-              <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                {isFloat(localTotalPaidAmount)
-                  ?Math.floor (localTotalPaidAmount)
-                  :(localTotalPaidAmount) + ".00" ||"0.00"}
+              <div className="">
+                <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                  {isFloat(depositData?.depositBalanceAfter)
+                    ? depositData?.depositBalanceAfter
+                    : depositData?.depositBalanceAfter + ".00" || "0.00"}
+                </div>
+                <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                  {isFloat(localTotalPaidAmount)
+                    ? Math.floor(localTotalPaidAmount)
+                    : localTotalPaidAmount + ".00" || "0.00"}
+                </div>
               </div>
             </div>
           </div>
-          </div>
-          
+
           <div className="flex justify-end">
             <div className="ml-4">
               <div className="text-xs text-right font-serif font-bold  text-gray-800 font-serif">
@@ -559,7 +479,7 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
           <div className="flex justify-between mt-4">
             <div>
               <span className="font-semibold text-gray-black font-serif text-xs">
-              Received With Thanks:
+                Received With Thanks:
               </span>
               <span className="pl-3 text-xs font-serif">
                 {inWords(localTotalPaidAmount)}
@@ -571,19 +491,15 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
               </span>
               <span className="pl-3 text-xs font-serif">
                 (
-                {cashPdfData?.metaInfo?.user_metadata?.fullName
-                  ? cashPdfData?.metaInfo?.user_metadata?.fullName
+                {depositData?.metaInfo?.user_metadata?.fullName
+                  ? depositData?.metaInfo?.user_metadata?.fullName
                   : "--"}
                 )
               </span>
             </div>
           </div>
         </div>
-        {loading ? (
-          <div className="mb-8 ml-4">
-            <Loader />
-          </div>
-        ) : null}
+
         <div className=" border-t-2 border-gray-800 mt-6">
           <div className="font-semibold text-sm text-gray-900 font-serif pt-4">
             {" "}

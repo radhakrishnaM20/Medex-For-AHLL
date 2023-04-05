@@ -246,6 +246,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       isCustomerDomestic: isCustomerDomestic,
       isCustomerInternational: isCustomerInternational,
       isCustomerVip: isCustomerVip,
+      employeeNumberRequired: employeeNumberRequired,
       isCustomerMlc: isCustomerMlc,
       docsForInterationalCustomer: docsUrlForInternationalCustomerType,
       docsForMlcCustomer: docsUrlForMlcCustomerType,
@@ -697,6 +698,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       isCustomerDomestic: isCustomerDomestic,
       isCustomerInternational: isCustomerInternational,
       isCustomerVip: isCustomerVip,
+      employeeNumberRequired: employeeNumberRequired,
       addressChecked: addressChecked,
       isCustomerMlc: isCustomerMlc,
       docsForMlcCustomer: docsUrlForMlcCustomerType,
@@ -1366,6 +1368,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setDocsUrl(schemaData?.employerInfo?.documents);
       setIsCustomerDomestic(schemaData?.appUserInfo?.identificationDetails?.isCustomerDomestic);
       setIsCustomerInternational(schemaData?.appUserInfo?.identificationDetails?.isCustomerInternational);
+      setemployeeNumberRequired(schemaData?.appUserInfo?.identificationDetails?.employeeNumberRequired);
       setIsCustomerMlc(schemaData?.appUserInfo?.identificationDetails?.isCustomerMlc);
       setIsCustomerVip(schemaData?.appUserInfo?.identificationDetails?.isCustomerVip);
       setAddressChecked(schemaData?.appUserInfo?.addressChecked)
@@ -7424,6 +7427,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="insurance"
                             name="insurance"
+                            disabled={!employeeNumberRequired}
                             onChangeCapture={(e) => setInputValueForInsurance(e.target.value)}
                             autoComplete="insurance"
                             value={inputValueForInsurance}
@@ -7457,6 +7461,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             type="text"
                             name="EmployeeId"
                             required
+                            disabled={!employeeNumberRequired}
                             id="EmployeeId"
                             placeholder="EmployeeId"
                             autoComplete="EmployeeId"
@@ -7494,6 +7499,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               type="text"
                               name="EmployeeId"
                               id="EmployeeId"
+                              disabled={!employeeNumberRequired}
                               value={inputValueForEmpId}
                               onChangeCapture={(e) => setInputValueForEmpId(e.target.value)}
                               placeholder="EmployeeId"
