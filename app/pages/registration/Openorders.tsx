@@ -1,6 +1,6 @@
 import moment from "moment";
 import React, { Fragment, useEffect, useState } from "react";
-import Router, { useRouter } from "next/router";
+import  { useRouter } from "next/router"; //Router,
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import { useAppSelector } from "../../redux/hooks";
 
@@ -14,6 +14,7 @@ import Loader from "../../components/Billing/Loader";
 import ordersService from "../../services/orders.service";
 
 const Openorders = ({ medexUserId }: any) => {
+  const router = useRouter()
   const [Orderslist, setOrderslist] = useState<any>([]);
   const [loading, setLoading] = useState(false);
   const loggedInUser: any = useAppSelector(
@@ -40,25 +41,33 @@ const Openorders = ({ medexUserId }: any) => {
     Ordersbyid();
   }, [medexUserId, loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
   const showVisitDetails = async (visitId: any) => {
-    Router.push("../billing/AllComponentViewPage?orderId=" + visitId);
+    router.push("../billing/AllComponentViewPage?orderId=" + visitId);
   };
   const routeHandler = (contest: any) => {
+    
     //console.log(JSON.stringify(contest));
     if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
-      Router.push({
+      router.push({
         pathname: "../billing/corporatebill",
         query: { orderId: contest?.orderId },
       });
     }
 
     if (MedexOrderType.RETAIL === contest.orderType) {
-      Router.push({
-        pathname: "/billing/retailBill",
-        query: { orderId: contest?.orderId },
+      
+      router.push({
+       pathname: "/billing/retailBill",
+       query:{ orderId: contest?.orderId },
       });
+
+      // Router.push({
+      //   pathname: "/billing/retailBill",
+      //   query: { orderId: contest?.orderId },
+      // },
+      // );
     }
     if (MedexOrderType.CUSTOM === contest.orderType) {
-      Router.push({
+      router.push({
         pathname: "../billing/viewCustomPage",
         query: { orderId: contest?.orderId },
       });
@@ -97,13 +106,13 @@ const Openorders = ({ medexUserId }: any) => {
                     scope="col"
                     className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
-                   Total Amount (in Rs.)
+                    Total Amount (in Rs.)
                   </th>
                   <th
                     scope="col"
                     className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
-                   Net Amount (in Rs.)
+                    Net Amount (in Rs.)
                   </th>
                   <th
                     scope="col"
@@ -129,6 +138,7 @@ const Openorders = ({ medexUserId }: any) => {
                 {Orderslist.sort()?.map((OpenOrdersData: any, idx: any) => (
                   <tr key={idx}>
                     <>
+                    {console.log(OpenOrdersData,'OpenOrdersData')}
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                         {idx + 1}
                       </td>
@@ -155,7 +165,7 @@ const Openorders = ({ medexUserId }: any) => {
                         {OpenOrdersData?.totalAmount}
                       </td>
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
-                        {OpenOrdersData?.totalAfterDiscount}
+                        {OpenOrdersData?.totalAfterDiscount?OpenOrdersData?.totalAfterDiscount:OpenOrdersData?.totalAmount}
                       </td>
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                         {medexOrderTypeDisplayName(OpenOrdersData.orderType)}
@@ -167,8 +177,8 @@ const Openorders = ({ medexUserId }: any) => {
                               ? "flex-shrink-0 px-2 py-0.5 text-green-800 text-md font-medium bg-green-100 rounded-full"
                               : OpenOrdersData.status ===
                                 MedexOrderStatus.CLOSED
-                              ? "flex-shrink-0 px-2 py-0.5 text-blue-800 text-md  font-medium bg-blue-100 rounded-full"
-                              : "flex-shrink-0 px-2 py-0.5 text-red-800 text-md font-medium bg-red-200 rounded-full"
+                                ? "flex-shrink-0 px-2 py-0.5 text-blue-800 text-md  font-medium bg-blue-100 rounded-full"
+                                : "flex-shrink-0 px-2 py-0.5 text-red-800 text-md font-medium bg-red-200 rounded-full"
                           }
                         >
                           {medexOrderStatusDisplayName(OpenOrdersData?.status)}

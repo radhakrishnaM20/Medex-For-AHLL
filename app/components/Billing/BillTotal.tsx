@@ -44,7 +44,8 @@ const BillTotal = ({
   setAmountPaidForEmail,
   setTotalAmountForEmail,
   getApprovalAuthorityForDiscount,
-  discountInfo
+  discountInfo,
+  setHideCancel
 }: any) => {
   const [showModel, setShowModel] = useState(false);
   const [totalBillAmount, setTotalBillAmount] = useState(0);
@@ -989,6 +990,7 @@ const BillTotal = ({
                   updateHandler={updateHandler}
                   getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
                   tableItemData={tableItemData}
+                  setHideCancel={setHideCancel}
                   />
                 </div>
               ) : null}

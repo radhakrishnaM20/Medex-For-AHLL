@@ -243,6 +243,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       isCustomerDomestic: isCustomerDomestic,
       isCustomerInternational: isCustomerInternational,
       isCustomerVip: isCustomerVip,
+      employeeNumberRequired: employeeNumberRequired,
       isCustomerMlc: isCustomerMlc,
       docsForInterationalCustomer: docsUrlForInternationalCustomerType,
       docsForMlcCustomer: docsUrlForMlcCustomerType,
@@ -687,6 +688,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       isCustomerDomestic: isCustomerDomestic,
       isCustomerInternational: isCustomerInternational,
       isCustomerVip: isCustomerVip,
+      employeeNumberRequired: employeeNumberRequired,
       addressChecked: addressChecked,
       isCustomerMlc: isCustomerMlc,
       docsForMlcCustomer: docsUrlForMlcCustomerType,
@@ -1395,6 +1397,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setDocsUrl(schemaData?.employerInfo?.documents);
       setIsCustomerDomestic(schemaData?.appUserInfo?.identificationDetails?.isCustomerDomestic);
       setIsCustomerInternational(schemaData?.appUserInfo?.identificationDetails?.isCustomerInternational);
+      setemployeeNumberRequired(schemaData?.appUserInfo?.identificationDetails?.employeeNumberRequired);
       setIsCustomerMlc(schemaData?.appUserInfo?.identificationDetails?.isCustomerMlc);
       setIsCustomerVip(schemaData?.appUserInfo?.identificationDetails?.isCustomerVip);
       setAddressChecked(schemaData?.appUserInfo?.addressChecked)
@@ -3253,7 +3256,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               errors.firstName.type === "required" && (
                                 <p
                                   role="alert"
-                                  className="text-red-500 text-xs"
+                                  className="text-red-500 text-xs pt-1"
                                 >
                                   First Name is required
                                 </p>
@@ -3292,7 +3295,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               errors.firstName.type === "required" && (
                                 <p
                                   role="alert"
-                                  className="text-red-500 text-xs"
+                                  className="text-red-500 text-xs pt-1"
                                 >
                                   First Name is required
                                 </p>
@@ -3541,7 +3544,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             errors.lastName.type === "required" && (
                               <p
                                 role="alert"
-                                className="text-red-500 text-xs pt-1 -mt-3"
+                                className="text-red-500 text-xs pt-1"
                               >
                                 Last Name is required
                               </p>
@@ -3581,7 +3584,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               errors.lastName.type === "required" && (
                                 <p
                                   role="alert"
-                                  className="text-red-500 text-xs pt-1 -mt-3"
+                                  className="text-red-500 text-xs pt-1"
                                 >
                                   Last Name is required
                                 </p>
@@ -5842,131 +5845,258 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </p>
                         )}
                     </div>
-
-                    {
-                      showIdentificationNumber === false ? (
-                        <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                          <label
-                            htmlFor="identificationNumber"
-                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                          >
-                            Identification Number
-                          </label>
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                type="text"
-                                name="IdentificationNumber"
-                                id="IdentificationNumber"
-                                value={identificatioinNumber}
-                                placeholder="Identification Number"
-                                onChangeCapture={(e) => addressCheck(e)}
-                                autoComplete="IdentificationNumber"
-                                className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              />
-                            )}
-                            name="IdentificationNumber"
-                            id="IdentificationNumber"
-                            disabled={noIdDisabled}
-                            placeholder="Identification Number"
-                            onChangeCapture={(e) => addressCheck(e)}
-                            autoComplete="IdentificationNumber"
-                            className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                            control={control}
-                            rules={{ required: false }}
-                          />
-                          {addressValue == "Aadhar Number" ? (
-                            <div>
-                              <div className="text-slate-400 pt-3 text-sm text-right">
-                                {aadharProofValidation}
-                              </div>
-                              <div
-                                className={
-                                  aadharValidationMessage == "Valid Aadhar Number"
-                                    ? "text-green-600 text-sm text"
-                                    : "text-red-400 text-sm text"
-                                }
-                              >
-                                {aadharValidationMessage}
-                              </div>
-                            </div>
-                          ) : null}
-                          {addressValue == "Driving License" ? (
-                            <div>
-                              <div className="pt-3 text-slate-400 text-sm text-right">
-                                {drivingLicense}
-                              </div>
-                              <div
-                                className={
-                                  dLValidationMessage ==
-                                    "Valid Driving Licence Formate"
-                                    ? "text-green-600 text-sm text"
-                                    : "text-red-400 text-sm text"
-                                }
-                              >
-                                {dLValidationMessage}
-                              </div>
-                            </div>
-                          ) : null}
-                          {addressValue == "Pan Card" ? (
-                            <div>
-                              <div className="pt-3 text-slate-400 text-sm text-right">
-                                {panCardValidation}
-                              </div>
-                              <div
-                                className={
-                                  panCardValidationMessage ==
-                                    "Valid Pan Card Formate"
-                                    ? "text-green-600 text-sm text"
-                                    : "text-red-400 text-sm text"
-                                }
-                              >
-                                {panCardValidationMessage}
-                              </div>
-                            </div>
-                          ) : null}
-                          {addressValue == "Passport" ? (
-                            <div>
-                              <div className="pt-3 text-slate-400 text-sm text-right">
-                                {passportValidation}
-                              </div>
-                              <div
-                                className={
-                                  passportValidationMessage ==
-                                    "Valid Passport Format"
-                                    ? "text-green-600 text-sm text"
-                                    : "text-red-400 text-sm text"
-                                }
-                              >
-                                {passportValidationMessage}
-                              </div>
-                            </div>
-                          ) : null}
-                          {addressValue == "Ration Card" ? (
-                            <div>
-                              <div className="pt-3 text-slate-400 text-sm text-right">
-                                {rationCardValidation}
-                              </div>
-                              <div
-                                className={
-                                  rationCardMessage == "Valid Ration Card Format"
-                                    ? "text-green-600 text-sm text"
-                                    : "text-red-400 text-sm text"
-                                }
-                              >
-                                {rationCardMessage}
-                              </div>
-                            </div>
-                          ) : null}
-                          {addressValue == "Voter ID" ? (
-                            <div>
-                              <div className="pt-3 text-slate-400 text-sm text-right">
-                                {voterIdValidation}
-                              </div>
-                            </div>
-                          ) : null}
+                        {console.log(showIdentificationNumber, "showIdentificationNumber")}
+                    {showIdentificationNumber === false ? (
+                      <>
+                      {router?.query?.prismUHId ? 
+                    <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                    <label
+                      htmlFor="identificationNumber"
+                      className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                    >
+                      Identification Number
+                    </label>
+                    <Controller
+                      render={({ field }) => (
+                        <input
+                          {...field}
+                          type="text"
+                          name="IdentificationNumber"
+                          id="IdentificationNumber"
+                          value={identificatioinNumber}
+                          value={field.value}
+                          placeholder="Identification Number"
+                          onChangeCapture={(e) => addressCheck(e)}
+                          autoComplete="IdentificationNumber"
+                          className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                        />
+                      )}
+                      name="IdentificationNumber"
+                      id="IdentificationNumber"
+                      disabled={noIdDisabled}
+                      placeholder="Identification Number"
+                      onChangeCapture={(e) => addressCheck(e)}
+                      autoComplete="IdentificationNumber"
+                      className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                      control={control}
+                      rules={{ required: false }}
+                    />
+                    {addressValue == "Aadhar Number" ? (
+                      <div>
+                        <div className="text-slate-400 pt-3 text-sm text-right">
+                          {aadharProofValidation}
                         </div>
+                        <div
+                          className={
+                            aadharValidationMessage == "Valid Aadhar Number"
+                              ? "text-green-600 text-sm text"
+                              : "text-red-400 text-sm text"
+                          }
+                        >
+                          {aadharValidationMessage}
+                        </div>
+                      </div>
+                    ) : null}
+                    {addressValue == "Driving License" ? (
+                      <div>
+                        <div className="pt-3 text-slate-400 text-sm text-right">
+                          {drivingLicense}
+                        </div>
+                        <div
+                          className={
+                            dLValidationMessage ==
+                              "Valid Driving Licence Formate"
+                              ? "text-green-600 text-sm text"
+                              : "text-red-400 text-sm text"
+                          }
+                        >
+                          {dLValidationMessage}
+                        </div>
+                      </div>
+                    ) : null}
+                    {addressValue == "Pan Card" ? (
+                      <div>
+                        <div className="pt-3 text-slate-400 text-sm text-right">
+                          {panCardValidation}
+                        </div>
+                        <div
+                          className={
+                            panCardValidationMessage ==
+                              "Valid Pan Card Formate"
+                              ? "text-green-600 text-sm text"
+                              : "text-red-400 text-sm text"
+                          }
+                        >
+                          {panCardValidationMessage}
+                        </div>
+                      </div>
+                    ) : null}
+                    {addressValue == "Passport" ? (
+                      <div>
+                        <div className="pt-3 text-slate-400 text-sm text-right">
+                          {passportValidation}
+                        </div>
+                        <div
+                          className={
+                            passportValidationMessage ==
+                              "Valid Passport Format"
+                              ? "text-green-600 text-sm text"
+                              : "text-red-400 text-sm text"
+                          }
+                        >
+                          {passportValidationMessage}
+                        </div>
+                      </div>
+                    ) : null}
+                    {addressValue == "Ration Card" ? (
+                      <div>
+                        <div className="pt-3 text-slate-400 text-sm text-right">
+                          {rationCardValidation}
+                        </div>
+                        <div
+                          className={
+                            rationCardMessage == "Valid Ration Card Format"
+                              ? "text-green-600 text-sm text"
+                              : "text-red-400 text-sm text"
+                          }
+                        >
+                          {rationCardMessage}
+                        </div>
+                      </div>
+                    ) : null}
+                    {addressValue == "Voter ID" ? (
+                      <div>
+                        <div className="pt-3 text-slate-400 text-sm text-right">
+                          {voterIdValidation}
+                        </div>
+                      </div>
+                    ) : null}
+                  </div> :
+                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                     <label
+                       htmlFor="identificationNumber"
+                       className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                     >
+                       Identification Number
+                     </label>
+                     <Controller
+                       render={({ field }) => (
+                         <input
+                           {...field}
+                           type="text"
+                           name="IdentificationNumber"
+                           id="IdentificationNumber"
+                           value={identificatioinNumber}
+                           placeholder="Identification Number"
+                           onChangeCapture={(e) => addressCheck(e)}
+                           autoComplete="IdentificationNumber"
+                           className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                         />
+                       )}
+                       name="IdentificationNumber"
+                       id="IdentificationNumber"
+                       disabled={noIdDisabled}
+                       placeholder="Identification Number"
+                       onChangeCapture={(e) => addressCheck(e)}
+                       autoComplete="IdentificationNumber"
+                       className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                       control={control}
+                       rules={{ required: false }}
+                     />
+                     {addressValue == "Aadhar Number" ? (
+                       <div>
+                         <div className="text-slate-400 pt-3 text-sm text-right">
+                           {aadharProofValidation}
+                         </div>
+                         <div
+                           className={
+                             aadharValidationMessage == "Valid Aadhar Number"
+                               ? "text-green-600 text-sm text"
+                               : "text-red-400 text-sm text"
+                           }
+                         >
+                           {aadharValidationMessage}
+                         </div>
+                       </div>
+                     ) : null}
+                     {addressValue == "Driving License" ? (
+                       <div>
+                         <div className="pt-3 text-slate-400 text-sm text-right">
+                           {drivingLicense}
+                         </div>
+                         <div
+                           className={
+                             dLValidationMessage ==
+                               "Valid Driving Licence Formate"
+                               ? "text-green-600 text-sm text"
+                               : "text-red-400 text-sm text"
+                           }
+                         >
+                           {dLValidationMessage}
+                         </div>
+                       </div>
+                     ) : null}
+                     {addressValue == "Pan Card" ? (
+                       <div>
+                         <div className="pt-3 text-slate-400 text-sm text-right">
+                           {panCardValidation}
+                         </div>
+                         <div
+                           className={
+                             panCardValidationMessage ==
+                               "Valid Pan Card Formate"
+                               ? "text-green-600 text-sm text"
+                               : "text-red-400 text-sm text"
+                           }
+                         >
+                           {panCardValidationMessage}
+                         </div>
+                       </div>
+                     ) : null}
+                     {addressValue == "Passport" ? (
+                       <div>
+                         <div className="pt-3 text-slate-400 text-sm text-right">
+                           {passportValidation}
+                         </div>
+                         <div
+                           className={
+                             passportValidationMessage ==
+                               "Valid Passport Format"
+                               ? "text-green-600 text-sm text"
+                               : "text-red-400 text-sm text"
+                           }
+                         >
+                           {passportValidationMessage}
+                         </div>
+                       </div>
+                     ) : null}
+                     {addressValue == "Ration Card" ? (
+                       <div>
+                         <div className="pt-3 text-slate-400 text-sm text-right">
+                           {rationCardValidation}
+                         </div>
+                         <div
+                           className={
+                             rationCardMessage == "Valid Ration Card Format"
+                               ? "text-green-600 text-sm text"
+                               : "text-red-400 text-sm text"
+                           }
+                         >
+                           {rationCardMessage}
+                         </div>
+                       </div>
+                     ) : null}
+                     {addressValue == "Voter ID" ? (
+                       <div>
+                         <div className="pt-3 text-slate-400 text-sm text-right">
+                           {voterIdValidation}
+                         </div>
+                       </div>
+                     ) : null}
+                   </div>
+                    }
+                       
+                        </>
                       ) : null
                     }
                   </div>
@@ -6044,7 +6174,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         International/NRI
                       </label>
                     </div>
-                    <div className="flex pl-32 items-center">
+                    <div>
+                      
+                    </div>
+                    <div>
                       <Controller
                         render={({ field }) => (
                           <input
@@ -6159,7 +6292,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 errors.passportNumber.type === "required" && (
                                   <p
                                     role="alert"
-                                    className="text-red-500 text-xs pt-1"
+                                    className="text-red-500 text-xs -mt-2"
                                   >
                                     Passport Number is required
                                   </p>
@@ -7065,6 +7198,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             {...field}
                             id="insurance"
                             name="insurance"
+                            disabled={!employeeNumberRequired}
                             onChangeCapture={(e) => setInputValueForInsurance(e.target.value)}
                             autoComplete="insurance"
                             value={inputValueForInsurance}
@@ -7098,6 +7232,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             type="text"
                             name="EmployeeId"
                             required
+                            disabled={!employeeNumberRequired}
                             id="EmployeeId"
                             placeholder="EmployeeId"
                             autoComplete="EmployeeId"
@@ -7135,6 +7270,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               type="text"
                               name="EmployeeId"
                               id="EmployeeId"
+                              disabled={!employeeNumberRequired}
                               value={inputValueForEmpId}
                               onChangeCapture={(e) => setInputValueForEmpId(e.target.value)}
                               placeholder="EmployeeId"

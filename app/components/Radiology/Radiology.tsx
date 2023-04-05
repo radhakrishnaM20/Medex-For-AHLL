@@ -8,6 +8,7 @@ import TestInfo from './TestInfo'
 import router from "next/router"
 import { useAppSelector } from '../../redux/hooks'
 import ordersService from '../../services/orders.service'
+import { MedexDiagnosisStatus } from '../../models/MedexOrder'
 
 function Radiology() {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
@@ -36,9 +37,9 @@ function Radiology() {
     }
   )
 
-  const [isValidated, setIsValidated] = useState(false)
-  const [isComplete, setIsComplete] = useState(false)
-
+  const [isValidated, setIsValidated] = useState(apiBody?.status === MedexDiagnosisStatus.VALIDATED? true: false)
+  const [isComplete, setIsComplete] = useState(apiBody?.status === MedexDiagnosisStatus.COMPLETE ? true: false)
+console.log(isComplete,apiBody?.status,`isComplete1212`)
   const [uploadedDocuments, setUploadedDocuments] = useState([]);
   const [uploadedImage, setUploadedImage] = useState([]);
 
@@ -107,6 +108,7 @@ function Radiology() {
   return (
     <div>
       <CustomerInfo radiologyData={radiologyData} />
+      <div className='overflox-y-scroll min-h-[36rem]'>
       <TestInfo
         radiologyData={radiologyData}
         templatesList={templatesList}
@@ -130,6 +132,7 @@ function Radiology() {
         uploadedDocuments={uploadedDocuments}
         uploadedImage={uploadedImage}
       />
+       </div>
     </div>
   );
 }

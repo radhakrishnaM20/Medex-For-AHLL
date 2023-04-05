@@ -82,13 +82,14 @@ const BillActionCenter = ({
   });
 
   const [refundMode, setRefundMode] = useState("");
+  const exchangeToken = localStorage.getItem("exchangeToken");
 
   const cancelbillHandler = () => {
 
     setHideCancel(true);
     setPrintInvoice(false);
   };
-  if (ApiData.depositStatus === "") {
+  if (ApiData?.depositStatus === "") {
     ApiData?.depositStatus === DepositStatus.NEW;
   }
 
@@ -545,46 +546,49 @@ const BillActionCenter = ({
       )
     ) {
       console.log(ApiData?.depositId, "deposit to order tttt");
-      if (ApiData?.depositId) {
-        const depositWiseCash = await depositservice.cashRestrictByDepositId(
-          ApiData?.depositId
-        );
-        console.log(
-          depositWiseCash?.data?.depositHistory,
-          "depositWiseCash?.data?.depositHistory?.payments"
-        );
-        let totalCashPerDay = 0;
-        depositWiseCash?.data?.depositHistory?.map((orderData: any) => {
-          totalCashPerDay = orderData?.payments?.reduce(function (
-            accumulator: any,
-            item: any
-          ) {
-            return item?.paymentGateway === "Cash"
-              ? Number(accumulator) +
-              Number(totalCashPerDay) +
-              Number(item?.paymentAmount ? item?.paymentAmount / 100 : 0)
-              : Number(accumulator) + Number(totalCashPerDay);
-          },
-            0);
-        });
-        return createPaymentOrder();
-        // // let objCashLimitPerDay = process?.env?.NEXT_PUBLIC_CASHLIMIT_PER_DAY;
-        // const getCancellationDate: any =
-        //   await iamService.getPreferenceByPreferenceType(
-        //     PREFERENCE_TYPES.CASH_LIMIT_PER_DAY
-        //   );
-        // if (Number(totalCashPerDay) <= Number(getCancellationDate?.preferenceInfo?.limit)) {
-        //   return createPaymentOrder();
-        // } else {
-        //   setAlertMessage(
-        //     "Sorry,User should not pay more then 2 lacs in cash mode"
-        //   );
-        //   setAlertMessageStatus(true);
-        // }
-      }
-      else {
-        return createPaymentOrder();
-      }
+      return createPaymentOrder();
+      // if (ApiData?.depositId) {
+      //   const depositWiseCash = await depositservice.cashRestrictByDepositId(
+      //     ApiData?.depositId
+      //   );
+      //   console.log(
+      //     depositWiseCash?.data?.depositHistory,
+      //     "depositWiseCash?.data?.depositHistory?.payments"
+      //   );
+        
+      //   let totalCashPerDay = 0;
+      //   depositWiseCash?.data?.depositHistory?.map((orderData: any) => {
+      //     totalCashPerDay = orderData?.payments?.reduce(function (
+      //       accumulator: any,
+      //       item: any
+      //     ) {
+      //       return item?.paymentGateway === "Cash"
+      //         ? Number(accumulator) +
+      //         Number(totalCashPerDay) +
+      //         Number(item?.paymentAmount ? item?.paymentAmount / 100 : 0)
+      //         : Number(accumulator) + Number(totalCashPerDay);
+      //     },
+      //       0);
+      //   });
+        
+      //   // let objCashLimitPerDay = process?.env?.NEXT_PUBLIC_CASHLIMIT_PER_DAY;
+      //   const getCancellationDate: any =
+      //     await iamService.getPreferenceByPreferenceType(
+      //       PREFERENCE_TYPES.CASH_LIMIT_PER_DAY
+      //     );
+      //   if (Number(totalCashPerDay) <= Number(getCancellationDate?.preferenceInfo?.limit)) {
+      //     return createPaymentOrder();
+      //   } else {
+      //     setAlertMessage(
+      //       "Sorry,User should not pay more then 2 lacs in cash mode"
+      //     );
+      //     setAlertMessageStatus(true);
+      //   }
+      // }
+      // else {
+      //   return createPaymentOrder();
+      // }
+
     } else {
       setAlertMessage("Not authorised to go for checkout");
       setAlertMessageStatus(true);
@@ -676,7 +680,8 @@ const BillActionCenter = ({
                 {/* (ApiData?.depositStatus === "" ||
                   ApiData?.depositStatus === DepositStatus.DEPOSITED) ||  */}
                 {
-                  ApiData?.totalAmount !== ApiData?.paidAmount ? (
+                 (ApiData?.depositStatus === "" ||ApiData?.depositStatus === DepositStatus?.NEW ||
+                 ApiData?.depositStatus === DepositStatus.DEPOSITED) && ApiData?.totalAmount !== ApiData?.paidAmount ? (
                     <div className="mt-4 flex md:mt-0 ">
                       <input
                         type="number"

@@ -6,8 +6,9 @@ import { DepositStatus } from "../../models/MedexOrder";
 import Loader from "../Billing/Loader";
 import { useAppSelector } from "../../redux/hooks";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
+import { medexOrderStatusDisplayName } from "../../models/MedexOrder";
 
-function DepositsServicePanel({medexUser}: any) {
+function DepositsServicePanel({ medexUser }: any) {
   console.log(medexUser, `mobileNumberMnumber9999`);
   const [depositPanel, setDepositPanel] = useState([]);
   const [convertedOrderSum, setConvertedOrderSum] = useState(0);
@@ -19,7 +20,7 @@ function DepositsServicePanel({medexUser}: any) {
   const DepositsByPhoneNumber = async () => {
     setLoading(true);
     const getDepositsByPhoneNumber: any = await depositservice.getDepositList(
-        medexUser?.appUserId,
+      medexUser?.appUserId,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
     setDepositPanel(getDepositsByPhoneNumber?.data?.depositData);
@@ -84,6 +85,12 @@ function DepositsServicePanel({medexUser}: any) {
                           className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                         >
                           Service Name
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        >
+                          Service Type
                         </th>
                         <th
                           scope="col"
@@ -157,12 +164,15 @@ function DepositsServicePanel({medexUser}: any) {
                               {contest?.skus?.[0]?.itemName}
                             </td>
                             <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.skus?.[0]?.packageCategory ? contest?.skus?.[0]?.packageCategory : contest?.skus?.[0]?.itemType}
+                            </td>
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.customerInfo?.fullName}
                             </td>
                             <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                            {dateNew(contest?.metaInfo?.createdAt)}
+                              {dateNew(contest?.metaInfo?.createdAt)}
                             </td>
-                          
+
                             <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               {contest?.totalAmount}
                             </td>
@@ -174,7 +184,8 @@ function DepositsServicePanel({medexUser}: any) {
                             </td>
 
                             <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
-                              {
+                              {(contest?.depositStatus === DepositStatus?.CLOSED || contest?.depositStatus === DepositStatus?.CANCELLED) ? contest?.skus?.[0]?.quantity : 0}
+                              {/* {
                                 contest?.convertedInfo?.reduce(function (
                                   accumulator: any,
                                   item: any
@@ -182,12 +193,35 @@ function DepositsServicePanel({medexUser}: any) {
                                   return accumulator = Number(accumulator) + Number(item?.convertedOrder?.length)
                                 },
                                   0)
-                              }
-                            
+                              } */}
+
                             </td>
 
                             <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
-                              {contest?.depositStatus}
+                              <span
+                                className={
+                                  contest?.depositStatus === DepositStatus.CONVERTED
+                                    ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                    : contest?.depositStatus ===
+                                      DepositStatus.DEPOSITED
+                                      ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                      : contest?.depositStatus ===
+                                        DepositStatus.CLOSED
+                                        ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                        : contest?.depositStatus ===
+                                          DepositStatus.CANCELLED
+                                          ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                          : contest?.depositStatus ===
+                                            DepositStatus.CANCELLATION_IN_PROGRESS
+                                            ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                            : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                }
+                              >
+                                {medexOrderStatusDisplayName(
+                                  contest?.depositStatus
+                                )}
+                              </span>
+
                             </td>
 
                             <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">

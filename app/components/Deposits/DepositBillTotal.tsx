@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Sku_Type } from "../../models/MedexSku";
+import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 import Modal from "../Billing/Modal";
 import TransactionHistory from "../Billing/TransactionHistory";
 import { useRouter } from "next/router";
@@ -65,7 +65,7 @@ console.log(apiSchemaData,tableItemData?.[0]?.netValue,"apischema in total Bill"
             </dd>
           </div>
 
-          {convertToOrder?.length && tableItemData?.[0]?.itemType === Sku_Type?.ITEM ?
+          {convertToOrder?.length && (tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE)?
             <div className="px-4 py-5 sm:p-6">
               <dt className="text-base font-normal text-gray-900">
                 Service Amount
@@ -82,7 +82,7 @@ console.log(apiSchemaData,tableItemData?.[0]?.netValue,"apischema in total Bill"
             </div>
             : null}
 
-          {convertToOrder?.length && tableItemData?.[0]?.itemType === Sku_Type?.ITEM ?
+          {convertToOrder?.length && tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE ?
             <div className="px-4 py-5 sm:p-6">
               <dt className="text-base font-normal text-gray-900">
                 ServiceWise Due Amount
