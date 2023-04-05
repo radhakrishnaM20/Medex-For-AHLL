@@ -1153,10 +1153,10 @@ const BillActionCenter = ({
           DiscountType.PERCENTAGE &&
           Number(lineItemsData?.discountInfo?.discount) > 0
         ) {
-          lineItemsData.discountInRupees =
-            (lineItemsData?.netValue *
-              Number(lineItemsData?.discountInfo?.discount)) /
-            100;
+          let tempDiscountInRupees=(lineItemsData?.netValue *
+            Number(lineItemsData?.discountInfo?.discount)) /
+          100;
+          lineItemsData.discountInRupees =Number(tempDiscountInRupees.toFixed(2))
         } else if (
           lineItemsData?.discountInfo?.discountType === DiscountType.RUPEE &&
           Number(lineItemsData?.discountInfo?.discount) > 0
