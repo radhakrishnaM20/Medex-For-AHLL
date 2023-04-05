@@ -548,6 +548,7 @@ const BillAddItem = ({
   const hideItemDropDown=()=>{
     setSearchKey('')
     setSubFilterData([])
+    
 
   }
 
@@ -566,7 +567,7 @@ const BillAddItem = ({
                 onChange={(e: any) => saerchingSkuFromSearchBar(e)}
                 value={searchKey}
                 autoComplete="off"
-                onBlur={()=>hideItemDropDown()}
+                // onBlur={()=>hideItemDropDown()}
               />
             </form>
             {loading ? <Loader loading={loading} /> : null}
