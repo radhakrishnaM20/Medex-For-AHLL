@@ -219,7 +219,7 @@ const ItemsList = ({
     let lineItemSchemaFormat = lineItemsSchema;
 
     for (var j = 0; j < tableItemData?.length; j++) {
-      if (tableItemData?.[j]?.itemType === Sku_Type?.ITEM) {
+      if (tableItemData?.[j]?.itemType !== Sku_Type?.PACKAGE) {
         const objExist = selectedOrderItems?.filter((items: any) => tableItemData?.some((itemData: any) => items?.itemId === itemData?.itemId));
         if (objExist?.length === 0) {
           console.log("api data in useEffect", tableItemData?.[j]?.netValue);

@@ -3,7 +3,7 @@
 //@ts-nocheck
 
 import { Fragment, useEffect, useState } from "react";
-import Router, { useRouter } from "next/router";
+import { useRouter } from "next/router";
 import { Combobox, Dialog, Transition } from "@headlessui/react";
 import { SearchIcon } from "@heroicons/react/solid";
 import { ChevronRightIcon } from "@heroicons/react/solid";
@@ -119,7 +119,7 @@ export const SearchCommandPalette = ({
     console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmmm", medexUser);
     if (!familyTag) {
       if (medexUser) {
-        Router.push(`/customer/${medexUser.medexUID}`);
+        router.push(`/customer/${medexUser.medexUID}`);
       } else {
         setSelectedUhid(uhid);
         setNoUserDialog(true);
@@ -131,7 +131,11 @@ export const SearchCommandPalette = ({
 
       goBackToDashboard(medexUser);
       if (familyTag) {
-        Router.push(`/customer/${primaryUser?.medexUID}`);
+        // router.push({
+        //   pathname: `/customer/${primaryUser.medexUID}`,
+        //   // param: `${primaryUser.medexUID}`
+        // }, 'customer');
+        router.push(`/customer/${primaryUser?.medexUID}`);
       }
     }
     setShow(false);
@@ -176,7 +180,7 @@ export const SearchCommandPalette = ({
     var regex = /^[0-9]*$/;
     let isValid = regex.test(phnNumber ? phnNumber : null);
     if (isValid === true) {
-      Router.push({
+      router.push({
         pathname: "/Registrations/registrationDashboard",
         query: { userPhoneNumber: phnNumber },
       });
@@ -191,8 +195,12 @@ export const SearchCommandPalette = ({
     setShow(false);
     setUsersData([]);
     //Router.push(configService.getUsersRegisterAppUrl());
+    // router.push({
+    //   pathname: "/customer",
+    //   param: `${primaryUser.medexUID}`
+    // }, 'custom');
 
-    Router.push(`/customer/${primaryUser?.medexUID}`);
+    router.push(`/customer/${primaryUser?.medexUID}`);
   };
 
   const setRelationshipValue = (e: any) => {
@@ -448,38 +456,38 @@ export const SearchCommandPalette = ({
                             </div>
 
                             {usersData?.length > 0 && searchByUHID === false ? (
-                             <>{
-                              familyTag ? '':
-                              <div className="min-w-10 px-14 mb-5">
-                              {/* <div>
+                              <>{
+                                familyTag ? '' :
+                                  <div className="min-w-10 px-14 mb-5">
+                                    {/* <div>
                               <div
                                 className="flex items-center justify-center "
                                 style={{ minHeight: "55px" }}
                               ></div>
                             </div> */}
-                              <button
-                                type="button"
-                                onClick={addnewpatient}
-                                className="mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                              >
-                                <svg
-                                  className="-ml-1 mr-2 h-5 w-5"
-                                  x-description="Heroicon name: solid/plus"
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  viewBox="0 0 20 20"
-                                  fill="currentColor"
-                                  aria-hidden="true"
-                                >
-                                  <path
-                                    fillRule="evenodd"
-                                    d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                                    clipRule="evenodd"
-                                  ></path>
-                                </svg>
-                                Register New Customer
-                              </button>
-                            </div>
-                             }</>
+                                    <button
+                                      type="button"
+                                      onClick={addnewpatient}
+                                      className="mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                    >
+                                      <svg
+                                        className="-ml-1 mr-2 h-5 w-5"
+                                        x-description="Heroicon name: solid/plus"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        viewBox="0 0 20 20"
+                                        fill="currentColor"
+                                        aria-hidden="true"
+                                      >
+                                        <path
+                                          fillRule="evenodd"
+                                          d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                          clipRule="evenodd"
+                                        ></path>
+                                      </svg>
+                                      Register New Customer
+                                    </button>
+                                  </div>
+                              }</>
                             ) : (
                               ""
                             )}
