@@ -210,8 +210,8 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
     }
   };
 
-  const classNameForPrint = "text-right text-xs text font-serif";
-  const classNameForDownload = "text-right pl-6 text-xs text font-serif";
+  const classNameForPrint = "text-center text-xs text font-serif";
+  const classNameForDownload = "text-center text-xs text font-serif";
 
   function isFloat(n : any){
     return Number(n) === n && n % 1 !== 0;
@@ -355,8 +355,8 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
             <table className="w-full">
               <thead className=" border-t-2 border-b-2 border-gray-800">
                 <tr>
-                  <th className="font-semibold text-right  text-xs font-serif">S.NO</th>
-                  <th className="text-right font-semibold text-xs font-serif">
+                  <th className="font-semibold text-center  text-xs font-serif">S.NO</th>
+                  <th className="text-center font-semibold text-xs font-serif">
                     Item Details
                   </th>
                   <th className="text-right font-semibold text-xs font-serif">
@@ -380,65 +380,37 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                 {creditNoteData?.lineItems?.map((item: any, index: number) => (
                   <tr key={index}>
                     <td
-                      className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
+                      className= "text-center text-xs text font-serif"
                     >
                       {index + 1}
                     </td>
                     <td
-                      className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
+                      className= "text-center break-words text-xs text font-serif"
                     >
                       {item?.itemName ? item?.itemName : "--"}
                     </td>
                     <td
-                      className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
+                      className= "text-right text-xs text font-serif"
                     >
                       {isFloat(item?.unitPrice) ? Math.round(item?.unitPrice) : (item?.unitPrice) + ".00" || "0.00"}
                     </td>
                     <td
-                      className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
+                      className= "text-right text-xs text font-serif"
                     >
                       {(item?.quantity) ? (item?.quantity) : "--"}
                     </td>
                     <td
-                      className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
+                      className= "text-right text-xs text font-serif"
                     >
                       {isFloat(item?.price) ? Math.round(item?.price) : (item?.price) + ".00" || "0.00"}
                     </td>
                     <td
-                      className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
+                      className= "text-right text-xs text font-serif"
                     >
                       {isFloat(item?.taxAmount) ? Math.round(item?.taxAmount) : item?.taxAmount + ".00" || "0.00"}
                     </td>
                     <td
-                      className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
+                      className= "text-right text-xs text font-serif"
                     >
                       {isFloat(item?.totalAfterDiscount)
                         ? Math.round(item?.totalAfterDiscount)
@@ -512,18 +484,18 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                   ? */}
               <div className="ml-2">
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                  {ordersData?.totalAfterDiscount
+                  {isFloat(ordersData?.totalAfterDiscount)
                     ? ordersData?.totalAfterDiscount
-                    : "--"}
+                    : (ordersData?.totalAfterDiscount) + ".00"}
                 </div>
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                  {creditNoteData?.creditAmount
-                    ? (Math.round(creditNoteData?.creditAmount))
-                    : "--"}
+                  {isFloat(creditNoteData?.creditAmount)
+                    ? (creditNoteData?.creditAmount)
+                    : (creditNoteData?.creditAmount) + ".00"}
                   {/* {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"} */}
                 </div>
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                  {Math.round(ordersData?.totalAfterDiscount - creditNoteData?.creditAmount)}
+                  {isFloat(ordersData?.totalAfterDiscount - creditNoteData?.creditAmount) ? (ordersData?.totalAfterDiscount - creditNoteData?.creditAmount) : (ordersData?.totalAfterDiscount - creditNoteData?.creditAmount)+ ".00"}
                 </div>
               </div>
             </div>
