@@ -894,7 +894,7 @@ const RetailBill = () => {
             <tbody>
                 {{#each orderInfo.lineItems}}
                 <tr>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{rateCardInfo.rateCardName}} </td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
@@ -1031,6 +1031,12 @@ const RetailBill = () => {
       data.baseUrlRoute = "approvalEmail.html"
     } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
       data.baseUrlRoute = "approvalEmailDemo.html"
+    }
+
+    if(data?.orderInfo?.lineItems?.length > 0) {
+      data?.orderInfo?.lineItems?.map((item: any, idx : any) => {
+        item.index = idx + 1
+      })
     }
     console.log(data, "SendingData");
 
