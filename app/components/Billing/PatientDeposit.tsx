@@ -145,8 +145,8 @@ const PatientDeposit = ({ medexUser }: any) => {
     orderRefId:
       patientDepositData?.data?.singlePatientDepositData?.patientDepositId,
     lineItems: PatientDepositDetails,
-    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
+    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/customer/${medexUser?.medexUID}`,
+    failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/customer/${medexUser?.medexUID}`,
     webhookUrl: patientDepositService.successCallBackWebHook(),
     customerInfo: {
       customerId: medexUser?.appUserId,

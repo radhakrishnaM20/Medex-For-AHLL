@@ -351,8 +351,8 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                 <div className="font-serif font-semibold text-xs">:</div>
                 <div className="font-serif font-semibold text-xs">:</div>
                 {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (<div>:</div>):null}
-                <div>:</div>
+                      MedexOrderType.CORPORATE_AGREEMENT ? (<div className="font-serif font-semibold text-xs">:</div>):null}
+                <div className="font-serif font-semibold text-xs">:</div>
               </div>
               <div>
                 <div className="text-xs capitalize font-serif">
@@ -439,11 +439,6 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                     ? invoiceData?.facilityInfo?.facilityName
                     : "--"}
                 </div>
-                {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                      <div>
-                        
-                      </div>):null}
                 <div className="text-xs font-serif">
                   {" "}
                   {ordersData?.employerInfo?.employeeId
@@ -603,12 +598,25 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                         item?.taxGroup?.taxes.length
                     ].taxPercentage ? (
                       <td className="text-right text-xs font-serif">
-                        {Math.round ((item?.taxGroup?.taxes[
+                        {isFloat ((item?.taxGroup?.taxes[
                           item?.taxGroup?.taxes.length -
                             item?.taxGroup?.taxes.length
                         ].taxPercentage /
                           100) *
-                          ((item?.unitPrice * item?.quantity) - (item?.price - (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price))))}
+                          ((item?.unitPrice * item?.quantity) - (item?.price - (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)))) ? 
+                          ((item?.taxGroup?.taxes[
+                            item?.taxGroup?.taxes.length -
+                              item?.taxGroup?.taxes.length
+                          ].taxPercentage /
+                            100) *
+                            ((item?.unitPrice * item?.quantity) - (item?.price - (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)))) :
+                            ((item?.taxGroup?.taxes[
+                              item?.taxGroup?.taxes.length -
+                                item?.taxGroup?.taxes.length
+                            ].taxPercentage /
+                              100) *
+                              ((item?.unitPrice * item?.quantity) - (item?.price - (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)))) + ".00"
+                        }
                       </td>
                     ) : (
                       <td className="text-right text-xs font-serif">{"0.00"}</td>
@@ -639,7 +647,7 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                     ].taxPercentage ? (
                       <td className="text-right text-xs font-serif">
                         {" "}
-                        {Math.round(
+                        {isFloat(
                           (item?.taxGroup?.taxes[
                             item?.taxGroup?.taxes.length <= 2
                               ? item?.taxGroup?.taxes.length - 1
@@ -647,7 +655,24 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                           ].taxPercentage /
                             100) *
                             ((item?.unitPrice * item?.quantity) - (item?.price - (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)))
-                        )}
+                        ) ? (
+                          (item?.taxGroup?.taxes[
+                            item?.taxGroup?.taxes.length <= 2
+                              ? item?.taxGroup?.taxes.length - 1
+                              : item?.taxGroup?.taxes.length - 2
+                          ].taxPercentage /
+                            100) *
+                            ((item?.unitPrice * item?.quantity) - (item?.price - (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)))
+                        ) :
+                        (
+                          (item?.taxGroup?.taxes[
+                            item?.taxGroup?.taxes.length <= 2
+                              ? item?.taxGroup?.taxes.length - 1
+                              : item?.taxGroup?.taxes.length - 2
+                          ].taxPercentage /
+                            100) *
+                            ((item?.unitPrice * item?.quantity) - (item?.price - (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)))
+                        ) + ".00"}
                       </td>
                     ) : (
                       <td className="text-right text-xs font-serif"> {"0.00"}</td>
@@ -668,16 +693,16 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
               <div className="flex">
               {ApiData?.payments || invoiceData?.payments ?
               <>
-                <div className="border-t-2 pt-2 font-semibold text-xs font-serif border-b-2 lg:pr-16 sm: pr-10 border-gray-800">
+                <div className="border-t-2 font-semibold text-xs font-serif border-b-2 lg:pr-16 sm: pr-10 border-gray-800">
                   Payments
                 </div>
-                <div className="border-t-2 pt-2 font-semibold text-xs font-serif border-b-2 ml-3 pr-20 border-gray-800">
+                <div className="border-t-2 font-semibold text-xs font-serif border-b-2 ml-3 pr-20 border-gray-800">
                   Receipt No
                 </div>
-                <div className="border-t-2 pt-2 font-semibold text-xs font-serif border-b-2 ml-3 lg:pr-20 sm: pr-16 border-gray-800">
+                <div className="border-t-2 font-semibold text-xs font-serif border-b-2 ml-3 lg:pr-20 sm: pr-16 border-gray-800">
                   Pay Mode
                 </div>
-                <div className="border-t-2 pt-2 font-semibold text-xs font-serif border-b-2 ml-3 lg:pr-20 sm: pr-10 border-gray-800">
+                <div className="border-t-2 font-semibold text-xs font-serif border-b-2 ml-3 lg:pr-20 sm: pr-10 border-gray-800">
                   Amount Paid
                 </div>
                 </>

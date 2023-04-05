@@ -545,6 +545,12 @@ const BillAddItem = ({
     setSearchKey(e.target.value)
   }
 
+  const hideItemDropDown=()=>{
+    setSearchKey('')
+    setSubFilterData([])
+
+  }
+
   return (
     <div className="border-t bg-onPrimary">
       <div className="py-3 px-4 grid grid-cols-4 content-center">
@@ -560,6 +566,7 @@ const BillAddItem = ({
                 onChange={(e: any) => saerchingSkuFromSearchBar(e)}
                 value={searchKey}
                 autoComplete="off"
+                onBlur={()=>hideItemDropDown()}
               />
             </form>
             {loading ? <Loader loading={loading} /> : null}

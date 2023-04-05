@@ -620,13 +620,13 @@ const CreditNotePdf = ({
             <table>
               <thead className="flex">
                 <tr>
-                <th className="border-t-2 pt-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-20 border-gray-800">
+                <th className="border-t-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-20 border-gray-800">
                   Client Type
                 </th>
-                <th className="border-t-2 pt-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-28  border-gray-800">
+                <th className="border-t-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-28  border-gray-800">
                   Name
                 </th>
-                <th className=" border-t-2 pt-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-10 border-gray-800">
+                <th className=" border-t-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-10 border-gray-800">
                   Amount
                 </th>
                 </tr>
@@ -640,15 +640,15 @@ const CreditNotePdf = ({
                 </td>
                 </tr>
                 <tr>
-                <td className="pl-14 font-serif text-xs ">
+                <td className="pl-12  w-60 font-serif text-xs ">
                   {creditNote?.creditTo?.name
                     ? creditNote?.creditTo?.name
                     : "--"}
                 </td>
                 </tr>
                 <tr>
-                <td className="pl-16 text-xs font-serif ">
-                  {isFloat(creditNote?.totalAmount) ? Math.floor(creditNote?.totalAmount) : creditNote?.totalAmount + ".00" || "0.00"}
+                <td className=" text-xs font-serif ">
+                  {isFloat(creditNote?.totalAmount) ? (creditNote?.totalAmount) : creditNote?.totalAmount + ".00" || "0.00"}
                 </td>
                 </tr>
               </tbody>
