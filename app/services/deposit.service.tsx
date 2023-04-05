@@ -26,14 +26,18 @@ class DepositService {
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.depositsByPhoneNumber}/UHID=${UHID}?facilityId=${facilityId}`,
     });
-
+  }
+  getDepositHistoryByUhid(depositId: any){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.depositHistoryByUhid}?depositId=${depositId}`
+    });
   }
   getDepositList(UHID: any,facilityId:any) {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.getDepositList}?UHID=${UHID}&facilityId=${facilityId}`,
     });
-
   }
 
   createDeposit(depositdata: any) {

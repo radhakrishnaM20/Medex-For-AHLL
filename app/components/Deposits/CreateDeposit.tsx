@@ -21,6 +21,7 @@ import { ordersSchema } from "../../schemaFiles/orders";
 import OrderStatus from "../Billing/OrdersStatus";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import * as moment from "moment";
+import DepositCheckoutPrint from "../Print/DepositCheckoutPrint";
 
 export default function CreateDeposit() {
   const [depositDetails, setDepositDetails] = useState([]);
@@ -44,6 +45,9 @@ export default function CreateDeposit() {
   const visitId: any = router?.query?.visitId;
   const depositId: any = router?.query?.depositId;
   const depositSchemaFormat = depositsSchema;
+  const { authToken }: any = useRouter().query;
+  const exchangeToken = localStorage.getItem("exchangeToken");
+
 
   const facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
   depositSchemaFormat.clientId = loggedInUser?.appId;
@@ -386,6 +390,13 @@ export default function CreateDeposit() {
     getDeposit();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
   console.log(depositId, `depositIddepositId`);
+
+  useEffect(()=>{
+    if (router?.query?.print == 'yes'){
+      router.push(`/print/depositCheckoutPrint?depositId=${depositId}&authToken=${exchangeToken}`)
+       localStorage.setItem("depositId", depositId)
+    }
+  },[])
 
   const updateDepositToOrder = async (idx: any) => {
     let convertDepositToOrder = null;
