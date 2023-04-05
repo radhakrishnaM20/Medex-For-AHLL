@@ -32,6 +32,7 @@ function DoctorActionCenter({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  console.log(loggedInUser,"loggedInUser")
   const getConsultationRateCards = async (searchText: any) => {
     console.log("searchTextsearchText", searchText);
     const getRateCards = await iamService.getPreferenceByPreferenceType(
@@ -96,6 +97,12 @@ function DoctorActionCenter({
       diagnosisId: radiologyData?.diagnosisId,
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       status: "Completed",
+     
+      verifiedInfo:{
+        verifiedBy:loggedInUser?.email,
+        verifiedId:loggedInUser?.resourceId,
+        verifiedAt:moment().unix()
+      }
     };
 
     console.log(body, "bodyyy");

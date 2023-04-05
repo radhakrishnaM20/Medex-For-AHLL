@@ -7,6 +7,7 @@ import Loader from "../Billing/Loader";
 import { useAppSelector } from "../../redux/hooks";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import { medexOrderStatusDisplayName } from "../../models/MedexOrder";
+import { Sku_Type } from "../../models/MedexSku";
 
 function DepositsServicePanel({ medexUser }: any) {
   console.log(medexUser, `mobileNumberMnumber9999`);
@@ -184,16 +185,17 @@ function DepositsServicePanel({ medexUser }: any) {
                             </td>
 
                             <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
-                              {(contest?.depositStatus === DepositStatus?.CLOSED || contest?.depositStatus === DepositStatus?.CANCELLED) ? contest?.skus?.[0]?.quantity : 0}
-                              {/* {
-                                contest?.convertedInfo?.reduce(function (
+                              {/* {(contest?.depositStatus === DepositStatus?.CLOSED || contest?.depositStatus === DepositStatus?.CANCELLED) ? contest?.skus?.[0]?.quantity : 0} */}
+                              {
+                                contest?.skus?.[0]?.itemType===Sku_Type?.ITEM?
+                                (contest?.convertedInfo?.reduce(function (
                                   accumulator: any,
                                   item: any
                                 ) {
                                   return accumulator = Number(accumulator) + Number(item?.convertedOrder?.length)
                                 },
-                                  0)
-                              } */}
+                                  0)) :((contest?.depositStatus === DepositStatus?.CLOSED || contest?.depositStatus === DepositStatus?.CANCELLED) ? contest?.skus?.[0]?.quantity : 0)
+                              }
 
                             </td>
 
