@@ -1243,7 +1243,7 @@ const BillActionCenter = ({
       });
     } else if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
       router.push({
-        pathname: '/billing/corporateBill',
+        pathname: '/billing/corporatebill',
         query: { orderId: ApiData?.orderId }
       });
     } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
@@ -1670,7 +1670,7 @@ const BillActionCenter = ({
             ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
           ) {
             router.push({
-              pathname: '/billing/corporateBill',
+              pathname: '/billing/corporatebill',
               query: { orderId: res?.data?.orderId }
             });
           } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
@@ -2152,7 +2152,7 @@ const BillActionCenter = ({
           setOpen(true);
 
           router.push({
-            pathname: '/billing/corporateBill',
+            pathname: '/billing/corporatebill',
             query: { orderId: res?.data?.orderId }
           });
 
@@ -2558,7 +2558,7 @@ const BillActionCenter = ({
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push({
-            pathname: '/billing/corporateBill',
+            pathname: '/billing/corporatebill',
             query: { orderId: res?.data?.orderId }
           });
           // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
