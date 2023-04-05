@@ -43,11 +43,11 @@ const PatientDeposit = ({ medexUser }: any) => {
     let isValid = regex.test(e.target.value);
     if (isValid) {
       if (e.target.value != "") {
-        if (Number(e.target.value) <= Number(depositLimit)) {
+        if (Number(e.target.value) <= (depositLimit?Number(depositLimit):0)) {
           setPatientDepositTransferAmount(e.target.value);
         }else{
           setShowAlert(true);
-          setAlertMessage(`Deposit Amount should not be greater then ${depositLimit}`);
+          setAlertMessage(`Deposit Amount should not be greater then ${depositLimit?depositLimit:0}`);
         }
       }
       else{
@@ -68,7 +68,7 @@ const PatientDeposit = ({ medexUser }: any) => {
       setPatientDepositData(patientDeposit);
     }
     const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.DEPOSIT_LIMIT
+      PREFERENCE_TYPES?.DEPOSIT_LIMIT
     );
     console.log(getScopes?.preferenceInfo?.limit,"getScopes?.preferenceInfo.DEPOSIT_LIMIT") ;
     setDepositLimit(()=>getScopes?.preferenceInfo?.limit);
