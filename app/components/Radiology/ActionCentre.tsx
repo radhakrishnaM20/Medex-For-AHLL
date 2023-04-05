@@ -138,9 +138,9 @@ function ActionCentre({
       <div>
         
           <div className="flex px-4 mb-4">
-            <p className="mt-2">Set Conducting Doctor As </p>
+            <p className="mt-2 ">Set Conducting Doctor As </p>
             <div>
-              <div className="col-span-3 w-full ml-4  items-center flex justify-between sm:grid-cols-3">
+              <div className=" col-span-3 w-full ml-4  items-center flex justify-between sm:grid-cols-3">
                 {console.log("Apidddd", apiBody)}
                 <Combobox
                   className=" w-80 "
@@ -149,7 +149,7 @@ function ActionCentre({
                   value={apiBody?.conductedInfo?.conductedByName}
                   onChange={(item) => doctorHandler(item)}
                 >
-                  <div className="w-100 relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
+                  <div className="w-100 relative sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
                     <Combobox.Input
                       placeholder="Search by doctor or speciality..."
                       className="border w-full rounded-md mt-1  border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
@@ -227,9 +227,10 @@ function ActionCentre({
               </div>
             </div>
           </div>
-     
 
-        <div className="flex justify-between">
+         
+
+        <div className="flex justify-between mt-2">
           <div className="flex mb-4 ">
             <div className="px-4">
               <button
