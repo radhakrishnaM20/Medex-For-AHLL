@@ -222,7 +222,6 @@ const BillActionCenter = ({
         ApprovalType.ORDERS_APPROVAL
       )
       .then((res) => {
-        console.log(res, "get approver details for order cancellation2");
 
         res.data.list.hierarchyList.map((authorityInfo: any) => {
           authorityInfo.status = "Pending";
@@ -1154,10 +1153,10 @@ const BillActionCenter = ({
           DiscountType.PERCENTAGE &&
           Number(lineItemsData?.discountInfo?.discount) > 0
         ) {
-          lineItemsData.discountInRupees =
-            (lineItemsData?.netValue *
-              Number(lineItemsData?.discountInfo?.discount)) /
-            100;
+          let tempDiscountInRupees=(lineItemsData?.netValue *
+            Number(lineItemsData?.discountInfo?.discount)) /
+          100;
+          lineItemsData.discountInRupees =Number(tempDiscountInRupees.toFixed(2))
         } else if (
           lineItemsData?.discountInfo?.discountType === DiscountType.RUPEE &&
           Number(lineItemsData?.discountInfo?.discount) > 0
@@ -1193,14 +1192,6 @@ const BillActionCenter = ({
     ApiData.lineItems = tableItemData
     // ApiData.customerToPay=ApiData?.customerToPay;
     ApiData.totalAmount = ApiData?.totalAmount;
-
-
-    console.log(
-      ApiData,
-      MedexOrderStatus.CANCELLATION_IN_PROGRESS,
-      ApiData.status,
-      "table item data before calling order service in email"
-    );
 
     ordersService.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
@@ -1252,7 +1243,7 @@ const BillActionCenter = ({
       });
     } else if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
       router.push({
-        pathname: '/billing/corporatebill',
+        pathname: '/billing/corporateBill',
         query: { orderId: ApiData?.orderId }
       });
     } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
@@ -1490,7 +1481,7 @@ const BillActionCenter = ({
                         <tbody>
                           {{#each orderInfo.lineItems}}
                             <tr>
-                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
                                 <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}
                                     {{groupName}}
                                     {{subGroupName}}</td>
@@ -1616,11 +1607,9 @@ const BillActionCenter = ({
           }
 
           if (ApiData?.lineItems.length > 0) {
-            ApiData?.lineItems?.map((lineItemsData: any) => {
+            ApiData?.lineItems?.map((lineItemsData: any, idx: any) => {
+              lineItemsData.index = idx + 1;
               data?.orderInfo?.lineItems.push(lineItemsData);
-              if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
-                data?.orderInfo?.cancelledLineItems?.push(lineItemsData);
-              }
             });
           }
 
@@ -1681,7 +1670,7 @@ const BillActionCenter = ({
             ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
           ) {
             router.push({
-              pathname: '/billing/corporatebill',
+              pathname: '/billing/corporateBill',
               query: { orderId: res?.data?.orderId }
             });
           } else if (ApiData?.orderType === MedexOrderType.CUSTOM) {
@@ -1968,7 +1957,7 @@ const BillActionCenter = ({
               <tbody>
                   {{#each orderInfo.valueTransferLineItems}}
                   <tr>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
@@ -1999,7 +1988,7 @@ const BillActionCenter = ({
               <tbody>
                   {{#each orderInfo.lineItems}}
                   <tr>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
@@ -2092,7 +2081,7 @@ const BillActionCenter = ({
       console.log(data, "data passing to value transfer");
       if (tempApiData?.lineItems?.length > 0) {
         console.log(tempApiData?.lineItems?.length, "valuetransferdata");
-        tableItemData?.map((lineItemsData: any) => {
+        tableItemData?.map((lineItemsData: any, idx: any) => {
           lineItemsData.customerToPay =
             lineItemsData?.netValue -
             (lineItemsData?.netValue *
@@ -2102,9 +2091,10 @@ const BillActionCenter = ({
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo.sponsorship) /
             100;
+          lineItemsData.index = idx + 1;
           data?.orderInfo?.lineItems.push(lineItemsData);
         });
-        tempApiData?.valueTransferInfo?.lineItems?.map((lineItemsData: any) => {
+        tempApiData?.valueTransferInfo?.lineItems?.map((lineItemsData: any, idx: any) => {
           lineItemsData.customerToPay =
             lineItemsData?.netValue -
             (lineItemsData?.netValue *
@@ -2120,10 +2110,11 @@ const BillActionCenter = ({
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo.sponsorship) /
             100;
+          lineItemsData.index = idx + 1
           data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
         });
       }
-      console.log(tempApiData, "temp api data in value transfer");
+      console.log(tempApiData,data, "temp api data in value transfer");
 
       if (approvalLogList.length > 0) {
         // console.log("logggg1", approvalLogList,ApiData?.lineItems)
@@ -2161,7 +2152,7 @@ const BillActionCenter = ({
           setOpen(true);
 
           router.push({
-            pathname: '/billing/corporatebill',
+            pathname: '/billing/corporateBill',
             query: { orderId: res?.data?.orderId }
           });
 
@@ -2385,7 +2376,7 @@ const BillActionCenter = ({
               <tbody>
                   {{#each orderInfo.lineItems}}
                   <tr>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
@@ -2418,7 +2409,7 @@ const BillActionCenter = ({
               <tbody>
                   {{#each orderInfo.valueTransferLineItems}}
                   <tr>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                   <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
@@ -2498,7 +2489,7 @@ const BillActionCenter = ({
       console.log(ApiData, "api data for value transfer");
       if (tempApiData?.lineItems?.length > 0) {
         console.log(tempApiData?.lineItems?.length, "valuetransferdata");
-        tableItemData?.map((lineItemsData: any) => {
+        tableItemData?.map((lineItemsData: any, idx: any) => {
           lineItemsData.customerToPay =
             lineItemsData?.netValue -
             (lineItemsData?.netValue *
@@ -2508,10 +2499,11 @@ const BillActionCenter = ({
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo.sponsorship) /
             100;
-          console.log(lineItemsData, "line items data for order item");
+          // console.log(lineItemsData, "line items data for order item");
+          lineItemsData.index = idx + 1
           data?.orderInfo?.lineItems.push(lineItemsData);
         });
-        tempApiData?.valueTransferInfo?.lineItems?.map((lineItemsData: any) => {
+        tempApiData?.valueTransferInfo?.lineItems?.map((lineItemsData: any, idx : any) => {
           lineItemsData.customerToPay =
             lineItemsData?.netValue -
             (lineItemsData?.netValue *
@@ -2527,6 +2519,7 @@ const BillActionCenter = ({
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo.sponsorship) /
             100;
+          lineItemsData.index = idx + 1
           data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
         });
       }
@@ -2565,7 +2558,7 @@ const BillActionCenter = ({
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push({
-            pathname: '/billing/corporatebill',
+            pathname: '/billing/corporateBill',
             query: { orderId: res?.data?.orderId }
           });
           // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
@@ -2805,7 +2798,7 @@ const BillActionCenter = ({
                   ? ApiData?.status === ""
                     ? MedexOrderStatus.OPEN
                     : // : medexOrderStatusDisplayName(ApiData?.status)
-                    ApiData?.status
+                    medexOrderStatusDisplayName(ApiData?.status) 
                   : MedexOrderStatus.NEW}
               </div>
             </dd>

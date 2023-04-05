@@ -6406,7 +6406,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         International/NRI
                       </label>
                     </div>
-                    <div className="flex pl-32 items-center">
+                    <div>
+                      
+                    </div>
+                    <div>
                       <Controller
                         render={({ field }) => (
                           <input
