@@ -2352,6 +2352,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log("inside dob", todayDate)
     var ageyear: any = todayDate.getFullYear() - e.target.value;
     console.log("ageYear", ageyear, ageMonth, ageDay)
+    // setAgeYear(ageyear)
     // alert(schemaData?.appUserInfo?.title);
     if (Number(e.target.value) >= 15 && schemaData?.appUserInfo?.title === "Baby") {
       setAgeMonth(0);
@@ -2470,7 +2471,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     if (ageYear?.length || ageMonth?.length || ageDay?.length) {
-      if(babyField){
+      if(babyField ){
         CalculateDOBForBaby(ageYear, ageMonth, ageDay)
       }
       
@@ -3023,6 +3024,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           Title
                           <span className="text-red-700">*</span>
                         </label>
+                        {console.log("inside baby")}
                         <Controller
                           render={({ field }) => (
                             <select
@@ -3909,7 +3911,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 }
                     {router?.query?.prismUHId ? (
                      <>{
-                      (isComingFromEditAsBaby && editStatus == true) ?
+                      (babyField && (isComingFromEditAsBaby || editStatus == true)) ?
                       <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <div className="flex justify-between w-full">
                         <div className="flex-col">
@@ -3920,6 +3922,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             Date of Birth
                             <span className="text-red-700">*</span>
                           </label>
+                          {console.log("inside baby if",dateValue)}
                           <Controller
                             render={({ field }) =>{
                               console.log(field.value,typeof(field.value),'field .value')
@@ -3931,25 +3934,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 // pattern="DD-MM-YYYY"
                                 //  disabled={disabled && !isComingFromEditAsBaby}
                                 id="dateEnd"
-                                // max={new Date().toISOString().split("T")[0]}
-                                // onChangeCapture={(e) => {
-                                //   const date=moment(e.target.value).format('DD/MM/YYYY')
-                                //   console.log(e.target.value,date,date <= new Date().toLocaleDateString() ,new Date().toLocaleDateString(),'value passing to date')
-                                //   date <= new Date().toLocaleDateString() ? (
-                                //     getAge(e.target.value),
-                                //     setIsDateAuthentic(true),
-                                //     setGeneralDetails({
-                                //       ...generalDetails,
-                                //       dob: date,
-                                //       dobInEpoch: moment(
-                                //         date
-                                //       ).unix(),
-                                //     })) : (setTitleDatavalue("Future dates are not allowed"),
-                                //       setOpen(true));
-                                //   field.onChange(
-                                //     moment(date).unix()
-                                //   );
-                                // }}
                                 onChangeCapture={(e) => {
                                   getAge(e.target.value),
                                     setIsDateAuthentic(true),
@@ -4013,24 +3997,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 disabled={disabled}
                                id="dateEnd"
                                max={new Date().toISOString().split("T")[0]}
-                               // onChangeCapture={(e) => {
-                               //   const date=moment(e.target.value).format('DD/MM/YYYY')
-                               //   console.log(e.target.value,date,date <= new Date().toLocaleDateString() ,new Date().toLocaleDateString(),'value passing to date')
-                               //   date <= new Date().toLocaleDateString() ? (
-                               //     getAge(e.target.value),
-                               //     setIsDateAuthentic(true),
-                               //     setGeneralDetails({
-                               //       ...generalDetails,
-                               //       dob: date,
-                               //       dobInEpoch: moment(
-                               //         date
-                               //       ).unix(),
-                               //     })) : (setTitleDatavalue("Future dates are not allowed"),
-                               //       setOpen(true));
-                               //   field.onChange(
-                               //     moment(date).unix()
-                               //   );
-                               // }}
+                               
                                onChangeCapture={(e) => {
                                  getAge(e.target.value),
                                    setIsDateAuthentic(true),
