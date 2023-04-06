@@ -295,18 +295,18 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     return Number(n) === n && n % 1 !== 0;
   }
 
-  function timeStampToIst(timestamp: any) {
-    const unixTimestamp = timestamp;
+  // function timeStampToIst(timestamp: any) {
+  //   const unixTimestamp = timestamp;
 
-    // Convert Unix timestamp to Moment object
-    const momentObj = moment.unix(unixTimestamp);
+  //   // Convert Unix timestamp to Moment object
+  //   const momentObj = moment.unix(unixTimestamp);
 
-    // Convert Moment object to IST timezone
-    const istTimezone = momentObj.zone('Asia/Kolkata');
+  //   // Convert Moment object to IST timezone
+  //   const istTimezone = momentObj.zone('Asia/Kolkata');
 
-      console.log(formattedDate); // output: "2022-03-21 10:42:05"
-      return formattedDate
-    }
+  //     console.log(formattedDate); // output: "2022-03-21 10:42:05"
+  //     return formattedDate
+  //   }
 
     const caclculateCGSTAmt=(item:any)=>{
      
@@ -350,17 +350,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                 }
     }
   
-let myDate = new Date( invoiceData?.createdAt * 1000);
-// console.log(myDate.toUTCString()+"<br>"+myDate.toLocaleString() + "time" + myDate.toTimeString().toString(), "toUTCString");
-    // Get the formatted date string in IST timezone
-    const formattedDate = istTimezone.format(" MMM Do, YYYY, h:mm A");
-
-    console.log(formattedDate); // output: "2022-03-21 10:42:05"
-    return formattedDate
-  }
-
-  let myDate = new Date(invoiceData?.createdAt * 1000);
-  // console.log(myDate.toUTCString()+"<br>"+myDate.toLocaleString() + "time" + myDate.toTimeString().toString(), "toUTCString");
 
 function WordCount(str : any) {
   var totalSoFar = 0 ;
