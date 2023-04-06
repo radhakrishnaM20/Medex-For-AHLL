@@ -829,12 +829,12 @@ const OrderStatus = () => {
           },
           {
             value: `${orderTypeCount?.corporate}`,
-            name: `${MedexOrderType.CORPORATE_AGREEMENT}`,
+            name: `${MedexOrderType.CORPORATE_AGREEMENT} Rs.${orderTypeCountTotalAmount?.corporate}`,
           },
-          {
-            value: `${orderTypeCount?.custom}`,
-            name: `${MedexOrderType?.CUSTOM}`,
-          },
+          // {
+          //   value: `${orderTypeCount?.custom}`,
+          //   name: `${MedexOrderType?.CUSTOM}`,
+          // },
         ],
       },
     ],
@@ -934,9 +934,9 @@ const OrderStatus = () => {
             dinm.push(report?.denominations);
             report.denominations.map((denominationC: any, idx: any) => {
               currentfmDenominationCount?.[idx]?.varient ===
-              denominationC.varient
+                denominationC.varient
                 ? (currentfmDenominationCount[idx].count =
-                    currentfmDenominationCount[idx].count + denominationC.count)
+                  currentfmDenominationCount[idx].count + denominationC.count)
                 : currentfmDenominationCount[idx].count;
             });
           });
@@ -1045,19 +1045,19 @@ const OrderStatus = () => {
       if (
         orderCashPerDay?.perDayOrdersAmountInCash - roleCount === 0
           ? (Number(availableCash) !==
-              orderCashPerDay?.perDayOrdersAmountInCash ||
-              Number(availableCash) >
-                orderCashPerDay?.perDayOrdersAmountInCash ||
-              Number(availableCash) <
-                orderCashPerDay?.perDayOrdersAmountInCash) &&
-            reamrks === ""
+            orderCashPerDay?.perDayOrdersAmountInCash ||
+            Number(availableCash) >
+            orderCashPerDay?.perDayOrdersAmountInCash ||
+            Number(availableCash) <
+            orderCashPerDay?.perDayOrdersAmountInCash) &&
+          reamrks === ""
           : (Number(availableCash) !==
-              orderCashPerDay?.perDayOrdersAmountInCash - roleCount ||
-              Number(availableCash) >
-                orderCashPerDay?.perDayOrdersAmountInCash - roleCount ||
-              Number(availableCash) <
-                orderCashPerDay?.perDayOrdersAmountInCash - roleCount) &&
-            reamrks === ""
+            orderCashPerDay?.perDayOrdersAmountInCash - roleCount ||
+            Number(availableCash) >
+            orderCashPerDay?.perDayOrdersAmountInCash - roleCount ||
+            Number(availableCash) <
+            orderCashPerDay?.perDayOrdersAmountInCash - roleCount) &&
+          reamrks === ""
       ) {
         setOpen(true);
         setMessage("pealse Enter Remarks");
@@ -1364,7 +1364,7 @@ const OrderStatus = () => {
                         Rs. {orderTypeCountTotalAmount?.corporate}
                       </div>
                     </div>
-                    <div className="grid grid-cols-6 gap-4 pb-2">
+                    {/* <div className="grid grid-cols-6 gap-4 pb-2">
                       <div className="text-xs text-gray-700 font-normal -mt-9 w-20">
                         <span className="text-6xl font-extrabold text-[#fcd34d]">
                           .
@@ -1383,7 +1383,7 @@ const OrderStatus = () => {
                       <div className="text-xs font-normal pl-0 pt-1">
                         Rs. {orderTypeCountTotalAmount?.custom}
                       </div>
-                    </div>
+                    </div> */}
                     <div className="grid grid-cols-6 gap-4 pb-2">
                       <div className="text-xs text-gray-700 font-normal -mt-9">
                         <span className="text-6xl font-extrabold text-blue-500">
@@ -1531,161 +1531,157 @@ const OrderStatus = () => {
         return (
           <div className="h-screen overflow-y-auto scrollbar-hide">
             <div className="grid grid-cols-2 gap-4">
-            <div className="bg-white border shadow-md rounded m-2">
-              <div className="font-semibold text-md text-gray-800 ml-2">Cash Denominations </div>
-              <div className="">
-                 {denominations.map((denomination, idx: any) => (
+              <div className="bg-white border shadow-md rounded m-2">
+                <div className="font-semibold text-md text-gray-800 ml-2">Cash Denominations </div>
+                <div className="">
+                  {denominations.map((denomination, idx: any) => (
                     <div className="" key={idx}>
                       <div className="grid grid-cols-2 gap-4 mt-2 ml-2">
-                      <div className="mr-1">
-                        <label
-                          htmlFor="last-name"
-                          className="block text-sm font-medium text-gray-700"
-                        >
-                          <span className="font-semibold">
-                            {" "}
-                            {`${
-                              denomination.varient > 1
+                        <div className="mr-1">
+                          <label
+                            htmlFor="last-name"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            <span className="font-semibold">
+                              {" "}
+                              {`${denomination.varient > 1
                                 ? denomination.varient
                                 : ""
-                            } ${
-                              denomination.varient === 1 ? "Coins" : "Notes"
-                            } `}{" "}
-                          </span>
-                        </label>
-                      </div>
-                      <div className="flex items-start">
-                        <input
-                          type="text"
-                          name={denomination.varient.toString()}
-                          id="last-name"
-                          autoComplete="family-name"
-                          value={
-                            denomination.count !== 0 ? denomination.count : ""
-                          }
-                          onChange={(event) => {
-                            onChangeDenomination(
-                              event?.target.value,
-                              denomination.varient
-                            );
-                          }}
-                          className="block w-28 h-8 mt-1 lg:-ml-32 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                        />
-                        {denomination?.count !== 0 && (
-                          <span className="ml-4 text-gray-600">
-                            {" "}
-                            X {denomination?.varient} ={" "}
-                            {denomination?.count * denomination?.varient}
-                          </span>
-                        )}
-                      </div>
+                                } ${denomination.varient === 1 ? "Coins" : "Notes"
+                                } `}{" "}
+                            </span>
+                          </label>
+                        </div>
+                        <div className="flex items-start">
+                          <input
+                            type="text"
+                            name={denomination.varient.toString()}
+                            id="last-name"
+                            autoComplete="family-name"
+                            value={
+                              denomination.count !== 0 ? denomination.count : ""
+                            }
+                            onChange={(event) => {
+                              onChangeDenomination(
+                                event?.target.value,
+                                denomination.varient
+                              );
+                            }}
+                            className="block w-28 h-8 mt-1 lg:-ml-32 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                          />
+                          {denomination?.count !== 0 && (
+                            <span className="ml-4 text-gray-600">
+                              {" "}
+                              X {denomination?.varient} ={" "}
+                              {denomination?.count * denomination?.varient}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
-                ))}
-              </div>
-              <div className="text-gray-600 m-2">
-                Total Denominations Count : {denominationCount}
-              </div>
-              {flag && (
-                <div
-                  className={`${
-                    denominationCount ===
-                    orderCashPerDay?.perDayOrdersAmountInCash
+                  ))}
+                </div>
+                <div className="text-gray-600 m-2">
+                  Total Denominations Count : {denominationCount}
+                </div>
+                {flag && (
+                  <div
+                    className={`${denominationCount ===
+                      orderCashPerDay?.perDayOrdersAmountInCash
                       ? "bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative"
                       : "bg-red-100 border border-red-400 text-red-800 px-4 py-3 rounded relative"
-                  } `}
-                  role="alert"
-                >
-                  <h1 className="font-bold">
-                    Denominations Total :{" "}
-                    <span className="text-xl"> ₹ {denominationCount} </span>
-                  </h1>
-                  {denominationCount !==
-                    orderCashPerDay?.perDayOrdersAmountInCash && (
-                    <h1 className="block sm:inline ">
-                      <span>Note :</span> Denominations Count Not Matched to the
-                      Collected Total Cash{" "}
-                    </h1>
-                  )}
-                  <span className="absolute top-0 bottom-0 right-0 px-4 py-3"></span>
-                </div>
-              )}
-            </div>
-            <div className="bg-white border shadow-md rounded mx-1 m-2">
-              <div className="text-center mb-5">
-                <div>
-                  <h1 className=" text-gray-600 text-base leading-tight font-medium mb-2 mt-4">
-                    Collected Cash
-                  </h1>
-                  {/* <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹  ${ orderCashPerDay.perDayOrdersAmountInCash } `}</p> */}
-                  <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹  ${orderCashPerDay.perDayOrdersAmountInCash} `}</p>
-                </div>
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => setFlag(true)}
-                    className={`${
-                      flag
-                        ? "pointer-events-none w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-200 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                        : " w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                    } `}
+                      } `}
+                    role="alert"
                   >
-                    Acknowledge
-                  </button>
-                  {/* <button className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm">
-                   Acknowledge
-                  </button> */}
-                </div>
-                <div className="my-2">
-                  <p className="text-gray-600 text-base leading-tight font-medium mb-2">
-                    Acknowledgeble Amount :{" "}
-                    <span className="text-gray-700 font-bold">
-                      ₹ {orderCashPerDay?.perDayOrdersAmountInCash - roleCount}{" "}
-                    </span>
-                  </p>
-                </div>
-              </div>
-              {flag && (
-                <div className=" border h-56  p-5 shadow-md rounded lg:m-10">
-                  <div className="text-center pt-5">
-                    <h1 className=" text-gray-600 text-base leading-tight font-medium ">
-                      Please Enter Available Cash In Desk
+                    <h1 className="font-bold">
+                      Denominations Total :{" "}
+                      <span className="text-xl"> ₹ {denominationCount} </span>
                     </h1>
+                    {denominationCount !==
+                      orderCashPerDay?.perDayOrdersAmountInCash && (
+                        <h1 className="block sm:inline ">
+                          <span>Note :</span> Denominations Count Not Matched to the
+                          Collected Total Cash{" "}
+                        </h1>
+                      )}
+                    <span className="absolute top-0 bottom-0 right-0 px-4 py-3"></span>
                   </div>
-                  <div className="flex  items-center justify-center pt-5 pb-5">
-                    <input
-                      onChange={(e: any) => setAvailableCash(e.target.value)}
-                      type="text"
-                      className="form-control self-center block ml-2 px-3 py-2 w-52 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={acknowledgeHandler}
-                      className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                    >
-                      Submit{" "}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setFlag(false)}
-                      className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                    >
-                      Cancle{" "}
-                    </button>
+                )}
+              </div>
+              <div className="bg-white border shadow-md rounded mx-1 m-2">
+                <div className="text-center mb-5">
+                  <div>
+                    <h1 className=" text-gray-600 text-base leading-tight font-medium mb-2 mt-4">
+                      Collected Cash
+                    </h1>
+                    {/* <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹  ${ orderCashPerDay.perDayOrdersAmountInCash } `}</p> */}
+                    <p className="text-gray-700 text-4xl mb-4 pt-2 font-bold">{`₹  ${orderCashPerDay.perDayOrdersAmountInCash} `}</p>
                   </div>
                   <div>
-                    <textarea
-                      onChange={(e: any) => setRemarks(e.target.value)}
-                      id="message"
-                      rows={2}
-                      className="resize-none block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                      placeholder="Remarks..."
-                    />
+                    <button
+                      type="button"
+                      onClick={() => setFlag(true)}
+                      className={`${flag
+                        ? "pointer-events-none w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-200 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                        : " w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                        } `}
+                    >
+                      Acknowledge
+                    </button>
+                    {/* <button className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm">
+                   Acknowledge
+                  </button> */}
+                  </div>
+                  <div className="my-2">
+                    <p className="text-gray-600 text-base leading-tight font-medium mb-2">
+                      Acknowledgeble Amount :{" "}
+                      <span className="text-gray-700 font-bold">
+                        ₹ {orderCashPerDay?.perDayOrdersAmountInCash - roleCount}{" "}
+                      </span>
+                    </p>
                   </div>
                 </div>
-              )}
-              <AlertMesseages message={message} open={open} setOpen={setOpen} />
-            </div>
+                {flag && (
+                  <div className=" border h-56  p-5 shadow-md rounded lg:m-10">
+                    <div className="text-center pt-5">
+                      <h1 className=" text-gray-600 text-base leading-tight font-medium ">
+                        Please Enter Available Cash In Desk
+                      </h1>
+                    </div>
+                    <div className="flex  items-center justify-center pt-5 pb-5">
+                      <input
+                        onChange={(e: any) => setAvailableCash(e.target.value)}
+                        type="text"
+                        className="form-control self-center block ml-2 px-3 py-2 w-52 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={acknowledgeHandler}
+                        className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                      >
+                        Submit{" "}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setFlag(false)}
+                        className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                      >
+                        Cancle{" "}
+                      </button>
+                    </div>
+                    <div>
+                      <textarea
+                        onChange={(e: any) => setRemarks(e.target.value)}
+                        id="message"
+                        rows={2}
+                        className="resize-none block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                        placeholder="Remarks..."
+                      />
+                    </div>
+                  </div>
+                )}
+                <AlertMesseages message={message} open={open} setOpen={setOpen} />
+              </div>
             </div>
             {/* "bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" */}
             {/*================== Cash Denomination Ends===============*/}
@@ -1707,9 +1703,8 @@ const OrderStatus = () => {
                           className="block text-sm font-medium text-gray-700"
                         >
                           <span className="font-semibold">
-                            {`${res.varient > 1 ? res.varient : ""} ${
-                              res.varient === 1 ? "Coins" : "Notes"
-                            } `}
+                            {`${res.varient > 1 ? res.varient : ""} ${res.varient === 1 ? "Coins" : "Notes"
+                              } `}
                           </span>
                           :
                         </label>
@@ -1941,34 +1936,31 @@ const OrderStatus = () => {
                                               setFmCollectedCash(e.target.value)
                                             }
                                             type="text"
-                                            className={`${
-                                              content?.acknowledgeStatus ===
+                                            className={`${content?.acknowledgeStatus ===
                                               "Collected"
-                                                ? "pointer-events-none form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border-none border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
-                                                : "form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
-                                            } `}
+                                              ? "pointer-events-none form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border-none border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
+                                              : "form-control self-center block ml-2 px-3 py-2 w-20 text-xs font-normal text-gray-500 bg-white bg-clip-padding border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-primary-600 focus:outline-none"
+                                              } `}
                                           />
                                         </td>
                                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                           <button
-                                            className={`${
-                                              content?.acknowledgeStatus ===
+                                            className={`${content?.acknowledgeStatus ===
                                               "Collected"
-                                                ? "pointer-events-none"
-                                                : "w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                                            } `}
+                                              ? "pointer-events-none"
+                                              : "w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                                              } `}
                                             onClick={() =>
                                               fdeAcknowledgeHandler(
                                                 content,
                                                 idx
                                               )
                                             }
-                                          >{`${
-                                            content?.acknowledgeStatus ===
+                                          >{`${content?.acknowledgeStatus ===
                                             "Collected"
-                                              ? "Received"
-                                              : "Collect"
-                                          } `}</button>
+                                            ? "Received"
+                                            : "Collect"
+                                            } `}</button>
                                         </td>
                                       </>
                                     ) : (
