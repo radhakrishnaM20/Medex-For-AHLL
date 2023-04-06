@@ -472,7 +472,7 @@ const CheckoutPrint = ({}: any) => {
                       <tr>
                         <td className="text-right font-serif text-xs">
                           {isFloat(item?.paymentAmount / 100)
-                            ? Math.floor(item?.paymentAmount / 100)
+                            ? (item?.paymentAmount / 100)
                             :(item?.paymentAmount / 100) + ".00" ||  "0.00"}
                         </td>
                         {console.log(
@@ -481,7 +481,7 @@ const CheckoutPrint = ({}: any) => {
                         )}
                       </tr>
                       <tr>
-                        <td className="font-serif pl-24  w-56 text-xs">
+                        <td className="font-serif pl-20  w-56 text-xs">
                           {item?.paymentMethod ? item?.paymentMethod : "--"}
                         </td>
                       </tr>
@@ -497,7 +497,7 @@ const CheckoutPrint = ({}: any) => {
             </table>
 
             <div className="flex mt-4">
-              <div className="ml-4">
+              <div className="">
                 <div className="text-xs text-left  font-serif font-bold  text-gray-800 font-serif">
                   Total Amount
                 </div>
@@ -527,17 +527,17 @@ const CheckoutPrint = ({}: any) => {
               </div>
               <div className="">
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                  {isFloat(paymentsData?.totalAmount) ? Math.floor(paymentsData?.totalAmount) : (paymentsData?.totalAmount) + ".00" || "0.00"}
+                  {isFloat(paymentsData?.totalAmount) ? (paymentsData?.totalAmount) : (paymentsData?.totalAmount) + ".00" || "0.00"}
                 </div>
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                    {isFloat(paymentsData?.totalAfterDiscount) ? Math.floor(paymentsData?.totalAfterDiscount) : (paymentsData?.totalAfterDiscount) + ".00" || "0.00"}
+                    {isFloat(paymentsData?.totalAfterDiscount) ? (paymentsData?.totalAfterDiscount) : (paymentsData?.totalAfterDiscount) + ".00" || "0.00"}
                   </div>
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                  {isFloat(localTotalPaidAmount) ? Math.floor(localTotalPaidAmount) : (localTotalPaidAmount)+ ".00" || "0.00"}
+                  {isFloat(localTotalPaidAmount) ? (localTotalPaidAmount) : (localTotalPaidAmount)+ ".00" || "0.00"}
                 </div>
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
                   {isFloat(paymentsData?.totalAfterDiscount - localTotalPaidAmount)
-                    ? Math.floor(paymentsData?.totalAfterDiscount - localTotalPaidAmount)
+                    ? (paymentsData?.totalAfterDiscount - localTotalPaidAmount)
                     : (paymentsData?.totalAfterDiscount - localTotalPaidAmount) + ".00" ||  "0.00"}
                 </div>
               </div>
@@ -550,7 +550,7 @@ const CheckoutPrint = ({}: any) => {
               Received With Thanks:
               </span>
               <span className="pl-2 text-xs font-serif">
-                {inWords(localTotalPaidAmount)}
+                {inWords(Math.round(localTotalPaidAmount))}
               </span>
             </div>
             <div className="text-xs">

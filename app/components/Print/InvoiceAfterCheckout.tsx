@@ -283,6 +283,48 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
     return Number(n) === n && n % 1 !== 0;
 }
 
+const caclculateCGSTAmt=(item:any)=>{
+     
+  let taxValue=(item?.taxGroup?.taxes[
+        item?.taxGroup?.taxes.length -
+          item?.taxGroup?.taxes.length
+      ].taxPercentage /
+        100) *
+        (item?.unitPrice * item?.quantity -
+          (item?.price -
+            (item?.priceAfterDiscount
+              ? item?.priceAfterDiscount
+              : item?.price)))
+
+              console.log(isFloat(taxValue),'tax value for float',taxValue,taxValue.toFixed(2))
+              if(isFloat(taxValue)){
+                return taxValue.toFixed(2)
+              }else{
+                return taxValue+'.00'
+              }
+
+    }
+
+    const calculateSGSTAmt = (item: any) => {
+      let taxValue =        
+        (item?.taxGroup?.taxes[
+          item?.taxGroup?.taxes.length <= 2
+            ? item?.taxGroup?.taxes.length - 1
+            : item?.taxGroup?.taxes.length - 2
+        ].taxPercentage /
+          100) *
+          (item?.unitPrice * item?.quantity -
+            (item?.price -
+              (item?.priceAfterDiscount
+                ? item?.priceAfterDiscount
+                : item?.price)))
+                if(isFloat(taxValue)){
+                  return taxValue.toFixed(2)
+                }else{
+                  return taxValue+'.00'
+                }
+    }
+
 
   return (
     <>
@@ -538,45 +580,34 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                     </td>
                     <td className="text-right text-xs font-serif">
                       {" "}
-                      {isFloat(item?.unitPrice) ? Math.floor(item?.unitPrice) : Math.floor(item?.unitPrice) + ".00" || "0.00"}
+                      {isFloat(item?.unitPrice) ? (item?.unitPrice) : (item?.unitPrice) + ".00" || "0.00"}
                     </td>
-                    {/* <td className="text-right text-xs font-serif">
-                      {item?.unitPrice * item?.quantity
-                        ? (Math.round(item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount?  item?.price - item?.priceAfterDiscount : item?.price))
-                        : "--"}
-                    </td> */}
                     { <td className=" text-right text-xs font-serif">
-                               {isFloat(Math.round(item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price))
-                                 ? (Math.round(item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price))
-                                 : (Math.round(item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price)) + ".00" ||  "0.00"}
+                               {isFloat((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price))
+                                 ? ((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price))
+                                 : ((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price)) + ".00" ||  "0.00"}
                          </td>}
                          {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
                       <td className="text-right text-xs font-serif">
                         {isFloat(item?.discountInfo?.discount)
-                          ? Math.round(item?.price - item?.priceAfterDiscount)
-                          :( Math.round(item?.price - item?.priceAfterDiscount) > 0 ? Math.round(item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
+                          ? (item?.price - item?.priceAfterDiscount)
+                          :((item?.price - item?.priceAfterDiscount) > 0 ? (item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
                       </td>
                     )}
                      {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? (
                       <td className="text-right text-xs font-serif">
-                        {isFloat(item?.sponsorshipAmount) ? Math.round(item?.sponsorshipAmount) : (Math.round(item?.sponsorshipAmount) > 0 ? Math.round(item?.sponsorshipAmount) + ".00" : "0.00")}
+                        {isFloat(item?.sponsorshipAmount) ? (item?.sponsorshipAmount) : ((item?.sponsorshipAmount) > 0 ? (item?.sponsorshipAmount) + ".00" : "0.00")}
                         <span>({item?.sponsorshipInfo?.sponsorship}%)</span>
                       </td>
                     ) : null}
                       <td className="text-right text-xs font-serif">
                       {" "}
-                      {isFloat(item?.taxAfterDiscount) || isFloat(item?.taxAmount)
-                        ? (Math.round(item?.taxAfterDiscount) || Math.round(item?.taxAmount))
-                        : (((item?.taxAfterDiscount) > 0 || (item?.taxAmount) > 0) ? (Math.round(item?.taxAfterDiscount) + ".00" || Math.round(item?.taxAmount)+ ".00")  : "0.00")}
+                      {isFloat((item?.taxAfterDiscount ? item?.taxAfterDiscount : item?.taxAmount)) 
+                        ? ((item?.taxAfterDiscount ? item?.taxAfterDiscount : item?.taxAmount)).toFixed(2)
+                        : Number((item?.taxAfterDiscount ? item?.taxAfterDiscount : item?.taxAmount)) + ".00" || "0.00"}
                     </td>
-                    {/* {item?.taxGroup?.taxes?.map((taxItem: any, index: number) => (
-                       <td className="text-right text-xs font-serif">
-                       {" "}
-                       {taxItem?.taxPercentage ? taxItem?.taxPercentage : "--"}
-                     </td>
-                    ))} */}
                     {item?.taxGroup?.taxes[
                       item?.taxGroup?.taxes.length -
                         item?.taxGroup?.taxes.length
@@ -598,25 +629,7 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                         item?.taxGroup?.taxes.length
                     ].taxPercentage ? (
                       <td className="text-right text-xs font-serif">
-                        {isFloat ((item?.taxGroup?.taxes[
-                          item?.taxGroup?.taxes.length -
-                            item?.taxGroup?.taxes.length
-                        ].taxPercentage /
-                          100) *
-                          ((item?.unitPrice * item?.quantity) - (item?.price - (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)))) ? 
-                          ((item?.taxGroup?.taxes[
-                            item?.taxGroup?.taxes.length -
-                              item?.taxGroup?.taxes.length
-                          ].taxPercentage /
-                            100) *
-                            ((item?.unitPrice * item?.quantity) - (item?.price - (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)))) :
-                            ((item?.taxGroup?.taxes[
-                              item?.taxGroup?.taxes.length -
-                                item?.taxGroup?.taxes.length
-                            ].taxPercentage /
-                              100) *
-                              ((item?.unitPrice * item?.quantity) - (item?.price - (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)))) + ".00"
-                        }
+                        {caclculateCGSTAmt(item)}
                       </td>
                     ) : (
                       <td className="text-right text-xs font-serif">{"0.00"}</td>
@@ -647,40 +660,16 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                     ].taxPercentage ? (
                       <td className="text-right text-xs font-serif">
                         {" "}
-                        {isFloat(
-                          (item?.taxGroup?.taxes[
-                            item?.taxGroup?.taxes.length <= 2
-                              ? item?.taxGroup?.taxes.length - 1
-                              : item?.taxGroup?.taxes.length - 2
-                          ].taxPercentage /
-                            100) *
-                            ((item?.unitPrice * item?.quantity) - (item?.price - (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)))
-                        ) ? (
-                          (item?.taxGroup?.taxes[
-                            item?.taxGroup?.taxes.length <= 2
-                              ? item?.taxGroup?.taxes.length - 1
-                              : item?.taxGroup?.taxes.length - 2
-                          ].taxPercentage /
-                            100) *
-                            ((item?.unitPrice * item?.quantity) - (item?.price - (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)))
-                        ) :
-                        (
-                          (item?.taxGroup?.taxes[
-                            item?.taxGroup?.taxes.length <= 2
-                              ? item?.taxGroup?.taxes.length - 1
-                              : item?.taxGroup?.taxes.length - 2
-                          ].taxPercentage /
-                            100) *
-                            ((item?.unitPrice * item?.quantity) - (item?.price - (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)))
-                        ) + ".00"}
+                        {calculateSGSTAmt(item)}
                       </td>
                     ) : (
                       <td className="text-right text-xs font-serif"> {"0.00"}</td>
                     )}
                     <td className=" text-xs font-serif text-right">
-                    {isFloat(item?.totalAfterDiscount >= 0) || isFloat(item?.netValue)
-                        ? Math.round(item.totalAfterDiscount) ||  Math.round(item?.netValue)
-                        : Math.round(item.totalAfterDiscount)+ ".00" ||  Math.round(item?.netValue)+ ".00" || "0.00"}
+                    {isFloat((item?.totalAfterDiscount)> 0 ? item?.totalAfterDiscount : item?.netValue) ?
+                          (((item?.totalAfterDiscount)> 0 ? item?.totalAfterDiscount : item?.netValue)).toFixed(2) :
+                          ((item?.totalAfterDiscount)> 0 ? item?.totalAfterDiscount : item?.netValue) + ".00" || "0.00"
+                      }
                     </td>
                   </tr>
                 ))}
@@ -725,7 +714,7 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                   </div>
                   <div className="ml-20 pl-2 text-xs font-serif text-right">
                     {isFloat(data?.paymentAmount / 100)
-                      ? data?.paymentAmount / 100
+                      ? (data?.paymentAmount / 100).toFixed(2)
                       : data?.paymentAmount / 100 + ".00" || "0.00"}
                   </div>
                 </div>
@@ -789,29 +778,29 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
                   <div>
                     <div className="text-xs text-right font-serif text-gray-600 ml-4">
                       {isFloat(invoiceData?.totalAmount)
-                        ? invoiceData?.totalAmount
-                        : invoiceData?.totalAmount + ".00" || "0.00"}
+                        ? (invoiceData?.totalAmount).toFixed(2)
+                        : (invoiceData?.totalAmount) + ".00" || "0.00"}
                     </div>
                       {(ApiData?.payments || invoiceData?.payments && (ordersData?.orderType !==
                       MedexOrderType.CORPORATE_AGREEMENT )) ?(
                     <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                      {isFloat(invoiceData?.totalAmount - localTotalPaidAmount) ? (invoiceData?.totalAmount - localTotalPaidAmount) : (invoiceData?.totalAmount - localTotalPaidAmount)+ ".00" || "0.00"}
+                      {isFloat(invoiceData?.totalAmount - localTotalPaidAmount) ? (invoiceData?.totalAmount - localTotalPaidAmount).toFixed(2) : (invoiceData?.totalAmount - localTotalPaidAmount)+ ".00" || "0.00"}
                     </div>
                       ): null}
                          {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
                     <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                      {isFloat(invoiceData?.totalAmount - localTotalPaidAmount) ? (invoiceData?.totalAmount - localTotalPaidAmount) : (invoiceData?.totalAmount - localTotalPaidAmount)+ ".00" || "0.00"}
+                      {isFloat(invoiceData?.totalAmount - localTotalPaidAmount) ? (invoiceData?.totalAmount - localTotalPaidAmount).toFixed(2) : (invoiceData?.totalAmount - localTotalPaidAmount)+ ".00" || "0.00"}
                     </div>
                       ): null}
                       {ApiData?.payments || invoiceData?.payments ?
                     <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                      {isFloat(localTotalPaidAmount ) ? Math.floor(localTotalPaidAmount) : localTotalPaidAmount + ".00" || "0.00"}
+                      {isFloat(localTotalPaidAmount ) ? (localTotalPaidAmount).toFixed(2) : localTotalPaidAmount + ".00" || "0.00"}
                     </div>
                        : null }
                     {ApiData?.payments  || invoiceData?.payments?
                     <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                      {isFloat(localTotalPaidAmount ) ? Math.floor(localTotalPaidAmount) : localTotalPaidAmount + ".00" || "0.00"}
+                      {isFloat(localTotalPaidAmount ) ? (localTotalPaidAmount).toFixed(2) : localTotalPaidAmount + ".00" || "0.00"}
                     </div>
                      : null }
                     {localTotalPaidAmount - localTotalPaidAmount ? (
@@ -831,10 +820,10 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
               </span>
               {(invoiceData?.totalAmount === (invoiceData?.totalAmount - localTotalPaidAmount)) ?    
               <span className="pl-3 text-xs font-serif">
-                      {inWords(invoiceData?.totalAmount - localTotalPaidAmount)}
+                      {inWords(Math.round(invoiceData?.totalAmount - localTotalPaidAmount))}
               </span> : 
               <span className="pl-3 text-xs font-serif">
-                {inWords(localTotalPaidAmount)}
+                {inWords(Math.round(localTotalPaidAmount))}
               </span>}
              
               {console.log(ApiData,'api data in prits')}

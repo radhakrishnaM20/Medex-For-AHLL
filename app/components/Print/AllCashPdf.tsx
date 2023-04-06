@@ -484,7 +484,7 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
                     
                       <td className="text-right text-xs text font-serif">
                         {isFloat(data?.paymentAmount / 100)
-                          ? Math.floor( data?.paymentAmount / 100)
+                          ? ( data?.paymentAmount / 100)
                           : ( data?.paymentAmount / 100) + ".00" ||  "0.00"}
                       </td>
                     </tr>
@@ -525,23 +525,23 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
             </div>
             <div className="">
               <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                {isFloat(cashPdfData?.totalAmount) ? Math.floor(cashPdfData?.totalAmount) : (cashPdfData?.totalAmount)+  ".00" ||  "0.00"}
+                {isFloat(cashPdfData?.totalAmount) ? (cashPdfData?.totalAmount) : (cashPdfData?.totalAmount)+  ".00" ||  "0.00"}
               </div>
               <div className="text-xs text-right font-serif text-gray-600 ml-4">
                 {isFloat(
                   cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount)
-                    ? Math.floor(cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount)
+                    ? (cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount)
                     : (cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount) + ".00" || "0.00"
                 }
               </div>
               <div className="text-xs text-right font-serif text-gray-600 ml-4">
                 {isFloat(cashPdfData?.totalAfterDiscount)
-                  ? Math.floor(cashPdfData?.totalAfterDiscount)
+                  ? (cashPdfData?.totalAfterDiscount)
                   :  cashPdfData?.totalAfterDiscount + ".00" || "0.00"}
               </div>
               <div className="text-xs text-right font-serif text-gray-600 ml-4">
                 {isFloat(localTotalPaidAmount)
-                  ?Math.floor (localTotalPaidAmount)
+                  ? (localTotalPaidAmount)
                   :(localTotalPaidAmount) + ".00" ||"0.00"}
               </div>
             </div>
@@ -571,7 +571,7 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
               Received With Thanks:
               </span>
               <span className="pl-3 text-xs font-serif">
-                {inWords(localTotalPaidAmount)}
+                {inWords(Math.round(localTotalPaidAmount))}
               </span>
             </div>
             <div className="">
