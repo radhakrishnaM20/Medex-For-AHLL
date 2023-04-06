@@ -40,7 +40,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
    
     (async () => {
       if (invoiceDownload) {
-        alert(`${invoiceDownload}-${download}`);
+        // alert(`${invoiceDownload}-${download}`);
         const data = await ordersService
           .getInvoiceByOrderIdwithToken(orderId, authToken)
           .then((response: any) => {
