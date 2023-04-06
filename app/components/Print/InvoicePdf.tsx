@@ -19,7 +19,7 @@ import { setMinutes } from "date-fns";
 
 const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   const [loading, setLoading] = useState(false);
-  const { orderId, paymentId, authToken, facilityId }: any = useRouter().query;
+  const { orderId, paymentId, authToken, facilityId, invoiceDownload }: any = useRouter().query;
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -37,10 +37,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   let localTotalPaidAmount = 0;
 
   useEffect(() => {
-
+   
     (async () => {
-
-      if (download === true) {
+      if (invoiceDownload) {
+        alert(`${invoiceDownload}-${download}`);
         const data = await ordersService
           .getInvoiceByOrderIdwithToken(orderId, authToken)
           .then((response: any) => {
@@ -48,9 +48,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             let date = response?.data?.invoice?.createdAt;
 
             var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
-            console.log(dateString, "date-createdAt-1");
+            console.log(dateString, "date-createdAt");
             let unixdata = new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330);
-            console.log(unixdata, moment(new Date(unixdata)).format(), "date-createdAt");
+            console.log(unixdata, moment(new Date(unixdata)).format(), "date-createdAt-1");
 
             setInvoiceData((invoiceData: any) => ({ ...invoiceData, createdAt: new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330) }));
           })
@@ -64,9 +64,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             setInvoiceData({ ...response?.data?.invoice });
             let date = response?.data?.invoice?.createdAt;
             var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
-            console.log(dateString, "date-createdAt-1");
+            console.log(dateString, "date-createdAt-2");
             let unixdata = new Date(dateString);
-            console.log(unixdata, moment(new Date(unixdata)).format(), "date-createdAt");
+            console.log(unixdata, moment(new Date(unixdata)).format(), "date-createdAt-3");
 
             setInvoiceData((invoiceData: any) => ({ ...invoiceData, createdAt: new Date(dateString) }));
           })
@@ -114,12 +114,12 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
 
 
     //window.print()
-  }, [download, open]);
+  }, [download, invoiceDownload, open]);
 
   const sendWindowUrl = async () => {
     setLoading(true);
 
-    let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
+    let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}&invoiceDownload=true`;
 
     // let windowUrl = 'https://ahll.play.medeintegra.app' + `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
 
