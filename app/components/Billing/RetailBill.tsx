@@ -55,6 +55,7 @@ import CheckoutPrint from "../Print/CheckoutPrint";
 import GenericDocUpload from "./GenericDocUpload";
 import PrescribedDoctor from "./PrescribedDoctor";
 import scmService from "../../services/scm.service";
+import { returnNumberInDecimal } from "./ReUsableFunctions";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -762,7 +763,7 @@ const RetailBill = () => {
         let tempDiscountInRupees = (lineItemsData?.netValue *
           Number(lineItemsData?.discountInfo?.discount)) /
           100;
-        lineItemsData.discountInRupees = Number(tempDiscountInRupees.toFixed(2))
+        lineItemsData.discountInRupees =returnNumberInDecimal(Number(tempDiscountInRupees))
       } else if (
         lineItemsData?.discountInfo?.discountType === DiscountType.RUPEE &&
         Number(lineItemsData?.discountInfo?.discount) > 0
@@ -1297,7 +1298,7 @@ const RetailBill = () => {
           let tempDiscountInRupees = (lineItemsData?.netValue *
             Number(lineItemsData?.discountInfo?.discount)) /
             100;
-          lineItemsData.discountInRupees = Number(tempDiscountInRupees.toFixed(2))
+          lineItemsData.discountInRupees = returnNumberInDecimal(Number(tempDiscountInRupees))
         } else if (
           lineItemsData?.discountInfo?.discountType === DiscountType.RUPEE &&
           Number(lineItemsData?.discountInfo?.discount) > 0
@@ -2713,6 +2714,8 @@ const RetailBill = () => {
   }
 
   console.log(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue > 0, "post bil discount length")
+
+
 
   return (
     <>
