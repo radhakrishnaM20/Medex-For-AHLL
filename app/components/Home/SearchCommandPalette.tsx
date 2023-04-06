@@ -53,8 +53,8 @@ export const SearchCommandPalette = ({
 
   const router = useRouter();
 
-  console.log(router.query, "router");
-  console.log("ssssssssssssssssssssssssss", primaryUser);
+  // console.log(router.query, "router");
+  // console.log("ssssssssssssssssssssssssss", primaryUser);
   const searchingHandler = async (event) => {
     setQuery(event.target.value);
     setSearchMno(event.target.value);
@@ -111,22 +111,22 @@ export const SearchCommandPalette = ({
     }
   };
 
-  console.log(usersData, "usersData for fullName");
+  // console.log(usersData, "usersData for fullName");
 
   const setPatientJSONData = async (uhid: any) => {
     // setOpen(true);
     const medexUser = await usersService.getUserByUHID(uhid);
-    console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmmm", medexUser);
+    // console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmmm", medexUser);
     if (!familyTag) {
       if (medexUser) {
         router.push(`/customer/${medexUser.medexUID}`);
       } else {
         setSelectedUhid(uhid);
         setNoUserDialog(true);
-        console.log("setNoUserDialog", setNoUserDialog);
+        // console.log("setNoUserDialog", setNoUserDialog);
       }
     } else {
-      console.log("medexUID1111111111111111111111111111", medexUser);
+      // console.log("medexUID1111111111111111111111111111", medexUser);
       setFamilyMemberdata(medexUser);
 
       goBackToDashboard(medexUser);
@@ -141,7 +141,7 @@ export const SearchCommandPalette = ({
     setShow(false);
   };
   const close = () => {
-    console.log("close------------", false);
+    // console.log("close------------", false);
     setShow(false);
   };
   const loggedInUser: any = useAppSelector(
@@ -244,14 +244,14 @@ export const SearchCommandPalette = ({
         const objfamily = await iamService
           .postFamilyTags({ ...familySchema })
           .then(() => displayuserDetails());
-        console.log("family tagging", objfamily);
+        // console.log("family tagging", objfamily);
         setAlertMessage("You Added Family Member Successfully"),
           setAlertMessageStatus(true);
       } else {
         console.log(memberExist.data, "memberExist.family");
         const familyTag = [...memberExist.data.familyTag.family];
 
-        console.log("familyTag", familyTag);
+        // console.log("familyTag", familyTag);
 
         const addFamilyMember = {
           medexUID: familyMember?.medexUID,
@@ -302,7 +302,7 @@ export const SearchCommandPalette = ({
           const objfamily = await iamService
             .postFamilyTags({ ...familySchema })
             .then(() => displayuserDetails());
-          console.log("family tagging", objfamily);
+          // console.log("family tagging", objfamily);
           setAlertMessage("You Added Family Member Successfully"),
             setAlertMessageStatus(true);
         }
@@ -356,7 +356,7 @@ export const SearchCommandPalette = ({
               leaveTo="opacity-0 scale-95"
             >
               <Dialog.Panel className="mx-auto max-w-3xl transform divide-y divide-gray-100 overflow-hidden rounded-xl bg-white shadow-2xl ring-1 ring-black ring-opacity-5 transition-all">
-                <Combobox onChange={(person) => console.log(person)}>
+                <Combobox>
                   {({ activeOption }) => (
                     <>
                       <div className="relative">
@@ -370,7 +370,7 @@ export const SearchCommandPalette = ({
                           onChange={(event) => searchingHandler(event)}
                         />
                       </div>
-                      {console.log(activeOption, "activeOption")}
+                     
 
                       {(query !== "" || usersData.length > 0) && (
                         <Combobox.Options
@@ -505,10 +505,7 @@ export const SearchCommandPalette = ({
                                           onChange={setRelationshipValue}
                                           className="max-w-sm mb-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                         >
-                                          {console.log(
-                                            "relations",
-                                            relationship
-                                          )}
+                                         
                                           <option>Relation</option>
                                           {relationship
                                             ?.sort()
@@ -588,7 +585,7 @@ export const SearchCommandPalette = ({
                               ""
                             )}
                           </div>
-                          {console.log(activeOption, "activeOption")}
+                         
                           {activeOption && (
                             <div className="hidden text-secondary-700  hover:text-black h-full w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
                               <div className="flex-none p-6 text-center">

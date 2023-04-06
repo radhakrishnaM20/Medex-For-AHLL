@@ -7,6 +7,8 @@ import TemplatesModal from "./TemplatesModal";
 import * as Handlebars from "handlebars";
 import { dobInEpochToAge } from "../../utilities/commons";
 import { dateNew } from "../Billing/ReUsableFunctions";
+import moment from "moment";
+
 
 
 function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
@@ -65,14 +67,72 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
     </div>
     
     <div class="center ; p1">
-    <h2>Provisional Report</h2>
+  ${radiologyData?.status !== "Complete" ? `<h2>Provisional Report</h2>` : "" }
+   
+
     <hr>
     <h3>DEPARTMENT OF RADIOLOGY</h3>
     <hr>
-    <h4>{{TEST NAME}}</h4>
+    <h4>{{testName}}</h4>
     </div>
     
     
+    </body>
+    </html>
+    `
+
+    let footer = `<!DOCTYPE html>
+    <html>
+    <style>
+        .grid-container {
+          display: grid;
+          row-gap: 2px;
+          grid-template-columns: auto auto auto auto;
+          padding: 2px;
+        }
+    
+        .p1 {
+          font-family: "Times New Roman", Times, serif;
+        }
+        
+        
+        .grid-item {
+          padding: 2px;
+          text-align: left;
+        }
+        .center {
+          text-align: center;
+        }
+        .left{
+        text-align: left
+        }
+        .right{
+        text-align: right;
+        font-weight: 900;
+        }
+        </style>
+    <body class="p1">
+    <footer>
+    <div class="grid-container ; p1"> 
+    <p class="left">Printed On: {{printedOn}} </p>
+    <p class="center"> ---End Of The Report--- </p>
+    </div>
+    <div class="p1">  <p class="right"> Dr. VIJAYA KUMAR M </p></div>
+    </footer>
+    </body>
+    </html>
+    `
+    let body = `
+    <html>
+    <style>
+    .p1 {
+      font-family: "Times New Roman", Times, serif;
+    }
+    </style>
+    <body> 
+    <div class="p1">
+    ${apiBody?.templateInfo?.templateContent}
+    </div>
     </body>
     </html>
     `
@@ -84,19 +144,27 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
       uhid : radiologyData?.customerInfo?.appUserDisplayId,
       visitId : radiologyData?.orderInfo?.orderDisplayId,
       reportedOn : "",
-      printedOn : "",
-      consultDoctor : "",
+      printedOn : moment(new Date()).unix(),
+      consultDoctor : radiologyData?.conductedInfo?.conductedByName ? radiologyData?.conductedInfo?.conductedByName : "--",
       refDoctor : "",
-      testName: "",
+      testName: radiologyData?.testName,
     }
+    radiologyData?.changelog?.filter((res) => {
+         data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(new Date(res?.updatedAt * 1000)).utc(true).format("hh:mm:ss A")} `
+      })
+    data.printedOn = `${dateNew(data?.printedOn)} ${moment(new Date(data?.printedOn * 1000)).utc(true).format("hh:mm:ss A")}`
+  
+    console.log(data, "fefeeeeee")
 
-    let template = apiBody?.templateInfo?.templateContent
+    var reportHeader = Handlebars.compile(header)
+    var reportFooter = Handlebars.compile(footer)
 
-    let finalTemplate = header + template
+    var finalHeader = reportHeader(data)
+    var finalFooter = reportFooter(data)
 
-    var tempReport = Handlebars.compile(finalTemplate)
+    let finalTemplate = finalHeader + body + finalFooter
 
-    console.log(finalTemplate, "report template11111")
+    console.log( finalTemplate, finalFooter,  "report template11111")
 
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
