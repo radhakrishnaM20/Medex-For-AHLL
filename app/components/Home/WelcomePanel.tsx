@@ -8,7 +8,7 @@ const WelcomePanel = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log("logged in users", loggedInUser);
+  // console.log("logged in users", loggedInUser);
 
   const stats = [
     { label: `@${loggedInUser?.lastName} ${loggedInUser?.firstName}` },
