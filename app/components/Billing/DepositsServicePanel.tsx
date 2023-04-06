@@ -6,6 +6,8 @@ import { DepositStatus } from "../../models/MedexOrder";
 import Loader from "../Billing/Loader";
 import { useAppSelector } from "../../redux/hooks";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
+import { medexOrderStatusDisplayName } from "../../models/MedexOrder";
+import { Sku_Type } from "../../models/MedexSku";
 
 function DepositsServicePanel({ medexUser }: any) {
   console.log(medexUser, `mobileNumberMnumber9999`);
@@ -183,21 +185,45 @@ function DepositsServicePanel({ medexUser }: any) {
                             </td>
 
                             <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
-                            {(contest?.depositStatus===DepositStatus?.CLOSED||contest?.depositStatus===DepositStatus?.CANCELLED)?contest?.skus?.[0]?.quantity:0}
-                              {/* {
-                                contest?.convertedInfo?.reduce(function (
+                              {/* {(contest?.depositStatus === DepositStatus?.CLOSED || contest?.depositStatus === DepositStatus?.CANCELLED) ? contest?.skus?.[0]?.quantity : 0} */}
+                              {
+                                contest?.skus?.[0]?.itemType===Sku_Type?.ITEM?
+                                (contest?.convertedInfo?.reduce(function (
                                   accumulator: any,
                                   item: any
                                 ) {
                                   return accumulator = Number(accumulator) + Number(item?.convertedOrder?.length)
                                 },
-                                  0)
-                              } */}
+                                  0)) :((contest?.depositStatus === DepositStatus?.CLOSED || contest?.depositStatus === DepositStatus?.CANCELLED) ? contest?.skus?.[0]?.quantity : 0)
+                              }
 
                             </td>
 
                             <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
-                              {contest?.depositStatus}
+                              <span
+                                className={
+                                  contest?.depositStatus === DepositStatus.CONVERTED
+                                    ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                    : contest?.depositStatus ===
+                                      DepositStatus.DEPOSITED
+                                      ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                      : contest?.depositStatus ===
+                                        DepositStatus.CLOSED
+                                        ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                        : contest?.depositStatus ===
+                                          DepositStatus.CANCELLED
+                                          ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                          : contest?.depositStatus ===
+                                            DepositStatus.CANCELLATION_IN_PROGRESS
+                                            ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                            : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                }
+                              >
+                                {medexOrderStatusDisplayName(
+                                  contest?.depositStatus
+                                )}
+                              </span>
+
                             </td>
 
                             <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">

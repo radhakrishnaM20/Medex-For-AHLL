@@ -82,6 +82,7 @@ const BillActionCenter = ({
   });
 
   const [refundMode, setRefundMode] = useState("");
+  const exchangeToken = localStorage.getItem("exchangeToken");
 
   const cancelbillHandler = () => {
 
@@ -240,7 +241,7 @@ const BillActionCenter = ({
     //   metaInfo: ApiData?.metaInfo,
     // };
 
-    let cancelInfo = {
+    let cancelInfo = { 
       cancelledAt: moment(new Date()).unix(),
       cancelledBy: "",
       cancelReason: reason,
@@ -257,149 +258,158 @@ const BillActionCenter = ({
         ApiData.cancelInfo = cancelInfo;
 
         var source = `<!DOCTYPE html>
-    <html>
-      <script>
-       function approve(url) {
-          window.open(url);
-       }
-       function reject(url) {
-          window.open(url);
-       }
-      </script>
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <body>
-      <div style="float: right; margin-right:10px; margin-top:20px">
-      <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
-            border: none;
-             color: white;
-             padding: 10px 25px;
-             text-align: center;
-             text-decoration: none;
-             display: inline-block;
-             font-size: 16px;
-             border-radius: 10px;
-             margin: 4px 2px;
-             cursor: pointer;">Take Action</a>
-          </div>
-      <p style="font-size: 20px">Dear Authoriser, approval is required for the following deposit cancellation. Kindly do the needful. </p>
-      <br />
-      <div class="customerInfo">
-          <h5 style="font-size:16px">Customer Details:</h5>
-          <table style="width: 100%;">
-          <thead>
-            <tr>
-                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Info:</th>
-                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Identifier(UHID): </th>
-                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Contact Info: </th>
-                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Address: </th>
-            </tr>
-          </thead>
-         <tbody>
-            <tr>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerName}}, {{customerGender}}</td>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}}, {{customerEmail}}</td>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAdress}}</td>
-            </tr>
-          </tbody>
-          </table>
-          <h5 style="font-size:16px">Additional Information:</h5>
-             <div style="display:flex; flex-wrap: nowrap;">
-                <div style="width: 24%; padding-left: 10px; text-align: start;">
-                  <p>Reason For Cancellation </p>
-                </div>
-                <div style="width: 24%; padding-left: 10px; text-align: start;">
-                 <p>: {{orderInfo.cancellationReason}} </p>
-                </div>
+        <html>
+          <script>
+           function approve(url) {
+              window.open(url);
+           }
+           function reject(url) {
+              window.open(url);
+           }
+          </script>
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <body>
+          <div style="float: right; margin-right:10px; margin-top:20px">
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+                border: none;
+                 color: white;
+                 padding: 10px 25px;
+                 text-align: center;
+                 text-decoration: none;
+                 display: inline-block;
+                 font-size: 16px;
+                 border-radius: 10px;
+                 margin: 4px 2px;
+                 cursor: pointer;">Take Action</a>
               </div>
-          
-          
-          <h5 style="font-size:16px">Order Line Items: </h5>
-          <table style="width:100%;">
-              <thead>
-                  <tr>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">SKU Code</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Group</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Sub-Group</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Price</th>
-                  </tr>
-              </thead>
-              <tbody>
-              {{#each orderInfo.lineItems}}
-                  <tr>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemCode}} </td>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{group.groupName}}</td>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;"> {{subGroup.subGroupName}}</td>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{price}}</td>
-                  </tr>
-                  {{/each}}
-              </tbody>
-  
-          </table>
-              <div style="display: flex; margin-top:20px;">
-               <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Total Amount</div>
-               <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Available Deposit Amount</div>
-               <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Amount Due</div>
-               <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">Refundable Amount</div>
-              </div> 
-              <div style="display: flex;">
-               <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.totalAmount}}</div>
-               <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.depositedAmount}}</div>
-               <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.amountDue}}</div>
-               <div style="padding:5px 0 5px 10px;width: 25%;border: 1px solid #dddddd;">INR {{orderInfo.depositedAmount}}</div>
-              </div>
-              <h5 style="font-size:16px">Approval Information:</h5>
+          <p style="font-size: 20px">Dear Authoriser, approval is required for the following deposit cancellation. Kindly do the needful. </p>
+          <br />
+          <div class="customerInfo">
+              <h5 style="font-size:16px">Customer Details:</h5>
               <table style="width: 100%;">
               <thead>
-                  <tr>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
-                     
-                  </tr>
+                <tr>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Info:</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Identifier(UHID): </th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Contact Info: </th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Address: </th>
+                </tr>
               </thead>
-              <tbody>
-                            {{#each approvalLog}}
-    
-                  <tr>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
-                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                     </tr>
-                  {{/each}}
-                  
+             <tbody>
+                <tr>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerName}}, {{customerGender}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}}, {{customerEmail}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAdress}}</td>
+                </tr>
               </tbody>
-          </table>
-              <div style="float: right; margin-right:10px; margin-top:20px">
-              <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
-            border: none;
-             color: white;
-             padding: 10px 25px;
-             text-align: center;
-             text-decoration: none;
-             display: inline-block;
-             font-size: 16px;
-             border-radius: 10px;
-             margin: 4px 2px;
-             cursor: pointer;">Take Action</a>
+              </table>
+              <h5 style="font-size:16px">Additional Information:</h5>
+              <div style="display:flex; flex-wrap: nowrap;">
+              <div style="width: 100%; padding-left: 10px; text-align: start;">
+                <p>Reason For Cancellation : {{orderInfo.cancellationReason}}</p> 
+              </div>
+            </div>
+              
+              
+              <h5 style="font-size:16px">Order Line Items: </h5>
+              <table style="width:100%;">
+                  <thead>
+                      <tr>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">SKU Code</th>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Group</th>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Sub-Group</th>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Price</th>
+                      </tr>
+                  </thead>
+                  <tbody>
+                  {{#each orderInfo.lineItems}}
+                      <tr>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemCode}} </td>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{group.groupName}}</td>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;"> {{subGroup.subGroupName}}</td>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{price}}</td>
+                      </tr>
+                      {{/each}}
+                  </tbody>
+      
+              </table>
+                          <table style="width:100%;">
+                  <thead>
+                      <tr>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Total Amount</th>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Available Deposit Amount</th>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Due</th>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Refundable Amount</th>
+                         
+                      </tr>
+                  </thead>
+                  <tbody>
+                 
+                      <tr>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR {{orderInfo.totalAmount}}</td>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR {{orderInfo.depositedAmount}}</td>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR {{orderInfo.amountDue}}</td>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR {{orderInfo.depositedAmount}}</td>
+                         
+                      </tr>
+                     
+                  </tbody>
+      
+              </table>
+                  <h5 style="font-size:16px">Approval Information:</h5>
+                  <table style="width: 100%;">
+                  <thead>
+                      <tr>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
+                          <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
+                         
+                      </tr>
+                  </thead>
+                  <tbody>
+                                {{#each approvalLog}}
+        
+                      <tr>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
+                          <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                         </tr>
+                      {{/each}}
+                      
+                  </tbody>
+              </table>
+                  <div style="float: right; margin-right:10px; margin-top:20px">
+                  <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+                border: none;
+                 color: white;
+                 padding: 10px 25px;
+                 text-align: center;
+                 text-decoration: none;
+                 display: inline-block;
+                 font-size: 16px;
+                 border-radius: 10px;
+                 margin: 4px 2px;
+                 cursor: pointer;">Take Action</a>
+              </div>
+              </div>
+      
+      
           </div>
-          </div>
-  
-  
-      </div>
-      </body>
-  
-    </html>`;
+          </body>
+      
+        </html>`;
+        
 
         // let source  = ""
 

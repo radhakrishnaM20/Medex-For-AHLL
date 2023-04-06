@@ -522,11 +522,11 @@ function OpenBill() {
                   Discount In Progress
                 </option>
                 <option value="Value_Transfer_In_Progress">
-                  Value Transfer Pending
+                  Value Transfer In Progress
                 </option>
-                <option value="Cancellation_Request_Rejected">
+                {/* <option value="Cancellation_Request_Rejected">
                   Cancellation Rejected
-                </option>
+                </option> */}
                 <option value="cancelled">Cancelled</option>
                 <option value="closed">Closed</option>
               </select>

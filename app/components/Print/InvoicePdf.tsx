@@ -39,6 +39,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
         setInvoiceData({ ...response?.data?.invoice });
+        setInvoiceData((invoiceData:any)=>({...invoiceData,createdAt:new Date(response?.data?.invoice?.createdAt).setMinutes(330)}));
       })
       .catch((err) => {
         console.log(err);
@@ -281,7 +282,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
 
   return (
     <>
-      <div className=" pl-3 bg-onPrimary">
+      <div className=" pl-3 pr-3 bg-onPrimary">
         <div className="flex justify-between">
           <img
             className="h-20 "
@@ -542,7 +543,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                     <td className=" text-xs font-serif text-center">
                       {index + 1}
                     </td>
-                    <td className="pl-1  text-xs break-words	 text-center font-serif">
+                    <td className="pl-1  text-xs break-words lowercase text-center font-serif">
                       {item?.itemDescription === "Registration"
                         ? "Registration"
                         : item?.departmentInfo?.departmentName ||
@@ -719,7 +720,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                                             ? item?.priceAfterDiscount
                                             : item?.price)))
                                   ) :
-                                  Math.round(
+                                  (
                                     (item?.taxGroup?.taxes[
                                       item?.taxGroup?.taxes.length <= 2
                                         ? item?.taxGroup?.taxes.length - 1
@@ -731,7 +732,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                                           (item?.priceAfterDiscount
                                             ? item?.priceAfterDiscount
                                             : item?.price)))
-                                  )
+                                  ) + ".00"
                                   }
                       </td>
                     ) : (
@@ -762,7 +763,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                     <div className="border-t-2 font-semibold text-xs font-serif border-b-2 pr-16 ml-3 border-gray-800">
                        Mode
                     </div>
-                    <div className="border-t-2 font-semibold text-xs font-serif border-b-2 ml-2 pr-2 border-gray-800">
+                    <div className="border-t-2 font-semibold text-xs font-serif border-b-2 ml-2 pr-5 border-gray-800">
                       Amount 
                     </div>
                   </>

@@ -138,6 +138,7 @@ const Openorders = ({ medexUserId }: any) => {
                 {Orderslist.sort()?.map((OpenOrdersData: any, idx: any) => (
                   <tr key={idx}>
                     <>
+                    {console.log(OpenOrdersData,'OpenOrdersData')}
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                         {idx + 1}
                       </td>
@@ -164,7 +165,7 @@ const Openorders = ({ medexUserId }: any) => {
                         {OpenOrdersData?.totalAmount}
                       </td>
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
-                        {OpenOrdersData?.totalAfterDiscount}
+                        {OpenOrdersData?.totalAfterDiscount?OpenOrdersData?.totalAfterDiscount:OpenOrdersData?.totalAmount}
                       </td>
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                         {medexOrderTypeDisplayName(OpenOrdersData.orderType)}

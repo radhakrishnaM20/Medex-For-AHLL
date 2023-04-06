@@ -36,16 +36,18 @@ const PatientDeposit = ({ medexUser }: any) => {
     (state: any) => state.loggedInUserInfo
   );
 
+  console.log(loggedInUser, "loggedInUserloggedInUser11111")
+
   const amountValidationHandler = async (e: any) => {
     var regex = /^[0-9]*$/;
     let isValid = regex.test(e.target.value);
     if (isValid) {
       if (e.target.value != "") {
-        if (Number(e.target.value) <= Number(depositLimit)) {
+        if (Number(e.target.value) <= (depositLimit?Number(depositLimit):0)) {
           setPatientDepositTransferAmount(e.target.value);
         }else{
           setShowAlert(true);
-          setAlertMessage(`Deposit Amount should not be greater then ${depositLimit}`);
+          setAlertMessage(`Deposit Amount should not be greater then ${depositLimit?depositLimit:0}`);
         }
       }
       else{
@@ -66,7 +68,7 @@ const PatientDeposit = ({ medexUser }: any) => {
       setPatientDepositData(patientDeposit);
     }
     const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.DEPOSIT_LIMIT
+      PREFERENCE_TYPES?.DEPOSIT_LIMIT
     );
     console.log(getScopes?.preferenceInfo?.limit,"getScopes?.preferenceInfo.DEPOSIT_LIMIT") ;
     setDepositLimit(()=>getScopes?.preferenceInfo?.limit);
@@ -91,7 +93,7 @@ const PatientDeposit = ({ medexUser }: any) => {
         };
 
         const createPatientDepositObj = {
-          clientId: medexUser?.appUserId,
+          clientId: loggedInUser?.clientId,
           customerInfo: {
             medexUID: medexUser?.medexUID,
             appUserId: medexUser?.appUserId,
@@ -143,8 +145,8 @@ const PatientDeposit = ({ medexUser }: any) => {
     orderRefId:
       patientDepositData?.data?.singlePatientDepositData?.patientDepositId,
     lineItems: PatientDepositDetails,
-    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
-    failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/paymentsuccess`,
+    successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/customer/${medexUser?.medexUID}`,
+    failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/customer/${medexUser?.medexUID}`,
     webhookUrl: patientDepositService.successCallBackWebHook(),
     customerInfo: {
       customerId: medexUser?.appUserId,
