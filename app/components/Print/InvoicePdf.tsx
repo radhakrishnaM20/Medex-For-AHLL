@@ -642,7 +642,7 @@ console.log(WordCount('ortho_this_medicine'),"ortho_this_medicine");
                     {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
                       <td className="pl-1 text-right text-xs font-serif">
-                        {isFloat(item?.discountInfo?.discount)
+                        {isFloat(item?.price - item?.priceAfterDiscount)
                           ? (item?.price - item?.priceAfterDiscount).toFixed(2)
                           :((item?.price - item?.priceAfterDiscount) > 0 ? (item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
                       </td>

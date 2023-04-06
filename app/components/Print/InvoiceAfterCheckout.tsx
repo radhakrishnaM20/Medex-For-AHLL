@@ -584,14 +584,14 @@ const caclculateCGSTAmt=(item:any)=>{
                     </td>
                     { <td className=" text-right text-xs font-serif">
                                {isFloat((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price))
-                                 ? ((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price))
+                                 ? ((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price)).toFixed(2)
                                  : ((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price)) + ".00" ||  "0.00"}
                          </td>}
                          {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
                       <td className="text-right text-xs font-serif">
-                        {isFloat(item?.discountInfo?.discount)
-                          ? (item?.price - item?.priceAfterDiscount)
+                        {isFloat(item?.price - item?.priceAfterDiscount)
+                          ? (item?.price - item?.priceAfterDiscount).toFixed(2)
                           :((item?.price - item?.priceAfterDiscount) > 0 ? (item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
                       </td>
                     )}
