@@ -2350,7 +2350,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     var todayDate = new Date();
     console.log("inside dob", todayDate)
-    var ageyear: any = todayDate.getFullYear() - e.target.value;
+    let ageyear: any = todayDate.getFullYear() - e.target.value;
     console.log("ageYear", ageyear, ageMonth, ageDay)
     // setAgeYear(ageyear)
     // alert(schemaData?.appUserInfo?.title);
@@ -2375,8 +2375,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     // alert(`${ageyear}-${ageMonth}-${ageDay}`);
 
-    if (todayDate.getFullYear() === ageyear && !ageMonth && !ageDay) {
-
+    if ((todayDate.getFullYear() === ageyear && !ageMonth && !ageDay)) {
       setGeneralDetails({
         ...generalDetails,
         dob: moment(new Date()).format('DD-MM-YYYY'),
@@ -2398,6 +2397,23 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       dateValue = moment(date).format('DD-MM-YYYY');
       console.log('date value setting here 7',dateValue)
     }
+    if(isComingFromEditAsBaby){
+      const currentDate=new Date().setFullYear(ageyear) 
+      console.log(currentDate,'currentDate in else')
+      setGeneralDetails({
+        ...generalDetails,
+        dob: moment(new Date(currentDate)).format('DD-MM-YYYY'),
+        dobInEpoch: currentDate,
+        ahllDobInEpoch: currentDate,
+      })
+ 
+      dateValue = new (currentDate).format('DD-MM-YYYY');
+      console.log(currentDate,'sdflsjdlkfj')
+    }
+
+
+
+
   }
 
   const calculateDOBByMonth = async (e: any) => {
