@@ -277,7 +277,7 @@ function MedeXAppShell({
       PREFERENCE_TYPES.AHLL_APP_SCOPES
     );
     const scopesFromPreference = getAppScopes?.preferenceInfo?.appScopes;
-    console.log(scopesFromPreference, "app scopes from preference");
+    // console.log(scopesFromPreference, "app scopes from preference");
     const scopesToDisplay: any = [];
     navigation.map((allScopes) => {
       scopesFromPreference?.map((preferenceScopes: any) => {
@@ -287,14 +287,14 @@ function MedeXAppShell({
       });
     });
     setSideNavBarFromScopes(scopesToDisplay);
-    console.log(
-      scopesToDisplay,
-      getAppScopes?.data?.preference?.preferenceInfo?.appScopes,
-      "scopes to display"
-    );
+    // console.log(
+    //   scopesToDisplay,
+    //   getAppScopes?.data?.preference?.preferenceInfo?.appScopes,
+    //   "scopes to display"
+    // );
   };
 
-  console.log({loggedInUser})
+  // console.log({loggedInUser})
 
   const list = async () => {
     let filters: any = {};
@@ -308,19 +308,19 @@ function MedeXAppShell({
     );
     Object.assign(filters, dateFilters);
 
-    console.log(filters, `filters123`);
+    // console.log(filters, `filters123`);
     Promise.all([await leadsService.leadsList(filters)])
       .then(([leadsReponse]: any) => {
         NProgress.done();
 
         // setLeadList(leadsReponse?.data?.leads);
         setLeads(leadsReponse?.data?.leads.length);
-        console.log("lead count", leadsReponse?.data?.leads?.length);
+        // console.log("lead count", leadsReponse?.data?.leads?.length);
       })
       .catch((err) => {
         NProgress.done();
         const message = `Error Fetching Fulfillmets`;
-        console.log(message, err);
+        // console.log(message, err);
         // toast.error(message);
       });
     // setLeadList(res?.data?.leads)
@@ -347,13 +347,13 @@ function MedeXAppShell({
           obj.facilityId = decodedTokenInfo?.facility?.facilityId;
           obj.role = decodedTokenInfo?.role;
         } catch (err: any) {
-          console.log(err);
+          // console.log(err);
           toast.error("Invalid token. Logging out...");
           return localLogout();
         }
       }
       localLogin(obj).catch((err: any) => {
-        console.log("Error getting exchange token:", err);
+        // console.log("Error getting exchange token:", err);
         toast.error("Error getting exchange token");
         localLogout();
       });
@@ -366,7 +366,6 @@ function MedeXAppShell({
       var g = d.createElement(t),
         s = d.getElementsByTagName(t)[0];
 
-      console.log("gggggggggggg", window);
       g.src = BASE_URL + "/packs/js/sdk.js";
       g.defer = true;
       g.async = true;
@@ -391,7 +390,7 @@ function MedeXAppShell({
     role: `#${loggedInUser?.roles?.[0]}`,
     facilityName: `${loggedInUser?.decodedTokenInfo?.facility?.facilityName}`,
   };
-  console.log(sideNavBarFromScopes, "userdetails ");
+  // console.log(sideNavBarFromScopes, "userdetails ");
   return !removeAppshellHtml ? (
     <div className="min-h-full bg-white overflow-hidden">
       <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4  space-x-6 pt-2 mr-4 -mt-2 -mb-[11px]">
