@@ -423,7 +423,7 @@ console.log(estimateData,`estimateData`)
                       {item?.group?.sacNumber ? item?.group?.sacNumber : "--"}
                     </td>
                     <td className="pt-3 pl-2 text-right text-xs font-serif">
-                      {isFloat(item?.unitPrice) ? Math.floor(item?.unitPrice) : (item?.unitPrice) + ".00" || "0.00"}
+                      {isFloat(Number(item?.unitPrice)) ? (item?.unitPrice).toFixed(2) : (item?.unitPrice) + ".00" || "0.00"}
                     </td>
                     <td className="pt-3 pl-2 text-right text-xs font-serif">
                       {item?.quantity ? item?.quantity : "--"}
@@ -432,31 +432,35 @@ console.log(estimateData,`estimateData`)
                     {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null :(
                     <td className="text-right pl-2 pt-3 text-xs font-serif">
-                        {isFloat(item?.price - item?.priceAfterDiscount) ? (item?.price - item?.priceAfterDiscount) : ((item?.price - item?.priceAfterDiscount) > 0 ?  (item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
+                        {isFloat(Number(item?.price - item?.priceAfterDiscount)) ? (item?.price - item?.priceAfterDiscount).toFixed(2) : ((item?.price - item?.priceAfterDiscount) > 0 ?  (item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
                     </td>
                       )}
                     {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
                         <td className="text-right pl-2  pt-3 text-xs font-serif">
-                        {isFloat(item?.sponsorshipAmount) ? (item?.sponsorshipAmount) : (item?.sponsorshipAmount) + ".00" || "0.00"}<span>({item?.sponsorshipInfo?.sponsorship}%)</span>
+                        {isFloat(item?.sponsorshipAmount) ? (item?.sponsorshipAmount).toFixed(2) : (item?.sponsorshipAmount) + ".00" || "0.00"}<span>({item?.sponsorshipInfo?.sponsorship}%)</span>
                         </td> 
                       ): null
                       }
                       { <td className=" pt-3 pl-2 text-right text-xs font-serif">
                                {isFloat((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price))
-                                 ? ((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price))
+                                 ? ((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price)).toFixed(2)
                                  : ((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price)) +".00" ||  "0.00"}
                          </td>}
                      
                     <td className="text-right pl-2 pt-3 text-xs font-serif">
-                    {isFloat(item?.taxAfterDiscount) || isFloat(item?.taxAmount)
-                        ? ((item?.taxAfterDiscount) ||(item?.taxAmount))
-                        : (((item?.taxAfterDiscount) > 0 || (item?.taxAmount) > 0) ? (Math.round(item?.taxAfterDiscount) + ".00" || Math.round(item?.taxAmount)+ ".00")  : "0.00")}
+                    {isFloat (item?.taxAfterDiscount  ? item?.taxAfterDiscount : item?.taxAmount)
+                        ? (item?.taxAfterDiscount ? item?.taxAfterDiscount : item?.taxAmount).toFixed(2)
+                        : Number(item?.taxAfterDiscount ? item?.taxAfterDiscount : item?.taxAmount) + ".00" || "0.00"}
                     </td>
                     <td className="pt-3 text-right pl-2 break-words text-xs font-serif">
-                    {isFloat(item?.totalAfterDiscount >= 0) || isFloat(item?.netValue)
-                        ? (item.totalAfterDiscount) ||  (item?.netValue)
-                        : (item.totalAfterDiscount)+ ".00" || (item?.netValue)+ ".00" || "0.00"}
+                    {/* {isFloat(item?.totalAfterDiscount) || isFloat(item?.netValue)
+                        ? ((item.totalAfterDiscount) ||  (item?.netValue)).toFixed(2) 
+                        : ((item.totalAfterDiscount) || (item?.netValue)) + ".00" || "0.00"} */}
+                        {isFloat((item?.totalAfterDiscount)> 0 ? item?.totalAfterDiscount : item?.netValue) ?
+                          (((item?.totalAfterDiscount)> 0 ? item?.totalAfterDiscount : item?.netValue)).toFixed(2) :
+                          ((item?.totalAfterDiscount)> 0 ? item?.totalAfterDiscount : item?.netValue) + ".00" || "0.00"
+                      }
                     </td>
                   </tr>
                 ))}
@@ -487,7 +491,7 @@ console.log(estimateData,`estimateData`)
                     </div>
                     <div className=" text-right pl-7  font-serif text-xs">
                       {isFloat(item?.paymentAmount / 100)
-                        ? Math.floor( item?.paymentAmount / 100)
+                        ? ( item?.paymentAmount / 100).toFixed(2)
                         : (item?.paymentAmount / 100)+ ".00" || "0.00"}
                     </div>
                     <div className=" font-serif pl-16 break-all  w-56 text-xs">
@@ -501,7 +505,7 @@ console.log(estimateData,`estimateData`)
               </div>
               <div className="flex m-2">
                 <div className="flex">
-                <div className="ml-4">
+                <div className="">
                   <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
                     Total Amount
                   </div>
@@ -532,18 +536,18 @@ console.log(estimateData,`estimateData`)
                 <div className="">
                   <div className="text-xs text-right font-serif text-gray-600 ml-4">
                     {isFloat(estimateData?.totalAmount)
-                      ? Math.floor(estimateData?.totalAmount)
+                      ? (estimateData?.totalAmount).toFixed(2)
                       :(estimateData?.totalAmount)+".00" || "0.00"}
                   </div>
                   <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                    {isFloat(estimateData?.totalAfterDiscount) ? Math.floor(estimateData?.totalAfterDiscount) : (estimateData?.totalAfterDiscount)+ ".00" || "0.00"}
+                    {isFloat(estimateData?.totalAfterDiscount) ? (estimateData?.totalAfterDiscount).toFixed(2) : (estimateData?.totalAfterDiscount)+ ".00" || "0.00"}
                   </div>
                   <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                    {isFloat(localTotalPaidAmount) ? Math.floor(localTotalPaidAmount) :(localTotalPaidAmount)+".00"|| "0.00"}
+                    {isFloat(localTotalPaidAmount) ? (localTotalPaidAmount).toFixed(2) :(localTotalPaidAmount)+".00"|| "0.00"}
                   </div>
                   <div className="text-xs text-right font-serif text-gray-600 ml-4">
                       {isFloat((estimateData?.totalAfterDiscount - localTotalPaidAmount) ? (estimateData?.totalAfterDiscount - localTotalPaidAmount) : (estimateData?.customerToPay))
-                    ? Math.floor((estimateData?.totalAfterDiscount - localTotalPaidAmount) ? (estimateData?.totalAfterDiscount - localTotalPaidAmount) : (estimateData?.customerToPay))
+                    ? ((estimateData?.totalAfterDiscount - localTotalPaidAmount) ? (estimateData?.totalAfterDiscount - localTotalPaidAmount) : (estimateData?.customerToPay)).toFixed(2)
                     : ((estimateData?.totalAfterDiscount - localTotalPaidAmount) ? (estimateData?.totalAfterDiscount - localTotalPaidAmount) : (estimateData?.customerToPay)) + ".00" ||  "0.00"}
                   </div>
                 </div>
@@ -586,7 +590,7 @@ console.log(estimateData,`estimateData`)
               </div>
               <div className="">
                 <div className="text-xs text-right font-serif text-gray-600 ml-1">
-                  {isFloat(estimateData?.totalAmount) ? Math.floor(estimateData?.totalAmount) : (estimateData?.totalAmount) + ".00" || "0.00"}
+                  {isFloat(estimateData?.totalAmount) ? (estimateData?.totalAmount).toFixed(2) : (estimateData?.totalAmount) + ".00" || "0.00"}
                 </div>
                 {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
@@ -595,11 +599,11 @@ console.log(estimateData,`estimateData`)
                 {estimateData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                  {isFloat(estimateData?.totalAmount - estimateData?.customerToPay) ? Math.floor(estimateData?.totalAmount - estimateData?.customerToPay) : (estimateData?.totalAmount - estimateData?.customerToPay)+ ".00" || "0.00"}
+                  {isFloat(estimateData?.totalAmount - estimateData?.customerToPay) ? (estimateData?.totalAmount - estimateData?.customerToPay).toFixed(2) : (estimateData?.totalAmount - estimateData?.customerToPay)+ ".00" || "0.00"}
                 </div>
                       )}
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                  {isFloat(estimateData?.customerToPay) ? Math.floor(estimateData?.customerToPay) : (estimateData?.customerToPay) + ".00" || "0.00"}
+                  {isFloat(estimateData?.customerToPay) ? (estimateData?.customerToPay).toFixed(2) : (estimateData?.customerToPay) + ".00" || "0.00"}
                 </div>
               </div>
             </div>
@@ -616,7 +620,7 @@ console.log(estimateData,`estimateData`)
                 Amount in Rupees:
               </span>
               <span className="pl-2 text-xs font-serif">
-                {inWords((estimateData?.totalAfterDiscount - localTotalPaidAmount) ? (estimateData?.totalAfterDiscount - localTotalPaidAmount) : (estimateData?.customerToPay))}
+                {inWords(Math.round((estimateData?.totalAfterDiscount - localTotalPaidAmount) ? (estimateData?.totalAfterDiscount - localTotalPaidAmount) : (estimateData?.customerToPay)))}
               </span>
             </div>
             <div className="text-xs">

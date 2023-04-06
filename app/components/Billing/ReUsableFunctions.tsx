@@ -159,4 +159,17 @@ export const dateNewr = (handleDate: any)=>{
   // console.log(`${check}`, "DateFormat");
   return check;
 }
+
+}
+
+export const isFloat=(number:any)=>{
+  return Number(number) === number && number % 1 !== 0;
+}
+
+export  const returnNumberInDecimal=(number:any)=>{
+    if(isFloat(number)){
+      return number.toFixed(2)
+    }else{
+      return number+'.00'
+    }
 }
