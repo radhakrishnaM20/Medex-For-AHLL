@@ -410,7 +410,7 @@ console.log(WordCount('ortho_this_medicine'),"ortho_this_medicine");
                 ) : null}
               </div>
               <div>
-                <div className="text-xs break-all capitalize font-serif">
+                <div className="text-xs break-words capitalize font-serif">
                   {invoiceData?.customerInfo?.fullName
                     ? invoiceData?.customerInfo?.fullName
                     : "--"}
