@@ -35,7 +35,7 @@ const RecentLeads = () => {
            order?.metaInfo?.createdAt >= startTimeStamp
        );
        const top = filtered.sort();
-       console.log(top,filtered,dt,`leadsrecent`)
+      //  console.log(top,filtered,dt,`leadsrecent`)
     // console.log('abc',top)
     let arr = [];
     for (let i = 0; i < 6; i++) {

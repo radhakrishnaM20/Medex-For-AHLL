@@ -18,9 +18,9 @@ const RecentOrders = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log( loggedInUser?.facilites?.facilityId
-    ? loggedInUser?.facilites?.facilityId
-    : loggedInUser?.decodedTokenInfo?.facility?.facilityId, "loggedInUser");
+  // console.log( loggedInUser?.facilites?.facilityId
+  //   ? loggedInUser?.facilites?.facilityId
+  //   : loggedInUser?.decodedTokenInfo?.facility?.facilityId, "loggedInUser");
   const callAPI = async () => {
     let dt: any = [];
     // const res = await axios.get(
@@ -55,7 +55,7 @@ const RecentOrders = () => {
     // console.log(arr, "order data in func");
   };
 
-  console.log("order data", ordersData);
+  // console.log("order data", ordersData);
 
   useEffect(() => {
     callAPI();
