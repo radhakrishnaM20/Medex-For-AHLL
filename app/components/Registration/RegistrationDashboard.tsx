@@ -2473,15 +2473,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAuthenticatedDOB(true)
     }
 
-    if (ageYear?.length || ageMonth?.length || ageDay?.length) {
+    if ((ageYear?.length || ageMonth?.length || ageDay?.length) || isComingFromEditAsBaby) {
       if (babyField) {
         CalculateDOBForBaby(ageYear, ageMonth, ageDay)
       }
     }
-    if(isComingFromEditAsBaby && (ageYear?.length && ageMonth?.length && ageDay?.length))
-    {
-      CalculateDOBForBaby(ageYear,ageMonth,ageDay);
-    }
+    
 
   }, [ageYear, ageMonth, ageDay])
   console.log(ageMonth, 'month age from edit')
