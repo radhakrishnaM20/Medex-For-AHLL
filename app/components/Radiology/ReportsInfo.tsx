@@ -67,7 +67,7 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
     </div>
     
     <div class="center ; p1">
-  ${radiologyData?.status !== "Complete" ? `<h2>Provisional Report</h2>` : null }
+  ${radiologyData?.status !== "Complete" ? `<h2>Provisional Report</h2>` : "" }
    
 
     <hr>
