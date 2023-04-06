@@ -209,11 +209,11 @@ const ActionsPanel = () => {
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   function SearchModalViewHandler(action: any) {
-    console.log(action, "action data");
-    console.log(action.name, action.name === "Registration");
+    // console.log(action, "action data");
+    // console.log(action.name, action.name === "Registration");
     switch (action.name) {
       case "Registration":
-        console.log("Opening registration ");
+        // console.log("Opening registration ");
         setSearchField(!searchField);
         setShow(true);
         break;
@@ -222,7 +222,7 @@ const ActionsPanel = () => {
         break;
     }
   }
-  console.log(loggedInUser, "loggedInUserloggedInUser");
+  // console.log(loggedInUser, "loggedInUserloggedInUser");
   useEffect(() => {
     if (exchangeToken) {
       getScopesFromPreference();
@@ -250,11 +250,11 @@ const ActionsPanel = () => {
         }
       });
     });
-    console.log(
+    // console.log(
       
-      scopesFromPreference,actions,
-      "action scopes to disoplay"
-    );
+    //   scopesFromPreference,actions,
+    //   "action scopes to disoplay"
+    // );
 
     setFirstActionList(firstScopesToDisplay);
     setSecondActionList(secondaryScopesToDisplay);
