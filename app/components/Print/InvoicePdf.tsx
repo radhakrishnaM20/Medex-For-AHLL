@@ -39,6 +39,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
         setInvoiceData({ ...response?.data?.invoice });
+        setInvoiceData((invoiceData:any)=>({...invoiceData,createdAt:new Date(response?.data?.invoice?.createdAt).setMinutes(330)}));
       })
       .catch((err) => {
         console.log(err);

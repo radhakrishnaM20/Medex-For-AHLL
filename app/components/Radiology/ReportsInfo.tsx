@@ -1,8 +1,12 @@
 //@ts-nocheck
 
+import { stringify } from "querystring";
 import React from "react";
 import { Fragment, useEffect, useState } from "react";
 import TemplatesModal from "./TemplatesModal";
+import * as Handlebars from "handlebars";
+import { dobInEpochToAge } from "../../utilities/commons";
+import { dateNew } from "../Billing/ReUsableFunctions";
 
 
 function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
@@ -11,18 +15,98 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
   const [loading, setLoading] = useState(false);
   const [templateModal, setTemplateModal] = useState(false);
   const [templateInfo, setTemplateInfo] = useState("");
-  const printAll = () => {
+  const printAll = () => { 
     // printArray();
+
+    let header = `<!DOCTYPE html>
+    <html>
+    <head>
+    <style>
+    .grid-container {
+      display: grid;
+      row-gap: 2px;
+      grid-template-columns: auto auto auto auto;
+      padding: 2px;
+    }
+
+    .p1 {
+      font-family: "Times New Roman", Times, serif;
+    }
+    
+    
+    .grid-item {
+      padding: 2px;
+      text-align: left;
+    }
+    .center {
+      text-align: center;
+    }
+    </style>
+    </head>
+    <body>
+    
+    <div class="grid-container ; p1">
+      <div class="grid-item">Patient Name</div>
+      <div class="grid-item">:{{patientName}}</div>
+      <div class="grid-item">Age</div>  
+      <div class="grid-item">:{{age}}</div>
+      <div class="grid-item">UHID</div>
+      <div class="grid-item">:{{uhid}}</div>  
+      <div class="grid-item">OP Visit No.</div>
+      <div class="grid-item">: {{visitId}}</div>
+      <div class="grid-item">Reported On</div>
+      <div class="grid-item">:{{reportedOn}}</div>
+       <div class="grid-item">Printed On</div>
+      <div class="grid-item">: {{printedOn}}</div>
+      <div class="grid-item">Adm/Consult Doctor</div>
+      <div class="grid-item">:{{consultDoctor}}</div>
+      <div class="grid-item">Ref Doctor</div>
+      <div class="grid-item">:{{refDoctor}}</div>
+    </div>
+    
+    <div class="center ; p1">
+    <h2>Provisional Report</h2>
+    <hr>
+    <h3>DEPARTMENT OF RADIOLOGY</h3>
+    <hr>
+    <h4>{{TEST NAME}}</h4>
+    </div>
+    
+    
+    </body>
+    </html>
+    `
+
+    console.log("apireportsdata", apiBody, radiologyData)
+    let data :any = {
+      patientName : radiologyData?.customerInfo?.fullName,
+      age : dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch)),
+      uhid : radiologyData?.customerInfo?.appUserDisplayId,
+      visitId : radiologyData?.orderInfo?.orderDisplayId,
+      reportedOn : "",
+      printedOn : "",
+      consultDoctor : "",
+      refDoctor : "",
+      testName: "",
+    }
+
     let template = apiBody?.templateInfo?.templateContent
+
+    let finalTemplate = header + template
+
+    var tempReport = Handlebars.compile(finalTemplate)
+
+    console.log(finalTemplate, "report template11111")
 
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
     // console.log(printContents, "printContents");
     // const originalContents = document.body.innerHTML;
-    document.body.innerHTML = template;
-    window.print();
     // document.body.innerHTML = originalContents;
-    location.reload()
+
+    // document.body.innerHTML = finalTemplate;
+    // window.print();
+    // location.reload()
   };
 
 
