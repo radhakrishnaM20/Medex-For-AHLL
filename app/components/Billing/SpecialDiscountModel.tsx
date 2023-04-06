@@ -246,7 +246,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                 </thead>
                 <tbody>
                     <tr>
-                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderID}}</td>
+                        <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderDisplayID}}</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.billNo}}</td>
                         <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">
                             Post Bill Discount</td>
