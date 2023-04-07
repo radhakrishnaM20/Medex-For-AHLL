@@ -2511,12 +2511,7 @@ console.log("ddddddddddddddddd",ageDay)
         CalculateDOBForBaby(ageYear, ageMonth, ageDay)
       }
     }
-    if (isComingFromEditAsBaby) {
-      console.log("inside condddddd",ageYear,ageMonth,ageDay)
-      CalculateDOBForBaby(ageYear, ageMonth, ageDay)
-    }
-    
-
+   
   }, [ageYear, ageMonth, ageDay])
   console.log(ageMonth, 'month age from edit')
 
