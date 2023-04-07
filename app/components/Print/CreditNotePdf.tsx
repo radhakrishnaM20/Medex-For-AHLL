@@ -28,7 +28,7 @@ const CreditNotePdf = ({
 }: any) => {
   const [creditNote, setCreditNote] = useState<any>();
   const [loading, setLoading] = useState(false);
-  const { orderId, authToken }: any = useRouter().query;
+  const { orderId, authToken, creditNoteDownload }: any = useRouter().query;
   const router = useRouter();
   const [crNoteId, setCrNoteId] = useState(creditNoteID);
   //const creditNoteId  = router.query?.creditNoteId;
@@ -52,26 +52,54 @@ const CreditNotePdf = ({
    //{ orderId, paymentId, authToken, facilityId }: any = useRouter().query;
 
   useEffect(() => {
-    // let tempLineItems: any = [];
-    // const orderData =  getOrdersByOrderId(
-    //   orderId,
-    //   loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    // );
-    // tempLineItems = orderData?.order?.lineItems;
 
-    const data = creditNoteService
-      .getCreditNoteByCreditNoteId(
-        creditNoteID ? creditNoteID : creditNoteIdDup,
-        authToken
-      )
-      .then((response) => {
-        console.log(response, creditNoteID, "response for credit not id asdf");
-        setCreditNote(response?.data?.CreditNote);
-      })
+    (async () => {
+      if(creditNoteDownload){
+        const data = creditNoteService
+        .getCreditNoteByCreditNoteId(
+          creditNoteID ? creditNoteID : creditNoteIdDup,
+          authToken
+        )
+        .then((response) => {
+          console.log(response, creditNoteID, "response for credit not id asdf");
+          setCreditNote(response?.data?.CreditNote);
 
-      .catch((err) => {
-        console.log(err);
-      });
+          let date = response?.data?.CreditNote?.createdAt;
+
+          var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+          let unixData = new Date(dateString).setMinutes((new Date(dateString).getMinutes())+ 330);
+
+          setCreditNote((creditNote: any) => ({...creditNote, createdAt: new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330) }));
+
+        })
+  
+        .catch((err) => {
+          console.log(err);
+        });
+      }
+      else{
+        const data = creditNoteService
+        .getCreditNoteByCreditNoteId(
+          creditNoteID ? creditNoteID : creditNoteIdDup,
+          authToken
+        )
+        .then((response) => {
+          console.log(response, creditNoteID, "response for credit not id asdf");
+          setCreditNote(response?.data?.CreditNote);
+
+          let date = response?.data?.CreditNote?.createdAt;
+
+          var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+          let unixData = new Date(dateString);
+
+          setCreditNote((creditNote: any) => ({...creditNote, createdAt: new Date(dateString) }));
+        })
+  
+        .catch((err) => {
+          console.log(err);
+        });
+      }
+     
 
     const res = ordersService
       .getOrderByOrderId(
@@ -108,7 +136,10 @@ const CreditNotePdf = ({
     {
       downloadCreditNote === true ? sendWindowUrl() : null;
     }
-  }, [downloadCreditNote, open, selectedCreditNoteItemId]);
+    })();
+
+    
+  }, [downloadCreditNote, open, creditNoteDownload, selectedCreditNoteItemId]);
 
   console.log(creditNote, "gvgfvgss");
   console.log(creditNoteID, "isThisCreditNoteComing");
@@ -120,7 +151,7 @@ const CreditNotePdf = ({
       process.env.NEXT_PUBLIC_AUTH0_ORIGIN
     }/print/creditNotePdf?orderId=${
       orderId ? orderId : creditNoteID
-    }&creditNoteId=${creditNoteID}&authToken=${exchangeToken}`;
+    }&creditNoteId=${creditNoteID}&authToken=${exchangeToken}&creditNoteDownload=true`;
 
     // let windowUrl = 'https://ahll.play.medeintegra.app' + `/print/creditNotePdf?orderId=${
     //      orderId ? orderId : creditNoteID
@@ -387,11 +418,12 @@ const CreditNotePdf = ({
                     : "--"}
                 </div>
                 <div className="text-xs font-serif">
-                  {dateNew(creditNote?.createdAt)
+                  {/* {dateNew(creditNote?.createdAt)
                     ? moment
                         .unix(creditNote?.createdAt)
                         .format(" MMM Do, YYYY, h:mm A")
-                    : "--"}
+                    : "--"} */}
+                    {moment(creditNote?.createdAt).format('lll')}
                 </div>
                 <div className="text-xs font-serif">
                   {" "}
