@@ -15,6 +15,13 @@ class AHLLBillingPatientDeposit {
         })
     }
 
+    depositHistoryData(patientDepsoitHistoryId : any){
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.patientDeposit.depositHistoryData}?patientDepsoitHistoryId=${patientDepsoitHistoryId}`
+        })
+    }
+
     getPatientDepositByAppUserId(appUseId: any) {
         return axios({
             method: HTTP_METHODS.GET,

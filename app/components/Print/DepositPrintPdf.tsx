@@ -1,0 +1,410 @@
+import { useRouter } from "next/router";
+import { useEffect, useState } from "react";
+import { useAppSelector } from "../../redux/hooks";
+import moment from "moment";
+import ordersService from "../../services/orders.service";
+import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
+import Loader from "../Billing/Loader";
+import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
+import Barcode from "react-barcode";
+import { MedexOrderType } from "../../models/MedexOrder";
+import creditNoteService from "../../services/creditNote.service";
+import patientDepositService from "../../services/patientDeposit.service";
+
+const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNoteID }: any) => {
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  const router = useRouter();
+  const { orderId, authToken, paymentIdDup }: any = useRouter().query;
+
+  const compareWithPaymentId = paymentId || paymentIdDup;
+
+  console.log(compareWithPaymentId, "compareWithPaymentId");
+
+  const [patientDepositData, setPatientDepositData ] = useState<any>({});
+  const [payment, setPayment] = useState<any>();
+  const [cashPdfData, setCashPdfData] = useState<any>();
+  const [loading, setLoading] = useState(false);
+  const [creditNote, setCreditNote] = useState<any>();
+  const [headerPref, setHeadePref] = useState<any>();
+  const [footerContentPref, setFooterContentPref] = useState<any>();
+
+  const patientDepsoitHistoryId = localStorage.getItem("patientDepsoitHistoryId");
+  console.log(router.query.authToken, "router details in prints");
+  const patientDepsoitHistoryID = router.query.patientDepsoitHistoryId;
+  const creditNoteIdDup  = router.query.creditNoteId
+
+
+  let localTotalPaidAmount = 0;
+
+  console.log(creditNoteData,"creditNoteData")
+
+  useEffect(() => {
+    (async () => {
+      await patientDepositService
+        .depositHistoryData(patientDepsoitHistoryId ? patientDepsoitHistoryId : patientDepsoitHistoryID)
+        .then((response: any) => {
+          console.log(response, "Patient Deposit");
+          setPatientDepositData({ ...response?.data?.depositData });
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    })();
+
+    iamService
+      .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
+      .then((headerLogoPref: any) => {
+        console.log("headerlogores", headerLogoPref);
+        setHeadePref(headerLogoPref);
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+    iamService
+      .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
+      .then((footerContentPref: any) => {
+        console.log("footerContentPref", footerContentPref);
+        setFooterContentPref(footerContentPref);
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  }, [download, open]);
+
+
+  var a = [
+    "",
+    "One ",
+    "Two ",
+    "Three ",
+    "Four ",
+    "Five ",
+    "Six ",
+    "Seven ",
+    "Eight ",
+    "Nine ",
+    "Ten ",
+    "Eleven ",
+    "Twelve ",
+    "Thirteen ",
+    "Fourteen ",
+    "Fifteen ",
+    "Sixteen ",
+    "Seventeen ",
+    "Eighteen ",
+    "Nineteen ",
+  ];
+  var b = [
+    "",
+    "",
+    "Twenty",
+    "Thirty",
+    "Forty",
+    "Fifty",
+    "Sixty",
+    "Seventy",
+    "Eighty",
+    "Ninety",
+  ];
+
+  function inWords(num: any) {
+    if ((num = num?.toString())?.length > 9) return "overflow";
+    let n: any = ("000000000" + num)
+      .substr(-9)
+      .match(/^(\d{2})(\d{2})(\d{2})(\d{1})(\d{2})$/);
+    if (!n) return;
+    var str = "";
+    str +=
+      n[1] != 0
+        ? (a[Number(n[1])] || b[n[1][0]] + " " + a[n[1][1]]) + "crore "
+        : "";
+    str +=
+      n[2] != 0
+        ? (a[Number(n[2])] || b[n[2][0]] + " " + a[n[2][1]]) + "lakh "
+        : "";
+    str +=
+      n[3] != 0
+        ? (a[Number(n[3])] || b[n[3][0]] + " " + a[n[3][1]]) + "thousand "
+        : "";
+    str +=
+      n[4] != 0
+        ? (a[Number(n[4])] || b[n[4][0]] + " " + a[n[4][1]]) + "hundred "
+        : "";
+    str +=
+      n[5] != 0
+        ? (str != "" ? "and " : "") +
+          (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
+          "only "
+        : "only";
+    return str;
+  }
+
+  let date, month, year;
+
+  date = new Date().getDate();
+  month = new Date().getMonth() + 1;
+  year = new Date().getFullYear();
+
+  const getAgeFromEpoch = (dob: any) => {
+    let monthAge: any;
+
+    var currentDate = new Date(dob);
+    if (dob == null || dob == "") {
+      return false;
+    } else {
+      var diffYears = currentDate.getFullYear();
+      var diffMonths = currentDate.getMonth();
+      var diffDays = currentDate.getDate();
+
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      var currentMonth = now.getMonth();
+      var currentDay = now.getDate();
+
+      let yearAge = currentYear - diffYears;
+
+      if (currentMonth >= diffMonths) monthAge = currentMonth - diffMonths;
+      else {
+        yearAge--;
+        monthAge = 12 + currentMonth - diffMonths;
+      }
+
+      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
+      else {
+        monthAge--;
+        var dateAge = 31 + currentDay - diffDays;
+
+        if (monthAge < 0) {
+          yearAge--;
+        }
+      }
+      // let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+      //   monthAge == -1 ? 11 : monthAge
+      // }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      let age = `${yearAge} Y `;
+      return age;
+    }
+  };
+
+  if (patientDepositData?.payments) {
+    localTotalPaidAmount = cashPdfData?.payments?.reduce(
+      (accumulator: any, item: any) => {
+        return Number(accumulator) + Number(item?.paymentAmount / 100);
+      },
+      0
+    );
+  }
+
+  console.log(localTotalPaidAmount, "localTotalPaidAmount")
+
+  function isFloat(n : any){
+    return Number(n) === n && n % 1 !== 0;
+}
+
+  return (
+    <>
+      <div className="m-2 pl-3 bg-white">
+        <div className="flex justify-between">
+          <img
+            className="h-20 "
+            src={headerPref?.preferenceInfo?.leftHeaderLogo}
+          />
+          <img
+            className="w-64 h-20"
+            src={headerPref?.preferenceInfo?.rightHeaderLogo}
+          />
+        </div>
+        <div className="border border-gray-900"></div>
+        <div className="flex flex-col ">
+            <div className="  h-2 w-2  scale-50 ">
+              <Barcode
+                options={"height:30px"}
+                value={patientDepositData?.customerInfo?.appUserDisplayId}
+              />
+            </div>          
+          <div className=" text-center ml-8">
+            <div className="font-black text-xl pt-8 underline underline-offset-8 decoration-4  font-serif">
+             Invoice 
+            </div>
+          </div>
+        </div>
+        <div className="mt-6">
+          <div className="flex justify-between">
+            <>
+              <div className="flex gap-2">
+                <div className="">
+                  <div className="font-semibold text-xs  font-serif">Name :</div>
+                  <div className="font-serif font-semibold text-xs">
+                    Age/Gender :
+                  </div>
+                  <div className="font-serif font-semibold  text-xs">
+                    Contact No. :
+                  </div>
+                  <div className="font-serif font-semibold  text-xs">Address :</div>
+                  <div className="font-serif font-semibold  text-xs">
+                    Department :
+                  </div>
+                </div>
+               
+                <div className="ml-6">
+                  <div className="text-xs capitalize break-all font-serif">
+                    {patientDepositData?.customerInfo?.fullName
+                      ? patientDepositData?.customerInfo?.fullName
+                      : "--"}
+                  </div>
+                  <div className="text-xs  font-serif">
+                    {getAgeFromEpoch(
+                      dateNew(patientDepositData?.customerInfo?.dobInEpoch)
+                    )
+                      ? getAgeFromEpoch(
+                          dateNew(patientDepositData?.customerInfo?.dobInEpoch)
+                        )
+                      : "--"}{" "}
+                    /{" "}
+                    {patientDepositData?.customerInfo?.gender
+                      ? patientDepositData?.customerInfo?.gender
+                      : "--"}{" "}
+                  </div>
+                  <div className="text-xs  font-serif">
+                    {patientDepositData?.customerInfo?.phone
+                      ? patientDepositData?.customerInfo?.phone
+                      : "--"}
+                  </div>
+                  <div className="text-xs  font-serif">
+                    {" "}
+                    {patientDepositData?.customerInfo?.address[0]?.address
+                      ? patientDepositData?.customerInfo?.address[0]?.address
+                      : "--"}
+                  </div>
+                  <div className="text-xs  font-serif">
+                    {"GENERAL"}
+                    {/* {invoiceData?.lineItems?.departmentInfo?.departmentName
+                      ? invoiceData?.lineItems?.departmentInfo?.departmentName
+                      : "--"} */}
+                  </div>
+                </div>
+              </div>
+              <div className=" flex gap-2">
+                <div>
+                  <div className="font-semibold  text-xs font-serif">
+                    Receipt No. :
+                  </div>
+                  <div className="font-semibold  text-xs font-serif">
+                    Receipt Date :
+                  </div>
+                  
+                  <div className="font-serif  font-semibold text-xs">UHID :</div>
+                </div>
+                
+                <div className="ml-6">
+                  <div className="text-xs  font-serif">
+                    {patientDepositData?.patientDepsoitHistoryId
+                      ? patientDepositData?.patientDepsoitHistoryId
+                      : "--"}
+                  </div>
+                  <div className="text-xs  font-serif">
+                    {/* {dateNew(payment?.paymentlist?.paymentDate)
+                      ? moment
+                          .unix(payment?.paymentlist?.paymentDate)
+                          .format(" MMM Do, YYYY, h:mm A")
+                      : "--"} */}
+                      {dateNew(patientDepositData?.createdAt)
+                    ? moment
+                        .unix(patientDepositData?.createdAt)
+                        .format(" MMM Do, YYYY, h:mm A")
+                    : "--"}
+                  </div>
+                  <div className="text-xs  font-serif">
+                    {patientDepositData?.customerInfo?.appUserDisplayId
+                      ? patientDepositData?.customerInfo?.appUserDisplayId
+                      : "--"}
+                  </div>
+                </div>
+              </div>
+            </>
+            {/* ))} */}
+          </div>
+          <div className="flex justify-between  mt-8">
+            <div className="">
+            <div className="flex">
+              <div className="text-xs text-left font-serif text-gray-800 font-serif">
+                Deposit Amount : 
+              </div> 
+              <div className="text-xs  font-bold font-serif text-gray-600 ml-2">
+                Rs. {isFloat(creditNote?.creditAmount) ? Math.round(creditNote?.creditAmount) : (creditNote?.creditAmount) + ".00" || "0.00"}
+              </div>
+              </div>
+              <div className="flex">
+              <div className=" text-xs text-left font-serif   text-gray-800 font-serif">
+                Against Bill No. :
+              </div>
+              <div className="text-xs  font-serif font-bold text-gray-600 ml-2">
+                {patientDepositData?.invoiceDisplayId}
+              </div>
+              </div>
+              <div className="flex">
+              <div className=" text-xs text-left font-serif   text-gray-800 font-serif">
+                Payment Mode :
+              </div>
+              <div className="text-xs  font-serif font-bold text-gray-600 ml-2">
+              {"--"}
+              </div>
+              </div>
+              <div className="flex">
+              <div className="text-xs text-left font-serif   text-gray-800 font-serif">
+                Net Amount received against this bill :
+              </div>
+              <div className="text-xs  font-bold font-serif text-gray-600 ml-2">
+                {isFloat(cashPdfData?.totalAfterDiscount)
+                  ? "Rs." + Math.round(cashPdfData?.totalAfterDiscount)
+                  : (cashPdfData?.totalAfterDiscount) + ".00" || "0.00"}
+              </div>
+              </div>
+                        
+              
+            </div>
+            
+            
+          </div>
+          
+          <div className="flex justify-between">
+            <div>
+              <span className=" text-gray-black font-serif text-xs">
+                Received with thanks:
+              </span>
+              <span className="pl-3 text-xs font-serif">
+                {inWords(creditNote?.creditAmount)}
+              </span>
+            </div>
+            <div className="">
+              <span className="font-semibold text-gray-black font-serif text-xs">
+                 Signature
+              </span>
+              <span className="pl-3 text-xs font-serif">
+                (
+                {cashPdfData?.metaInfo?.user_metadata?.fullName
+                  ? cashPdfData?.metaInfo?.user_metadata?.fullName
+                  : "--"}
+                )
+              </span>
+            </div>
+          </div>
+        </div>
+        {loading ? (
+          <div className="mb-8 ml-4">
+            <Loader />
+          </div>
+        ) : null}
+        <div className=" border-t-2 border-gray-800 mt-8">
+          <div className="font-semibold text-sm text-gray-900 font-serif pt-4">
+            {" "}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+export default DepositPrintPdf;
