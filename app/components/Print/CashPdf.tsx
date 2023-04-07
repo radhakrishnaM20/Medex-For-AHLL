@@ -39,7 +39,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   let localTotalPaidAmount = 0;
 
   useEffect(() => {
-
+    setPayment(()=>[]);
     (async () => {
 
       await ordersService
@@ -56,15 +56,37 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
       console.log(payment, "getPreferenceByPreferenceType");
    
         if(cashPdfDownload){
-          const data = ordersService
+          const data =await ordersService
           .getOrderByOrderId(
             orderId,
             loggedInUser?.decodedTokenInfo?.facility?.facilityId,
             authToken
           )
+          // .then((response: any) => {
+          //   console.log(response, `paymentlist`);
+          //   const paymentlist =  response?.data?.order?.payments?.find(
+          //     (paymentlist: any) => {
+          //       return (
+          //         paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
+          //         paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
+          //       );
+          //     }
+          //   );
+          //   setPayment({ ...response?.data?.order, paymentlist });
+          //   setCashPdfData(response?.data?.order);
+            
+          //   let date = payment?.paymentlist?.paymentDate;
+          //   var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+          //   let unixdata = new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330);
+
+          //   setPayment( (paymentlist: any) => ({...payment, paymentDate: new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330)}));
+
+          //   // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
+          //   //sendWindowUrl()
+          // })
           .then((response: any) => {
             console.log(response, `paymentlist`);
-            const paymentlist = response?.data?.order?.payments?.find(
+            const paymentlist = response?.data?.order?.payments?.filter(
               (paymentlist: any) => {
                 return (
                   paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
@@ -72,16 +94,18 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 );
               }
             );
-            setPayment({ ...response?.data?.order, paymentlist });
-            setCashPdfData(response?.data?.order);
             
-            let date = payment?.paymentlist?.paymentDate;
-            var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
-            console.log(date,dateString,new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330),'date coming here')
-            let unixdata = new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330);
+            setCashPdfData(response?.data?.order);
+            console.log(paymentlist,'paymentlist-1')
+             let date = paymentlist?.[0]?.paymentDate;
 
-            setPayment( (paymentlist: any) => ({...payment, paymentDate: new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330)}));
+             var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+             let unixdata = new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330);;
+             paymentlist[0].paymentDate=new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330);
 
+              setPayment([...paymentlist]);
+            console.log(payment?.[0]?.paymentDate,dateString,'date string coming123');
+            console.log(cashPdfData, "cashPdfDatacashPdfData");
             // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
             //sendWindowUrl()
           })
@@ -90,7 +114,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           });
         }
         else{
-          const data = ordersService
+          const data = await ordersService
           .getOrderByOrderId(
             orderId,
             loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -98,7 +122,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           )
           .then((response: any) => {
             console.log(response, `paymentlist`);
-            const paymentlist = response?.data?.order?.payments?.find(
+            const paymentlist = response?.data?.order?.payments?.filter(
               (paymentlist: any) => {
                 return (
                   paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
@@ -106,16 +130,17 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 );
               }
             );
-            setPayment({ ...response?.data?.order, paymentlist });
+            
             setCashPdfData(response?.data?.order);
+            console.log(paymentlist,'paymentlist-1')
+             let date = paymentlist?.[0]?.paymentDate;
 
-            let date = payment?.paymentlist?.paymentDate;
+             var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+             let unixdata = new Date(dateString);
+             paymentlist[0].paymentDate=new Date(dateString);
 
-            var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
-            let unixdata = new Date(dateString);
-
-            setPayment( (paymentlist: any) => ({...payment, paymentDate: new Date(dateString)}));
-            console.log(dateString,'date string coming')
+              setPayment([...paymentlist]);
+            console.log(payment?.[0]?.paymentDate,dateString,'date string coming123');
             console.log(cashPdfData, "cashPdfDatacashPdfData");
             // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
             //sendWindowUrl()
@@ -149,7 +174,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
       download == true ? sendWindowUrl() : null;
     }
   })();
-  }, [download, cashPdfDownload, open]);
+  }, [download, cashPdfDownload,compareWithPaymentId, open]);
 
 
   var a = [
@@ -442,8 +467,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 
                 <div className="ml-6">
                   <div className="text-xs  font-serif">
-                    {payment?.paymentlist?.paymentDisplayId
-                      ? payment?.paymentlist?.paymentDisplayId
+                    {payment?.[0]?.paymentDisplayId
+                      ? payment?.[0]?.paymentDisplayId
                       : "--"}
                   </div>
                   <div className="text-xs  font-serif">
@@ -458,7 +483,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                           .unix(payment?.paymentlist?.paymentDate)
                           .format(" h:mm A")
                       : "--"} */}
-                      {moment(payment?.paymentlist?.paymentDate).format('lll')}
+                      {moment(payment?.[0]?.paymentDate).format('lll')}
                   </div>
                   <div className="text-xs  font-serif">
                     {cashPdfData?.customerInfo?.appUserDisplayId
@@ -502,7 +527,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 Received Amount : 
               </div> 
               <div className="text-xs  font-bold font-serif text-gray-600 ml-2">
-                Rs. {isFloat(payment?.paymentlist?.paymentAmount / 100) ? (payment?.paymentlist?.paymentAmount / 100) : (payment?.paymentlist?.paymentAmount / 100) + ".00" || "0.00"}
+                Rs. {isFloat(payment?.[0]?.paymentAmount / 100) ? (payment?.[0]?.paymentAmount / 100) : (payment?.[0]?.paymentAmount / 100) + ".00" || "0.00"}
               </div>
               </div>
               <div className="flex">
@@ -518,7 +543,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 Payment Mode :
               </div>
               <div className="text-xs  font-serif font-bold text-gray-600 ml-2">
-              {payment?.paymentlist?.paymentMethod}
+              {payment?.[0]?.paymentMethod}
               </div>
               </div>
               <div className="flex">
@@ -578,7 +603,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 Received with thanks:
               </span>
               <span className="pl-3 text-xs font-serif">
-                {inWords(Math.round(payment?.paymentlist?.paymentAmount/100))}
+                {inWords(Math.round(payment?.[0]?.paymentAmount/100))}
               </span>
             </div>
             <div className="">
