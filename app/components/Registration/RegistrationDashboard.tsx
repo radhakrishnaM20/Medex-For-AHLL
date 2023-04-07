@@ -1721,6 +1721,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
 
   const calculateAgeOfBaby = (dob: any) => {
+    console.log("inside calculate ageofbaby")
     const now = new Date();
     const birthDate = new Date(dob);
 
@@ -1773,7 +1774,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     }
 
-
+console.log("dddddddyyyyyyyy",ageYear)
+console.log("ddddddddmmmmmmm",ageMonth)
+console.log("ddddddddddddddddd",ageDay)
     setAgeYear(years);
     setAgeMonth(months);
     setAgeDay(days);
@@ -1796,15 +1799,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return false;
     }
     else {
+      console.log("inside else part 11111");
       let nowEpoch = moment(new Date().toISOString().slice(0, 16)).unix();
       console.log("nowEpoch", nowEpoch)
       var DeathDateTime = moment(dob).unix();
       console.log(`moment.unix(dob).format("DD/MM/YYYY")`, moment.unix(DeathDateTime).format("DD/MM/YYYY"))
       // setDateVisible(DeathDateTime)
       let newDate = moment.unix(DeathDateTime).format("DD/MM/YYYY")
-      console.log("DeathDate", newDate)
+      console.log("DeathDate", newDate, nowEpoch < DeathDateTime)
+      
       if (nowEpoch < DeathDateTime) {
-
+        console.log("inside else if part 11111");
         var now = new Date();
         var currentYear = now.getFullYear();
         console.log("curreY", currentYear)
@@ -1820,10 +1825,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setOpen(true);
       }
       else {
+        console.log("inside else elese part 1111");
         if (babyField) {
+          console.log("inside babyfielddddd", babyField)
           calculateAgeOfBaby(dob);
         }
         else {
+          console.log("inside else part")
           const now = new Date();
           const birthDate = new Date(dob);
 
@@ -2444,9 +2452,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
 
   const CalculateDOBForBaby = (year: any, month: any, day: any) => {
-    console.log("inside  calculateDOB")
+    console.log("inside  calculateDOB",year,month,day)
     birthDate = moment().subtract(year, 'years').subtract(month, 'month').subtract(day, 'days')
-    setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix() });
+    setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix(), ahllDobInEpoch:moment(birthDate).unix() });
     const date = generalDetails?.ahllDobInEpoch ? dateNewc(
       moment(generalDetails?.ahllDobInEpoch * 1000).unix()
     ) :
@@ -2455,10 +2463,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       );
     dateValue = moment(date).format('DD-MM-YYYY');
     console.log('date value setting here 5', dateValue)
-
-    // setNewDateSelected(false)
-
-
   }
 
 
@@ -2473,10 +2477,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAuthenticatedDOB(true)
     }
 
-    if ((ageYear?.length || ageMonth?.length || ageDay?.length) || isComingFromEditAsBaby) {
+    if ((ageYear?.length || ageMonth?.length || ageDay?.length)) {
       if (babyField) {
         CalculateDOBForBaby(ageYear, ageMonth, ageDay)
       }
+    }
+    if (isComingFromEditAsBaby) {
+      console.log("inside condddddd",ageYear,ageMonth,ageDay)
+      CalculateDOBForBaby(ageYear, ageMonth, ageDay)
     }
     
 
@@ -3933,6 +3941,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         {...field}
                                         type="date"
                                         name="dobInEpoch"
+                                        max={new Date().toISOString().split("T")[0]}
+  
                                         // pattern="DD-MM-YYYY"
                                         //  disabled={disabled && !isComingFromEditAsBaby}
                                         id="dateEnd"
@@ -3950,7 +3960,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           //  field.value = { dateValue }
                                         }}
                                         // defaultValue={dateValue}
-                                        value={typeof (field.value) === "date" ? field.value : dateValue}
+                                        value={typeof (field.value) === "string" ? field.value : dateValue}
                                         onBlur={(e) => AgeValidationFun(e)}
                                         className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       />
