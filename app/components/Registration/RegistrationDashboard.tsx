@@ -1445,6 +1445,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setInputDisabledTitle(true)
       }
 
+      if (schemaData?.appUserInfo?.title == "Baby" || schemaData?.appUserInfo?.title == "Baby" || schemaData?.appUserInfo?.title == "Baby") {
+        setInputDisabledTitle(false);
+      } 
+
       if (schemaData?.appUserInfo?.firstName == '' || schemaData?.appUserInfo?.firstName == null || schemaData?.appUserInfo?.lastName == undefined) {
         setInputDisabledFName(false);
       } else {
@@ -2512,7 +2516,7 @@ console.log("ddddddddddddddddd",ageDay)
       }
     }
    
-  }, [ageYear, ageMonth, ageDay])
+  }, [ageYear, ageMonth,  ageDay])
   console.log(ageMonth, 'month age from edit')
 
   // const clearData = () => {
