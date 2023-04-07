@@ -301,8 +301,8 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
                 
                 <div className="ml-6">
                   <div className="text-xs  font-serif">
-                    {patientDepositData?.patientDepsoitHistoryId
-                      ? patientDepositData?.patientDepsoitHistoryId
+                    {patientDepositData?.paymentInfo?.[0]?.paymentDisplayId
+                      ? patientDepositData?.paymentInfo?.[0]?.paymentDisplayId
                       : "--"}
                   </div>
                   <div className="text-xs  font-serif">
@@ -334,15 +334,15 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
                 Deposit Amount : 
               </div> 
               <div className="text-xs  font-bold font-serif text-gray-600 ml-2">
-                Rs. {isFloat(creditNote?.creditAmount) ? Math.round(creditNote?.creditAmount) : (creditNote?.creditAmount) + ".00" || "0.00"}
+                Rs. {isFloat(patientDepositData?.paymentInfo?.[0]?.paymentAmount) ? ((patientDepositData?.paymentInfo?.[0]?.paymentAmount)/100).toFixed(2) : (patientDepositData?.paymentInfo?.[0]?.paymentAmount)/100 + ".00" || "0.00"}
               </div>
               </div>
               <div className="flex">
               <div className=" text-xs text-left font-serif   text-gray-800 font-serif">
-                Against Bill No. :
+                Against Deposit No. :
               </div>
               <div className="text-xs  font-serif font-bold text-gray-600 ml-2">
-                {patientDepositData?.invoiceDisplayId}
+                {patientDepositData?.patientDepsoitHistoryId}
               </div>
               </div>
               <div className="flex">
@@ -350,18 +350,18 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
                 Payment Mode :
               </div>
               <div className="text-xs  font-serif font-bold text-gray-600 ml-2">
-              {"--"}
+              {patientDepositData?.paymentInfo?.[0]?.paymentMethod ? patientDepositData?.paymentInfo?.[0]?.paymentMethod : "--"}
               </div>
               </div>
               <div className="flex">
-              <div className="text-xs text-left font-serif   text-gray-800 font-serif">
+              {/* <div className="text-xs text-left font-serif   text-gray-800 font-serif">
                 Net Amount received against this bill :
               </div>
               <div className="text-xs  font-bold font-serif text-gray-600 ml-2">
                 {isFloat(cashPdfData?.totalAfterDiscount)
                   ? "Rs." + Math.round(cashPdfData?.totalAfterDiscount)
                   : (cashPdfData?.totalAfterDiscount) + ".00" || "0.00"}
-              </div>
+              </div> */}
               </div>
                         
               
@@ -376,7 +376,7 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
                 Received with thanks:
               </span>
               <span className="pl-3 text-xs font-serif">
-                {inWords(creditNote?.creditAmount)}
+                {inWords(Math.round((patientDepositData?.paymentInfo?.[0]?.paymentAmount)/100))}
               </span>
             </div>
             <div className="">

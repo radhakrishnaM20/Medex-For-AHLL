@@ -449,7 +449,7 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
                 Refunded Amount : 
               </div> 
               <div className="text-xs  font-bold font-serif text-gray-600 ml-2">
-                Rs. {isFloat(creditNote?.creditAmount) ? Math.round(creditNote?.creditAmount) : (creditNote?.creditAmount) + ".00" || "0.00"}
+                Rs. {isFloat(creditNote?.creditAmount) ? (creditNote?.creditAmount).toFixed(2) : (creditNote?.creditAmount) + ".00" || "0.00"}
               </div>
               </div>
               <div className="flex">
@@ -474,7 +474,7 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
               </div>
               <div className="text-xs  font-bold font-serif text-gray-600 ml-2">
                 {isFloat(cashPdfData?.totalAfterDiscount)
-                  ? "Rs." + Math.round(cashPdfData?.totalAfterDiscount)
+                  ? "Rs." + (cashPdfData?.totalAfterDiscount).toFixed(2)
                   : (cashPdfData?.totalAfterDiscount) + ".00" || "0.00"}
               </div>
               </div>
@@ -491,7 +491,7 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
                 Received with thanks:
               </span>
               <span className="pl-3 text-xs font-serif">
-                {inWords(creditNote?.creditAmount)}
+                {inWords(Math.round(creditNote?.creditAmount))}
               </span>
             </div>
             <div className="">
