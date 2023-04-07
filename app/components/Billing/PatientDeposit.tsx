@@ -89,7 +89,7 @@ const PatientDeposit = ({ medexUser }: any) => {
         const patientAddress = {
           address: medexUser?.appUserInfo?.address
             ? medexUser?.appUserInfo?.address
-            : null,
+            : medexUser?.appUserInfo?.temporaryAddress?.address,
         };
 
         const createPatientDepositObj = {
@@ -105,11 +105,12 @@ const PatientDeposit = ({ medexUser }: any) => {
             phone: Number(medexUser?.appUserInfo?.mobileNumber),
             address: patientAddress,
             prismUHID: medexUser?.prismUHID,
+            dobInEpoch: medexUser?.appUserInfo?.dobInEpoch
           },
           transactionType: "credit",
           transactionAmount: 0,
         };
-        console.log("PatientDepositObj data", createPatientDepositObj);
+        console.log("PatientDepositObj data", createPatientDepositObj, medexUser);
         await patientDepositService.createPatientDeposit(
           createPatientDepositObj
         );

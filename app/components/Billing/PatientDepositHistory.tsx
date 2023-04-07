@@ -2,16 +2,20 @@ import React, { useState, useEffect } from "react";
 import patientDepositService from "../../services/patientDeposit.service";
 import { useRouter } from "next/router";
 import { dateNew } from "./ReUsableFunctions";
+import { Printer } from "heroicons-react";
 
 const PatientDepositHistory = ({ appUserId }: any) => {
   const [patientDepositHistory, setPatientDepositHistory] = useState([]);
   const [filterData, setFilterData] = useState([]);
+  const [patientDepsoitHistoryID, setPatientDepsoitHistoryID] = useState<any>();
   const [transationTypeFilter, setTransationTypeFilter] = useState([]);
 
   const customerId = appUserId;
   const router = useRouter();
 
   console.log(router?.query?.appUserId, "hfdghj");
+  const patientDepsoitHistoryId = localStorage.getItem("patientDepsoitHistoryId");
+
 
   const getHistory = async () => {
     const patientDepositHistoryData =
@@ -23,7 +27,6 @@ const PatientDepositHistory = ({ appUserId }: any) => {
     setFilterData(patientDepositHistoryData?.data?.getHistory);
     console.log("patientDepositHistoryData", patientDepositHistoryData);
   };
-  console.log(patientDepositHistory, "Wallet History");
 
   // const filterHandler = (e: any) => {
   //     const usingFuse = new Fuse(
@@ -58,13 +61,20 @@ const PatientDepositHistory = ({ appUserId }: any) => {
     getHistory();
   }, []);
 
+  const DepositPrintFun = () => {
+    window.open(`/print/depositPrintPdf?patientDepsoitHistoryId=${patientDepsoitHistoryId}`)
+  }
+
   return (
     <>
       <div className="px-4 sm:px-6 lg:px-8">
         <div className="mt-2 flex flex-col">
           <div className="flex mb-2 justify-start">
             <div className="mt-1 grid grid-cols-3 gap-3">
-                <div className="mb-1 ml-2 mt-2 font-bold"> Transaction History: </div>
+              <div className="mb-1 ml-2 mt-2 font-bold">
+                {" "}
+                Transaction History:{" "}
+              </div>
               <select
                 className="focus:ring-primary-500 focus:border-primary-500 block w-full sm:text-sm border-gray-300 rounded-md"
                 name="paymentType"
@@ -114,6 +124,12 @@ const PatientDepositHistory = ({ appUserId }: any) => {
                       >
                         Transaction Type
                       </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                      >
+                        Print
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200 bg-white">
@@ -151,6 +167,17 @@ const PatientDepositHistory = ({ appUserId }: any) => {
                                 ? "Credited"
                                 : "Debited"}
                             </p>
+                          </td>
+                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                            <Printer type="submit"
+                              onClick={() => {
+                                DepositPrintFun(),
+                                 localStorage.setItem(
+                               "patientDepsoitHistoryId",
+                               history?.patientDepsoitHistoryId
+                                );
+                              }}
+                            ></Printer>
                           </td>
                         </tr>
                       ))
