@@ -18,7 +18,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
     (state: any) => state.loggedInUserInfo
   );
   const router = useRouter();
-  const { orderId, authToken, paymentIdDup }: any = useRouter().query;
+  const { orderId, authToken, paymentIdDup, cashPdfDownload }: any = useRouter().query;
 
   const compareWithPaymentId = paymentId || paymentIdDup;
 
@@ -39,8 +39,9 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   let localTotalPaidAmount = 0;
 
   useEffect(() => {
-    console.log(paymentIdDup, `paymentIdDup`);
+
     (async () => {
+
       await ordersService
         .getInvoiceByOrderIdwithToken(orderId, authToken)
         .then((response: any) => {
@@ -53,33 +54,78 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           console.log(err);
         });
       console.log(payment, "getPreferenceByPreferenceType");
-    })();
-
-    const data = ordersService
-      .getOrderByOrderId(
-        orderId,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        authToken
-      )
-      .then((response: any) => {
-        console.log(response, `paymentlist`);
-        const paymentlist = response?.data?.order?.payments?.find(
-          (paymentlist: any) => {
-            return (
-              paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
-              paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
+   
+        if(cashPdfDownload){
+          const data = ordersService
+          .getOrderByOrderId(
+            orderId,
+            loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+            authToken
+          )
+          .then((response: any) => {
+            console.log(response, `paymentlist`);
+            const paymentlist = response?.data?.order?.payments?.find(
+              (paymentlist: any) => {
+                return (
+                  paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
+                  paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
+                );
+              }
             );
-          }
-        );
-        setPayment({ ...response?.data?.order, paymentlist });
-        setCashPdfData(response?.data?.order);
-        console.log(cashPdfData, "cashPdfDatacashPdfData");
-        // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
-        //sendWindowUrl()
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+            setPayment({ ...response?.data?.order, paymentlist });
+            setCashPdfData(response?.data?.order);
+            
+            let date = payment?.paymentlist?.paymentDate;
+            var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+            console.log(date,dateString,new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330),'date coming here')
+            let unixdata = new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330);
+
+            setPayment( (paymentlist: any) => ({...payment, paymentDate: new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330)}));
+
+            // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
+            //sendWindowUrl()
+          })
+          .catch((err) => {
+            console.log(err);
+          });
+        }
+        else{
+          const data = ordersService
+          .getOrderByOrderId(
+            orderId,
+            loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+            authToken
+          )
+          .then((response: any) => {
+            console.log(response, `paymentlist`);
+            const paymentlist = response?.data?.order?.payments?.find(
+              (paymentlist: any) => {
+                return (
+                  paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
+                  paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
+                );
+              }
+            );
+            setPayment({ ...response?.data?.order, paymentlist });
+            setCashPdfData(response?.data?.order);
+
+            let date = payment?.paymentlist?.paymentDate;
+
+            var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+            let unixdata = new Date(dateString);
+
+            setPayment( (paymentlist: any) => ({...payment, paymentDate: new Date(dateString)}));
+            console.log(dateString,'date string coming')
+            console.log(cashPdfData, "cashPdfDatacashPdfData");
+            // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
+            //sendWindowUrl()
+          })
+          .catch((err) => {
+            console.log(err);
+          });
+        }
+
+ 
 
     iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
@@ -102,7 +148,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
     {
       download == true ? sendWindowUrl() : null;
     }
-  }, [download, open]);
+  })();
+  }, [download, cashPdfDownload, open]);
 
 
   var a = [
@@ -173,7 +220,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   }
   const sendWindowUrl = () => {
     setLoading(true);
-    let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${compareWithPaymentId}`;
+    let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${compareWithPaymentId}&cashPdfDownload=true`;
     // let windowUrl = 'localhost:3000' + window.location.pathname + window.location.search
 
     blobService
@@ -405,12 +452,13 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                           .unix(payment?.paymentlist?.paymentDate)
                           .format(" MMM Do, YYYY, h:mm A")
                       : "--"} */}
-                      {dateNew(new Date(payment?.paymentlist?.paymentDate))}
+                      {/* {dateNew(new Date(payment?.paymentlist?.paymentDate))}
                       {dateNew(payment?.paymentlist?.paymentDate)
                       ? moment
                           .unix(payment?.paymentlist?.paymentDate)
                           .format(" h:mm A")
-                      : "--"}
+                      : "--"} */}
+                      {moment(payment?.paymentlist?.paymentDate).format('lll')}
                   </div>
                   <div className="text-xs  font-serif">
                     {cashPdfData?.customerInfo?.appUserDisplayId
