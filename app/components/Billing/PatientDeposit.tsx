@@ -111,9 +111,9 @@ const PatientDeposit = ({ medexUser }: any) => {
           transactionAmount: 0,
         };
         console.log("PatientDepositObj data", createPatientDepositObj, medexUser);
-        // await patientDepositService.createPatientDeposit(
-        //   createPatientDepositObj
-        // );
+        await patientDepositService.createPatientDeposit(
+          createPatientDepositObj
+        );
         setSuccessMessage("Deposit Created Succesfully");
         setOpen(true);
       } catch (error) {
