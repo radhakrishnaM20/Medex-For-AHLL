@@ -1447,7 +1447,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       if (schemaData?.appUserInfo?.title == "Baby" || schemaData?.appUserInfo?.title == "Baby" || schemaData?.appUserInfo?.title == "Baby") {
         setInputDisabledTitle(false);
-      } 
+      }
 
       if (schemaData?.appUserInfo?.firstName == '' || schemaData?.appUserInfo?.firstName == null || schemaData?.appUserInfo?.lastName == undefined) {
         setInputDisabledFName(false);
@@ -1483,6 +1483,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       } else {
         setInputDisabledDOB(true)
       }
+
+     
       if (schemaData?.appUserInfo?.gender == '' || schemaData?.appUserInfo?.gender == null || schemaData?.appUserInfo?.gender == undefined) {
         setInputDisabledGender(true)
       } else {
@@ -1807,9 +1809,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     }
 
-console.log("dddddddyyyyyyyy",ageYear)
-console.log("ddddddddmmmmmmm",ageMonth)
-console.log("ddddddddddddddddd",ageDay)
+    console.log("dddddddyyyyyyyy", ageYear)
+    console.log("ddddddddmmmmmmm", ageMonth)
+    console.log("ddddddddddddddddd", ageDay)
     setAgeYear(years);
     setAgeMonth(months);
     setAgeDay(days);
@@ -1840,7 +1842,7 @@ console.log("ddddddddddddddddd",ageDay)
       // setDateVisible(DeathDateTime)
       let newDate = moment.unix(DeathDateTime).format("DD/MM/YYYY")
       console.log("DeathDate", newDate, nowEpoch < DeathDateTime)
-      
+
       if (nowEpoch < DeathDateTime) {
         console.log("inside else if part 11111");
         var now = new Date();
@@ -2485,9 +2487,9 @@ console.log("ddddddddddddddddd",ageDay)
   }
 
   const CalculateDOBForBaby = (year: any, month: any, day: any) => {
-    console.log("inside  calculateDOB",year,month,day)
+    console.log("inside  calculateDOB", year, month, day)
     birthDate = moment().subtract(year, 'years').subtract(month, 'month').subtract(day, 'days')
-    setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix(), ahllDobInEpoch:moment(birthDate).unix() });
+    setGeneralDetails({ ...generalDetails, dob: birthDate, dobInEpoch: moment(birthDate).unix(), ahllDobInEpoch: moment(birthDate).unix() });
     const date = generalDetails?.ahllDobInEpoch ? dateNewc(
       moment(generalDetails?.ahllDobInEpoch * 1000).unix()
     ) :
@@ -2515,8 +2517,8 @@ console.log("ddddddddddddddddd",ageDay)
         CalculateDOBForBaby(ageYear, ageMonth, ageDay)
       }
     }
-   
-  }, [ageYear, ageMonth,  ageDay])
+
+  }, [ageYear, ageMonth, ageDay])
   console.log(ageMonth, 'month age from edit')
 
   // const clearData = () => {
@@ -3970,7 +3972,7 @@ console.log("ddddddddddddddddd",ageDay)
                                         type="date"
                                         name="dobInEpoch"
                                         max={new Date().toISOString().split("T")[0]}
-  
+
                                         // pattern="DD-MM-YYYY"
                                         //  disabled={disabled && !isComingFromEditAsBaby}
                                         id="dateEnd"
