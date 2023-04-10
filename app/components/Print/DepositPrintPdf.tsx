@@ -272,11 +272,11 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
                       ? patientDepositData?.customerInfo?.phone
                       : "--"}
                   </div>
-                  {console.log(patientDepositData?.customerInfo?.address,"patientDepositData?.customerInfo?.")}
+                  {console.log(patientDepositData,"patientDepositData?.customerInfo?.")}
                   <div className="text-xs  font-serif">
                     {" "}
-                    {patientDepositData?.customerInfo?.address?.[0]
-                      ? patientDepositData?.customerInfo?.address?.[0]
+                    {patientDepositData?.customerInfo?.address?.address
+                      ? patientDepositData?.customerInfo?.address?.address
                       : "--"}
                   </div>
                   <div className="text-xs  font-serif">
