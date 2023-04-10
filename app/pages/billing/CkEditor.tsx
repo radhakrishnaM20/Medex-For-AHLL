@@ -7,12 +7,13 @@ import { ahllServiceTypes } from "../../models/MedexOrder";
 import Loader from "../../components/Billing/Loader";
 import MedexCombobox from "../../utilities/combobox";
 import { XIcon } from "@heroicons/react/solid";
-
-// import "./styles.css";
+import { global } from "styled-jsx/css";
+// import * from "@ckeditor/ckeditor5-basic-styles";
 import AlertMesseages from "../../components/Billing/AlertMesseages";
 import ahllCustomerReports from "../../services/reports.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import ratecardService from "../../services/ratecards.service";
+
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -46,10 +47,18 @@ export default function ckEditor() {
     editorRef.current = {
       CKEditor: require("@ckeditor/ckeditor5-react").CKEditor, // v3+
       ClassicEditor: require("@ckeditor/ckeditor5-build-classic"),
-    };
+      // styles: require("@ckeditor/ckeditor5-basic-styles")
+    }
+   
     setData1("");
     setTemplateName("");
   }, []);
+
+//   const editorConfiguration = {
+//     plugins: [ Essentials, Bold ],
+//     toolbar: [ 'bold', 'italic' ]
+// };
+
 
   const getFacilityList = () => {
     iamService
@@ -325,6 +334,7 @@ export default function ckEditor() {
             <CKEditor
               type=""
               name={name}
+              // config={ styles }
               editor={ClassicEditor}
               data={data1}
               onChange={(event: any, editor: any) => {
