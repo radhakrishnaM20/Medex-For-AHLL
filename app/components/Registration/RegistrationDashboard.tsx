@@ -3974,7 +3974,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         max={new Date().toISOString().split("T")[0]}
 
                                         // pattern="DD-MM-YYYY"
-                                        //  disabled={disabled && !isComingFromEditAsBaby}
+                                         disabled={disabled && !isComingFromEditAsBaby}
                                         id="dateEnd"
                                         onChangeCapture={(e) => {
                                           getAge(e.target.value),
@@ -4036,7 +4036,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         {...field}
                                         type="date"
                                         name="dobInEpoch"
-                                        disabled={disabled}
+                                        disabled={disabled && !isComingFromEditAsBaby }
                                         id="dateEnd"
                                         max={new Date().toISOString().split("T")[0]}
 
@@ -4054,7 +4054,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           //  field.value = { dateValue }
                                         }}
                                         // defaultValue={dateValue}
-                                        value={dateValue}
+                                        value={typeof (field.value) === "string" ? field.value : dateValue}
                                         onBlur={(e) => AgeValidationFun(e)}
                                         className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       />
@@ -4102,7 +4102,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   type="date"
                                   name="dobInEpoch"
                                   value={dateValue}
-                                  // disabled={disabled}
+                                   disabled={disabled && !isComingFromEditAsBaby}
                                   //id="dobInEpoch"
                                   id="dateEnd"
                                   max={new Date().toISOString().split("T")[0]}
@@ -4138,7 +4138,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               )}
                           </div>
                           <div className="flex-col">
-                            <input className="ml-4 -mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
+                            <input className="ml-4 -mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} disabled={disabled && !isComingFromEditAsBaby} type="checkbox" />
                           </div>
                         </div>
                       </div>
@@ -4200,7 +4200,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               )}
                           </div>
                           <div className="flex-col">
-                            <input className="-mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
+                            <input className="-mt-2" onClick={() => { dateAuthentic() }} disabled={disabled && !isComingFromEditAsBaby} checked={isDateAuthentic} type="checkbox" />
                           </div>
                         </div>
                       </div>
@@ -4362,7 +4362,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age is years"
-                                    // disabled={disabled ? disabled : true, isDateAuthentic}
+                                    disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                     max={new Date()}
                                     id="age"
                                     onChange={(e: any) => {
@@ -4407,15 +4407,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      // disabled={disabled ? disabled : true, isDateAuthentic}
-
+                                      disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                       onChange={(e) => {
                                         AgeValidationFunForBabyMonth(e)
                                       }}
-
-
                                       id="age"
-                                      className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-10 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-8 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
 
                                       value={!ageMonth ? '' : ageMonth}
                                     />
@@ -4447,7 +4444,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     <input
                                       {...field}
                                       type="text"
-                                      // disabled={disabled ? disabled : true, isDateAuthentic}
+                                      disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                       name="age"
                                       maxLength={2}
                                       placeholder="Age in Days"
@@ -4498,7 +4495,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       type="text"
                                       name="age"
                                       maxLength={3}
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                       placeholder="Age is years"
                                       //disabled={disabled ? disabled : true}
                                       id="age"
@@ -4542,7 +4539,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         type="text"
                                         placeholder="Age in Months"
                                         name="age"
-                                        disabled={disabled || isDateAuthentic}
+                                        disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                         //disabled={disabled ? disabled : true}
                                         maxLength={2}
                                         // onChange={(e: any) => {
@@ -4591,7 +4588,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         type="text"
                                         //disabled={disabled ? disabled : true}
                                         name="age"
-                                        disabled={disabled || isDateAuthentic}
+                                        disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                         maxLength={2}
                                         placeholder="Age in Days"
                                         // onChange={(e: any) => {
@@ -4649,7 +4646,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       name="age"
                                       maxLength={3}
                                       placeholder="Age in years"
-                                      disabled={disabled || isDateAuthentic}
+                                      disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                       id="age"
                                       onChange={(e: any) => {
                                         e.target.value <= 125 ? (setAgeYear(e.target.value),
@@ -4695,7 +4692,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         {...field}
                                         type="text"
                                         name="age"
-                                        disabled={disabled || isDateAuthentic}
+                                        disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                         // maxLength={2}
                                         placeholder="Age in Months"
                                         // onChange={(e: any) => {
@@ -4744,7 +4741,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         {...field}
                                         type="text"
                                         name="age"
-                                        disabled={disabled || isDateAuthentic}
+                                        disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
                                         maxLength={2}
                                         placeholder="Age in Days"
                                         // onChange={(e: any) => {
