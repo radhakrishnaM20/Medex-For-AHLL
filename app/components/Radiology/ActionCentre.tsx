@@ -11,6 +11,12 @@ import radiologyService from "../../services/radiology.service";
 import { useAppSelector } from "../../redux/hooks";
 import router from "next/router";
 import { toast } from "react-toastify";
+import { MedexDiagnosisStatus } from "../../models/MedexOrder";
+import { dobInEpochToAge } from "../../utilities/commons";
+import { dateNew } from "../Billing/ReUsableFunctions";
+import * as Handlebars from "handlebars";
+
+
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
@@ -18,7 +24,7 @@ function classNames(...classes: (string | boolean)[]) {
 function ActionCentre({
   radiologyData,
   apiBody,
-  setApiBody,
+  setApiBody, 
   changeStatus,
   isComplete,
   setIsComplete,
@@ -76,6 +82,7 @@ function ActionCentre({
     apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     apiBody.reportDocuments = uploadedDocuments;
     apiBody.reportImages = uploadedImage
+
     console.log(apiBody, `apiBodypost11`);
 
     const postData = await radiologyService
@@ -95,6 +102,171 @@ function ActionCentre({
     console.log(postData, `postDatapostData`);
   };
 
+  const printAll = () => { 
+    // printArray();
+
+    let header = `<!DOCTYPE html>
+    <html>
+    <head>
+    <style>
+    .grid-container {
+      display: grid;
+      row-gap: 2px;
+      grid-template-columns: auto auto auto auto;
+      padding: 2px;
+    }
+
+    .p1 {
+      font-family: "Times New Roman", Times, serif;
+    }
+    
+    
+    .grid-item {
+      padding: 2px;
+      text-align: left;
+    }
+    .center {
+      text-align: center;
+    }
+    </style>
+    </head>
+    <body>
+    
+    <div class="grid-container ; p1">
+      <div class="grid-item">Patient Name</div>
+      <div class="grid-item">:{{patientName}}</div>
+      <div class="grid-item">Age</div>  
+      <div class="grid-item">:{{age}}</div>
+      <div class="grid-item">UHID</div>
+      <div class="grid-item">:{{uhid}}</div>  
+      <div class="grid-item">OP Visit No.</div>
+      <div class="grid-item">: {{visitId}}</div>
+      <div class="grid-item">Reported On</div>
+      <div class="grid-item">:{{reportedOn}}</div>
+       <div class="grid-item">Printed On</div>
+      <div class="grid-item">: {{printedOn}}</div>
+      <div class="grid-item">Adm/Consult Doctor</div>
+      <div class="grid-item">:{{consultDoctor}}</div>
+      <div class="grid-item">Ref Doctor</div>
+      <div class="grid-item">:{{refDoctor}}</div>
+    </div>
+    
+    <div class="center ; p1">
+  ${radiologyData?.status !== "Complete" ? `<h2>Provisional Report</h2>` : "" }
+   
+
+    <hr>
+    <h3>DEPARTMENT OF RADIOLOGY</h3>
+    <hr>
+    <h4>{{testName}}</h4>
+    </div>
+    
+    
+    </body>
+    </html>
+    `
+
+    let footer = `<!DOCTYPE html>
+    <html>
+    <style>
+        .grid-container {
+          display: grid;
+          row-gap: 2px;
+          grid-template-columns: auto auto auto auto;
+          padding: 2px;
+        }
+    
+        .p1 {
+          font-family: "Times New Roman", Times, serif;
+        }
+        
+        
+        .grid-item {
+          padding: 2px;
+          text-align: left;
+        }
+        .center {
+          text-align: center;
+        }
+        .left{
+        text-align: left
+        }
+        .right{
+        text-align: right;
+        font-weight: 900;
+        }
+        </style>
+    <body class="p1">
+    <footer>
+    <div class="grid-container ; p1"> 
+    <p class="left">Printed On: {{printedOn}} </p>
+    <p class="center"> ---End Of The Report--- </p>
+    </div>
+    <div class="p1">  <p class="right"> Dr. VIJAYA KUMAR M </p></div>
+    </footer>
+    </body>
+    </html>
+    `
+    let body = `
+    <html>
+    <style>
+    .p1 {
+      font-family: "Times New Roman", Times, serif;
+    }
+    </style>
+    <body> 
+    <div class="p1">
+    ${apiBody?.templateInfo?.templateContent}
+    </div>
+    </body>
+    </html>
+    `
+
+    console.log("apireportsdata", apiBody, radiologyData)
+    let data :any = {
+      patientName : radiologyData?.customerInfo?.fullName,
+      age : dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch)),
+      uhid : radiologyData?.customerInfo?.appUserDisplayId,
+      visitId : radiologyData?.orderInfo?.orderDisplayId,
+      reportedOn : "",
+      printedOn : moment(new Date()).unix(),
+      consultDoctor : radiologyData?.conductedInfo?.conductedByName ? radiologyData?.conductedInfo?.conductedByName : "--",
+      refDoctor : "",
+      testName: radiologyData?.testName,
+    }
+    radiologyData?.changelog?.filter((res) => {
+         data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(new Date(res?.updatedAt * 1000)).utc(true).format("hh:mm:ss A")} `
+      })
+    data.printedOn = `${dateNew(data?.printedOn)} ${moment(new Date(data?.printedOn * 1000)).utc(true).format("hh:mm:ss A")}`
+  
+    console.log(data, "fefeeeeee")
+
+    var reportHeader = Handlebars.compile(header)
+    var reportFooter = Handlebars.compile(footer)
+
+    var finalHeader = reportHeader(data)
+    var finalFooter = reportFooter(data)
+
+    let finalTemplate = finalHeader + body + finalFooter
+
+    console.log( finalTemplate, finalFooter,  "report template11111")
+
+    // const printContents = document.getElementById("report").innerHTML;
+    // alert(JSON.stringify(printContents));
+    // console.log(printContents, "printContents");
+    // const originalContents = document.body.innerHTML;
+    // document.body.innerHTML = originalContents;
+
+    document.body.innerHTML = finalTemplate;
+    window.print();
+    location.reload()
+  };
+
+  const saveAndPrintHandler = () => {
+    postDiagnosisData()
+    printAll()
+  }
+
  
 
   const routeToReports = (diagnosisId: any) => {
@@ -107,24 +279,24 @@ function ActionCentre({
   };
 
   const reportStatusHandler = (event) => {
-    if (event.target.value === "completed"  && event.target.checked === true) {
+    if (event.target.value === MedexDiagnosisStatus.COMPLETE  && event.target.checked === true) {
       setIsComplete(!isComplete);
       setIsValidated(!isValidated);
-      changeStatus("Complete");
+      changeStatus(MedexDiagnosisStatus.COMPLETE);
       // apiBody.status = "Completed"
       // setApiBody(apiBody)}
     }
     else 
-    if (event.target.value === "completed" && apiBody?.status === "Completed" && event.target.checked === false) {
-    changeStatus("Validated");
+    if (event.target.value === MedexDiagnosisStatus.COMPLETE && apiBody?.status === MedexDiagnosisStatus.COMPLETE && event.target.checked === false) {
+    changeStatus(MedexDiagnosisStatus.VALIDATED);
 
       // apiBody.status = "Completed"
       // setApiBody(apiBody)
     }
     
     
-    else if (event.target.value === "validate") {
-      changeStatus("Validated");
+    else if (event.target.value === MedexDiagnosisStatus.VALIDATED) {
+      changeStatus(MedexDiagnosisStatus.VALIDATED);
       setIsValidated(!isValidated);
       // apiBody.status = "Validated"
       // setApiBody(apiBody)
@@ -142,12 +314,14 @@ function ActionCentre({
             <div>
               <div className=" col-span-3 w-full ml-4  items-center flex justify-between sm:grid-cols-3">
                 {console.log("Apidddd", apiBody)}
+               
                 <Combobox
                   className=" w-80 "
                   as="div"
                   defaultValue={apiBody?.conductedInfo?.conductedByName}
                   value={apiBody?.conductedInfo?.conductedByName}
                   onChange={(item) => doctorHandler(item)}
+                  
                 >
                   <div className="w-100 relative sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
                     <Combobox.Input
@@ -239,7 +413,10 @@ function ActionCentre({
               >
                 Save
               </button>
-              <button className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded">
+              <button className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold 
+              hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+              onClick={saveAndPrintHandler}
+              >
                 Save & Print
               </button>
             </div>
@@ -268,7 +445,7 @@ function ActionCentre({
               <input
                 type="checkbox"
                 className="mr-1"
-                value="completed"
+                value={MedexDiagnosisStatus.COMPLETE}
                 defaultChecked={isComplete}
                 checked={isComplete}
                 onClick={(e: any) => reportStatusHandler(e)}
@@ -279,7 +456,7 @@ function ActionCentre({
               <input
                 type="checkbox"
                 className="mr-1"
-                value="validate"
+                value={MedexDiagnosisStatus.Validate}
                 disabled={isComplete}
                 defaultChecked={isValidated}
                 checked={isValidated}

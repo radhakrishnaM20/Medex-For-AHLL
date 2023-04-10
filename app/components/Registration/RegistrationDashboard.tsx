@@ -6488,85 +6488,86 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               rules={{ required: false }}
                             />
                             {addressValue == "Aadhar Number" ? (
-                              <div>
-                                <div className="text-slate-400 pt-3 text-sm text-right">
-                                  {aadharProofValidation}
-                                </div>
+                              <div className="flex pt-2">
                                 <div
                                   className={
                                     aadharValidationMessage == "Valid Aadhar Number"
-                                      ? "text-green-600 text-sm text"
-                                      : "text-red-400 text-sm text"
+                                      ? "text-green-600 flex-1 text-sm text"
+                                      : "text-red-400 flex-1 text-sm text"
                                   }
                                 >
                                   {aadharValidationMessage}
                                 </div>
+                                <div className="text-slate-400 flex justify-end text-sm">
+                                  {aadharProofValidation}
+                                </div>
+                                
                               </div>
                             ) : null}
                             {addressValue == "Driving License" ? (
-                              <div>
-                                <div className="pt-3 text-slate-400 text-sm text-right">
-                                  {drivingLicense}
-                                </div>
+                              <div className="flex pt-2">
                                 <div
                                   className={
                                     dLValidationMessage ==
                                       "Valid Driving Licence Formate"
-                                      ? "text-green-600 text-sm text"
-                                      : "text-red-400 text-sm text"
+                                      ? "text-green-600 flex-1 text-sm text"
+                                      : "text-red-400 flex-1 text-sm text"
                                   }
                                 >
                                   {dLValidationMessage}
                                 </div>
+                                <div className="flex justify-end text-slate-400 text-sm">
+                                  {drivingLicense}
+                                </div>
                               </div>
                             ) : null}
                             {addressValue == "Pan Card" ? (
-                              <div>
-                                <div className="pt-3 text-slate-400 text-sm text-right">
-                                  {panCardValidation}
-                                </div>
+                              <div className="flex pt-2">
                                 <div
                                   className={
                                     panCardValidationMessage ==
                                       "Valid Pan Card Formate"
-                                      ? "text-green-600 text-sm text"
-                                      : "text-red-400 text-sm text"
+                                      ? "text-green-600 flex-1 text-sm text"
+                                      : "text-red-400 flex-1 text-sm text"
                                   }
                                 >
                                   {panCardValidationMessage}
                                 </div>
+                                <div className=" text-slate-400 text-sm flex justify-end">
+                                  {panCardValidation}
+                                </div>
                               </div>
                             ) : null}
                             {addressValue == "Passport" ? (
-                              <div>
-                                <div className="pt-3 text-slate-400 text-sm text-right">
-                                  {passportValidation}
-                                </div>
+                              <div className="flex pt-2">
                                 <div
                                   className={
                                     passportValidationMessage ==
                                       "Valid Passport Format"
-                                      ? "text-green-600 text-sm text"
-                                      : "text-red-400 text-sm text"
+                                      ? "text-green-600 flex-1 text-sm text"
+                                      : "text-red-400 flex-1 text-sm text"
                                   }
                                 >
                                   {passportValidationMessage}
                                 </div>
+                                <div className="flex justify-end text-slate-400 text-sm">
+                                  {passportValidation}
+                                </div>
                               </div>
                             ) : null}
                             {addressValue == "Ration Card" ? (
-                              <div>
-                                <div className="pt-3 text-slate-400 text-sm text-right">
-                                  {rationCardValidation}
-                                </div>
+                              <div className="flex pt-2">
                                 <div
                                   className={
                                     rationCardMessage == "Valid Ration Card Format"
-                                      ? "text-green-600 text-sm text"
-                                      : "text-red-400 text-sm text"
+                                      ? "text-green-600 flex-1 text-sm text"
+                                      : "text-red-400 flex-1 text-sm text"
                                   }
                                 >
                                   {rationCardMessage}
+                                </div>
+                                <div className="flex justify-end text-slate-400 text-sm">
+                                  {rationCardValidation}
                                 </div>
                               </div>
                             ) : null}
@@ -6849,7 +6850,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     role="alert"
                                     className="text-red-500 text-xs pt-1"
                                   >
-                                    Address As Per Passport Number is required
+                                    Address is required
                                   </p>
                                 )}
                             </div>
@@ -7381,7 +7382,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <option hidden >SELECT</option>
                             <option value="Unknown" style={{ marginLeft: "20px" }}>Unknown</option>
                             <option value="A+" style={{ marginLeft: "20px" }}>A+</option>
-                            <option value="A" style={{ marginLeft: "20px" }}>A</option>
+                            <option value="A" style={{ marginLeft: "20px" }}>A-</option>
                             <option value="B+" style={{ marginLeft: "20px" }}>B+</option>
                             <option value="B" style={{ marginLeft: "20px" }}>B-</option>
                             <option value="AB+" style={{ marginLeft: "20px" }}>AB+</option>
