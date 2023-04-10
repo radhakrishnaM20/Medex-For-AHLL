@@ -350,8 +350,9 @@ const BillTotal = ({
           (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
           (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
           tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.status === LineItemStatus.CANCEL_REQUESTED
-              ? Number(accumulator) + Number(item?.netValue)
+            return item?.status === LineItemStatus.CANCEL_REQUESTED 
+            || (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
+              ? Number(accumulator) + (Number(item?.netValue) -(item?.sponsorshipAmount?  Number(item?.sponsorshipAmount):0))
               : Number(accumulator) + Number(0);
           }, 0) <
           0
@@ -366,19 +367,21 @@ const BillTotal = ({
               : 0) -
             (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
             tableItemData?.reduce(function (accumulator: any, item: any) {
-              return item?.status === LineItemStatus.CANCEL_REQUESTED
-                ? Number(accumulator) + (Number(item?.totalAfterDiscount) -(item?.sponsorshipAmount?  Number(item?.sponsorshipAmount):0))
+              return item?.status === LineItemStatus.CANCEL_REQUESTED || (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
+                ? Number(accumulator) + (Number(item?.netValue) -(item?.sponsorshipAmount?  Number(item?.sponsorshipAmount):0))
                 : Number(accumulator) + Number(0);
             }, 0)
           )
           : 0;
+
+          console.log(localTotalRefundableAmount,'localTotalRefundableAmount for patient')
 
           if(apiSchemaData?.employerToPay){
             localRefundToSponsor =  apiSchemaData?.totalAmount -
             (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
             (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
             tableItemData?.reduce(function (accumulator: any, item: any) {
-              return item?.status === LineItemStatus.CANCEL_REQUESTED
+              return item?.status === LineItemStatus.CANCEL_REQUESTED || (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
                 ? Number(accumulator) + Number(item?.netValue)
                 : Number(accumulator) + Number(0);
             }, 0) <
@@ -394,7 +397,7 @@ const BillTotal = ({
                 : 0) -
               (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
               tableItemData?.reduce(function (accumulator: any, item: any) {
-                return item?.status === LineItemStatus.CANCEL_REQUESTED
+                return item?.status === LineItemStatus.CANCEL_REQUESTED || (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
                   ? Number(accumulator) + (Number(item?.sponsorshipAmount) )
                   : Number(accumulator) + Number(0);
               }, 0)
