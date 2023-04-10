@@ -82,6 +82,7 @@ function ActionCentre({
     apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     apiBody.reportDocuments = uploadedDocuments;
     apiBody.reportImages = uploadedImage
+
     console.log(apiBody, `apiBodypost11`);
 
     const postData = await radiologyService
@@ -313,12 +314,14 @@ function ActionCentre({
             <div>
               <div className=" col-span-3 w-full ml-4  items-center flex justify-between sm:grid-cols-3">
                 {console.log("Apidddd", apiBody)}
+               
                 <Combobox
                   className=" w-80 "
                   as="div"
                   defaultValue={apiBody?.conductedInfo?.conductedByName}
                   value={apiBody?.conductedInfo?.conductedByName}
                   onChange={(item) => doctorHandler(item)}
+                  
                 >
                   <div className="w-100 relative sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
                     <Combobox.Input
