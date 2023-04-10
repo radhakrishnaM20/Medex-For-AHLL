@@ -363,6 +363,18 @@ function WordCount(str : any) {
 
 console.log(WordCount('ortho_this_medicine'),"ortho_this_medicine");
 
+
+// let arr: any = document.getElementsByClassName('filename');
+// for(var i = 0; i < arr.length; i++) {
+//   arr[i].innerHTML = arr[i].innerHTML.replace(/_/g, '_<wbr/>');
+// }
+
+const underscoreWordBreak = (e : any) => {
+let item = e.replaceAll("_"," ");
+console.log(item, "ncjdcbcbbsu")
+return item
+}
+
   return (
     <>
       <div className=" pl-3 pr-3 bg-onPrimary">
@@ -637,8 +649,9 @@ console.log(WordCount('ortho_this_medicine'),"ortho_this_medicine");
                           ?.departmentName ||
                         "--"}
                     </td>
-                  <td className="pl-1 lowercase pt-2 text-xs break-words  text-center font-serif">
-                      {item?.itemName ? item?.itemName : "--"}
+                  <td className="pl-1 lowercase pt-2 text-xs break-words text-ellipsis  text-center font-serif">
+                      {/* {item?.itemName ? (item?.itemName): "--"} */}
+                     {item?.itemName ? underscoreWordBreak(item?.itemName) : "--"}
                     </td>
                     <td className="pl-1 text-xs break-words text-center font-serif">
                       {item?.group?.sacNumber ? item?.group?.sacNumber : "--"}
