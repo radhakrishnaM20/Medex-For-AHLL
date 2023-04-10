@@ -131,7 +131,7 @@ const BillActionCenter = ({
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [showPrintInvoice, setPrintInvoice] = useState(true);
   const [openCancelRemarks, setOpenCancelRemarks] = useState(false);
-  const [reason, setReason] = useState(null);
+  const [reason, setReason] = useState('');
   const [printEstimateStatus, setPrintEstimateStatus] = useState(false);
   const [creditNote, setCreditNote] = useState<any>([]);
   const [printEstimateRoutingStatus, setPrintEstimateRoutingStatus] =
@@ -357,10 +357,67 @@ const BillActionCenter = ({
 
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
 
+  const cancelOrderWithoutApproval=async()=>{
+
+    console.log(dueAmountForEmail,refundableAmountForEmail,reason,'calling cancel fuctioin ')
+    let tempApiData=apiSchemaData
+    let changeLog=apiSchemaData.changelog
+    if(Math.round(dueAmountForEmail) ==0 ){
+        tempApiData.status=MedexOrderStatus.CLOSED
+        let changeLogForClosed={
+          emailId:loggedInUser?.email,
+          status:MedexOrderStatus.CLOSED,
+          updatedAt:moment(new Date()).unix(),
+          updatedBy:loggedInUser?.resourceId
+        }
+    }
+
+    const tempTableItemData= tableItemData?.map((item:any)=>{
+      if(item.status==LineItemStatus.CANCEL_REQUESTED){
+        item.status=LineItemStatus.CANCELLED
+      }
+      return item
+    })
+
+    let cancelInfo = {
+      cancelledAt: moment(new Date()).unix(),
+      cancelledBy: "",
+      cancelReason: reason?reason:"",
+      description: "",
+    };
+
+    tempApiData.cancelInfo = cancelInfo;
+
+    tempApiData.lineItems=tempTableItemData;
+    setTableItemData(tempTableItemData)
+    setApiSchemaData(tempApiData)
+
+
+    console.log(tempApiData,'api data passing to create order')
+
+    await ordersService.createOrdersData(tempApiData).then((res)=>{
+      if(res?.data?.status == "Success"){
+        setTitleDatavalue("Updated Successfully");
+        setOpen(true);
+        setOpenCancelRemarks(false)
+        setHideCancel(false)
+        setPrintInvoicePdf(true)
+        setReason('')
+      }
+    })
+
+    
+  }
+
   const cancelPackage = async (e: any) => {
+    console.log(refundableAmountForEmail,'refundableAmountForEmail in cancel package')
+    if(refundableAmountForEmail<=0){
+      cancelOrderWithoutApproval()
+      return
+    }
     if (reason === "" || reason === null) {
-      setTitleDatavalue("Please enter reason");
-      setOpen(true);
+        setTitleDatavalue("Updated Successfully");
+        setOpen(true);
       return;
     }
     ApiData.status = MedexOrderStatus.CANCELLATION_IN_PROGRESS;
