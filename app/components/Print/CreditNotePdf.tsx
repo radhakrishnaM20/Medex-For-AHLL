@@ -296,6 +296,12 @@ const CreditNotePdf = ({
     return Number(n) === n && n % 1 !== 0;
 }
 
+const underscoreWordBreak = (e : any) => {
+  let item = e.replaceAll("_"," ");
+  console.log(item, "ncjdcbcbbsu")
+  return item
+  }
+
 
   const classNameForPrint = "text-center text-xs font-serif";
   const classNameForDownload = "text-left pr-10 text-xs font-serif";
@@ -503,7 +509,7 @@ const CreditNotePdf = ({
                     <td
                        className="text-left w-40 break-words font-serif  text-xs"
                     >
-                      {item?.itemName ? item?.itemName : "--"}
+                      {item?.itemName ? underscoreWordBreak(item?.itemName) : "--"}
                     </td>
                     <td
                        className="text-right font-serif  text-xs"
@@ -601,7 +607,7 @@ const CreditNotePdf = ({
                     <td
                        className="text-left w-40 break-words font-serif  text-xs"
                     >
-                      {item?.itemName ? item?.itemName : "--"}
+                      {item?.itemName ? underscoreWordBreak(item?.itemName) : "--"}
                     </td>
                     <td
                        className="text-right font-serif  text-xs"

@@ -7381,7 +7381,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             <option hidden >SELECT</option>
                             <option value="Unknown" style={{ marginLeft: "20px" }}>Unknown</option>
                             <option value="A+" style={{ marginLeft: "20px" }}>A+</option>
-                            <option value="A" style={{ marginLeft: "20px" }}>A</option>
+                            <option value="A" style={{ marginLeft: "20px" }}>A-</option>
                             <option value="B+" style={{ marginLeft: "20px" }}>B+</option>
                             <option value="B" style={{ marginLeft: "20px" }}>B-</option>
                             <option value="AB+" style={{ marginLeft: "20px" }}>AB+</option>
