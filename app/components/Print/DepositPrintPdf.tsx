@@ -256,14 +256,13 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
                       : "--"}
                   </div>
                   <div className="text-xs  font-serif">
-                    {getAgeFromEpoch(
-                      dateNew(patientDepositData?.customerInfo?.dobInEpoch)
-                    )
-                      ? getAgeFromEpoch(
-                          dateNew(patientDepositData?.customerInfo?.dobInEpoch)
-                        )
-                      : "--"}{" "}
-                    /{" "}
+                     {
+                      (patientDepositData?.customerInfo?.age)
+                      ? patientDepositData?.customerInfo?.age 
+                      :getAgeFromEpoch(
+                        dateNew(patientDepositData?.customerInfo?.dobInEpoch)
+                      )||  "--"}{" "}
+                    /{" "} 
                     {patientDepositData?.customerInfo?.gender
                       ? patientDepositData?.customerInfo?.gender
                       : "--"}{" "}
@@ -273,10 +272,11 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
                       ? patientDepositData?.customerInfo?.phone
                       : "--"}
                   </div>
+                  {console.log(patientDepositData?.customerInfo?.address,"patientDepositData?.customerInfo?.")}
                   <div className="text-xs  font-serif">
                     {" "}
-                    {patientDepositData?.customerInfo?.address[0]?.address
-                      ? patientDepositData?.customerInfo?.address[0]?.address
+                    {patientDepositData?.customerInfo?.address?.[0]
+                      ? patientDepositData?.customerInfo?.address?.[0]
                       : "--"}
                   </div>
                   <div className="text-xs  font-serif">
