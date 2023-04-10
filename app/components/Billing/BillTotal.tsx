@@ -743,10 +743,10 @@ const BillTotal = ({
         let tempRefundAfterPostBill=(localTotalPaidAmount ) - (localTotalPaidAmount-  (localTotalPaidAmount* apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)) 
           console.log(localTotalPaidAmount,tempRefundAfterPostBill,registrationFeeAmount,'localTotalPaidAmount in post bill')
 
-       if(totalRefundedAmount>0){
-        let amountPaidAfterRefunded=localTotalPaidAmount-localTotalRefundedAmount
-        tempRefundAfterPostBill=(amountPaidAfterRefunded ) - (amountPaidAfterRefunded-  (amountPaidAfterRefunded* apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)) 
-       }
+      //  if(totalRefundedAmount>0){
+      //   let amountPaidAfterRefunded=localTotalPaidAmount-localTotalRefundedAmount
+      //   tempRefundAfterPostBill=(amountPaidAfterRefunded ) - (amountPaidAfterRefunded-  (amountPaidAfterRefunded* apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)) 
+      //  }
 
        console.log(totalRefundedAmount,tempPassLocalPaidAmount,'totalRefundedAmount,tempPassLocalPaidAmount')
 

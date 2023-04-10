@@ -168,8 +168,8 @@ export const isFloat=(number:any)=>{
 
 export  const returnNumberInDecimal=(number:any)=>{
     if(isFloat(number)){
-      return number.toFixed(2)
+      return Number(number.toFixed(2))
     }else{
-      return number+'.00'
+      return Number(number+'.00')
     }
 }
