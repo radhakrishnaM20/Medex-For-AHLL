@@ -3238,9 +3238,7 @@ const BillActionCenter = ({
 
         ) : null
     } */}
-
                 {(ApiData?.status === MedexOrderStatus.CLOSED &&
-                  !hideBillActions &&
                   ApiData?.payments) ||
                   (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
                     ApiData.status == MedexOrderStatus.CLOSED) ? (
@@ -3283,6 +3281,7 @@ const BillActionCenter = ({
         </button>
       </div>
     ) : null} */}
+    {console.log(ApiData?.cancelInfo?.cancelReason,'ApiData?.cancelInfo?.cancelReason')}
 
                 {hidecancel &&
                   (ApiData?.status === MedexOrderStatus.CLOSED ||
@@ -3290,10 +3289,7 @@ const BillActionCenter = ({
                   <button
                     type="submit"
                     onClick={(e) => ReviewButtonHandler()}
-                    className={
-                      ApiData?.cancelInfo?.cancelReason == 0
-                        ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
-                        : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                    className={ "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                     }
                   >
                     Review
