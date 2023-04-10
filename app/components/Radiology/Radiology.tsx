@@ -62,8 +62,8 @@ console.log(isComplete,apiBody?.status,`isComplete1212`)
         apiBody.conductedInfo.conductedByName = res?.conductedInfo?.conductedByName ? res?.conductedInfo?.conductedByName : ""
         apiBody.conductedInfo.conductedById = res?.conductedInfo?.doctorId ? res?.conductedInfo?.doctorId : ""
         apiBody.conductedInfo.conductedAt = res?.conductedInfo?.conductedAt ? res?.conductedInfo?.conductedAt : ""
-        setIsValidated(apiBody?.status === "Validated" || apiBody?.status === "Completed" ? true : false)
-        setIsComplete(apiBody?.status === "Completed" ? true : false)
+        setIsValidated(apiBody?.status === MedexDiagnosisStatus.VALIDATED || apiBody?.status === MedexDiagnosisStatus.COMPLETE ? true : false)
+        setIsComplete(apiBody?.status === MedexDiagnosisStatus.COMPLETE ? true : false)
         setApiBody(apiBody)
       }
     });
@@ -79,11 +79,11 @@ console.log(isComplete,apiBody?.status,`isComplete1212`)
   };
 
   const changeStatus = (e: any) => { 
-    if (e === "Complete"){
+    if (e === MedexDiagnosisStatus.COMPLETE){
       setIsComplete(true)
       setIsValidated(true)
     }
-    else if (e === "Validated"){
+    else if (e === MedexDiagnosisStatus.VALIDATED){
       setIsComplete(false)
       setIsValidated(true)
     }

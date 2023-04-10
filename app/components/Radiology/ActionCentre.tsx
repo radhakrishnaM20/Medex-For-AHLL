@@ -11,6 +11,9 @@ import radiologyService from "../../services/radiology.service";
 import { useAppSelector } from "../../redux/hooks";
 import router from "next/router";
 import { toast } from "react-toastify";
+import { MedexDiagnosisStatus } from "../../models/MedexOrder";
+
+
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
@@ -18,7 +21,7 @@ function classNames(...classes: (string | boolean)[]) {
 function ActionCentre({
   radiologyData,
   apiBody,
-  setApiBody,
+  setApiBody, 
   changeStatus,
   isComplete,
   setIsComplete,
@@ -107,24 +110,24 @@ function ActionCentre({
   };
 
   const reportStatusHandler = (event) => {
-    if (event.target.value === "completed"  && event.target.checked === true) {
+    if (event.target.value === MedexDiagnosisStatus.COMPLETE  && event.target.checked === true) {
       setIsComplete(!isComplete);
       setIsValidated(!isValidated);
-      changeStatus("Complete");
+      changeStatus(MedexDiagnosisStatus.COMPLETE);
       // apiBody.status = "Completed"
       // setApiBody(apiBody)}
     }
     else 
-    if (event.target.value === "completed" && apiBody?.status === "Completed" && event.target.checked === false) {
-    changeStatus("Validated");
+    if (event.target.value === MedexDiagnosisStatus.COMPLETE && apiBody?.status === MedexDiagnosisStatus.COMPLETE && event.target.checked === false) {
+    changeStatus(MedexDiagnosisStatus.VALIDATED);
 
       // apiBody.status = "Completed"
       // setApiBody(apiBody)
     }
     
     
-    else if (event.target.value === "validate") {
-      changeStatus("Validated");
+    else if (event.target.value === MedexDiagnosisStatus.VALIDATED) {
+      changeStatus(MedexDiagnosisStatus.VALIDATED);
       setIsValidated(!isValidated);
       // apiBody.status = "Validated"
       // setApiBody(apiBody)
@@ -268,7 +271,7 @@ function ActionCentre({
               <input
                 type="checkbox"
                 className="mr-1"
-                value="completed"
+                value={MedexDiagnosisStatus.COMPLETE}
                 defaultChecked={isComplete}
                 checked={isComplete}
                 onClick={(e: any) => reportStatusHandler(e)}
@@ -279,7 +282,7 @@ function ActionCentre({
               <input
                 type="checkbox"
                 className="mr-1"
-                value="validate"
+                value={MedexDiagnosisStatus.Validate}
                 disabled={isComplete}
                 defaultChecked={isValidated}
                 checked={isValidated}
