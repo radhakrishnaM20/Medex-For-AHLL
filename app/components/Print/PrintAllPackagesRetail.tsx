@@ -196,18 +196,18 @@ const PrintAllPackagesRetail = () => {
                 <div>
                   {ordersData?.lineItems?.map((item: any, index: number) => (
                     <>
-                      <div className="flex">
+                    {item?.inclusions?.length ? <div className="flex">
                         <div className="font-serif font-semibold text-xs">
                           Package Name :
                         </div>
                         <div className="text-xs capitalize font-serif">
-                          {item?.itemName ? item?.itemName : "--"}
+                          {item?.itemName ? item?.itemName : ""}
                         </div>
-                      </div>
+                      </div> : ""}
                     </>
                   ))}
                 </div>
-                <div>
+                {/* <div>
                   {ordersData?.lineItems?.map((item: any, index: number) => (
                     <div key={index}>
                       {item?.inclusions?.length == 0
@@ -215,7 +215,7 @@ const PrintAllPackagesRetail = () => {
                         : ""}
                     </div>
                   ))}
-                </div>
+                </div> */}
               </div>
             </div>
             <div>
@@ -267,15 +267,6 @@ const PrintAllPackagesRetail = () => {
           </div>
           {ordersData?.lineItems?.map((item: any, index: number) => (
             <div key={index}>
-              {/* <div className="flex -mt-4 mb-2">
-                <div className="font-serif font-semibold text-xs">
-                  Package Name :
-                </div>
-                <div className="text-xs capitalize font-serif">
-                  {item?.itemName ? item?.itemName : "--"}
-                </div>
-              </div> */}
-
               {item?.inclusions?.length ? (
                 <table className="w-full">
                   <thead className="p-4 border-t-2 border-b-2 border-gray-800">

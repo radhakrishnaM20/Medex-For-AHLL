@@ -1210,7 +1210,7 @@ const BillActionCenter = ({
           DiscountType.PERCENTAGE &&
           Number(lineItemsData?.discountInfo?.discount) > 0
         ) {
-          let tempDiscountInRupees=(lineItemsData?.netValue *
+          let tempDiscountInRupees=((lineItemsData?.price * lineItemsData?.quantity) *
             Number(lineItemsData?.discountInfo?.discount)) /
           100;
           lineItemsData.discountInRupees =returnNumberInDecimal(Number(tempDiscountInRupees))

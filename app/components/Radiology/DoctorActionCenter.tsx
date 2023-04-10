@@ -11,6 +11,10 @@ import radiologyService from "../../services/radiology.service";
 import { useAppSelector } from "../../redux/hooks";
 import router from "next/router";
 import { toast } from "react-toastify";
+import {
+  MedexDiagnosisStatus,
+  medexDiagnosisStatusDisplayName,
+} from "../../models/MedexOrder";
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
@@ -69,6 +73,12 @@ function DoctorActionCenter({
   const postDiagnosisData = async () => {
     console.log(apiBody, `apiBodypost`);
     apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    apiBody.status = radiologyData?.status;
+    apiBody.conductedInfo.conductedByName = radiologyData?.doctorName;
+    apiBody.conductedInfo.conductedById = radiologyData?.doctorId;
+    apiBody.conductedInfo.conductedAt = moment().unix();
+  
+    
     const postData = await radiologyService
       .updateDiagnosisItems(apiBody)
       .then((response: any) => {
@@ -164,7 +174,10 @@ function DoctorActionCenter({
       <div>
         <div className="flex justify-between">
           <div className="flex mb-4 ">
-            <div className="px-4">
+            <div className=" flex px-4">
+              {radiologyData?.status == "Completed" ?
+              null :
+              <div>
               <button
                 onClick={postDiagnosisData}
                 className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
@@ -174,25 +187,34 @@ function DoctorActionCenter({
               <button className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded">
                 Save & Print
               </button>
+              </div>
+            }
+            
+            
 
              
            {radiologyData?.status == "Completed" ? 
+           <div>
              <button
              className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
              onClick={() => revertSignOffUpdate()}
            >
              Revert Sign Off
            </button> 
+           </div>
            : null
            }
               
               {radiologyData?.status == "Complete" ? 
+              <div>
+                
               <button
               className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
               onClick={() => signOffUpdate()}
             >
               Sign Off
             </button>
+            </div>
              : null
             }
             </div>
