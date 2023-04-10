@@ -65,17 +65,46 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       setAlertMessageStatus(true)
       return
     }
+
+    let tempApiSchemaData=ApischemaData
+
+
+    let refundableAmount=0
+    tempApiSchemaData.postBillDiscount={
+      discountInfo:{
+          discountType:applyingDiscountInfo.discountType,
+          discountValue:applyingDiscountInfo.discountValue
+      },
+      planName:'Post Bill Discount',
+      isApprovalRequired:true,
+      discountStatus:DiscountStatus.pending,
+      refundOnPostBill:refundableAmount
+  }
+
+  
+
+    if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE){
+      console.log('coming in post bill if')
+      let tempPassLocalPaidAmount=ApischemaData?.payments?.reduce((total:any, item:any) => total + (item.paymentAmount/100), 0) || 0;
+
+      let isAnyItemCancelled=false
+
+      tableItemData?.map((item:any)=>{
+        if(item.status=='cancelled'){
+        isAnyItemCancelled=true
+        tempPassLocalPaidAmount=tempPassLocalPaidAmount-item.totalAfterDiscount
+      }})
+
+      refundableAmount=tempPassLocalPaidAmount*tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100
+      tempApiSchemaData.postBillDiscount.refundOnPostBill=refundableAmount
+
+    }else if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.RUPEE){
+      refundableAmount=tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+      tempApiSchemaData.postBillDiscount.refundOnPostBill=refundableAmount
+    }
       
-     let tempApiSchemaData={...ApischemaData}
-        tempApiSchemaData.postBillDiscount={
-            discountInfo:{
-                discountType:applyingDiscountInfo.discountType,
-                discountValue:applyingDiscountInfo.discountValue
-            },
-            planName:'Post Bill Discount',
-            isApprovalRequired:true,
-            discountStatus:DiscountStatus.pending
-        }
+
+   
         
         console.log(tempApiSchemaData,'temp discount info in special')
         updateOpenOrder(tempApiSchemaData)
@@ -161,13 +190,14 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
     if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE){
 
-      let tempPassLocalPaidAmount=tempApiSchemaData?.totalAfterDiscount
+      let tempPassLocalPaidAmount=ApischemaData?.payments?.reduce((total:any, item:any) => total + (item.paymentAmount/100), 0) || 0;
+
       let isAnyItemCancelled=false
 
       tableItemData?.map((item:any)=>{
         if(item.status=='cancelled'){
         isAnyItemCancelled=true
-        tempPassLocalPaidAmount=tempPassLocalPaidAmount-item.netValue
+        tempPassLocalPaidAmount=tempPassLocalPaidAmount-item.totalAfterDiscount
       }})
 
       console.log(tempPassLocalPaidAmount,'tempPassLocalPaidAmount in email')
@@ -178,6 +208,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     }else if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.RUPEE){
       // refundableAmount=tempApiSchemaData?.totalAfterDiscount-tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
       refundableAmount=tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+      
     }
 
     const source = `<!DOCTYPE html>
