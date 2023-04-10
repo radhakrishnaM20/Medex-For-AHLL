@@ -259,7 +259,8 @@ function TestInfo({
                       onChange={(e) => changeStatus(e.target.value)}
                     >
                       <option value={apiBody?.status} hidden>
-                        {apiBody?.status}
+                        {apiBody?.status ? apiBody?.status  : radiologyData?.status }
+                        
                       </option>
                       {conductionStatus?.map((status: any) => (
                         <option value={status}>
