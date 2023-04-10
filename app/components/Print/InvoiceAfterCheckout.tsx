@@ -330,12 +330,22 @@ const caclculateCGSTAmt=(item:any)=>{
     <>
       <div className="m-2 pl-3 bg-onPrimary">
       <div>
-          <button
-            onClick={() => routeBack()}
-            className="inline-flex items-center mx-2 px-2 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          <button onClick={() => routeBack()}>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+            className="w-6 h-6"
           >
-            Go to Dashboard
-          </button>
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"
+            />
+          </svg>
+        </button>
         </div>
         <div className="flex justify-between">
           <img
