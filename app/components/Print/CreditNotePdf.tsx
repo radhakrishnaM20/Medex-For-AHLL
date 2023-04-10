@@ -28,7 +28,7 @@ const CreditNotePdf = ({
 }: any) => {
   const [creditNote, setCreditNote] = useState<any>();
   const [loading, setLoading] = useState(false);
-  const { orderId, authToken }: any = useRouter().query;
+  const { orderId, authToken, creditNoteDownload }: any = useRouter().query;
   const router = useRouter();
   const [crNoteId, setCrNoteId] = useState(creditNoteID);
   //const creditNoteId  = router.query?.creditNoteId;
@@ -52,26 +52,54 @@ const CreditNotePdf = ({
    //{ orderId, paymentId, authToken, facilityId }: any = useRouter().query;
 
   useEffect(() => {
-    // let tempLineItems: any = [];
-    // const orderData =  getOrdersByOrderId(
-    //   orderId,
-    //   loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    // );
-    // tempLineItems = orderData?.order?.lineItems;
 
-    const data = creditNoteService
-      .getCreditNoteByCreditNoteId(
-        creditNoteID ? creditNoteID : creditNoteIdDup,
-        authToken
-      )
-      .then((response) => {
-        console.log(response, creditNoteID, "response for credit not id asdf");
-        setCreditNote(response?.data?.CreditNote);
-      })
+    (async () => {
+      if(creditNoteDownload){
+        const data = creditNoteService
+        .getCreditNoteByCreditNoteId(
+          creditNoteID ? creditNoteID : creditNoteIdDup,
+          authToken
+        )
+        .then((response) => {
+          console.log(response, creditNoteID, "response for credit not id asdf");
+          setCreditNote(response?.data?.CreditNote);
 
-      .catch((err) => {
-        console.log(err);
-      });
+          let date = response?.data?.CreditNote?.createdAt;
+
+          var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+          let unixData = new Date(dateString).setMinutes((new Date(dateString).getMinutes())+ 330);
+
+          setCreditNote((creditNote: any) => ({...creditNote, createdAt: new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330) }));
+
+        })
+  
+        .catch((err) => {
+          console.log(err);
+        });
+      }
+      else{
+        const data = creditNoteService
+        .getCreditNoteByCreditNoteId(
+          creditNoteID ? creditNoteID : creditNoteIdDup,
+          authToken
+        )
+        .then((response) => {
+          console.log(response, creditNoteID, "response for credit not id asdf");
+          setCreditNote(response?.data?.CreditNote);
+
+          let date = response?.data?.CreditNote?.createdAt;
+
+          var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+          let unixData = new Date(dateString);
+
+          setCreditNote((creditNote: any) => ({...creditNote, createdAt: new Date(dateString) }));
+        })
+  
+        .catch((err) => {
+          console.log(err);
+        });
+      }
+     
 
     const res = ordersService
       .getOrderByOrderId(
@@ -108,7 +136,10 @@ const CreditNotePdf = ({
     {
       downloadCreditNote === true ? sendWindowUrl() : null;
     }
-  }, [downloadCreditNote, open, selectedCreditNoteItemId]);
+    })();
+
+    
+  }, [downloadCreditNote, open, creditNoteDownload, selectedCreditNoteItemId]);
 
   console.log(creditNote, "gvgfvgss");
   console.log(creditNoteID, "isThisCreditNoteComing");
@@ -120,7 +151,7 @@ const CreditNotePdf = ({
       process.env.NEXT_PUBLIC_AUTH0_ORIGIN
     }/print/creditNotePdf?orderId=${
       orderId ? orderId : creditNoteID
-    }&creditNoteId=${creditNoteID}&authToken=${exchangeToken}`;
+    }&creditNoteId=${creditNoteID}&authToken=${exchangeToken}&creditNoteDownload=true`;
 
     // let windowUrl = 'https://ahll.play.medeintegra.app' + `/print/creditNotePdf?orderId=${
     //      orderId ? orderId : creditNoteID
@@ -387,11 +418,12 @@ const CreditNotePdf = ({
                     : "--"}
                 </div>
                 <div className="text-xs font-serif">
-                  {dateNew(creditNote?.createdAt)
+                  {/* {dateNew(creditNote?.createdAt)
                     ? moment
                         .unix(creditNote?.createdAt)
                         .format(" MMM Do, YYYY, h:mm A")
-                    : "--"}
+                    : "--"} */}
+                    {moment(creditNote?.createdAt).format('lll')}
                 </div>
                 <div className="text-xs font-serif">
                   {" "}
@@ -476,7 +508,7 @@ const CreditNotePdf = ({
                     <td
                        className="text-right font-serif  text-xs"
                     >
-                      {isFloat(item?.unitPrice) ? Math.floor(item?.unitPrice) : item?.unitPrice + ".00" || "0.00"}
+                      {isFloat(item?.unitPrice) ? (item?.unitPrice).toFixed(2) : item?.unitPrice + ".00" || "0.00"}
                     </td>
                     <td
                        className="text-right font-serif  text-xs"
@@ -486,31 +518,31 @@ const CreditNotePdf = ({
                     <td
                        className="text-right font-serif  text-xs"
                     >
-                      {isFloat(item?.price) ? Math.floor(item?.price) : item?.price + ".00" || "0.00"}
+                      {isFloat(item?.price) ? (item?.price).toFixed(2) : item?.price + ".00" || "0.00"}
                     </td>
                     {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null :(
                     <td className="text-right pl-2 pt-3 text-xs font-serif">
-                        {isFloat(item?.price - item?.priceAfterDiscount) ? Math.round(item?.price - item?.priceAfterDiscount) : ((item?.price - item?.priceAfterDiscount) > 0 ?  (item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
+                        {isFloat(item?.price - item?.priceAfterDiscount) ? (item?.price - item?.priceAfterDiscount).toFixed(2) : ((item?.price - item?.priceAfterDiscount) > 0 ?  (item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
                     </td>
                       )}
                     {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
                         <td className="text-right pl-2  pt-3 text-xs font-serif">
-                        {isFloat(item?.sponsorshipAmount) ? Math.floor(item?.sponsorshipAmount) : (item?.sponsorshipAmount) + ".00" || "0.00"}<span>({item?.sponsorshipInfo?.sponsorship}%)</span>
+                        {isFloat(item?.sponsorshipAmount) ? (item?.sponsorshipAmount).toFixed(2) : (item?.sponsorshipAmount) + ".00" || "0.00"}<span>({item?.sponsorshipInfo?.sponsorship}%)</span>
                         </td> 
                       ): null
                       }
                     <td
                        className="text-right font-serif  text-xs"
                     >
-                      {isFloat(item?.taxAmount) ? Math.floor(item?.taxAmount) : item?.taxAmount + ".00" || "0.00"}
+                      {isFloat(item?.taxAmount) ? (item?.taxAmount).toFixed(2) : item?.taxAmount + ".00" || "0.00"}
                     </td>
                     <td
                       className="text-right font-serif  text-xs"
                     >
                       {isFloat(item?.totalAfterDiscount)
-                        ? Math.floor(item?.totalAfterDiscount)
+                        ? (item?.totalAfterDiscount).toFixed(2)
                         : item?.totalAfterDiscount + ".00" || "0.00"}
                     </td>
                   </tr>
@@ -574,7 +606,7 @@ const CreditNotePdf = ({
                     <td
                        className="text-right font-serif  text-xs"
                     >
-                      {isFloat(item?.unitPrice) ? Math.floor(item?.unitPrice) :item?.unitPrice + '.00' || "0.00"}
+                      {isFloat(item?.unitPrice) ? (item?.unitPrice).toFixed(2) :item?.unitPrice + '.00' || "0.00"}
                     </td>
                     <td
                        className="text-right font-serif  text-xs"
@@ -584,31 +616,31 @@ const CreditNotePdf = ({
                     <td
                       className="text-right font-serif  text-xs"
                     >
-                      {isFloat(item?.price) ? Math.floor(item?.price) : item?.price + ".00" || "0.00"}
+                      {isFloat(item?.price) ? (item?.price).toFixed(2) : item?.price + ".00" || "0.00"}
                     </td>
                     {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null :(
                     <td className="text-right pl-2 pt-3 text-xs font-serif">
-                        {isFloat(item?.price - item?.priceAfterDiscount) ? Math.round(item?.price - item?.priceAfterDiscount) : ((item?.price - item?.priceAfterDiscount) > 0 ?  (item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
+                        {isFloat(item?.price - item?.priceAfterDiscount) ? (item?.price - item?.priceAfterDiscount).toFixed(2) : ((item?.price - item?.priceAfterDiscount) > 0 ?  (item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
                     </td>
                       )}
                     {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
                         <td className="text-right pl-2  pt-3 text-xs font-serif">
-                        {isFloat(item?.sponsorshipAmount) ? Math.floor(item?.sponsorshipAmount) : (item?.sponsorshipAmount) + ".00" || "0.00"}<span>({item?.sponsorshipInfo?.sponsorship}%)</span>
+                        {isFloat(item?.sponsorshipAmount) ? (item?.sponsorshipAmount).toFixed(2) : (item?.sponsorshipAmount) + ".00" || "0.00"}<span>({item?.sponsorshipInfo?.sponsorship}%)</span>
                         </td> 
                       ): null
                       }
                     <td
                        className="text-right font-serif  text-xs"
                     >
-                       {isFloat(item?.taxAmount) ? Math.floor(item?.taxAmount) : item?.taxAmount + ".00" || "0.00"}
+                       {isFloat(item?.taxAmount) ? (item?.taxAmount).toFixed(2) : item?.taxAmount + ".00" || "0.00"}
                     </td>
                     <td
                       className="text-right font-serif  text-xs"
                     >
                       {isFloat(item?.totalAfterDiscount)
-                        ? Math.round(item?.totalAfterDiscount)
+                        ? (item?.totalAfterDiscount).toFixed(2)
                         : item?.totalAfterDiscount + ".00" || "0.00"}
                     </td>
                   </tr>
@@ -648,7 +680,7 @@ const CreditNotePdf = ({
                 </tr>
                 <tr>
                 <td className=" text-xs font-serif ">
-                  {isFloat(creditNote?.totalAmount) ? (creditNote?.totalAmount) : creditNote?.totalAmount + ".00" || "0.00"}
+                  {isFloat(creditNote?.totalAmount) ? (creditNote?.totalAmount).toFixed(2) : creditNote?.totalAmount + ".00" || "0.00"}
                 </td>
                 </tr>
               </tbody>
@@ -679,13 +711,13 @@ const CreditNotePdf = ({
               </div>
               <div className="">
                 <div className="text-xs text-right font-serif text-gray-600 ml-2">
-                  {isFloat(ordersData?.totalAmount) ? Math.floor(ordersData?.totalAmount) : ordersData?.totalAmount + ".00" || "0.00"}
+                  {isFloat(ordersData?.totalAmount) ? (ordersData?.totalAmount).toFixed(2) : ordersData?.totalAmount + ".00" || "0.00"}
                 </div>
                 <div className="text-xs text-right font-serif text-gray-600 ml-2">
-                  {isFloat(ordersData?.totalAfterDiscount)? Math.floor(ordersData?.totalAfterDiscount) : ordersData?.totalAfterDiscount+ ".00" || "0.00"}
+                  {isFloat(ordersData?.totalAfterDiscount)? (ordersData?.totalAfterDiscount).toFixed(2) : ordersData?.totalAfterDiscount+ ".00" || "0.00"}
                 </div>
                 <div className="text-xs text-right font-serif text-gray-600 ml-2">
-                  {isFloat(creditNote?.creditAmount) ? Math.floor(creditNote?.creditAmount) : creditNote?.creditAmount + ".00" ||  "0.00"}
+                  {isFloat(creditNote?.creditAmount) ? (creditNote?.creditAmount).toFixed(2) : creditNote?.creditAmount + ".00" ||  "0.00"}
                   {/* {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"} */}
                 </div>
               </div>
