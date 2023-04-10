@@ -55,6 +55,7 @@ import CheckoutPrint from "../Print/CheckoutPrint";
 import GenericDocUpload from "./GenericDocUpload";
 import PrescribedDoctor from "./PrescribedDoctor";
 import scmService from "../../services/scm.service";
+import { returnNumberInDecimal } from "./ReUsableFunctions";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -131,12 +132,14 @@ const RetailBill = () => {
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus;
+
   const getData = async () => {
     setTableItemData([])
     setMappedItems([])
     // setApiSchemaData(apiSchemaFormat);
     apiSchemaData.lineItems = [];
     apiSchemaData.payments = [];
+    apiSchemaData.status = "";
     let amountPaid = 0;
     try {
       if (router?.query?.orderId) {
@@ -284,6 +287,7 @@ const RetailBill = () => {
             PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES
           )
         );
+        
       }
       if (router?.query?.leadId) {
         console.log(router?.query?.leadId, "lead id")
@@ -453,7 +457,7 @@ const RetailBill = () => {
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = MedexOrderType.RETAIL;
         apiSchemaFormat.status = MedexOrderStatus.NEW; //MedexOrderStatus.OPEN;
-        setApiSchemaData(apiSchemaFormat);
+        setApiSchemaData(() => apiSchemaFormat);
 
         const rateCards: any = await iamService.getPreferenceByPreferenceType(
           PREFERENCE_TYPES.RATE_CARDS
@@ -506,6 +510,14 @@ const RetailBill = () => {
           await iamService.getPreferenceByPreferenceType(
             PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES
           )
+        );
+        
+        console.log(
+          apiSchemaFormat,
+          apiSchemaData,
+          medexOrder,
+          tableItemData,
+          "apiSchemaFormat-apiSchemaData123456"
         );
       }
       if (queryId) {
@@ -687,15 +699,15 @@ const RetailBill = () => {
         apiSchemaFormat.payments = [];
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
-        apiSchemaFormat.status = "New Visit"; //MedexOrderStatus.OPEN;
+        apiSchemaFormat.status = MedexOrderStatus?.NEW //"New Visit"; //MedexOrderStatus.OPEN;
         console.log(apiSchemaFormat, 'setting api of order 2')
-        setApiSchemaData(apiSchemaFormat);
+        setApiSchemaData(() => apiSchemaFormat);
         console.log(
           apiSchemaFormat,
           apiSchemaData,
           medexOrder,
           tableItemData,
-          "apiSchemaFormat-apiSchemaData"
+          "apiSchemaFormat-apiSchemaData123"
         );
 
         setGetDiscountStatus(
@@ -711,6 +723,7 @@ const RetailBill = () => {
             PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES
           )
         );
+        
       }
       getCreditNoteByPatientId();
     } catch (error: any) {
@@ -738,30 +751,30 @@ const RetailBill = () => {
       apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount
     }
 
-    const tempTableItemData=tableItemData
+    const tempTableItemData = tableItemData
 
     // if(Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)>0){
-      tempTableItemData?.map((lineItemsData: any, idx: any) => {
-        if (
-          lineItemsData?.discountInfo?.discountType ===
-          DiscountType.PERCENTAGE &&
-          Number(lineItemsData?.discountInfo?.discount) > 0
-        ) {
-          let tempDiscountInRupees=(lineItemsData?.netValue *
-            Number(lineItemsData?.discountInfo?.discount)) /
+    tempTableItemData?.map((lineItemsData: any, idx: any) => {
+      if (
+        lineItemsData?.discountInfo?.discountType ===
+        DiscountType.PERCENTAGE &&
+        Number(lineItemsData?.discountInfo?.discount) > 0
+      ) {
+        let tempDiscountInRupees = (lineItemsData?.netValue *
+          Number(lineItemsData?.discountInfo?.discount)) /
           100;
-          lineItemsData.discountInRupees =Number(tempDiscountInRupees.toFixed(2))
-        } else if (
-          lineItemsData?.discountInfo?.discountType === DiscountType.RUPEE &&
-          Number(lineItemsData?.discountInfo?.discount) > 0
-        ) {
-          lineItemsData.discountInRupees = Number(
-            lineItemsData?.discountInfo?.discount
-          );
-        } else {
-          lineItemsData.discountInRupees = 0;
-        }
-      });
+        lineItemsData.discountInRupees =returnNumberInDecimal(Number(tempDiscountInRupees))
+      } else if (
+        lineItemsData?.discountInfo?.discountType === DiscountType.RUPEE &&
+        Number(lineItemsData?.discountInfo?.discount) > 0
+      ) {
+        lineItemsData.discountInRupees = Number(
+          lineItemsData?.discountInfo?.discount
+        );
+      } else {
+        lineItemsData.discountInRupees = 0;
+      }
+    });
     // }
     apiSchemaData.lineItems = tempTableItemData;
     setTableItemData(tempTableItemData)
@@ -795,7 +808,7 @@ const RetailBill = () => {
   };
   console.log(sendingOrderIdFortemplate, "sendingOrderIdFortemplate");
 
-  const sendingOrderIdToTemplateHandler = async (currentAuthorityApproverEmail: any, approvalsList: any, approvalHierarchyId: any,orderId:any) => {
+  const sendingOrderIdToTemplateHandler = async (currentAuthorityApproverEmail: any, approvalsList: any, approvalHierarchyId: any, orderId: any) => {
     console.log(currentAuthorityApproverEmail, 'approvalHierarchyIdForDiscount')
     console.log(approvalsList, 'approvalsList')
     console.log(approvalHierarchyId, 'approvalHierarchyId')
@@ -1025,7 +1038,7 @@ const RetailBill = () => {
         // amountDue: apiSchemaData?.customerToPay,
       },
     };
-    
+
 
     if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app") {
       data.baseUrlRoute = "approvalEmail.html"
@@ -1033,8 +1046,8 @@ const RetailBill = () => {
       data.baseUrlRoute = "approvalEmailDemo.html"
     }
 
-    if(data?.orderInfo?.lineItems?.length > 0) {
-      data?.orderInfo?.lineItems?.map((item: any, idx : any) => {
+    if (data?.orderInfo?.lineItems?.length > 0) {
+      data?.orderInfo?.lineItems?.map((item: any, idx: any) => {
         item.index = idx + 1
       })
     }
@@ -1273,30 +1286,30 @@ const RetailBill = () => {
       apiSchemaData.openInfo.openedAt = openDate;
       apiSchemaData.status = MedexOrderStatus.OPEN;
       apiSchemaData.orderType = MedexOrderType.RETAIL;
-      const tempTableItemData=tableItemData
+      const tempTableItemData = tableItemData
 
       // if(Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)>0){
-        tempTableItemData?.map((lineItemsData: any, idx: any) => {
-          if (
-            lineItemsData?.discountInfo?.discountType ===
-            DiscountType.PERCENTAGE &&
-            Number(lineItemsData?.discountInfo?.discount) > 0
-          ) {
-            let tempDiscountInRupees=(lineItemsData?.netValue *
-              Number(lineItemsData?.discountInfo?.discount)) /
+      tempTableItemData?.map((lineItemsData: any, idx: any) => {
+        if (
+          lineItemsData?.discountInfo?.discountType ===
+          DiscountType.PERCENTAGE &&
+          Number(lineItemsData?.discountInfo?.discount) > 0
+        ) {
+          let tempDiscountInRupees = (lineItemsData?.netValue *
+            Number(lineItemsData?.discountInfo?.discount)) /
             100;
-            lineItemsData.discountInRupees =Number(tempDiscountInRupees.toFixed(2))
-          } else if (
-            lineItemsData?.discountInfo?.discountType === DiscountType.RUPEE &&
-            Number(lineItemsData?.discountInfo?.discount) > 0
-          ) {
-            lineItemsData.discountInRupees = Number(
-              lineItemsData?.discountInfo?.discount
-            );
-          } else {
-            lineItemsData.discountInRupees = 0;
-          }
-        });
+          lineItemsData.discountInRupees = returnNumberInDecimal(Number(tempDiscountInRupees))
+        } else if (
+          lineItemsData?.discountInfo?.discountType === DiscountType.RUPEE &&
+          Number(lineItemsData?.discountInfo?.discount) > 0
+        ) {
+          lineItemsData.discountInRupees = Number(
+            lineItemsData?.discountInfo?.discount
+          );
+        } else {
+          lineItemsData.discountInRupees = 0;
+        }
+      });
       // }
       apiSchemaData.lineItems = tempTableItemData;
       console.log(apiSchemaData, 'setting api of order 6')
@@ -1709,7 +1722,7 @@ const RetailBill = () => {
 
   useEffect(() => {
     getData();
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, orderId,router?.query?.leadId,queryId]);
 
 
   useEffect(() => {
@@ -2608,7 +2621,7 @@ const RetailBill = () => {
 
   const getApprovalAuthorityForDiscount = async (orderId: any) => {
     if (apiSchemaData?.discountInfo?.planCategory == DiscountApplyingAs.DiscretionaryDiscount) {
-      console.log('coming in if of calling approval lsit',orderId)
+      console.log('coming in if of calling approval lsit', orderId)
       const tempAuthorityApprover = { email: authorityApproverForDiscretionary }
 
       console.log(authorityApproverForDiscretionary, 'authorityApproverForDiscretionary')
@@ -2655,7 +2668,7 @@ const RetailBill = () => {
       approvalHierarchyId = res?.data?.approvalHierarchyLog
       console.log(res?.data?.approvalHierarchyLog, "approval log creation")
     })
-    sendingOrderIdToTemplateHandler(currentAuthorityApprover.email, approvalsList, approvalHierarchyId,orderId);
+    sendingOrderIdToTemplateHandler(currentAuthorityApprover.email, approvalsList, approvalHierarchyId, orderId);
   }
 
 
@@ -2701,6 +2714,8 @@ const RetailBill = () => {
   }
 
   console.log(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue > 0, "post bil discount length")
+
+
 
   return (
     <>

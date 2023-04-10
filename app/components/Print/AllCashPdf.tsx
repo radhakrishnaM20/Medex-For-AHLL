@@ -441,12 +441,12 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
             <table className="w-full  lg:mt-4">
               <thead className="border-t-2 border-b-2 border-gray-800">
                 <tr>
-                  <th className="font-serif text-right font-semibold text-xs">#</th>
-                  <th className="font-semibold text-right text-xs font-serif">
+                  <th className="font-serif text-center font-semibold text-xs">#</th>
+                  <th className="font-semibold text-center text-xs font-serif">
                     Payment Date
                   </th>
-                  <th className="font-semibold text-right text-xs font-serif">Receipt No.</th>
-                  <th className="font-semibold text-right text-xs font-serif">
+                  <th className="font-semibold text-center text-xs font-serif">Receipt No.</th>
+                  <th className="font-semibold text-center text-xs font-serif">
                     Payment Mode
                   </th>
                   <th className="text-right font-semibold text-xs font-serif">
@@ -457,20 +457,12 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
               <tbody>
                 {cashPdfData?.payments?.map((data: any, idx: any) => (
                     <tr key={idx}>
-                      <td className={
-                      router.query.authToken
-                        ? classNameForPrint
-                        : classNameForDownload
-                    }>
+                      <td className="text-center text-xs text font-serif">
                         {idx + 1}
                       </td>
                     
                     
-                      <td className={
-                      router.query.authToken
-                        ? classNameForPrint
-                        : classNameForDownload
-                    }>
+                      <td className="text-center text-xs text font-serif">
                         {dateNew(data?.paymentDate)
                           ? moment
                               .unix(data?.paymentDate)
@@ -479,32 +471,20 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
                       </td>
                    
                     
-                      <td className={
-                      router.query.authToken
-                        ? classNameForPrint
-                        : classNameForDownload
-                    }>
+                      <td className="text-center text-xs text font-serif">
                         {data?.paymentDisplayId
                           ? data?.paymentDisplayId
                           : "--"}
                       </td>
                     
                    
-                      <td className={
-                      router.query.authToken
-                        ? classNameForPrint
-                        : classNameForDownload
-                    }>
+                      <td className="text-center text-xs text font-serif">
                         {data?.paymentMethod ? data?.paymentMethod : "--"}
                       </td>
                     
-                      <td className={
-                      router.query.authToken
-                        ? classNameForPrint
-                        : classNameForDownload
-                    }>
+                      <td className="text-right text-xs text font-serif">
                         {isFloat(data?.paymentAmount / 100)
-                          ? Math.floor( data?.paymentAmount / 100)
+                          ? ( data?.paymentAmount / 100)
                           : ( data?.paymentAmount / 100) + ".00" ||  "0.00"}
                       </td>
                     </tr>
@@ -545,23 +525,23 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
             </div>
             <div className="">
               <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                {isFloat(cashPdfData?.totalAmount) ? Math.floor(cashPdfData?.totalAmount) : (cashPdfData?.totalAmount)+  ".00" ||  "0.00"}
+                {isFloat(cashPdfData?.totalAmount) ? (cashPdfData?.totalAmount) : (cashPdfData?.totalAmount)+  ".00" ||  "0.00"}
               </div>
               <div className="text-xs text-right font-serif text-gray-600 ml-4">
                 {isFloat(
                   cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount)
-                    ? Math.floor(cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount)
+                    ? (cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount)
                     : (cashPdfData?.totalAmount - cashPdfData?.totalAfterDiscount) + ".00" || "0.00"
                 }
               </div>
               <div className="text-xs text-right font-serif text-gray-600 ml-4">
                 {isFloat(cashPdfData?.totalAfterDiscount)
-                  ? Math.floor(cashPdfData?.totalAfterDiscount)
+                  ? (cashPdfData?.totalAfterDiscount)
                   :  cashPdfData?.totalAfterDiscount + ".00" || "0.00"}
               </div>
               <div className="text-xs text-right font-serif text-gray-600 ml-4">
                 {isFloat(localTotalPaidAmount)
-                  ?Math.floor (localTotalPaidAmount)
+                  ? (localTotalPaidAmount)
                   :(localTotalPaidAmount) + ".00" ||"0.00"}
               </div>
             </div>
@@ -591,7 +571,7 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
               Received With Thanks:
               </span>
               <span className="pl-3 text-xs font-serif">
-                {inWords(localTotalPaidAmount)}
+                {inWords(Math.round(localTotalPaidAmount))}
               </span>
             </div>
             <div className="">

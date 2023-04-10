@@ -12,12 +12,14 @@ import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
 import { MedexOrderType, MedexOrderStatus } from "../../models/MedexOrder";
 import moment from "moment";
+import { async } from "rxjs";
+import { setMinutes } from "date-fns";
 // import * as moment from 'moment-timezone';
 // import { useBarcode } from 'react-barcodes';
 
 const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   const [loading, setLoading] = useState(false);
-  const { orderId, paymentId, authToken, facilityId }: any = useRouter().query;
+  const { orderId, paymentId, authToken, facilityId, invoiceDownload }: any = useRouter().query;
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -35,56 +37,89 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   let localTotalPaidAmount = 0;
 
   useEffect(() => {
-    const data = ordersService
-      .getInvoiceByOrderIdwithToken(orderId, authToken)
-      .then((response: any) => {
-        setInvoiceData({ ...response?.data?.invoice });
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+   
+    (async () => {
+      if (invoiceDownload) {
+        // alert(`${invoiceDownload}-${download}`);
+        const data = await ordersService
+          .getInvoiceByOrderIdwithToken(orderId, authToken)
+          .then((response: any) => {
+            setInvoiceData({ ...response?.data?.invoice });
+            let date = response?.data?.invoice?.createdAt;
 
-    const orderdata = ordersService
-      .getOrderByOrderId(
-        orderId,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        authToken
-      )
-      .then((response: any) => {
-        setOrdersData(response?.data?.order);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+            var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+            console.log(dateString, "date-createdAt");
+            let unixdata = new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330);
+            console.log(unixdata, moment(new Date(unixdata)).format(), "date-createdAt-1");
 
-    iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
-      .then((headerLogoPref: any) => {
-        setHeadePref(headerLogoPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+            setInvoiceData((invoiceData: any) => ({ ...invoiceData, createdAt: new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330) }));
+          })
+          .catch((err) => {
+            console.log(err);
+          });
+      } else {
+        const data = await ordersService
+          .getInvoiceByOrderIdwithToken(orderId, authToken)
+          .then((response: any) => {
+            setInvoiceData({ ...response?.data?.invoice });
+            let date = response?.data?.invoice?.createdAt;
+            var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+            console.log(dateString, "date-createdAt-2");
+            let unixdata = new Date(dateString);
+            console.log(unixdata, moment(new Date(unixdata)).format(), "date-createdAt-3");
 
-    iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
-      .then((footerContentPref: any) => {
-        setFooterContentPref(footerContentPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-    //{printInvoicePdf === true ? window.print() : null}
-    {
-      download === true ? sendWindowUrl() : null;
-    }
+            setInvoiceData((invoiceData: any) => ({ ...invoiceData, createdAt: new Date(dateString) }));
+          })
+          .catch((err) => {
+            console.log(err);
+          });
+      }
+
+
+      const orderdata = await ordersService
+        .getOrderByOrderId(
+          orderId,
+          loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          authToken
+        )
+        .then((response: any) => {
+          setOrdersData(response?.data?.order);
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+
+      await iamService
+        .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
+        .then((headerLogoPref: any) => {
+          setHeadePref(headerLogoPref);
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+
+      await iamService
+        .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
+        .then((footerContentPref: any) => {
+          setFooterContentPref(footerContentPref);
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+      //{printInvoicePdf === true ? window.print() : null}
+      {
+        download === true ? sendWindowUrl() : null;
+      }
+    })();
+
+
     //window.print()
-  }, [download, open]);
+  }, [download, invoiceDownload, open]);
 
   const sendWindowUrl = async () => {
     setLoading(true);
 
-  let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
+    let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}&invoiceDownload=true`;
 
     // let windowUrl = 'https://ahll.play.medeintegra.app' + `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
 
@@ -177,8 +212,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     str +=
       n[5] != 0
         ? (str != "" ? "and " : "") +
-          (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "only "
+        (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
+        "only "
         : "only";
     return str;
   }
@@ -250,38 +285,87 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${monthAge == -1 ? 11 : monthAge
+        }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
   };
 
-   function isFloat(n : any){
-    return Number(n) === n && n % 1 !== 0; }
-    
-    function timeStampToIst(timestamp : any) {
-      const unixTimestamp = timestamp;
+  function isFloat(n: any) {
+    return Number(n) === n && n % 1 !== 0;
+  }
 
-      // Convert Unix timestamp to Moment object
-      const momentObj = moment.unix(unixTimestamp);
+  // function timeStampToIst(timestamp: any) {
+  //   const unixTimestamp = timestamp;
 
-      // Convert Moment object to IST timezone
-      const istTimezone = momentObj.zone('Asia/Kolkata');
+  //   // Convert Unix timestamp to Moment object
+  //   const momentObj = moment.unix(unixTimestamp);
 
-      // Get the formatted date string in IST timezone
-      const formattedDate = istTimezone.format(" MMM Do, YYYY, h:mm A");
+  //   // Convert Moment object to IST timezone
+  //   const istTimezone = momentObj.zone('Asia/Kolkata');
 
-      console.log(formattedDate); // output: "2022-03-21 10:42:05"
-      return formattedDate
+  //     console.log(formattedDate); // output: "2022-03-21 10:42:05"
+  //     return formattedDate
+  //   }
+
+    const caclculateCGSTAmt=(item:any)=>{
+     
+  let taxValue=(item?.taxGroup?.taxes[
+        item?.taxGroup?.taxes.length -
+          item?.taxGroup?.taxes.length
+      ].taxPercentage /
+        100) *
+        (item?.unitPrice * item?.quantity -
+          (item?.price -
+            (item?.priceAfterDiscount
+              ? item?.priceAfterDiscount
+              : item?.price)))
+
+              console.log(isFloat(taxValue),'tax value for float',taxValue,taxValue.toFixed(2))
+              if(isFloat(taxValue)){
+                return taxValue.toFixed(2)
+              }else{
+                return taxValue+'.00'
+              }
+
+    }
+
+    const calculateSGSTAmt = (item: any) => {
+      let taxValue =        
+        (item?.taxGroup?.taxes[
+          item?.taxGroup?.taxes.length <= 2
+            ? item?.taxGroup?.taxes.length - 1
+            : item?.taxGroup?.taxes.length - 2
+        ].taxPercentage /
+          100) *
+          (item?.unitPrice * item?.quantity -
+            (item?.price -
+              (item?.priceAfterDiscount
+                ? item?.priceAfterDiscount
+                : item?.price)))
+                if(isFloat(taxValue)){
+                  return taxValue.toFixed(2)
+                }else{
+                  return taxValue+'.00'
+                }
     }
   
-let myDate = new Date( invoiceData?.createdAt * 1000);
-// console.log(myDate.toUTCString()+"<br>"+myDate.toLocaleString() + "time" + myDate.toTimeString().toString(), "toUTCString");
+
+function WordCount(str : any) {
+  var totalSoFar = 0 ;
+  for (var i = 0; i < WordCount.length; i++)
+    if (str?.i === " ") { // if a space is found in str
+      totalSoFar = +1; // add 1 to total so far
+  }
+  totalSoFar += 1; // add 1 to totalsoFar to account for extra space since 1 space = 2 words
+  return totalSoFar;
+}
+
+console.log(WordCount('ortho_this_medicine'),"ortho_this_medicine");
 
   return (
     <>
-      <div className=" pl-3 bg-onPrimary">
+      <div className=" pl-3 pr-3 bg-onPrimary">
         <div className="flex justify-between">
           <img
             className="h-20 "
@@ -327,13 +411,13 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                 </div>
                 {ordersData?.orderType ===
                 MedexOrderType.CORPORATE_AGREEMENT ? (
-                  <div className="font-serif break-all font-semibold text-xs">
+                  <div className="font-serif break-words font-semibold text-xs">
                     Corporate
                   </div>
                 ) : null}
                    {ordersData?.orderType ===
                 MedexOrderType.CORPORATE_AGREEMENT ? (
-                  <div className="font-serif break-all font-semibold text-xs">
+                  <div className="font-serif break-words font-semibold text-xs">
                     Plan
                   </div>
                 ) : null}
@@ -347,16 +431,16 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                   :
                 </div>
                 {ordersData?.orderType ===
-                MedexOrderType.CORPORATE_AGREEMENT ? (
+                  MedexOrderType.CORPORATE_AGREEMENT ? (
                   <div className="font-serif text-xs">:</div>
                 ) : null}
                 {ordersData?.orderType ===
-                MedexOrderType.CORPORATE_AGREEMENT ? (
+                  MedexOrderType.CORPORATE_AGREEMENT ? (
                   <div className="font-serif text-xs">:</div>
                 ) : null}
               </div>
               <div>
-                <div className="text-xs break-all capitalize font-serif">
+                <div className="text-xs break-words capitalize font-serif">
                   {invoiceData?.customerInfo?.fullName
                     ? invoiceData?.customerInfo?.fullName
                     : "--"}
@@ -366,8 +450,8 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                     dateNew(invoiceData?.customerInfo?.dobInEpoch)
                   )
                     ? getAgeFromEpoch(
-                        dateNew(invoiceData?.customerInfo?.dobInEpoch)
-                      )
+                      dateNew(invoiceData?.customerInfo?.dobInEpoch)
+                    )
                     : "0"}{" "}
                   /{" "}
                   {invoiceData?.customerInfo?.gender
@@ -385,7 +469,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                     ? invoiceData?.customerInfo?.address
                     : "--"}
                 </div>
-                
+
                 <div className="text-xs  font-serif">
                   {invoiceData?.customerInfo?.appUserDisplayId
                     ? invoiceData?.customerInfo?.appUserDisplayId
@@ -393,7 +477,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                 </div>
                 {ordersData?.orderType ===
                 MedexOrderType.CORPORATE_AGREEMENT ? (
-                  <div className="text-xs  font-serif">
+                  <div className="text-xs lowercase break-words font-serif">
                     {ordersData?.employerInfo?.employerName
                       ? ordersData?.employerInfo?.employerName
                       : "--"}
@@ -401,7 +485,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                 ) : null}
                 {ordersData?.orderType ===
                 MedexOrderType.CORPORATE_AGREEMENT ? (
-                  <div className="text-xs break-all normal-case font-serif">
+                  <div className="text-xs break-words lowercase font-serif">
                     {ordersData?.lineItems?.[0]?.agreementInfo?.aggrementName
                       ? ordersData?.lineItems?.[0]?.agreementInfo?.aggrementName
                       : "--"}
@@ -447,7 +531,8 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                         .local()
                         .format(" MMM Do, YYYY, h:mm A")
                     : "--"}{" "} */}
-                  { timeStampToIst(invoiceData?.createdAt)}
+                  {/* { timeStampToIst(invoiceData?.createdAt)} */}
+                  {moment(invoiceData?.createdAt).format('lll')}
                 </div>
                 <div className="text-xs font-serif">
                   {" "}
@@ -483,7 +568,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                   <th className=" font-semibold pl-1  break-words text-center text-xs font-serif">
                     Department
                   </th>
-                  <th className=" break-words pl-1  text-center font-semibold text-xs font-serif">
+                  <th className=" break-words pl-1 text-center font-semibold text-xs font-serif">
                     Description of Service
                   </th>
                   <th className=" font-semibold pl-1  text-xs font-serif">
@@ -497,13 +582,13 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                     Gross Value
                   </th>
                   {ordersData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                    MedexOrderType.CORPORATE_AGREEMENT ? null : (
                     <th className="  text-right pl-1  font-semibold text-xs font-serif">
                       Discount
                     </th>
                   )}
                   {ordersData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
                     <th
                       scope="col"
                       className="  text-right pl-1  font-semibold text-xs font-serif"
@@ -542,17 +627,17 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                     <td className=" text-xs font-serif text-center">
                       {index + 1}
                     </td>
-                    <td className="pl-1  text-xs break-words	 text-center font-serif">
+                    <td className="pl-1  text-xs break-words lowercase text-center font-serif">
                       {item?.itemDescription === "Registration"
                         ? "Registration"
                         : item?.departmentInfo?.departmentName ||
-                          item?.careProviderInfo?.specialityInfo
-                            ?.specialityName ||
-                          item?.inclusions?.[0]?.departmentInfo
-                            ?.departmentName ||
-                          "--"}
+                        item?.careProviderInfo?.specialityInfo
+                          ?.specialityName ||
+                        item?.inclusions?.[0]?.departmentInfo
+                          ?.departmentName ||
+                        "--"}
                     </td>
-                    <td className="pl-1 lowercase pt-2 text-xs break-words text-center font-serif">
+                  <td className="pl-1 lowercase pt-2 text-xs break-words  text-center font-serif">
                       {item?.itemName ? item?.itemName : "--"}
                     </td>
                     <td className="pl-1 text-xs break-words text-center font-serif">
@@ -561,11 +646,11 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                     <td className="pl-1 text-center text-xs font-serif">
                       {item?.quantity ? item?.quantity : "--"}
                     </td>
-                    
+
                     <td className="pl-1 text-right  text-xs font-serif">
                       {" "}
                       {isFloat(item?.unitPrice)
-                            ? item?.unitPrice
+                            ? (item?.unitPrice).toFixed(2)
                             : item?.unitPrice + '.00' || "0.00"}
                     </td>
                     {
@@ -574,52 +659,45 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                             (item?.priceAfterDiscount
                               ? item?.price - item?.priceAfterDiscount
                               : item?.price - item?.price))
-                          ? Math.floor(item?.unitPrice * item?.quantity) -
+                          ? ((item?.unitPrice * item?.quantity) -
                             (item?.priceAfterDiscount
                               ? item?.price - item?.priceAfterDiscount
-                              : item?.price - item?.price)
-                          : (item?.unitPrice * item?.quantity) -
+                              : item?.price - item?.price)).toFixed(2)
+                          : ((item?.unitPrice * item?.quantity) -
                           (item?.priceAfterDiscount
                             ? item?.price - item?.priceAfterDiscount
-                            : item?.price - item?.price) + ".00" || "0.00"}
+                            : item?.price - item?.price)) + ".00" || "0.00"}
                       </td>
                     }
                     {ordersData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                      MedexOrderType.CORPORATE_AGREEMENT ? null : (
                       <td className="pl-1 text-right text-xs font-serif">
-                        {isFloat(item?.discountInfo?.discount)
-                          ? (item?.price - item?.priceAfterDiscount)
-                          :( Math.round(item?.price - item?.priceAfterDiscount) > 0 ? Math.round(item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
+                        {isFloat(item?.price - item?.priceAfterDiscount)
+                          ? (item?.price - item?.priceAfterDiscount).toFixed(2)
+                          :((item?.price - item?.priceAfterDiscount) > 0 ? (item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
                       </td>
                     )}
                     {ordersData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                       <td className="pl-1 text-right text-xs font-serif">
-                        {isFloat(item?.sponsorshipAmount) ? (item?.sponsorshipAmount) : (Math.round(item?.sponsorshipAmount) > 0 ? Math.round(item?.sponsorshipAmount) + ".00" : "0.00")}
+                        {isFloat(item?.sponsorshipAmount) ? (item?.sponsorshipAmount).toFixed(2) : ((item?.sponsorshipAmount) > 0 ? (item?.sponsorshipAmount) + ".00" : "0.00")}
                         <span>({item?.sponsorshipInfo?.sponsorship}%)</span>
                       </td>
                     ) : null}
                     <td className="pl-1 text-right text-xs font-serif">
-                      {" "}
-                      {isFloat(item?.taxAfterDiscount) || isFloat(item?.taxAmount)
-                        ? ((item?.taxAfterDiscount) || (item?.taxAmount))
-                        : (((item?.taxAfterDiscount) > 0 || (item?.taxAmount) > 0) ? (Math.round(item?.taxAfterDiscount) + ".00" || Math.round(item?.taxAmount)+ ".00")  : "0.00")}
+                      {isFloat (item?.taxAfterDiscount  ? item?.taxAfterDiscount : item?.taxAmount)
+                        ? (item?.taxAfterDiscount ? item?.taxAfterDiscount : item?.taxAmount).toFixed(2)
+                        : Number(item?.taxAfterDiscount ? item?.taxAfterDiscount : item?.taxAmount) + ".00" || "0.00"}
                     </td>
-                    {/* {item?.taxGroup?.taxes?.map((taxItem: any, index: number) => (
-                       <td className="text-right text-s font-serif">
-                       {" "}
-                       {taxItem?.taxPercentage ? taxItem?.taxPercentage : "--"}
-                     </td>
-                    ))} */}
                     {item?.taxGroup?.taxes[
                       item?.taxGroup?.taxes.length -
-                        item?.taxGroup?.taxes.length
+                      item?.taxGroup?.taxes.length
                     ].taxPercentage ? (
                       <td className="pl-1 text-right text-xs font-serif">
                         {
                           item?.taxGroup?.taxes[
                             item?.taxGroup?.taxes.length -
-                              item?.taxGroup?.taxes.length
+                            item?.taxGroup?.taxes.length
                           ].taxPercentage
                         }
                         %
@@ -629,41 +707,10 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                     )}
                     {item?.taxGroup?.taxes[
                       item?.taxGroup?.taxes.length -
-                        item?.taxGroup?.taxes.length
+                      item?.taxGroup?.taxes.length
                     ].taxPercentage ? (
                       <td className="pl-1 text-right text-xs font-serif">
-                        {isFloat((item?.taxGroup?.taxes[
-                            item?.taxGroup?.taxes.length -
-                              item?.taxGroup?.taxes.length
-                          ].taxPercentage /
-                            100) *
-                            (item?.unitPrice * item?.quantity -
-                              (item?.price -
-                                (item?.priceAfterDiscount
-                                  ? item?.priceAfterDiscount
-                                  : item?.price)))) ? 
-                                  (item?.taxGroup?.taxes[
-                                    item?.taxGroup?.taxes.length -
-                                      item?.taxGroup?.taxes.length
-                                  ].taxPercentage /
-                                    100) *
-                                    (item?.unitPrice * item?.quantity -
-                                      (item?.price -
-                                        (item?.priceAfterDiscount
-                                          ? item?.priceAfterDiscount
-                                          : item?.price))):
-                        Math.round(
-                          (item?.taxGroup?.taxes[
-                            item?.taxGroup?.taxes.length -
-                              item?.taxGroup?.taxes.length
-                          ].taxPercentage /
-                            100) *
-                            (item?.unitPrice * item?.quantity -
-                              (item?.price -
-                                (item?.priceAfterDiscount
-                                  ? item?.priceAfterDiscount
-                                  : item?.price)))
-                        )+'.00'}
+                        { caclculateCGSTAmt(item)}
                       </td>
                     ) : (
                       <td className="pl-1 text-right text-xs font-serif">{"0.00"}</td>
@@ -694,53 +741,16 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                     ].taxPercentage ? (
                       <td className="pl-1 text-right text-xs font-serif">
                         {" "}
-                        {isFloat(
-                          (item?.taxGroup?.taxes[
-                            item?.taxGroup?.taxes.length <= 2
-                              ? item?.taxGroup?.taxes.length - 1
-                              : item?.taxGroup?.taxes.length - 2
-                          ].taxPercentage /
-                            100) *
-                            (item?.unitPrice * item?.quantity -
-                              (item?.price -
-                                (item?.priceAfterDiscount
-                                  ? item?.priceAfterDiscount
-                                  : item?.price)))) ?
-                                  (
-                                    (item?.taxGroup?.taxes[
-                                      item?.taxGroup?.taxes.length <= 2
-                                        ? item?.taxGroup?.taxes.length - 1
-                                        : item?.taxGroup?.taxes.length - 2
-                                    ].taxPercentage /
-                                      100) *
-                                      (item?.unitPrice * item?.quantity -
-                                        (item?.price -
-                                          (item?.priceAfterDiscount
-                                            ? item?.priceAfterDiscount
-                                            : item?.price)))
-                                  ) :
-                                  Math.round(
-                                    (item?.taxGroup?.taxes[
-                                      item?.taxGroup?.taxes.length <= 2
-                                        ? item?.taxGroup?.taxes.length - 1
-                                        : item?.taxGroup?.taxes.length - 2
-                                    ].taxPercentage /
-                                      100) *
-                                      (item?.unitPrice * item?.quantity -
-                                        (item?.price -
-                                          (item?.priceAfterDiscount
-                                            ? item?.priceAfterDiscount
-                                            : item?.price)))
-                                  )
-                                  }
+                        {calculateSGSTAmt(item)}
                       </td>
                     ) : (
                       <td className="pl-1 text-right text-xs font-serif"> {"0.00"}</td>
                     )}
                     <td className="pl-1  text-xs font-serif text-right">
-                      {isFloat(item?.totalAfterDiscount >= 0) || isFloat(item?.netValue)
-                        ? (item.totalAfterDiscount) ||  (item?.netValue)
-                        : Math.round(item.totalAfterDiscount)+ ".00" ||  Math.round(item?.netValue)+ ".00" || "0.00"}
+                    {isFloat((item?.totalAfterDiscount)> 0 ? item?.totalAfterDiscount : item?.netValue) ?
+                          (((item?.totalAfterDiscount)> 0 ? item?.totalAfterDiscount : item?.netValue)).toFixed(2) :
+                          ((item?.totalAfterDiscount)> 0 ? item?.totalAfterDiscount : item?.netValue) + ".00" || "0.00"
+                      }
                     </td>
                   </tr>
                 ))}
@@ -748,7 +758,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
             </table>
           </div>
           <div className="flex justify-between mt-6">
-         
+
             <div>
               <div className="flex">
                 {ApiData?.payments || invoiceData?.payments ? (
@@ -760,17 +770,17 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                       Receipt No
                     </div>
                     <div className="border-t-2 font-semibold text-xs font-serif border-b-2 pr-16 ml-3 border-gray-800">
-                       Mode
+                      Mode
                     </div>
-                    <div className="border-t-2 font-semibold text-xs font-serif border-b-2 ml-2 pr-2 border-gray-800">
-                      Amount 
+                    <div className="border-t-2 font-semibold text-xs font-serif border-b-2 ml-2 pr-5 border-gray-800">
+                      Amount
                     </div>
                   </>
                 ) : null}
               </div>
               {ApiData?.payments || invoiceData?.payments ? (
                 <>
-                <div className=" text-xs font-serif font-semibold text-left">Settlement</div>
+                  <div className=" text-xs font-serif font-semibold text-left">Settlement</div>
                   {invoiceData?.payments?.map((data: any, idx: any) => (
                     <div key={idx} className="flex mt-2">
                       <div className=" text-xs font-serif text-left">
@@ -786,7 +796,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                       </div>
                       <div className=" text-xs font-serif text-right">
                       {isFloat(data?.paymentAmount / 100)
-                      ? data?.paymentAmount / 100
+                      ? (data?.paymentAmount / 100).toFixed(2)
                       : data?.paymentAmount / 100 + ".00" || "0.00"}
                       </div>
                     </div>
@@ -803,13 +813,13 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                       Bill Amount
                     </div>
                     {ordersData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                       <div className="text-xs text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                         Corporate Due
                       </div>
                     ) : null}
                     {ordersData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                      MedexOrderType.CORPORATE_AGREEMENT ? null : (
                       <div className="text-xs text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                         Total Discount
                       </div>
@@ -825,7 +835,7 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                       </div>
                     ) : null}
                     {ordersData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                       <div className="text-xs text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                         Patient Due
                       </div>
@@ -849,43 +859,43 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                       </div>
                     ) : null}
                     {ordersData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                       <div className="text-xs font-serif  text-gray-800 font-serif">
                         :
-                      </div> ) : null}
+                      </div>) : null}
                   </div>
                   <div>
                     <div className="text-xs text-right font-serif text-gray-600 ml-2">
                       {isFloat(invoiceData?.totalAmount)
-                        ? Math.floor(invoiceData?.totalAmount)
+                        ? (invoiceData?.totalAmount).toFixed(2)
                         : (invoiceData?.totalAmount) + ".00" || "0.00"}
                     </div>
                     {(ordersData?.orderType !==
-                    MedexOrderType.CORPORATE_AGREEMENT ) && (ApiData?.payments || invoiceData?.payments) ? (
+                      MedexOrderType.CORPORATE_AGREEMENT) && (ApiData?.payments || invoiceData?.payments) ? (
                       <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                        {isFloat(invoiceData?.totalAmount - localTotalPaidAmount) ? Math.floor(invoiceData?.totalAmount - localTotalPaidAmount) : (invoiceData?.totalAmount - localTotalPaidAmount)+ ".00" || "0.00"}
+                        {isFloat(invoiceData?.totalAmount - localTotalPaidAmount) ? (invoiceData?.totalAmount - localTotalPaidAmount).toFixed(2) : (invoiceData?.totalAmount - localTotalPaidAmount)+ ".00" || "0.00"}
                       </div>
-                    ) : null}   
+                    ) : null}
                     {ordersData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                       <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                        {isFloat(invoiceData?.totalAmount - localTotalPaidAmount) ? Math.floor(invoiceData?.totalAmount - localTotalPaidAmount) : (invoiceData?.totalAmount - localTotalPaidAmount)+ ".00" || "0.00"}
+                        {isFloat(invoiceData?.totalAmount - localTotalPaidAmount) ? (invoiceData?.totalAmount - localTotalPaidAmount).toFixed(2) : (invoiceData?.totalAmount - localTotalPaidAmount)+ ".00" || "0.00"}
                       </div>
                     ) : null}
                     {ApiData?.payments || invoiceData?.payments ? (
                       <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                        {isFloat(localTotalPaidAmount) ? Math.floor(localTotalPaidAmount) : localTotalPaidAmount +".00 "|| "0.00"}
+                        {isFloat(localTotalPaidAmount) ? (localTotalPaidAmount).toFixed(2) : localTotalPaidAmount +".00 "|| "0.00"}
                       </div>
                     ) : null}
                     {ApiData?.payments || invoiceData?.payments ? (
                       <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                        {isFloat(localTotalPaidAmount) ? Math.floor(localTotalPaidAmount) : localTotalPaidAmount +".00 "|| "0.00"}
+                        {isFloat(localTotalPaidAmount) ? (localTotalPaidAmount).toFixed(2) : localTotalPaidAmount +".00 "|| "0.00"}
                       </div>
                     ) : null}
                     {ordersData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                       <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                        {isFloat(localTotalPaidAmount - localTotalPaidAmount) ? (localTotalPaidAmount - localTotalPaidAmount) : (localTotalPaidAmount - localTotalPaidAmount) + ".00" || "0.00"}
+                        {isFloat(localTotalPaidAmount - localTotalPaidAmount) ? (localTotalPaidAmount - localTotalPaidAmount).toFixed(2) : (localTotalPaidAmount - localTotalPaidAmount) + ".00" || "0.00"}
                       </div>
                     ) : null}
                   </div>
@@ -899,15 +909,15 @@ let myDate = new Date( invoiceData?.createdAt * 1000);
                 Received With Thanks:
               </span>
               {invoiceData?.totalAmount ===
-              invoiceData?.totalAmount - localTotalPaidAmount ? (
+                invoiceData?.totalAmount - localTotalPaidAmount ? (
                 <span className="pl-3 text-xs font-serif">
                   Zero Rupees Only
                 </span>
               ) : (
                 <span className="pl-3 text-xs font-serif">
-                  {inWords(localTotalPaidAmount)}
+                  {inWords(Math.round(localTotalPaidAmount))}
                 </span>
-               )}
+              )}
             </div>
             <div className="text-xs font-serif">
               <span className="font-semibold text-xs text-gray-800 font-serif">

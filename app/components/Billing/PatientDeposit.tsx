@@ -43,11 +43,11 @@ const PatientDeposit = ({ medexUser }: any) => {
     let isValid = regex.test(e.target.value);
     if (isValid) {
       if (e.target.value != "") {
-        if (Number(e.target.value) <= Number(depositLimit)) {
+        if (Number(e.target.value) <= (depositLimit?Number(depositLimit):0)) {
           setPatientDepositTransferAmount(e.target.value);
         }else{
           setShowAlert(true);
-          setAlertMessage(`Deposit Amount should not be greater then ${depositLimit}`);
+          setAlertMessage(`Deposit Amount should not be greater then ${depositLimit?depositLimit:0}`);
         }
       }
       else{
@@ -68,7 +68,7 @@ const PatientDeposit = ({ medexUser }: any) => {
       setPatientDepositData(patientDeposit);
     }
     const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.DEPOSIT_LIMIT
+      PREFERENCE_TYPES?.DEPOSIT_LIMIT
     );
     console.log(getScopes?.preferenceInfo?.limit,"getScopes?.preferenceInfo.DEPOSIT_LIMIT") ;
     setDepositLimit(()=>getScopes?.preferenceInfo?.limit);
@@ -89,7 +89,7 @@ const PatientDeposit = ({ medexUser }: any) => {
         const patientAddress = {
           address: medexUser?.appUserInfo?.address
             ? medexUser?.appUserInfo?.address
-            : null,
+            : medexUser?.appUserInfo?.temporaryAddress?.address,
         };
 
         const createPatientDepositObj = {
@@ -105,11 +105,12 @@ const PatientDeposit = ({ medexUser }: any) => {
             phone: Number(medexUser?.appUserInfo?.mobileNumber),
             address: patientAddress,
             prismUHID: medexUser?.prismUHID,
+            dobInEpoch: medexUser?.appUserInfo?.dobInEpoch
           },
           transactionType: "credit",
           transactionAmount: 0,
         };
-        console.log("PatientDepositObj data", createPatientDepositObj);
+        console.log("PatientDepositObj data", createPatientDepositObj, medexUser);
         await patientDepositService.createPatientDeposit(
           createPatientDepositObj
         );

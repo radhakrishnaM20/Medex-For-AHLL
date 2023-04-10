@@ -13,7 +13,7 @@ import {
 } from "../../models/MedexOrder";
 import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
-import { dateNew } from "./ReUsableFunctions";
+import { dateNew, returnNumberInDecimal } from "./ReUsableFunctions";
 import Modal from "./Modal";
 import ValueTransferModal from "./ValueTransferModal";
 import router, { Router, useRouter } from "next/router";
@@ -316,7 +316,7 @@ const BillActionCenter = ({
     data();
     creditNoteData();
     getCancellationDateFun();
-  }, [router?.query?.orderId]);
+  }, [router?.query?.orderId,ApiData?.orderId]);
 
   const PrintEstimateFun = () => {
     if (router?.query?.orderId) {
@@ -1156,7 +1156,7 @@ const BillActionCenter = ({
           let tempDiscountInRupees=(lineItemsData?.netValue *
             Number(lineItemsData?.discountInfo?.discount)) /
           100;
-          lineItemsData.discountInRupees =Number(tempDiscountInRupees.toFixed(2))
+          lineItemsData.discountInRupees =returnNumberInDecimal(Number(tempDiscountInRupees))
         } else if (
           lineItemsData?.discountInfo?.discountType === DiscountType.RUPEE &&
           Number(lineItemsData?.discountInfo?.discount) > 0
