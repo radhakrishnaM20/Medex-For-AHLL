@@ -13,6 +13,11 @@ import { Provider } from 'react-redux'
 import configService from "../config";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import Bold from "@ckeditor/ckeditor5-basic-styles/src/bold";
+import Essentials from "@ckeditor/ckeditor5-essentials/src/essentials";
+
+
+
 
 
 // @ts-ignore
