@@ -16,6 +16,7 @@ const PatientConsentFormModal = ({
   setSubmitButtonHide,
   setIsConsentGiven,
   title,
+  validatesignature
 }: any) => {
   const [isBrowser, setIsBrowser] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
@@ -35,17 +36,10 @@ const PatientConsentFormModal = ({
     window.location.reload();
   }
 
-  const clickFun = () => {
-
-
-    let consentFormFrame = document.getElementById("consentFormFrame");
-    // let frameContent = "<!DOCTYPE html>" + consentFormFrame.contentWindow.document.documentElement.innerHTML + "</html>";
-    let parser = new DOMParser();
-    const doc = parser.parseFromString("<!DOCTYPE html>" + consentFormFrame?.contentWindow?.document?.documentElement?.innerHTML + "</html>", 'text/html');
-
-    let signatureData = doc.getElementById('sig-dataUrl');
-    console.log(signatureData?.innerHTML, "textarea");
-    if (signatureData?.innerText?.length > 0 && signatureData?.innerHTML !== "Signature Url!") {
+  const clickFun = async() => {
+    let obj=await validatesignature();
+    // console.log(obj,"obj123");
+    if(obj===true){
       setIsConsentGiven(true);
       setSubmitButtonHide(true);
       onClose(true);
@@ -55,9 +49,6 @@ const PatientConsentFormModal = ({
     }
 
   }
-
-
-
 
   return (
     <>
