@@ -1230,7 +1230,7 @@ const OrderStatus = () => {
     switch (selectedTab.name) {
       case TabNames.ORDERS_STATISTICS:
         return (
-          <div className="h-screen overflow-y-auto scrollbar-hide">
+          <div className="h-screen overflow-y-scroll">
             <div className="w-full">
               <div className="flex mt-2 py-5 w-96 ">
                 <h5 className="self-center text-gray-900 text-base text-gray-600 leading-tight font-medium mb-2 ml-3">
