@@ -1006,13 +1006,14 @@ const BillTotal = ({
                   View Transactions
                 </div>
               ) : null}
+
                {apiSchemaData.status===MedexOrderStatus.CLOSED && apiSchemaData?.orderType=== MedexOrderType.RETAIL && !apiSchemaData?.postBillDiscount?.discountStatus &&  apiSchemaData?.totalPaidAmount>0 ? (
                 <div
                   className="underline cursor-pointer inline-flex items-baseline rounded-full text-sm font-medium md:mt-2 lg:mt-0"
                 >
                   <SpecialDiscount 
-                  discountFromOrder={apiSchemaData} 
-                  setDiscountForOrder={setApiSchemaData}
+                  apiSchemaData={apiSchemaData} 
+                  setApiSchemaData={setApiSchemaData}
                   updateHandler={updateHandler}
                   getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
                   tableItemData={tableItemData}
@@ -1059,7 +1060,7 @@ const BillTotal = ({
             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? ( */}
           <div className="flex justify-between">
             {console.log(refundAfterPostBill,'refundAfterPostBill, refundAfterPostBill')}
-            {  apiSchemaData?.postBillDiscount?.discountInfo && refundAfterPostBill>0 ? 
+            {  apiSchemaData?.postBillDiscount?.discountInfo && refundAfterPostBill>0 && apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.rejected  ? 
             
           <div className="px-4 py-5 sm:p-6">
             <dt className="text-base font-normal text-gray-900">{apiSchemaData?.postBillDiscount?.discountStatus===DiscountStatus.pending ?'Refundable Amount' : 'Refunded Amount'} </dt>

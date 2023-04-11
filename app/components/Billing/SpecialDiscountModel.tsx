@@ -69,7 +69,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       return
     }
 
-    let tempApiSchemaData=ApischemaData
+    let tempApiSchemaData={...ApischemaData}
 
 
     let refundableAmount=0
@@ -112,12 +112,14 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
    
         
         console.log(tempApiSchemaData,'temp discount info in special')
-        updateOpenOrder(tempApiSchemaData)
-        getApprovalAuthorityForDiscount(ApischemaData.orderId ,tempApiSchemaData )
+        // updateOpenOrder(tempApiSchemaData)
+        // getApprovalAuthorityForDiscount(ApischemaData.orderId ,tempApiSchemaData )
         setApiSchemaData(tempApiSchemaData)
         setOpen(false)
         
   }
+
+
 
   const updateOpenOrder = (apiData:any) => {
 
