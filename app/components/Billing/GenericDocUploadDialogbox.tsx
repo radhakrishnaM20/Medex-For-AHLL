@@ -20,7 +20,9 @@ const GenericDocUploadDialogbox = ({
     const [genericDocs, setGenericDocs] = useState([]); 
     const [showAlert, setShowAlert] = useState(false);
     const [alertMessage, setAlertMessage] = useState("");
-
+    const [titleDataValue, setTitleDatavalue] = useState("");
+    const [open, setOpen] = useState(false);
+    const [route, setRoute] = useState("");
     const submitHandler = () => {
         console.log(genericDocs, "check docs")
         if(genericDocs.length <= 0){
@@ -50,6 +52,8 @@ const GenericDocUploadDialogbox = ({
         setShowUploadDialog(false)
         updateOrderInfo()
         setGenericDocs([])
+        setTitleDatavalue("Updated Successfully");
+        setOpen(true);
     }
     
 
@@ -58,6 +62,14 @@ const GenericDocUploadDialogbox = ({
     // ApiData.sponsorInfo = sponsorSchema
     return (
         <>
+         <div>
+        <DailogBox
+          open={open}
+          setOpen={setOpen}
+          titleDataValue={titleDataValue}
+          routingPath={route}
+        />
+      </div>
         <Transition.Root show={showUploadDialog} as={Fragment}>
             <Dialog as="div" className="relative z-10" onClose={setShowUploadDialog}>
                 <Transition.Child
