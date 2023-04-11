@@ -507,7 +507,7 @@ const underscoreWordBreak = (e : any) => {
                       {index + 1}
                     </td>
                     <td
-                       className="text-left w-40 break-words font-serif  text-xs"
+                       className="text-left w-40 break-words pt-2 font-serif  text-xs"
                     >
                       {item?.itemName ? underscoreWordBreak(item?.itemName) : "--"}
                     </td>
@@ -528,13 +528,13 @@ const underscoreWordBreak = (e : any) => {
                     </td>
                     {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null :(
-                    <td className="text-right pl-2 pt-3 text-xs font-serif">
+                    <td className="text-right pl-2 text-xs font-serif">
                         {isFloat(item?.price - item?.priceAfterDiscount) ? (item?.price - item?.priceAfterDiscount).toFixed(2) : ((item?.price - item?.priceAfterDiscount) > 0 ?  (item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
                     </td>
                       )}
                     {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <td className="text-right pl-2  pt-3 text-xs font-serif">
+                        <td className="text-right pl-2 text-xs font-serif">
                         {isFloat(item?.sponsorshipAmount) ? (item?.sponsorshipAmount).toFixed(2) : (item?.sponsorshipAmount) + ".00" || "0.00"}<span>({item?.sponsorshipInfo?.sponsorship}%)</span>
                         </td> 
                       ): null
@@ -605,7 +605,7 @@ const underscoreWordBreak = (e : any) => {
                       {index + 1}
                     </td>
                     <td
-                       className="text-left w-40 break-words font-serif  text-xs"
+                       className="text-left w-40 break-words pt-2 font-serif  text-xs"
                     >
                       {item?.itemName ? underscoreWordBreak(item?.itemName) : "--"}
                     </td>
@@ -626,13 +626,13 @@ const underscoreWordBreak = (e : any) => {
                     </td>
                     {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null :(
-                    <td className="text-right pl-2 pt-3 text-xs font-serif">
+                    <td className="text-right pl-2 text-xs font-serif">
                         {isFloat(item?.price - item?.priceAfterDiscount) ? (item?.price - item?.priceAfterDiscount).toFixed(2) : ((item?.price - item?.priceAfterDiscount) > 0 ?  (item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
                     </td>
                       )}
                     {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <td className="text-right pl-2  pt-3 text-xs font-serif">
+                        <td className="text-right pl-2 text-xs font-serif">
                         {isFloat(item?.sponsorshipAmount) ? (item?.sponsorshipAmount).toFixed(2) : (item?.sponsorshipAmount) + ".00" || "0.00"}<span>({item?.sponsorshipInfo?.sponsorship}%)</span>
                         </td> 
                       ): null

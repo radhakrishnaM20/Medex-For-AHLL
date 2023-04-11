@@ -361,19 +361,15 @@ const BillActionCenter = ({
 
     console.log(dueAmountForEmail,refundableAmountForEmail,reason,'calling cancel fuctioin ')
     let tempApiData=apiSchemaData
-    let changeLog=apiSchemaData.changelog
-    if(Math.round(dueAmountForEmail) ==0 ){
-        tempApiData.status=MedexOrderStatus.CLOSED
-        let changeLogForClosed={
-          emailId:loggedInUser?.email,
-          status:MedexOrderStatus.CLOSED,
-          updatedAt:moment(new Date()).unix(),
-          updatedBy:loggedInUser?.resourceId
-        }
-    }
+    let changeLog:any=apiSchemaData.changelog
+
+
+    const orderItemsLength=tableItemData.length
+    let cancelledItemsLength=0
 
     const tempTableItemData= tableItemData?.map((item:any)=>{
       if(item.status==LineItemStatus.CANCEL_REQUESTED){
+        cancelledItemsLength=cancelledItemsLength+1
         item.status=LineItemStatus.CANCELLED
       }
       return item
@@ -387,6 +383,28 @@ const BillActionCenter = ({
     };
 
     tempApiData.cancelInfo = cancelInfo;
+
+    if(orderItemsLength ==cancelledItemsLength){
+      tempApiData.status=MedexOrderStatus.CANCELLED
+      let changeLogForCancel:any={
+        emailId:loggedInUser?.email,
+        status:MedexOrderStatus.CANCELLED,
+        updatedAt:moment(new Date()).unix(),
+        updatedBy:loggedInUser?.resourceId
+      }
+      changeLog.push(changeLogForCancel)
+    }else if(Math.round(dueAmountForEmail) ==0 && orderItemsLength !==cancelledItemsLength){
+      tempApiData.status=MedexOrderStatus.CLOSED
+      let changeLogForClosed:any={
+        emailId:loggedInUser?.email,
+        status:MedexOrderStatus.CLOSED,
+        updatedAt:moment(new Date()).unix(),
+        updatedBy:loggedInUser?.resourceId
+      }
+      changeLog.push(changeLogForClosed)
+  }
+
+
 
     tempApiData.lineItems=tempTableItemData;
     setTableItemData(tempTableItemData)
@@ -411,7 +429,7 @@ const BillActionCenter = ({
 
   const cancelPackage = async (e: any) => {
     console.log(refundableAmountForEmail,'refundableAmountForEmail in cancel package')
-    if(refundableAmountForEmail<=0){
+    if(refundableAmountForEmail<=0 && apiSchemaData.orderType==MedexOrderType.RETAIL && apiSchemaData.status==MedexOrderStatus.PENDING){
       cancelOrderWithoutApproval()
       return
     }
