@@ -30,7 +30,7 @@ export default function FullfillmentSlider({ show,
                                 leaveTo="translate-x-full"
                             >
                                 <Dialog.Panel className="pointer-events-auto w-screen max-w-2xl">
-                                    <div className="flex h-full flex-col overflow-y-scroll bg-white shadow-xl">
+                                    <div className="flex h-full flex-col overflow-y-scroll scrollbar-hide bg-white shadow-xl">
                                         <div className="bg-surface px-4 sm:px-6">
                                             <div className="flex items-center justify-between">
                                                 <Dialog.Title className="text-lg font-medium text-gray-700 pt-4">Track Your Item</Dialog.Title>
@@ -43,7 +43,7 @@ export default function FullfillmentSlider({ show,
                                         <div className="relative flex-1 py-4  ">
                                             {/* Replace with your content */}
 
-                                            <form className="flex h-full flex-col overflow-y-scroll bg-white shadow-xl">
+                                            <form className="flex h-full flex-col bg-white shadow-xl">
                                                 <div className="flex-1">
                                                     {/* Header */}
                                                     <div className="bg-gray-50 sm:px-6">
