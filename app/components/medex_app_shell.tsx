@@ -199,6 +199,20 @@ const navigation = [
     current:false,
     value:"completedReports",
   },
+  {
+    name:"SignOff cardio Reports",
+    href:"/Cardiology/signOffReports",
+    icon: UserGroupIcon,
+    current:false,
+    value:"cardiologySignOffReports",
+  },
+  {
+    name:"Completed cardio Reports",
+    href:"/Cardiology/completedReports",
+    icon: CashIcon,
+    current:false,
+    value:"cardiologyCompletedReports",
+  },
   // {
   //   name: "Reports",
   //   href: "/reports/ahllservicetypereports",
@@ -277,7 +291,7 @@ function MedeXAppShell({
       PREFERENCE_TYPES.AHLL_APP_SCOPES
     );
     const scopesFromPreference = getAppScopes?.preferenceInfo?.appScopes;
-    // console.log(scopesFromPreference, "app scopes from preference");
+    console.log(scopesFromPreference, "app scopes from preference");
     const scopesToDisplay: any = [];
     navigation.map((allScopes) => {
       scopesFromPreference?.map((preferenceScopes: any) => {
@@ -287,11 +301,11 @@ function MedeXAppShell({
       });
     });
     setSideNavBarFromScopes(scopesToDisplay);
-    // console.log(
-    //   scopesToDisplay,
-    //   getAppScopes?.data?.preference?.preferenceInfo?.appScopes,
-    //   "scopes to display"
-    // );
+    console.log(
+      scopesToDisplay,
+      getAppScopes?.data?.preference?.preferenceInfo?.appScopes,
+      "scopes to display"
+    );
   };
 
   // console.log({loggedInUser})

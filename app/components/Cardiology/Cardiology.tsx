@@ -1,16 +1,20 @@
+//@ts-nocheck
 import React, { useEffect, useState } from "react";
 import radiologyService from "../../services/radiology.service";
-
 import router from "next/router";
 import { useAppSelector } from "../../redux/hooks";
 import ordersService from "../../services/orders.service";
 import CustomerInfo from "../Radiology/CustomerInfo";
 import TestInfo from "../Radiology/TestInfo";
-import ActionCentre from "../Radiology/ActionCentre";
+import ActionCentre from "./ActionCentre";
+
+import { MedexDiagnosisStatus } from "../../models/MedexOrder";
 
 function Cardiology() {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
-  const facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+  const [facilityId, setFacilityId] = useState(
+    loggedInUser?.decodedTokenInfo?.facility?.facilityId
+  );
 
   const [radiologyData, setRadiologyData] = useState<any>();
   const [templatesList, setTemplatesList] = useState({});
@@ -32,9 +36,13 @@ function Cardiology() {
     reportImages: [],
   });
 
-  const [isValidated, setIsValidated] = useState(false);
-  const [isComplete, setIsComplete] = useState(false);
-
+  const [isValidated, setIsValidated] = useState(
+    apiBody?.status === MedexDiagnosisStatus.VALIDATED ? true : false
+  );
+  const [isComplete, setIsComplete] = useState(
+    apiBody?.status === MedexDiagnosisStatus.COMPLETE ? true : false
+  );
+  console.log(isComplete, apiBody?.status, `isComplete1212`);
   const [uploadedDocuments, setUploadedDocuments] = useState([]);
   const [uploadedImage, setUploadedImage] = useState([]);
 
@@ -55,12 +63,25 @@ function Cardiology() {
         apiBody.status = res?.status;
         apiBody.reportDocuments = res?.reportDocuments;
         apiBody.reportImages = res?.reportImages;
+        apiBody.conductedInfo.conductedByName = res?.conductedInfo
+          ?.conductedByName
+          ? res?.conductedInfo?.conductedByName
+          : "";
+        apiBody.conductedInfo.conductedById = res?.conductedInfo?.doctorId
+          ? res?.conductedInfo?.doctorId
+          : "";
+        apiBody.conductedInfo.conductedAt = res?.conductedInfo?.conductedAt
+          ? res?.conductedInfo?.conductedAt
+          : "";
         setIsValidated(
-          apiBody?.status === "Validated" || apiBody?.status === "Completed"
+          apiBody?.status === MedexDiagnosisStatus.VALIDATED ||
+            apiBody?.status === MedexDiagnosisStatus.COMPLETE
             ? true
             : false
         );
-        setIsComplete(apiBody?.status === "Completed" ? true : false);
+        setIsComplete(
+          apiBody?.status === MedexDiagnosisStatus.COMPLETE ? true : false
+        );
         setApiBody(apiBody);
       }
     });
@@ -76,41 +97,57 @@ function Cardiology() {
   };
 
   const changeStatus = (e: any) => {
-    apiBody.status = e;
-    setApiBody(apiBody);
+    if (e === MedexDiagnosisStatus.COMPLETE) {
+      setIsComplete(true);
+      setIsValidated(true);
+    } else if (e === MedexDiagnosisStatus.VALIDATED) {
+      setIsComplete(false);
+      setIsValidated(true);
+    } else {
+      setIsComplete(false);
+      setIsValidated(false);
+    }
+
+    // apiBody.status = e;
+    setApiBody((apiBody) => ({ ...apiBody, status: e }));
+    // console.log("eeeeee", e, apiBody.status)
   };
 
-  console.log(apiBody, radiologyData, `apiBodyapiBody`);
   useEffect(() => {
+    setFacilityId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     getDiagnosisItems(router?.query?.diagnosisId);
   }, [router?.query?.diagnosisId, loggedInUser]);
+
+  console.log(apiBody, radiologyData, `apiBodyapiBody`);
 
   return (
     <div>
       <CustomerInfo radiologyData={radiologyData} />
-      <TestInfo
-        radiologyData={radiologyData}
-        templatesList={templatesList}
-        apiBody={apiBody}
-        setApiBody={setApiBody}
-        changeStatus={changeStatus}
-        uploadedDocuments={uploadedDocuments}
-        setUploadedDocuments={setUploadedDocuments}
-        uploadedImage={uploadedImage}
-        setUploadedImage={setUploadedImage}
-      />
-      <ActionCentre
-        radiologyData={radiologyData}
-        apiBody={apiBody}
-        setApiBody={setApiBody}
-        changeStatus={changeStatus}
-        isComplete={isComplete}
-        setIsComplete={setIsComplete}
-        isValidated={isValidated}
-        setIsValidated={setIsValidated}
-        uploadedDocuments={uploadedDocuments}
-        uploadedImage={uploadedImage}
-      />
+      <div className="overflox-y-scroll min-h-[36rem]">
+        <TestInfo
+          radiologyData={radiologyData}
+          templatesList={templatesList}
+          apiBody={apiBody}
+          setApiBody={setApiBody}
+          changeStatus={changeStatus}
+          uploadedDocuments={uploadedDocuments}
+          setUploadedDocuments={setUploadedDocuments}
+          uploadedImage={uploadedImage}
+          setUploadedImage={setUploadedImage}
+        />
+        <ActionCentre
+          radiologyData={radiologyData}
+          apiBody={apiBody}
+          setApiBody={setApiBody}
+          changeStatus={changeStatus}
+          isComplete={isComplete}
+          setIsComplete={setIsComplete}
+          isValidated={isValidated}
+          setIsValidated={setIsValidated}
+          uploadedDocuments={uploadedDocuments}
+          uploadedImage={uploadedImage}
+        />
+      </div>
     </div>
   );
 }
