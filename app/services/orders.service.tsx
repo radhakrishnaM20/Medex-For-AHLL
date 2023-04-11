@@ -13,6 +13,13 @@ class OrdersService {
       data,
     });
   }
+  updateOrderForPostBillReject(data: any) {
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateOrderForPostBillReject}`,
+      data,
+    });
+  }
 
   updateOrdersData(data: any, orderID: string) {
     return axios({

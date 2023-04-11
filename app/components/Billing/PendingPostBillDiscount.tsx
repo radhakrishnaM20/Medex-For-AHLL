@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import AhllbillingService from "../../services/orders.service";
 import { dateNew } from "./ReUsableFunctions";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { ApprovalType, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import Router from "next/router";
 import Loader from "./Loader";
 import PaginationAndFilter from "./PaginationAndFilter";
+import ordersService from "../../services/orders.service";
+import { useAppSelector } from "../../redux/hooks";
 
 function PendingDiscountForPostBill() {
   const [getOrders, setGetOrders] = useState([]);
@@ -18,14 +20,29 @@ function PendingDiscountForPostBill() {
     "customerInfo.email",
 ]
 
+const loggedInUser: any = useAppSelector(
+  (state: any) => state.loggedInUserInfo
+);
+
   const getOrdersData = async () => {
     setLoading(true);
-    const getPendingDiscountForPostBill =
-      await AhllbillingService.getOrderByPostBillDiscountStatus();
-    setGetOrders(getPendingDiscountForPostBill?.data?.order);
-    setOrderDataByFilter(getPendingDiscountForPostBill?.data?.order);
-    console.log(getPendingDiscountForPostBill, "pending post bill discount");
-    setLoading(false);
+
+    await ordersService
+    .pendingApprovalsList(loggedInUser.email, ApprovalType.POSTBILL_DISCOUNT)
+    .then((list) => {
+      console.log("discountsApprovalList", list?.data?.approvalList);
+      setGetOrders(list?.data?.approvalList);
+      setOrderDataByFilter(list?.data?.approvalList);
+        setLoading(false);
+    });
+
+
+    // const getPendingDiscountForPostBill =
+    //   await AhllbillingService.getOrderByPostBillDiscountStatus();
+    // setGetOrders(getPendingDiscountForPostBill?.data?.order);
+    // setOrderDataByFilter(getPendingDiscountForPostBill?.data?.order);
+    // console.log(getPendingDiscountForPostBill, "pending post bill discount");
+    // setLoading(false);
   };
 
   const indexOfLastPost = currentPage * postPerPage;

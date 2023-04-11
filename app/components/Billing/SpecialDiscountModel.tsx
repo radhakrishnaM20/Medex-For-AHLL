@@ -11,6 +11,7 @@ import ordersService from "../../services/orders.service";
 import iamService from "../../services/iam.service";
 import Handlebars from "handlebars";
 import { PREFERENCE_TYPES } from "../../constants";
+import DailogBox from "./DailogBox";
 
 
 
@@ -20,6 +21,8 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
   const [alertMessage,setAlertMessage]=useState('')
   const [alertMessageStatus,setAlertMessageStatus]=useState(false)
   const [invoiceData,setInvoiceData]=useState<any>()
+  const [titleDataValue, setTitleDatavalue] = useState("");
+  const [openDailog,setOpenDailog]=useState(false)
   const router = useRouter();
   const { authToken }: any = useRouter().query;
 
@@ -66,7 +69,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       return
     }
 
-    let tempApiSchemaData=ApischemaData
+    let tempApiSchemaData={...ApischemaData}
 
 
     let refundableAmount=0
@@ -78,7 +81,9 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       planName:'Post Bill Discount',
       isApprovalRequired:true,
       discountStatus:DiscountStatus.pending,
-      refundOnPostBill:refundableAmount
+      refundOnPostBill:refundableAmount,
+      discountRejectReason:''
+      
   }
 
   
@@ -107,20 +112,22 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
    
         
         console.log(tempApiSchemaData,'temp discount info in special')
-        updateOpenOrder(tempApiSchemaData)
-        getApprovalAuthorityForDiscount(ApischemaData.orderId ,tempApiSchemaData )
+        // updateOpenOrder(tempApiSchemaData)
+        // getApprovalAuthorityForDiscount(ApischemaData.orderId ,tempApiSchemaData )
         setApiSchemaData(tempApiSchemaData)
         setOpen(false)
         
   }
+
+
 
   const updateOpenOrder = (apiData:any) => {
 
     ordersService.createOrdersData(apiData).then((res) => {
       if (res?.data?.status == "Success") {
         setApiSchemaData(apiData);
-        setAlertMessage('Order updated successfully')
-        setAlertMessageStatus(true)
+        setTitleDatavalue("Updated Successfully");
+        setOpenDailog(true);
       } 
     });
   };
@@ -576,6 +583,12 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     </Transition.Root>
 
     <AlertMesseages open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage} />
+
+    <DailogBox
+          open={openDailog}
+          setOpen={setOpenDailog}
+          titleDataValue={titleDataValue}
+        />
 
     </div>
   );
