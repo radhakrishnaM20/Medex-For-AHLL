@@ -41,7 +41,7 @@ const PatientConsentFormModal = ({
     let consentFormFrame = document.getElementById("consentFormFrame");
     // let frameContent = "<!DOCTYPE html>" + consentFormFrame.contentWindow.document.documentElement.innerHTML + "</html>";
     let parser = new DOMParser();
-    const doc = parser.parseFromString(consentFormFrame.contentWindow.document.documentElement.innerHTML, 'text/html');
+    const doc = parser.parseFromString(consentFormFrame?.contentWindow?.document?.documentElement?.innerHTML, 'text/html');
 
     let signatureData = doc.getElementById('sig-dataUrl');
     console.log(signatureData?.innerHTML, "textarea");
