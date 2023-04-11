@@ -201,14 +201,14 @@ const navigation = [
   },
   {
     name:"SignOff cardio Reports",
-    href:"/Cardiology/signOffReports",
+    href:"/cardiology/signOffReports",
     icon: UserGroupIcon,
     current:false,
     value:"cardiologySignOffReports",
   },
   {
     name:"Completed cardio Reports",
-    href:"/Cardiology/completedReports",
+    href:"/cardiology/completedReports",
     icon: CashIcon,
     current:false,
     value:"cardiologyCompletedReports",

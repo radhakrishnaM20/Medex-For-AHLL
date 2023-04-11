@@ -129,7 +129,7 @@ const actions = [
   },
   {
     name:"SignOff Reports",
-    href:"/Cardiology/signOffReports",
+    href:"/cardiology/signOffReports",
     icon: UserGroupIcon,
     iconForeground: "text-indigo-700",
     iconBackground: "bg-indigo-50",
@@ -137,7 +137,7 @@ const actions = [
   },
   {
     name:"Completed Reports",
-    href:"/Cardiology/completedReports",
+    href:"/cardiology/completedReports",
     icon: CashIcon,
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
