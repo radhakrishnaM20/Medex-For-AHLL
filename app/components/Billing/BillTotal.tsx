@@ -393,30 +393,12 @@ const BillTotal = ({
           console.log(localTotalRefundableAmount,'localTotalRefundableAmount for patient')
 
           if(apiSchemaData?.employerToPay){
-            localRefundToSponsor =  
+            localRefundToSponsor = 
             tableItemData?.reduce(function (accumulator: any, item: any) {
               return item?.status === LineItemStatus.CANCEL_REQUESTED || (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
-                ? Number(accumulator) + Number(item?.netValue)
+                ? Number(accumulator) + (Number(item?.sponsorshipAmount) )
                 : Number(accumulator) + Number(0);
-            }, 0) <
-            0
-            ? -(
-              (apiSchemaData?.totalAmount
-                ? Math.round(apiSchemaData?.totalAmount)
-                : tableItemData?.reduce(function (accumulator: any, item: any) {
-                  return Number(accumulator) + Number(item?.netValue)
-                }, 0)) -
-              (apiSchemaData?.employerToPay
-                ? apiSchemaData?.employerToPay
-                : 0) -
-              (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
-              tableItemData?.reduce(function (accumulator: any, item: any) {
-                return item?.status === LineItemStatus.CANCEL_REQUESTED || (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
-                  ? Number(accumulator) + (Number(item?.sponsorshipAmount) )
-                  : Number(accumulator) + Number(0);
-              }, 0)
-            )
-            : 0;
+            }, 0)
 
           }
 
@@ -1139,7 +1121,7 @@ const BillTotal = ({
                     <span className="mr-2 text-sm font-medium text-gray-500">
                       INR
                     </span>
-
+                      {console.log(totalRefundForSponsor,'totalRefundForSponsor')}
                     {Math.round(totalRefundForSponsor)}
                   </div>
                 </dd>
