@@ -6,6 +6,7 @@ import moment from "moment";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import ordersService from "../../services/orders.service";
 import router, { Router, useRouter } from "next/router";
+import AlertMesseages from "../Billing/AlertMesseages";
 
 const PatientConsentFormModal = ({
   ApiData,
@@ -35,9 +36,24 @@ const PatientConsentFormModal = ({
   }
 
   const clickFun = () => {
-    setIsConsentGiven(true);
-    setSubmitButtonHide(true);
-    onClose(true);
+
+
+    let consentFormFrame = document.getElementById("consentFormFrame");
+    // let frameContent = "<!DOCTYPE html>" + consentFormFrame.contentWindow.document.documentElement.innerHTML + "</html>";
+    let parser = new DOMParser();
+    const doc = parser.parseFromString(consentFormFrame.contentWindow.document.documentElement.innerHTML, 'text/html');
+
+    let signatureData = doc.getElementById('sig-dataUrl');
+    console.log(signatureData?.innerHTML, "textarea");
+    if (signatureData?.innerText?.length > 0 && signatureData?.innerHTML !== "Signature Url!") {
+      setIsConsentGiven(true);
+      setSubmitButtonHide(true);
+      onClose(true);
+    } else {
+      setAlertMessage("Please submit your signature....!");
+      setAlertMessageStatus(true);
+    }
+
   }
 
 
@@ -45,6 +61,11 @@ const PatientConsentFormModal = ({
 
   return (
     <>
+     <AlertMesseages
+        open={alertMessageStatus}
+        setOpen={setAlertMessageStatus}
+        message={alertMessage}
+      />
       <Transition.Root show={show} as={Fragment}>
         <Dialog
           as="div"
@@ -80,12 +101,12 @@ const PatientConsentFormModal = ({
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 "
             >
               <div className="inline-block overflow-y-auto align-bottom bg-white rounded-lg p-0 text-left  shadow-xl transform transition-all  sm:align-middle max-h-full max-w-full sm:w-full ">
-               <div className="flex flex-row justify-end">
+                <div className="flex flex-row justify-end">
                   <div className="px-1 py-1">
                     <button
                       type="button"
                       className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                      onClick={()=> onClose(true)}
+                      onClick={() => onClose(true)}
                     >
                       Close
                     </button>
@@ -94,10 +115,10 @@ const PatientConsentFormModal = ({
                     <button
                       type="button"
                       className="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                    //   onClick={() => refreshPage()}
-                    //onClick={()=> onClose(true)}
-                    onClick={() => clickFun()}
-                    
+                      //   onClick={() => refreshPage()}
+                      //onClick={()=> onClose(true)}
+                      onClick={() => clickFun()}
+
                     >
                       Accept
                     </button>
@@ -109,7 +130,7 @@ const PatientConsentFormModal = ({
                   </div>
                 </div>
 
-                
+
               </div>
             </Transition.Child>
           </div>
