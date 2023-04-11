@@ -10,7 +10,7 @@ import { useAppSelector } from '../../redux/hooks'
 import ordersService from '../../services/orders.service'
 import { MedexDiagnosisStatus } from '../../models/MedexOrder'
 
-function Radiology() {
+function Radiology() { 
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
   const [facilityId , setFacilityId] = useState(loggedInUser?.decodedTokenInfo?.facility?.facilityId)
 
