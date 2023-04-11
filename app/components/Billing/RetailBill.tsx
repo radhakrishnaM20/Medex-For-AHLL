@@ -2813,6 +2813,7 @@ const RetailBill = () => {
             setHideCancel={setHideCancel}
             setApiSchemaData={setApiSchemaData}
             tableItemData={tableItemData}
+            setTableItemData={setTableItemData}
             discountInfo={discountInfo}
             approveDiscount={approveDiscount}
             rejectDiscount={rejectDiscount}
