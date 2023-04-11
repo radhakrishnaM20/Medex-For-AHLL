@@ -760,7 +760,7 @@ const RetailBill = () => {
         DiscountType.PERCENTAGE &&
         Number(lineItemsData?.discountInfo?.discount) > 0
       ) {
-        let tempDiscountInRupees = (lineItemsData?.netValue *
+        let tempDiscountInRupees = ((lineItemsData?.price * lineItemsData?.quantity) *
           Number(lineItemsData?.discountInfo?.discount)) /
           100;
         lineItemsData.discountInRupees =returnNumberInDecimal(Number(tempDiscountInRupees))
@@ -1295,7 +1295,7 @@ const RetailBill = () => {
           DiscountType.PERCENTAGE &&
           Number(lineItemsData?.discountInfo?.discount) > 0
         ) {
-          let tempDiscountInRupees = (lineItemsData?.netValue *
+          let tempDiscountInRupees = ((lineItemsData?.price * lineItemsData?.quantity) *
             Number(lineItemsData?.discountInfo?.discount)) /
             100;
           lineItemsData.discountInRupees = returnNumberInDecimal(Number(tempDiscountInRupees))
@@ -2677,11 +2677,33 @@ const RetailBill = () => {
     if (isDiscountCleared) {
       apiSchemaData.discountInfo = {}
     }
+    const tempTableItemData=tableItemData
+    tempTableItemData?.map((lineItemsData: any, idx: any) => {
+      if (
+        lineItemsData?.discountInfo?.discountType ===
+        DiscountType.PERCENTAGE &&
+        Number(lineItemsData?.discountInfo?.discount) > 0
+      ) {
+        let tempDiscountInRupees = ((lineItemsData?.price * lineItemsData?.quantity) *
+          Number(lineItemsData?.discountInfo?.discount)) /
+          100;
+        lineItemsData.discountInRupees =returnNumberInDecimal(Number(tempDiscountInRupees))
+      } else if (
+        lineItemsData?.discountInfo?.discountType === DiscountType.RUPEE &&
+        Number(lineItemsData?.discountInfo?.discount) > 0
+      ) {
+        lineItemsData.discountInRupees = Number(
+          lineItemsData?.discountInfo?.discount
+        );
+      } else {
+        lineItemsData.discountInRupees = 0;
+      }
+    });
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
     // apiSchemaData.status = MedexOrderStatus.OPEN;
     apiSchemaData.orderType = MedexOrderType.RETAIL;
-    apiSchemaData.lineItems = tableItemData;
+    apiSchemaData.lineItems = tempTableItemData;
     console.log(tableItemData, 'table item data in save as draft')
     apiSchemaData.status = MedexOrderStatus.OPEN
 

@@ -301,21 +301,6 @@ const BillTotal = ({
               : Number(accumulator) + Number(0);
           }, 0))
           : 0;
-
-          console.log("localTotalDurAMountcheck",apiSchemaData?.totalAmount,apiSchemaData?.employerToPay,
-          localTotalPaidAmount, tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.status === LineItemStatus.CANCELLED ||
-              item?.status === LineItemStatus.CANCEL_REQUESTED
-              ? Number(accumulator) + Number(item?.netValue)
-              : Number(accumulator) + Number(0);
-          }, 0) -
-          tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.status === LineItemStatus.CANCELLED ||
-              item?.status === LineItemStatus.CANCEL_REQUESTED
-              ? Number(accumulator) + Number(item?.sponsorshipAmount)
-              : Number(accumulator) + Number(0);
-          }, 0)
-            )
       
     } else {
       localTotalDueAmount =
