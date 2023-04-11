@@ -309,7 +309,7 @@ export default function MedexUid() {
       });
     } else {
       const visitdetails = await ordersService.PatientNewVisit(billingObject);
-      if (flowName === MedexOrderType.DEPOSIT) {
+      if (flowName === MedexOrderType.DEPOSITS) {
         router.push({
           pathname: "/Deposits/createDeposit",
           query: { visitId: visitdetails.data.ahllVisitId },
