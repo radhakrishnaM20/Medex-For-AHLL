@@ -92,12 +92,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [sponsorField, setSponsorField] = useState<any>();
   const [inputValueForEmpId, setInputValueForEmpId] = useState("");
   const [inputValueForInsurance, setInputValueForInsurance] = useState("")
-  const [inputDisabledTitle, setInputDisabledTitle] = useState(true);
   const [inputDisabledFName, setInputDisabledFName] = useState(true);
-  const [inputDisabledBPName, setInputDisabledBPName] = useState(true);
   const [inputDisabledMName, setInputDisabledMName] = useState(true);
   const [inputDisabledLName, setInputDisabledLName] = useState(true);
-  const [inputDisabledDOB, setInputDisabledDOB] = useState(true);
   const [inputDisabledGender, setInputDisabledGender] = useState(false);
   const [inputDisabledEmail, setInputDisabledEmail] = useState(true)
   const [disabled, setDisabled] = useState(
@@ -183,9 +180,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [monthDob, setMonthDob] = useState();
   const [dateDob, setDateDob] = useState();
   const [alternateNumberValidationMessage, setAlternateNumberValidationMessage] = useState();
-  const [fNameValidationMessage, setFNameValidationMessage] = useState();
-  const [mNameValidationMessage, setMNameValidationMessage] = useState();
-  const [lNameValidationMessage, setLNameValidationMessage] = useState();
   const [babyNameValidation, setBabyNameValidation] = useState();
   const [identificatioinNumber, setIdentificatioinNumber] = useState('')
   const [consentAcceptCheck, SetConsentAcceptCheck] = useState(false);
@@ -197,6 +191,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [showIdentificationNumber, setShowIdentificationNumber] =
     useState(true);
   const [deleteSponsor, setDeleteSponsor] = useState(false)
+  const [nameValidation, setNameValidation] = useState("");
+
   const [isComingFromEditAsBaby, setIsComingFromEditAsBaby] = useState(false)
 
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
@@ -1439,31 +1435,22 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setGender(schemaData?.appUserInfo?.gender);
       }
 
-      if (schemaData?.appUserInfo?.title == '' || schemaData?.appUserInfo?.title == null || schemaData?.appUserInfo?.title == undefined) {
-        setInputDisabledTitle(false);
-      } else {
-        setInputDisabledTitle(true)
-      }
-
-      if (schemaData?.appUserInfo?.title == "Baby" || schemaData?.appUserInfo?.title == "Baby" || schemaData?.appUserInfo?.title == "Baby") {
-        setInputDisabledTitle(false);
-      }
-
       if (schemaData?.appUserInfo?.firstName == '' || schemaData?.appUserInfo?.firstName == null || schemaData?.appUserInfo?.lastName == undefined) {
-        setInputDisabledFName(false);
+        setInputDisabledFName(true);
       } else {
-        setInputDisabledFName(true)
+        setInputDisabledFName(false)
       }
 
       if (schemaData?.appUserInfo?.middleName == '' || schemaData?.appUserInfo?.middleName == null || schemaData?.appUserInfo?.middleName == undefined) {
-        setInputDisabledMName(false)
-      } else {
         setInputDisabledMName(true)
-      }
-      if (schemaData?.appUserInfo?.babyOf == '' || schemaData?.appUserInfo?.babyOf == null || schemaData?.appUserInfo?.babyOf == undefined) {
-        setInputDisabledBPName(false)
       } else {
-        setInputDisabledBPName(true)
+        setInputDisabledMName(false)
+      }
+
+      if (schemaData?.appUserInfo?.lastName == '' || schemaData?.appUserInfo?.lastName == null || schemaData?.appUserInfo?.lastName == undefined) {
+        setInputDisabledLName(true)
+      } else {
+        setInputDisabledLName(false)
       }
 
       if (schemaData?.appUserInfo?.communication?.emailId == '' || schemaData?.appUserInfo?.communication?.emailId == null || schemaData?.appUserInfo?.communication?.emailId == undefined) {
@@ -1471,31 +1458,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       } else {
         setInputDisabledEmail(true)
       }
-      if (schemaData?.appUserInfo?.lastName == '' || schemaData?.appUserInfo?.lastName == null || schemaData?.appUserInfo?.lastName == undefined) {
-        setInputDisabledLName(false)
-      } else {
-        setInputDisabledLName(true)
-      }
-      if ((schemaData?.appUserInfo?.age == '' || schemaData?.appUserInfo?.age == null || schemaData?.appUserInfo?.age == undefined)
-        || (schemaData?.appUserInfo?.dob == '' || schemaData?.appUserInfo?.dob == null || schemaData?.appUserInfo?.dob == undefined)
-      ) {
-        setInputDisabledDOB(false)
-      } else {
-        setInputDisabledDOB(true)
-      }
-
-     
-      if (schemaData?.appUserInfo?.gender == '' || schemaData?.appUserInfo?.gender == null || schemaData?.appUserInfo?.gender == undefined) {
-        setInputDisabledGender(true)
-      } else {
-        setInputDisabledGender(false)
-      }
-      if (schemaData?.appUserInfo?.ageDay == 0 || schemaData?.appUserInfo?.ageDay == '' || schemaData?.appUserInfo?.ageDay == null || schemaData?.appUserInfo?.ageDay == undefined) {
-        setInputDisabledDOB(false)
-      } else {
-        setInputDisabledDOB(true)
-      }
-      // if(schemaData?.appUserInfo?.ageMonth == 0 || schemaData?.appUserInfo?.ageMonth == '' || )
 
       //setGender(schemaData?.appUserInfo?.gender);
       employerNameId.name = schemaData?.employerInfo?.employerName;
@@ -2392,73 +2354,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
 
 
-  const calculateDOBByYear = async (e: any) => {
-
-    var todayDate = new Date();
-    console.log("inside dob", todayDate)
-    let ageyear: any = todayDate.getFullYear() - e.target.value;
-    console.log("ageYear", ageyear, ageMonth, ageDay)
-    // setAgeYear(ageyear)
-    // alert(schemaData?.appUserInfo?.title);
-    if (Number(e.target.value) >= 15 && schemaData?.appUserInfo?.title === "Baby") {
-      setAgeMonth(0);
-      setAgeDay(0);
-      setAgeYear(0)
-      setTitleDatavalue("year(s) should not be more then 15"),
-        setOpen(true)
-    }
-    else {
-      if (Number(e.target.value) > 125) {
-        setAgeMonth(0);
-        setAgeDay(0);
-        setTitleDatavalue("year(s) should not be more then 125"),
-          setOpen(true)
-      }
-      else if (Number(e.target.value) === 125) {
-        setAgeMonth(0);
-        setAgeDay(0);
-      }
-    }
-    // alert(`${ageyear}-${ageMonth}-${ageDay}`);
-
-    if ((todayDate.getFullYear() === ageyear && !ageMonth && !ageDay)) {
-      setGeneralDetails({
-        ...generalDetails,
-        dob: moment(new Date()).format('DD-MM-YYYY'),
-        dobInEpoch: moment(
-          moment(new Date()).format('DD-MM-YYYY')
-        ).unix(),
-        ahllDobInEpoch: moment(
-          moment(new Date()).format('DD-MM-YYYY')
-        ).unix(),
-      })
-      const date = generalDetails?.ahllDobInEpoch ?
-        dateNewc(
-          moment(generalDetails?.ahllDobInEpoch * 1000).unix()
-        ) :
-        dateNewc(
-          moment(generalDetails?.dobInEpoch * 1000).unix()
-        );
-
-      dateValue = moment(date).format('DD-MM-YYYY');
-      console.log('date value setting here 7', dateValue)
-    }
-
-  }
-
-  const calculateDOBByMonth = async (e: any) => {
-    var todayDate = new Date();
-
-    var agemonth: any = todayDate.getMonth() - e.target.value;
-    console.log("ageMonth", agemonth)
-
-  }
-
-  const calculateDOBByDay = async (e: any) => {
-    var todayDate = new Date();
-    var ageday: any = todayDate.getDate() - e.target.value;
-    console.log("ageDay", ageday)
-  }
 
   const onClosed = (e: any) => {
     SetConsentAcceptCheck(true);
@@ -2521,47 +2416,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }, [ageYear, ageMonth, ageDay])
   console.log(ageMonth, 'month age from edit')
 
-  // const clearData = () => {
-  //   setClearSponsorDetails(true);
-  //   setSelectedSponsor("")
-  //   let employerInfo = {
-  //     employerName: "",
-  //     employeeId: "",
-  //     employerId: "",
-  //     documents: []
-  //   }
-  //   setEmployerInfo(employerInfo)
-  //   console.log(employerInfo, "djwdbbbemployerInfo")
 
-  //   setemployeeNumberRequired(false)
-  //     schemaEmployerInfo = {
-  //       employerName: '',
-  //       employeeId: '',
-  //       employerId: '',
-  //       documents: '',
-  //       insurance: '',
-
-  //     };
-
-  // }
-
-  const AgeValidationFun = (e: any) => {
-    // let nowEpoch = moment(new Date().toISOString().slice(0, 16)).unix();
-    // let DeathDateTime = moment(e.target.value).unix();
-    // if (nowEpoch < DeathDateTime) {
-    //   setTitleDatavalue("Future dates are not allowed");
-    //   setOpen(true);
-    // }
-    // else {
-    e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 124 && ageMonth <= 12 && ageDay <= 364) ? ageYear : (setTitleDatavalue("Years should not be more then 125 or Future dates are not allowed"),
-      setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
-    // }
-    if (babyField) {
-      e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 14 && ageMonth <= 12 && ageDay <= 30) ? ageYear : (setTitleDatavalue("Years should not be more then 15 or Future dates are not allowed"),
-        setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
-
-    }
-  }
 
 
 
@@ -2599,56 +2454,122 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
-  const AgeValidationFunForMonth = (e: any) => {
-    setOpen(false)
-    if (e.target.value <= 11) {
-      //   if (ageYear >= 125) {
-      //     setAgeDay(0);
-      //     setAgeMonth(0);
-      //     setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
-      //       setOpen(true)
-      //   } else {
-      //     if (ageYear < 125) {
-      //       if (e.target.value <= 11) {
-      //         setAgeMonth(e.target.value);
-      //         calculateDOBByMonth(e);
-      //       }
-      //     }
-      //   }
+  const AgeValidationFun = (e: any) => {
+    if (babyField) {
+      e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 14 && ageMonth <= 12 && ageDay <= 30) ? ageYear : (setTitleDatavalue("Years should not be more then 15 or Future dates are not allowed"),
+        setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
+    } else {
+      e.target.value?.length >= 10 ? !ageYear ? '' : (ageYear <= 124 && ageMonth <= 12 && ageDay <= 364) ? ageYear : (setTitleDatavalue("Years should not be more then 125 or Future dates are not allowed"),
+        setOpen(true), e.target.value = '', setAgeYear(0), setAgeMonth(0), setAgeDay(0)) : ''
+    }
+  }
 
-      // previous code written By Rajat
-      setAgeMonth(e.target.value);
-      calculateDOBByMonth(e);
-      if (ageYear <= 124 && e.target.value <= 12 && ageDay <= 31) {
-        ageYear <= 124 && e.target.value <= 12 && ageDay <= 31 ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+  const CalculateDOBForYear = async (e: any) => {
+
+    if (babyField || isComingFromEditAsBaby) {
+      (e.target.value) <= 15 ? (setAgeYear(e.target.value),
+        e.target.value > 0 ? ((ageMonth > 11 ? setAgeMonth(0) : ageMonth), (ageDay > 31 ? setAgeDay(0) : ageDay)) : 0) : (setTitleDatavalue("Years should not be more then 15"),
           setOpen(true))
-      } else if (ageYear <= 124 && e.target.value <= 12) {
-        // setAgeMonth(0)
-        setAgeDay(0)
-        setTitleDatavalue("You cannot enter days value")
-        setOpen(true)
-
-      } else if (ageYear <= 125 && ageDay >= 0) {
-        setAgeMonth(0)
-        setAgeDay(0)
-        setTitleDatavalue("You cannot enter day value")
-        setOpen(true)
-
-      }
-      if (ageYear <= 124 && ageDay >= 31 && e.target.value >= 11) {
-        // setAgeMonth(e.target.value)
-        // setAgeDay(0)
-        setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year")
-        setOpen(true)
-
-      }
-
-      // upto here
     }
     else {
-      setTitleDatavalue("Months should not be more then 11"),
-        setOpen(true)
+      e.target.value <= 125 ? (setAgeYear(e.target.value),
+        e.target.value > 0 ? ((ageMonth > 11 ? setAgeMonth(0) : ageMonth), (ageDay > 31 ? setAgeDay(0) : ageDay)) : 0) : (setTitleDatavalue("Years should not be more then 125"),
+          setOpen(true))
     }
+    // alert(`${ageyear}-${ageMonth}-${ageDay}`);
+
+    if ((e.target.value?.length <= 0 && !ageMonth && !ageDay)) {
+      setGeneralDetails({
+        ...generalDetails,
+        dob: moment(new Date()).format('DD-MM-YYYY'),
+        dobInEpoch: moment(
+          moment(new Date()).format('DD-MM-YYYY')
+        ).unix(),
+        ahllDobInEpoch: moment(
+          moment(new Date()).format('DD-MM-YYYY')
+        ).unix(),
+      })
+      const date = generalDetails?.ahllDobInEpoch ?
+        dateNewc(
+          moment(generalDetails?.ahllDobInEpoch * 1000).unix()
+        ) :
+        dateNewc(
+          moment(generalDetails?.dobInEpoch * 1000).unix()
+        );
+
+      dateValue = moment(date).format('DD-MM-YYYY');
+      console.log('date value setting here 7', dateValue)
+    }
+
+  }
+
+  const CalculateDOBForMonth = (e: any) => {
+    if (babyField || isComingFromEditAsBaby) {
+      if (e.target.value <= 36) {
+        setAgeMonth(e.target.value)
+        if (ageDay > 31) {
+          setAgeDay(0);
+        }
+        if (ageYear > 0) {
+          if (Number(ageYear) >= 15) {
+            setAgeDay(0)
+            setAgeMonth(0)
+            setTitleDatavalue("Age should not be more then 15 Years"),
+              setOpen(true)
+          }
+          else {
+            if (e.target.value < 12) {
+              setAgeMonth(e.target.value);
+              e.target.value <= 36 && ageDay <= 90 ? ageMonth : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
+                setOpen(true))
+            }
+            else {
+              setAgeMonth(0)
+              setTitleDatavalue("month(s) should not be more then 11"),
+                setOpen(true)
+            }
+          }
+        }
+      }
+      else {
+        setTitleDatavalue("Months should not be more then 36"),
+          setOpen(true)
+      }
+    } else {
+      if (e.target.value <= 11) {
+        setAgeMonth(e.target.value);
+        if (ageYear <= 124 && e.target.value <= 12 && ageDay <= 31) {
+          ageYear <= 124 && e.target.value <= 12 && ageDay <= 31 ? ageMonth : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+            setOpen(true))
+        } else if (ageYear <= 124 && e.target.value <= 12) {
+          // setAgeMonth(0)
+          setAgeDay(0)
+          setTitleDatavalue("You cannot enter days value")
+          setOpen(true)
+
+        } else if (ageYear <= 125 && ageDay >= 0) {
+          setAgeMonth(0)
+          setAgeDay(0)
+          setTitleDatavalue("You cannot enter day value")
+          setOpen(true)
+
+        }
+        if (ageYear <= 124 && ageDay >= 31 && e.target.value >= 11) {
+          // setAgeMonth(e.target.value)
+          // setAgeDay(0)
+          setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year")
+          setOpen(true)
+
+        }
+
+        // upto here
+      }
+      else {
+        setTitleDatavalue("Months should not be more then 11"),
+          setOpen(true)
+      }
+    }
+
     // console.log(ageYear,ageMonth,ageDay,"ageYear1");
     if (!ageYear && e.target.value?.length <= 0 && !ageDay) {
 
@@ -2676,41 +2597,73 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   }
 
-  const AgeValidationFunForDay = (e: any) => {
-    setOpen(false)
+  const CalculateDOBForDay = (e: any) => {
+    setAgeDay(e.target.value)
+    if (babyField || isComingFromEditAsBaby) {
+      if (e.target.value <= 90) {
+        if (ageYear > 0 || ageMonth > 0) {
+          if (Number(ageYear) === 15) {
+            setAgeDay(0)
+            setAgeMonth(0)
+            setTitleDatavalue("Age should not be more then 15 Years"),
+              setOpen(true)
+          }
+          else {
+            if (e.target.value <= 30) {
+              setAgeDay(e.target.value)
+              if (ageMonth <= 36 && e.target.value <= 90) {
+                ageMonth <= 36 && e.target.value <= 90 ? ageDay : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
+                  setOpen(true), setAgeDay(0))
+              }
+            }
+            else {
+              setTitleDatavalue("Day(s) should not be more then 30"),
+                setOpen(true)
+            }
+          }
 
-    if (e.target.value <= 31) {
-      console.log(e.target.value, 'value of day')
-      console.log(ageYear, ageMonth, e.target.value, 'month year value')
-      setAgeDay(e.target.value)
-      calculateDOBByDay(e)
-      if (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31) {
-        ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31 ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
-          setOpen(true), setAgeDay(0))
-      } else if (ageYear <= 124 && ageMonth <= 12 && e.target.value >= 0) {
-        setAgeMonth(0)
+        }
+        else {
+          setAgeDay(e.target.value)
+          if (ageMonth <= 36 && e.target.value <= 90) {
+            ageMonth <= 36 && e.target.value <= 90 ? ageDay : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
+              setOpen(true), setAgeDay(0))
+          }
+        }
+
+      } else {
         setAgeDay(0)
-        setTitleDatavalue("You cannot enter day value")
-        setOpen(true)
-
-      } else if (ageYear >= 125 && ageMonth >= 0 && e.target.value >= 0) {
-        setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
-        setOpen(true)
-        setAgeDay(0)
-
+        setTitleDatavalue("Days should not be more then 90"),
+          setOpen(true)
       }
-      //  if (ageYear <= 124 && ageMonth >= 11 && e.target.value >= 31) {
-      //   setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
-      //   setOpen(true)
-      //   setAgeDay(0)
-
-      // }
-
-
-    } else {
-      setTitleDatavalue("Days should not be more then 31"),
-        setOpen(true)
     }
+    else {
+      if (e.target.value <= 30) {
+        console.log(e.target.value, 'value of day')
+        console.log(ageYear, ageMonth, e.target.value, 'month year value')
+        setAgeDay(e.target.value)
+        if (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31) {
+          ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31 ? ageDay : (setTitleDatavalue("All Combination of Year Month and Day should not excced 125 Year"),
+            setOpen(true), setAgeDay(0))
+        } else if (ageYear <= 124 && ageMonth <= 12 && e.target.value >= 0) {
+          setAgeMonth(0)
+          setAgeDay(0)
+          setTitleDatavalue("You cannot enter day value")
+          setOpen(true)
+
+        } else if (ageYear >= 125 && ageMonth >= 0 && e.target.value >= 0) {
+          setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
+          setOpen(true)
+          setAgeDay(0)
+
+        }
+      } else {
+        setAgeDay(0)
+        setTitleDatavalue("Days should not be more then 31"),
+          setOpen(true)
+      }
+    }
+
     if (!ageYear && !ageMonth && e.target.value.length <= 0) {
 
       setGeneralDetails({
@@ -2733,139 +2686,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
-
-  const AgeValidationFunForBabyMonth = (e: any) => {
-    setOpen(false)
-    if (e.target.value <= 36) {
-      if (ageDay > 31) {
-        setAgeDay(0);
-      }
-      if (ageYear > 0) {
-        if (Number(ageYear) >= 15 && schemaData?.appUserInfo?.title === "Baby") {
-          setAgeDay(0)
-          setAgeMonth(0)
-          setTitleDatavalue("Age should not be more then 15 Years for Baby"),
-            setOpen(true)
-        }
-        else {
-          if (e.target.value <= 11) {
-            setAgeMonth(e.target.value);
-            calculateDOBByMonth(e);
-            if (e.target.value <= 36 && ageDay <= 90) {
-              e.target.value <= 36 && ageDay <= 90 ? ageMonth : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
-                setOpen(true))
-            }
-          }
-          else {
-            setTitleDatavalue("month(s) should not be more then 11"),
-              setOpen(true)
-          }
-        }
-      }
-      else {
-        setAgeMonth(e.target.value);
-        calculateDOBByMonth(e);
-        if (e.target.value <= 36 && ageDay <= 90) {
-          e.target.value <= 36 && ageDay <= 90 ? ageMonth : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
-            setOpen(true))
-        }
-      }
-    }
-    else {
-      setTitleDatavalue("Months should not be more then 36"),
-        setOpen(true)
-    }
-    if (!ageYear && !ageDay && e.target.value.length <= 0) {
-
-      setGeneralDetails({
-        ...generalDetails,
-        dob: moment(new Date()).format('DD-MM-YYYY'),
-        dobInEpoch: moment(
-          moment(new Date()).format('DD-MM-YYYY')
-        ).unix(),
-        ahllDobInEpoch: moment(
-          moment(new Date()).format('DD-MM-YYYY')
-        ).unix(),
-      })
-      const date = generalDetails?.ahllDobInEpoch ?
-
-        dateNewc(
-          moment(generalDetails?.ahllDobInEpoch * 1000).unix()
-        ) :
-        dateNewc(
-          moment(generalDetails?.dobInEpoch * 1000).unix()
-        );
-      dateValue = moment(date).format('DD-MM-YYYY');
-      console.log('date value setting here 8', dateValue)
-
-    }
-  }
-
-
-  const AgeValidationFunForBabyDay = (e: any) => {
-    setOpen(false)
-    if (e.target.value <= 90) {
-      if (ageYear > 0 || ageMonth > 0) {
-        if (Number(ageYear) === 15) {
-          setAgeDay(0)
-          setAgeMonth(0)
-          setTitleDatavalue("Age should not be more then 15 Years for Baby"),
-            setOpen(true)
-        }
-        else {
-          if (e.target.value <= 30) {
-            setAgeDay(e.target.value)
-            calculateDOBByDay(e)
-            if (ageMonth <= 36 && e.target.value <= 90) {
-              ageMonth <= 36 && e.target.value <= 90 ? ageDay : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
-                setOpen(true), setAgeDay(0))
-            }
-          }
-          else {
-            setTitleDatavalue("Day(s) should not be more then 30"),
-              setOpen(true)
-          }
-        }
-
-      }
-      else {
-        setAgeDay(e.target.value)
-        calculateDOBByDay(e)
-        if (ageMonth <= 36 && e.target.value <= 90) {
-          ageMonth <= 36 && e.target.value <= 90 ? ageDay : (setTitleDatavalue("All Combination of Month and Day should not exceed 3 year 3 month"),
-            setOpen(true), setAgeDay(0))
-        }
-      }
-
-    } else {
-      setTitleDatavalue("Days should not be more then 90"),
-        setOpen(true)
-    }
-    if (!ageYear && !ageMonth && e.target.value.length <= 0) {
-
-      setGeneralDetails({
-        ...generalDetails,
-        dob: moment(new Date()).format('DD-MM-YYYY'),
-        dobInEpoch: moment(
-          moment(new Date()).format('DD-MM-YYYY')
-        ).unix(),
-        ahllDobInEpoch: moment(
-          moment(new Date()).format('DD-MM-YYYY')
-        ).unix(),
-      })
-      const date = generalDetails?.ahllDobInEpoch ?
-        dateNewc(
-          moment(generalDetails?.ahllDobInEpoch * 1000).unix()
-        ) :
-        dateNewc(
-          moment(generalDetails?.dobInEpoch * 1000).unix()
-        );
-      dateValue = moment(date).format('DD-MM-YYYY');
-      console.log('date value setting here 9', dateValue)
-
-    }
-  }
-
   const MobileNumberValidation = (e: any) => {
     const regex = /^[0-9\b]+$/;
     if (e.target.value === "" || regex.test(e.target.value)) {
@@ -2876,51 +2696,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
-  const BabyNameValidation = (e: any) => {
+  const NameValidation = (e: any) => {
     const regex = /^([^0-9]*)$/
     if (e.target.value === "" || regex.test(e.target.value)) {
-      setBabyNameValidation("");
+      setNameValidation("");
     }
     else {
-      setBabyNameValidation("Numbers Not Allowed");
-    }
-
-  }
-
-  const FNameValidation = (e: any) => {
-    //const regex = /^[0-9\b]+$/;
-    //const regex = /^[a-zA-Z' ]*$/
-    const regex = /^([^0-9]*)$/
-
-    if (e.target.value === "" || regex.test(e.target.value)) {
-      setFNameValidationMessage("");
-    }
-    else {
-      setFNameValidationMessage("Numbers Not Allowed");
-    }
-  }
-  const LNameValidation = (e: any) => {
-    //const regex = /^[0-9\b]+$/;
-    //const regex = /^[a-zA-Z' ]*$/
-    const regex = /^([^0-9]*)$/
-
-    if (e.target.value === "" || regex.test(e.target.value)) {
-      setLNameValidationMessage("");
-    }
-    else {
-      setLNameValidationMessage("Numbers Not Allowed");
-    }
-  }
-  const MNameValidation = (e: any) => {
-    //const regex = /^[0-9\b]+$/;
-    //const regex = /^[a-zA-Z' ]*$/
-    const regex = /^([^0-9]*)$/
-
-    if (e.target.value === "" || regex.test(e.target.value)) {
-      setMNameValidationMessage("");
-    }
-    else {
-      setMNameValidationMessage("Numbers Not Allowed");
+      setNameValidation("Numbers Not Allowed");
     }
   }
 
@@ -2937,14 +2719,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
   }
-
-
-  function handleSelectChange(event) {
-    const option = data.find((option) => option.id === Number(event.target.value));
-    setSelectedValue(event.target.value);
-    setSelectedOptions([...selectedOptions, option]);
-  }
-  const [key, setKey] = useState(Date.now());
 
   const clearData = () => {
     deleteDoc(schemaData?.employerInfo.documents);
@@ -3053,357 +2827,106 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   ) : null}
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
                     {/* title */}
-                    {babyField || isComingFromEditAsBaby ? (
+                    <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="title"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Title
+                        <span className="text-red-700">*</span>
+                      </label>
+                      {console.log("inside baby")}
+                      <Controller
+                        render={({ field }) => (
+                          <select
+                            {...field}
+                            id="title"
+                            disabled={babyField || isComingFromEditAsBaby ? false : disabled}
+                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            onChangeCapture={(e) => setGenderRadioButton(e)}
+                          >
+                            <option hidden>Select</option>
+                            {salutionsTitles?.map((title: any, idx: any) => (
+                              <option key={idx} value={title} style={{ marginLeft: "20px" }}>
+                                {title}
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                        name="title"
+                        control={control}
+                        rules={{ required: true }}
+                      />
+                      {errors.title && errors.title.type === "required" && (
+                        <p role="alert" className="text-red-500 text-xs pt-1">
+                          Title is required
+                        </p>
+                      )}
+                    </div>
+                    <div className="col-span-6 sm:col-span-3 -mt-2">
+                      <label className="text-base font-semibold text-gray-900">
+                        Gender<span className="text-red-700">*</span>
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <fieldset className="mt-2">
+                            <div className="space-y-4 sm:flex sm:items-center sm:space-y-0 sm:space-x-10">
+                              {genders.map((gender) => (
+                                <div
+                                  key={gender}
+                                  className="flex items-center"
+                                >
+                                  <input
+                                    {...field}
+                                    id={gender}
+                                    type="radio"
+                                    disabled={babyField ? false : disabled || disableGenderRadioButtons}
+                                    radioGroup="a"
+                                    // defaultChecked={gender === schemaData?.appUserInfo?.gender}
+                                    checked={gender === userGender}
+                                    className="h-4 w-4 border-gray-300 -mt-2 text-indigo-600 focus:ring-indigo-500"
+                                    onChange={(e: any) => {
+                                      setGeneralDetails({
+                                        ...generalDetails,
+                                        gender: e.target.value,
+                                      });
+                                      setGender(e.target.value);
+                                      field.onChange(e.target.value);
+                                    }}
+                                    value={gender}
+                                    name={gender}
+                                  />
 
-
-                      <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="title"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Title
-                          <span className="text-red-700">*</span>
-                        </label>
-                        {console.log("inside baby")}
-                        <Controller
-                          render={({ field }) => (
-                            <select
-                              {...field}
-                              id="title"
-                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              onChangeCapture={(e) => setGenderRadioButton(e)}
-                            >
-                              <option hidden>Select</option>
-                              {salutionsTitles?.map((title: any, idx: any) => (
-                                <option key={idx} value={title} style={{ marginLeft: "20px" }}>
-                                  {title}
-                                </option>
+                                  <label
+                                    htmlFor={gender}
+                                    className="ml-3 -mt-2 block text-sm font-medium text-gray-700 capitalize"
+                                  >
+                                    {gender}
+                                  </label>
+                                </div>
                               ))}
-                            </select>
-                          )}
-                          name="title"
-                          control={control}
-                          rules={{ required: true }}
-                        />
-                        {errors.title && errors.title.type === "required" && (
-                          <p role="alert" className="text-red-500 text-xs pt-1">
-                            Title is required
+                            </div>
+                          </fieldset>
+                        )}
+                        name="gender"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {(generalDetails?.gender === null ||
+                        generalDetails?.gender === "" ||
+                        generalDetails?.gender === undefined) &&
+                        errors.gender &&
+                        errors.gender.type === "required" && (
+                          <p
+                            role="alert"
+                            className="text-red-500 text-xs pt-1"
+                          >
+                            Gender is required
                           </p>
                         )}
-                      </div>
-
-                    ) : (
-                      <>
-                        {inputDisabledTitle ?
-                          <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                              htmlFor="title"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Title
-                              <span className="text-red-700">*</span>
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <select
-                                  {...field}
-                                  id="title"
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  disabled={disabled}
-                                  placeholder=""
-                                  onChangeCapture={(e) => setGenderRadioButton(e)}
-                                >
-                                  <option hidden>Select</option>
-                                  {salutionsTitles?.map((title: any, idx: any) => (
-                                    <option key={idx} value={title} style={{ marginLeft: "20px" }}>
-                                      {title}
-                                    </option>
-                                  ))}
-                                </select>
-                              )}
-                              name="title"
-                              control={control}
-                              rules={{ required: true }}
-                            />
-                            {errors.title && errors.title.type === "required" && (
-                              <p role="alert" className="text-red-500 text-xs pt-1">
-                                Title is required
-                              </p>
-                            )}
-                          </div> : <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                              htmlFor="title"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Title
-                              <span className="text-red-700">*</span>
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <select
-                                  {...field}
-                                  id="title"
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  // disabled={disabled}
-                                  placeholder=""
-                                  // onBlur={setAgeYear(0), setAgeMonth(0), setAgeDay(0)}
-                                  onChangeCapture={(e) => setGenderRadioButton(e)}
-                                >
-                                  <option hidden>Select</option>
-                                  {salutionsTitles?.map((title: any, idx: any) => (
-                                    <option key={idx} value={title} style={{ marginLeft: "20px" }}>
-                                      {title}
-                                    </option>
-                                  ))}
-                                </select>
-                              )}
-                              name="title"
-                              control={control}
-                              rules={{ required: true }}
-                            />
-                            {errors.title && errors.title.type === "required" && (
-                              <p role="alert" className="text-red-500 text-xs pt-1">
-                                Title is required
-                              </p>
-                            )}
-                          </div>
-                        }</>
-                      // <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      //   <label
-                      //     htmlFor="title"
-                      //     className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //   >
-                      //     Title
-                      //     <span className="text-red-700">*</span>
-                      //   </label>
-                      //   <Controller
-                      //     render={({ field }) => (
-                      //       <select
-                      //         {...field}
-                      //         id="title"
-                      //         className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                      //         disabled={disabled}
-                      //         placeholder=""
-                      //         onChangeCapture={(e) => setGenderRadioButton(e)}
-                      //       >
-                      //         <option hidden>Select</option>
-                      //         {salutionsTitles?.map((title: any, idx: any) => (
-                      //           <option key={idx} value={title} style={{marginLeft: "20px"}}>
-                      //             {title}
-                      //           </option>
-                      //         ))}
-                      //       </select>
-                      //     )}
-                      //     name="title"
-                      //     control={control}
-                      //     rules={{ required: true }}
-                      //   />
-                      //   {errors.title && errors.title.type === "required" && (
-                      //     <p role="alert" className="text-red-500 text-xs pt-1">
-                      //       Title is required
-                      //     </p>
-                      //   )}
-                      // </div>
-                    )}
+                    </div>
                     {babyField ? (
-                      <div className="col-span-6 sm:col-span-3">
-                        <label className="text-base font-semibold text-gray-900">
-                          Gender<span className="text-red-700">*</span>
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <fieldset className="mt-2">
-                              <div className="space-y-4 sm:flex sm:items-center sm:space-y-0 sm:space-x-10">
-                                {genders.map((gender) => (
-                                  <div
-                                    key={gender}
-                                    className="flex items-center"
-                                  >
-                                    <input
-                                      {...field}
-                                      id={gender}
-                                      type="radio"
-                                      radioGroup="a"
-                                      // defaultChecked={gender === schemaData?.appUserInfo?.gender}
-                                      checked={gender === userGender}
-                                      className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                                      onChange={(e: any) => {
-                                        setGeneralDetails({
-                                          ...generalDetails,
-                                          gender: e.target.value,
-                                        });
-                                        setGender(e.target.value);
-                                        field.onChange(e.target.value);
-                                      }}
-                                      value={gender}
-                                      name={gender}
-                                    />
-
-                                    <label
-                                      htmlFor={gender}
-                                      className="ml-3 block text-sm font-medium text-gray-700 capitalize"
-                                    >
-                                      {gender}
-                                    </label>
-                                  </div>
-                                ))}
-                              </div>
-                            </fieldset>
-                          )}
-                          name="gender"
-                          control={control}
-                          rules={{ required: false }}
-                        />
-                        {(generalDetails?.gender === null ||
-                          generalDetails?.gender === "" ||
-                          generalDetails?.gender === undefined) &&
-                          errors.gender &&
-                          errors.gender.type === "required" && (
-                            <p
-                              role="alert"
-                              className="text-red-500 text-xs pt-1"
-                            >
-                              Gender is required
-                            </p>
-                          )}
-                      </div>
-                    ) : (
-                      <>
-                        {console.log(inputDisabledGender, " inputDisabledGender")}
-                        {inputDisabledGender ?
-                          <div className="col-span-6 sm:col-span-3 -mt-2">
-                            <label className="text-base font-semibold text-gray-900">
-                              Gender<span className="text-red-700">*</span>
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <fieldset className="mt-2">
-                                  <div className="space-y-4 sm:flex sm:items-center sm:space-y-0 sm:space-x-10">
-                                    {genders.map((gender) => (
-                                      <div
-                                        key={gender}
-                                        className="flex items-center"
-                                      >
-                                        <input
-                                          {...field}
-                                          id={gender}
-                                          type="radio"
-                                          disabled={
-                                            disableGenderRadioButtons
-                                          }
-                                          radioGroup="a"
-                                          // defaultChecked={gender === schemaData?.appUserInfo?.gender}
-                                          checked={gender === userGender}
-                                          className="h-4 w-4 border-gray-300 -mt-2 text-indigo-600 focus:ring-indigo-500"
-                                          onChange={(e: any) => {
-                                            setGeneralDetails({
-                                              ...generalDetails,
-                                              gender: e.target.value,
-                                            });
-                                            setGender(e.target.value);
-                                            field.onChange(e.target.value);
-                                          }}
-                                          value={gender}
-                                          name={gender}
-                                        />
-
-                                        <label
-                                          htmlFor={gender}
-                                          className="ml-3 -mt-2 block text-sm font-medium text-gray-700 capitalize"
-                                        >
-                                          {gender}
-                                        </label>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </fieldset>
-                              )}
-                              name="gender"
-                              control={control}
-                              rules={{ required: false }}
-                            />
-                            {(generalDetails?.gender === null ||
-                              generalDetails?.gender === "" ||
-                              generalDetails?.gender === undefined) &&
-                              errors.gender &&
-                              errors.gender.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Gender is required
-                                </p>
-                              )}
-                          </div> :
-                          <div className="col-span-6 sm:col-span-3 -mt-2">
-                            <label className="text-base font-semibold text-gray-900">
-                              Gender<span className="text-red-700">*</span>
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <fieldset className="mt-2">
-                                  <div className="space-y-4 sm:flex sm:items-center sm:space-y-0 sm:space-x-10">
-                                    {genders.map((gender) => (
-                                      <div
-                                        key={gender}
-                                        className="flex items-center"
-                                      >
-                                        <input
-                                          {...field}
-                                          id={gender}
-                                          type="radio"
-                                          disabled={disabled ||
-                                            disableGenderRadioButtons
-                                          }
-                                          radioGroup="a"
-                                          // defaultChecked={gender === schemaData?.appUserInfo?.gender}
-                                          checked={gender === userGender}
-                                          className="h-4 w-4 border-gray-300 -mt-2 text-indigo-600 focus:ring-indigo-500"
-                                          onChange={(e: any) => {
-                                            setGeneralDetails({
-                                              ...generalDetails,
-                                              gender: e.target.value,
-                                            });
-                                            setGender(e.target.value);
-                                            field.onChange(e.target.value);
-                                          }}
-                                          value={gender}
-                                          name={gender}
-                                        />
-
-                                        <label
-                                          htmlFor={gender}
-                                          className="ml-3 -mt-2 block text-sm font-medium text-gray-700 capitalize"
-                                        >
-                                          {gender}
-                                        </label>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </fieldset>
-                              )}
-                              name="gender"
-                              control={control}
-                              rules={{ required: false }}
-                            />
-                            {(generalDetails?.gender === null ||
-                              generalDetails?.gender === "" ||
-                              generalDetails?.gender === undefined) &&
-                              errors.gender &&
-                              errors.gender.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Gender is required
-                                </p>
-                              )}
-                          </div>
-                        }
-                      </>
-                    )}
-                    {babyField ? (
-                      <>{inputDisabledBPName ? <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="BabyOf"
                           className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
@@ -3419,7 +2942,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               pattern="^[a-zA-Z' ]*$"
                               maxLength="50"
                               disabled={disabled}
-                              onChangeCapture={(e) => BabyNameValidation(e)}
+                              onChangeCapture={(e) => NameValidation(e)}
                               id="babyOf"
                               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               placeholder="Baby Of"
@@ -3437,653 +2960,204 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         {<div className="text-red-500 pt-3 text-sm">
                           {babyNameValidation}
                         </div>}
-                      </div> :
-                        <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                          <label
-                            htmlFor="BabyOf"
-                            className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                          >
-                            Baby's parent Name<span className="text-red-700">*</span>
-                          </label>
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                type="text"
-                                name="babyOf"
-                                pattern="^[a-zA-Z' ]*$"
-                                maxLength="50"
-                                disabled={disabled}
-                                onChangeCapture={(e) => BabyNameValidation(e)}
-                                id="babyOf"
-                                className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                placeholder="Baby Of"
-                              />
-                            )}
-                            name="babyOf"
-                            control={control}
-                            rules={{ required: true }}
-                          />
-                          {errors.babyOf && errors.babyOf.type === "required" && (
-                            <p role="alert" className="text-red-500 text-xs pt-1">
-                              This field is required
-                            </p>
-                          )}
-                          {<div className="text-red-500 pt-3 text-sm">
-                            {babyNameValidation}
-                          </div>}
-                        </div>}</>
-
+                      </div>
                     ) : null}
 
                     {/* first name */}
                     {babyField ? (
-                      <>{
-                        inputDisabledFName ?
-                          <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                              htmlFor="firstName"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              First Name
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="text"
-                                  name="firstName"
-                                  maxLength="50"
-                                  disabled={disabled}
-                                  pattern="^[a-zA-Z' ]*$"
-                                  onChangeCapture={(e) => FNameValidation(e)}
-                                  onInput={(e) => getPatientName(e)}
-                                  id="firstName"
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  placeholder="First Name"
-                                />
-                              )}
+                      <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="firstName"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          First Name
+                        </label>
+                        <Controller
+                          render={({ field }) => (
+                            <input
+                              {...field}
+                              type="text"
                               name="firstName"
-                              control={control}
-                              rules={{ required: false }}
+                              maxLength="50"
+                              disabled={(babyField || isComingFromEditAsBaby) ? inputDisabledFName ? false : disabled  : inputDisabledFName ? false : disabled}
+                              pattern="^[a-zA-Z' ]*$"
+                              onChangeCapture={(e) => NameValidation(e)}
+                              onInput={(e) => getPatientName(e)}
+                              id="firstName"
+                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              placeholder="First Name"
                             />
-                            {<div className="text-red-500 text-sm">
-                              {fNameValidationMessage}
-                            </div>}
-                          </div> :
-                          <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                              htmlFor="firstName"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              First Name
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="text"
-                                  name="firstName"
-                                  maxLength="50"
-                                  pattern="^[a-zA-Z' ]*$"
-                                  onChangeCapture={(e) => FNameValidation(e)}
-                                  onInput={(e) => getPatientName(e)}
-                                  id="firstName"
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  placeholder="First Name"
-                                />
-                              )}
-                              name="firstName"
-                              control={control}
-                              rules={{ required: false }}
-                            />
-                            {<div className="text-red-500 text-sm">
-                              {fNameValidationMessage}
-                            </div>}
-                          </div>
-                      }</>
+                          )}
+                          name="firstName"
+                          control={control}
+                          rules={{ required: false }}
+                        />
+                        {<div className="text-red-500 text-sm">
+                          {nameValidation}
+                        </div>}
+                      </div>
                     ) : (
-                      <>
-
-                        <br></br>
-                        {inputDisabledFName ?
-                          <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                              htmlFor="firstName"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              First Name<span className="text-red-700">*</span>
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="text"
-                                  name="firstName"
-                                  pattern="^[a-zA-Z' ]*$"
-                                  maxLength="50"
-                                  onChangeCapture={(e) => FNameValidation(e)}
-                                  onInput={(e) => getPatientName(e)}
-                                  disabled={disabled}
-                                  id="firstName"
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  placeholder="First Name"
-                                />
-                              )}
-                              name="firstName"
-                              control={control}
-                              rules={{ required: true }}
-                            />
-                            {<div className="text-red-500 text-sm">
-                              {fNameValidationMessage}
-                            </div>}
-                            {errors.firstName &&
-                              errors.firstName.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  First Name is required
-                                </p>
-                              )}
-                          </div> : <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                              htmlFor="firstName"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              First Name<span className="text-red-700">*</span>
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="text"
-                                  name="firstName"
-                                  pattern="^[a-zA-Z' ]*$"
-                                  maxLength="50"
-                                  onChangeCapture={(e) => FNameValidation(e)}
-                                  onInput={(e) => getPatientName(e)}
-                                  //  disabled={disabled}
-                                  id="firstName"
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  placeholder="First Name"
-                                />
-                              )}
-                              name="firstName"
-                              control={control}
-                              rules={{ required: true }}
-                            />
-                            {<div className="text-red-500 text-sm">
-                              {fNameValidationMessage}
-                            </div>}
-                            {errors.firstName &&
-                              errors.firstName.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  First Name is required
-                                </p>
-                              )}
-                          </div>}
-
-                      </>
-                    )}
-                    {babyField ? (
-                      <>{
-                        inputDisabledMName ?
-                          <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                              htmlFor="middleName"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Middle Name
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="text"
-                                  name="middleName"
-                                  pattern="^[a-zA-Z' ]*$"
-                                  maxLength="50"
-                                  id="middleName"
-                                  disabled={disabled}
-                                  onChangeCapture={(e) => MNameValidation(e)}
-                                  onInput={(e) => getMiddlename(e)}
-                                  // onChange={(e) => {
-                                  //   setGeneralDetails({
-                                  //     ...generalDetails,
-                                  //     middleName: e.target.value,
-                                  //   });
-                                  //   field.onChange(e.target.value);
-                                  // }}
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  placeholder="Middle Name"
-                                  value={field?.value}
-                                />
-                              )}
-                              name="middleName"
-                              control={control}
-                              rules={{ required: false }}
-                            />
-                            {<div className="text-red-500 text-sm">
-                              {mNameValidationMessage}
-                            </div>}
-                          </div> :
-                          <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                              htmlFor="middleName"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Middle Name
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="text"
-                                  name="middleName"
-                                  // disabled={disabled}
-                                  pattern="^[a-zA-Z' ]*$"
-                                  maxLength="50"
-                                  id="middleName"
-                                  onChangeCapture={(e) => MNameValidation(e)}
-                                  onInput={(e) => getMiddlename(e)}
-                                  // onChange={(e) => {
-                                  //   setGeneralDetails({
-                                  //     ...generalDetails,
-                                  //     middleName: e.target.value,
-                                  //   });
-                                  //   field.onChange(e.target.value);
-                                  // }}
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  placeholder="Middle Name"
-                                  value={field?.value}
-                                />
-                              )}
-                              name="middleName"
-                              control={control}
-                              rules={{ required: false }}
-                            />
-                            {<div className="text-red-500 text-sm">
-                              {mNameValidationMessage}
-                            </div>}
-                          </div>
-                      }
-                      </>
-                    ) : (
-                      <>{
-                        inputDisabledMName ?
-                          <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                              htmlFor="middleName"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Middle Name
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="text"
-                                  name="middleName"
-                                  pattern="^[a-zA-Z' ]*$"
-                                  maxLength="50"
-                                  id="middleName"
-                                  disabled={disabled}
-                                  onChangeCapture={(e) => MNameValidation(e)}
-                                  onInput={(e) => getMiddlename(e)}
-                                  // onChange={(e) => {
-                                  //   setGeneralDetails({
-                                  //     ...generalDetails,
-                                  //     middleName: e.target.value,
-                                  //   });
-                                  //   field.onChange(e.target.value);
-                                  // }}
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  placeholder="Middle Name"
-                                  value={field?.value}
-                                />
-                              )}
-                              name="middleName"
-                              control={control}
-                              rules={{ required: false }}
-                            />
-                            {<div className="text-red-500 text-sm">
-                              {mNameValidationMessage}
-                            </div>}
-                          </div> :
-                          <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                              htmlFor="middleName"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Middle Name
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="text"
-                                  name="middleName"
-                                  pattern="^[a-zA-Z' ]*$"
-                                  maxLength="50"
-                                  id="middleName"
-                                  // disabled={disabled}
-                                  onChangeCapture={(e) => MNameValidation(e)}
-                                  onInput={(e) => getMiddlename(e)}
-                                  // onChange={(e) => {
-                                  //   setGeneralDetails({
-                                  //     ...generalDetails,
-                                  //     middleName: e.target.value,
-                                  //   });
-                                  //   field.onChange(e.target.value);
-                                  // }}
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  placeholder="Middle Name"
-                                  value={field?.value}
-                                />
-                              )}
-                              name="middleName"
-                              control={control}
-                              rules={{ required: false }}
-                            />
-                            {<div className="text-red-500 text-sm">
-                              {mNameValidationMessage}
-                            </div>}
-                          </div>}</>
-
-                    )}
-                    {babyField ? (
-                      <>{
-                        inputDisabledLName ?
-                          <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                              htmlFor="lastName"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Last Name
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="text"
-                                  pattern="^[a-zA-Z' ]*$"
-                                  maxLength="50"
-                                  name="lastName"
-                                  id="lastName"
-                                  disabled={disabled}
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  placeholder="Last Name"
-                                  onChangeCapture={(e) => LNameValidation(e)}
-                                  onInput={(e) => getLastName(e)}
-                                />
-                              )}
-                              name="lastName"
-                              control={control}
-                              rules={{ required: false }}
-                            />
-                            {<div className="text-red-500 text-sm">
-                              {lNameValidationMessage}
-                            </div>}
-                          </div> :
-                          <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                              htmlFor="lastName"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Last Name
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="text"
-                                  pattern="^[a-zA-Z' ]*$"
-                                  maxLength="50"
-                                  name="lastName"
-                                  id="lastName"
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  placeholder="Last Name"
-                                  onChangeCapture={(e) => LNameValidation(e)}
-                                  onInput={(e) => getLastName(e)}
-                                />
-                              )}
-                              name="lastName"
-                              control={control}
-                              rules={{ required: false }}
-                            />
-                            {<div className="text-red-500 text-sm">
-                              {lNameValidationMessage}
-                            </div>}
-                          </div>
-                      }
-                      </>
-                    ) : (
-                      <>{
-                        inputDisabledLName ? <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <><br></br>
+                        <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                           <label
-                            htmlFor="lastName"
+                            htmlFor="firstName"
                             className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                           >
-                            Last Name<span className="text-red-700">*</span>
+                            First Name<span className="text-red-700">*</span>
                           </label>
                           <Controller
                             render={({ field }) => (
                               <input
                                 {...field}
                                 type="text"
+                                name="firstName"
                                 pattern="^[a-zA-Z' ]*$"
-                                name="lastName"
                                 maxLength="50"
+                                onChangeCapture={(e) => NameValidation(e)}
+                                onInput={(e) => getPatientName(e)}
                                 disabled={disabled}
-                                id="lastName"
+                                id="firstName"
                                 className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                placeholder="Last Name"
-                                onChangeCapture={(e) => LNameValidation(e)}
-                                onInput={(e) => getLastName(e)}
+                                placeholder="First Name"
                               />
                             )}
-                            name="lastName"
+                            name="firstName"
                             control={control}
                             rules={{ required: true }}
                           />
                           {<div className="text-red-500 text-sm">
-                            {lNameValidationMessage}
+                            {nameValidation}
                           </div>}
-                          {errors.lastName &&
-                            errors.lastName.type === "required" && (
+                          {errors.firstName &&
+                            errors.firstName.type === "required" && (
                               <p
                                 role="alert"
                                 className="text-red-500 text-xs pt-1"
                               >
-                                Last Name is required
+                                First Name is required
                               </p>
                             )}
-                        </div> :
-                          <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                              htmlFor="lastName"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Last Name<span className="text-red-700">*</span>
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="text"
-                                  pattern="^[a-zA-Z' ]*$"
-                                  name="lastName"
-                                  maxLength="50"
-                                  //  disabled={disabled}
-                                  id="lastName"
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  placeholder="Last Name"
-                                  onChangeCapture={(e) => LNameValidation(e)}
-                                  onInput={(e) => getLastName(e)}
-                                />
-                              )}
+                        </div>
+                      </>
+                    )}
+                    <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <label
+                        htmlFor="middleName"
+                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Middle Name
+                      </label>
+                      <Controller
+                        render={({ field }) => (
+                          <input
+                            {...field}
+                            type="text"
+                            name="middleName"
+                            pattern="^[a-zA-Z' ]*$"
+                            maxLength="50"
+                            id="middleName"
+                            disabled={( babyField || isComingFromEditAsBaby) ? false  : (inputDisabledMName ? false : disabled)}
+                            onChangeCapture={(e) => NameValidation(e)}
+                            onInput={(e) => getMiddlename(e)}
+                            // onChange={(e) => {
+                            //   setGeneralDetails({
+                            //     ...generalDetails,
+                            //     middleName: e.target.value,
+                            //   });
+                            //   field.onChange(e.target.value);
+                            // }}
+                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            placeholder="Middle Name"
+                            value={field?.value}
+                          />
+                        )}
+                        name="middleName"
+                        control={control}
+                        rules={{ required: false }}
+                      />
+                      {<div className="text-red-500 text-sm">
+                        {nameValidation}
+                      </div>}
+                    </div>
+                    {babyField ? (
+                      <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="lastName"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Last Name
+                        </label>
+                        <Controller
+                          render={({ field }) => (
+                            <input
+                              {...field}
+                              type="text"
+                              pattern="^[a-zA-Z' ]*$"
+                              maxLength="50"
                               name="lastName"
-                              control={control}
-                              rules={{ required: true }}
+                              id="lastName"
+                              disabled={( babyField || isComingFromEditAsBaby) ? false  : (inputDisabledLName ? false : disabled)}
+                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              placeholder="Last Name"
+                              onChangeCapture={(e) => NameValidation(e)}
+                              onInput={(e) => getLastName(e)}
                             />
-                            {<div className="text-red-500 text-sm">
-                              {lNameValidationMessage}
-                            </div>}
-                            {errors.lastName &&
-                              errors.lastName.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Last Name is required
-                                </p>
-                              )}
-                          </div>
-                      }</>
+                          )}
+                          name="lastName"
+                          control={control}
+                          rules={{ required: false }}
+                        />
+                        {<div className="text-red-500 text-sm">
+                          {nameValidation}
+                        </div>}
+                      </div>
+                    ) : (
+                      <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="lastName"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Last Name<span className="text-red-700">*</span>
+                        </label>
+                        <Controller
+                          render={({ field }) => (
+                            <input
+                              {...field}
+                              type="text"
+                              pattern="^[a-zA-Z' ]*$"
+                              name="lastName"
+                              maxLength="50"
+                              disabled={disabled}
+                              id="lastName"
+                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              placeholder="Last Name"
+                              onChangeCapture={(e) => NameValidation(e)}
+                              onInput={(e) => getLastName(e)}
+                            />
+                          )}
+                          name="lastName"
+                          control={control}
+                          rules={{ required: true }}
+                        />
+                        {<div className="text-red-500 text-sm">
+                          {nameValidation}
+                        </div>}
+                        {errors.lastName &&
+                          errors.lastName.type === "required" && (
+                            <p
+                              role="alert"
+                              className="text-red-500 text-xs pt-1"
+                            >
+                              Last Name is required
+                            </p>
+                          )}
+                      </div>
 
                     )}
 
                     {console.log(babyField, 'babyField')
                     }
                     {router?.query?.prismUHId ? (
-                      <>{
-                        (babyField && (isComingFromEditAsBaby || editStatus == true)) ?
-                          <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <div className="flex justify-between w-full">
-                              <div className="flex-col">
-                                <label
-                                  htmlFor="date-of-birth"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Date of Birth
-                                  <span className="text-red-700">*</span>
-                                </label>
-                                {console.log("inside baby if", dateValue)}
-                                <Controller
-                                  render={({ field }) => {
-                                    console.log(field.value, typeof (field.value), 'field .value')
-                                    return (
-                                      <input
-                                        {...field}
-                                        type="date"
-                                        name="dobInEpoch"
-                                        max={new Date().toISOString().split("T")[0]}
-
-                                        // pattern="DD-MM-YYYY"
-                                         disabled={disabled && !isComingFromEditAsBaby}
-                                        id="dateEnd"
-                                        onChangeCapture={(e) => {
-                                          getAge(e.target.value),
-                                            setIsDateAuthentic(true),
-                                            setGeneralDetails({
-                                              ...generalDetails,
-                                              dob: e.target.value,
-                                              dobInEpoch: moment(
-                                                e.target.value
-                                              ).unix(),
-                                            })
-
-                                          //  field.value = { dateValue }
-                                        }}
-                                        // defaultValue={dateValue}
-                                        value={typeof (field.value) === "string" ? field.value : dateValue}
-                                        onBlur={(e) => AgeValidationFun(e)}
-                                        className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      />
-                                    )
-                                  }}
-                                  name="dobInEpoch"
-                                  control={control}
-                                  rules={{ required: true }}
-                                />
-                                {errors.dobInEpoch &&
-                                  errors.dobInEpoch.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Date of Birth is required
-                                    </p>
-                                  )}
-                              </div>
-                              <div className="flex-col">
-                                {
-                                  editStatus ? <input className="ml-4 -mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" disabled={disabled && !isComingFromEditAsBaby} /> :
-                                    <input className="ml-4 -mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
-                                }
-                              </div>
-                            </div>
-                          </div> :
-                          <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <div className="flex justify-between w-full">
-                              <div className="flex-col">
-                                <label
-                                  htmlFor="date-of-birth"
-                                  className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Date of Birth
-                                  <span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => {
-                                    console.log(field.value, typeof (field.value), 'field .value')
-                                    return (
-                                      <input
-                                        {...field}
-                                        type="date"
-                                        name="dobInEpoch"
-                                        disabled={disabled && !isComingFromEditAsBaby }
-                                        id="dateEnd"
-                                        max={new Date().toISOString().split("T")[0]}
-
-                                        onChangeCapture={(e) => {
-                                          getAge(e.target.value),
-                                            setIsDateAuthentic(true),
-                                            setGeneralDetails({
-                                              ...generalDetails,
-                                              dob: e.target.value,
-                                              dobInEpoch: moment(
-                                                e.target.value
-                                              ).unix(),
-                                            })
-
-                                          //  field.value = { dateValue }
-                                        }}
-                                        // defaultValue={dateValue}
-                                        value={typeof (field.value) === "string" ? field.value : dateValue}
-                                        onBlur={(e) => AgeValidationFun(e)}
-                                        className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      />
-                                    )
-                                  }}
-                                  name="dobInEpoch"
-                                  control={control}
-                                  rules={{ required: true }}
-                                />
-                                {errors.dobInEpoch &&
-                                  errors.dobInEpoch.type === "required" && (
-                                    <p
-                                      role="alert"
-                                      className="text-red-500 text-xs pt-1"
-                                    >
-                                      Date of Birth is required
-                                    </p>
-                                  )}
-                              </div>
-                              <div className="flex-col">
-                                {
-                                  editStatus ? <input className="ml-4 -mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" disabled={disabled && !isComingFromEditAsBaby} /> :
-                                    <input className="ml-4 -mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
-                                }
-                              </div>
-                            </div>
-                          </div>
-                      }</>
-                    ) : (newDateSelected ? (
                       <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <div className="flex justify-between w-full">
                           <div className="flex-col">
@@ -4094,41 +3168,46 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               Date of Birth
                               <span className="text-red-700">*</span>
                             </label>
-
+                            {console.log("inside baby if", dateValue)}
                             <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="date"
-                                  name="dobInEpoch"
-                                  value={dateValue}
-                                   disabled={disabled && !isComingFromEditAsBaby}
-                                  //id="dobInEpoch"
-                                  id="dateEnd"
-                                  max={new Date().toISOString().split("T")[0]}
-                                  onChange={(e) => {
-                                    // CalculateDOB(e.target.value),
-                                    getAge(e.target.value),
-                                      setIsDateAuthentic(true),
-                                      setGeneralDetails({
-                                        ...generalDetails,
-                                        dob: e.target.value,
-                                        dobInEpoch: moment(
-                                          e.target.value
-                                        ).unix(),
-                                      }),
-                                      setNewDateSelected(false)
-                                  }}
-                                  onBlur={(e) => AgeValidationFun(e)}
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                />
-                              )}
+                              render={({ field }) => {
+                                console.log(field.value, typeof (field.value), 'field .value')
+                                return (
+                                  <input
+                                    {...field}
+                                    type="date"
+                                    name="dobInEpoch"
+                                    // max={new Date().toISOString().split("T")[0]}
+
+                                    // pattern="DD-MM-YYYY"
+                                    disabled={(babyField && (isComingFromEditAsBaby || editStatus == true)) ? disabled && !isComingFromEditAsBaby : disabled}
+                                    id="dateEnd"
+                                    onChangeCapture={(e) => {
+                                      getAge(e.target.value),
+                                        setIsDateAuthentic(true),
+                                        setGeneralDetails({
+                                          ...generalDetails,
+                                          dob: e.target.value,
+                                          dobInEpoch: moment(
+                                            e.target.value
+                                          ).unix(),
+                                        })
+
+                                      //  field.value = { dateValue }
+                                    }}
+                                    // defaultValue={dateValue}
+                                    value={typeof (field.value) === "string" ? field.value : dateValue}
+                                    onBlur={(e) => AgeValidationFun(e)}
+                                    className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
+                                )
+                              }}
                               name="dobInEpoch"
                               control={control}
-                              rules={{ required: dateValue ? false : true }}
+                              rules={{ required: true }}
                             />
-                            {errors.dateValue &&
-                              errors.dateValue.type === "required" && (
+                            {errors.dobInEpoch &&
+                              errors.dobInEpoch.type === "required" && (
                                 <p
                                   role="alert"
                                   className="text-red-500 text-xs pt-1"
@@ -4138,650 +3217,261 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               )}
                           </div>
                           <div className="flex-col">
-                            <input className="ml-4 -mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} disabled={disabled && !isComingFromEditAsBaby} type="checkbox" />
+                            {
+                              editStatus ? <input className="ml-4 -mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" disabled={disabled && !isComingFromEditAsBaby} /> :
+                                <input className="ml-4 -mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} type="checkbox" />
+                            }
                           </div>
                         </div>
                       </div>
                     ) : (
-                      <div className="relative  col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <div className="flex justify-between w-full">
-                          <div className="flex-col">
-                            <label
-                              htmlFor="date-of-birth"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Date of Birth
-                              <span className="text-red-700">*</span>
-                            </label>
-
-                            <Controller
-                              render={({ field }) => (
-
-                                <input
-                                  {...field}
-                                  type="date"
-                                  name="dobInEpoch"
-                                  //value={dateValue}
-                                  //id="dobInEpoch"
-                                  required
-                                  id="dateEnd"
-                                  // disabled={disabled}
-                                  max={new Date().toISOString().split("T")[0]}
-                                  onChange={(e) => {
-                                    getAge(e.target.value),
-                                      setIsDateAuthentic(true),
-                                      setGeneralDetails({
-                                        ...generalDetails,
-                                        dob: e.target.value,
-                                        dobInEpoch: moment(
-                                          e.target.value
-                                        ).unix(),
-                                      })
-
-                                    //  field.value = { dateValue }
-                                  }}
-                                  onBlur={(e) => AgeValidationFun(e)}
-                                  //  
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                />
-                              )}
-                              name="dobInEpoch"
-                              control={control}
-                              rules={{ required: dateValue ? false : true }}
-                            />
-                            {errors.dateValue &&
-                              errors.dateValue.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Date of Birth is required
-                                </p>
-                              )}
-                          </div>
-                          <div className="flex-col">
-                            <input className="-mt-2" onClick={() => { dateAuthentic() }} disabled={disabled && !isComingFromEditAsBaby} checked={isDateAuthentic} type="checkbox" />
-                          </div>
-                        </div>
-                      </div>
-                    )
-                    )}
-                    {console.log(babyField, 'baby field status')}
-                    {babyField ? (
-                      // <div className="relative col-span-6 h-8 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                      //   <div className="grid grid-cols-3 gap-6">
-                      //     {/* age */}
-                      //     <div className="flex -ml-3">
-                      //       <div className="col-span-6 sm:col-span-6 w-40">
-                      //         <label
-                      //           htmlFor="age"
-                      //           className="absolute -top-1 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //         >
-                      //           Years<span className="text-red-700">*</span>
-                      //         </label>
-                      //         <Controller
-                      //           render={({ field }) => (
-                      //             <input
-                      //               {...field}
-                      //               type="text"
-                      //               name="age"
-                      //               maxLength={3}
-                      //               placeholder="Age is years"
-                      //               // disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
-                      //               max={new Date()}
-                      //               id="age"
-                      //               onChange={(e: any) => {
-                      //                 // setAgeYear(e.target.value),
-                      //                 // (e)=>AgeValidationFunForBaby(e)
-                      //                 (e.target.value) <= 15 ? (setAgeYear(e.target.value),
-                      //                   calculateDOBByYear(e), e.target.value > 0 ? ((ageMonth > 11 ? setAgeMonth(0) : ageMonth), (ageDay > 31 ? setAgeDay(0) : ageDay)) : 0) : (setTitleDatavalue("Years should not be more then 15"),
-                      //                     setOpen(true))
-                      //               }
-                      //               }
-                      //               onBlur={(e) => AgeValidationFun(e)}
-                      //               className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                      //               value={!ageYear ? '' : ageYear}
-
-                      //             />
-                      //           )}
-                      //           name="age"
-                      //           control={control}
-                      //           rules={{ required: false }}
-                      //         />
-                      //         {errors.age && errors.age.type === "required" && (
-                      //           <p
-                      //             role="alert"
-                      //             className="text-red-500 text-xs pt-1"
-                      //           >
-                      //             Year is required
-                      //           </p>
-                      //         )}
-                      //       </div>
-                      //       <div className="w-40 col-span-6 sm:col-span-6 w-30">
-                      //         <label
-                      //           htmlFor="age"
-                      //           className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //         >
-                      //           Months<span className="text-red-700">*</span>
-                      //         </label>
-                      //         <Controller
-                      //           render={({ field }) => (
-                      //             <div className="flex">
-                      //               <input
-                      //                 {...field}
-                      //                 type="text"
-                      //                 placeholder="Age in Months"
-                      //                 name="age"
-                      //                 // disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
-
-                      //                 onChange={(e) => {
-                      //                   AgeValidationFunForBabyMonth(e)
-                      //                 }}
-
-
-                      //                 id="age"
-                      //                 className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-8 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-
-                      //                 value={!ageMonth ? '' : ageMonth}
-                      //               />
-                      //             </div>
-                      //           )}
-                      //           name="age"
-                      //           control={control}
-                      //           rules={{ required: false }}
-                      //         />
-                      //         {errors.age && errors.age.type === "required" && (
-                      //           <p
-                      //             role="alert"
-                      //             className="text-red-500 text-xs pt-1"
-                      //           >
-                      //             Month is required
-                      //           </p>
-                      //         )}
-                      //       </div>
-                      //       <div className="w-40 col-span-6 sm:col-span-6 w-24">
-                      //         <label
-                      //           htmlFor="age"
-                      //           className="absolute -top-1 ml-2 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      //         >
-                      //           Days<span className="text-red-700">*</span>
-                      //         </label>
-                      //         <Controller
-                      //           render={({ field }) => (
-                      //             <div className="flex">
-                      //               <input
-                      //                 {...field}
-                      //                 type="text"
-                      //                 // disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
-                      //                 name="age"
-                      //                 maxLength={2}
-                      //                 placeholder="Age in Days"
-
-                      //                 onChange={(e) => {
-                      //                   AgeValidationFunForBabyDay(e)
-                      //                 }}
-                      //                 id="age"
-                      //                 className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-
-                      //                 value={!ageDay ? '' : ageDay}
-                      //               />
-                      //             </div>
-                      //           )}
-                      //           name="age"
-                      //           control={control}
-                      //           rules={{ required: false }}
-                      //         />
-                      //         {errors.age && errors.age.type === "required" && (
-                      //           <p
-                      //             role="alert"
-                      //             className="text-red-500 text-xs pt-1"
-                      //           >
-                      //             Day is required
-                      //           </p>
-                      //         )}
-                      //       </div>
-                      //     </div>
-                      //   </div>
-                      // </div>
-                      <div className="relative col-span-6 h-8 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                        <div className="grid grid-cols-3 gap-6">
-                          {/* age */}
-                          <div className="flex -ml-3">
-                            <div className="col-span-6 sm:col-span-6 w-40">
+                      newDateSelected ? (
+                        <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                          <div className="flex justify-between w-full">
+                            <div className="flex-col">
                               <label
-                                htmlFor="age"
-                                className="absolute -top-1 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                htmlFor="date-of-birth"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Years<span className="text-red-700">*</span>
+                                Date of Birth
+                                <span className="text-red-700">*</span>
                               </label>
+  
                               <Controller
                                 render={({ field }) => (
                                   <input
                                     {...field}
-                                    type="text"
-                                    name="age"
-                                    maxLength={3}
-                                    placeholder="Age is years"
-                                    disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
-                                    max={new Date()}
-                                    id="age"
-                                    onChange={(e: any) => {
-                                      // setAgeYear(e.target.value),
-                                      // (e)=>AgeValidationFunForBaby(e)
-                                      (e.target.value) <= 15 ? (setAgeYear(e.target.value),
-                                        calculateDOBByYear(e), e.target.value > 0 ? ((ageMonth > 11 ? setAgeMonth(0) : ageMonth), (ageDay > 31 ? setAgeDay(0) : ageDay)) : 0) : (setTitleDatavalue("Years should not be more then 15"),
-                                          setOpen(true))
-                                    }
-                                    }
+                                    type="date"
+                                    name="dobInEpoch"
+                                    value={dateValue}
+                                     disabled={disabled && !isComingFromEditAsBaby}
+                                    //id="dobInEpoch"
+                                    id="dateEnd"
+                                    max={new Date().toISOString().split("T")[0]}
+                                    onChange={(e) => {
+                                      // CalculateDOB(e.target.value),
+                                      getAge(e.target.value),
+                                        setIsDateAuthentic(true),
+                                        setGeneralDetails({
+                                          ...generalDetails,
+                                          dob: e.target.value,
+                                          dobInEpoch: moment(
+                                            e.target.value
+                                          ).unix(),
+                                        }),
+                                        setNewDateSelected(false)
+                                    }}
                                     onBlur={(e) => AgeValidationFun(e)}
-                                    className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    value={!ageYear ? '' : ageYear}
-
+                                    className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                   />
                                 )}
-                                name="age"
+                                name="dobInEpoch"
                                 control={control}
-                                rules={{ required: false }}
+                                rules={{ required: dateValue ? false : true }}
                               />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Year is required
-                                </p>
-                              )}
+                              {errors.dateValue &&
+                                errors.dateValue.type === "required" && (
+                                  <p
+                                    role="alert"
+                                    className="text-red-500 text-xs pt-1"
+                                  >
+                                    Date of Birth is required
+                                  </p>
+                                )}
                             </div>
-                            <div className="w-40 col-span-6 sm:col-span-6 w-30">
+                            <div className="flex-col">
+                              <input className="ml-4 -mt-2" onClick={() => { dateAuthentic() }} checked={isDateAuthentic} disabled={disabled && !isComingFromEditAsBaby} type="checkbox" />
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="relative  col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                          <div className="flex justify-between w-full">
+                            <div className="flex-col">
                               <label
-                                htmlFor="age"
-                                className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                                htmlFor="date-of-birth"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Months<span className="text-red-700">*</span>
+                                Date of Birth
+                                <span className="text-red-700">*</span>
                               </label>
+  
                               <Controller
                                 render={({ field }) => (
-                                  <div className="flex">
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      placeholder="Age in Months"
-                                      name="age"
-                                      disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
-                                      onChange={(e) => {
-                                        AgeValidationFunForBabyMonth(e)
-                                      }}
-                                      id="age"
-                                      className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-8 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-
-                                      value={!ageMonth ? '' : ageMonth}
-                                    />
-                                  </div>
+  
+                                  <input
+                                    {...field}
+                                    type="date"
+                                    name="dobInEpoch"
+                                    //value={dateValue}
+                                    //id="dobInEpoch"
+                                    required
+                                    id="dateEnd"
+                                    // disabled={disabled}
+                                    max={new Date().toISOString().split("T")[0]}
+                                    onChange={(e) => {
+                                      getAge(e.target.value),
+                                        setIsDateAuthentic(true),
+                                        setGeneralDetails({
+                                          ...generalDetails,
+                                          dob: e.target.value,
+                                          dobInEpoch: moment(
+                                            e.target.value
+                                          ).unix(),
+                                        })
+  
+                                      //  field.value = { dateValue }
+                                    }}
+                                    onBlur={(e) => AgeValidationFun(e)}
+                                    //  
+                                    className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  />
                                 )}
-                                name="age"
+                                name="dobInEpoch"
                                 control={control}
-                                rules={{ required: false }}
+                                rules={{ required: dateValue ? false : true }}
                               />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Month is required
-                                </p>
-                              )}
+                              {errors.dateValue &&
+                                errors.dateValue.type === "required" && (
+                                  <p
+                                    role="alert"
+                                    className="text-red-500 text-xs pt-1"
+                                  >
+                                    Date of Birth is required
+                                  </p>
+                                )}
                             </div>
-                            <div className="w-40 col-span-6 sm:col-span-6 w-24">
-                              <label
-                                htmlFor="age"
-                                className="absolute -top-1 ml-2 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            <div className="flex-col">
+                              <input className="-mt-2" onClick={() => { dateAuthentic() }} disabled={disabled && !isComingFromEditAsBaby} checked={isDateAuthentic} type="checkbox" />
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    )}
+                    <div className="relative col-span-6 h-8 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
+                      <div className="grid grid-cols-3 gap-6">
+                        {/* age */}
+                        <div className="flex -ml-3">
+                          <div className="col-span-6 sm:col-span-6 w-40">
+                            <label
+                              htmlFor="age"
+                              className="absolute -top-1 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            >
+                              Years<span className="text-red-700">*</span>
+                            </label>
+                            <Controller
+                              render={({ field }) => (
+                                <input
+                                  {...field}
+                                  type="text"
+                                  name="age"
+                                  maxLength={3}
+                                  placeholder="Age is years"
+                                  disabled={babyField ? (disabled && !isComingFromEditAsBaby) || isDateAuthentic : disabled}
+                                  max={new Date()}
+                                  id="age"
+                                  onChange={(e: any) => { CalculateDOBForYear(e) }}
+                                  className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  value={!ageYear ? '' : ageYear}
+
+                                />
+                              )}
+                              name="age"
+                              control={control}
+                              rules={{ required: false }}
+                            />
+                            {errors.age && errors.age.type === "required" && (
+                              <p
+                                role="alert"
+                                className="text-red-500 text-xs pt-1"
                               >
-                                Days<span className="text-red-700">*</span>
-                              </label>
-                              <Controller
-                                render={({ field }) => (
-                                  <div className="flex">
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
-                                      name="age"
-                                      maxLength={2}
-                                      placeholder="Age in Days"
+                                Year is required
+                              </p>
+                            )}
+                          </div>
+                          <div className="w-40 col-span-6 sm:col-span-6 w-30">
+                            <label
+                              htmlFor="age"
+                              className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            >
+                              Months<span className="text-red-700">*</span>
+                            </label>
+                            <Controller
+                              render={({ field }) => (
+                                <div className="flex">
+                                  <input
+                                    {...field}
+                                    type="text"
+                                    placeholder="Age in Months"
+                                    name="age"
+                                    disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
+                                    onChange={(e) => {
+                                      CalculateDOBForMonth(e)
+                                    }}
+                                    id="age"
+                                    className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-8 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
 
-                                      onChange={(e) => {
-                                        AgeValidationFunForBabyDay(e)
-                                      }}
-                                      id="age"
-                                      className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-
-                                      value={!ageDay ? '' : ageDay}
-                                    />
-                                  </div>
-                                )}
-                                name="age"
-                                control={control}
-                                rules={{ required: false }}
-                              />
-                              {errors.age && errors.age.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Day is required
-                                </p>
+                                    value={!ageMonth ? '' : ageMonth}
+                                  />
+                                </div>
                               )}
-                            </div>
+                              name="age"
+                              control={control}
+                              rules={{ required: false }}
+                            />
+                            {errors.age && errors.age.type === "required" && (
+                              <p
+                                role="alert"
+                                className="text-red-500 text-xs pt-1"
+                              >
+                                Month is required
+                              </p>
+                            )}
+                          </div>
+                          <div className="w-40 col-span-6 sm:col-span-6 w-24">
+                            <label
+                              htmlFor="age"
+                              className="absolute -top-1 ml-2 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                            >
+                              Days<span className="text-red-700">*</span>
+                            </label>
+                            <Controller
+                              render={({ field }) => (
+                                <div className="flex">
+                                  <input
+                                    {...field}
+                                    type="text"
+                                    disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
+                                    name="age"
+                                    maxLength={2}
+                                    placeholder="Age in Days"
+
+                                    onChange={(e) => {
+                                      CalculateDOBForDay(e)
+                                    }}
+                                    id="age"
+                                    className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+
+                                    value={!ageDay ? '' : ageDay}
+                                  />
+                                </div>
+                              )}
+                              name="age"
+                              control={control}
+                              rules={{ required: false }}
+                            />
+                            {errors.age && errors.age.type === "required" && (
+                              <p
+                                role="alert"
+                                className="text-red-500 text-xs pt-1"
+                              >
+                                Day is required
+                              </p>
+                            )}
                           </div>
                         </div>
                       </div>
-                    ) :
-                      isThreeYearsOlder ?
-                        <div className="relative col-span-6 h-8  sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                          <div className="grid grid-cols-3 gap-6">
-                            {/* age */}
-                            <div className="flex -ml-3">
-                              <div className="col-span-6 sm:col-span-6 w-40"  >
-                                <label
-                                  htmlFor="age"
-                                  className="absolute -top-1 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Years<span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      name="age"
-                                      maxLength={3}
-                                      disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
-                                      placeholder="Age is years"
-                                      //disabled={disabled ? disabled : true}
-                                      id="age"
-                                      onChange={(e: any) => {
-                                        (e.target.value) <= 125 ? (setAgeYear(e.target.value),
-                                          calculateDOBByYear(e), e.target.value > 0 ? ((ageMonth > 11 ? setAgeMonth(0) : ageMonth), (ageDay > 31 ? setAgeDay(0) : ageDay)) : 0) : (setTitleDatavalue("Years should not be more then 125"),
-                                            setOpen(true))
-                                      }}
-
-                                      className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-
-                                      value={!ageYear ? '' : ageYear}
-
-                                    />
-                                  )}
-                                  name="age"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-                                {errors.age && errors.age.type === "required" && (
-                                  <p
-                                    role="alert"
-                                    className="text-red-500 text-xs pt-1"
-                                  >
-                                    Year is required
-                                  </p>
-                                )}
-                              </div>
-                              <div className="col-span-6 sm:col-span-6 w-4">
-                                <label
-                                  htmlFor="age"
-                                  className="absolute -top-1 ml-4 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Months<span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <div className="flex">
-                                      <input
-                                        {...field}
-                                        type="text"
-                                        placeholder="Age in Months"
-                                        name="age"
-                                        disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
-                                        //disabled={disabled ? disabled : true}
-                                        maxLength={2}
-                                        // onChange={(e: any) => {
-                                        //   setAgeMonth(e.target.value),
-                                        //     calculateDOBByMonth(e);
-                                        // }}
-                                        onChange={(e) => AgeValidationFunForMonth(e)}
-                                        id="age"
-                                        className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                        // value={
-                                        //   ageYear > 3
-                                        //     ? ageMonth
-                                        //     : ageMonth >= 3 && ageYear < 3
-                                        //       ? ageMonth 
-                                        //       : 0
-                                        // }
-                                        value={!ageMonth ? '' : ageMonth}
-                                      />
-                                    </div>
-                                  )}
-                                  name="age"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-                                {errors.age && errors.age.type === "required" && (
-                                  <p
-                                    role="alert"
-                                    className="text-red-500 text-xs pt-1"
-                                  >
-                                    Month is required
-                                  </p>
-                                )}
-                              </div>
-                              <div className="col-span-6 pl-24 sm:col-span-6 w-40">
-                                <label
-                                  htmlFor="age"
-                                  className="absolute -top-1 ml-2 pt-1 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Days<span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <div className="flex">
-                                      <input
-                                        {...field}
-                                        type="text"
-                                        //disabled={disabled ? disabled : true}
-                                        name="age"
-                                        disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
-                                        maxLength={2}
-                                        placeholder="Age in Days"
-                                        // onChange={(e: any) => {
-                                        //   setAgeDay(e.target.value),
-                                        //     calculateDOBByDay(e);
-                                        // }}
-                                        onChange={(e) => AgeValidationFunForDay(e)}
-                                        id="age"
-                                        className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                        // value={
-                                        //   ageYear > 3
-                                        //     ? 0
-                                        //     : ageMonth >= 3 && ageYear < 3
-                                        //       ? ageDay - ageMonth * 30 
-                                        //       : ageDay > 0 && ageYear < 3
-                                        //         ? ageDay 
-                                        //         : 0
-                                        // }
-                                        value={!ageDay ? '' : ageDay}
-                                      />
-                                    </div>
-                                  )}
-                                  name="age"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-                                {errors.age && errors.age.type === "required" && (
-                                  <p
-                                    role="alert"
-                                    className="text-red-500 text-xs pt-1"
-                                  >
-                                    Day is required
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </div> :
-                        <div className="relative col-span-6 h-8 -mt-2 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
-                          <div className="grid grid-cols-3 gap-6">
-                            {/* age */}
-                            <div className="flex -ml-3">
-                              <div className="col-span-6 sm:col-span-6 w-40">
-                                <label
-                                  htmlFor="age"
-                                  className="absolute pt-1 -top-1 left-2  inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Years<span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <input
-                                      {...field}
-                                      type="text"
-                                      name="age"
-                                      maxLength={3}
-                                      placeholder="Age in years"
-                                      disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
-                                      id="age"
-                                      onChange={(e: any) => {
-                                        e.target.value <= 125 ? (setAgeYear(e.target.value),
-                                          calculateDOBByYear(e), e.target.value > 0 ? ((ageMonth > 11 ? setAgeMonth(0) : ageMonth), (ageDay > 31 ? setAgeDay(0) : ageDay)) : 0) : (setTitleDatavalue("Years should not be more then 125"),
-                                            setOpen(true))
-                                      }}
-                                      className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                      // value={
-                                      //   ageYear >= 3 ? ageYear + " years" : 0
-                                      // }
-                                      // value={!ageYear ?'':ageYear <= 125?ageYear:(setTitleDatavalue("Years should not be more then 125"),
-                                      // setOpen(true))}
-                                      // value={!ageYear ? '' : ageYear}
-                                      value={!ageYear ? '' : ageYear}
-                                    // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
-                                    //   setOpen(true))}
-                                    />
-                                  )}
-                                  name="age"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-                                {errors.age && errors.age.type === "required" && (
-                                  <p
-                                    role="alert"
-                                    className="text-red-500 text-xs pt-1"
-                                  >
-                                    Year is required
-                                  </p>
-                                )}
-                              </div>
-                              <div className="col-span-6 sm:col-span-6 w-40">
-                                <label
-                                  htmlFor="age"
-                                  className="absolute pt-1 -top-1 ml-4 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Months<span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <div className="flex">
-                                      <input
-                                        {...field}
-                                        type="text"
-                                        name="age"
-                                        disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
-                                        // maxLength={2}
-                                        placeholder="Age in Months"
-                                        // onChange={(e: any) => {
-                                        //   setAgeMonth(e.target.value),
-                                        //     calculateDOBByMonth(e);
-                                        // }}
-
-                                        onChange={(e) => AgeValidationFunForMonth(e)}
-                                        id="age"
-                                        className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                        // value={
-                                        //   ageYear > 3
-                                        //     ? 0
-                                        //     : ageMonth >= 3 && ageYear < 3
-                                        //       ? ageMonth + " months"
-                                        //       : 0
-                                        // }
-                                        value={!ageMonth ? '' : ageMonth}
-                                      />
-                                    </div>
-                                  )}
-                                  name="age"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-                                {errors.age && errors.age.type === "required" && (
-                                  <p
-                                    role="alert"
-                                    className="text-red-500 text-xs pt-1"
-                                  >
-                                    Month is required
-                                  </p>
-                                )}
-                              </div>
-                              <div className="col-span-6 sm:col-span-6 w-40">
-                                <label
-                                  htmlFor="age"
-                                  className="absolute -top-1 ml-3 pt-1  inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                                >
-                                  Days<span className="text-red-700">*</span>
-                                </label>
-                                <Controller
-                                  render={({ field }) => (
-                                    <div className="flex">
-                                      <input
-                                        {...field}
-                                        type="text"
-                                        name="age"
-                                        disabled={(disabled && !isComingFromEditAsBaby) || isDateAuthentic}
-                                        maxLength={2}
-                                        placeholder="Age in Days"
-                                        // onChange={(e: any) => {
-                                        //   setAgeDay(e.target.value),
-                                        //     calculateDOBByDay(e);
-                                        // }}
-                                        onChange={(e) => AgeValidationFunForDay(e)}
-                                        id="age"
-                                        className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                        // value={
-                                        //   ageYear > 3
-                                        //     ? 0
-                                        //     : ageMonth >= 3 && ageYear < 3
-                                        //       ? ageDay - ageMonth * 30 + " days"
-                                        //       : ageDay > 0 && ageYear < 3
-                                        //         ? ageDay + "days"
-                                        //         : 0
-                                        // }
-                                        value={!ageDay ? '' : ageDay}
-                                      />
-                                    </div>
-                                  )}
-                                  name="age"
-                                  control={control}
-                                  rules={{ required: false }}
-                                />
-                                {errors.age && errors.age.type === "required" && (
-                                  <p
-                                    role="alert"
-                                    className="text-red-500 text-xs pt-1"
-                                  >
-                                    Day is required
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                    }
+                    </div>
 
                     <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <div className="grid grid-cols-3 gap-6">
@@ -4956,7 +3646,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               />
                             </div>
                         }</>
-                    ) : (inputDisabledEmail ?
+                    ) : (
                       <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="email-address"
@@ -4977,67 +3667,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               autoComplete="email"
                               placeholder="Email"
                               disabled={disabled}
-                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              onChange={(e) => {
-                                setGeneralDetails({
-                                  ...generalDetails,
-                                  communication: { emailId: e.target.value },
-                                });
-                                field.onChange(e.target.value);
-                              }}
-                            />
-                          )}
-                          name="emailId"
-                          control={control}
-                          rules={{ required: true }}
-                        />
-                        {
-                          schemaData?.appUserInfo?.communication.isEmailVerified === false ?
-                            <div className="relative h-8 shadow-sm ">
-                              <span className="text-xs px-2 text-red-500 -mt-4">Email not Verified</span>
-                              <button
-                                type="button"
-                                onClick={(e) => { sendEmail(schemaData?.appUserInfo?.communication.emailId), setAlertMessage('Sent Mail Successfully'), setAlertMessageStatus(true) }}
-                                className="-mt-2 inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-1 py-1 text-xs leading-4 text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                              >
-                                Resend
-                              </button>
-                            </div>
-                            : schemaData?.appUserInfo?.communication.isEmailVerified ? (
-
-                              schemaData?.appUserInfo?.communication?.isEmailVerified !== false && router?.query?.prismUHId ?
-                                <p className="text-xs py-3 text-lime-500">Verified Email</p>
-                                : null) : null
-                        }
-                        {errors.emailId &&
-                          errors.emailId.type === "required" && (
-                            <p
-                              role="alert"
-                              className="text-red-500 text-xs pt-1"
-                            >
-                              Email Address is required
-                            </p>
-                          )}
-
-                      </div> : <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="email-address"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                          Email address<span className="text-red-700">*</span>
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              type="text"
-                              name="email-address"
-                              pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
-                              //  disabled={disabled}
-                              id="email-address"
-                              maxlength="75"
-                              autoComplete="email"
-                              placeholder="Email"
                               className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                               onChange={(e) => {
                                 setGeneralDetails({
@@ -6501,7 +5130,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 <div className="text-slate-400 flex justify-end text-sm">
                                   {aadharProofValidation}
                                 </div>
-                                
+
                               </div>
                             ) : null}
                             {addressValue == "Driving License" ? (
@@ -7233,14 +5862,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             className="block w-full h-6 -mt-1 border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden >SELECT</option>
-                            <option value="Not applicable" style={{ marginLeft: "20px" }}>
-                              Not applicable
-                            </option>
+                            <option value="Not applicable" style={{ marginLeft: "20px" }}>Not applicable</option>
                             <option value="Married" style={{ marginLeft: "20px" }}>Married</option>
                             <option value="Unmarried" style={{ marginLeft: "20px" }}>Unmarried</option>
-                            <option value="Spouse Expired" style={{ marginLeft: "20px" }}>
-                              Spouse Expired
-                            </option>
+                            <option value="Spouse Expired" style={{ marginLeft: "20px" }}>Spouse Expired</option>
                             <option value="Divorced" style={{ marginLeft: "20px" }}>Divorced</option>
                           </select>
                         )}
@@ -7266,24 +5891,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             className="block w-full h-6 -mt-1 border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden >SELECT</option>
-                            <option value="Clerical/Shop Owner" style={{ marginLeft: "20px" }}>
-                              Clerical/Shop Owner
-                            </option>
-                            <option value="Semi Professional" style={{ marginLeft: "20px" }}>
-                              Semi Professional
-                            </option>
-                            <option value="Skilled Worker" style={{ marginLeft: "20px" }}>
-                              Skilled Worker
-                            </option>
-                            <option value="Semi-Skilled Worker" style={{ marginLeft: "20px" }}>
-                              Semi-Skilled Worker
-                            </option>
-                            <option value="Professional (white collar)" style={{ marginLeft: "20px" }}>
-                              Professional (white collar)
-                            </option>
-                            <option value="Unskilled Worker" style={{ marginLeft: "20px" }}>
-                              Unskilled Worker
-                            </option>
+                            <option value="Clerical/Shop Owner" style={{ marginLeft: "20px" }}>Clerical/Shop Owner</option>
+                            <option value="Semi Professional" style={{ marginLeft: "20px" }}>Semi Professional</option>
+                            <option value="Skilled Worker" style={{ marginLeft: "20px" }}>Skilled Worker</option>
+                            <option value="Semi-Skilled Worker" style={{ marginLeft: "20px" }}>Semi-Skilled Worker</option>
+                            <option value="Professional (white collar)" style={{ marginLeft: "20px" }}>Professional (white collar)</option>
+                            <option value="Unskilled Worker" style={{ marginLeft: "20px" }}>Unskilled Worker</option>
                             <option value="Unemployed" style={{ marginLeft: "20px" }}>Unemployed</option>
                           </select>
                         )}
@@ -7338,24 +5951,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             className="block w-full h-6 -mt-1 border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
                             <option hidden >SELECT</option>
-                            <option value="Graduate/Post Graduate" style={{ marginLeft: "20px" }}>
-                              Graduate/Post Graduate
-                            </option>
-                            <option value="High School Certificate" style={{ marginLeft: "20px" }}>
-                              High School Certificate
-                            </option>
-                            <option value="Intermediate or Post high School Diploma" style={{ marginLeft: "20px" }}>
-                              Intermediate or Post high School Diploma
-                            </option>
-                            <option value="Middle School Certificate" style={{ marginLeft: "20px" }}>
-                              Middle School Certificate
-                            </option>
-                            <option value="Professional Degree" style={{ marginLeft: "20px" }}>
-                              Professional Degree
-                            </option>
-                            <option value="Primary School Certificate" style={{ marginLeft: "20px" }}>
-                              Primary School Certificate
-                            </option>
+                            <option value="Graduate/Post Graduate" style={{ marginLeft: "20px" }}>Graduate/Post Graduate</option>
+                            <option value="High School Certificate" style={{ marginLeft: "20px" }}>High School Certificate</option>
+                            <option value="Intermediate or Post high School Diploma" style={{ marginLeft: "20px" }}>Intermediate or Post high School Diploma</option>
+                            <option value="Middle School Certificate" style={{ marginLeft: "20px" }}>Middle School Certificate</option>
+                            <option value="Professional Degree" style={{ marginLeft: "20px" }}>Professional Degree</option>
+                            <option value="Primary School Certificate" style={{ marginLeft: "20px" }}>Primary School Certificate</option>
                           </select>
                         )}
                         name="education"
@@ -7427,9 +6028,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </option>
                             <option value="Architecture and engineering" style={{ marginLeft: "20px" }}>Architecture and engineering</option>
                             <option value="Arts, culture and entertainment" style={{ marginLeft: "20px" }}>Arts, culture and entertainment</option>
-                            <option value=" Business, management and administration" style={{ marginLeft: "20px" }}>
-                              Business, management and administration
-                            </option>
+                            <option value=" Business, management and administration" style={{ marginLeft: "20px" }}>Business, management and administration</option>
                             <option value=" Farming, fishing and forestry" style={{ marginLeft: "20px" }}> Farming, fishing and forestry</option>
                             <option value="Government" style={{ marginLeft: "20px" }}>Government</option>
                             <option value="Health and medicine" style={{ marginLeft: "20px" }}>Health and medicine</option>
@@ -7853,14 +6452,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
-
-
-          {((schemaData?.appUserInfo?.firstName && schemaData?.appUserInfo?.lastName)
-            ||
-            (schemaData?.appUserInfo?.title == "Baby"))
-
-            ?
-
+          {((schemaData?.appUserInfo?.firstName && schemaData?.appUserInfo?.lastName) || (schemaData?.appUserInfo?.title == "Baby")) ?
             <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
               <div className="-mb-3">
                 <div className="md:col-span-1 lg:-mt-6">
@@ -7889,26 +6481,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
                     {consentFormBloburl ? (
                       <div className="float-right">
-                        {/* <div className="flex mt-4">
-                      <PaperClipIcon
-                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                        aria-hidden="true"
-                      />
-                      <a
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                      </a>
-                      
-                      <button
-                        onClick={() => setPatientConsentModal(true)}
-                        type="button"
-                      // className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                      >
-                        Consent Form
-                      </button>
-                    </div> */}
-
                         {router?.query?.prismUHId ?
                           <a className="underline" href={schemaData?.appUserInfo?.consentFormUrl} target="_blank">View consent form</a>
                           :
@@ -7958,14 +6530,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
                             aria-hidden="true"
                           />
-                          <a
-                            // href={
-                            //   schemaData?.employerInfo.documents?.[0]?.url
-                            // }
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                          </a>
+                          <a target="_blank" rel="noreferrer"></a>
                           <button
                             onClick={() => setPatientConsentModal(true)}
                             type="button"
@@ -7977,24 +6542,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     </div>
                   </div>
                 }
-                {/* {submitButtonHide && consentFormBloburl ? 
-                         <div className="float-right">
-                          <a
-                          href={
-                            consentFormBloburl
-                          }
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                        view consent form
-                        </a>
-                        </div> : null   } */}
               </div>
             </div>
-
-            :
-
-            <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
+            : <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
               <div className="-mb-3">
                 <div className="md:col-span-1 lg:-mt-6">
                   <h3 className="text-lg font-medium leading-6 text-gray-900">
@@ -8059,10 +6609,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
-
-
-
-
           <div className="pb-4 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex mb-8">
             <button
               type="button"
@@ -8071,20 +6617,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             >
               Cancel
             </button>
-
-            <button
-
-              className=
-              // {
-              //   submitButtonHide && !router?.query?.prismUHId
-              //   ? "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-gray-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
-              //   : 
-              "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-
-
-            // }
-            // disabled={submitButtonHide && !router?.query?.prismUHId}
-            >
+            <button className="ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
               Submit
             </button>
           </div>
