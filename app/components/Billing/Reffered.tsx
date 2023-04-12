@@ -16,16 +16,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   const [searchedValue, setSearchedValue] = useState("");
   const [data, setData] = useState([]);
   const [referralBy, setReferralBy] = useState({
-    referralTypeId: ApiData?.referralInfo?.referralTypeId
-      ? ApiData?.referralInfo?.referralTypeId
-      : 101,
-    // ? ApiData?.referralInfo?.referrerId
-    // : 101,
-    referralBy: ApiData?.referralInfo?.referralType
-      ? ApiData?.referralInfo?.referralType
-      : "Self",
-    // ? ApiData?.referralInfo?.referrerType
-    // : "Self",
+    referralTypeId:  101,
+    referralBy: "Self",
   });
 
 
@@ -125,6 +117,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
             </select>
           </div>
         </div>
+        {console.log(referralBy,'referralBy referralBy')}
         {(ApiData?.referralInfo?.referralType
           ? ApiData?.referralInfo?.referralType
           : referralBy?.referralBy) === "Doctor" ? (
