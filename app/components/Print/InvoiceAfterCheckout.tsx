@@ -704,7 +704,7 @@ const caclculateCGSTAmt=(item:any)=>{
               <div className="flex">
               {ApiData?.payments || invoiceData?.payments ?
               <>
-                <div className="border-t-2 font-semibold text-xs font-serif border-b-2 lg:pr-16 sm: pr-10 border-gray-800">
+                <div className="border-t-2 font-semibold text-xs font-serif border-b-2 pr-8 border-gray-800">
                   Payments
                 </div>
                 <div className="border-t-2 font-semibold text-xs font-serif border-b-2 ml-3 pr-20 border-gray-800">
@@ -723,7 +723,7 @@ const caclculateCGSTAmt=(item:any)=>{
               <>
               {invoiceData?.payments?.map((data: any, idx: any) => (
                 <div key={idx} className="flex mt-2">
-                  <div className=" w-24 text-xs font-serif text-left">
+                  <div className=" w-16 text-xs font-serif text-left">
                     {dateNew(data?.paymentDate)
                       ? dateNew(data?.paymentDate)
                       : "-"}
@@ -731,10 +731,10 @@ const caclculateCGSTAmt=(item:any)=>{
                   <div className="w-36 ml-8 text-xs font-serif text-left">
                     {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
                   </div>
-                  <div className=" ml-6 w-16 text-xs font-serif text-left ">
+                  <div className=" ml-2 w-20 text-xs font-serif text-left ">
                     {data?.paymentMethod ? data?.paymentMethod : "--"}
                   </div>
-                  <div className="ml-20 pl-2 text-xs font-serif text-right">
+                  <div className="ml-14 pl-2 text-xs font-serif text-right">
                     {isFloat(data?.paymentAmount / 100)
                       ? (data?.paymentAmount / 100).toFixed(2)
                       : data?.paymentAmount / 100 + ".00" || "0.00"}
