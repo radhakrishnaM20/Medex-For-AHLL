@@ -66,6 +66,7 @@ function ActionCentre({
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
   };
   const doctorHandler = (items: any) => {
+
     let conductedBySchema = {
       conductedByName : items?.doctorName,
       conductedById : items?.doctorId,
@@ -89,7 +90,7 @@ function ActionCentre({
       .then((response: any) => {
         console.log("next response", response);
         toast.success(response?.data?.message);
-        location.reload();
+        // location.reload();
       })
       .catch((err) => {
         const message = `Error Updating`;

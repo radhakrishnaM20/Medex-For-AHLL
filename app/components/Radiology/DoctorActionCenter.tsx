@@ -32,7 +32,7 @@ function DoctorActionCenter({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser,"loggedInUser")
+  console.log(loggedInUser, "loggedInUser")
   const getConsultationRateCards = async (searchText: any) => {
     console.log("searchTextsearchText", searchText);
     const getRateCards = await iamService.getPreferenceByPreferenceType(
@@ -46,8 +46,8 @@ function DoctorActionCenter({
           ? passingRateCards + "," + id?.doctorRateCardId
           : id?.doctorRateCardId
         : passingRateCards?.length
-        ? passingRateCards + "," + id?.rateCardId
-        : id?.rateCardId;
+          ? passingRateCards + "," + id?.rateCardId
+          : id?.rateCardId;
     });
 
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
@@ -97,11 +97,11 @@ function DoctorActionCenter({
       diagnosisId: radiologyData?.diagnosisId,
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       status: "Completed",
-     
-      verifiedInfo:{
-        verifiedBy:loggedInUser?.email,
-        verifiedId:loggedInUser?.resourceId,
-        verifiedAt:moment().unix()
+      conductedInfo: radiologyData?.conductedInfo,
+      verifiedInfo: {
+        verifiedBy: loggedInUser?.email,
+        verifiedId: loggedInUser?.resourceId,
+        verifiedAt: moment().unix()
       }
     };
 
@@ -175,26 +175,26 @@ function DoctorActionCenter({
                 Save & Print
               </button>
 
-             
-           {radiologyData?.status == "Completed" ? 
-             <button
-             className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-             onClick={() => revertSignOffUpdate()}
-           >
-             Revert Sign Off
-           </button> 
-           : null
-           }
-              
-              {radiologyData?.status == "Complete" ? 
-              <button
-              className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-              onClick={() => signOffUpdate()}
-            >
-              Sign Off
-            </button>
-             : null
-            }
+
+              {radiologyData?.status == "Completed" ?
+                <button
+                  className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                  onClick={() => revertSignOffUpdate()}
+                >
+                  Revert Sign Off
+                </button>
+                : null
+              }
+
+              {radiologyData?.status == "Complete" ?
+                <button
+                  className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                  onClick={() => signOffUpdate()}
+                >
+                  Sign Off
+                </button>
+                : null
+              }
             </div>
             {/* <p className="mt-2">|</p> */}
 

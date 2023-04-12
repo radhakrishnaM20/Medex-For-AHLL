@@ -31,7 +31,8 @@ function Reports() {
         conductedById:""
 
       },
-      reportDocuments: []
+      reportDocuments: [],
+      reportImages:[]
     }
   )
 
@@ -49,6 +50,13 @@ function Reports() {
         apiBody.templateInfo.templateId = res?.templateInfo?.templateId
         apiBody.templateInfo.templateName = res?.templateInfo?.templateName
         apiBody.templateInfo.templateContent = res?.templateInfo?.templateContent
+        apiBody.status = res?.status
+        apiBody.reportDocuments = res?.reportDocuments
+        apiBody.conductedInfo.conductedByName = res?.conductedInfo?.conductedByName ? res?.conductedInfo?.conductedByName : ""
+        apiBody.conductedInfo.conductedById = res?.conductedInfo?.doctorId ? res?.conductedInfo?.doctorId : ""
+        apiBody.conductedInfo.conductedAt = res?.conductedInfo?.conductedAt ? res?.conductedInfo?.conductedAt : ""
+        apiBody.reportImages = res?.reportImages
+        
 
       }
     }
