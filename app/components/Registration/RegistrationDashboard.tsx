@@ -6387,8 +6387,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 <div
                                   className={
                                     aadharValidationMessage == "Valid Aadhar Number"
-                                      ? "text-green-600 text-sm text"
-                                      : "text-red-400 text-sm text"
+                                      ? "text-green-600 text-xs text"
+                                      : "text-red-500 text-xs text"
                                   }
                                 >
                                   {aadharValidationMessage}
@@ -6404,8 +6404,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   className={
                                     dLValidationMessage ==
                                       "Valid Driving Licence Formate"
-                                      ? "text-green-600 text-sm text"
-                                      : "text-red-400 text-sm text"
+                                      ? "text-green-600 text-xs text"
+                                      : "text-red-500 text-xs text"
                                   }
                                 >
                                   {dLValidationMessage}
@@ -6421,8 +6421,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   className={
                                     panCardValidationMessage ==
                                       "Valid Pan Card Formate"
-                                      ? "text-green-600 text-sm text"
-                                      : "text-red-400 text-sm text"
+                                      ? "text-green-600 text-xs text"
+                                      : "text-red-500 text-xs text"
                                   }
                                 >
                                   {panCardValidationMessage}
@@ -6438,8 +6438,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   className={
                                     passportValidationMessage ==
                                       "Valid Passport Format"
-                                      ? "text-green-600 text-sm text"
-                                      : "text-red-400 text-sm text"
+                                      ? "text-green-600 text-xs text"
+                                      : "text-red-500 text-xs text"
                                   }
                                 >
                                   {passportValidationMessage}
@@ -6454,8 +6454,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 <div
                                   className={
                                     rationCardMessage == "Valid Ration Card Format"
-                                      ? "text-green-600 text-sm text"
-                                      : "text-red-400 text-sm text"
+                                      ? "text-green-600 text-xs text"
+                                      : "text-red-500 text-xs text"
                                   }
                                 >
                                   {rationCardMessage}
@@ -6506,8 +6506,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 <div
                                   className={
                                     aadharValidationMessage == "Valid Aadhar Number"
-                                      ? "text-green-600 flex-1 text-sm text"
-                                      : "text-red-400 flex-1 text-sm text"
+                                      ? "text-green-600 flex-1 text-xs text"
+                                      : "text-red-500 flex-1 text-xs text"
                                   }
                                 >
                                   {aadharValidationMessage}
@@ -6524,8 +6524,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   className={
                                     dLValidationMessage ==
                                       "Valid Driving Licence Formate"
-                                      ? "text-green-600 flex-1 text-sm text"
-                                      : "text-red-400 flex-1 text-sm text"
+                                      ? "text-green-600 flex-1 text-xs text"
+                                      : "text-red-500 flex-1 text-xs text"
                                   }
                                 >
                                   {dLValidationMessage}
@@ -6541,8 +6541,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   className={
                                     panCardValidationMessage ==
                                       "Valid Pan Card Formate"
-                                      ? "text-green-600 flex-1 text-sm text"
-                                      : "text-red-400 flex-1 text-sm text"
+                                      ? "text-green-600 flex-1 text-xs text"
+                                      : "text-red-500 flex-1 text-xs text"
                                   }
                                 >
                                   {panCardValidationMessage}
@@ -6558,8 +6558,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   className={
                                     passportValidationMessage ==
                                       "Valid Passport Format"
-                                      ? "text-green-600 flex-1 text-sm text"
-                                      : "text-red-400 flex-1 text-sm text"
+                                      ? "text-green-600 flex-1 text-xs text"
+                                      : "text-red-500 flex-1 text-xs text"
                                   }
                                 >
                                   {passportValidationMessage}
@@ -6574,8 +6574,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 <div
                                   className={
                                     rationCardMessage == "Valid Ration Card Format"
-                                      ? "text-green-600 flex-1 text-sm text"
-                                      : "text-red-400 flex-1 text-sm text"
+                                      ? "text-green-600 flex-1 text-xs text"
+                                      : "text-red-500 flex-1 text-xs text"
                                   }
                                 >
                                   {rationCardMessage}
@@ -6773,14 +6773,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 control={control}
                                 rules={{ required: true }}
                               />
-                              {<div className="text-red-500 pt-3 text-sm">
+                              {<div className="text-red-500 pt-1 text-sm">
                                 <div>
                                   <div
                                     className={
                                       passportValidationMessageForNri ==
                                         "Valid Passport Format"
-                                        ? "text-green-600 text-sm text"
-                                        : "text-red-400 text-sm text"
+                                        ? "text-green-600 text-xs text"
+                                        : "text-red-500 text-xs text"
                                     }
                                   >
                                     {passportValidationMessageForNri}
@@ -6791,7 +6791,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 errors.passportNumber.type === "required" && (
                                   <p
                                     role="alert"
-                                    className="text-red-500 text-xs -mt-2"
+                                    className="text-red-500 text-xs"
                                   >
                                     Passport Number is required
                                   </p>
@@ -6881,7 +6881,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           >
                                             Document Name
                                           </label>
-                                          <div>
+                                          <div className="pt-2 text-xs text-sky-500">
                                             {docsUrlForInternationalCustomerType?.[0]?.url ? (
                                               <div className="flex">
                                                 <div className="flex mt-4">
@@ -6899,7 +6899,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                                     {docsUrlForInternationalCustomerType?.[0]?.name}
                                                   </a>
                                                 </div>
-                                                <div className="ml-8 mt-1">
+                                                <div className="ml-8 mt-1 text-black">
                                                   <svg
                                                     xmlns="http://www.w3.org/2000/svg"
                                                     fill="none"
@@ -7058,7 +7058,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   >
                                     Document Name
                                   </label>
-                                  <div>
+                                  <div className="text-xs text-sky-500">
                                     {docsUrlForMlcCustomerType?.[0]?.url ? (
                                       <div className="flex">
                                         <div className="flex mt-4">
@@ -7076,7 +7076,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                             {docsUrlForMlcCustomerType?.[0]?.name}
                                           </a>
                                         </div>
-                                        <div className="ml-8 mt-1">
+                                        <div className="ml-8 mt-1 text-black">
                                           <svg
                                             xmlns="http://www.w3.org/2000/svg"
                                             fill="none"
@@ -7143,7 +7143,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               >
                                 Document Name
                               </label>
-                              <div>
+                              <div className="text-xs text-sky-500">
                                 {docsUrlForVipCustomerType?.[0]?.url ? (
                                   <div className="flex">
                                     <div className="flex mt-4">
@@ -7161,7 +7161,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         {docsUrlForVipCustomerType?.[0]?.name}
                                       </a>
                                     </div>
-                                    <div className="ml-8 mt-1">
+                                    <div className="ml-8 mt-1 text-black">
                                       <svg
                                         xmlns="http://www.w3.org/2000/svg"
                                         fill="none"
@@ -7791,7 +7791,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       >
                         Document Name
                       </label>
-                      <div>
+                      <div className="text-xs text-sky-500">
                         {schemaData?.employerInfo?.documents?.[0]?.url ? (
                           // schemaData?.employerInfo.documents.map((uploadedFile: any) => (
                           <div className="flex">
@@ -7811,7 +7811,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 {schemaData?.employerInfo.documents?.[0]?.name}
                               </a>
                             </div>
-                            <div className="ml-8 mt-1">
+                            <div className="ml-8 mt-1 text-black">
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 fill="none"

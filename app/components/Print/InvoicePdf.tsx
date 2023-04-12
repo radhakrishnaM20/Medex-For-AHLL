@@ -802,13 +802,13 @@ return item
                           ? dateNew(data?.paymentDate)
                           : "-"}
                       </div>
-                      <div className="pl-6 w-40 text-xs font-serif text-left">
+                      <div className="pl-5 w-40 text-xs font-serif text-left">
                         {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
                       </div>
-                      <div className=" w-24  break-words text-xs font-serif text-left ">
-                        {data?.paymentMethod ? data?.paymentMethod : "--"}
+                      <div className=" w-20  break-words text-xs font-serif text-left ">
+                        {data?.paymentMethod ? underscoreWordBreak(data?.paymentMethod) : "--"}
                       </div>
-                      <div className=" text-xs font-serif text-right">
+                      <div className=" text-xs w-16 justify-end font-serif text-right">
                       {isFloat(data?.paymentAmount / 100)
                       ? (data?.paymentAmount / 100).toFixed(2)
                       : data?.paymentAmount / 100 + ".00" || "0.00"}
