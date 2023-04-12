@@ -97,35 +97,11 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
    
   }, []);
 
-  // const sendWindowUrl = async () => {
-  //   setLoading(true);
-
-  //   let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
-
-  //   let billing = blobService
-  //     .sendWindowurl(windowUrl)
-  //     .then((response: any) => {
-  //       console.log(response, "this is the response");
-
-  //       const paymentlist = invoiceData?.payments;
-  //       // ?.find(
-  //       //   (paymentlist: any) => paymentlist?.paymentId === paymentId
-  //       // );
-
-  //       saveAs(
-  //         response.data,
-  //         `${invoiceData?.customerInfo?.fullName}_invoice.pdf`
-  //       );
-  //       if (response?.status === 201) {
-  //         window.close();
-  //         setLoading(false);
-  //       }
-  //       setPayment({ ...response?.data?.order, paymentlist });
-
-  //       console.log(paymentlist, "response?.data?.order");
-  //     })
-  //     .catch((err) => console.log(err.message));
-  // };
+  const underscoreWordBreak = (e : any) => {
+    let item = e.replaceAll("_"," ");
+    console.log(item, "ncjdcbcbbsu")
+    return item
+    }
 
   let date, month, year;
 
@@ -384,7 +360,7 @@ const caclculateCGSTAmt=(item:any)=>{
             </div>
           </div>
           <div className="text-center ml-8">
-            <div className="font-black text-2xl pt-8 font-serif">
+            <div className="font-black text-xl pt-8 font-serif">
               {headingName}
               {/* Bill Of Supply */}
             </div>
@@ -527,7 +503,7 @@ const caclculateCGSTAmt=(item:any)=>{
                   <th className="pl-3 font-semibold text-xs font-serif">
                     Department
                   </th>
-                  <th className="pl-3 font-semibold text-xs font-serif">
+                  <th className="pl-3 font-semibold break-words text-xs font-serif">
                     Description of Service
                   </th>
                   <th className="pl-3 font-semibold text-xs font-serif">
@@ -586,13 +562,13 @@ const caclculateCGSTAmt=(item:any)=>{
                     <td className=" text-xs font-serif text-center">
                       {index + 1}
                     </td>
-                    <td className=" text-xs text-center font-serif">
+                    <td className=" text-xs text-center lowercase font-serif">
                     {item?.itemDescription === "Registration"
                         ? "Registration"
                         : item?.departmentInfo?.departmentName || item?.careProviderInfo?.specialityInfo?.specialityName ||  item?.inclusions?.[0]?.departmentInfo?.departmentName || "--" }
                     </td>
-                    <td className="break-all text-xs text-center font-serif">
-                      {item?.itemName ? item?.itemName : "--"}
+                    <td className="break-words text-xs text-center lowercase font-serif">
+                      {item?.itemName ? underscoreWordBreak(item?.itemName) : "--"}
                     </td>
                     <td className="text-xs text-center font-serif">
                       {item?.group?.sacNumber ? item?.group?.sacNumber : "--"}
@@ -734,7 +710,7 @@ const caclculateCGSTAmt=(item:any)=>{
                   <div className=" ml-2 w-20 text-xs font-serif text-left ">
                     {data?.paymentMethod ? data?.paymentMethod : "--"}
                   </div>
-                  <div className="ml-14 pl-2 text-xs font-serif text-right">
+                  <div className="ml-14 pl-2 w-16 justify-end text-xs font-serif text-right">
                     {isFloat(data?.paymentAmount / 100)
                       ? (data?.paymentAmount / 100).toFixed(2)
                       : data?.paymentAmount / 100 + ".00" || "0.00"}

@@ -515,12 +515,12 @@ const underscoreWordBreak = (e : any) => {
                     <div className=" font-serif ml-6 text-xs">
                       {index + 1}
                     </div>
-                    <div className=" text-right pl-7  font-serif text-xs">
+                    <div className=" text-right w-20 justify-end  font-serif text-xs">
                       {isFloat(item?.paymentAmount / 100)
                         ? ( item?.paymentAmount / 100).toFixed(2)
                         : (item?.paymentAmount / 100)+ ".00" || "0.00"}
                     </div>
-                    <div className=" font-serif pl-16 break-all  w-56 text-xs">
+                    <div className=" font-serif pl-16 break-words  w-56 text-xs">
                       {item?.paymentMethod ? item?.paymentMethod : "--"}
                     </div>
                     <div className="font-serif text-xs">

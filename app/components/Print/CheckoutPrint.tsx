@@ -463,7 +463,7 @@ const CheckoutPrint = ({}: any) => {
                   </div>
                 </tr>
                 <tr>
-                  <div className="font-serif font-bold text-xs  ml-3 pr-14 ">
+                  <div className="font-serif font-bold text-xs  ml-3 pr-12 ">
                     Amt Paid
                   </div>
                 </tr>
@@ -473,7 +473,7 @@ const CheckoutPrint = ({}: any) => {
                   </div>
                 </tr>
                 <tr>
-                  <div className="font-serif  font-bold text-xs  ml-1 pr-20 ">
+                  <div className="font-serif  font-bold text-xs pr-20 ">
                     Payment Status
                   </div>
                 </tr>
@@ -483,12 +483,12 @@ const CheckoutPrint = ({}: any) => {
                   return (
                     <tbody key={index} className="flex mt-2">
                       <tr>
-                        <td className=" font-serif ml-3 pl-4 w-20 text-xs">
+                        <td className=" font-serif pl-4 text-xs">
                           {index + 1}
                         </td>
                       </tr>
                       <tr>
-                        <td className="text-right font-serif text-xs">
+                        <td className=" justify-end text-right font-serif w-24 text-xs">
                           {isFloat(item?.paymentAmount / 100)
                             ? (item?.paymentAmount / 100)
                             :(item?.paymentAmount / 100) + ".00" ||  "0.00"}
@@ -499,7 +499,7 @@ const CheckoutPrint = ({}: any) => {
                         )}
                       </tr>
                       <tr>
-                        <td className="font-serif pl-20  w-52 text-xs">
+                        <td className="font-serif pl-16 break-words  w-48 text-xs">
                           {item?.paymentMethod ? item?.paymentMethod : "--"}
                         </td>
                       </tr>
