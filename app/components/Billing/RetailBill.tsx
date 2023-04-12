@@ -219,7 +219,9 @@ const RetailBill = () => {
           medexOrder?.employerInfo?.employerAddress;
         apiSchemaFormat.employerInfo.employeeId =
           medexOrder?.employerInfo?.employeeId;
-
+// if(medexOrder?.genericDocumentsUpload?.length>0){
+//   apiSchemaData.genericDocumentsUpload.push(medexOrder?.genericDocumentsUpload);
+// }  
         apiSchemaData.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
         apiSchemaData.agreementInfo = medexOrder?.agreementInfo;
         // apiSchemaFormat.agreementInfo.agreementId =
