@@ -1,6 +1,6 @@
 import React from 'react'
 
-import SignOffReports from '../../components/Radiology/SignOffReports';
+import SignOffReports from '../../components/Cardiology/SignOffReports';
 
 
 

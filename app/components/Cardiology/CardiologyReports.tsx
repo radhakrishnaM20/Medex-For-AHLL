@@ -10,9 +10,6 @@ import { ahllServiceTypes } from "../../models/MedexOrder";
 import { MedexDiagnosisStatus, medexDiagnosisStatusDisplayName } from "../../models/MedexOrder";
 
 
-
-
-
 import { toast } from "react-toastify";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
@@ -20,13 +17,7 @@ import moment from "moment";
 
 const { RangePicker } = DatePicker;
 
-
-
-
 function CardiologyReports() {
-
-
-
 
   const DEFAULT_DATE_RANGE: any = [
     moment().subtract(1, "d").startOf("day"),
@@ -457,3 +448,6 @@ function CardiologyReports() {
 }
 
 export default CardiologyReports;
+
+
+

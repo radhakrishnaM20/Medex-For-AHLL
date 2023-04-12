@@ -1484,7 +1484,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setInputDisabledDOB(true)
       }
 
-     
+
       if (schemaData?.appUserInfo?.gender == '' || schemaData?.appUserInfo?.gender == null || schemaData?.appUserInfo?.gender == undefined) {
         setInputDisabledGender(true)
       } else {
@@ -2317,6 +2317,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let finalConsentTemplate: any = template(data);
   console.log(finalConsentTemplate, "consentTemplate")
 
+  const validatesignature = async () => {
+    let validSign = false;
+    let consentFormFrame = document.getElementById("consentFormFrame");
+    let parser = new DOMParser();
+    const doc = parser.parseFromString(consentFormFrame?.contentWindow?.document?.documentElement?.innerHTML, 'text/html');
+
+    let signatureData = doc.getElementById('sig-dataUrl');
+    if (signatureData?.innerHTML?.length > 0 && signatureData?.innerHTML !== "Signature Url!") {
+      validSign=true;
+    }
+    return validSign;
+  }
+
   const acceptConsent = async () => {
 
     console.log("signatureURL", signatureURL);
@@ -2982,12 +2995,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   return (
     <>
       <PatientConsentFormModal
-        title="ValueTransfer"
+        title="patientConsentForm"
         onClose={onClosed}
 
         show={patientConsentModal}
         setIsConsentGiven={setIsConsentGiven}
         setSubmitButtonHide={setSubmitButtonHide}
+        validatesignature={validatesignature}
       >
         <div className="bg-background shadow sm:rounded-lg">
           <iframe id="consentFormFrame" frameBorder="0" className="h-screen w-full" allowFullScreen srcDoc={finalConsentTemplate} src="" ></iframe>
@@ -3974,7 +3988,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         max={new Date().toISOString().split("T")[0]}
 
                                         // pattern="DD-MM-YYYY"
-                                         disabled={disabled && !isComingFromEditAsBaby}
+                                        disabled={disabled && !isComingFromEditAsBaby}
                                         id="dateEnd"
                                         onChangeCapture={(e) => {
                                           getAge(e.target.value),
@@ -4036,7 +4050,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         {...field}
                                         type="date"
                                         name="dobInEpoch"
-                                        disabled={disabled && !isComingFromEditAsBaby }
+                                        disabled={disabled && !isComingFromEditAsBaby}
                                         id="dateEnd"
                                         max={new Date().toISOString().split("T")[0]}
 
@@ -4102,7 +4116,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   type="date"
                                   name="dobInEpoch"
                                   value={dateValue}
-                                   disabled={disabled && !isComingFromEditAsBaby}
+                                  disabled={disabled && !isComingFromEditAsBaby}
                                   //id="dobInEpoch"
                                   id="dateEnd"
                                   max={new Date().toISOString().split("T")[0]}
@@ -6501,7 +6515,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 <div className="text-slate-400 flex justify-end text-sm">
                                   {aadharProofValidation}
                                 </div>
-                                
+
                               </div>
                             ) : null}
                             {addressValue == "Driving License" ? (

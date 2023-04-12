@@ -160,7 +160,7 @@ const FulfillmentDetails = () => {
   };
 
   return (
-    <div className="overflow-y-auto scrollbar-hide h-screen">
+    <div className="overflow-y-scroll h-screen">
       <div className="flex justify-between items-center h-20 bg-surface mb-10">
         <div className="lg:ml-6 text-2xl flex font-bold">Item Fulfillment</div>
         <div className="flex mr-4">
