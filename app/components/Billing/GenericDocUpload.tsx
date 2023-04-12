@@ -30,7 +30,7 @@ const GenericDocUpload = ({
     setLoading(true);
     console.log(uploadedFile, `uploadedFile123`);
     let newBlobUrl = ApiData?.genericDocumentsUpload?.filter(
-      (value: any) => value.url !== uploadedFile.url
+      (value: any) => value?.url !== uploadedFile?.url
     );
     
     // ApiData.genericDocumentsUpload = newBlobUrl
