@@ -81,11 +81,10 @@ const ItemsList = ({
           }
         
           data.taxAmount = taxAmount;
-          data.taxAfterDiscount = taxAfterDiscount ? Math.round(taxAfterDiscount).toFixed(2) : 0;
+          data.taxAfterDiscount = taxAfterDiscount ? Number(taxAfterDiscount.toFixed(2)) : 0;
           data.netValue = netValue;
           data.taxGroup = taxGroup;
           data.totalAfterDiscount = netValueAfterDiscount;
-
         });
         updateMappedItems();
       }
