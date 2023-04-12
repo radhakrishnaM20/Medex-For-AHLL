@@ -2802,6 +2802,7 @@ const RetailBill = () => {
         <div className="border-b">
           <BillActionCenter
             ApiData={apiSchemaData}
+            setApiData={setApiSchemaData}
             setSendingOrderIdForTemplate={setSendingOrderIdForTemplate}
             creditNoteID={creditNoteId}
             EstimateHandler={EstimateHandler}
