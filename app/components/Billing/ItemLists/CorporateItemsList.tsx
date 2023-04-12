@@ -1162,7 +1162,7 @@ const CorporateItemsList = ({
                               MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) &&
                           ApiData?.orderType ===
                             MedexOrderType?.CORPORATE_AGREEMENT &&
-                          ApiData?.totalPaidAmount == "0" ? (
+                          ApiData?.totalPaidAmount == "0"  && contest?.status !==LineItemStatus.CANCELLED? (
                             <td className="item-center">
                               <input
                                 id="default-radio-1"
