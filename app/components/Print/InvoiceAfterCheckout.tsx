@@ -1,7 +1,6 @@
 import router, { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
-import { saveAs } from "file-saver";
 import ordersService from "../../services/orders.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
@@ -9,10 +8,8 @@ import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import Barcode from "react-barcode";
-import blobService from "../../services/blob.service";
 import { MedexOrderType, MedexOrderStatus } from "../../models/MedexOrder";
 import moment from "moment";
-// import { useBarcode } from 'react-barcodes';
 
 const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   const [loading, setLoading] = useState(false);
@@ -29,37 +26,40 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const [epochAge, setEpochAge] = useState<any>();
   const [ordersData,setOrdersData] = useState<any>();
-  const [grossValue, setGrossValue] = useState()
 
   let localTotalPaidAmount = 0;
 
-  useEffect(() => {
-    const data = ordersService
-      .getInvoiceByOrderIdwithToken(orderId, authToken)
-      .then((response: any) => {
-        console.log(response?.data?.invoice, "invoice data1");
-        setInvoiceData({ ...response?.data?.invoice });
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+  const data = () => {
+    const res = ordersService
+    .getInvoiceByOrderIdwithToken(orderId, authToken)
+    .then((response: any) => {
+      console.log(response?.data?.invoice, "invoice data1");
+      setInvoiceData({ ...response?.data?.invoice });
+    })
+    .catch((err) => {
+      console.log(err);
+    });
+  }
 
-      const orderdata = ordersService
-      .getOrderByOrderId(
-        orderId,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        authToken
-      )
-      .then((response: any) => {
-        console.log(response, `paymentlist`);
-        setOrdersData(response?.data?.order);
-        console.log(ordersData, "cashPdfDatacashPdfData");
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+  const orderdata = () => {
+    const orderdatares = ordersService
+    .getOrderByOrderId(
+      orderId,
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      authToken
+    )
+    .then((response: any) => {
+      console.log(response, `paymentlist`);
+      setOrdersData(response?.data?.order);
+      console.log(ordersData, "cashPdfDatacashPdfData");
+    })
+    .catch((err) => {
+      console.log(err);
+    });
+  }
 
-    iamService
+  const HeaderFun = async () => {
+    await iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
       .then((headerLogoPref: any) => {
         console.log("headerlogores", headerLogoPref);
@@ -68,8 +68,10 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
       .catch((err) => {
         console.log(err);
       });
+  }
 
-    iamService
+  const FooterFun = async () => {
+    await iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
       .then((footerContentPref: any) => {
         console.log("footerContentPref", footerContentPref);
@@ -78,42 +80,52 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
       .catch((err) => {
         console.log(err);
       });
-    //{printInvoicePdf === true ? window.print() : null}
-    {
-      download === true ? sendWindowUrl() : null;
-    }
-  }, [download, open]);
+  }
 
-  const sendWindowUrl = async () => {
-    setLoading(true);
+  const PrintFun = () => {
+    window.print();
+  }
+    
+  useEffect(() => {
+    
+    data();
+    orderdata();
+    HeaderFun();
+    FooterFun(); 
 
-    let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
+    const myTimeout = setTimeout(PrintFun, 1500);
+   
+  }, []);
 
-    let billing = blobService
-      .sendWindowurl(windowUrl)
-      .then((response: any) => {
-        console.log(response, "this is the response");
+  // const sendWindowUrl = async () => {
+  //   setLoading(true);
 
-        const paymentlist = invoiceData?.payments;
-        // ?.find(
-        //   (paymentlist: any) => paymentlist?.paymentId === paymentId
-        // );
+  //   let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
 
-        saveAs(
-          response.data,
-          `${invoiceData?.customerInfo?.fullName}_invoice.pdf`
-        );
-        if (response?.status === 201) {
-          window.close();
-          setLoading(false);
-        }
-        setPayment({ ...response?.data?.order, paymentlist });
+  //   let billing = blobService
+  //     .sendWindowurl(windowUrl)
+  //     .then((response: any) => {
+  //       console.log(response, "this is the response");
 
-        console.log(paymentlist, "response?.data?.order");
-      })
-      .catch((err) => console.log(err.message));
-    //setOpen(false)
-  };
+  //       const paymentlist = invoiceData?.payments;
+  //       // ?.find(
+  //       //   (paymentlist: any) => paymentlist?.paymentId === paymentId
+  //       // );
+
+  //       saveAs(
+  //         response.data,
+  //         `${invoiceData?.customerInfo?.fullName}_invoice.pdf`
+  //       );
+  //       if (response?.status === 201) {
+  //         window.close();
+  //         setLoading(false);
+  //       }
+  //       setPayment({ ...response?.data?.order, paymentlist });
+
+  //       console.log(paymentlist, "response?.data?.order");
+  //     })
+  //     .catch((err) => console.log(err.message));
+  // };
 
   let date, month, year;
 
@@ -692,7 +704,7 @@ const caclculateCGSTAmt=(item:any)=>{
               <div className="flex">
               {ApiData?.payments || invoiceData?.payments ?
               <>
-                <div className="border-t-2 font-semibold text-xs font-serif border-b-2 lg:pr-16 sm: pr-10 border-gray-800">
+                <div className="border-t-2 font-semibold text-xs font-serif border-b-2 pr-8 border-gray-800">
                   Payments
                 </div>
                 <div className="border-t-2 font-semibold text-xs font-serif border-b-2 ml-3 pr-20 border-gray-800">
@@ -711,7 +723,7 @@ const caclculateCGSTAmt=(item:any)=>{
               <>
               {invoiceData?.payments?.map((data: any, idx: any) => (
                 <div key={idx} className="flex mt-2">
-                  <div className=" w-24 text-xs font-serif text-left">
+                  <div className=" w-16 text-xs font-serif text-left">
                     {dateNew(data?.paymentDate)
                       ? dateNew(data?.paymentDate)
                       : "-"}
@@ -719,10 +731,10 @@ const caclculateCGSTAmt=(item:any)=>{
                   <div className="w-36 ml-8 text-xs font-serif text-left">
                     {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
                   </div>
-                  <div className=" ml-6 w-16 text-xs font-serif text-left ">
+                  <div className=" ml-2 w-20 text-xs font-serif text-left ">
                     {data?.paymentMethod ? data?.paymentMethod : "--"}
                   </div>
-                  <div className="ml-20 pl-2 text-xs font-serif text-right">
+                  <div className="ml-14 pl-2 text-xs font-serif text-right">
                     {isFloat(data?.paymentAmount / 100)
                       ? (data?.paymentAmount / 100).toFixed(2)
                       : data?.paymentAmount / 100 + ".00" || "0.00"}

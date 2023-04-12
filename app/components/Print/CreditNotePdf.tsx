@@ -42,18 +42,13 @@ const CreditNotePdf = ({
     (state: any) => state.loggedInUserInfo
   );
   const {  creditNoteIdDup } = useRouter().query;
-
-
   const CreditNoteID = localStorage.getItem("CreditNoteID");
   console.log(
     CreditNoteID, 
     "creditNoteIDcreditNoteIDcreditNoteIDcreditNoteID"
   );
-   //{ orderId, paymentId, authToken, facilityId }: any = useRouter().query;
 
-  useEffect(() => {
-
-    (async () => {
+    const CreditNoteData = () => {
       if(creditNoteDownload){
         const data = creditNoteService
         .getCreditNoteByCreditNoteId(
@@ -99,9 +94,10 @@ const CreditNotePdf = ({
           console.log(err);
         });
       }
-     
+    }
 
-    const res = ordersService
+    const OrdersData = () => {
+      const res = ordersService
       .getOrderByOrderId(
         orderId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -114,25 +110,49 @@ const CreditNotePdf = ({
       .catch((err) => {
         console.log(err);
       });
+    }
 
-    iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
-      .then((headerLogoPref: any) => {
-        console.log("headerlogores", headerLogoPref);
-        setHeadePref(headerLogoPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-    iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
-      .then((footerContentPref: any) => {
-        console.log("footerContentPref", footerContentPref);
-        setFooterContentPref(footerContentPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+    const HeaderFun = async () => {
+      await iamService
+        .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
+        .then((headerLogoPref: any) => {
+          console.log("headerlogores", headerLogoPref);
+          setHeadePref(headerLogoPref);
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    }
+  
+    const FooterFun = async () => {
+      await iamService
+        .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
+        .then((footerContentPref: any) => {
+          console.log("footerContentPref", footerContentPref);
+          setFooterContentPref(footerContentPref);
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    }
+  
+    const PrintFun = () => {
+      if(router.query.authToken){
+        window.print();
+      }
+    }
+
+  useEffect(() => {
+
+    (async () => {
+     
+      CreditNoteData();  
+      OrdersData();
+      HeaderFun();
+      FooterFun();
+        
+      const myTimeout = setTimeout(PrintFun, 1500);
+
     {
       downloadCreditNote === true ? sendWindowUrl() : null;
     }
@@ -141,9 +161,8 @@ const CreditNotePdf = ({
     
   }, [downloadCreditNote, open, creditNoteDownload, selectedCreditNoteItemId]);
 
-  console.log(creditNote, "gvgfvgss");
   console.log(creditNoteID, "isThisCreditNoteComing");
-  console.log(ordersData, "thisbcgtree");
+
 
   const sendWindowUrl = async () => {
     setLoading(true);
