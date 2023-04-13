@@ -230,6 +230,7 @@ export default function ckEditor() {
                onChange={(e) => serviceTypeHandler(e)}
                className="max-w-lg h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                // value={departmentName}
+               defaultValue = "none"
              >
                <option value="none">Select Department</option>
                {departmentsList?.map((department: any) => 
