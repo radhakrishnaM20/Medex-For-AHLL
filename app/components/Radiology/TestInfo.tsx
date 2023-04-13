@@ -57,6 +57,8 @@ function TestInfo({
   });
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
+  const [buttonHide, setButtonHide] = useState(false);
+  const [quantityButtonHide, setQuantityButtonHide] = useState(false);
 
   console.log(
     "showDocumentDivshowDocument",
@@ -96,17 +98,20 @@ function TestInfo({
 
 
 
-    // setUsedFilmType(
-      
-    // );
     usedFilmType.id = e.target.value;
     usedFilmType.item_Name = e.target.selectedOptions?.[0]?.innerText;
     setUsedFilmType(usedFilmType);
+  
+      setButtonHide(true);
+      setQuantityButtonHide(true);
+   
+   
 
    }else{
     
     setOpen(true);
     setTitleDatavalue("Quantity not available");
+    setButtonHide(false);
    }
   });
   }
@@ -231,6 +236,7 @@ console.log(usedFilmType,"usedFilmtypeee")
 
   const filmsUsed = (e: any) => {
     setUsedFilms(e.target.value);
+    setQuantityButtonHide(true);
   };
 
   console.log(usedFilms, "usedFilms");
@@ -379,6 +385,18 @@ console.log(usedFilmType,"usedFilmtypeee")
                       ))}
                     </select>
                   </div>
+                  {buttonHide && quantityButtonHide? 
+                <div className="relative">
+                <button
+              type="button"
+              // onClick={createOrder}
+              className="float inline-flex m-4  p-4 items-center  py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+            >
+              Save Data
+            </button>
+                </div> : null  
+                }
+                  
                 </div>
               </div>
 
