@@ -168,6 +168,7 @@ const BillActionCenter = ({
       "getCancellationDate card info for consultation"
     );
   };
+  
 
   console.log(cancellationDays, "cancellationDays card info for consultation");
 
@@ -309,11 +310,6 @@ const BillActionCenter = ({
   };
 
   useEffect(() => {
-    if (printEstimateRoutingStatus) {
-      window.open(
-        `/print/estimatePdf?orderID=${router?.query?.orderId}&authToken=${exchangeToken}`
-      );
-    }
     data();
     creditNoteData();
     getCancellationDateFun();
@@ -324,11 +320,20 @@ const BillActionCenter = ({
       window.open(
         `/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`
       );
+      updateHandler();
     } else {
       setPrintEstimateRoutingStatus(true);
       updateHandler();
     }
   };
+
+  useEffect(()=> {
+     if (printEstimateRoutingStatus) {
+      window.open(
+        `/print/estimatePdf?orderID=${router?.query?.orderId}&authToken=${exchangeToken}`
+      );
+    }
+  },[router?.query?.orderId])
 
   const data = () => {
     ordersService
@@ -2774,6 +2779,7 @@ const BillActionCenter = ({
                           ) : (
                             <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               {ApiData?.cancelInfo?.cancelReason}
+                              {console.log("APidsfnjf", ApiData)}
                             </td>
                           )}
                           <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
@@ -2938,7 +2944,7 @@ const BillActionCenter = ({
                   <div>
                     <button
                       onClick={() => cancelOrder()}
-                      className="inline-flex items-center py-2  border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      className="inline-flex items-center py-2 px-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                     >
                       Cancel Order
                     </button>
@@ -3372,7 +3378,7 @@ const BillActionCenter = ({
           {ApiData?.status === MedexOrderStatus.CLOSED &&
           itemSelectedForValueTrnasfer &&
           ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
-          ApiData?.totalPaidAmount == "0" ? (
+          ApiData?.totalPaidAmount == "0" && !hidecancel ? (
             <button
               onClick={() => setValueTransferModal(true)}
               type="submit"

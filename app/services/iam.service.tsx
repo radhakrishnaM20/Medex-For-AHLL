@@ -37,6 +37,13 @@ class IAM {
     return res?.data?.preference;;
   }
 
+  async getDepartmentsList() {
+    return await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.departmentsList.list}`,
+    });
+  }
+
 
   async getPreferences() {
     return await axios({

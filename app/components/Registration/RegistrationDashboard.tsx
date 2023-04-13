@@ -113,6 +113,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [dLValidationMessage, setDLValidationMessage] = useState("");
   const [passportValidationMessage, setPasspostVlidationmessage] = useState("");
   const [rationCardMessage, setRationCardMessage] = useState("");
+  const [voterIdValidationMessage,setVoterIdValidationMessage] = useState("");
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
   const [validateIdentificationNumber, setValidateIdentificationNumber] =
@@ -2214,14 +2215,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
 
   function validateVoterId(e: any) {
-    if (e == "Voter ID") {
-      setValidateIdentificationNumber(false);
+    var txtVoterId = e.target.value;
+    var regex = /^[A-Za-z0-9]{5,15}$/;
+    if (regex.test(txtVoterId.toUpperCase())) {
+      setValidateIdentificationNumber(true);
+      setVoterIdValidationMessage("Valid Voter Id Format")
       return;
     } else {
-      setValidateIdentificationNumber(true);
+      setValidateIdentificationNumber(false);
+      setVoterIdValidationMessage("Invalid Voter Id Format")
       return;
     }
   }
+
 
   const getPatientName = (e: any) => {
     let tempSchemaData = { ...schemaData };
@@ -6462,9 +6468,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 </div>
                               </div>
                             ) : null}
-                            {addressValue == "Voter ID" ? (
-                              <div>
-                                <div className="pt-3 text-slate-400 text-sm text-right">
+                                   {addressValue == "Voter ID" ? (
+                              <div className="flex pt-2">
+                                <div
+                                  className={
+                                    voterIdValidationMessage == "Valid Voter Id Format"
+                                      ? "text-green-600 flex-1 text-xs text"
+                                      : "text-red-500 flex-1 text-xs text"
+                                  }
+                                >
+                                  {voterIdValidationMessage}
+                                </div>
+                                <div className="flex justify-end text-slate-400 text-sm">
                                   {voterIdValidation}
                                 </div>
                               </div>
@@ -6585,9 +6600,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 </div>
                               </div>
                             ) : null}
-                            {addressValue == "Voter ID" ? (
-                              <div>
-                                <div className="pt-3 text-slate-400 text-sm text-right">
+                              {addressValue == "Voter ID" ? (
+                              <div className="flex pt-2">
+                                <div
+                                  className={
+                                    voterIdValidationMessage == "Valid Voter Id Format"
+                                      ? "text-green-600 flex-1 text-xs text"
+                                      : "text-red-500 flex-1 text-xs text"
+                                  }
+                                >
+                                  {voterIdValidationMessage}
+                                </div>
+                                <div className="flex justify-end text-slate-400 text-sm">
                                   {voterIdValidation}
                                 </div>
                               </div>
