@@ -168,6 +168,7 @@ const BillActionCenter = ({
       "getCancellationDate card info for consultation"
     );
   };
+  
 
   console.log(cancellationDays, "cancellationDays card info for consultation");
 

@@ -99,6 +99,9 @@ class CONFIG {
         specialities:{
           specialities: "specialities"
         },
+        departmentsList: {
+          list: "departments"
+        }
       },
     };
   }

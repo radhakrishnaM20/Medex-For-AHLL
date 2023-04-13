@@ -12,6 +12,11 @@ import MedexCombobox from "../../utilities/combobox";
 import AlertMesseages from "../Billing/AlertMesseages";
 import { template } from "handlebars";
 import { useAppSelector } from "../../redux/hooks";
+import { PREFERENCE_TYPES } from "../../constants";
+import iamService from "../../services/iam.service";
+import ratecardService from "../../services/ratecards.service";
+import router, { Router, useRouter } from "next/router";
+
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -20,17 +25,14 @@ function classNames(...classes) {
 export const MapTemplates = () => {
   const [departmentInfo, setdepartmentInfo] = useState({});
   const [skuList, setSkuList] = useState([]);
-  const [filterTestData, setFilterTestData] = useState<any>();
   const [loading, setLoading] = useState(false);
   const [templateBydeptId, setTemplateByDeptId] = useState([]);
-  const [filterTemplateList, setFilterTemplateList] = useState<any>();
   const [testId, setTestId] = useState({ testId: null, testName: null });
   const [selectedTemplates, setSelectedTemplates] = useState([]);
   const [alertMessage, setAlertMessage] = useState("");
   const [showAlert, setShowAlert] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [assignedTempsTotest, setAssignedTempsTotest] = useState([]);
   const [clearOnSelection, setClearOnSelection] = useState(false);
+  const [departmentsList, setDepartmentsList] = useState([]);
 
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
 
@@ -40,53 +42,109 @@ export const MapTemplates = () => {
     facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
   };
 
-  console.log(loggedInUser, facilityInfo, "loggedInUserloggedInUser");
+  // console.log(loggedInUser, facilityInfo, "loggedInUserloggedInUser");
 
-  let deptInfo = {
-    departmentId: "",
-    departmentName: "",
+  // const getSkusFromRateCards = async (rateCardIds : any) => {
+  //   console.log("rateCardIdsrateCardIds", rateCardIds)
+  //   await ratecardService.allRateCardSkus(rateCardIds).then((sku: any) => {
+  //     console.log("res567855445", sku)
+  //     // data?.rateCards
+
+  //   })
+  // }
+
+  const getDepartmentsList = async () => {
+    let deptList = [];
+    await iamService.getDepartmentsList().then((res: any) => {
+      // setAllDepartmentsList(res?.departments)
+      res?.data?.departments?.map((department: any) => {
+        // console.log("department names", department?.departmentName);
+        if (
+          department?.departmentName?.toLowerCase().includes("radiology") ||
+          department?.departmentName?.toLowerCase().includes("cardiology")
+        ) {
+          deptList.push(department);
+          // console.log("deptName", departmentsList);
+        }
+      });
+      setDepartmentsList(deptList);
+    });
   };
 
   const serviceTypeHandler = async (e: any) => {
     setLoading(true);
-
     setSkuList((skuList) => []);
     setTemplateByDeptId((templateBydeptId) => []);
-    deptInfo.departmentName = e.target.value;
-    if (e.target.value === "radiology") {
-      deptInfo.departmentId = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
-    } else if (e.target.value === "cardiology") {
-      deptInfo.departmentId = ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION;
-    }
+
+    let deptInfo = {
+      departmentId: e.target.value,
+      departmentName: e?.target?.selectedOptions?.[0]?.innerText,
+    };
+
+    // deptInfo.departmentName = e.target.value;
+    // if (e.target.value === "radiology") {
+    //   deptInfo.departmentId = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
+    // } else if (e.target.value === "cardiology") {
+    //   deptInfo.departmentId = ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION;
+    // }
 
     setdepartmentInfo(deptInfo);
 
-    await skuservice
-      .getSkuListByDepartmentId(deptInfo?.departmentId)
+    let rateCardIds = [];
+
+    await iamService
+      .getPreferenceByPreferenceType(PREFERENCE_TYPES.RATE_CARDS)
       .then((res: any) => {
-        setSkuList((searches) => searches.concat(res?.data?.sku));
+        res?.preferenceInfo?.rateCards?.map((card: any) => {
+          // console.log("carddssss", card);
+          rateCardIds.push(card?.rateCardId);
+        });
+        // console.log(rateCardIds, "check ressss ratecards1111");
       });
+    console.log(
+      "check ratecardis and dept id",
+      rateCardIds,
+      deptInfo,
+      e.target.value
+    );
+    await ratecardService
+      .rateCardSkusByDeptId(rateCardIds, deptInfo?.departmentId)
+      .then((res: any) => {
+        console.log(res, "checlkkknfjjnd");
+        res?.data?.rateCards?.map((ratecard: any) => {
+          setSkuList((searches) => searches.concat(ratecard?.skus));
+          console.log(ratecard, deptInfo?.departmentName, "ratecard?.skus");
+        });
+      });
+
+    // await skuservice
+    //   .getSkuListByDepartmentId(deptInfo?.departmentId)
+    //   .then((res: any) => {
+    //     console.log("res1111", res)
+    //     setSkuList((searches) => searches.concat(res?.data?.sku));
+    //   });
+
     await ordersService
       .getTemplateByDeptId(
         deptInfo?.departmentId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       )
       .then((res: any) => {
+        console.log("res11112", res);
+
         setTemplateByDeptId((templateBydeptId) =>
           templateBydeptId.concat(res?.data?.templates)
         );
       });
+
     setLoading(false);
   };
-  console.log(skuList, templateBydeptId, "objSkuList");
 
   const selectedTestHandler = async (tests: any) => {
     setTestId({ ...testId, testId: tests?.skuId, testName: tests?.skuName });
-    let filter: any = {}
-    filter['testId'] = tests?.skuId
-    const assignedTemplates = await ordersService.getTemplatesByTest(
-
-    );
+    let filter: any = {};
+    filter["testId"] = tests?.skuId;
+    const assignedTemplates = await ordersService.getTemplatesByTest();
 
     console.log(
       assignedTemplates?.data?.templateAssign,
@@ -105,37 +163,28 @@ export const MapTemplates = () => {
           setSelectedTemplates((selectedTemplates) =>
             selectedTemplates.concat(objFilteredData)
           );
-          console.log(
-            selectedTemplates?.length,
-            objFilteredData,
-            "objFilteredData length"
-          );
+          // console.log(
+          //   selectedTemplates?.length,
+          //   objFilteredData,
+          //   "objFilteredData length"
+          // );
         }
-        // selectedTemplates?.map((temp: any) => {
-        //   assignedTemplates?.data?.templateAssign?.map((template: any) => {
-        //     const itemExits = temp?.testId === template?.testId
-        //     console.log("itemExitsitemExits", itemExits)
-        //   })
-        // })
       } else {
         assignedTemplates?.data?.templateAssign?.map(
           (template: any, idx: any) => {
             setSelectedTemplates((selectedTemplates) =>
               selectedTemplates.concat(template)
             );
-            console.log(
-              selectedTemplates?.length,
-              template,
-              "selectedTemplates length"
-            );
+            // console.log(
+            //   selectedTemplates?.length,
+            //   template,
+            //   "selectedTemplates length"
+            // );
           }
         );
-        // setSelectedTemplates(selectedTemplates => selectedTemplates)
-        // setSelectedTemplates([...selectedTemplates]);
       }
     }
   };
-  console.log(selectedTemplates, "....selectedTemplates");
 
   const selectedTemplateHandler = async (item: any) => {
     setLoading(true);
@@ -152,13 +201,9 @@ export const MapTemplates = () => {
       templateName: item?.templateName,
       isActive: true,
     };
-
-    // const updatedFormData = [...selectedTemplates]; //{...selectedTemplates};
-
     if (selectedTemplates?.length === 0) {
       AssignToTestschema.departmentInfo = item?.departmentInfo;
       AssignToTestschema.templateInfo.push(templateSchema);
-      // updatedFormData.push(AssignToTestschema);
       setSelectedTemplates((selectedTemplates) =>
         selectedTemplates.concat(AssignToTestschema)
       );
@@ -180,7 +225,6 @@ export const MapTemplates = () => {
               setShowAlert(true);
             } else {
               selectedTemplates?.[idx]?.templateInfo.push(templateSchema);
-              // setSelectedTemplates((selectedTemplates) => selectedTemplates);
               setAlertMessage("Item added");
               setShowAlert(true);
             }
@@ -204,7 +248,6 @@ export const MapTemplates = () => {
     };
     setLoading(false);
   };
-  console.log("checkkk added templates", selectedTemplates);
 
   const deleteTemplateHandler = (
     template: any,
@@ -213,40 +256,25 @@ export const MapTemplates = () => {
     testIndex
   ) => {
     setLoading(true);
-
     selectedTemplates?.[testIndex]?.templateInfo?.splice(removeIndex, 1);
-    // selectedTemplates?.map((temp: any,idx:any) => {
-    //   updatedTempInfo = temp?.templateInfo?.filter(
-    //     (temp: any) => temp.templateId !== template?.templateId
-    //   );
-    // });
-
     setSelectedTemplates([...selectedTemplates]);
-    console.log("delete check", selectedTemplates, template);
     setLoading(false);
   };
 
   const deleteTestHandler = (test, idx) => {
-    // console.log("testtest", test)
-
     selectedTemplates?.splice(idx, 1);
-    
     setSelectedTemplates([...selectedTemplates]);
-    // console.log("delete check", selectedTemplates, template);
-   
-    // console.log("updatedListupdatedList", selectedTemplates)
-  }
+  };
 
   console.log("deleted temps", selectedTemplates, loading);
 
   const mapTemplateHandler = async () => {
     if (selectedTemplates?.length > 0) {
       setLoading(true);
-      let showAlert = selectedTemplates?.filter(
-        (template: any) => {template?.templateInfo.length === 0
+      let showAlert = selectedTemplates?.filter((template: any) => {
+        template?.templateInfo.length === 0;
         return true;
-      }
-      );
+      });
       if (!showAlert?.length) {
         setAlertMessage("Add templates for all the tests");
         setShowAlert(true);
@@ -262,207 +290,233 @@ export const MapTemplates = () => {
         setAlertMessage("Updated...");
         setShowAlert(true);
       }
+
+      router.push({
+        pathname: "/specialityTemplates/templatesDashboard"
+      })
+
     } else {
       setAlertMessage("Please Select Atleast One Test and Template");
       setShowAlert(true);
     }
-
     setLoading(false);
+
+    // /billing/CkEditor
   };
+
+  useEffect(() => {
+    getDepartmentsList();
+  }, [loggedInUser]);
 
   return (
     <div className="w-full h-screen">
-      <h1 className="text-l font-bold pt-2 px-5">Map Templates to Tests</h1>
-      <div className="m-4 grid grid-cols-5 gap-4">
-        {/* select department */}
-        <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-          {/* <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-            Select Department Name
-          </label> */}
-          <select
-            onChange={(e) => serviceTypeHandler(e)}
-            className="max-w-lg h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-          // value={departmentName}
-          >
-            {" "}
-            <option value="none">Select Department</option>
-            <option value="radiology">Radiology</option>
-            <option value="cardiology">Cardiology</option>
-          </select>
-        </div>
-        <div className="sm:mt-0 sm:col-span-2 sm:pr-5">
-          {loading ? (
-            <Loader open={loading} setOpen={setLoading} />
-          ) : (
+      {/* { loading ? <Loader 
+      
+      /> :} */}
+      <div>
+        <h1 className="text-l font-bold pt-2 px-5">Map Templates to Tests</h1>
+        <div className="m-4 grid grid-cols-5 gap-4">
+          {/* select department */}
+          
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+              Department Name
+            </label>
+            <select
+              onChange={(e) => serviceTypeHandler(e)}
+              className="max-w-lg h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              // value={departmentName}
+            >
+              <option value="none">Select Department</option>
+              {departmentsList?.map((department: any) => 
+              <option value={department?.departmentId}> {department?.departmentName}
+              </option>
+            )}
+            </select>
+          </div>
+          
+
+          <div className="sm:mt-0 sm:col-span-2 sm:pr-3 ml-6">
+          <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                Select Test
+              </label>
+            {loading ? (
+              <Loader open={loading} setOpen={setLoading} />
+            ) : (
+              
+              <MedexCombobox
+                array={skuList}
+                idKey="skuId"
+                nameKey="skuName"
+                onSelect={(items: any) => selectedTestHandler(items)}
+                clearOnSelection={clearOnSelection}
+              />
+            )}
+          </div>
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+          <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                Select Template
+              </label>
             <MedexCombobox
-              array={skuList}
-              idKey="skuId"
-              nameKey="skuName"
-              onSelect={(items: any) => selectedTestHandler(items)}
-              clearOnSelection={clearOnSelection}
+              array={templateBydeptId}
+              idKey="templateId"
+              nameKey="templateName"
+              onSelect={(item: any) => selectedTemplateHandler(item)}
+              clearOnSelection={true}
             />
-          )}
-        </div>
-        <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-          <MedexCombobox
-            array={templateBydeptId}
-            idKey="templateId"
-            nameKey="templateName"
-            onSelect={(item: any) => selectedTemplateHandler(item)}
-            clearOnSelection={true}
-          />
-        </div>
-        <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-          <button
-            onClick={() => mapTemplateHandler()}
-            className="w-full inline-flex justify-center rounded-md border border-transparent 
+          </div>
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 pt-6">
+            <button
+              onClick={() => mapTemplateHandler()}
+              className="w-full inline-flex justify-center rounded-md border border-transparent 
             shadow-sm px-4 py-2 bg-primary-500 text-base font-medium text-white hover:bg-primary-600 
             focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-400 sm:ml-3 sm:w-auto 
             sm:text-sm"
-          >
-            Map Templates
-          </button>
+            >
+              Map Templates
+            </button>
+          </div>
         </div>
-      </div>
 
-      <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
-        <table className="w-full p-2 m-1 divide-gray-200">
-          <thead className="w-full bg-gray-100">
-            <tr className="">
-              <th
-                scope="col"
-                className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
-              >
-                S.No
-              </th>
+        <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
+          <table className="w-full p-2 m-1 divide-gray-200">
+            <thead className="w-full bg-gray-100">
+              <tr className="">
+                <th
+                  scope="col"
+                  className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
+                >
+                  S.No
+                </th>
 
-              <th
-                scope="col"
-                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-              >
-                Department Name(s)
-              </th>
-              <th
-                scope="col"
-                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-              >
-                Test Name(s)
-              </th>
-              <th
-                scope="col"
-                className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-              >
-                Template Name(s)
-              </th>
-              {/* <th
+                <th
+                  scope="col"
+                  className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                >
+                  Department Name(s)
+                </th>
+                <th
+                  scope="col"
+                  className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                >
+                  Test Name(s)
+                </th>
+                <th
+                  scope="col"
+                  className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                >
+                  Template Name(s)
+                </th>
+                {/* <th
                 colSpan={3}
                 className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
               >
                 Action(s)
               </th> */}
-            </tr>
-          </thead>
-          <tbody className="bg-onPrimary divide-y divide-gray-200">
-            {selectedTemplates?.length > 0 ? (
-              selectedTemplates?.map((items: any, idx: any) => (
-                <tr key={idx}>
-                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {idx + 1}
-                  </td>
-                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {items?.departmentInfo?.departmentName}
-                  </td>
-                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {items?.testName}
-                  </td>
-                  <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
-                    {items?.templateInfo?.map((temps: any, idx1) => (
-                      <div className="flex grid grid-cols-2 gap-4">
-                        {console.log(items, "binding mapped Data")}
-                        <div className="px-1 py-1">{temps?.templateName}</div>
-                        <div
-                          className="space-x-3 space-y-3 px-1 py-1"
-                          onClick={(template: any) =>
-                            deleteTemplateHandler(
-                              temps,
-                              idx1,
-                              items?.testId,
-                              idx
-                            )
-                          }
-                        >
+              </tr>
+            </thead>
+            <tbody className="bg-onPrimary divide-y divide-gray-200">
+              {selectedTemplates?.length > 0 ? (
+                selectedTemplates?.map((items: any, idx: any) => (
+                  <tr key={idx}>
+                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {idx + 1}
+                    </td>
+                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {items?.departmentInfo?.departmentName}
+                    </td>
+                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {items?.testName}
+                    </td>
+                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
+                      {items?.templateInfo?.map((temps: any, idx1) => (
+                        <div className="flex grid grid-cols-2 gap-4">
+                          {/* {console.log(items, "binding mapped Data")} */}
+                          <div className="px-1 py-1">{temps?.templateName}</div>
                           <div
-                            className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                            data-tip="Delete Template"
+                            className="space-x-3 space-y-3 px-1 py-1"
+                            onClick={(template: any) =>
+                              deleteTemplateHandler(
+                                temps,
+                                idx1,
+                                items?.testId,
+                                idx
+                              )
+                            }
                           >
-                            <a
-                              href="#"
-                              className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                              title="Delete"
+                            <div
+                              className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                              data-tip="Delete Template"
                             >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke-width="1.5"
-                                stroke="currentColor"
-                                class="w-5 h-5"
+                              <a
+                                href="#"
+                                className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
+                                title="Delete"
                               >
-                                <path
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                  d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
-                                />
-                              </svg>
-                            </a>
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke-width="1.5"
+                                  stroke="currentColor"
+                                  class="w-5 h-5"
+                                >
+                                  <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                                  />
+                                </svg>
+                              </a>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    ))}
-                  </td>
-                  <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
-                    <div
-                      className="space-x-3 space-y-3 flex justify-center"
-                      onClick={(template: any) =>
-                        deleteTestHandler(items, idx)
-                      }
-                    >
+                      ))}
+                    </td>
+                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
                       <div
-                        className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                        data-tip="Delete"
+                        className="space-x-3 space-y-3 flex justify-center"
+                        onClick={(template: any) =>
+                          deleteTestHandler(items, idx)
+                        }
                       >
-                        <a
-                          href="#"
-                          className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                          title="Delete"
+                        <div
+                          className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                          data-tip="Delete"
                         >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke-width="1.5"
-                            stroke="currentColor"
-                            class="w-6 h-6"
+                          <a
+                            href="#"
+                            className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
+                            title="Delete"
                           >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
-                            />
-                          </svg>
-                        </a>
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke-width="1.5"
+                              stroke="currentColor"
+                              class="w-6 h-6"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                              />
+                            </svg>
+                          </a>
+                        </div>
                       </div>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <div className="ml-5 pt-2">
-                <p>No data found</p>
-              </div>
-            )}
-          </tbody>
-        </table>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <div className="ml-5 pt-2">
+                  <p>No data found</p>
+                </div>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div>
