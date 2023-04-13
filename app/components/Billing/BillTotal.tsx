@@ -1006,10 +1006,9 @@ const BillTotal = ({
                   View Transactions
                 </div>
               ) : null}
-
                 {apiSchemaData.status === MedexOrderStatus.CLOSED &&
                   apiSchemaData?.orderType === MedexOrderType.RETAIL &&
-                  apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.approved && apiSchemaData?.totalPaidAmount > 0 ? (
+                 ( apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.approved && apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.pending ) && apiSchemaData?.totalPaidAmount > 0 ? (
                   <div
                     className="underline cursor-pointer inline-flex items-baseline rounded-full text-sm font-medium md:mt-2 lg:mt-0"
                   >
