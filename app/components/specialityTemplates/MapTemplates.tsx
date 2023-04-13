@@ -317,9 +317,7 @@ export const MapTemplates = () => {
         <h1 className="text-l font-bold pt-2 px-5">Map Templates to Tests</h1>
         <div className="m-4 grid grid-cols-5 gap-4">
           {/* select department */}
-          {loading ? (
-            <Loader open={loading} setOpen={setLoading} />
-          ) : (
+          
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
               Department Name
@@ -336,7 +334,7 @@ export const MapTemplates = () => {
             )}
             </select>
           </div>
-          )}
+          
 
           <div className="sm:mt-0 sm:col-span-2 sm:pr-3 ml-6">
           <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
