@@ -253,8 +253,14 @@ function ApplyDiscount({
   };
 
   const viewRejectReason = () => {
-    setOpen(true);
-    setAlertMessage(apiSchemaData?.discountInfo?.discountRejectReason);
+    if(apiSchemaData?.discountInfo?.discountRejectReason?.length){
+      setOpen(true);
+      setAlertMessage(apiSchemaData?.discountInfo?.discountRejectReason);
+    }else{
+      setOpen(true);
+      setAlertMessage("Discount rejected from email ");
+      
+    }
   };
 
   const getDiscountPlan = async (item: any) => {
@@ -594,7 +600,7 @@ function ApplyDiscount({
 
                   <div className="flex mt-2">
                     {apiSchemaData?.discountInfo?.discountStatus ===
-                    DiscountStatus?.rejected && apiSchemaData?.discountInfo?.discountRejectReason?.length ? (
+                    DiscountStatus?.rejected  ? (
                       <div
                         className="mr-24 flex cursor-pointer "
                         onClick={() => viewRejectReason()}

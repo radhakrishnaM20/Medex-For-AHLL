@@ -20,11 +20,22 @@ export default function EditTemplate({
   const [editorLoaded, setEditorLoaded] = useState(false);
   const [facilityList, setFacilityList] = useState([]);
 
+  console.log("templateInftemplateInfoo", templateInfo)
 
   useEffect(() => {
     setEditorLoaded(true); 
     getFacilityList();
-  }, []);
+  }, [templateInfo?.templateId]);
+
+  const displayFacilityList = () => {
+    if (selectedFacilityList?.length === facilityList?.length) {
+      // alert("hi")
+      setIsChecked(true)
+    }
+    else{
+      setIsChecked(false)
+    }
+  }
 
   const getFacilityList = () => {
     iamService
@@ -35,6 +46,8 @@ export default function EditTemplate({
     setSelectedFacilityList(
       (selectedFacilityList) => templateInfo?.facilityInfo
     );
+    displayFacilityList()
+
   };
 
   const facilitySelectionHandler = (item: any) => {
@@ -43,7 +56,6 @@ export default function EditTemplate({
       facilityName: item?.facilityName,
     };
     if (selectedFacilityList.length === 0) {
-      console.log("check selected facility", item);
       setSelectedFacilityList((selectedFacilityList) =>
         selectedFacilityList.concat(facilityInfo)
       );
@@ -109,6 +121,7 @@ export default function EditTemplate({
               <h1>{templateInfo?.templateName} </h1>
             </span>
           </div>
+
           <div className="sm:mt-0 sm:pr-1 sm:pl-1 ">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
               Select Facility/Facilities

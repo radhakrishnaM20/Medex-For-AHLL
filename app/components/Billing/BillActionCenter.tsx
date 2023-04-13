@@ -168,6 +168,7 @@ const BillActionCenter = ({
       "getCancellationDate card info for consultation"
     );
   };
+  
 
   console.log(cancellationDays, "cancellationDays card info for consultation");
 
@@ -3418,7 +3419,7 @@ const BillActionCenter = ({
           {ApiData?.status === MedexOrderStatus.CLOSED &&
           itemSelectedForValueTrnasfer &&
           ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
-          ApiData?.totalPaidAmount == "0" ? (
+          ApiData?.totalPaidAmount == "0" && !hidecancel ? (
             <button
               onClick={() => setValueTransferModal(true)}
               type="submit"

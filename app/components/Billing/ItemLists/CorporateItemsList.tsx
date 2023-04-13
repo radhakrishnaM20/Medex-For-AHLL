@@ -672,7 +672,7 @@ const CorporateItemsList = ({
                         MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) &&
                     ApiData?.orderType ===
                       MedexOrderType?.CORPORATE_AGREEMENT &&
-                    ApiData?.totalPaidAmount == "0" ? (
+                    ApiData?.totalPaidAmount == "0" && !hidecancel ? (
                       <th
                       scope="col"
                       className="ml-6 py-3 text-left text-xs font-medium  tracking-wider"
@@ -810,7 +810,7 @@ const CorporateItemsList = ({
                                   : "px-2 py-4 whitespace-nowrap text-md text-gray-500"
                               }
                               // "px-2 py-4 whitespace-nowrap text-sm text-gray-500"
-                             >
+                            >
                               {contest?.status}
                             </td>
                           ) : (
@@ -824,11 +824,9 @@ const CorporateItemsList = ({
                           ) : null}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            { contest?.item?.itemPrice ? (
-                              contest?.item?.itemPrice
-                            ) : (
-                              contest?.unitPrice
-                            )}
+                            {contest?.item?.itemPrice
+                              ? contest?.item?.itemPrice
+                              : contest?.unitPrice}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {isEditable && (
@@ -1065,7 +1063,7 @@ const CorporateItemsList = ({
                                 // items.status === LineItemStatus.CANCEL_REQUESTED
                               ) &&
                               // hidecancel === false &&
-                              contest?.cancelRequestRaised === true ? (
+                              contest?.cancelRequestRaised === true  ? (
                                 <td className="ml-2 ">
                                   <input
                                     type="checkbox"
@@ -1081,7 +1079,6 @@ const CorporateItemsList = ({
                                         LineItemStatus.CANCELLED
                                       // || contest?.status === LineItemStatus.CREATED
                                     }
-                                   
                                     // checked={
                                     //   contest?.status !== LineItemStatus.CREATED
                                     //     ? true
@@ -1094,7 +1091,7 @@ const CorporateItemsList = ({
                                   />
                                 </td>
                               ) : (
-                                <td className="ml-2 pl-6 w-8">
+                                <td className="ml-2  w-8">
                                   <input
                                     type="checkbox"
                                     checked={
@@ -1122,7 +1119,7 @@ const CorporateItemsList = ({
                               // items.status === LineItemStatus.CANCEL_REQUESTED
                             ) &&
                             // hidecancel === false &&
-                            contest?.cancelRequestRaised === true ? (
+                            contest?.cancelRequestRaised === true && contest?.status !== LineItemStatus.CANCELLED ? (
                               <td className="ml-2">
                                 <input
                                   type="checkbox"
@@ -1143,33 +1140,35 @@ const CorporateItemsList = ({
                                   //     ? true
                                   //     : false
                                   //}
-                                  className="diabled: bg-gray-100 border-gray-100" 
+                                  className="diabled: bg-gray-100 border-gray-100"
                                   onClick={(e) =>
                                     checkBoxHandler(e, contest, idx)
                                   }
                                 />
                               </td>
                             ) : (
-                              <div className="bg-gray-100"></div>
+                              null
                             )
                           ) : (
-                            <div className="bg-gray-100"></div>
-                          )
-                          }
+                            null
+                          )}
 
                           {(ApiData?.status === MedexOrderStatus.CLOSED ||
                             ApiData.status ===
                               MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) &&
                           ApiData?.orderType ===
                             MedexOrderType?.CORPORATE_AGREEMENT &&
-                          ApiData?.totalPaidAmount == "0"  && contest?.status !==LineItemStatus.CANCELLED? (
-                            <td className="item-center">
+                          ApiData?.totalPaidAmount == "0" &&
+                          contest?.status !== LineItemStatus.CANCELLED &&
+                          !hidecancel ? (
+                            <td className="w-8">
+
                               <input
                                 id="default-radio-1"
                                 type="radio"
                                 value=""
                                 name="default-radio"
-                                className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                className=" w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600 "
                                 defaultChecked={
                                   contest.valueTransfer ===
                                   ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
@@ -1180,7 +1179,7 @@ const CorporateItemsList = ({
                                 disabled={
                                   disable ||
                                   ApiData.status ===
-                                    MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
+                                    MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING 
                                 }
                               />
                             </td>
