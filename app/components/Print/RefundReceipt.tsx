@@ -37,42 +37,41 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
   console.log(router.query.authToken, "router details in prints");
   const creditNoteIdDup  = router.query.creditNoteId
 
-
   let localTotalPaidAmount = 0;
 
   console.log(creditNoteData,"creditNoteData")
 
-  useEffect(() => {
-    console.log(paymentIdDup, `paymentIdDup`);
-    (async () => {
-      await ordersService
-        .getInvoiceByOrderIdwithToken(orderId, authToken)
-        .then((response: any) => {
-          console.log(response, "invoice data1");
+  const InvoicePdfData = async () => {
+    await ordersService
+    .getInvoiceByOrderIdwithToken(orderId, authToken)
+    .then((response: any) => {
+      console.log(response, "invoice data1");
 
-          //console.log(paymentlist, response, "response");
-          setInvoiceData({ ...response?.data?.invoice });
-        })
-        .catch((err) => {
-          console.log(err);
-        });
-      console.log(payment, "getPreferenceByPreferenceType");
-    })();
+      //console.log(paymentlist, response, "response");
+      setInvoiceData({ ...response?.data?.invoice });
+    })
+    .catch((err) => {
+      console.log(err);
+    });
+  }
+
+  const RefundReceiptPdfData = () => {
     const refundReceiptData = creditNoteService
-      .getCreditNoteByCreditNoteId(
-        creditNoteID ? creditNoteID : creditNoteIdDup,
-        authToken
-      )
-      .then((response) => {
-        console.log(response, creditNoteID, "response for credit not id asdf");
-        setCreditNote(response?.data?.CreditNote);
-      })
+    .getCreditNoteByCreditNoteId(
+      creditNoteID ? creditNoteID : creditNoteIdDup,
+      authToken
+    )
+    .then((response) => {
+      console.log(response, creditNoteID, "response for credit not id asdf");
+      setCreditNote(response?.data?.CreditNote);
+    })
 
-      .catch((err) => {
-        console.log(err);
-      });
+    .catch((err) => {
+      console.log(err);
+    });
+  }
 
-
+  const OrdersPdfData = () => {
     const data = ordersService
       .getOrderByOrderId(
         orderId,
@@ -98,8 +97,10 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
       .catch((err) => {
         console.log(err);
       });
+  }
 
-    iamService
+  const HeaderFun = async () => {
+    await iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
       .then((headerLogoPref: any) => {
         console.log("headerlogores", headerLogoPref);
@@ -108,7 +109,10 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
       .catch((err) => {
         console.log(err);
       });
-    iamService
+  }
+
+  const FooterFun = async () => {
+    await iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
       .then((footerContentPref: any) => {
         console.log("footerContentPref", footerContentPref);
@@ -117,6 +121,24 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
       .catch((err) => {
         console.log(err);
       });
+  }
+
+  const PrintFun = () => {
+    if(router.query.authToken){
+      window.print();
+    }
+  }
+
+  useEffect(() => {
+    
+    InvoicePdfData();
+    OrdersPdfData();
+    RefundReceiptPdfData();
+    HeaderFun();
+    FooterFun(); 
+
+    const myTimeout = setTimeout(PrintFun, 1500);   
+
   }, [download, open]);
 
   console.log(creditNote, "gbsercvii")
@@ -235,9 +257,6 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
       return age;
     }
   };
-
-  const classNameForPrint = "text-center text-xs text font-serif";
-  const classNameForDownload = "text-left text-xs text font-serif";
 
   if (cashPdfData?.payments) {
     localTotalPaidAmount = cashPdfData?.payments?.reduce(
@@ -448,6 +467,7 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
               <div className="text-xs text-left font-serif text-gray-800 font-serif">
                 Refunded Amount : 
               </div> 
+              {console.log(creditNote?.creditAmount, "creditNote?.creditAmount")}
               <div className="text-xs  font-bold font-serif text-gray-600 ml-2">
                 Rs. {isFloat(creditNote?.creditAmount) ? (creditNote?.creditAmount).toFixed(2) : (creditNote?.creditAmount) + ".00" || "0.00"}
               </div>

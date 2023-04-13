@@ -1771,16 +1771,16 @@ const RetailBill = () => {
           if (updatedItem?.sku?.isDiscountApplicable && updatedItem?.sku?.discountPercent >= 0) {
             presentItem.discountInfo.discountType = DiscountType.PERCENTAGE
             presentItem.discountInfo.discount = updatedItem?.sku?.discountPercent
-            presentItem.priceAfterDiscount = updatedItem?.sku?.skuPrice * presentItem?.quantity - ((updatedItem?.sku?.skuPrice * presentItem?.quantity) * updatedItem?.sku?.discountPercent / 100)
-            presentItem.totalAfterDiscount = (updatedItem?.sku?.skuPrice * presentItem?.quantity - ((updatedItem?.sku?.skuPrice * presentItem?.quantity) * updatedItem?.sku?.discountPercent / 100)) + presentItem?.taxAmount
+            presentItem.priceAfterDiscount = presentItem?.unitPrice * presentItem?.quantity - ((presentItem?.unitPrice * presentItem?.quantity) * updatedItem?.sku?.discountPercent / 100)
+            presentItem.totalAfterDiscount = (presentItem?.unitPrice * presentItem?.quantity - ((presentItem?.unitPrice * presentItem?.quantity) * updatedItem?.sku?.discountPercent / 100)) + presentItem?.taxAmount
 
             presentItem.totalAfterDiscretionary =
               presentItem.totalAfterDiscount -
               (presentItem.totalAfterDiscount * discountInPercentage) / 100;
 
             console.log(
-              updatedItem?.sku?.skuPrice * presentItem?.quantity,
-              updatedItem?.sku?.skuPrice * presentItem?.quantity,
+              presentItem?.unitPrice * presentItem?.quantity,
+              presentItem?.unitPrice * presentItem?.quantity,
               updatedItem?.sku?.discountPercent,
               updatedItem?.sku?.taxAmount,
               discountInPercentage,
@@ -2803,6 +2803,7 @@ const RetailBill = () => {
         <div className="border-b">
           <BillActionCenter
             ApiData={apiSchemaData}
+            setApiData={setApiSchemaData}
             setSendingOrderIdForTemplate={setSendingOrderIdForTemplate}
             creditNoteID={creditNoteId}
             EstimateHandler={EstimateHandler}

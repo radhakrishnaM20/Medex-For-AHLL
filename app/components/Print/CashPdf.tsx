@@ -38,11 +38,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
 
   let localTotalPaidAmount = 0;
 
-  useEffect(() => {
-    setPayment(()=>[]);
-    (async () => {
-
-      await ordersService
+  const InvoiceData = async() => {
+    await ordersService
         .getInvoiceByOrderIdwithToken(orderId, authToken)
         .then((response: any) => {
           console.log(response, "invoice data1");
@@ -53,106 +50,86 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
         .catch((err) => {
           console.log(err);
         });
-      console.log(payment, "getPreferenceByPreferenceType");
-   
-        if(cashPdfDownload){
-          const data =await ordersService
-          .getOrderByOrderId(
-            orderId,
-            loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            authToken
-          )
-          // .then((response: any) => {
-          //   console.log(response, `paymentlist`);
-          //   const paymentlist =  response?.data?.order?.payments?.find(
-          //     (paymentlist: any) => {
-          //       return (
-          //         paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
-          //         paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
-          //       );
-          //     }
-          //   );
-          //   setPayment({ ...response?.data?.order, paymentlist });
-          //   setCashPdfData(response?.data?.order);
-            
-          //   let date = payment?.paymentlist?.paymentDate;
-          //   var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
-          //   let unixdata = new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330);
+  }
 
-          //   setPayment( (paymentlist: any) => ({...payment, paymentDate: new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330)}));
-
-          //   // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
-          //   //sendWindowUrl()
-          // })
-          .then((response: any) => {
-            console.log(response, `paymentlist`);
-            const paymentlist = response?.data?.order?.payments?.filter(
-              (paymentlist: any) => {
-                return (
-                  paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
-                  paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
-                );
-              }
+  const CashPdfData = async() => {
+    if(cashPdfDownload){
+      const data =await ordersService
+      .getOrderByOrderId(
+        orderId,
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        authToken
+      )
+      
+      .then((response: any) => {
+        console.log(response, `paymentlist`);
+        const paymentlist = response?.data?.order?.payments?.filter(
+          (paymentlist: any) => {
+            return (
+              paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
+              paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
             );
-            
-            setCashPdfData(response?.data?.order);
-            console.log(paymentlist,'paymentlist-1')
-             let date = paymentlist?.[0]?.paymentDate;
+          }
+        );
+        
+        setCashPdfData(response?.data?.order);
+        console.log(paymentlist,'paymentlist-1')
+         let date = paymentlist?.[0]?.paymentDate;
 
-             var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
-             let unixdata = new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330);;
-             paymentlist[0].paymentDate=new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330);
+         var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+         let unixdata = new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330);;
+         paymentlist[0].paymentDate=new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330);
 
-              setPayment([...paymentlist]);
-            console.log(payment?.[0]?.paymentDate,dateString,'date string coming123');
-            console.log(cashPdfData, "cashPdfDatacashPdfData");
-            // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
-            //sendWindowUrl()
-          })
-          .catch((err) => {
-            console.log(err);
-          });
-        }
-        else{
-          const data = await ordersService
-          .getOrderByOrderId(
-            orderId,
-            loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-            authToken
-          )
-          .then((response: any) => {
-            console.log(response, `paymentlist`);
-            const paymentlist = response?.data?.order?.payments?.filter(
-              (paymentlist: any) => {
-                return (
-                  paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
-                  paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
-                );
-              }
+          setPayment([...paymentlist]);
+        console.log(payment?.[0]?.paymentDate,dateString,'date string coming123');
+        console.log(cashPdfData, "cashPdfDatacashPdfData");
+        // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
+        //sendWindowUrl()
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+    }
+    else{
+      const data = await ordersService
+      .getOrderByOrderId(
+        orderId,
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        authToken
+      )
+      .then((response: any) => {
+        console.log(response, `paymentlist`);
+        const paymentlist = response?.data?.order?.payments?.filter(
+          (paymentlist: any) => {
+            return (
+              paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
+              paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
             );
-            
-            setCashPdfData(response?.data?.order);
-            console.log(paymentlist,'paymentlist-1')
-             let date = paymentlist?.[0]?.paymentDate;
+          }
+        );
+        
+        setCashPdfData(response?.data?.order);
+        console.log(paymentlist,'paymentlist-1')
+         let date = paymentlist?.[0]?.paymentDate;
 
-             var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
-             let unixdata = new Date(dateString);
-             paymentlist[0].paymentDate=new Date(dateString);
+         var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+         let unixdata = new Date(dateString);
+         paymentlist[0].paymentDate=new Date(dateString);
 
-              setPayment([...paymentlist]);
-            console.log(payment?.[0]?.paymentDate,dateString,'date string coming123');
-            console.log(cashPdfData, "cashPdfDatacashPdfData");
-            // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
-            //sendWindowUrl()
-          })
-          .catch((err) => {
-            console.log(err);
-          });
-        }
+          setPayment([...paymentlist]);
+        console.log(payment?.[0]?.paymentDate,dateString,'date string coming123');
+        console.log(cashPdfData, "cashPdfDatacashPdfData");
+        // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
+        //sendWindowUrl()
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+    }
+  }
 
- 
-
-    iamService
+  const HeaderFun = async () => {
+    await iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
       .then((headerLogoPref: any) => {
         console.log("headerlogores", headerLogoPref);
@@ -161,7 +138,10 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
       .catch((err) => {
         console.log(err);
       });
-    iamService
+  }
+
+  const FooterFun = async () => {
+    await iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
       .then((footerContentPref: any) => {
         console.log("footerContentPref", footerContentPref);
@@ -170,6 +150,25 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
       .catch((err) => {
         console.log(err);
       });
+  }
+
+  const PrintFun = () => {
+    if(router.query.authToken){
+      window.print();
+    }
+  }
+
+  useEffect(() => {
+    setPayment(()=>[]);
+    (async () => {
+
+      InvoiceData();  
+      CashPdfData();
+      HeaderFun();
+      FooterFun();
+        
+      const myTimeout = setTimeout(PrintFun, 1500);
+
     {
       download == true ? sendWindowUrl() : null;
     }

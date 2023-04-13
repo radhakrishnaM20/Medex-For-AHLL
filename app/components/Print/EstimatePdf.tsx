@@ -43,7 +43,7 @@ const EstimatePdf = ({
   month = new Date().getMonth() + 1;
   year = new Date().getFullYear();
 
-  useEffect(() => {
+  const EstimatePdfData = () => {
     if (router.query?.orderID) {
       const data = async () => {
         const res = await ordersService.getOrderByOrderId(
@@ -52,7 +52,6 @@ const EstimatePdf = ({
           authToken
         );
         setEstimateData(res?.data?.order);
-        //window.print();
       };
       data();
     } else {
@@ -66,7 +65,10 @@ const EstimatePdf = ({
       };
       data();
     }
-    iamService
+  }
+
+  const HeaderFun = async () => {
+    await iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
       .then((headerLogoPref: any) => {
         console.log("headerlogores", headerLogoPref);
@@ -75,8 +77,10 @@ const EstimatePdf = ({
       .catch((err) => {
         console.log(err);
       });
+  }
 
-    iamService
+  const FooterFun = async () => {
+    await iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
       .then((footerContentPref: any) => {
         console.log("footerContentPref", footerContentPref);
@@ -85,10 +89,26 @@ const EstimatePdf = ({
       .catch((err) => {
         console.log(err);
       });
+  }
+
+  const PrintFun = () => {
+    if(router.query.authToken){
+      window.print();
+    }
+  }
+    
+
+  useEffect(() => {
+    
+    EstimatePdfData();
+    HeaderFun();
+    FooterFun();
+
+    const myTimeout = setTimeout(PrintFun, 1500);
+
     {
       downloadEstimate === true ? sendWindowUrl() : null;
     }
-    //{printEstimate===true ? window.print() : null}
   }, [downloadEstimate, open]);
 
   const sendWindowUrl = () => {
@@ -236,6 +256,12 @@ console.log(estimateData,`estimateData`)
   function isFloat(n : any){
     return Number(n) === n && n % 1 !== 0;
 }
+
+const underscoreWordBreak = (e : any) => {
+  let item = e.replaceAll("_"," ");
+  console.log(item, "ncjdcbcbbsu")
+  return item
+  }
 
   return (
     <>
@@ -411,13 +437,13 @@ console.log(estimateData,`estimateData`)
                     <td className=" text-xs font-serif text-center">
                       {index + 1}
                     </td>
-                    <td className="pl-2 text-xs text-center break-words font-serif">
+                    <td className="pl-2 text-xs text-center break-words lowercase font-serif">
                     {item?.itemDescription === "Registration"
                         ? "Registration"
                         : item?.departmentInfo?.departmentName || item?.careProviderInfo?.specialityInfo?.specialityName ||  item?.inclusions?.[0]?.departmentInfo?.departmentName || "--"}
                     </td>
-                    <td className="break-words pl-2 text-xs text-center font-serif">
-                      {item?.itemName ? item?.itemName : "--"}
+                    <td className="break-words pl-2 text-xs lowercase text-center font-serif">
+                      {item?.itemName ? underscoreWordBreak(item?.itemName) : "--"}
                     </td>
                     <td className="text-center pl-2 flex-start pt-3 text-xs font-serif">
                       {item?.group?.sacNumber ? item?.group?.sacNumber : "--"}
@@ -489,12 +515,12 @@ console.log(estimateData,`estimateData`)
                     <div className=" font-serif ml-6 text-xs">
                       {index + 1}
                     </div>
-                    <div className=" text-right pl-7  font-serif text-xs">
+                    <div className=" text-right w-20 justify-end  font-serif text-xs">
                       {isFloat(item?.paymentAmount / 100)
                         ? ( item?.paymentAmount / 100).toFixed(2)
                         : (item?.paymentAmount / 100)+ ".00" || "0.00"}
                     </div>
-                    <div className=" font-serif pl-16 break-all  w-56 text-xs">
+                    <div className=" font-serif pl-16 break-words  w-56 text-xs">
                       {item?.paymentMethod ? item?.paymentMethod : "--"}
                     </div>
                     <div className="font-serif text-xs">
