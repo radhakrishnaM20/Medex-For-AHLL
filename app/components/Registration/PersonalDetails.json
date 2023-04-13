@@ -1,0 +1,65 @@
+{
+
+     "occupationOptions" : [
+        { "value": "Clerical/Shop Owner", "label": "Clerical/Shop Owner" },
+        { "value": "Professional (white collar)", "label": "Professional (white collar)" },
+        { "value": "Semi Professional", "label": "Semi Professional" },
+        { "value": "Semi Skilled Worker", "label": "Semi Skilled Worker" },
+        { "value": "Skilled Worker", "label": "Skilled Worker" },
+        { "value": "Unemployed", "label": "Unemployed" },
+        { "value": "Unskilled Worker", "label": " Unskilled Worker" }
+    ],
+
+     "MaritialStatus" : [
+        { "value" : "Divorced", "label" : "Divorced" },       
+        { "value" : "Married", "label" : "Married" },
+        { "value" : "Not applicable", "label" : "Not applicable" },
+        { "value" : "Spouse Expired", "label" : "Spouse Expired" },
+        { "value" : "Unmarried", "label" : "Unmarried" }
+    ],
+
+     "IncomeGroup" : [
+        { "value" : "BPL", "label" : "BPL" },
+        { "value" : "HIGH" , "label" :"HIGH" },
+        { "value" : "LOW" , "label" : "LOW" },
+        { "value" : "MIDDLE", "label" : "MIDDLE" }
+    ],
+
+     "Education" : [
+        { "value" : "Graduate/Post Graduate", "label":"Graduate/Post Graduate"},
+        { "value" : "High School Certificate", "label" : "High School Certificate"}, 
+        { "value" : "Intermediate or Post high School Diploma", "label": "Intermediate or Post high School Diploma"},
+        { "value" : "Middle School Certificate", "label":"Middle School Certificate"},
+        { "value" : "Primary School Certificate", "label": "Primary School Certificate"}, 
+        { "value" : "Professional Degree","label": "Professional Degree"} 
+    ],
+
+
+     "BloodGroup": [
+        {"value" : "A+", "label":"A+"},
+        {"value" : "A-", "label":"A-"},
+        {"value" : "AB+", "label":"AB+"},
+        {"value" : "AB-", "label":"AB-"},
+        {"value" : "B+", "label":"B+"},
+        {"value" : "B-", "label":"B-"},
+        {"value" : "O+", "label":"O+"},
+        {"value" : "O-", "label":"O-"},
+        {"value" : "Unknown", "label":"Unknown"}
+    ],
+
+     "WorkSector" : [
+        { "value" : "Architecture and engineering", "label":"Architecture and engineering"},
+        { "value" : "Arts, culture and entertainment", "label": "Arts, culture and entertainment"},
+        { "value" : "Business, management and administration", "label":"Business, management and administration"},
+        { "value" : "Farming, fishing and forestry", "label":"Farming, fishing and forestry"},
+        { "value" : "Government", "label":"Government"},
+        { "value" : "Health and medicine", "label":"Health and medicine"},
+        { "value" : "Law and public policy","label":"Law and public policy"}, 
+        { "value" : "Not applicable", "label":"Not applicable"},
+        { "value" : "Sales","label":"Sales"}
+    ]
+    
+}
+
+
+
