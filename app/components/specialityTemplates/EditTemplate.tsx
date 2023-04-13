@@ -56,7 +56,6 @@ export default function EditTemplate({
       facilityName: item?.facilityName,
     };
     if (selectedFacilityList.length === 0) {
-      console.log("check selected facility", item);
       setSelectedFacilityList((selectedFacilityList) =>
         selectedFacilityList.concat(facilityInfo)
       );
