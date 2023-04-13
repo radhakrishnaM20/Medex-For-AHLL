@@ -2985,7 +2985,7 @@ const BillActionCenter = ({
                       onClick={() => cancelOrder()}
                       className="inline-flex items-center py-2 px-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                     >
-                      Cancel
+                      Cancel Order
                     </button>
                   </div>
                 ) : null}
