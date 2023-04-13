@@ -437,12 +437,12 @@ const underscoreWordBreak = (e : any) => {
                     <td className=" text-xs font-serif text-center">
                       {index + 1}
                     </td>
-                    <td className="pl-2 text-xs text-center break-words lowercase font-serif">
+                    <td className="pl-2 text-xs text-center break-words font-serif">
                     {item?.itemDescription === "Registration"
                         ? "Registration"
                         : item?.departmentInfo?.departmentName || item?.careProviderInfo?.specialityInfo?.specialityName ||  item?.inclusions?.[0]?.departmentInfo?.departmentName || "--"}
                     </td>
-                    <td className="break-words pl-2 text-xs lowercase text-center font-serif">
+                    <td className="break-words pl-2 text-xs text-center font-serif">
                       {item?.itemName ? underscoreWordBreak(item?.itemName) : "--"}
                     </td>
                     <td className="text-center pl-2 flex-start pt-3 text-xs font-serif">

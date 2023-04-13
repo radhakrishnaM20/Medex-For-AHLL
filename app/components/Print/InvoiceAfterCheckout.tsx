@@ -510,7 +510,7 @@ const caclculateCGSTAmt=(item:any)=>{
                     SAC Code
                   </th>
                   <th className="pl-3 font-semibold text-xs font-serif">
-                    Quantity
+                    Qty
                   </th>
                   <th className=" text-right font-semibold text-xs font-serif">Rate</th>
                   <th className="text-right font-semibold text-xs font-serif">
@@ -528,7 +528,7 @@ const caclculateCGSTAmt=(item:any)=>{
                         scope="col"
                         className="text-right font-semibold text-xs font-serif"
                       >
-                        Sponsored (%)
+                        Sponsored(%)
                       </th>
                     ) : null}
                   <th className="text-right font-semibold text-xs font-serif">
@@ -545,10 +545,10 @@ const caclculateCGSTAmt=(item:any)=>{
                   <th className="text-right font-semibold text-xs font-serif">
                     CGST Amt
                   </th>
-                  <th className="text-right font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold break-words text-xs font-serif">
                     SGST/UTGST Rate
                   </th>
-                  <th className="text-right font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold break-words text-xs font-serif">
                     SGST/UTGST Amt
                   </th>
                   <th className="text-right font-semibold text-xs font-serif">
@@ -562,12 +562,12 @@ const caclculateCGSTAmt=(item:any)=>{
                     <td className=" text-xs font-serif text-center">
                       {index + 1}
                     </td>
-                    <td className=" text-xs text-center lowercase font-serif">
+                    <td className=" text-xs text-center break-words font-serif">
                     {item?.itemDescription === "Registration"
                         ? "Registration"
                         : item?.departmentInfo?.departmentName || item?.careProviderInfo?.specialityInfo?.specialityName ||  item?.inclusions?.[0]?.departmentInfo?.departmentName || "--" }
                     </td>
-                    <td className="break-words text-xs text-center lowercase font-serif">
+                    <td className="break-words text-xs text-center font-serif">
                       {item?.itemName ? underscoreWordBreak(item?.itemName) : "--"}
                     </td>
                     <td className="text-xs text-center font-serif">
