@@ -578,7 +578,7 @@ function OpenBill() {
         </div>
         <div className="-my-2 pb-12">
           <div className="py-2 align-middle">
-            <div className="border-b border-gray-200 sm:rounded-lg shadow-lg overflow-y-scroll">
+            <div className="border-b border-gray-200 sm:rounded-lg shadow-lg">
               <div className="lg:h-[31.5rem] overflow-x-scroll">
                 <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll">
                   <thead className="w-full bg-gray-100">
