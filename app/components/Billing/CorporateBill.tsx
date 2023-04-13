@@ -985,6 +985,7 @@ const CorporateBill = () => {
             amountPaidForEmail={amountPaidForEmail}
             totalAmountForEmail={totalAmountForEmail}
             billInstructionsForValidation={billInstructions}
+            setApiData={setApiSchemaData}
           />
           {loading ? <Loader /> : null}
         </div>

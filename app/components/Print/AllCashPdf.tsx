@@ -30,12 +30,9 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
 
   // const [payment, setPayment] = useState<any>();
   const exchangeToken = localStorage.getItem("exchangeToken");
-  console.log(router.query.authToken, "router details in prints");
 
-  useEffect(() => {
-    console.log(paymentIdDup, `paymentIdDup`);
-    (async () => {
-      await ordersService
+  const InvoicePdfData = async () => {
+    await ordersService
         .getInvoiceByOrderIdwithToken(orderId, authToken)
         .then((response: any) => {
           console.log(response, "invoice data1");
@@ -46,9 +43,9 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
         .catch((err) => {
           console.log(err);
         });
-      console.log(payment, "getPreferenceByPreferenceType");
-    })();
+  }
 
+  const CashPdfData =() => {
     const data = ordersService
       .getOrderByOrderId(
         orderId,
@@ -74,8 +71,10 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
       .catch((err) => {
         console.log(err);
       });
+  }
 
-    iamService
+  const HeaderFun = async () => {
+    await iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
       .then((headerLogoPref: any) => {
         console.log("headerlogores", headerLogoPref);
@@ -84,7 +83,10 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
       .catch((err) => {
         console.log(err);
       });
-    iamService
+  }
+
+  const FooterFun = async () => {
+    await iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
       .then((footerContentPref: any) => {
         console.log("footerContentPref", footerContentPref);
@@ -93,9 +95,25 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
       .catch((err) => {
         console.log(err);
       });
-    {
-      // download == true ? sendWindowUrl() : null;
+  }
+
+  const PrintFun = () => {
+    if(router.query.authToken){
+      window.print();
     }
+  }
+
+  useEffect(() => {
+    console.log(paymentIdDup, `paymentIdDup`);
+   
+    InvoicePdfData();  
+    CashPdfData();
+    HeaderFun();
+    FooterFun();
+      
+    const myTimeout = setTimeout(PrintFun, 1500);
+
+    
   }, [open]);
   var a = [
     "",

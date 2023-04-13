@@ -17,18 +17,14 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
   const { depositId, authToken }: any = useRouter().query;
 
   const [depositData, setDepositData] = useState<any>({});
-  const [payment, setPayment] = useState<any>();
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
-  const [epochAge, setEpochAge] = useState<any>();
-
   const exchangeToken = localStorage.getItem("exchangeToken");
   const depositID = localStorage.getItem("depositId");
   console.log(router.query.authToken, "router details in prints");
 
-  useEffect(() => {
-    (async () => {
-      await depositservice
+  const depositCheckoutPrintFun = async () => {
+    await depositservice
         .getDepositHistoryByUhid( depositId ? depositId : depositID)
         .then((response: any) => {
           console.log(response, "deposit data1");
@@ -37,9 +33,10 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
         .catch((err) => {
           console.log(err);
         });
-    })();
+  }
 
-    iamService
+  const HeaderFun = async () => {
+    await iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
       .then((headerLogoPref: any) => {
         console.log("headerlogores", headerLogoPref);
@@ -48,7 +45,10 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
       .catch((err) => {
         console.log(err);
       });
-    iamService
+  }
+
+  const FooterFun = async () => {
+    await iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
       .then((footerContentPref: any) => {
         console.log("footerContentPref", footerContentPref);
@@ -57,6 +57,20 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
       .catch((err) => {
         console.log(err);
       });
+  }
+
+  const PrintFun = () => {
+      window.print();
+  }
+
+  useEffect(() => {
+    
+    depositCheckoutPrintFun();
+    HeaderFun();
+    FooterFun(); 
+
+    const myTimeout = setTimeout(PrintFun, 1500);   
+
   }, [open]);
 
   console.log(depositData,"yothisapiSchemaData")
