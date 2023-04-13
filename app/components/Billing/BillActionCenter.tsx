@@ -309,11 +309,6 @@ const BillActionCenter = ({
   };
 
   useEffect(() => {
-    if (printEstimateRoutingStatus) {
-      window.open(
-        `/print/estimatePdf?orderID=${router?.query?.orderId}&authToken=${exchangeToken}`
-      );
-    }
     data();
     creditNoteData();
     getCancellationDateFun();
@@ -324,11 +319,20 @@ const BillActionCenter = ({
       window.open(
         `/print/estimatePdf?orderID=${orderId}&authToken=${exchangeToken}`
       );
+      updateHandler();
     } else {
       setPrintEstimateRoutingStatus(true);
       updateHandler();
     }
   };
+
+  useEffect(()=> {
+     if (printEstimateRoutingStatus) {
+      window.open(
+        `/print/estimatePdf?orderID=${router?.query?.orderId}&authToken=${exchangeToken}`
+      );
+    }
+  },[router?.query?.orderId])
 
   const data = () => {
     ordersService
@@ -2979,9 +2983,9 @@ const BillActionCenter = ({
                   <div>
                     <button
                       onClick={() => cancelOrder()}
-                      className="inline-flex items-center py-2  border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      className="inline-flex items-center py-2 px-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                     >
-                      Cancel Order
+                      Cancel
                     </button>
                   </div>
                 ) : null}

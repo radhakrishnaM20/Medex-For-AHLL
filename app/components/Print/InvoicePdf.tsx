@@ -490,7 +490,7 @@ return item
                 </div>
                 {ordersData?.orderType ===
                 MedexOrderType.CORPORATE_AGREEMENT ? (
-                  <div className="text-xs lowercase break-words font-serif">
+                  <div className="text-xs break-words font-serif">
                     {ordersData?.employerInfo?.employerName
                       ? ordersData?.employerInfo?.employerName
                       : "--"}
@@ -498,7 +498,7 @@ return item
                 ) : null}
                 {ordersData?.orderType ===
                 MedexOrderType.CORPORATE_AGREEMENT ? (
-                  <div className="text-xs break-words lowercase font-serif">
+                  <div className="text-xs break-words font-serif">
                     {ordersData?.lineItems?.[0]?.agreementInfo?.aggrementName
                       ? ordersData?.lineItems?.[0]?.agreementInfo?.aggrementName
                       : "--"}
@@ -640,7 +640,7 @@ return item
                     <td className=" text-xs font-serif text-center">
                       {index + 1}
                     </td>
-                    <td className="pl-1  text-xs break-words lowercase text-center font-serif">
+                    <td className="pl-1  text-xs break-words text-center font-serif">
                       {item?.itemDescription === "Registration"
                         ? "Registration"
                         : item?.departmentInfo?.departmentName ||
@@ -650,7 +650,7 @@ return item
                           ?.departmentName ||
                         "--"}
                     </td>
-                  <td className="pl-1 lowercase pt-2 text-xs break-words text-ellipsis  text-center font-serif">
+                  <td className="pl-1 pt-2 text-xs break-words  text-center font-serif">
                       {/* {item?.itemName ? (item?.itemName): "--"} */}
                      {item?.itemName ? underscoreWordBreak(item?.itemName) : "--"}
                     </td>
