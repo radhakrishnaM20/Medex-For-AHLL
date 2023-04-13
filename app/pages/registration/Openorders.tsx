@@ -79,10 +79,10 @@ const Openorders = ({ medexUserId }: any) => {
       {loading ? (
         <Loader open={loading} setOpen={setLoading} />
       ) : (
-        <div className="h-screen pt-6 py-5">
-          <div className="h-screen overflow-y-auto scrollbar-hide md:rounded-lg -mt-[17px]">
+        <div className="pt-6 py-5">
+          <div className="md:rounded-lg -mt-[17px] max-h-[25rem] overflow-y-scroll">
             <table className="w-full divide-y divide-gray-200 bg-white shadow ring-1 ring-black ring-opacity-5 mb-6">
-              <thead className="table-fixed bg-gray-100">
+              <thead className="bg-gray-100">
                 <tr>
                   <th
                     scope="col"
