@@ -1,3 +1,5 @@
+//@ts-nocheck
+
 import React from "react";
 import { useState, useEffect } from "react";
 import { ahllServiceTypes } from "../../models/MedexOrder";
@@ -10,6 +12,7 @@ import "antd/dist/antd.css";
 import NProgress from "nprogress";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import { useAppSelector } from "../../redux/hooks";
+import iamService from "../../services/iam.service";
 
 const { RangePicker } = DatePicker;
 
@@ -33,6 +36,8 @@ const TemplatesDashboard = () => {
   const [showModal, setShowModal] = useState<any>(false);
   const [filteredList, setFilteredList] = useState([]);
   const [deptVal, setDeptVal] = useState("");
+  const [departmentsList, setDepartmentsList] = useState([]);
+
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
     to: DEFAULT_DATE_RANGE[1].unix(),
@@ -120,10 +125,31 @@ const TemplatesDashboard = () => {
         // toast.error(message);
       });
   };
+
+  const getDepartmentsList = async () => {
+    let deptList = [];
+    await iamService.getDepartmentsList().then((res: any) => {
+      // setAllDepartmentsList(res?.departments)
+      res?.data?.departments?.map((department: any) => {
+        // console.log("department names", department?.departmentName);
+        if (
+          department?.departmentName?.toLowerCase().includes("radiology") ||
+          department?.departmentName?.toLowerCase().includes("cardiology")
+        ) {
+          deptList.push(department);
+          // console.log("deptName", departmentsList);
+        }
+      });
+      setDepartmentsList(deptList);
+    });
+  };
   useEffect(() => {
     getTemplate();
     // filterDepartmentHandler()
   }, [dateFilters, loggedInUser]);
+  useEffect(() => {
+    getDepartmentsList();
+  }, [loggedInUser]);
 
   const resetFiltersHandler = () => {
     setTemplateListByDeptId(templateList);
@@ -196,14 +222,11 @@ const TemplatesDashboard = () => {
                 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   value={deptVal}
                 >
-                  {" "}
-                  <option value="">Filter By Department</option>
-                  <option value={ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION}>
-                    Radiology
-                  </option>
-                  <option value={ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION}>
-                    Cardiology
-                  </option>
+                   <option value="">Select Department</option>
+              {departmentsList?.map((department: any) => 
+              <option value={department?.departmentId}> {department?.departmentName}
+              </option>
+            )}
                 </select>
               </div>
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">

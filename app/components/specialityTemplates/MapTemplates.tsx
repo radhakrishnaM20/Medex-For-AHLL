@@ -15,6 +15,8 @@ import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 import iamService from "../../services/iam.service";
 import ratecardService from "../../services/ratecards.service";
+import router, { Router, useRouter } from "next/router";
+
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -288,13 +290,18 @@ export const MapTemplates = () => {
         setAlertMessage("Updated...");
         setShowAlert(true);
       }
+
+      router.push({
+        pathname: "/specialityTemplates/templatesDashboard"
+      })
+
     } else {
       setAlertMessage("Please Select Atleast One Test and Template");
       setShowAlert(true);
     }
     setLoading(false);
-    
-    // billing/CkEditor
+
+    // /billing/CkEditor
   };
 
   useEffect(() => {
@@ -314,23 +321,21 @@ export const MapTemplates = () => {
             <Loader open={loading} setOpen={setLoading} />
           ) : (
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-              <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                Select Department 
-              </label>
-              <select
-                onChange={(e) => serviceTypeHandler(e)}
-                className="max-w-lg h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                value = {departmentInfo?.departmentName}
-              >
-                <option value = "none"> Select Department </option>
-                {departmentsList?.map((department: any) => (
-                  <option value={department?.departmentId}>
-                    {department?.departmentName}
-                    {/* {console.log(department, "departmentdepartment")} */}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+              Department Name
+            </label>
+            <select
+              onChange={(e) => serviceTypeHandler(e)}
+              className="max-w-lg h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              // value={departmentName}
+            >
+              <option value="none">Select Department</option>
+              {departmentsList?.map((department: any) => 
+              <option value={department?.departmentId}> {department?.departmentName}
+              </option>
+            )}
+            </select>
+          </div>
           )}
 
           <div className="sm:mt-0 sm:col-span-2 sm:pr-5">

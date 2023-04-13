@@ -167,6 +167,7 @@ const BillActionCenter = ({
       "getCancellationDate card info for consultation"
     );
   };
+  
 
   console.log(cancellationDays, "cancellationDays card info for consultation");
 
@@ -2652,6 +2653,8 @@ const BillActionCenter = ({
   const openRefundReceiptPopup = () => {
     setRefundReceiptShowPopup(true);
   }
+
+  console.log("api67666", ApiData)
 
   return (
     <>
