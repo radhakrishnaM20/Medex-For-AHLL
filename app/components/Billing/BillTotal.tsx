@@ -1007,20 +1007,22 @@ const BillTotal = ({
                 </div>
               ) : null}
 
-               {apiSchemaData.status===MedexOrderStatus.CLOSED && apiSchemaData?.orderType=== MedexOrderType.RETAIL && !apiSchemaData?.postBillDiscount?.discountStatus &&  apiSchemaData?.totalPaidAmount>0 ? (
-                <div
-                  className="underline cursor-pointer inline-flex items-baseline rounded-full text-sm font-medium md:mt-2 lg:mt-0"
-                >
-                  <SpecialDiscount 
-                  apiSchemaData={apiSchemaData} 
-                  setApiSchemaData={setApiSchemaData}
-                  updateHandler={updateHandler}
-                  getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
-                  tableItemData={tableItemData}
-                  setHideCancel={setHideCancel}
-                  />
-                </div>
-              ) : null}
+                {apiSchemaData.status === MedexOrderStatus.CLOSED &&
+                  apiSchemaData?.orderType === MedexOrderType.RETAIL &&
+                  apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.approved && apiSchemaData?.totalPaidAmount > 0 ? (
+                  <div
+                    className="underline cursor-pointer inline-flex items-baseline rounded-full text-sm font-medium md:mt-2 lg:mt-0"
+                  >
+                    <SpecialDiscount
+                      apiSchemaData={apiSchemaData}
+                      setApiSchemaData={setApiSchemaData}
+                      updateHandler={updateHandler}
+                      getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
+                      tableItemData={tableItemData}
+                      setHideCancel={setHideCancel}
+                    />
+                  </div>
+                ) : null}
               {console.log(apiSchemaData, "qwertyuiopdgg")}
               {totalRefundForPostBillDiscount>0?(
                 <div
