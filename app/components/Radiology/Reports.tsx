@@ -15,22 +15,27 @@ function Reports() {
 
   const [radiologyData, setRadiologyData] = useState<any>();
   const [templatesList, setTemplatesList] = useState({});
-  const [apiBody, setApiBody] = useState({
-    diagnosisId: router?.query?.diagnosisId,
-    facilityId: facilityId,
-    status: "",
-    templateInfo: {
-      templateId: "",
-      templateContent: "",
-      templateName: "",
-    },
-    conductedInfo: {
-      conductedByName: "",
-      conductedAt: "",
-      conductedById: "",
-    },
-    reportDocuments: [],
-  });
+  const [apiBody, setApiBody] = useState(
+    {
+      diagnosisId : router?.query?.diagnosisId,
+      facilityId:facilityId,
+      status: "",
+      templateInfo: {
+        templateId: "",
+        templateContent: "",
+        templateName:""
+      },
+      conductedInfo: {
+        conductedByName: "",
+        conductedAt: "",
+        conductedById:""
+
+      },
+      reportDocuments: [],
+      reportImages:[]
+    }
+  )
+
 
   const getDiagnosisItems = async (diagnosisId: any) => {
     let filters: any = {};
@@ -41,12 +46,19 @@ function Reports() {
 
     getData?.data?.diadnosisItems.map((res: any) => {
       if (res?.diagnosisId === router?.query?.diagnosisId) {
-        console.log(res?.templateInfo, "get data for radiology");
-        setRadiologyData(res);
-        apiBody.templateInfo.templateId = res?.templateInfo?.templateId;
-        apiBody.templateInfo.templateName = res?.templateInfo?.templateName;
-        apiBody.templateInfo.templateContent =
-          res?.templateInfo?.templateContent;
+        console.log(res?.templateInfo, 'get data for radiology')
+        setRadiologyData(res)
+        apiBody.templateInfo.templateId = res?.templateInfo?.templateId
+        apiBody.templateInfo.templateName = res?.templateInfo?.templateName
+        apiBody.templateInfo.templateContent = res?.templateInfo?.templateContent
+        apiBody.status = res?.status
+        apiBody.reportDocuments = res?.reportDocuments
+        apiBody.conductedInfo.conductedByName = res?.conductedInfo?.conductedByName ? res?.conductedInfo?.conductedByName : ""
+        apiBody.conductedInfo.conductedById = res?.conductedInfo?.doctorId ? res?.conductedInfo?.doctorId : ""
+        apiBody.conductedInfo.conductedAt = res?.conductedInfo?.conductedAt ? res?.conductedInfo?.conductedAt : ""
+        apiBody.reportImages = res?.reportImages
+        
+
       }
     });
   };
