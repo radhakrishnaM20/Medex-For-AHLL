@@ -317,6 +317,8 @@ function ActionCentre({
                 {console.log("Apidddd", apiBody)}
                
                 <Combobox
+                                     disabled={radiologyData?.status === "cancelled"}
+
                   className=" w-80 "
                   as="div"
                   defaultValue={apiBody?.conductedInfo?.conductedByName}
@@ -410,6 +412,7 @@ function ActionCentre({
             <div className="px-4">
               <button
                 onClick={postDiagnosisData}
+                disabled={radiologyData?.status === "cancelled"}
                 className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
               >
                 Save
@@ -417,6 +420,7 @@ function ActionCentre({
               <button className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold 
               hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
               onClick={saveAndPrintHandler}
+              disabled={radiologyData?.status === "cancelled"}
               >
                 Save & Print
               </button>
@@ -444,6 +448,7 @@ function ActionCentre({
           <div>
             <div>
               <input
+                disabled={radiologyData?.status === "cancelled"}
                 type="checkbox"
                 className="mr-1"
                 value={MedexDiagnosisStatus.COMPLETE}
@@ -456,6 +461,7 @@ function ActionCentre({
             <div>
               <input
                 type="checkbox"
+                disabled={radiologyData?.status === "cancelled"}
                 className="mr-1"
                 value={MedexDiagnosisStatus.Validate}
                 disabled={isComplete}

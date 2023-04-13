@@ -319,6 +319,7 @@ console.log(usedFilmType,"usedFilmtypeee")
                       <select
                         name=""
                         id=""
+                        disabled={radiologyData?.status === "cancelled"}
                         className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
                         defaultValue={apiBody?.status}
                         value={apiBody?.status}
@@ -356,6 +357,8 @@ console.log(usedFilmType,"usedFilmtypeee")
                       Films Used
                     </label>
                     <input
+                                         disabled={radiologyData?.status === "cancelled"}
+
                       type="number"
                       name="filmsUsed"
                       id="filmsUsed"
@@ -366,6 +369,7 @@ console.log(usedFilmType,"usedFilmtypeee")
                   </div>
                   <div className="relative">
                     <select
+                     disabled={radiologyData?.status === "cancelled"}
                       name=""
                       id=""
                       className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-48 dark:bg-gray-700"
@@ -388,8 +392,10 @@ console.log(usedFilmType,"usedFilmtypeee")
                   {buttonHide && quantityButtonHide? 
                 <div className="relative">
                 <button
+                disabled={radiologyData?.status === "cancelled"}
               type="button"
               // onClick={createOrder}
+        
               className="float inline-flex m-4  p-4 items-center  py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
             >
               Save Data
@@ -407,7 +413,8 @@ console.log(usedFilmType,"usedFilmtypeee")
                 )}
                 {apiBody?.templateInfo?.templateContent ? (
                   <div className="px-16 mt-2 ">
-                    <button onClick={editPreview}>
+                    <button onClick={editPreview}
+                    disabled={radiologyData?.status === "cancelled"}>
                       <a className="text-blue-500 underline cursor-pointer">
                         {apiBody?.templateInfo?.templateName}
                       </a>
@@ -418,6 +425,7 @@ console.log(usedFilmType,"usedFilmtypeee")
 
               <div>
                 <select
+                disabled={radiologyData?.status === "cancelled"}
                   name=""
                   id=""
                   className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-48 dark:bg-gray-700"
@@ -491,6 +499,7 @@ console.log(usedFilmType,"usedFilmtypeee")
                               </a>
                             </div>
                             <button
+                            disabled={radiologyData?.status === "cancelled"}
                               onClick={(e) => deleteDocs(docs)}
                               style={{
                                 pointerEvents: "initial",
@@ -519,6 +528,7 @@ console.log(usedFilmType,"usedFilmtypeee")
 
               <div>
                 <button
+                
                   type="button"
                   className="bg-white rounded-md p-2 inline-flex items-center justify-center text-gray-400 hover:text-gray-500"
                   onClick={() => setShowDocumentDiv(false)}

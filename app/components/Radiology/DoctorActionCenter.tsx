@@ -180,11 +180,14 @@ function DoctorActionCenter({
               <div>
               <button
                 onClick={postDiagnosisData}
+                disabled={radiologyData?.status === "cancelled"}
                 className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
               >
                 Save
               </button>
-              <button className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded">
+              <button 
+              disabled={radiologyData?.status === "cancelled"}
+              className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded">
                 Save & Print
               </button>
               </div>
@@ -197,6 +200,7 @@ function DoctorActionCenter({
                 <button
                   className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
                   onClick={() => revertSignOffUpdate()}
+                  disabled={radiologyData?.status === "cancelled"}
                 >
                   Revert Sign Off
                 </button>
@@ -207,6 +211,7 @@ function DoctorActionCenter({
                 <button
                   className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
                   onClick={() => signOffUpdate()}
+                  disabled={radiologyData?.status === "cancelled"}
                 >
                   Sign Off
                 </button>
