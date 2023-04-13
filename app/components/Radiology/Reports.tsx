@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import radiologyService from "../../services/radiology.service";
 import ActionCentre from "./ActionCentre";
 import CustomerInfo from "./CustomerInfo";
-import TestInfo from "./TestInfo";
+// import TestInfo from "./TestInfo";
 import router from "next/router";
 import { useAppSelector } from "../../redux/hooks";
 import ordersService from "../../services/orders.service";
@@ -35,7 +35,6 @@ function Reports() {
       reportImages:[]
     }
   )
-
 
   const getDiagnosisItems = async (diagnosisId: any) => {
     let filters: any = {};
