@@ -1,15 +1,27 @@
 import React, { useEffect } from "react";
 import { InformationCircleIcon, PaperClipIcon } from "@heroicons/react/outline";
-import { DiscountType } from "../../models/MedexOrder";
+import { DiscountStatus, DiscountType } from "../../models/MedexOrder";
 import { useState } from "react";
+import AlertMesseages from "./AlertMesseages";
 
 function PostBillDiscountDetails(apiSchemaData: any) {
   const [discountInfo, setDiscountInfo] = useState({ ...apiSchemaData });
+  const [open,setOpen]=useState(false)
+  const [alertMessage,setAlertMessage]=useState('')
 
   useEffect(() => {
     setDiscountInfo(apiSchemaData?.apiSchemaData?.postBillDiscount);
   }, [apiSchemaData]);
   console.log(discountInfo, "discount info in apost");
+
+  const viewRejectReason = () => {
+    setOpen(true);
+    if(apiSchemaData?.apiSchemaData?.postBillDiscount?.discountRejectReason?.length){
+      setAlertMessage(apiSchemaData?.apiSchemaData?.postBillDiscount?.discountRejectReason);
+    }else{
+      setAlertMessage('Discount rejected from email')
+    }
+  };
   return (
     <div className="border-t bg-white">
       <div className="pl-4 grid grid-cols-4">
@@ -50,9 +62,10 @@ function PostBillDiscountDetails(apiSchemaData: any) {
                     {discountInfo?.discountStatus}
                   </p>
                 </div>
-                {/* 
+                {console.log(apiSchemaData?.apiSchemaData?.postBillDiscount?.discountStatus,DiscountStatus?.rejected ,'DiscountStatus?.rejected ')}
+                
                   <div className="flex mt-2">
-                    {apiSchemaData?.discountInfo?.discountStatus ===
+                    {apiSchemaData?.apiSchemaData?.postBillDiscount?.discountStatus ===
                     DiscountStatus?.rejected ? (
                       <div
                         className="mr-24 flex cursor-pointer "
@@ -74,7 +87,7 @@ function PostBillDiscountDetails(apiSchemaData: any) {
                         </svg>
                       </div>
                     ) : null}
-                  </div> */}
+                  </div>
               </div>
 
               {/* {discountInfo?.isDocumentsRequired &&
@@ -115,6 +128,8 @@ function PostBillDiscountDetails(apiSchemaData: any) {
           </div>
         </div>
       </div>
+      <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
+
     </div>
   );
 }

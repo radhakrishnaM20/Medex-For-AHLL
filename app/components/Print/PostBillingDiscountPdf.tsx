@@ -87,11 +87,18 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
         console.log(err);
       });
   };
+  const PrintFun = () => {
+    if(router.query.authToken){
+      window.print();
+    }
+  }
 
   console.log(ordersData, "orderorderorder")
 
   useEffect(() => {
     getOrdersData();
+    const myTimeout = setTimeout(PrintFun, 1500);
+
   }, [orderID ? orderID : orderIDFromLocalStorage]);
 
   console.log(creditNoteData, "gvgfvgss");

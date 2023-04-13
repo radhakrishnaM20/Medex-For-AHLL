@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import AlertMesseages from './AlertMesseages'
 import SpecialDiscountModel from './SpecialDiscountModel'
-function SpecialDiscount({discountFromOrder, setDiscountForOrder,updateHandler,getApprovalAuthorityForDiscount,tableItemData,setHideCancel}:any) {
+function SpecialDiscount({apiSchemaData, setApiSchemaData,updateHandler,getApprovalAuthorityForDiscount,tableItemData,setHideCancel}:any) {
     const [open,setOpen]=useState(false)
     const [alertMessage,setAlertMessage]=useState('')
     const [alertMessageStatus,setAlertMessageStatus]=useState(false)
@@ -26,6 +26,7 @@ function SpecialDiscount({discountFromOrder, setDiscountForOrder,updateHandler,g
       setHideCancel(false)
       setOpen(true);
     };
+
   return (
     <div className="">
       <div className="shadow-sm cursor-pointer" onClick={() =>openPostBill()}>
@@ -35,8 +36,8 @@ function SpecialDiscount({discountFromOrder, setDiscountForOrder,updateHandler,g
         <SpecialDiscountModel
           open={open}
           setOpen={setOpen}
-          ApischemaData={discountFromOrder}
-          setApiSchemaData={setDiscountForOrder}
+          ApischemaData={apiSchemaData}
+          setApiSchemaData={setApiSchemaData}
           updateHandler={updateHandler}
           getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
           tableItemData={tableItemData}

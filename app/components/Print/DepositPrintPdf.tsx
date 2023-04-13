@@ -27,7 +27,6 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
   const [payment, setPayment] = useState<any>();
   const [cashPdfData, setCashPdfData] = useState<any>();
   const [loading, setLoading] = useState(false);
-  const [creditNote, setCreditNote] = useState<any>();
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
 
@@ -39,10 +38,7 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
 
   let localTotalPaidAmount = 0;
 
-  console.log(creditNoteData,"creditNoteData")
-
-  useEffect(() => {
-    (async () => {
+    const DepositHistoryPdfData = async () => {
       await patientDepositService
         .depositHistoryData(patientDepsoitHistoryId ? patientDepsoitHistoryId : patientDepsoitHistoryID)
         .then((response: any) => {
@@ -52,26 +48,46 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
         .catch((err) => {
           console.log(err);
         });
-    })();
+    }
 
-    iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
-      .then((headerLogoPref: any) => {
-        console.log("headerlogores", headerLogoPref);
-        setHeadePref(headerLogoPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-    iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
-      .then((footerContentPref: any) => {
-        console.log("footerContentPref", footerContentPref);
-        setFooterContentPref(footerContentPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+    const HeaderFun = async () => {
+      await iamService
+        .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
+        .then((headerLogoPref: any) => {
+          console.log("headerlogores", headerLogoPref);
+          setHeadePref(headerLogoPref);
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    }
+  
+    const FooterFun = async () => {
+      await iamService
+        .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
+        .then((footerContentPref: any) => {
+          console.log("footerContentPref", footerContentPref);
+          setFooterContentPref(footerContentPref);
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    }
+  
+    const PrintFun = () => {
+      if(router.query.patientDepsoitHistoryId){
+        window.print();
+      }
+    }
+
+  useEffect(() => {
+   
+    DepositHistoryPdfData();
+    HeaderFun();
+    FooterFun(); 
+
+    const myTimeout = setTimeout(PrintFun, 1500);
+    
   }, [download, open]);
 
 
