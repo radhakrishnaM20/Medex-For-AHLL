@@ -28,6 +28,18 @@ class Ratecards {
         });
     }
 
+    rateCardSkusByDeptId(
+        rateCardIds: any, deptId: any
+    ) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.ratecards.allRateCardSkus}?ratecardIds=${rateCardIds}&departmentId=${deptId}`,
+        });
+    }
+
+
+
+
     getSkuFromGroupId(
         rateCardIds: any,
         skuGroupId:any

@@ -168,6 +168,7 @@ const BillActionCenter = ({
       "getCancellationDate card info for consultation"
     );
   };
+  
 
   console.log(cancellationDays, "cancellationDays card info for consultation");
 
@@ -2778,6 +2779,7 @@ const BillActionCenter = ({
                           ) : (
                             <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                               {ApiData?.cancelInfo?.cancelReason}
+                              {console.log("APidsfnjf", ApiData)}
                             </td>
                           )}
                           <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
