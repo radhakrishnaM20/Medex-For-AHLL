@@ -19,7 +19,7 @@ function PostBillDiscountDetails(apiSchemaData: any) {
     if(apiSchemaData?.apiSchemaData?.postBillDiscount?.discountRejectReason?.length){
       setAlertMessage(apiSchemaData?.apiSchemaData?.postBillDiscount?.discountRejectReason);
     }else{
-      setAlertMessage('Discount rejected by email')
+      setAlertMessage('Discount rejected from email')
     }
   };
   return (
