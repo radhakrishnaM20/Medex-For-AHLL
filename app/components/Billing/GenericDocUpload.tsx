@@ -8,9 +8,9 @@ import { PaperClipIcon } from "@heroicons/react/outline";
 import Loader from "./Loader";
 import GenericDocUploadDialogbox from "./GenericDocUploadDialogbox";
 import ordersService from "../../services/orders.service";
+import DailogBox from "./DailogBox";
 
 const GenericDocUpload = ({
-
   ApiData,
   setApiSchemaData
 }: any) => {
@@ -19,13 +19,10 @@ const GenericDocUpload = ({
   const [loading, setLoading] = useState(false);
   const [genericDocs, setGenericDocs] = useState([]);
   const [showUploadDialog, setShowUploadDialog] = useState(false);
+  const [titleDataValue, setTitleDatavalue] = useState("");
+  const [open, setOpen] = useState(false);
+  const [route, setRoute] = useState("");
 
-  //   const loggedInUserPreferences: any = useAppSelector(
-  //     (state: any) => state.preferences
-  //   );
-  //   const preference = loggedInUserPreferences.find(
-  //     (pref: any) => pref.preferenceType === PREFERENCE_TYPES.BILLING
-  //   );
   const deleteDocs = async (uploadedFile: any) => {
     setLoading(true);
     console.log(uploadedFile, `uploadedFile123`);
@@ -33,14 +30,15 @@ const GenericDocUpload = ({
       (value: any) => value?.url !== uploadedFile?.url
     );
     
-    // ApiData.genericDocumentsUpload = newBlobUrl
-    setApiSchemaData((ApiData:any) => ({ ...ApiData, genericDocumentsUpload: newBlobUrl }))
-    // setApiSchemaData(ApiData)
-    // setGenericDocs(newBlobUrl);
+    // setApiSchemaData((ApiData:any) => ({ ...ApiData, genericDocumentsUpload: newBlobUrl }));
+    ApiData.genericDocumentsUpload=newBlobUrl;
     console.log(newBlobUrl,ApiData, `newBlobUrl123`);
     setLoading(false);
-    // apiData.supportedDocuments = newBlobUrl;
+   
     updateOrderInfo();
+    setTitleDatavalue('Deleted Successfully');
+    setOpen(true);
+
   };
   console.log(ApiData, `newBlobUrl123`);
   const updateOrderInfo = async () => {
@@ -55,7 +53,17 @@ const GenericDocUpload = ({
   console.log("check docs from upload", ApiData?.genericDocumentsUpload)
 
   return (
-    <div className="border-t border-gray-200 space-y-3 py-1">
+
+<>
+<div>
+        <DailogBox
+          open={open}
+          setOpen={setOpen}
+          titleDataValue={titleDataValue}
+          routingPath={route}
+        />
+      </div>
+      <div className="border-t border-gray-200 space-y-3 py-1">
       <button
         className="underline text-blue-800 mr-2 cursor-pointer ml-5 mt-2"
         onClick={() => uploadHandler()}
@@ -132,6 +140,7 @@ const GenericDocUpload = ({
         />
       </div>
     </div>
+      </>
   );
 };
 export default GenericDocUpload;
