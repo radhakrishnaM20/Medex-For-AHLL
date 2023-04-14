@@ -398,7 +398,7 @@ function TestInfo({
               <div className="bg-white m-2">
                 <div className="mx-auto grid  grid-cols-2 items-center gap-x-8 gap-y-10 sm:max-w-xl sm:grid-cols-6 sm:gap-x-10 lg:mx-0 lg:max-w-none lg:grid-cols-5">
                   <div className="relative">
-                    <h5>Films Required : {radiologyData?.requiredFilms}</h5>
+                    <h5>Films Required : {radiologyData?.requiredFilms ? radiologyData?.requiredFilms : "NA"}</h5>
                   </div>
                   <div className="relative pr-2">
                     <select
