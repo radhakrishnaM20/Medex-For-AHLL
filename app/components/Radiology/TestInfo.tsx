@@ -55,7 +55,7 @@ function TestInfo({
 
   const [usedFilms, setUsedFilms] = useState("");
   const [usedFilmType, setUsedFilmType] = useState({
-    id: 0, item_Name : ""
+    id: 0, item_Name: ""
   });
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
@@ -87,38 +87,38 @@ function TestInfo({
 
   const selectingFilmType = async (e: any) => {
     console.log(e.target.selectedOptions?.[0]?.innerText
-      ,`e.target.value`)
+      , `e.target.value`)
     let filters = {};
-    filters["location_id"] =loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    filters["location_id"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     let scm_item_ids: any = [];
     scm_item_ids.push(e.target.value);
     if (scm_item_ids.length > 0) filters["item_variant_id"] = scm_item_ids.toString();
     const getScmData = await scmService.availableQuantity(filters);
 
-    getScmData?.data?.available?.map((quantity:any)=>{
-   if(quantity?.item_variant_id === Number(e.target.value) && quantity?.available_quantity >= radiologyData?.requiredFilms){
+    getScmData?.data?.available?.map((quantity: any) => {
+      if (quantity?.item_variant_id === Number(e.target.value) && quantity?.available_quantity >= radiologyData?.requiredFilms) {
 
 
 
-    usedFilmType.id = e.target.value;
-    usedFilmType.item_Name = e.target.selectedOptions?.[0]?.innerText;
-    setUsedFilmType(usedFilmType);
-  
-      setButtonHide(true);
-      setQuantityButtonHide(true);
-   
-   
+        usedFilmType.id = e.target.value;
+        usedFilmType.item_Name = e.target.selectedOptions?.[0]?.innerText;
+        setUsedFilmType(usedFilmType);
 
-   }else{
-    
-    setOpen(true);
-    setTitleDatavalue("Quantity not available");
-    setButtonHide(false);
-   }
-  });
+        setButtonHide(true);
+        setQuantityButtonHide(true);
+
+
+
+      } else {
+
+        setOpen(true);
+        setTitleDatavalue("Quantity not available");
+        setButtonHide(false);
+      }
+    });
   }
 
-console.log(usedFilmType,"usedFilmtypeee")
+  console.log(usedFilmType, "usedFilmtypeee")
 
   const uploadImg = async (event: any) => {
     if (apiBody?.reportImages?.length > 0) {
@@ -201,7 +201,7 @@ console.log(usedFilmType,"usedFilmtypeee")
     console.log(uploadedDocuments, `Uploaded Doc`);
     setLoading(false);
   };
-  
+
 
   const deleteDocs = async (uploadedFile: any) => {
     setLoading(true);
@@ -258,17 +258,33 @@ console.log(usedFilmType,"usedFilmtypeee")
 
 
   const updateFilmsUsed = async () => {
-    console.log("hello");
+
     let body: any = {};
     body = {
-      
+
       noOfFilmsUsed: usedFilms,
       filmsType: usedFilmType
 
     };
-    console.log(body, "bodyyy11");
+    let scmBody: any = {
+      "order_id": radiologyData?.orderInfo?.orderId,
+      "patient_id": radiologyData?.customerInfo?.appUserDisplayId,
+      "location_id": radiologyData?.facilityInfo?.facilityId,
+      "fulfillment_id": radiologyData?.fulfillmentId,
+      "consumptions": [
+        {
+          "item_variant_id": Number(usedFilmType?.id),
+          "consumed_quantity": Number(usedFilms)
+        },
+
+      ]
+    }
+
+
+    console.log(radiologyData, "bodyyy11");
+    await scmService.consumeInventory(scmBody)
     const updateStatus = await radiologyService
-      .updateFilmsByDiagnosisId(radiologyData?.diagnosisId, loggedInUser?.decodedTokenInfo?.facility?.facilityId,body)
+      .updateFilmsByDiagnosisId(radiologyData?.diagnosisId, loggedInUser?.decodedTokenInfo?.facility?.facilityId, body)
       .then((response: any) => {
         console.log("next response", response);
         toast.success(response?.data?.message);
@@ -280,9 +296,11 @@ console.log(usedFilmType,"usedFilmtypeee")
         toast.error(message);
       });
 
-    console.log(updateStatus, `postDatapostData`);
 
-    console.log(body, "body of api");
+
+    // console.log(updateStatus, `postDatapostData`);
+
+    // console.log(body, "body of api");
   };
 
 
@@ -394,7 +412,7 @@ console.log(usedFilmType,"usedFilmtypeee")
                       Films Used
                     </label>
                     <input
-                                         disabled={radiologyData?.status === "cancelled"}
+                      disabled={radiologyData?.status === "cancelled"}
 
                       type="number"
                       name="filmsUsed"
@@ -406,40 +424,40 @@ console.log(usedFilmType,"usedFilmtypeee")
                   </div>
                   <div className="relative">
                     <select
-                     disabled={radiologyData?.status === "cancelled"}
+                      disabled={radiologyData?.status === "cancelled"}
                       name=""
                       id=""
                       className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-48 dark:bg-gray-700"
                       onChange={(e) => selectingFilmType(e)}
                     >
-                      
+
                       <option value="Select Template" hidden>
                         Select Film Type
                       </option>
-                      
+
                       {/* <option>Select Template </option> */}
 
                       {radiologyData?.suggestedScmItems?.map((list: any) => (
-                        <option 
-                     
-                        value={list?.id}>{list?.item_name}</option>
+                        <option
+
+                          value={list?.id}>{list?.item_name}</option>
                       ))}
                     </select>
                   </div>
-                  {buttonHide && quantityButtonHide? 
-                <div className="relative">
-                <button
-                disabled={radiologyData?.status === "cancelled"}
-              type="button"
-              onClick={updateFilmsUsed}
-        
-              className="float inline-flex m-4  p-4 items-center  py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-            >
-              Save Data
-            </button>
-                </div> : null  
-                }
-                  
+                  {buttonHide && quantityButtonHide ?
+                    <div className="relative">
+                      <button
+                        disabled={radiologyData?.status === "cancelled"}
+                        type="button"
+                        onClick={updateFilmsUsed}
+
+                        className="float inline-flex m-4  p-4 items-center  py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      >
+                        Save Data
+                      </button>
+                    </div> : null
+                  }
+
                 </div>
               </div>
 
@@ -451,7 +469,7 @@ console.log(usedFilmType,"usedFilmtypeee")
                 {apiBody?.templateInfo?.templateContent ? (
                   <div className="px-16 mt-2 ">
                     <button onClick={editPreview}
-                    disabled={radiologyData?.status === "cancelled"}>
+                      disabled={radiologyData?.status === "cancelled"}>
                       <a className="text-blue-500 underline cursor-pointer">
                         {apiBody?.templateInfo?.templateName}
                       </a>
@@ -462,7 +480,7 @@ console.log(usedFilmType,"usedFilmtypeee")
 
               <div>
                 <select
-                disabled={radiologyData?.status === "cancelled"}
+                  disabled={radiologyData?.status === "cancelled"}
                   name=""
                   id=""
                   className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-48 dark:bg-gray-700"
@@ -518,54 +536,54 @@ console.log(usedFilmType,"usedFilmtypeee")
 
                 <div className="sm:col-span-2 py-4">
                   {uploadedDocuments?.length > 0 ||
-                  apiBody?.reportDocuments?.length > 0
+                    apiBody?.reportDocuments?.length > 0
                     ? uploadedDocuments?.map((docs: any) => (
-                        <div>
-                          <div className="flex">
-                            <div className="flex py-2">
-                              <PaperClipIcon
-                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                                aria-hidden="true"
-                              />
-                              <a
-                                href={docs?.urselectl}
-                                className="underline text-blue-800"
-                                target="_blank"
-                              >
-                                {docs?.documentName}
-                              </a>
-                            </div>
-                            <button
-                            disabled={radiologyData?.status === "cancelled"}
-                              onClick={(e) => deleteDocs(docs)}
-                              style={{
-                                pointerEvents: "initial",
-                              }}
+                      <div>
+                        <div className="flex">
+                          <div className="flex py-2">
+                            <PaperClipIcon
+                              className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                              aria-hidden="true"
+                            />
+                            <a
+                              href={docs?.urselectl}
+                              className="underline text-blue-800"
+                              target="_blank"
                             >
-                              <a href="#">
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-6 w-6 fill-error"
-                                  viewBox="0 0 20 20"
-                                >
-                                  <path
-                                    fillRule="evenodd"
-                                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                    clipRule="evenodd"
-                                  />
-                                </svg>
-                              </a>
-                            </button>
+                              {docs?.documentName}
+                            </a>
                           </div>
+                          <button
+                            disabled={radiologyData?.status === "cancelled"}
+                            onClick={(e) => deleteDocs(docs)}
+                            style={{
+                              pointerEvents: "initial",
+                            }}
+                          >
+                            <a href="#">
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-6 w-6 fill-error"
+                                viewBox="0 0 20 20"
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                  clipRule="evenodd"
+                                />
+                              </svg>
+                            </a>
+                          </button>
                         </div>
-                      ))
+                      </div>
+                    ))
                     : null}
                 </div>
               </div>
 
               <div>
                 <button
-                
+
                   type="button"
                   className="bg-white rounded-md p-2 inline-flex items-center justify-center text-gray-400 hover:text-gray-500"
                   onClick={() => setShowDocumentDiv(false)}
@@ -624,42 +642,42 @@ console.log(usedFilmType,"usedFilmtypeee")
 
                 <div className="sm:col-span-2 py-4">
                   {uploadedImage?.length > 0 ||
-                  apiBody?.reportImages?.length > 0
+                    apiBody?.reportImages?.length > 0
                     ? uploadedImage?.map((docs: any) => (
-                        <div className="flex py-2">
-                          <PaperClipIcon
-                            className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                            aria-hidden="true"
-                          />
-                          <a
-                            href={docs?.url}
-                            className="underline text-blue-800"
-                            target="_blank"
-                          >
-                            {docs?.documentName}
+                      <div className="flex py-2">
+                        <PaperClipIcon
+                          className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                          aria-hidden="true"
+                        />
+                        <a
+                          href={docs?.url}
+                          className="underline text-blue-800"
+                          target="_blank"
+                        >
+                          {docs?.documentName}
+                        </a>
+                        <button
+                          onClick={(e) => deleteImgs(docs)}
+                          style={{
+                            pointerEvents: "initial",
+                          }}
+                        >
+                          <a href="#">
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-6 w-6 fill-error"
+                              viewBox="0 0 20 20"
+                            >
+                              <path
+                                fillRule="evenodd"
+                                d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                clipRule="evenodd"
+                              />
+                            </svg>
                           </a>
-                          <button
-                            onClick={(e) => deleteImgs(docs)}
-                            style={{
-                              pointerEvents: "initial",
-                            }}
-                          >
-                            <a href="#">
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-6 w-6 fill-error"
-                                viewBox="0 0 20 20"
-                              >
-                                <path
-                                  fillRule="evenodd"
-                                  d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                  clipRule="evenodd"
-                                />
-                              </svg>
-                            </a>
-                          </button>
-                        </div>
-                      ))
+                        </button>
+                      </div>
+                    ))
                     : null}
                 </div>
               </div>
