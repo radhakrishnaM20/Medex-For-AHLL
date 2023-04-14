@@ -20,7 +20,9 @@ const GenericDocUploadDialogbox = ({
     const [genericDocs, setGenericDocs] = useState([]); 
     const [showAlert, setShowAlert] = useState(false);
     const [alertMessage, setAlertMessage] = useState("");
-
+    const [titleDataValue, setTitleDatavalue] = useState("");
+    const [open, setOpen] = useState(false);
+    const [route, setRoute] = useState("");
     const submitHandler = () => {
         console.log(genericDocs, "check docs")
         if(genericDocs.length <= 0){
@@ -28,27 +30,30 @@ const GenericDocUploadDialogbox = ({
             setShowAlert(true)
             setAlertMessage("Please select documents.")
         }
-        const docs: any = [];
+        // const docs: any = [];
          genericDocs.map((doc: any) => {
-            docs.push({
+            ApiData.genericDocumentsUpload.push({
                 url: doc?.url,
                 documentName: doc?.documentName,
             }) 
-        })
+        });
 
-        if(ApiData?.genericDocumentsUpload?.length > 0 ){
-            docs?.map((doc: any)=> {
-                ApiData?.genericDocumentsUpload?.push(doc)
-            } )
-        }
-        else {
-            ApiData.genericDocumentsUpload = docs;
-        }
+        // if(ApiData?.genericDocumentsUpload?.length > 0 ){
+        //     docs?.map((doc: any)=> {
+        //         ApiData?.genericDocumentsUpload?.push(doc)
+        //     } )
+        // }
+        // else {
+        //     ApiData.genericDocumentsUpload = docs;
+        // }
+        // ApiData.genericDocumentsUpload = genericDocs;
         console.log(ApiData, "check docs2" )
         setApiSchemaData(ApiData)
         setShowUploadDialog(false)
         updateOrderInfo()
         setGenericDocs([])
+        setTitleDatavalue("Updated Successfully");
+        setOpen(true);
     }
     
 
@@ -57,6 +62,14 @@ const GenericDocUploadDialogbox = ({
     // ApiData.sponsorInfo = sponsorSchema
     return (
         <>
+         <div>
+        <DailogBox
+          open={open}
+          setOpen={setOpen}
+          titleDataValue={titleDataValue}
+          routingPath={route}
+        />
+      </div>
         <Transition.Root show={showUploadDialog} as={Fragment}>
             <Dialog as="div" className="relative z-10" onClose={setShowUploadDialog}>
                 <Transition.Child

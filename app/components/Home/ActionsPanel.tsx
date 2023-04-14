@@ -128,6 +128,22 @@ const actions = [
     value: "cardiologyReports",
   },
   {
+    name:"SignOff Reports",
+    href:"/cardiology/signOffReports",
+    icon: UserGroupIcon,
+    iconForeground: "text-indigo-700",
+    iconBackground: "bg-indigo-50",
+    value:"cardiologySignOffReports",
+  },
+  {
+    name:"Completed Reports",
+    href:"/cardiology/completedReports",
+    icon: CashIcon,
+    iconForeground: "text-sky-700",
+    iconBackground: "bg-sky-50",
+    value:"cardiologyCompletedReports",
+  },
+  {
     icon: UserGroupIcon,
     name: "SignOff Reports",
     href: "/Radiology/signOffReports",

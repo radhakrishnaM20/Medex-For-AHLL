@@ -543,9 +543,9 @@ const Mainbody = () => {
         </div>
       </div>
       <>
-        <div className="overflow-y-scroll scrollbar-hide">
-          <div className="lg:h-[27rem] overflow-x-scroll">
-          <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll scrollbar-hide">
+        <div className="overflow-y-scroll">
+          <div className="h-[32rem]">
+          <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll">
             <thead className="w-full bg-gray-100">
               <tr className="">
                 <th

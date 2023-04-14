@@ -1,72 +1,58 @@
-import React, { useEffect, useState } from 'react'
-import radiologyService from '../../services/radiology.service'
+import React, { useEffect, useState } from "react";
+import radiologyService from "../../services/radiology.service";
 
-
-import router from "next/router"
-import { useAppSelector } from '../../redux/hooks'
-import ordersService from '../../services/orders.service'
-import CustomerInfo from '../Radiology/CustomerInfo'
-import ReportsInfo from '../Radiology/ReportsInfo'
-import DoctorActionCenter from '../Radiology/DoctorActionCenter'
-
-
+import router from "next/router";
+import { useAppSelector } from "../../redux/hooks";
+import ordersService from "../../services/orders.service";
+import CustomerInfo from "../Radiology/CustomerInfo";
+import ReportsInfo from "../Radiology/ReportsInfo";
+import DoctorActionCenter from "./DoctorActionCenter";
 
 function Reports() {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
-  const facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId
+  const facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
 
   const [radiologyData, setRadiologyData] = useState<any>();
   const [templatesList, setTemplatesList] = useState({});
-  const [apiBody, setApiBody] = useState(
-    {
-      diagnosisId : router?.query?.diagnosisId,
-      facilityId:facilityId,
-      status: "",
-      templateInfo: {
-        templateId: "",
-        templateContent: "",
-        templateName:""
-      },
-      conductedInfo: {
-        conductedByName: "",
-        conductedAt: "",
-        conductedById:""
-
-      },
-      reportDocuments: []
-    }
-  )
-
+  const [apiBody, setApiBody] = useState({
+    diagnosisId: router?.query?.diagnosisId,
+    facilityId: facilityId,
+    status: "",
+    templateInfo: {
+      templateId: "",
+      templateContent: "",
+      templateName: "",
+    },
+    conductedInfo: {
+      conductedByName: "",
+      conductedAt: "",
+      conductedById: "",
+    },
+    reportDocuments: [],
+  });
 
   const getDiagnosisItems = async (diagnosisId: any) => {
-    let filters: any = {}
-    filters["diagnosisId"] = router?.query?.diagnosisId
-    filters["facilityId"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    const getData = await radiologyService.getDiagnosisItems(filters)
-    
+    let filters: any = {};
+    filters["diagnosisId"] = router?.query?.diagnosisId;
+    filters["facilityId"] =
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    const getData = await radiologyService.getDiagnosisItems(filters);
+
     getData?.data?.diadnosisItems.map((res: any) => {
       if (res?.diagnosisId === router?.query?.diagnosisId) {
-        console.log(res?.templateInfo, 'get data for radiology')
-        setRadiologyData(res)
-        apiBody.templateInfo.templateId = res?.templateInfo?.templateId
-        apiBody.templateInfo.templateName = res?.templateInfo?.templateName
-        apiBody.templateInfo.templateContent = res?.templateInfo?.templateContent
-
+        console.log(res?.templateInfo, "get data for radiology");
+        setRadiologyData(res);
+        apiBody.templateInfo.templateId = res?.templateInfo?.templateId;
+        apiBody.templateInfo.templateName = res?.templateInfo?.templateName;
+        apiBody.templateInfo.templateContent =
+          res?.templateInfo?.templateContent;
       }
-    }
-
-    )
-    
-
-
-  }
-  
+    });
+  };
 
   useEffect(() => {
-    getDiagnosisItems(router?.query?.diagnosisId)
-
-
-  }, [router?.query?.diagnosisId, loggedInUser])
+    getDiagnosisItems(router?.query?.diagnosisId);
+  }, [router?.query?.diagnosisId, loggedInUser]);
   return (
     <div>
       <CustomerInfo radiologyData={radiologyData} />
@@ -74,14 +60,15 @@ function Reports() {
         radiologyData={radiologyData}
         templatesList={templatesList}
         apiBody={apiBody}
-        setApiBody={setApiBody} />
+        setApiBody={setApiBody}
+      />
       <DoctorActionCenter
         radiologyData={radiologyData}
         apiBody={apiBody}
         setApiBody={setApiBody}
       />
     </div>
-  )
+  );
 }
 
-export default Reports
+export default Reports;

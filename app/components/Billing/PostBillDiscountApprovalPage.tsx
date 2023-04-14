@@ -76,6 +76,7 @@ const RetailBill = () => {
   const [approvalLogId, setApprovalLogId] = useState<any>()
   const [allItemsFromRateCard,setAllItemsFromRateCard]=useState([])
   const [hideBillActions]=useState(true)
+  const [actionDisabled,setActionDisabled]=useState(false)
 
   let estimateRoutingStatus = false;
   // let getDiscountStatus;
@@ -718,6 +719,14 @@ const RetailBill = () => {
       setAlertMessageStatus(true);
       return setAlertMessage("Add reject reason");
     }
+
+    let tempApiData=apiSchemaData
+
+    tempApiData.postBillDiscount.discountRejectReason=rejectReason
+
+    setApiSchemaData(tempApiData)
+
+  await ordersService.updateOrderForPostBillReject(tempApiData)
     
    await ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) =>{
       console.log("discounts approval res rejected", res )
@@ -978,6 +987,7 @@ const RetailBill = () => {
             setMappedItems={setMappedItems}
             isDiscountEnabled={getDiscountStatus}
             disable={discountAdmin}
+            setActionDisabled={setActionDisabled}
           />
           <BillTotal
             apiSchemaData={apiSchemaData}

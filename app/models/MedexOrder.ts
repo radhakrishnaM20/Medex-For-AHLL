@@ -1,5 +1,5 @@
 export class MedexOrderType {
-  static DEPOSIT = "deposit"; // Items from SKU - Overall Bill Amount
+  static DEPOSITS = "deposits"; // Items from SKU - Overall Bill Amount
   static CUSTOM = "custom"; // Items and Price defined by the user at the time of billing
   static RETAIL = "retail"; // Items and Price Based on Rate Card
   static CORPORATE_AGREEMENT = "corporate_agreement";
@@ -144,8 +144,8 @@ export class ahllServiceTypes {
   static AHLL_CARDIOLOGY_CONSULTATION = 'AHLL_CARDIOLOGY_CONSULTATION'; // Machine Done
   static AHLL_OP_DENTAL_CONSULTATION = 'AHLL_OP_DENTAL_CONSULTATION'; // Machine Done
   static AHLL_OP_SUGAR_CONSULTATION = 'AHLL_OP_SUGAR_CONSULTATION';
-
 }
+
 export function medexFulfillmentDisplayName(type: MedexFulfillmentStatus) {
   switch (type) {
     case MedexFulfillmentStatus.CREATED:
@@ -163,7 +163,7 @@ export function medexFulfillmentDisplayName(type: MedexFulfillmentStatus) {
 
 export function medexOrderTypeDisplayName(type: MedexOrderType) {
   switch (type) {
-    case MedexOrderType.DEPOSIT:
+    case MedexOrderType.DEPOSITS:
       return "Deposit";
     case MedexOrderType.CUSTOM:
       return "Custom";

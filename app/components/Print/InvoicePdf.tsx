@@ -1,4 +1,4 @@
-import { useRouter } from "next/router";
+import router, { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import { saveAs } from "file-saver";
@@ -14,8 +14,7 @@ import { MedexOrderType, MedexOrderStatus } from "../../models/MedexOrder";
 import moment from "moment";
 import { async } from "rxjs";
 import { setMinutes } from "date-fns";
-// import * as moment from 'moment-timezone';
-// import { useBarcode } from 'react-barcodes';
+
 
 const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   const [loading, setLoading] = useState(false);
@@ -36,47 +35,45 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
 
   let localTotalPaidAmount = 0;
 
-  useEffect(() => {
-   
-    (async () => {
-      if (invoiceDownload) {
-        // alert(`${invoiceDownload}-${download}`);
-        const data = await ordersService
-          .getInvoiceByOrderIdwithToken(orderId, authToken)
-          .then((response: any) => {
-            setInvoiceData({ ...response?.data?.invoice });
-            let date = response?.data?.invoice?.createdAt;
+  const InvoicePdfData = async() => {
+    if (invoiceDownload) {
+      const data = await ordersService
+        .getInvoiceByOrderIdwithToken(orderId, authToken)
+        .then((response: any) => {
+          setInvoiceData({ ...response?.data?.invoice });
+          let date = response?.data?.invoice?.createdAt;
 
-            var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
-            console.log(dateString, "date-createdAt");
-            let unixdata = new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330);
-            console.log(unixdata, moment(new Date(unixdata)).format(), "date-createdAt-1");
+          var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+          console.log(dateString, "date-createdAt");
+          let unixdata = new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330);
+          console.log(unixdata, moment(new Date(unixdata)).format(), "date-createdAt-1");
 
-            setInvoiceData((invoiceData: any) => ({ ...invoiceData, createdAt: new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330) }));
-          })
-          .catch((err) => {
-            console.log(err);
-          });
-      } else {
-        const data = await ordersService
-          .getInvoiceByOrderIdwithToken(orderId, authToken)
-          .then((response: any) => {
-            setInvoiceData({ ...response?.data?.invoice });
-            let date = response?.data?.invoice?.createdAt;
-            var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
-            console.log(dateString, "date-createdAt-2");
-            let unixdata = new Date(dateString);
-            console.log(unixdata, moment(new Date(unixdata)).format(), "date-createdAt-3");
+          setInvoiceData((invoiceData: any) => ({ ...invoiceData, createdAt: new Date(dateString).setMinutes((new Date(dateString).getMinutes()) + 330) }));
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    } else {
+      const data = await ordersService
+        .getInvoiceByOrderIdwithToken(orderId, authToken)
+        .then((response: any) => {
+          setInvoiceData({ ...response?.data?.invoice });
+          let date = response?.data?.invoice?.createdAt;
+          var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+          console.log(dateString, "date-createdAt-2");
+          let unixdata = new Date(dateString);
+          console.log(unixdata, moment(new Date(unixdata)).format(), "date-createdAt-3");
 
-            setInvoiceData((invoiceData: any) => ({ ...invoiceData, createdAt: new Date(dateString) }));
-          })
-          .catch((err) => {
-            console.log(err);
-          });
-      }
+          setInvoiceData((invoiceData: any) => ({ ...invoiceData, createdAt: new Date(dateString) }));
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    }
+  }
 
-
-      const orderdata = await ordersService
+  const OrderDataFun = async () => {
+    const orderdata = await ordersService
         .getOrderByOrderId(
           orderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -88,32 +85,55 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         .catch((err) => {
           console.log(err);
         });
+  }
 
-      await iamService
-        .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
-        .then((headerLogoPref: any) => {
-          setHeadePref(headerLogoPref);
-        })
-        .catch((err) => {
-          console.log(err);
-        });
+  const HeaderFun = async () => {
+    await iamService
+      .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
+      .then((headerLogoPref: any) => {
+        console.log("headerlogores", headerLogoPref);
+        setHeadePref(headerLogoPref);
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  }
 
-      await iamService
-        .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
-        .then((footerContentPref: any) => {
-          setFooterContentPref(footerContentPref);
-        })
-        .catch((err) => {
-          console.log(err);
-        });
-      //{printInvoicePdf === true ? window.print() : null}
+  const FooterFun = async () => {
+    await iamService
+      .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
+      .then((footerContentPref: any) => {
+        console.log("footerContentPref", footerContentPref);
+        setFooterContentPref(footerContentPref);
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  }
+  console.log(download, "jnwejfnejfn")
+
+  const PrintFun = () => {
+    if(router.query.authToken){
+      window.print();
+    }
+  }
+
+  useEffect(() => {
+   
+    (async () => {
+      
+      InvoicePdfData();
+      OrderDataFun();
+      HeaderFun();
+      FooterFun();
+
+      const myTimeout = setTimeout(PrintFun, 1500);
+      
       {
         download === true ? sendWindowUrl() : null;
       }
     })();
 
-
-    //window.print()
   }, [download, invoiceDownload, open]);
 
   const sendWindowUrl = async () => {
@@ -349,25 +369,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                   return taxValue+'.00'
                 }
     }
-  
-
-function WordCount(str : any) {
-  var totalSoFar = 0 ;
-  for (var i = 0; i < WordCount.length; i++)
-    if (str?.i === " ") { // if a space is found in str
-      totalSoFar = +1; // add 1 to total so far
-  }
-  totalSoFar += 1; // add 1 to totalsoFar to account for extra space since 1 space = 2 words
-  return totalSoFar;
-}
-
-console.log(WordCount('ortho_this_medicine'),"ortho_this_medicine");
-
-
-// let arr: any = document.getElementsByClassName('filename');
-// for(var i = 0; i < arr.length; i++) {
-//   arr[i].innerHTML = arr[i].innerHTML.replace(/_/g, '_<wbr/>');
-// }
 
 const underscoreWordBreak = (e : any) => {
 let item = e.replaceAll("_"," ");
@@ -489,7 +490,7 @@ return item
                 </div>
                 {ordersData?.orderType ===
                 MedexOrderType.CORPORATE_AGREEMENT ? (
-                  <div className="text-xs lowercase break-words font-serif">
+                  <div className="text-xs break-words font-serif">
                     {ordersData?.employerInfo?.employerName
                       ? ordersData?.employerInfo?.employerName
                       : "--"}
@@ -497,7 +498,7 @@ return item
                 ) : null}
                 {ordersData?.orderType ===
                 MedexOrderType.CORPORATE_AGREEMENT ? (
-                  <div className="text-xs break-words lowercase font-serif">
+                  <div className="text-xs break-words font-serif">
                     {ordersData?.lineItems?.[0]?.agreementInfo?.aggrementName
                       ? ordersData?.lineItems?.[0]?.agreementInfo?.aggrementName
                       : "--"}
@@ -639,7 +640,7 @@ return item
                     <td className=" text-xs font-serif text-center">
                       {index + 1}
                     </td>
-                    <td className="pl-1  text-xs break-words lowercase text-center font-serif">
+                    <td className="pl-1  text-xs break-words text-center font-serif">
                       {item?.itemDescription === "Registration"
                         ? "Registration"
                         : item?.departmentInfo?.departmentName ||
@@ -649,7 +650,7 @@ return item
                           ?.departmentName ||
                         "--"}
                     </td>
-                  <td className="pl-1 lowercase pt-2 text-xs break-words text-ellipsis  text-center font-serif">
+                  <td className="pl-1 pt-2 text-xs break-words  text-center font-serif">
                       {/* {item?.itemName ? (item?.itemName): "--"} */}
                      {item?.itemName ? underscoreWordBreak(item?.itemName) : "--"}
                     </td>
@@ -801,13 +802,13 @@ return item
                           ? dateNew(data?.paymentDate)
                           : "-"}
                       </div>
-                      <div className="pl-6 w-40 text-xs font-serif text-left">
+                      <div className="pl-5 w-40 text-xs font-serif text-left">
                         {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
                       </div>
-                      <div className=" w-24  break-words text-xs font-serif text-left ">
-                        {data?.paymentMethod ? data?.paymentMethod : "--"}
+                      <div className=" w-20  break-words text-xs font-serif text-left ">
+                        {data?.paymentMethod ? underscoreWordBreak(data?.paymentMethod) : "--"}
                       </div>
-                      <div className=" text-xs font-serif text-right">
+                      <div className=" text-xs w-16 justify-end font-serif text-right">
                       {isFloat(data?.paymentAmount / 100)
                       ? (data?.paymentAmount / 100).toFixed(2)
                       : data?.paymentAmount / 100 + ".00" || "0.00"}

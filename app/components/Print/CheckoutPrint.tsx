@@ -13,6 +13,7 @@ import { Button } from "antd";
 import { is } from "immer/dist/internal";
 import moment from "moment";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
+import { windowWhen } from "rxjs";
 
 const CheckoutPrint = ({}: any) => {
   const router = useRouter();
@@ -30,8 +31,8 @@ const CheckoutPrint = ({}: any) => {
   console.log(loggedInUser, "loggedInUser");
   const [headerPref, setHeadePref] = useState<any>();
   const [paymentsData, setPaymentsData] = useState<any>();
+  const [printAfterData, setPrintAfterData] = useState<any>(false);
   const [footerContentPref, setFooterContentPref] = useState<any>();
-  const [epochAge, setEpochAge] = useState<any>();
   const [paymentsInTenMins, setPaymentsInTenMins] = useState(0);
   const hideContent = true;
 
@@ -56,18 +57,18 @@ const CheckoutPrint = ({}: any) => {
 
   console.log(paymentsData, "payments data");
 
-  useEffect(() => {
-    const data = async () => {
-      const res = await ordersService.getOrderByOrderId(
-        orderId,
-        loggedInUser?.facilities?.[0]?.facilityId,
-        authToken
-      );
-      setPaymentsData(res?.data?.order);
-    };
-    data();
+  const data = async () => {
+    const res = await ordersService.getOrderByOrderId(
+      orderId,
+      loggedInUser?.facilities?.[0]?.facilityId,
+      authToken
+    );
+    setPaymentsData(res?.data?.order);
+    setPrintAfterData(true);
+  };
 
-    iamService
+  const HeaderFun = async () => {
+    await iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
       .then((headerLogoPref: any) => {
         console.log("headerlogores", headerLogoPref);
@@ -76,8 +77,11 @@ const CheckoutPrint = ({}: any) => {
       .catch((err) => {
         console.log(err);
       });
+      setPrintAfterData(true);
+  }
 
-    iamService
+  const FooterFun = async () => {
+    await iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
       .then((footerContentPref: any) => {
         console.log("footerContentPref", footerContentPref);
@@ -86,19 +90,23 @@ const CheckoutPrint = ({}: any) => {
       .catch((err) => {
         console.log(err);
       });
+      setPrintAfterData(true);
+  }
+
+  const PrintFun = () => {
+    window.print();
+  }
+  
+  console.log(printAfterData, "printAfterData")
+
+  useEffect(() => {
+    data();
+    HeaderFun();
+    FooterFun();
+    
+    const myTimeout = setTimeout(PrintFun, 1500);
+
   }, []);
-
-  // useEffect(()=>{
-  //   if(paymentsData?.length){
-  //     window.print();
-  //   }
-  // },[paymentsData])
-
-  // const currentTime = moment.unix(paymentsData?.createdAt).format('h:mm A');
-
-  // if(){
-
-  // }
 
   var a = [
     "",
@@ -269,7 +277,7 @@ const CheckoutPrint = ({}: any) => {
         <div className="border border-gray-900"></div>
         <div className="flex flex-col">
           <div className="flex-col ">
-            <div className="  h-4 w-4  scale-50">
+            <div className="h-4 w-4  scale-50">
               <Barcode
                 option={"height:50"}
                 value={paymentsData?.customerInfo?.appUserDisplayId}
@@ -450,22 +458,22 @@ const CheckoutPrint = ({}: any) => {
             <table className="table-auto">
               <thead className="flex border-t-2 border-b-2 border-gray-800">
                 <tr>
-                  <div className="font-serif  pt-2 font-bold text-xs  ml-3 pr-6">
-                    S.NO
+                  <div className="font-serif  font-bold text-xs  ml-3 pr-6">
+                    S.No
                   </div>
                 </tr>
                 <tr>
-                  <div className="font-serif pt-2 font-bold text-xs  ml-3 pr-14 ">
-                    Bill Paid
+                  <div className="font-serif font-bold text-xs  ml-3 pr-12 ">
+                    Amt Paid
                   </div>
                 </tr>
                 <tr>
-                  <div className="font-serif  pt-2 font-bold text-xs  ml-3 pr-20 ">
-                    Payment Mode
+                  <div className="font-serif  font-bold text-xs  ml-3 pr-20 ">
+                     Mode
                   </div>
                 </tr>
                 <tr>
-                  <div className="font-serif  pt-2 font-bold text-xs  ml-1 pr-20 ">
+                  <div className="font-serif  font-bold text-xs pr-20 ">
                     Payment Status
                   </div>
                 </tr>
@@ -475,12 +483,12 @@ const CheckoutPrint = ({}: any) => {
                   return (
                     <tbody key={index} className="flex mt-2">
                       <tr>
-                        <td className=" font-serif ml-3 pl-4 w-20 text-xs">
+                        <td className=" font-serif pl-4 text-xs">
                           {index + 1}
                         </td>
                       </tr>
                       <tr>
-                        <td className="text-right font-serif text-xs">
+                        <td className=" justify-end text-right font-serif w-24 text-xs">
                           {isFloat(item?.paymentAmount / 100)
                             ? (item?.paymentAmount / 100)
                             :(item?.paymentAmount / 100) + ".00" ||  "0.00"}
@@ -491,12 +499,12 @@ const CheckoutPrint = ({}: any) => {
                         )}
                       </tr>
                       <tr>
-                        <td className="font-serif pl-20  w-56 text-xs">
+                        <td className="font-serif pl-16 break-words  w-48 text-xs">
                           {item?.paymentMethod ? item?.paymentMethod : "--"}
                         </td>
                       </tr>
                       <tr>
-                        <td className="pl-8 font-serif text-xs">
+                        <td className=" font-serif text-xs">
                           {item?.paymentStatus ? item?.paymentStatus : "--"}
                         </td>
                       </tr>
@@ -581,7 +589,7 @@ const CheckoutPrint = ({}: any) => {
           <div className="font-semibold text-md text-gray-900 font-serif pt-4"></div>
           <div>
             <Markup
-              className="text-[10px] "
+              className="text-[9px] "
               content={footerContentPref?.preferenceInfo?.footer}
             />
           </div>

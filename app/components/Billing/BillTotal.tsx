@@ -393,30 +393,12 @@ const BillTotal = ({
           console.log(localTotalRefundableAmount,'localTotalRefundableAmount for patient')
 
           if(apiSchemaData?.employerToPay){
-            localRefundToSponsor =  
+            localRefundToSponsor = 
             tableItemData?.reduce(function (accumulator: any, item: any) {
               return item?.status === LineItemStatus.CANCEL_REQUESTED || (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
-                ? Number(accumulator) + Number(item?.netValue)
+                ? Number(accumulator) + (Number(item?.sponsorshipAmount) )
                 : Number(accumulator) + Number(0);
-            }, 0) <
-            0
-            ? -(
-              (apiSchemaData?.totalAmount
-                ? Math.round(apiSchemaData?.totalAmount)
-                : tableItemData?.reduce(function (accumulator: any, item: any) {
-                  return Number(accumulator) + Number(item?.netValue)
-                }, 0)) -
-              (apiSchemaData?.employerToPay
-                ? apiSchemaData?.employerToPay
-                : 0) -
-              (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
-              tableItemData?.reduce(function (accumulator: any, item: any) {
-                return item?.status === LineItemStatus.CANCEL_REQUESTED || (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
-                  ? Number(accumulator) + (Number(item?.sponsorshipAmount) )
-                  : Number(accumulator) + Number(0);
-              }, 0)
-            )
-            : 0;
+            }, 0)
 
           }
 
@@ -1024,20 +1006,23 @@ const BillTotal = ({
                   View Transactions
                 </div>
               ) : null}
-               {apiSchemaData.status===MedexOrderStatus.CLOSED && apiSchemaData?.orderType=== MedexOrderType.RETAIL && !apiSchemaData?.postBillDiscount?.discountStatus &&  apiSchemaData?.totalPaidAmount>0 ? (
-                <div
-                  className="underline cursor-pointer inline-flex items-baseline rounded-full text-sm font-medium md:mt-2 lg:mt-0"
-                >
-                  <SpecialDiscount 
-                  discountFromOrder={apiSchemaData} 
-                  setDiscountForOrder={setApiSchemaData}
-                  updateHandler={updateHandler}
-                  getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
-                  tableItemData={tableItemData}
-                  setHideCancel={setHideCancel}
-                  />
-                </div>
-              ) : null}
+
+                {apiSchemaData.status === MedexOrderStatus.CLOSED &&
+                  apiSchemaData?.orderType === MedexOrderType.RETAIL &&
+                  apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.approved && apiSchemaData?.totalPaidAmount > 0 ? (
+                  <div
+                    className="underline cursor-pointer inline-flex items-baseline rounded-full text-sm font-medium md:mt-2 lg:mt-0"
+                  >
+                    <SpecialDiscount
+                      apiSchemaData={apiSchemaData}
+                      setApiSchemaData={setApiSchemaData}
+                      updateHandler={updateHandler}
+                      getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
+                      tableItemData={tableItemData}
+                      setHideCancel={setHideCancel}
+                    />
+                  </div>
+                ) : null}
               {console.log(apiSchemaData, "qwertyuiopdgg")}
               {totalRefundForPostBillDiscount>0?(
                 <div
@@ -1077,7 +1062,7 @@ const BillTotal = ({
             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? ( */}
           <div className="flex justify-between">
             {console.log(refundAfterPostBill,'refundAfterPostBill, refundAfterPostBill')}
-            {  apiSchemaData?.postBillDiscount?.discountInfo && refundAfterPostBill>0 ? 
+            {  apiSchemaData?.postBillDiscount?.discountInfo && refundAfterPostBill>0 && apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.rejected  ? 
             
           <div className="px-4 py-5 sm:p-6">
             <dt className="text-base font-normal text-gray-900">{apiSchemaData?.postBillDiscount?.discountStatus===DiscountStatus.pending ?'Refundable Amount' : 'Refunded Amount'} </dt>
@@ -1139,7 +1124,7 @@ const BillTotal = ({
                     <span className="mr-2 text-sm font-medium text-gray-500">
                       INR
                     </span>
-
+                      {console.log(totalRefundForSponsor,'totalRefundForSponsor')}
                     {Math.round(totalRefundForSponsor)}
                   </div>
                 </dd>

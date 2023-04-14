@@ -99,6 +99,9 @@ class CONFIG {
         specialities:{
           specialities: "specialities"
         },
+        departmentsList: {
+          list: "departments"
+        }
       },
     };
   }
@@ -148,7 +151,8 @@ class CONFIG {
           getordersbypatient: "orders/getOrdersByPatientId",
           patientnewvisit: "orders/visits",
           createOrderForValueTransfer: "orders/createOrderForValueTransfer",
-          cashRestrictByPatientId:'orders/cashRestrictByPatientId'
+          cashRestrictByPatientId:'orders/cashRestrictByPatientId',
+          updateOrderForPostBillReject:'orders/updateOrderForPostBillReject'
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
