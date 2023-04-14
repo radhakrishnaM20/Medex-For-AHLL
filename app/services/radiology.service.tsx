@@ -42,6 +42,13 @@ class RadiologyService{
             data
           });
     }
+    updateFilmsByDiagnosisId(diagnosisId:any, facilityId:any, data:any){
+        return axios({
+            method: HTTP_METHODS.PATCH,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.updateFilmsByDiagnosisId}?diagnosisId=${diagnosisId}&facilityId=${facilityId}`,
+            data
+          });
+    }
     
 }
 

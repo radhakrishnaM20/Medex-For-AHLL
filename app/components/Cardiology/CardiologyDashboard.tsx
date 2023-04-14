@@ -242,7 +242,7 @@ function CardiologyDashboard() {
     <div>
       <div className="p-4 pt-8 bg-surface ">
         <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">
-          Radiology Dashboard
+          Cardiology Dashboard
         </h1>
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
