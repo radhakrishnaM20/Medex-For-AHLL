@@ -8,8 +8,6 @@ import radiologyService from "../../services/radiology.service";
 import { useAppSelector } from "../../redux/hooks";
 import { ahllServiceTypes } from "../../models/MedexOrder";
 import { MedexDiagnosisStatus, medexDiagnosisStatusDisplayName } from "../../models/MedexOrder";
-
-
 import { toast } from "react-toastify";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
@@ -18,9 +16,6 @@ import moment from "moment";
 const { RangePicker } = DatePicker;
 
 function SignOffReports() {
-
-
-
 
   const DEFAULT_DATE_RANGE: any = [
     moment().subtract(1, "d").startOf("day"),
@@ -42,6 +37,7 @@ function SignOffReports() {
       setDateFilters({});
     }
   };
+
   const onDaterangeCancel = () => {
     setOpenCalendar(false);
     // setting api last used date ranges in calendar UI accordingly
@@ -54,6 +50,7 @@ function SignOffReports() {
       ]);
     }
   };
+
   const addDateFilter = () => {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
@@ -70,9 +67,6 @@ function SignOffReports() {
     }
     setOpenCalendar(false);
   };
-
-
-
 
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
