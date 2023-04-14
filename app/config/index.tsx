@@ -267,7 +267,8 @@ class CONFIG {
           getRadiologyOrders:'Radiology/getAllRadiologyOrders',
           getRadiologyByRadiologyTestId:'Radiology/getRadiologyByRadiologyTestId',
           getDiagnosisItems:'Radiology/getDiagnosisItems',
-          updateDiagnosisItems:'Radiology/updateDiagnosisItems'
+          updateDiagnosisItems:'Radiology/updateDiagnosisItems',
+          updateFilmsByDiagnosisId:'Radiology/updateFilmsByDiagnosisId'
 
 
         }

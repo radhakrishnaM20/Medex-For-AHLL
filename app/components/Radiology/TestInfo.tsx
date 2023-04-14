@@ -16,6 +16,8 @@ import {
 } from "../../models/MedexOrder";
 import scmService from "../../services/scm.service";
 import DailogBox from "../Billing/DailogBox";
+import radiologyService from "../../services/radiology.service";
+import { toast } from "react-toastify";
 
 // import AddDocumentModal from "./addDocumentModal";
 
@@ -251,6 +253,41 @@ console.log(usedFilmType,"usedFilmtypeee")
   const showDocHandler = () => {
     setShowDocumentDiv(true);
   };
+
+
+
+
+  const updateFilmsUsed = async () => {
+    console.log("hello");
+    let body: any = {};
+    body = {
+      
+      noOfFilmsUsed: usedFilms,
+      filmsType: usedFilmType
+
+    };
+    console.log(body, "bodyyy11");
+    const updateStatus = await radiologyService
+      .updateFilmsByDiagnosisId(radiologyData?.diagnosisId, loggedInUser?.decodedTokenInfo?.facility?.facilityId,body)
+      .then((response: any) => {
+        console.log("next response", response);
+        toast.success(response?.data?.message);
+        // getDiagnosisItems();
+      })
+      .catch((err) => {
+        const message = `Error Updating films used`;
+        console.log(message, err);
+        toast.error(message);
+      });
+
+    console.log(updateStatus, `postDatapostData`);
+
+    console.log(body, "body of api");
+  };
+
+
+
+
   return (
     <>
       <div>
@@ -394,7 +431,7 @@ console.log(usedFilmType,"usedFilmtypeee")
                 <button
                 disabled={radiologyData?.status === "cancelled"}
               type="button"
-              // onClick={createOrder}
+              onClick={updateFilmsUsed}
         
               className="float inline-flex m-4  p-4 items-center  py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
             >
