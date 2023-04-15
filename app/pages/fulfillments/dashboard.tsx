@@ -544,7 +544,7 @@ const Mainbody = () => {
       </div>
       <>
         <div className="overflow-y-scroll">
-          <div className="h-[32rem]">
+          <div className="h-[23rem]">
           <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll">
             <thead className="w-full bg-gray-100">
               <tr className="">

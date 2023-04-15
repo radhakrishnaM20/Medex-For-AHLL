@@ -413,12 +413,11 @@ function LeadsDashboard(medexUid: any) {
         </div>
         <div className="px-2 py-5 sm:px-3 -mt-4">
           <div
-            className="-my-2 -mx-3 overflow-x-auto scrollbar-hide"
-            style={{ maxHeight: "800px" }}
+            className="-my-2 -mx-3 overflow-x-scroll"
           >
-            <div className="inline-block min-w-full py-2 align-middle md:px-1">
-              <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                <table className="min-w-full divide-y divide-gray-200">
+            <div className="inline-block min-w-full py-2 align-middle md:px-1 h-[25rem]">
+              <div className="shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                <table className="min-w-full divide-y divide-gray-200 overflow-y-scroll">
                   <thead className="bg-background">
                     <tr>
                       <th
