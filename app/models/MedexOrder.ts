@@ -144,6 +144,7 @@ export class ahllServiceTypes {
   static AHLL_CARDIOLOGY_CONSULTATION = 'AHLL_CARDIOLOGY_CONSULTATION'; // Machine Done
   static AHLL_OP_DENTAL_CONSULTATION = 'AHLL_OP_DENTAL_CONSULTATION'; // Machine Done
   static AHLL_OP_SUGAR_CONSULTATION = 'AHLL_OP_SUGAR_CONSULTATION';
+  static AHLL_MER = 'AHLL_MER';
 }
 
 export function medexFulfillmentDisplayName(type: MedexFulfillmentStatus) {
