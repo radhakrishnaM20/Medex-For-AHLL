@@ -17,6 +17,7 @@ import PostBillDiscountDetails from "./PostBillDiscountDetails";
 import PostBillingDiscountPdf from "../Print/PostBillingDiscountPdf";
 import PostBillingDiscountPopup from "../Utility/PostBillingDiscountPopup";
 import { Sku_Type } from "../../models/MedexSku";
+import creditNoteService from "../../services/creditNote.service";
 
 const BillTotal = ({
   tableItemData,
@@ -78,9 +79,10 @@ const BillTotal = ({
   let localTotalRefundForPostBillDiscount=0;
   let localTotalAfterDiscount = 0;
   let locatTotalPaidAfterPostBillDiscount=0
+  let localTotalReundableToPatient=0
 
   useEffect(() => {
-
+    calculateRefundableToPatient()
     let isAnyItemSelectedForCancel=false
 
     tableItemData?.filter((item:any)=>{
@@ -361,34 +363,34 @@ const BillTotal = ({
 
     if (apiSchemaData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) {
 
-      localTotalRefundableAmount =
-        apiSchemaData?.totalAmount -
-          (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
-          (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-          tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.status === LineItemStatus.CANCEL_REQUESTED 
-            || (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
-              ? Number(accumulator) + (Number(item?.netValue) -(item?.sponsorshipAmount?  Number(item?.sponsorshipAmount):0))
-              : Number(accumulator) + Number(0);
-          }, 0) <
-          0
-          ? -(
-            (apiSchemaData?.totalAmount
-              ? Math.round(apiSchemaData?.totalAmount)
-              : tableItemData?.reduce(function (accumulator: any, item: any) {
-                return Number(accumulator) + Number(item?.netValue)
-              }, 0)) -
-            (apiSchemaData?.employerToPay
-              ? apiSchemaData?.employerToPay
-              : 0) -
-            (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
-            tableItemData?.reduce(function (accumulator: any, item: any) {
-              return item?.status === LineItemStatus.CANCEL_REQUESTED || (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
-                ? Number(accumulator) + (Number(item?.netValue) -(item?.sponsorshipAmount?  Number(item?.sponsorshipAmount):0))
-                : Number(accumulator) + Number(0);
-            }, 0)
-          )
-          : 0;
+      // localTotalRefundableAmount =
+      //   apiSchemaData?.totalAmount -
+      //     (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
+      //     (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+      //     tableItemData?.reduce(function (accumulator: any, item: any) {
+      //       return item?.status === LineItemStatus.CANCEL_REQUESTED 
+      //       || (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
+      //         ? Number(accumulator) + (Number(item?.netValue) -(item?.sponsorshipAmount?  Number(item?.sponsorshipAmount):0))
+      //         : Number(accumulator) + Number(0);
+      //     }, 0) <
+      //     0
+      //     ? -(
+      //       (apiSchemaData?.totalAmount
+      //         ? Math.round(apiSchemaData?.totalAmount)
+      //         : tableItemData?.reduce(function (accumulator: any, item: any) {
+      //           return Number(accumulator) + Number(item?.netValue)
+      //         }, 0)) -
+      //       (apiSchemaData?.employerToPay
+      //         ? apiSchemaData?.employerToPay
+      //         : 0) -
+      //       (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
+      //       tableItemData?.reduce(function (accumulator: any, item: any) {
+      //         return item?.status === LineItemStatus.CANCEL_REQUESTED || (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
+      //           ? Number(accumulator) + (Number(item?.netValue) -(item?.sponsorshipAmount?  Number(item?.sponsorshipAmount):0))
+      //           : Number(accumulator) + Number(0);
+      //       }, 0)
+      //     )
+      //     : 0;
 
           console.log(localTotalRefundableAmount,'localTotalRefundableAmount for patient')
 
@@ -425,117 +427,117 @@ const BillTotal = ({
         localTotalPaidAmount + apiSchemaData?.employerToPay
       ) {
         console.log(postBillDiscountForLineItemPercent,tableItemData,'postBillDiscountForLineItemPercent12')
-        localTotalRefundableAmount = tableItemData?.reduce(function (
-          accumulator: any,
-          item: any
-        ) {
-          console.log(item?.refundAmount,item?.totalAfterDiscount,(Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100),"line item cancellation calculation")
-          return item?.status === LineItemStatus.CANCEL_REQUESTED || item?.status === LineItemStatus.CANCELLED
-            ? 
-           (item?.refundAmount ?((Number(accumulator)+Number(item?.refundAmount))) :
-            (Number(accumulator) +  Number(item?.totalAfterDiscount) - (Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100))
-            )
-            : Number(accumulator) + Number(0);
-        },
-          0);
+        // localTotalRefundableAmount = tableItemData?.reduce(function (
+        //   accumulator: any,
+        //   item: any
+        // ) {
+        //   console.log(item?.refundAmount,item?.totalAfterDiscount,(Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100),"line item cancellation calculation")
+        //   return item?.status === LineItemStatus.CANCEL_REQUESTED || item?.status === LineItemStatus.CANCELLED
+        //     ? 
+        //    (item?.refundAmount ?((Number(accumulator)+Number(item?.refundAmount))) :
+        //     (Number(accumulator) +  Number(item?.totalAfterDiscount) - (Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100))
+        //     )
+        //     : Number(accumulator) + Number(0);
+        // },
+        //   0);
           console.log(localTotalRefundableAmount,'coming in else 12.1')
       } else {
         console.log(localTotalRefundableAmount,'comsing in se')
         console.log(postBillDiscountForLineItemPercent /100,"line item cancellation calculation1")
-        localTotalRefundableAmount =
-          localTotalAfterDiscount -
-            (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
-            (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-            tableItemData?.reduce(function (accumulator: any, item: any) {
-              return item?.status === LineItemStatus.CANCEL_REQUESTED || item?.status === LineItemStatus.CANCELLED 
-                ? Number(accumulator) + Number(item?.totalAfterDiscount)
-                : Number(accumulator) + Number(0);
-            }, 0) <
-            0
-            ? -(
-              (localTotalAfterDiscount
-                ? Math.round(localTotalAfterDiscount)
-                : tableItemData?.reduce(function (
-                  accumulator: any,
-                  item: any
-                ) {
-                  return (
-                    Number(accumulator) + Number(item?.totalAfterDiscount)
-                  );
-                },
-                  0)) -
-              (apiSchemaData?.employerToPay
-                ? apiSchemaData?.employerToPay
-                : 0) -
-              (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
-              tableItemData?.reduce(function (accumulator: any, item: any) {
-                return item?.status === LineItemStatus.CANCEL_REQUESTED || item?.status === LineItemStatus.CANCELLED 
-                  ? item?.refundAmount? Number(accumulator)+ Number(item?.refundAmount): Number(accumulator) + Number(item?.totalAfterDiscount)- (Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100 )-
+        // localTotalRefundableAmount =
+        //   localTotalAfterDiscount -
+        //     (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
+        //     (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+        //     tableItemData?.reduce(function (accumulator: any, item: any) {
+        //       return item?.status === LineItemStatus.CANCEL_REQUESTED || item?.status === LineItemStatus.CANCELLED 
+        //         ? Number(accumulator) + Number(item?.totalAfterDiscount)
+        //         : Number(accumulator) + Number(0);
+        //     }, 0) <
+        //     0
+        //     ? -(
+        //       (localTotalAfterDiscount
+        //         ? Math.round(localTotalAfterDiscount)
+        //         : tableItemData?.reduce(function (
+        //           accumulator: any,
+        //           item: any
+        //         ) {
+        //           return (
+        //             Number(accumulator) + Number(item?.totalAfterDiscount)
+        //           );
+        //         },
+        //           0)) -
+        //       (apiSchemaData?.employerToPay
+        //         ? apiSchemaData?.employerToPay
+        //         : 0) -
+        //       (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
+        //       tableItemData?.reduce(function (accumulator: any, item: any) {
+        //         return item?.status === LineItemStatus.CANCEL_REQUESTED || item?.status === LineItemStatus.CANCELLED 
+        //           ? item?.refundAmount? Number(accumulator)+ Number(item?.refundAmount): Number(accumulator) + Number(item?.totalAfterDiscount)- (Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100 )-
               
               
-                  ( apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount ?  
-                  apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.PERCENTAGE ? 
-                  (Number(item?.totalAfterDiscount)*Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)/100)
-                  : Number(item?.totalAfterDiscount)-Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
-                  :0)
-                  : Number(accumulator) + Number(0);
-              }, 0)
-            )
-            : 0;
+        //           ( apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount ?  
+        //           apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.PERCENTAGE ? 
+        //           (Number(item?.totalAfterDiscount)*Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)/100)
+        //           : Number(item?.totalAfterDiscount)-Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
+        //           :0)
+        //           : Number(accumulator) + Number(0);
+        //       }, 0)
+        //     )
+        //     : 0;
 
             console.log(localTotalRefundableAmount,'comsing in se....')
       }
     } else if(isAnyItemSelectedForCancel){
       console.log('coming in else 10')
-      localTotalRefundableAmount =
-        localTotalAfterDiscount -
-          (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
-          (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-          tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.status === LineItemStatus.CANCEL_REQUESTED || item?.status === LineItemStatus.CANCELLED
-              ? Number(accumulator) + Number(item?.totalAfterDiscount)
-              : Number(accumulator) + Number(0);
-          }, 0) <
-          0
-          ? -(
-            (localTotalAfterDiscount
-              ? Math.round(localTotalAfterDiscount)
-              : tableItemData?.reduce(function (accumulator: any, item: any) {
-                return (33
-                  // Number(accumulator) + Number(item?.totalAfterDiscount)
-                );
-              }, 0)) -
-            (apiSchemaData?.employerToPay
-              ? apiSchemaData?.employerToPay
-              : 0) -
-            (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
-            tableItemData?.reduce(function (accumulator: any, item: any) {
-              return item?.status === LineItemStatus.CANCEL_REQUESTED || item?.status === LineItemStatus.CANCELLED
-                ? 
-                  (item?.refundAmount ? Number(accumulator)+item?.refundAmount :     (Number(accumulator) +
-                  Number(item?.refundAmount)? Number(item?.refundAmount):
-                  Number(item?.totalAfterDiscount) - (Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100))-
+      // localTotalRefundableAmount =
+      //   localTotalAfterDiscount -
+      //     (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
+      //     (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+      //     tableItemData?.reduce(function (accumulator: any, item: any) {
+      //       return item?.status === LineItemStatus.CANCEL_REQUESTED || item?.status === LineItemStatus.CANCELLED
+      //         ? Number(accumulator) + Number(item?.totalAfterDiscount)
+      //         : Number(accumulator) + Number(0);
+      //     }, 0) <
+      //     0
+      //     ? -(
+      //       (localTotalAfterDiscount
+      //         ? Math.round(localTotalAfterDiscount)
+      //         : tableItemData?.reduce(function (accumulator: any, item: any) {
+      //           return (33
+      //             // Number(accumulator) + Number(item?.totalAfterDiscount)
+      //           );
+      //         }, 0)) -
+      //       (apiSchemaData?.employerToPay
+      //         ? apiSchemaData?.employerToPay
+      //         : 0) -
+      //       (localTotalPaidAmount ? Math.round(localTotalPaidAmount) : 0) -
+      //       tableItemData?.reduce(function (accumulator: any, item: any) {
+      //         return item?.status === LineItemStatus.CANCEL_REQUESTED || item?.status === LineItemStatus.CANCELLED
+      //           ? 
+      //             (item?.refundAmount ? Number(accumulator)+item?.refundAmount :     (Number(accumulator) +
+      //             Number(item?.refundAmount)? Number(item?.refundAmount):
+      //             Number(item?.totalAfterDiscount) - (Number(item?.totalAfterDiscount) * postBillDiscountForLineItemPercent /100))-
                
                
-                 ( apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount ?  
-                 apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.PERCENTAGE ? 
-                 (Number(item?.totalAfterDiscount)*Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)/100)
-                 : Number(item?.totalAfterDiscount)-Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
-                 :0))
+      //            ( apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount ?  
+      //            apiSchemaData?.discountInfo?.discountInfo?.discountType===DiscountType.PERCENTAGE ? 
+      //            (Number(item?.totalAfterDiscount)*Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)/100)
+      //            : Number(item?.totalAfterDiscount)-Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
+      //            :0))
             
-                : 
-                Number(accumulator) + Number(0)
-            }, 0)
-          )
-          : 0;
+      //           : 
+      //           Number(accumulator) + Number(0)
+      //       }, 0)
+      //     )
+      //     : 0;
 
       
 
           console.log(localTotalRefundableAmount,totalRefundedAmount,'coming in else 10')
         }
-        if(totalRefundedAmount>0){
-          localTotalRefundableAmount=localTotalRefundableAmount-totalRefundedAmount
-        }
+        // if(totalRefundedAmount>0){
+        //   localTotalRefundableAmount=localTotalRefundableAmount-totalRefundedAmount
+        // }
 
     if (apiSchemaData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) {
       console.log('coming in corporate 1')
@@ -761,16 +763,15 @@ const BillTotal = ({
         tempRefundAfterPostBill=(amountPaidAfterRefunded ) - (amountPaidAfterRefunded-  (amountPaidAfterRefunded* apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)) 
        }
 
-       console.log(totalRefundedAmount,tempPassLocalPaidAmount,'totalRefundedAmount,tempPassLocalPaidAmount')
+       console.log(tempRefundAfterPostBill,'totalRefundedAmount,tempPassLocalPaidAmount')
 
           if(allItemCancelled){
           tempRefundAfterPostBill=(localTotalPaidAmount - registrationFeeAmount) * (apiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100) 
         }
         console.log(tempRefundAfterPostBill,allItemCancelled,'tempRefundAfterPostBill 1')
-        
-        if(apiSchemaData?.postBillDiscount?.refundOnPostBill){
-          tempRefundAfterPostBill=apiSchemaData?.postBillDiscount?.refundOnPostBill
-        }
+        // if(apiSchemaData?.postBillDiscount?.refundOnPostBill){
+        //   tempRefundAfterPostBill=apiSchemaData?.postBillDiscount?.refundOnPostBill
+        // }
         setRefundAfterPostBill(tempRefundAfterPostBill)
       }
 }
@@ -924,6 +925,142 @@ const BillTotal = ({
   const PostBillingRefundNoteFun = () => {
     setShowPostBillingDiscountModel(true)
   }
+
+  const calculateRefundableToPatient=()=>{
+    let totalAmount=apiSchemaData?.totalAfterDiscount ? apiSchemaData?.totalAfterDiscount : apiSchemaData?.totalAmount
+    let paidAmount=0
+    let cancelledAmount=0
+    let cancelRequestedAmount=0
+    let employerAmount=apiSchemaData?.employerToPay
+    let refundableAmount=0
+
+    paidAmount=apiSchemaData?.payments?.reduce((acc:any,item:any)=>{
+      return acc+(item?.paymentAmount/100)
+    },0)
+
+    if(apiSchemaData?.orderType===MedexOrderType.RETAIL){
+      cancelledAmount=tableItemData?.reduce((acc:any,item:any)=>{
+        if(item.status==LineItemStatus.CANCELLED){
+          return acc+item.totalAfterDiscount
+        }else{
+          return acc
+        }
+      },0)
+
+      cancelRequestedAmount = tableItemData?.reduce((acc: any, item: any) => {
+        if (item.status === LineItemStatus.CANCEL_REQUESTED) {
+          let result = 0;
+          if (
+            apiSchemaData?.discountInfo?.planCategory ===
+            DiscountApplyingAs.DiscretionaryDiscount
+          ) {
+            if (
+              apiSchemaData?.discountInfo?.discountInfo?.discountType ==
+              DiscountType.PERCENTAGE
+            ) {
+              result =
+                acc +
+                (item.totalAfterDiscount -
+                  (item.totalAfterDiscount *
+                    apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
+                    100);
+            } else if (
+              apiSchemaData?.discountInfo?.discountInfo?.discountType ==
+              DiscountType.RUPEE
+            ) {
+              let discountPercent: any = convertRupeesDiscountToPercentage(
+                apiSchemaData?.discountInfo?.discountInfo?.discountValue
+              );
+              result =
+                acc +
+                (item.totalAfterDiscount -
+                  (item.totalAfterDiscount * discountPercent) / 100);
+            }
+          } else {
+            result = acc + item.totalAfterDiscount;
+          }
+
+          return result;
+        } else {
+          return acc;
+        }
+      }, 0);
+
+
+      if(Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue)>0 ){
+        let result = 0;
+        cancelRequestedAmount=tableItemData?.reduce((acc:any,item:any)=>{
+          if(item.status===LineItemStatus.CANCEL_REQUESTED){
+            if(apiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE){
+              result=acc + (item.totalAfterDiscount -
+                (item.totalAfterDiscount *
+                  apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) /
+                  100);
+            }else if(apiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.RUPEE){
+              let discountPercent: any = convertRupeesDiscountToPercentage(
+                Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue)
+              );
+              console.log(discountPercent,Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue),'discountPercent in data')
+              result= acc +
+              (item.totalAfterDiscount -
+                (item.totalAfterDiscount * discountPercent) / 100);
+                console.log(result,'result in data')
+            }
+          }else{
+            result = acc
+          }
+          return result
+        },0)
+      }
+
+      
+    }else if(apiSchemaData?.orderType===MedexOrderType.CORPORATE_AGREEMENT){
+      cancelRequestedAmount=tableItemData?.reduce((acc:any,item:any)=>{
+        if(item.status===LineItemStatus.CANCEL_REQUESTED){
+          return acc+item?.netValue - item?.sponsorshipAmount
+        }else{
+          return acc
+        }
+      },0)
+      console.log(cancelRequestedAmount,'cancelRequestedAmount')
+    }
+    
+
+
+    if(cancelRequestedAmount>0 || apiSchemaData.status===MedexOrderStatus.CANCELLATION_IN_PROGRESS ){
+     let  tempRefund=totalAmount-paidAmount-cancelledAmount-cancelRequestedAmount-employerAmount
+     if(tempRefund<0){
+      refundableAmount=-(tempRefund)
+     }else{
+      refundableAmount=0
+     }
+    }
+    localTotalRefundableAmount=refundableAmount
+    setTotalRefundableAmount(refundableAmount)
+    console.log(Math.round(refundableAmount),cancelRequestedAmount,'refundableAmount in function of function')
+  }
+
+const convertRupeesDiscountToPercentage=async(number:any)=>{
+  let paidAmount=apiSchemaData?.payments?.reduce((acc:any,item:any)=>{
+    return acc+(item?.paymentAmount/100)
+  },0)
+  const getCreditNoteByOrderId=await creditNoteService.creditnoteByOrderId(apiSchemaData.orderId)
+  const creditNoteArray=getCreditNoteByOrderId?.data?.CreditNote
+  console.log(creditNoteArray,'creditNoteArray in convertRupeesDiscountToPercentage')
+  let refundedAmountFromCancel=creditNoteArray?.reduce((acc:any,item:any)=>acc+item?.creditAmount,0)
+
+  
+  if(refundedAmountFromCancel>0){
+    paidAmount=paidAmount-refundedAmountFromCancel
+  }
+
+  console.log(paidAmount,'paid amount on cancellation')
+
+  let percentage=(number/paidAmount)*100
+  console.log(refundedAmountFromCancel,'sdfsdflksjkf')
+  return percentage
+
+}
 
   return (
     <>
@@ -1097,7 +1234,7 @@ const BillTotal = ({
                 </dd>
               </div>
             ) : null}
-            {totalRefundableAmount > 0 ? (
+            {Math.round(totalRefundableAmount) > 0 ? (
               <div className="ml-4 px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
                   Refundable Amount To Patient
