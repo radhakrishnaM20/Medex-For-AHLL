@@ -263,9 +263,21 @@ const underscoreWordBreak = (e : any) => {
   return item
   }
 
+  //  className={
+                      //   router.query.authToken
+                      //     ? classNameForPrint
+                      //     : classNameForDownload
+                      // }
+
+   const classNameForPrintWithMoreLineItems = "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-48 print:overflow-y:visible !important"
+   const classNameForPrintWithMediumLineItems = "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-40 print:overflow-y:visible !important"
+   const classNameForPrintWithLessLineItems = "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-24 print:overflow-y:visible !important"
+
   return (
     <>
-      <div className="m-2 pl-3 bg-white">
+      <div className= {
+        (estimateData?.lineItems?.length + estimateData?.payments?.length) >= 25 ? classNameForPrintWithMoreLineItems : ((estimateData?.lineItems?.length + estimateData?.payments?.length) >= 20 ? classNameForPrintWithMediumLineItems :classNameForPrintWithLessLineItems)
+      }>
         <div className="flex justify-between">
           <img
             className="h-20"
@@ -435,7 +447,7 @@ const underscoreWordBreak = (e : any) => {
                 {estimateData?.lineItems?.map((item: any, index: number) => (
                   <tr key={index}>
                     <td className=" text-xs font-serif text-center">
-                      {index + 1}
+                      {(index + 1)}
                     </td>
                     <td className="pl-2 text-xs text-center break-words font-serif">
                     {item?.itemDescription === "Registration"

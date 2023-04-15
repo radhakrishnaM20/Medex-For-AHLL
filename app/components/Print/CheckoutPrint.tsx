@@ -245,7 +245,7 @@ const CheckoutPrint = ({}: any) => {
 
   return (
     <>
-      <div className="m-2 pl-3 bg-white">
+      <div className="m-2 pl-3 bg-white print:scale-y-75 print:-translate-y-32 print:overflow-y-visible">
         <div>
           <button onClick={() => routeBack()}>
           <svg
