@@ -127,8 +127,7 @@ const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
 
 
     let configuration = null;
-    // && orderData?.orderType === OrderType.CORPORATE_AGREEMENT
-    if (items?.serviceType === ahllServiceTypes?.AHLL_OP_GP_CONSULTATION ) {
+    if (items?.serviceType === ahllServiceTypes?.AHLL_MER && orderData?.orderType === OrderType.CORPORATE_AGREEMENT) {
       // Get order to read employerInfo
       const order = await ordersService.getOrderByOrderId(orderId, fulfillmentData?.facilityInfo?.facilityId);
       // Get employer to attach configuration key to encounter
