@@ -138,7 +138,11 @@ const CreditNotePdf = ({
   
     const PrintFun = () => {
       if(router.query.authToken){
-        window.print();
+        let printContents : any= document.getElementById("data")?.innerHTML;
+      let originalContents = document.body.innerHTML;
+      document.body.innerHTML = printContents;
+      window.print();
+      document.body.innerHTML = originalContents;
       }
     }
 
@@ -321,16 +325,11 @@ const underscoreWordBreak = (e : any) => {
   return item
   }
 
-
-  const classNameForPrintWithMoreLineItems = "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-56 print:overflow-y:visible !important"
-   const classNameForPrintWithMediumLineItems = "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-44 print:overflow-y:visible !important"
-   const classNameForPrintWithLessLineItems = "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-24 print:overflow-y:visible !important"
-
   return (
     <>
-      <div className= {
-        (creditNote?.lineItems?.length + ordersData?.lineItems?.length) >= 25 ? classNameForPrintWithMoreLineItems : ((creditNote?.lineItems?.length + ordersData?.lineItems?.length) >= 20 ? classNameForPrintWithMediumLineItems :classNameForPrintWithLessLineItems)
-      }>
+      <div 
+      id="data"
+      className="m-2 pl-3 bg-white">
         <div className="flex justify-between">
           <img
             className="h-24 lg:-ml-16"
