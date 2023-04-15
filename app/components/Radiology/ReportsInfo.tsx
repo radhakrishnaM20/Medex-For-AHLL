@@ -257,10 +257,14 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
                       {radiologyData?.status}
                     </td>
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
-                      <button onClick={editPreview}>Edit</button>
+                      <button onClick={editPreview}
+                      disabled={radiologyData?.status === "cancelled"}
+                      >Edit</button>
                     </td>
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
-                      <button onClick={printAll}>Print</button>
+                      <button onClick={printAll}
+                      disabled={radiologyData?.status === "cancelled"}
+                      >Print</button>
                     </td>
                    
                   </tr>

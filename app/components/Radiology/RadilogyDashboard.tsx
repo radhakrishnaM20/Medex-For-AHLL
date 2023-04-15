@@ -186,7 +186,7 @@ function RadilogyDashboard() {
         getDiagnosisItems();
       })
       .catch((err) => {
-        const message = `Error Updating fulfillment status`;
+        const message = `Error Updating diagnosis items`;
         console.log(message, err);
         toast.error(message);
       });

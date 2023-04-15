@@ -179,6 +179,8 @@ const CorporateBill = () => {
         apiSchemaFormat.closedInfo.description =
           medexOrder?.closedInfo?.description;
 
+        apiSchemaData.invoiceInfo = medexOrder?.invoiceInfo
+
         apiSchemaFormat.cancelInfo.cancelledAt =
           medexOrder?.cancelInfo?.cancelledAt;
         apiSchemaFormat.cancelInfo.cancelledBy =

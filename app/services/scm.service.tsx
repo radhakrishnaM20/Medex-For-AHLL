@@ -17,6 +17,17 @@ class ScmService {
     });
     
   }
+  consumeInventory(data:any) {  
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.scmConfig.url}/${this.scmConfig.path.consume_inventory}`,
+      headers: {
+        Authorization: null
+      },
+      data,
+    });
+    
+  }
 
   
 }

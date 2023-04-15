@@ -157,6 +157,13 @@ const BillActionCenter = ({
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
 
+
+  useEffect(() => {
+    data();
+    creditNoteData();
+    getCancellationDateFun();
+  }, [router?.query?.orderId, ApiData?.orderId]);
+
   const getCancellationDateFun = async () => {
     const getCancellationDate: any =
       await iamService.getPreferenceByPreferenceType(
@@ -309,12 +316,6 @@ const BillActionCenter = ({
     // });
   };
 
-  useEffect(() => {
-    data();
-    creditNoteData();
-    getCancellationDateFun();
-  }, [router?.query?.orderId,ApiData?.orderId]);
-
   const PrintEstimateFun = () => {
     if (router?.query?.orderId) {
       window.open(
@@ -434,7 +435,7 @@ const BillActionCenter = ({
   }
 
   const cancelPackage = async (e: any) => {
-    console.log(refundableAmountForEmail,'refundableAmountForEmail in cancel package')
+    console.log(refundableAmountForEmail,invoiceApiData,'refundableAmountForEmail in cancel package')
     if(refundableAmountForEmail<=0 && apiSchemaData.orderType==MedexOrderType.RETAIL && apiSchemaData.status==MedexOrderStatus.PENDING){
       cancelOrderWithoutApproval()
       return
@@ -1159,10 +1160,8 @@ const BillActionCenter = ({
     console.log(
       "before data in retail",
       ApiData,
-      totalAmountForEmail,
-      amountPaidForEmail,
-      dueAmountForEmail,
-      refundableAmountForEmail
+      invoiceApiData,
+
     );
 
     var data: any = {
@@ -1184,7 +1183,7 @@ const BillActionCenter = ({
         orderDisplayID: ApiData?.orderDisplayId,
         orderType: ApiData?.orderType,
         orderStatus: ApiData?.status,
-        billNo: invoiceApiData?.invoiceDisplayId,
+        billNo: ApiData?.invoiceInfo?.invoiceDisplayId ? ApiData?.invoiceInfo?.invoiceDisplayId : invoiceApiData?.invoiceDisplayId,
 
         cancellationReason: ApiData?.cancelInfo?.cancelReason,
         cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
@@ -1263,7 +1262,8 @@ const BillActionCenter = ({
       });
     }
 
-    console.log(data?.orderInfo?.cancelledLineItems, "data?.orderInfo?.cancelledLineItems");
+    console.log(ApiData,ApiData?.invoiceInfo?.invoiceDisplayId,invoiceApiData?.invoiceDisplayId, "data?.orderInfo?.cancelledLineItems");
+
     if (approvalLogList.length > 0) {
       approvalLogList.map((item: any) => {
         data.approvalLog.push(item);
@@ -1834,10 +1834,21 @@ const BillActionCenter = ({
           pathname: '/billing/corporatebill',
           query: { orderId: res?.data?.orderId }
         });
-        //router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+        // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
       }
     });
+    let timeout;
+    timeout = setTimeout(reloadfnc, 2000);
+
+    // if(ApiData?.orderId) {
+    //   location.reload()
+    // }
+    // location.reload
+    // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
   };
+  const reloadfnc = () => {
+    location.reload()
+  }
 
   const popupModel = () => {
     console.log("Popup window");
@@ -2729,11 +2740,11 @@ const BillActionCenter = ({
               View Log Details
             </h5>
           </div>
-          <div className="flex flex-col">
+          <div className="flex flex-col lg:h-[17rem] overflow-x-scroll">
             <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
               <div className="inline-block min-w-full align-middle md:px-6 lg:px-8">
                 <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5">
-                  <table className="min-w-full divide-y divide-gray-300">
+                  <table className=" min-w-full divide-y divide-gray-300">
                     <thead className="bg-gray-100">
                       <tr>
                         <th
@@ -2762,7 +2773,7 @@ const BillActionCenter = ({
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200 bg-onPrimary">
+                    <tbody className=" divide-y divide-gray-200 bg-onPrimary">
                       {ApiData?.changelog?.map((log: any, idx: any) => (
                         <tr key={idx}>
                           <td className="whitespace-nowrap text-left py-4 pl-4 pr-3 text-sm font-medium text-gray-500 sm:pl-6">
@@ -2801,48 +2812,7 @@ const BillActionCenter = ({
             {/* </div> */}
           </div>
 
-          {/* <div className="border-t">
-            <dl>
-              <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-1 sm:gap-2 sm:px-6">
-                <div>
-                  <ul role="list" className="divide-y divide-gray-200">
-                    {ApiData?.changelog?.map((log: any, idx: any) => (
-                      <li key={idx} className="py-4">
-                        <div className="flex space-x-3">
-                          <div className="flex-1 space-y-1">
-                            <div className="flex items-center justify-between">
-                              <h3 className="text-sm font-medium">
-                                {log?.status}
-                              </h3>
-                              <p className="text-sm font-medium">
-                                {log?.emailId}
-                              </p>
-                              {log?.status ===
-                              MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
-                                <p className="text-sm font-medium">
-                                  {ApiData?.cancelInfo?.cancelReason}
-                                </p>
-                              ) : null}
-                              <p className="text-sm text-gray-500">
-                                {dateNew(log.updatedAt)}{" "}
-                                <span>
-                                  {" "}
-                                  {moment(new Date(log.updatedAt * 1000))
-                                    .utc(true)
-                                    .format("hh:mm:ss A")}
-                                </span>
-                              </p>
-                            </div>
-                           
-                          </div>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </dl>
-          </div> */}
+         
         </div>
       </Modal>
 

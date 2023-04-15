@@ -148,6 +148,7 @@ const RetailBill = () => {
           .then((res) => (
             res?.data?.order
           ));
+        console.log("order details from api", medexOrder)
 
         setDiscountInfo(medexOrder?.discountInfo);
         amountPaid = Number(medexOrder?.amountPaid);
@@ -239,6 +240,8 @@ const RetailBill = () => {
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
         apiSchemaFormat.openInfo.description =
           medexOrder?.openInfo?.description;
+        
+        apiSchemaData.invoiceInfo = medexOrder?.invoiceInfo
 
         apiSchemaFormat.closedInfo.closedAt = medexOrder?.closedInfo?.closedAt;
         apiSchemaFormat.closedInfo.closedBy = medexOrder?.closedInfo?.closedBy;
@@ -2150,7 +2153,8 @@ const RetailBill = () => {
             : items?.departmentInfo?.departmentName,
         },
         contrast: items?.sku?.contrast,
-        filmsRequired: items?.sku?.filmsRequired,
+        requiredFilms: items?.sku?.requiredFilms,
+        suggestedScmItems:items?.sku?.suggestedScmItems,
         filmsUsed: items?.sku?.filmsUsed,
         isHomeCollectionApplicable: items?.sku?.isHomeCollectionApplicable,
         isConsentRequired: items?.sku?.isConsentRequired,
