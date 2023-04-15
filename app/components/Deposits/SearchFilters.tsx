@@ -128,24 +128,24 @@ function SearchFilter({
             </button>
           </div>
         </div>
-
-        {orderDataByFilter?.length > 10 ? (
-          <div className=" mt-7">
-            <Pagination
-              postPerPage={postPerPage}
-              totalPosts={orderDataByFilter.length}
-              paginate={paginate}
-              currentPage={currentPage}
-              setCurrentPage={setCurrentPage}
-              disablePrevious={disablePrevious}
-              setDisablePrevious={setDisablePrevious}
-              disableNext={disableNext}
-              setDisableNext={setDisableNext}
-            />
-          </div>
-        ) : null}
+       
       </div>
-    </div>
+      <div className="mt-3">
+        <Pagination
+          postPerPage={postPerPage}
+          totalPosts={orderDataByFilter.length}
+          paginate={paginate}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          disablePrevious={disablePrevious}
+          setDisablePrevious={setDisablePrevious}
+          disableNext={disableNext}
+          setDisableNext={setDisableNext}
+        />
+        <br/>
+      </div>
+    
+  </div>
   );
 }
 

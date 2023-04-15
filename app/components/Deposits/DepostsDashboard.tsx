@@ -409,7 +409,9 @@ function DepositsDashboard() {
   return (
     <>
       <div className="w-full h-screen">
-        <div className="p-4 pt-8 bg-surface pb-4">
+       
+        
+         <div className="p-4 pt-8 bg-surface pb-4">
           <div className="flex">
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
               <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -459,6 +461,39 @@ function DepositsDashboard() {
                   );
                 }}
               />
+              {/* <input
+                  type="text"
+                  onClick={() => setDisplayDatePicker(true)}
+                  value={fromDateFilter + " - " + toDateFilter}
+                  readOnly
+                  className=" form-control px-4 py-1.5 w-60 text-base font-normal text-secondary-500 bg-onPrimary bg-clip-padding border border-solid border-secondary-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-onPrimary focus:border-primary-600 focus:outline-none"
+                  placeholder="Select a date"
+                />
+                {displayDatePicker ? (
+                  <svg
+                    onClick={() => setDisplayDatePicker(false)}
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-6 w-6 mt-1 ml-1 hover:cursor-pointer"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                ) : null} */}
+
+              {/* {displayDatePicker ? (
+                <div className="absolute z-10 shadow-lg">
+                  <DateRangePicker
+                    onChange={(item) => getFromDate(item)}
+                    showSelectionPreview={true}
+                    moveRangeOnFirstSelection={false}
+                    months={2}
+                    ranges={state}
+                    direction="horizontal"
+                  />
+                </div>
+              ) : null} */}
             </div>
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -475,24 +510,26 @@ function DepositsDashboard() {
                 <option value="open">Open</option>
                 <option value="pending">Pending</option>
                 <option value="Cancellation_In_Progress">
-                  Pending Cancellation
+                  Cancellation In Progress
                 </option>
                 <option value="emi_approval_in_progress">EMI Approval</option>
-                <option value="Cancellation_Request_Rejected">
+                {/* <option value="Cancellation_Request_Rejected">
                   Cancellation Rejected
+                </option> */}
+                <option value="Discount_In_Progress">
+                  Discount In Progress
                 </option>
-                <option value="Discount_In_Progress">Discount Pending</option>
                 <option value="Value_Transfer_In_Progress">
-                  Value Transfer Pending
+                  Value Transfer In Progress
                 </option>
-                <option value="Cancellation_Request_Rejected">
+                {/* <option value="Cancellation_Request_Rejected">
                   Cancellation Rejected
-                </option>
+                </option> */}
                 <option value="cancelled">Cancelled</option>
                 <option value="closed">Closed</option>
               </select>
             </div>
-
+            
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
               <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                 Filter By Customer
@@ -541,7 +578,7 @@ function DepositsDashboard() {
           <div className="py-2 align-middle">
             <div className="overflow-x-scroll max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
               <table className="w-full p-2 m-1 divide-gray-200 overflow-y-scroll scrollbar-hide">
-                <thead className="bg-gray-100">
+                {/* <thead className="bg-gray-100">
                   <tr>
                     <th
                       scope="col"
@@ -616,8 +653,80 @@ function DepositsDashboard() {
                       Create Order
                     </th>
                   </tr>
-                </thead>
+                </thead> */}
+ <thead className="w-full bg-gray-100">
+                    <tr className="">
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        S.No
+                      </th>
 
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Visit No
+                      </th>
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Bill No
+                      </th>
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        UHID
+                      </th>
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        OPEN DATE
+                      </th>
+
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Customer
+                      </th>
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Mobile NO
+                      </th>
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Amount
+                      </th>
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Order Type
+                      </th>
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Status
+                      </th>
+
+                      <th
+                        colSpan={3}
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
                 <tbody className="bg-onPrimary divide-y divide-gray-200">
                   {loading && (
                     <tr>

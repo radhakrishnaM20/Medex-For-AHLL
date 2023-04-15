@@ -10,10 +10,17 @@ import Router from "next/router";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { LeadStatus } from "../../models/Lead";
-import { MedexOrderStatus } from "../../models/MedexOrder";
+// import { LineItemStatus } from "../../models/MedexOrder/LineItemStatus";
 import moment from "moment";
 import NProgress from "nprogress";
 import { DatePicker, Button } from "antd";
+import Pagination from "../../components/Billing/Pagination";
+import ordersService from "../../services/orders.service";
+import { paginateIndex } from "../../components/Billing/ReUsableFunctions";
+import { addDays, setDate } from "date-fns";
+import Fuse from "fuse.js";
+import Loader from "../../components/Billing/Loader";
+
 
 const { RangePicker } = DatePicker;
 
@@ -33,6 +40,37 @@ function LeadsDashboard(medexUid: any) {
     moment().startOf("day"),
     moment().endOf("day"),
   ];
+  const [loading, setLoading] = useState(false);
+  const [state, setState] = useState([
+    {
+      startDate: new Date(),
+      endDate: addDays(new Date(), 0),
+      key: "selection",
+    },
+  ]);
+  const [toDateFilter, setToDateFilter] = useState(
+    addDays(state?.[0]?.endDate, 0).toLocaleDateString()
+  );
+
+  const [displayLeadDetails, setdisplayLeadDetails] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [leadDataByFilter, setLeadDataByFilter] = useState([]);
+  const [status, setStatus] = useState("")
+  const [fromDateFilter, setFromDateFilter] = useState(
+    state?.[0]?.startDate.toLocaleDateString()
+  );
+  const [postPerPage, setPostPerPage] = useState(10);
+  const [patientName, setPatientName] = useState("");
+  const [disablePrevious, setDisablePrevious] = useState(false);
+  const [disableNext, setDisableNext] = useState(false);
+  const [facilityID, setFacilityID] = useState("");
+  const [getDataFromDates, setGetDataFromDates] = useState([]);
+  const [storeAllData, setStoreAllData] = useState([]);
+  const [allDataFromStatus, setAllDataFromStatus] = useState([]);
+  const [leadStatus, setLeadStatus] = useState("none");
+  const [userSearch, setUserSearch] = useState(null);
+  const [uhid, setUhid] = useState(null)
+
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [leadList, setLeadList] = useState([]);
   const [showModal, setShowModal] = useState(false);
@@ -50,6 +88,44 @@ function LeadsDashboard(medexUid: any) {
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
 
+  let indexOfLastPost = currentPage * postPerPage;
+  let indexOfFirstPost = indexOfLastPost - postPerPage;
+  let currentPostInPage = displayLeadDetails.slice(
+    indexOfFirstPost,
+    indexOfLastPost
+  );
+
+  const currentPost = paginateIndex(
+    currentPage,
+    postPerPage,
+    displayLeadDetails
+  );
+
+  useEffect(() => {
+    if (
+      dateFilters && loggedInUser?.facilites?.facilityId
+        ? loggedInUser?.facilites?.facilityId
+        : loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    ) {
+      getData(dateFilters?.from, dateFilters?.to);
+    }
+  }, [
+    loggedInUser?.facilites?.facilityId
+      ? loggedInUser?.facilites?.facilityId
+      : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    dateFilters,
+  ]);
+
+  const getFromDate = (item) => {
+    setState([item.selection]);
+    let fromDate = item?.selection?.startDate.toLocaleDateString();
+    let toDate = item?.selection?.endDate.toLocaleDateString();
+
+    setFromDateFilter(fromDate);
+    setToDateFilter(toDate);
+    setDisplayDatePicker(false);
+  };
+
   // var leadItemSchema = {
   //   CutomerInfo: "",
   //   PatientUHID: "",
@@ -59,6 +135,60 @@ function LeadsDashboard(medexUid: any) {
   //   PrescibedDateAndTime: "",
   //   Status : "",
   // }
+
+
+  useEffect(() => {
+    list(Constants.FIRSTPAGE);
+  }, [statusFilter, userSearch, dateFilters]);
+
+  const listOrders = (action: any) => {
+    getRequiredPageNumber(action);
+
+    let filters: any = {};
+    filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
+    filters["limit"] = Constants.ITEMS_PER_PAGE;
+    // filters["appUserDisplayId"] = "APJ1.Y0VCS2UHQ7HT";
+
+    if (statusFilter) filters["status"] = statusFilter;
+    if (userSearch) filters["userSearch"] = userSearch;
+    if (uhid) {
+      filters["appUserDisplayId"] = uhid;
+    }
+    else if (dateFilters.from) {
+      Object.assign(filters, dateFilters);
+    }
+
+    const statusCountFilters: any = { ...filters };
+    ["status", "skip", "limit"].forEach(
+      (param) => delete statusCountFilters[param]
+    );
+
+    console.log({ filters, statusCountFilters });
+    NProgress.start();
+    Promise.all([
+      fulfillmentService.getFulfillments(filters),
+      fulfillmentService.getFulfillmentsStatusCounts(statusCountFilters),
+    ])
+      .then(([fulfillmentsReponse, statusCountsReponse]: any) => {
+        NProgress.done();
+        console.log("Fullfillments response", fulfillmentsReponse);
+        console.log(
+          "Fullfillments status counts response",
+          statusCountsReponse
+        );
+        setFulfillments(fulfillmentsReponse?.data?.fulfillments ?? []);
+        setTotalFulfillments(fulfillmentsReponse?.data?.totalDocs);
+        setStatusCounts(statusCountsReponse?.data?.statusCounts);
+        console.log("status counts", statusCounts);
+      })
+      .catch((err) => {
+        NProgress.done();
+        const message = `Error Fetching Fulfillmets`;
+        console.log(message, err);
+        toast.error(message);
+      });
+    console.log(statusFilter, userSearch, dateFilters, "orderdatalength");
+  };
 
   const count = useRef(1);
   function getRequiredPageNumber(action: string) {
@@ -73,7 +203,7 @@ function LeadsDashboard(medexUid: any) {
       const endPage = Math.floor(leads / Constants.ITEMS_PER_PAGE);
 
       count.current ==
-      (leads % Constants.ITEMS_PER_PAGE == 0 ? endPage : endPage + 1)
+        (leads % Constants.ITEMS_PER_PAGE == 0 ? endPage : endPage + 1)
         ? leads % Constants.ITEMS_PER_PAGE == 0
           ? endPage
           : endPage + 1
@@ -82,6 +212,132 @@ function LeadsDashboard(medexUid: any) {
     } else {
       count.current == 1 ? 1 : (count.current = count.current - 1);
     }
+  }
+  let totalLeadcount = 0;
+
+  const getData = async (fromDateFilter: any, toDateFilter: any) => {
+    setLoading(true);
+    setLeadDataByFilter([]);
+    setdisplayLeadDetails([]);
+    let fromUnix;
+    let passingToDate;
+    let toUnix;
+    fromUnix = moment(fromDateFilter).unix();
+    if (!fromUnix) {
+      passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
+      toUnix = passingToDate + 86399;
+      fromUnix = moment(fromDateFilter).unix();
+    } else {
+      passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
+      toUnix = passingToDate + 86399;
+    }
+    console.log("leadservice---------------12333333", leadsService?.leadsList)
+    const leadData = await leadsService.leadsList(
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      dateFilters?.from,
+      dateFilters?.to
+    );
+    console.log("leadservice--------------------", leadData)
+    setLeadDataByFilter(leadData?.data?.leads);
+    setdisplayLeadDetails(leadData?.data?.leads);
+    totalLeadcount = leadData?.data?.leads?.length;
+    setGetDataFromDates(leadData?.data?.leads);
+    setStoreAllData(leadData?.data?.leads);
+    setAllDataFromStatus(leadData?.data?.leads);
+
+    let tempOrderData = leadData?.data?.leads;
+    console.log("tempOrderData", tempOrderData)
+    if (patientName.length) {
+      const usingFuse = new Fuse(leadData?.data?.leads, {
+        useExtendedSearch: true,
+        keys: [
+          "customerInfo.fullName",
+          "customerInfo.phone",
+          "customerInfo.email",
+          "orderDisplayId",
+          "customerInfo.appUserDisplayId",
+        ],
+      });
+
+      var result = usingFuse
+        .search(`^${patientName}`)
+        .map((search) => search.item);
+      setLeadDataByFilter([...result]);
+      setdisplayLeadDetails([...result]);
+      tempOrderData = [...result];
+    }
+    if (leadStatus.length) {
+      if (leadStatus !== "none") {
+        console.log("tempOrderDat--------------a", tempOrderData)
+        let tempData = Object.values(tempOrderData).filter((leads) => leads.leadStatus === leadStatus);
+        console.log(tempData, leadStatus, "temp data on get data");
+        setdisplayLeadDetails(tempData);
+        setAllDataFromStatus(tempData);
+        setLeadList(tempData);
+      } else {
+
+      }
+    }
+
+    try {
+      setLoading(true);
+      setLoading(false);
+    } catch (error: any) {
+      console.log(error.message);
+    }
+    setLoading(false);
+    console.log(
+      leadDataByFilter?.length,
+      totalLeadcount,
+      fromDateFilter,
+      toDateFilter,
+      "orderdatalength"
+    );
+  };
+
+  const filterOrderByName = (e: any) => {
+    setPatientName(e);
+    if (e.length > 0) {
+      const usingFuse = new Fuse(allDataFromStatus, {
+        useExtendedSearch: true,
+        keys: [
+          "customerInfo.fullName",
+          "customerInfo.phone",
+          "customerInfo.email",
+          "customerInfo.appUserDisplayId",
+        ],
+      });
+
+      let result = usingFuse.search(`^${e}`).map((search) => search.item);
+
+      setLeadDataByFilter([...result]);
+      setdisplayLeadDetails([...result]);
+    } else {
+      setLeadDataByFilter(
+        allDataFromStatus.length ? allDataFromStatus : storeAllData
+      );
+      setdisplayLeadDetails(
+        allDataFromStatus.length ? allDataFromStatus : storeAllData
+      );
+    }
+    paginate(1);
+    console.log(e, `allDataFromStatus`);
+  };
+
+  const clearFilter = () => {
+    setStatusFilter(null)
+    setStatus("")
+    setUserSearch(null);
+    // setDateFilters({});
+    setDateFilters(
+      {
+        from: DEFAULT_DATE_RANGE[0].unix(),
+        to: DEFAULT_DATE_RANGE[1].unix(),
+      }
+    )
+    setSelectedDateRanges(
+      DEFAULT_DATE_RANGE
+    );
   }
 
   const addStatusFilter = (e: any) => {
@@ -92,19 +348,16 @@ function LeadsDashboard(medexUid: any) {
       setStatusFilter(null);
     }
   };
+
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log("onDatechange.........");
-    console.log({ dates });
     setSelectedDateRanges(dates);
     // remove filter and close calendar if there were no dates selected
     if (!dates) {
-      console.log("Daterange filter removed");
       setOpenCalendar(false);
       setDateFilters({});
     }
   };
   const onDaterangeCancel = () => {
-    console.log("Api last used date ranges:", dateFilters);
     setOpenCalendar(false);
     // setting api last used date ranges in calendar UI accordingly
     if (!dateFilters.from || !dateFilters.to) {
@@ -133,6 +386,28 @@ function LeadsDashboard(medexUid: any) {
     }
     setOpenCalendar(false);
   };
+
+  useEffect(() => {
+    if (leadStatus) {
+      getData(fromDateFilter, toDateFilter);
+    }
+  }, [leadStatus, patientName]);
+
+
+  useEffect(() => {
+    if (
+      dateFilters && loggedInUser?.facilites?.facilityId
+        ? loggedInUser?.facilites?.facilityId
+        : loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    ) {
+      getData(dateFilters?.from, dateFilters?.to);
+    }
+  }, [
+    loggedInUser?.facilites?.facilityId
+      ? loggedInUser?.facilites?.facilityId
+      : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    dateFilters,
+  ]);
 
   useEffect(() => {
     list(Constants.FIRSTPAGE);
@@ -215,24 +490,86 @@ function LeadsDashboard(medexUid: any) {
       });
     // setLeadList(res?.data?.leads)
   };
-  const modalShow = (res:any) => {
+  const modalShow = (res: any) => {
     setViewLead(res);
     setShowModal(true);
   };
-  console.log(viewLead,`resres`)
+  console.log(viewLead, `resres`)
   useEffect(() => {
     list();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
+  const filterOrderByStatus = (e: any) => {
+    setLeadStatus(e.target.value);
+
+    let tempOrdersArray = [];
+    console.log(
+      patientName.length,
+      patientName,
+      "patient name in status check"
+    );
+    if (patientName.length) {
+      tempOrdersArray = leadDataByFilter;
+    } else {
+      tempOrdersArray = storeAllData;
+    }
+    console.log(
+      tempOrdersArray,
+      leadDataByFilter,
+      storeAllData,
+      "all 3 arrays"
+    );
+
+    if (e.target.value !== "none") {
+      let tempData = tempOrdersArray.filter(
+        (leads: any) => leads?.status === e.target.value
+      );
+      console.log(tempData, "status data from temp data");
+      // setLeadDataByFilter(tempData);
+      setdisplayLeadDetails(tempData);
+      setAllDataFromStatus(tempData);
+    }
+    paginate(1);
+  };
+
+
+  const paginationOrder = (e: any) => {
+    let val = e.target.value;
+    setPostPerPage(val);
+  };
+
+  const paginate = (pageNumber: number) => {
+    setCurrentPage(pageNumber),
+      setDisablePrevious(false),
+      setDisableNext(false),
+      pageNumber * postPerPage >= totalLeadcount
+        ? setDisableNext(true)
+        : setDisableNext(false),
+      pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
+    //leadDataByFilter.length
+  };
+
+  const showTrackApprovalsSlider = async (event: any) => {
+    console.log("lead id", event)
+    const getApprovalsList = await await leadsService
+      .getlead(event?.leadId)
+      .then((res) => {
+        // setApprovalListOrders(res?.data?.approvalList?.changeLog);
+      });
+    setShowApprovalsSlider(true);
+  };
+
+
   return (
     <>
-      <div className="overflow-hidden">
-        <div className="p-2 bg-surface">
-          <div className="flex ml-2 mb-2">
+      <div className="w-full h-screen">
+        <div className="p-4 pt-8 bg-surface pb-4">
+          <div className="flex">
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
               <label className="block text-gray-700 text-sm font-bold mb-2">
                 Filter By Date
               </label>
+
               <RangePicker
                 className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                 ranges={{
@@ -277,149 +614,71 @@ function LeadsDashboard(medexUid: any) {
                 }}
               />
             </div>
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
-              <label className="block text-gray-700 text-sm font-bold mb-2 pl-2">
+
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+              <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                 Filter By Status
               </label>
               <select
-                onChange={addStatusFilter}
-                className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                onChange={(e) => filterOrderByStatus(e)}
+                className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                value={leadStatus}
               >
                 {" "}
-                <option value={LeadStatus.DEFAULT}>Filter By Status</option>
-                <option value={LeadStatus.CREATED}>Created</option>
-                <option value={LeadStatus.CONVERTED}>Converted</option>
+                <option value="none">Select All</option>
+                <option value="CREATED">CREATED</option>
+                <option value="CONVERTED">CONVERTED</option>
+
               </select>
             </div>
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
-              <button className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7">
+
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+              <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                Filter By Customer
+              </label>
+              <input
+                placeholder="UHID/Bill No/Visit Id/Mobile No/Patient Name"
+                value={patientName}
+                className="max-w-sm w-80 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                onChange={(e) => filterOrderByName(e.target.value)}
+                type="text"
+              />
+            </div>
+
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
+              {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
+              <button
+                onClick={clearFilter}
+                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+              >
                 Reset Filters
               </button>
             </div>
           </div>
         </div>
-        <div className="flex justify-between">
-          <p className="text-md text-gray-700 lg:ml-4 mr-3 pt-2 pl-2">
-            Showing{" "}
-            <span className="font-medium">
-              {leads == 0
-                ? 0
-                : (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
-            </span>{" "}
-            to{" "}
-            <span className="font-medium">
-              {count.current * Constants.ITEMS_PER_PAGE > leads
-                ? leads
-                : count.current * Constants.ITEMS_PER_PAGE}
-            </span>{" "}
-            of <span className="font-medium">{leads}</span> results
-          </p>
-          <div className="flex items-center" aria-label="Pagination">
-            <div className="flex-1 flex justify-between sm:justify-end lg:mr-2">
-              <button
-                disabled={count.current == 1 ? true : false}
-                className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                  count.current == 1
-                    ? "text-gray-400"
-                    : "hover:bg-gray-100 text-gray-700"
-                }`}
-                onClick={() => listOrders(Constants.FIRSTPAGE)}
-              >
-                First Page
-              </button>
-              <button
-                disabled={count.current == 1 ? true : false}
-                className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                  count.current == 1
-                    ? "text-gray-400"
-                    : "hover:bg-gray-100 text-gray-700"
-                }`}
-                onClick={() => listOrders(Constants.PREVIOUSPAGE)}
-                title="Previous"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
-              <button
-                disabled={
-                  leads == 0 ||
-                  count.current ==
-                    (leads % Constants.ITEMS_PER_PAGE == 0
-                      ? Math.floor(leads / Constants.ITEMS_PER_PAGE)
-                      : Math.floor(leads / Constants.ITEMS_PER_PAGE) + 1)
-                    ? true
-                    : false
-                }
-                className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                  leads == 0 ||
-                  count.current ==
-                    (leads % Constants.ITEMS_PER_PAGE == 0
-                      ? Math.floor(leads / Constants.ITEMS_PER_PAGE)
-                      : Math.floor(leads / Constants.ITEMS_PER_PAGE) + 1)
-                    ? "text-gray-400"
-                    : "hover:bg-gray-100 text-gray-700"
-                }`}
-                onClick={() => listOrders(Constants.NEXTPAGE)}
-                title="Next"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
-              <button
-                disabled={
-                  leads == 0 ||
-                  count.current ==
-                    (leads % Constants.ITEMS_PER_PAGE == 0
-                      ? Math.floor(leads / Constants.ITEMS_PER_PAGE)
-                      : Math.floor(leads / Constants.ITEMS_PER_PAGE) + 1)
-                    ? true
-                    : false
-                }
-                className={`inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                  leads == 0 ||
-                  count.current ==
-                    (leads % Constants.ITEMS_PER_PAGE == 0
-                      ? Math.floor(leads / Constants.ITEMS_PER_PAGE)
-                      : Math.floor(leads / Constants.ITEMS_PER_PAGE) + 1)
-                    ? "text-gray-400"
-                    : "hover:bg-gray-100 text-gray-700"
-                }`}
-                onClick={() => listOrders(Constants.LASTPAGE)}
-              >
-                Last Page
-              </button>
-            </div>
+
+        <div className="mt-3 relative">
+          <div className="items-end ">
+            <Pagination
+              postPerPage={postPerPage}
+              totalPosts={displayLeadDetails.length}
+              paginate={paginate}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              disablePrevious={disablePrevious}
+              setDisablePrevious={setDisablePrevious}
+              disableNext={disableNext}
+              setDisableNext={setDisableNext}
+            />
           </div>
         </div>
         <div className="px-2 py-5 sm:px-3 -mt-4">
           <div
-            className="-my-2 -mx-3 overflow-x-auto scrollbar-hide"
-            style={{ maxHeight: "800px" }}
-          >
+            className="-my-2 -mx-3 overflow-y-auto scrollbar-hide">
             <div className="inline-block min-w-full py-2 align-middle md:px-1">
-              <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-background">
+              <div className="lg:h-[42rem] overflow-y-scroll">
+                <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll">
+                  <thead className="w-full bg-gray-100">
                     <tr>
                       <th
                         scope="col"
@@ -455,12 +714,12 @@ function LeadsDashboard(medexUid: any) {
                       >
                         Prescribed Doctor
                       </th>
-                       <th
+                      <th
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Department
-                      </th> 
+                      </th>
                       <th
                         scope="col"
                         className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -505,12 +764,19 @@ function LeadsDashboard(medexUid: any) {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200 bg-white">
-                    {leadList?.length > 0 ? (
+                    {loading && (
+                      <tr>
+                        <td>
+                          <Loader />
+                        </td>
+                      </tr>
+                    )}
+                    {
+                      leadList?.length > 0 &&
                       leadList?.map((res: any, idx: any) => (
                         <tr key={idx}>
                           <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {console.log("leads details", res)}
-                            {idx + 1}
+                            {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.customerInfo?.fullName}
@@ -526,12 +792,12 @@ function LeadsDashboard(medexUid: any) {
                               ? res?.careProviderInfo?.fullName
                               : "Not Available"}
                           </td>
-                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.Departmnet ? res?.Department : "Not Available"}
-                          </td> 
+                          </td>
                           <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {moment(res?.preferedTime * 1000).format(
-                              "HH:MM DD MM YYYY"
+                              "HH:MM DD-MMM-YYYY"
                             )}
                           </td>
                           {/* <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -653,10 +919,7 @@ function LeadsDashboard(medexUid: any) {
                             </td>
                           )}
                         </tr>
-                      ))
-                    ) : (
-                      <td className="text-center py-4 ">No Data Found</td>
-                    )}
+                      ))}
                   </tbody>
                 </table>
               </div>
@@ -675,9 +938,9 @@ function LeadsDashboard(medexUid: any) {
             <PatientInfo patientDetails={viewLead} />
             <div>
               <div
-             
+
               >
-               
+
                 <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4 -mt-4">
                   <div className="text-start text-sm font-medium text-gray-500">
                     Facility Name:
@@ -691,8 +954,8 @@ function LeadsDashboard(medexUid: any) {
                   <div className="text-sm text-gray-900">
                     {viewLead?.preferedTime
                       ? moment(viewLead?.preferedTime * 1000).format(
-                          "h:mm A MMMM Do, YYYY "
-                        )
+                        "h:mm A MMMM Do, YYYY "
+                      )
                       : ""}
                   </div>
                 </div>
