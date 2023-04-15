@@ -14,10 +14,12 @@ const GenericDocumentsUpload = ({
   setApiSchemaData,
   genericDocs,
   setGenericDocs,
+  updateOrderInfo
 }: any) => {
 
   const [showDocuments, setShowDocuments] = useState(false);
   const [loading, setLoading] = useState(false);
+ 
   //   const loggedInUserPreferences: any = useAppSelector(
   //     (state: any) => state.preferences
   //   );
@@ -61,16 +63,19 @@ const GenericDocumentsUpload = ({
     setLoading(true);
     console.log(uploadedFile, `uploadedFile123`);
     let newBlobUrl = genericDocs?.filter(
-      (value: any) => value.url !== uploadedFile.url
+      (value: any) => value?.url !== uploadedFile?.url
     );
     console.log(newBlobUrl, `newBlobUrl`);
     setGenericDocs(newBlobUrl);
     setLoading(false);
-    // apiData.supportedDocuments = newBlobUrl;
-  }; XSLTProcessor
+    ApiData.genericDocumentsUpload = newBlobUrl;
+    console.log(ApiData, 'newBlobUrl');
+  };
+  // XSLTProcessor
 
   return (
-    <div className="space-y-3 py-1">
+    <>
+      <div className="space-y-3 py-1">
       <div
         className="mt-2 p-2 w-full ml-2"
         onMouseEnter={() => setShowDocuments(true)}
@@ -160,6 +165,8 @@ const GenericDocumentsUpload = ({
         ) : null}
       </div>
     </div>
+    </>
+    
   );
 };
 export default GenericDocumentsUpload;
