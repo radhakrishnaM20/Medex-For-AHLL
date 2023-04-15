@@ -322,12 +322,15 @@ const underscoreWordBreak = (e : any) => {
   }
 
 
-  const classNameForPrint = "text-center text-xs font-serif";
-  const classNameForDownload = "text-left pr-10 text-xs font-serif";
+  const classNameForPrintWithMoreLineItems = "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-56 print:overflow-y:visible !important"
+   const classNameForPrintWithMediumLineItems = "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-44 print:overflow-y:visible !important"
+   const classNameForPrintWithLessLineItems = "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-24 print:overflow-y:visible !important"
 
   return (
     <>
-      <div className="m-2 pl-3 bg-white">
+      <div className= {
+        (creditNote?.lineItems?.length + ordersData?.lineItems?.length) >= 25 ? classNameForPrintWithMoreLineItems : ((creditNote?.lineItems?.length + ordersData?.lineItems?.length) >= 20 ? classNameForPrintWithMediumLineItems :classNameForPrintWithLessLineItems)
+      }>
         <div className="flex justify-between">
           <img
             className="h-24 lg:-ml-16"
@@ -782,7 +785,7 @@ const underscoreWordBreak = (e : any) => {
             {" "}
           </div>
           <Markup
-            className="text-[10px] px-2"
+            className="text-[9px] px-2"
             content={footerContentPref?.preferenceInfo?.footer}
           />
         </div>

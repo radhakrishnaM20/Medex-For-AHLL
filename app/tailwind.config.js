@@ -54,6 +54,9 @@ module.exports = {
         onSecondary: colors.black,
         onSurface: themePrimary["900"],
       },
+      screens: {
+        'print': { 'raw': 'print' },
+    }
     },
   },
   variants: {

@@ -376,9 +376,17 @@ console.log(item, "ncjdcbcbbsu")
 return item
 }
 
+const classNameForPrintWithMoreLineItems = "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-52 print:overflow-y:visible !important"
+   const classNameForPrintWithMediumLineItems = "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-44 print:overflow-y:visible !important"
+   const classNameForPrintWithLessLineItems = "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-32 print:overflow-y:visible !important"
+   const classNameForPrintWithMoreLessLineItems = "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-24 print:overflow-y:visible !important"
+
+
   return (
     <>
-      <div className=" pl-3 pr-3 bg-onPrimary">
+       <div className= {
+        (invoiceData?.lineItems?.length + invoiceData?.payments?.length) >= 25 ? classNameForPrintWithMoreLineItems : ((invoiceData?.lineItems?.length + invoiceData?.payments?.length) >= 20 ? classNameForPrintWithMediumLineItems :((invoiceData?.lineItems?.length + invoiceData?.payments?.length)>= 15 ? classNameForPrintWithLessLineItems : classNameForPrintWithMoreLessLineItems))
+      }>
         <div className="flex justify-between">
           <img
             className="h-20 "
@@ -388,7 +396,7 @@ return item
             className="w-64 h-20 "
             src={headerPref?.preferenceInfo?.rightHeaderLogo}
           />
-        </div>
+        </div>  
         <div className="border border-gray-900"></div>
         <div className="flex flex-col">
           <div className="flex-col p-0">
