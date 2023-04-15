@@ -89,7 +89,11 @@ const InvoiceAfterCheckout = ({
   };
 
   const PrintFun = () => {
-    window.print();
+    let printContents : any= document.getElementById("data")?.innerHTML;
+      let originalContents = document.body.innerHTML;
+      document.body.innerHTML = printContents;
+      window.print();
+      document.body.innerHTML = originalContents;
   };
 
   useEffect(() => {
@@ -328,13 +332,8 @@ const InvoiceAfterCheckout = ({
   return (
     <>
       <div
-        className={
-          (invoiceData?.lineItems?.length + invoiceData?.payments?.length) >= 20
-            ? classNameForPrintWithMoreLineItems
-            : (invoiceData?.lineItems?.length + invoiceData?.payments?.length) >= 15
-            ? classNameForPrintWithMediumLineItems
-            : classNameForPrintWithLessLineItems
-        }
+      id="data"
+        className="m-2 pl-3 bg-white"
       >
         <div>
           <button onClick={() => routeBack()}>

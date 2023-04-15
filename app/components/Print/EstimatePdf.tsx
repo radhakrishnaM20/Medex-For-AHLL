@@ -11,6 +11,7 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
 import { MedexOrderType } from "../../models/MedexOrder";
+import styles from "../../styles/DownloadPopup.module.css";
 
 const EstimatePdf = ({
   downloadEstimate,
@@ -65,7 +66,7 @@ const EstimatePdf = ({
       };
       data();
     }
-  }
+  };
 
   const HeaderFun = async () => {
     await iamService
@@ -77,7 +78,7 @@ const EstimatePdf = ({
       .catch((err) => {
         console.log(err);
       });
-  }
+  };
 
   const FooterFun = async () => {
     await iamService
@@ -89,17 +90,19 @@ const EstimatePdf = ({
       .catch((err) => {
         console.log(err);
       });
-  }
+  };
 
   const PrintFun = () => {
-    if(router.query.authToken){
+    if (router.query.authToken) {
+      let printContents : any= document.getElementById("data")?.innerHTML;
+      let originalContents = document.body.innerHTML;
+      document.body.innerHTML = printContents;
       window.print();
+      document.body.innerHTML = originalContents;
     }
-  }
-    
+  };
 
   useEffect(() => {
-    
     EstimatePdfData();
     HeaderFun();
     FooterFun();
@@ -130,7 +133,7 @@ const EstimatePdf = ({
       })
       .catch((err) => console.log(err.message));
   };
-console.log(estimateData,`estimateData`)
+  console.log(estimateData, `estimateData`);
   var a = [
     "",
     "One ",
@@ -199,7 +202,6 @@ console.log(estimateData,`estimateData`)
   }
   console.log(estimateData, "thisistheestimatedta");
 
-
   const getAgeFromEpoch = (dob: any) => {
     let monthAge: any;
 
@@ -234,11 +236,11 @@ console.log(estimateData,`estimateData`)
         }
       }
       let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
-        monthAge == -1 ? 11 : monthAge 
+        monthAge == -1 ? 11 : monthAge
       }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
-  }
+  };
 
   if (estimateData?.payments) {
     localTotalPaidAmount = estimateData?.payments?.reduce(
@@ -253,31 +255,19 @@ console.log(estimateData,`estimateData`)
     );
   }
 
-  function isFloat(n : any){
+  function isFloat(n: any) {
     return Number(n) === n && n % 1 !== 0;
-}
-
-const underscoreWordBreak = (e : any) => {
-  let item = e.replaceAll("_"," ");
-  console.log(item, "ncjdcbcbbsu")
-  return item
   }
 
-  //  className={
-                      //   router.query.authToken
-                      //     ? classNameForPrint
-                      //     : classNameForDownload
-                      // }
-
-   const classNameForPrintWithMoreLineItems = "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-48 print:overflow-y:visible !important"
-   const classNameForPrintWithMediumLineItems = "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-40 print:overflow-y:visible !important"
-   const classNameForPrintWithLessLineItems = "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-24 print:overflow-y:visible !important"
+  const underscoreWordBreak = (e: any) => {
+    let item = e.replaceAll("_", " ");
+    console.log(item, "ncjdcbcbbsu");
+    return item;
+  };
 
   return (
     <>
-      <div className= {
-        (estimateData?.lineItems?.length + estimateData?.payments?.length) >= 25 ? classNameForPrintWithMoreLineItems : ((estimateData?.lineItems?.length + estimateData?.payments?.length) >= 20 ? classNameForPrintWithMediumLineItems :classNameForPrintWithLessLineItems)
-      }>
+      <div id="data" className="m-2 pl-3 bg-white ">
         <div className="flex justify-between">
           <img
             className="h-20"
@@ -330,7 +320,14 @@ const underscoreWordBreak = (e : any) => {
                     : "--"}
                 </div>
                 <div className="text-xs font-serif">
-                  {getAgeFromEpoch(dateNew(estimateData?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(estimateData?.customerInfo?.dobInEpoch)) : "--"} /{" "}
+                  {getAgeFromEpoch(
+                    dateNew(estimateData?.customerInfo?.dobInEpoch)
+                  )
+                    ? getAgeFromEpoch(
+                        dateNew(estimateData?.customerInfo?.dobInEpoch)
+                      )
+                    : "--"}{" "}
+                  /{" "}
                   {estimateData?.customerInfo?.gender
                     ? estimateData?.customerInfo?.gender
                     : "--"}{" "}
@@ -358,14 +355,16 @@ const underscoreWordBreak = (e : any) => {
                 <div className="font-semibold text-xs font-serif">
                   Emp No/Auth Code
                 </div>
-                <div className="font-semibold text-xs font-serif">Prescribed Doctor</div>  
+                <div className="font-semibold text-xs font-serif">
+                  Prescribed Doctor
+                </div>
               </div>
               <div>
                 <div className="font-serif text-xs">:</div>
                 <div className="font-serif text-xs">:</div>
-                <div  className="font-serif text-xs">:</div>
-                <div  className="font-serif text-xs">:</div>
-                <div  className="font-serif text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
+                <div className="font-serif text-xs">:</div>
               </div>
               <div>
                 <div className="text-xs font-serif">
@@ -419,25 +418,27 @@ const underscoreWordBreak = (e : any) => {
                     Qty
                   </th>
                   {estimateData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                  <th className="pl-2 text-right font-semibold text-xs font-serif">
-                    Discount Amt
-                  </th>
+                  MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                    <th className="pl-2 text-right font-semibold text-xs font-serif">
+                      Discount Amt
+                    </th>
                   )}
                   {estimateData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                      <th
-                        scope="col"
-                        className="pl-2 text-right font-semibold text-xs font-serif"
-                      >
-                        Sponsored Amt (%)
-                      </th>
-                    ) : null}
+                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                    <th
+                      scope="col"
+                      className="pl-2 text-right font-semibold text-xs font-serif"
+                    >
+                      Sponsored Amt (%)
+                    </th>
+                  ) : null}
                   <th className="pl-2 text-right font-semibold text-xs font-serif">
-                  Gross Value
+                    Gross Value
                   </th>
-                  
-                  <th className="pl-2 text-right font-semibold text-xs font-serif">Tax</th>
+
+                  <th className="pl-2 text-right font-semibold text-xs font-serif">
+                    Tax
+                  </th>
                   <th className=" pl-2 text-right font-semibold text-xs font-serif">
                     Net Value
                   </th>
@@ -447,58 +448,108 @@ const underscoreWordBreak = (e : any) => {
                 {estimateData?.lineItems?.map((item: any, index: number) => (
                   <tr key={index}>
                     <td className=" text-xs font-serif text-center">
-                      {(index + 1)}
+                      {index + 1}
                     </td>
                     <td className="pl-2 text-xs text-center break-words font-serif">
-                    {item?.itemDescription === "Registration"
+                      {item?.itemDescription === "Registration"
                         ? "Registration"
-                        : item?.departmentInfo?.departmentName || item?.careProviderInfo?.specialityInfo?.specialityName ||  item?.inclusions?.[0]?.departmentInfo?.departmentName || "--"}
+                        : item?.departmentInfo?.departmentName ||
+                          item?.careProviderInfo?.specialityInfo
+                            ?.specialityName ||
+                          item?.inclusions?.[0]?.departmentInfo
+                            ?.departmentName ||
+                          "--"}
                     </td>
                     <td className="break-words pl-2 text-xs text-center font-serif">
-                      {item?.itemName ? underscoreWordBreak(item?.itemName) : "--"}
+                      {item?.itemName
+                        ? underscoreWordBreak(item?.itemName)
+                        : "--"}
                     </td>
                     <td className="text-center pl-2 flex-start pt-3 text-xs font-serif">
                       {item?.group?.sacNumber ? item?.group?.sacNumber : "--"}
                     </td>
                     <td className="pt-3 pl-2 text-right text-xs font-serif">
-                      {isFloat(Number(item?.unitPrice)) ? (item?.unitPrice).toFixed(2) : (item?.unitPrice) + ".00" || "0.00"}
+                      {isFloat(Number(item?.unitPrice))
+                        ? (item?.unitPrice).toFixed(2)
+                        : item?.unitPrice + ".00" || "0.00"}
                     </td>
                     <td className="pt-3 pl-2 text-right text-xs font-serif">
                       {item?.quantity ? item?.quantity : "--"}
                     </td>
-                  
+
                     {estimateData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? null :(
-                    <td className="text-right pl-2 pt-3 text-xs font-serif">
-                        {isFloat(Number(item?.price - item?.priceAfterDiscount)) ? (item?.price - item?.priceAfterDiscount).toFixed(2) : ((item?.price - item?.priceAfterDiscount) > 0 ?  (item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
-                    </td>
-                      )}
+                    MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                      <td className="text-right pl-2 pt-3 text-xs font-serif">
+                        {isFloat(Number(item?.price - item?.priceAfterDiscount))
+                          ? (item?.price - item?.priceAfterDiscount).toFixed(2)
+                          : item?.price - item?.priceAfterDiscount > 0
+                          ? item?.price - item?.priceAfterDiscount + ".00"
+                          : "0.00"}
+                      </td>
+                    )}
                     {estimateData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <td className="text-right pl-2  pt-3 text-xs font-serif">
-                        {isFloat(item?.sponsorshipAmount) ? (item?.sponsorshipAmount).toFixed(2) : (item?.sponsorshipAmount) + ".00" || "0.00"}<span>({item?.sponsorshipInfo?.sponsorship}%)</span>
-                        </td> 
-                      ): null
-                      }
-                      { <td className=" pt-3 pl-2 text-right text-xs font-serif">
-                               {isFloat((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price))
-                                 ? ((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price)).toFixed(2)
-                                 : ((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price)) +".00" ||  "0.00"}
-                         </td>}
-                     
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                      <td className="text-right pl-2  pt-3 text-xs font-serif">
+                        {isFloat(item?.sponsorshipAmount)
+                          ? (item?.sponsorshipAmount).toFixed(2)
+                          : item?.sponsorshipAmount + ".00" || "0.00"}
+                        <span>({item?.sponsorshipInfo?.sponsorship}%)</span>
+                      </td>
+                    ) : null}
+                    {
+                      <td className=" pt-3 pl-2 text-right text-xs font-serif">
+                        {isFloat(
+                          item?.unitPrice * item?.quantity -
+                            (item?.priceAfterDiscount
+                              ? item?.price - item?.priceAfterDiscount
+                              : item?.price - item?.price)
+                        )
+                          ? (
+                              item?.unitPrice * item?.quantity -
+                              (item?.priceAfterDiscount
+                                ? item?.price - item?.priceAfterDiscount
+                                : item?.price - item?.price)
+                            ).toFixed(2)
+                          : item?.unitPrice * item?.quantity -
+                              (item?.priceAfterDiscount
+                                ? item?.price - item?.priceAfterDiscount
+                                : item?.price - item?.price) +
+                              ".00" || "0.00"}
+                      </td>
+                    }
+
                     <td className="text-right pl-2 pt-3 text-xs font-serif">
-                    {isFloat (item?.taxAfterDiscount  ? item?.taxAfterDiscount : item?.taxAmount)
-                        ? (item?.taxAfterDiscount ? item?.taxAfterDiscount : item?.taxAmount).toFixed(2)
-                        : Number(item?.taxAfterDiscount ? item?.taxAfterDiscount : item?.taxAmount) + ".00" || "0.00"}
+                      {isFloat(
+                        item?.taxAfterDiscount
+                          ? item?.taxAfterDiscount
+                          : item?.taxAmount
+                      )
+                        ? (item?.taxAfterDiscount
+                            ? item?.taxAfterDiscount
+                            : item?.taxAmount
+                          ).toFixed(2)
+                        : Number(
+                            item?.taxAfterDiscount
+                              ? item?.taxAfterDiscount
+                              : item?.taxAmount
+                          ) + ".00" || "0.00"}
                     </td>
                     <td className="pt-3 text-right pl-2 break-words text-xs font-serif">
-                    {/* {isFloat(item?.totalAfterDiscount) || isFloat(item?.netValue)
+                      {/* {isFloat(item?.totalAfterDiscount) || isFloat(item?.netValue)
                         ? ((item.totalAfterDiscount) ||  (item?.netValue)).toFixed(2) 
                         : ((item.totalAfterDiscount) || (item?.netValue)) + ".00" || "0.00"} */}
-                        {isFloat((item?.totalAfterDiscount)> 0 ? item?.totalAfterDiscount : item?.netValue) ?
-                          (((item?.totalAfterDiscount)> 0 ? item?.totalAfterDiscount : item?.netValue)).toFixed(2) :
-                          ((item?.totalAfterDiscount)> 0 ? item?.totalAfterDiscount : item?.netValue) + ".00" || "0.00"
-                      }
+                      {isFloat(
+                        item?.totalAfterDiscount > 0
+                          ? item?.totalAfterDiscount
+                          : item?.netValue
+                      )
+                        ? (item?.totalAfterDiscount > 0
+                            ? item?.totalAfterDiscount
+                            : item?.netValue
+                          ).toFixed(2)
+                        : (item?.totalAfterDiscount > 0
+                            ? item?.totalAfterDiscount
+                            : item?.netValue) + ".00" || "0.00"}
                     </td>
                   </tr>
                 ))}
@@ -524,13 +575,11 @@ const underscoreWordBreak = (e : any) => {
                 </div>
                 {estimateData?.payments?.map((item: any, index: number) => (
                   <div key={index} className="flex mt-2">
-                    <div className=" font-serif ml-6 text-xs">
-                      {index + 1}
-                    </div>
+                    <div className=" font-serif ml-6 text-xs">{index + 1}</div>
                     <div className=" text-right w-20 justify-end  font-serif text-xs">
                       {isFloat(item?.paymentAmount / 100)
-                        ? ( item?.paymentAmount / 100).toFixed(2)
-                        : (item?.paymentAmount / 100)+ ".00" || "0.00"}
+                        ? (item?.paymentAmount / 100).toFixed(2)
+                        : item?.paymentAmount / 100 + ".00" || "0.00"}
                     </div>
                     <div className=" font-serif pl-16 break-words  w-56 text-xs">
                       {item?.paymentMethod ? item?.paymentMethod : "--"}
@@ -543,108 +592,150 @@ const underscoreWordBreak = (e : any) => {
               </div>
               <div className="flex m-2">
                 <div className="flex">
-                <div className="">
-                  <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
-                    Total Amount
+                  <div className="">
+                    <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
+                      Total Amount
+                    </div>
+                    <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
+                      Total After Discount
+                    </div>
+                    <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
+                      Amount Paid
+                    </div>
+                    <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
+                      Amount Due
+                    </div>
                   </div>
-                  <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
-                  Total After Discount
+                  <div className="ml-2">
+                    <div className="text-xs font-serif  text-gray-800 font-serif">
+                      :
+                    </div>
+                    <div className="text-xs font-serif  text-gray-800 font-serif">
+                      :
+                    </div>
+                    <div className="text-xs font-serif  text-gray-800 font-serif">
+                      :
+                    </div>
+                    <div className="text-xs font-serif  text-gray-800 font-serif">
+                      :
+                    </div>
                   </div>
-                  <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
-                    Amount Paid
+                  <div className="">
+                    <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                      {isFloat(estimateData?.totalAmount)
+                        ? (estimateData?.totalAmount).toFixed(2)
+                        : estimateData?.totalAmount + ".00" || "0.00"}
+                    </div>
+                    <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                      {isFloat(estimateData?.totalAfterDiscount)
+                        ? (estimateData?.totalAfterDiscount).toFixed(2)
+                        : estimateData?.totalAfterDiscount + ".00" || "0.00"}
+                    </div>
+                    <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                      {isFloat(localTotalPaidAmount)
+                        ? localTotalPaidAmount.toFixed(2)
+                        : localTotalPaidAmount + ".00" || "0.00"}
+                    </div>
+                    <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                      {isFloat(
+                        estimateData?.totalAfterDiscount - localTotalPaidAmount
+                          ? estimateData?.totalAfterDiscount -
+                              localTotalPaidAmount
+                          : estimateData?.customerToPay
+                      )
+                        ? (estimateData?.totalAfterDiscount -
+                          localTotalPaidAmount
+                            ? estimateData?.totalAfterDiscount -
+                              localTotalPaidAmount
+                            : estimateData?.customerToPay
+                          ).toFixed(2)
+                        : (estimateData?.totalAfterDiscount -
+                          localTotalPaidAmount
+                            ? estimateData?.totalAfterDiscount -
+                              localTotalPaidAmount
+                            : estimateData?.customerToPay) + ".00" || "0.00"}
+                    </div>
                   </div>
-                  <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
-                    Amount Due
-                  </div>
-                </div>
-                <div className="ml-2">
-                  <div className="text-xs font-serif  text-gray-800 font-serif">
-                    :
-                  </div>
-                  <div className="text-xs font-serif  text-gray-800 font-serif">
-                    :
-                  </div>
-                  <div className="text-xs font-serif  text-gray-800 font-serif">
-                    :
-                  </div>
-                  <div className="text-xs font-serif  text-gray-800 font-serif">
-                    :
-                  </div>
-                </div>
-                <div className="">
-                  <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                    {isFloat(estimateData?.totalAmount)
-                      ? (estimateData?.totalAmount).toFixed(2)
-                      :(estimateData?.totalAmount)+".00" || "0.00"}
-                  </div>
-                  <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                    {isFloat(estimateData?.totalAfterDiscount) ? (estimateData?.totalAfterDiscount).toFixed(2) : (estimateData?.totalAfterDiscount)+ ".00" || "0.00"}
-                  </div>
-                  <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                    {isFloat(localTotalPaidAmount) ? (localTotalPaidAmount).toFixed(2) :(localTotalPaidAmount)+".00"|| "0.00"}
-                  </div>
-                  <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                      {isFloat((estimateData?.totalAfterDiscount - localTotalPaidAmount) ? (estimateData?.totalAfterDiscount - localTotalPaidAmount) : (estimateData?.customerToPay))
-                    ? ((estimateData?.totalAfterDiscount - localTotalPaidAmount) ? (estimateData?.totalAfterDiscount - localTotalPaidAmount) : (estimateData?.customerToPay)).toFixed(2)
-                    : ((estimateData?.totalAfterDiscount - localTotalPaidAmount) ? (estimateData?.totalAfterDiscount - localTotalPaidAmount) : (estimateData?.customerToPay)) + ".00" ||  "0.00"}
-                  </div>
-                </div>
                 </div>
               </div>
             </div>
           ) : (
             <div className="flex justify-end m-3">
               <div className="flex">
-              <div className="ml-1">
-                <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
-                  Total Amount
+                <div className="ml-1">
+                  <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
+                    Total Amount
+                  </div>
+                  {estimateData?.orderType ===
+                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                    <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
+                      Corporate Due
+                    </div>
+                  ) : null}
+                  {estimateData?.orderType ===
+                  MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                    <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
+                      Total Discount
+                    </div>
+                  )}
+                  <div className="text-xs text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
+                    Amount To Pay
+                  </div>
                 </div>
-                {estimateData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
-                  Corporate Due
+                <div className="">
+                  <div className="text-xs font-serif  text-gray-800 font-serif">
+                    :
+                  </div>
+                  <div className="text-xs font-serif  text-gray-800 font-serif">
+                    :
+                  </div>
+                  <div className="text-xs font-serif  text-gray-800 font-serif">
+                    :
+                  </div>
                 </div>
-                      ): null}
-                {estimateData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                <div className="text-xs text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
-                  Total Discount
-                </div>
-                      )}
-                <div className="text-xs text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
-                  Amount To Pay
+                <div className="">
+                  <div className="text-xs text-right font-serif text-gray-600 ml-1">
+                    {isFloat(estimateData?.totalAmount)
+                      ? (estimateData?.totalAmount).toFixed(2)
+                      : estimateData?.totalAmount + ".00" || "0.00"}
+                  </div>
+                  {estimateData?.orderType ===
+                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                    <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                      {isFloat(
+                        estimateData?.totalAmount - estimateData?.customerToPay
+                      )
+                        ? Math.floor(
+                            estimateData?.totalAmount -
+                              estimateData?.customerToPay
+                          )
+                        : estimateData?.totalAmount -
+                            estimateData?.customerToPay +
+                            ".00" || "0.00"}
+                    </div>
+                  ) : null}
+                  {estimateData?.orderType ===
+                  MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                    <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                      {isFloat(
+                        estimateData?.totalAmount - estimateData?.customerToPay
+                      )
+                        ? (
+                            estimateData?.totalAmount -
+                            estimateData?.customerToPay
+                          ).toFixed(2)
+                        : estimateData?.totalAmount -
+                            estimateData?.customerToPay +
+                            ".00" || "0.00"}
+                    </div>
+                  )}
+                  <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                    {isFloat(estimateData?.customerToPay)
+                      ? (estimateData?.customerToPay).toFixed(2)
+                      : estimateData?.customerToPay + ".00" || "0.00"}
+                  </div>
                 </div>
               </div>
-              <div className="">
-                <div className="text-xs font-serif  text-gray-800 font-serif">
-                  :
-                </div>
-                <div className="text-xs font-serif  text-gray-800 font-serif">
-                  :
-                </div>
-                <div className="text-xs font-serif  text-gray-800 font-serif">
-                  :
-                </div>
-              </div>
-              <div className="">
-                <div className="text-xs text-right font-serif text-gray-600 ml-1">
-                  {isFloat(estimateData?.totalAmount) ? (estimateData?.totalAmount).toFixed(2) : (estimateData?.totalAmount) + ".00" || "0.00"}
-                </div>
-                {estimateData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <div className="text-xs text-right font-serif text-gray-600 ml-4">{isFloat(estimateData?.totalAmount - estimateData?.customerToPay) ? Math.floor(estimateData?.totalAmount - estimateData?.customerToPay) : (estimateData?.totalAmount - estimateData?.customerToPay)+ ".00" || "0.00"}</div>
-                        ):null}
-                {estimateData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                  {isFloat(estimateData?.totalAmount - estimateData?.customerToPay) ? (estimateData?.totalAmount - estimateData?.customerToPay).toFixed(2) : (estimateData?.totalAmount - estimateData?.customerToPay)+ ".00" || "0.00"}
-                </div>
-                      )}
-                <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                  {isFloat(estimateData?.customerToPay) ? (estimateData?.customerToPay).toFixed(2) : (estimateData?.customerToPay) + ".00" || "0.00"}
-                </div>
-              </div>
-            </div>
             </div>
           )}
           {loading ? (
@@ -658,12 +749,18 @@ const underscoreWordBreak = (e : any) => {
                 Amount in Rupees:
               </span>
               <span className="pl-2 text-xs font-serif">
-                {inWords(Math.round((estimateData?.totalAfterDiscount - localTotalPaidAmount) ? (estimateData?.totalAfterDiscount - localTotalPaidAmount) : (estimateData?.customerToPay)))}
+                {inWords(
+                  Math.round(
+                    estimateData?.totalAfterDiscount - localTotalPaidAmount
+                      ? estimateData?.totalAfterDiscount - localTotalPaidAmount
+                      : estimateData?.customerToPay
+                  )
+                )}
               </span>
             </div>
             <div className="text-xs">
               <span className="font-bold text-gray-800 font-serif text-xs">
-                Authorized Signature 
+                Authorized Signature
               </span>
               <span className="pl-3 text-xs font-serif">
                 (
