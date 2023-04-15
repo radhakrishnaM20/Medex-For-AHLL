@@ -31,16 +31,17 @@ const CancelRemarksDialogBox = ({
   const reasonHandler = (e: any) => {
     setReason(e.target.value);
     // setApiSchemaData(apiSchemaData);
+    if (
+      ApiData?.cancelInfo === undefined ||
+      ApiData?.cancelInfo === null
+    ) {
+    } else {
+      ApiData.cancelInfo.cancelReason = reason;
+      // apiSchemaData.closedInfo.cancelReason = reason;
+    }
   };
 
-  if (
-    ApiData?.cancelInfo === undefined ||
-    ApiData?.cancelInfo === null
-  ) {
-  } else {
-    ApiData.cancelInfo.cancelReason = reason;
-    // apiSchemaData.closedInfo.cancelReason = reason;
-  }
+  
 
   return (
     <Transition.Root show={openCancelRemarks} as={Fragment}>

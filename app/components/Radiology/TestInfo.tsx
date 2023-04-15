@@ -14,6 +14,11 @@ import {
   MedexDiagnosisStatus,
   medexDiagnosisStatusDisplayName,
 } from "../../models/MedexOrder";
+import scmService from "../../services/scm.service";
+import DailogBox from "../Billing/DailogBox";
+import radiologyService from "../../services/radiology.service";
+import { toast } from "react-toastify";
+
 // import AddDocumentModal from "./addDocumentModal";
 
 function TestInfo({
@@ -48,10 +53,23 @@ function TestInfo({
   const [imgName, setImgName] = useState("");
   const [docName, setDocName] = useState("");
 
+  const [usedFilms, setUsedFilms] = useState("");
+  const [usedFilmType, setUsedFilmType] = useState({
+    id: 0,
+    item_Name: "",
+  });
+  const [titleDataValue, setTitleDatavalue] = useState("");
+  const [open, setOpen] = useState(false);
+  const [buttonHide, setButtonHide] = useState(false);
+  const [quantityButtonHide, setQuantityButtonHide] = useState(false);
+  const [availableQuantity, setAvailableQuantity] = useState(0);
+
   console.log(
     "showDocumentDivshowDocument",
     showDocumentDiv || apiBody?.reportDocuments?.length > 0
   );
+
+  console.log(apiBody, "apiiiibodyy");
 
   const selectingTemplate = async (e: any) => {
     setTemplateModal(true);
@@ -68,6 +86,40 @@ function TestInfo({
     setLoading(false);
   };
   console.log(templateInfo, `templateInfo123`);
+
+  const selectingFilmType = async (e: any) => {
+    console.log(e.target.selectedOptions?.[0]?.innerText, `e.target.value`);
+    let filters = {};
+    filters["location_id"] =
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    let scm_item_ids: any = [];
+    scm_item_ids.push(e.target.value);
+    if (scm_item_ids.length > 0)
+      filters["item_variant_id"] = scm_item_ids.toString();
+    const getScmData = await scmService.availableQuantity(filters);
+
+    getScmData?.data?.available?.map((quantity: any) => {
+      if (
+        quantity?.item_variant_id === Number(e.target.value) &&
+        quantity?.available_quantity >= radiologyData?.requiredFilms
+      ) {
+        console.log(quantity?.available_quantity, "available quantity");
+        setAvailableQuantity(quantity?.available_quantity);
+        usedFilmType.id = e.target.value;
+        usedFilmType.item_Name = e.target.selectedOptions?.[0]?.innerText;
+        setUsedFilmType(usedFilmType);
+
+        setButtonHide(true);
+        setQuantityButtonHide(true);
+      } else {
+        setOpen(true);
+        setTitleDatavalue("Quantity not available");
+        setButtonHide(false);
+      }
+    });
+  };
+
+  console.log(usedFilmType, "usedFilmtypeee");
 
   const uploadImg = async (event: any) => {
     if (apiBody?.reportImages?.length > 0) {
@@ -183,6 +235,13 @@ function TestInfo({
     setDocName(e.target.value);
   };
 
+  const filmsUsed = (e: any) => {
+    setUsedFilms(e.target.value);
+    setQuantityButtonHide(true);
+  };
+
+  console.log(usedFilms, "usedFilms");
+
   const editPreview = () => {
     setTemplateModal(true);
     setLoading(true);
@@ -193,202 +252,445 @@ function TestInfo({
   const showDocHandler = () => {
     setShowDocumentDiv(true);
   };
+
+  const updateFilmsUsed = async () => {
+    if (usedFilms > availableQuantity) {
+      setOpen(true);
+      setTitleDatavalue("Quantity not available");
+    } else {
+      let body: any = {};
+      body = {
+        noOfFilmsUsed: usedFilms,
+        filmsType: usedFilmType,
+      };
+      let scmBody: any = {
+        order_id: radiologyData?.orderInfo?.orderId,
+        patient_id: radiologyData?.customerInfo?.appUserDisplayId,
+        location_id: radiologyData?.facilityInfo?.facilityId,
+        fulfillment_id: radiologyData?.fulfillmentId,
+        consumptions: [
+          {
+            item_variant_id: Number(usedFilmType?.id),
+            consumed_quantity: Number(usedFilms),
+          },
+        ],
+      };
+
+      console.log(radiologyData, "bodyyy11");
+      await scmService.consumeInventory(scmBody);
+      const updateStatus = await radiologyService
+        .updateFilmsByDiagnosisId(
+          radiologyData?.diagnosisId,
+          loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          body
+        )
+        .then((response: any) => {
+          console.log("next response", response);
+          toast.success(response?.data?.message);
+          // getDiagnosisItems();
+        })
+        .catch((err) => {
+          const message = `Error Updating films used`;
+          console.log(message, err);
+          toast.error(message);
+        });
+      location.reload();
+    }
+
+    // console.log(updateStatus, `postDatapostData`);
+
+    // console.log(body, "body of api");
+  };
+
   return (
-    <div className="pt-4">
-      <h1 className="font-bold px-6 py-3 text-left text-xs text-black uppercase tracking-wider">
-        Test Info
-      </h1>
-      <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12 ">
-        <div className="py-2 align-middle sm:px-6 lg:px-8">
-          <div className=" border-b border-gray-200 sm:rounded-lg shadow-lg">
-            <table className="w-full p-2 m-1 divide-gray-200">
-              <thead className="w-full bg-gray-100">
-                <tr className="">
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    S.No
-                  </th>
+    <>
+      <div>
+        <DailogBox
+          open={open}
+          setOpen={setOpen}
+          titleDataValue={titleDataValue}
+        />
+      </div>
+      <div className="pt-4">
+        <h1 className="font-bold px-6 py-3 text-left text-xs text-black uppercase tracking-wider">
+          Test Info
+        </h1>
+        <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12 ">
+          <div className="py-2 align-middle sm:px-6 lg:px-8">
+            <div className=" border-b border-gray-200 sm:rounded-lg shadow-lg">
+              <table className="w-full p-2 m-1 divide-gray-200">
+                <thead className="w-full bg-gray-100">
+                  <tr className="">
+                    <th
+                      scope="col"
+                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                    >
+                      S.No
+                    </th>
 
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Test
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Conduction Status
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-onPrimary divide-y divide-gray-200">
-                <tr>
-                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    1
-                  </td>
+                    <th
+                      scope="col"
+                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                    >
+                      Test
+                    </th>
+                    <th
+                      scope="col"
+                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                    >
+                      Conduction Status
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="bg-onPrimary divide-y divide-gray-200">
+                  <tr>
+                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      1
+                    </td>
 
-                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {radiologyData?.testName}
-                    <div className="mt-1">
-                      <a
-                        className="text-blue-500 underline cursor-pointer"
-                        onClick={() => showDocHandler()}
+                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {radiologyData?.testName}
+                      <div className="mt-1">
+                        <a
+                          className="text-blue-500 underline cursor-pointer"
+                          onClick={() => showDocHandler()}
+                        >
+                          Add Document
+                        </a>{" "}
+                        |{" "}
+                        <a
+                          className="text-blue-500 underline cursor-pointer"
+                          onClick={() => setShowImageUpload(true)}
+                        >
+                          Add Image
+                        </a>
+                      </div>
+                    </td>
+                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <select
+                        name=""
+                        id=""
+                        disabled={radiologyData?.status === "cancelled"}
+                        className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
+                        defaultValue={apiBody?.status}
+                        value={apiBody?.status}
+                        onChange={(e) => changeStatus(e.target.value)}
                       >
-                        Add Document
-                      </a>{" "}
-                      |{" "}
-                      <a
-                        className="text-blue-500 underline cursor-pointer"
-                        onClick={() => setShowImageUpload(true)}
-                      >
-                        Add Image
-                      </a>
-                    </div>
-                  </td>
-                  <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <option value={apiBody?.status} hidden>
+                          {apiBody?.status
+                            ? apiBody?.status
+                            : radiologyData?.status}
+                        </option>
+                        {conductionStatus?.map((status: any) => (
+                          <option value={status}>
+                            {medexDiagnosisStatusDisplayName(status)}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            {/* <div className="relative p-4 right-0 border-b border-gray-200"> */}
+            <div className="flex justify-between p-4 border-b border-gray-200">
+              <div className="bg-white m-2">
+                <div className="mx-auto grid  grid-cols-2 items-center gap-x-8 gap-y-10 sm:max-w-xl sm:grid-cols-6 sm:gap-x-10 lg:mx-0 lg:max-w-none lg:grid-cols-5">
+                  <div className="relative">
+                    <h5>Films Required : {radiologyData?.requiredFilms ? radiologyData?.requiredFilms : "NA"}</h5>
+                  </div>
+                  <div className="relative pr-2">
                     <select
+                      disabled={radiologyData?.status === "cancelled"}
                       name=""
                       id=""
-                      className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
-                      defaultValue={apiBody?.status}
-                      value={apiBody?.status}
-                      onChange={(e) => changeStatus(e.target.value)}
+                      className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
+                      onChange={(e) => selectingFilmType(e)}
                     >
-                      <option value={apiBody?.status} hidden>
-                        {apiBody?.status ? apiBody?.status  : radiologyData?.status }
-                        
-                      </option>
-                      {conductionStatus?.map((status: any) => (
-                        <option value={status}>
-                          {medexDiagnosisStatusDisplayName(status)}
+                      {radiologyData?.consumableFilms ? (
+                        <option
+                          disabled={
+                            radiologyData?.consumableFilms?.filmsType?.item_Name
+                          }
+                          hidden
+                        >
+                          {radiologyData?.consumableFilms?.filmsType?.item_Name}
+                        </option>
+                      ) : (
+                        <option value="Select Template" hidden>
+                          Select Film Type
+                        </option>
+                      )}
+
+                      {/* <option>Select Template </option> */}
+
+                      {radiologyData?.suggestedScmItems?.map((list: any) => (
+                        <option
+                          disabled={
+                            radiologyData?.status === "cancelled" ||
+                            radiologyData?.consumableFilms
+                          }
+                          value={list?.id}
+                        >
+                          {list?.item_name}
                         </option>
                       ))}
                     </select>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+                  </div>
+                  {availableQuantity || radiologyData?.consumableFilms ? (
+                    <div className="relative">
+                      <label
+                        htmlFor="filmsUsed"
+                        className="absolute -top-2 left-2 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                      >
+                        Films Used
+                      </label>
+                      {radiologyData?.consumableFilms ? (
+                        <input
+                          disabled={
+                            radiologyData?.status === "cancelled" ||
+                            radiologyData?.consumableFilms
+                          }
+                          type="number"
+                          name="filmsUsed"
+                          id="filmsUsed"
+                          className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                          placeholder={
+                            radiologyData?.consumableFilms?.noOfFilmsUsed
+                          }
+                          // onChange={(e) => filmsUsed(e)}
+                        />
+                      ) : (
+                        <input
+                          disabled={radiologyData?.status === "cancelled"}
+                          type="number"
+                          name="filmsUsed"
+                          id="filmsUsed"
+                          className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                          placeholder="Films Used"
+                          onChange={(e) => filmsUsed(e)}
+                        />
+                      )}
+                    </div>
+                  ) : null}
 
-          {/* <div className="relative p-4 right-0 border-b border-gray-200"> */}
-          <div className="flex justify-between p-4 border-b border-gray-200">
-            <div className="bg-white m-2">
-              <div className="mx-auto grid  grid-cols-2 items-center gap-x-8 gap-y-10 sm:max-w-xl sm:grid-cols-6 sm:gap-x-10 lg:mx-0 lg:max-w-none lg:grid-cols-5">
-                <div className="relative">
-                  <h5>Films Required : 3</h5>
-                </div>
-                <div className="relative">
-                  <label
-                    htmlFor="filmsUsed"
-                    className="absolute -top-2 left-2 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                  >
-                    Films Used
-                  </label>
-                  <input
-                    type="number"
-                    name="filmsUsed"
-                    id="filmsUsed"
-                    className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                    placeholder="Films Used"
-                  />
+                  {buttonHide && quantityButtonHide ? (
+                    <div className="relative">
+                      <button
+                        disabled={
+                          radiologyData?.status === "cancelled" ||
+                          radiologyData?.consumableFilms
+                        }
+                        type="button"
+                        onClick={updateFilmsUsed}
+                        className="float inline-flex m-4  p-4 items-center  py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                      >
+                        Save Data
+                      </button>
+                    </div>
+                  ) : null}
                 </div>
               </div>
-            </div>
 
-            <div className="flex justify-end  ">
-              {console.log(
-                apiBody?.templateInfo?.templateContent,
-                `apiBody?.templateInfo?.templateContent`
-              )}
-              {apiBody?.templateInfo?.templateContent ? (
-                <div className="px-16 mt-2 ">
-                  <button onClick={editPreview}>
-                    <a className="text-blue-500 underline cursor-pointer">
-                      {apiBody?.templateInfo?.templateName}
-                    </a>
-                  </button>
-                </div>
-              ) : null}
-            </div>
+              <div className="flex justify-end  ">
+                {console.log(
+                  apiBody?.templateInfo?.templateContent,
+                  `apiBody?.templateInfo?.templateContent`
+                )}
+                {apiBody?.templateInfo?.templateContent ? (
+                  <div className="px-16 mt-2 ">
+                    <button
+                      onClick={editPreview}
+                      disabled={radiologyData?.status === "cancelled"}
+                    >
+                      <a className="text-blue-500 underline cursor-pointer">
+                        {apiBody?.templateInfo?.templateName}
+                      </a>
+                    </button>
+                  </div>
+                ) : null}
+              </div>
 
-            <div>
-              <select
-                name=""
-                id=""
-                className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-48 dark:bg-gray-700"
-                onChange={(e) => selectingTemplate(e)}
-              >
-                <option value="Select Template" hidden>
-                  Select Template
-                </option>
-                {/* <option>Select Template </option> */}
+              <div>
+                <select
+                  disabled={radiologyData?.status === "cancelled"}
+                  name=""
+                  id=""
+                  className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-48 dark:bg-gray-700"
+                  onChange={(e) => selectingTemplate(e)}
+                >
+                  <option value="Select Template" hidden>
+                    Select Template
+                  </option>
+                  {/* <option>Select Template </option> */}
 
-                {templatesList?.templateInfo?.map((list: any) => (
-                  <option value={list?.templateId}>{list?.templateName}</option>
-                ))}
-              </select>
+                  {templatesList?.templateInfo?.map((list: any) => (
+                    <option value={list?.templateId}>
+                      {list?.templateName}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
-        </div>
 
-        {showDocumentDiv ? (
-          <div className="flex  col-span-4 relative p-4 border-b border-gray-200">
-            <div className="px-2">
-              <input
-                onChange={(e) => docNames(e)}
-                value={docName}
-                type="text"
-                name="File Name"
-                placeholder="Enter File Name"
-                className="max-w-lg ml-4 pl-2 block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
-              />
-            </div>
+          {showDocumentDiv ? (
+            <div className="flex  col-span-4 relative p-4 border-b border-gray-200">
+              <div className="px-2">
+                <input
+                  onChange={(e) => docNames(e)}
+                  value={docName}
+                  type="text"
+                  name="File Name"
+                  placeholder="Enter File Name"
+                  className="max-w-lg ml-4 pl-2 block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
+                />
+              </div>
 
-            <div className="col-span-6 sm:col-span-3 lg:ml-[5rem]">
-              {
-                <label className=" pl-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
-                  <svg
-                    className=" h-6"
-                    fill="currentColor"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
-                  >
-                    <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                  </svg>
-                  <span className="pl-2 pt-1 text-xs">Upload Documents</span>
-                  <input
-                    type="file"
-                    className="hidden"
-                    onChange={(e) => uploadDoc(e)}
-                  />
-                </label>
-              }
+              <div className="col-span-6 sm:col-span-3 lg:ml-[5rem]">
+                {
+                  <label className=" pl-1 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    <svg
+                      className=" h-6"
+                      fill="currentColor"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                    </svg>
+                    <span className="pl-2 pt-1 text-xs">Upload Documents</span>
+                    <input
+                      type="file"
+                      className="hidden"
+                      onChange={(e) => uploadDoc(e)}
+                    />
+                  </label>
+                }
 
-              <div className="sm:col-span-2 py-4">
-                {uploadedDocuments?.length > 0 ||
-                apiBody?.reportDocuments?.length > 0
-                  ? uploadedDocuments?.map((docs: any) => (
-                      <div>
-                        <div className="flex">
-                          <div className="flex py-2">
-                            <PaperClipIcon
-                              className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                              aria-hidden="true"
-                            />
-                            <a
-                              href={docs?.urselectl}
-                              className="underline text-blue-800"
-                              target="_blank"
+                <div className="sm:col-span-2 py-4">
+                  {uploadedDocuments?.length > 0 ||
+                  apiBody?.reportDocuments?.length > 0
+                    ? uploadedDocuments?.map((docs: any) => (
+                        <div>
+                          <div className="flex">
+                            <div className="flex py-2">
+                              <PaperClipIcon
+                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                aria-hidden="true"
+                              />
+                              <a
+                                href={docs?.urselectl}
+                                className="underline text-blue-800"
+                                target="_blank"
+                              >
+                                {docs?.documentName}
+                              </a>
+                            </div>
+                            <button
+                              disabled={radiologyData?.status === "cancelled"}
+                              onClick={(e) => deleteDocs(docs)}
+                              style={{
+                                pointerEvents: "initial",
+                              }}
                             >
-                              {docs?.documentName}
-                            </a>
+                              <a href="#">
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-6 w-6 fill-error"
+                                  viewBox="0 0 20 20"
+                                >
+                                  <path
+                                    fillRule="evenodd"
+                                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                    clipRule="evenodd"
+                                  />
+                                </svg>
+                              </a>
+                            </button>
                           </div>
+                        </div>
+                      ))
+                    : null}
+                </div>
+              </div>
+
+              <div>
+                <button
+                  type="button"
+                  className="bg-white rounded-md p-2 inline-flex items-center justify-center text-gray-400 hover:text-gray-500"
+                  onClick={() => setShowDocumentDiv(false)}
+                >
+                  <span className="sr-only">Close menu</span>
+                  <svg
+                    className="h-6 w-6"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M6 18L18 6M6 6l12 12"
+                    />
+                  </svg>
+                </button>{" "}
+              </div>
+            </div>
+          ) : null}
+          {showImageUpload ? (
+            <div className="flex col-span-4 relative p-4 border-b border-gray-200">
+              <div className="px-2">
+                <input
+                  onChange={(e) => imgNames(e)}
+                  type="text"
+                  name="File Name"
+                  value={imgName}
+                  placeholder="Enter File Name"
+                  className="max-w-lg ml-4 pl-2 block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
+                />
+              </div>
+              <div className="px-2 col-span-6 sm:col-span-3 lg:ml-[5rem]">
+                {
+                  <label className="pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    <svg
+                      className=" h-6"
+                      fill="currentColor"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                    </svg>
+                    <span className="pl-2 pt-1 text-xs">Upload Images</span>
+                    <input
+                      type="file"
+                      className="hidden"
+                      onChange={(e) => uploadImg(e)}
+                    />
+                  </label>
+                }
+
+                <div className="sm:col-span-2 py-4">
+                  {uploadedImage?.length > 0 ||
+                  apiBody?.reportImages?.length > 0
+                    ? uploadedImage?.map((docs: any) => (
+                        <div className="flex py-2">
+                          <PaperClipIcon
+                            className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                            aria-hidden="true"
+                          />
+                          <a
+                            href={docs?.url}
+                            className="underline text-blue-800"
+                            target="_blank"
+                          >
+                            {docs?.documentName}
+                          </a>
                           <button
-                            onClick={(e) => deleteDocs(docs)}
+                            onClick={(e) => deleteImgs(docs)}
                             style={{
                               pointerEvents: "initial",
                             }}
@@ -408,148 +710,49 @@ function TestInfo({
                             </a>
                           </button>
                         </div>
-                      </div>
-                    ))
-                  : null}
+                      ))
+                    : null}
+                </div>
               </div>
-            </div>
 
-            <div>
-              <button
-                type="button"
-                className="bg-white rounded-md p-2 inline-flex items-center justify-center text-gray-400 hover:text-gray-500"
-                onClick={() => setShowDocumentDiv(false)}
-              >
-                <span className="sr-only">Close menu</span>
-                <svg
-                  className="h-6 w-6"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
+              <div>
+                <button
+                  type="button"
+                  className="bg-white rounded-md p-2 inline-flex items-center justify-center text-gray-400 hover:text-gray-500"
+                  onClick={() => setShowImageUpload(false)}
                 >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>{" "}
-            </div>
-          </div>
-        ) : null}
-        {showImageUpload ? (
-          <div className="flex col-span-4 relative p-4 border-b border-gray-200">
-            <div className="px-2">
-              <input
-                onChange={(e) => imgNames(e)}
-                type="text"
-                name="File Name"
-                value={imgName}
-                placeholder="Enter File Name"
-                className="max-w-lg ml-4 pl-2 block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-secondary-300 rounded-md"
-              />
-            </div>
-            <div className="px-2 col-span-6 sm:col-span-3 lg:ml-[5rem]">
-              {
-                <label className="pl-2 block flex border h-9 justify-center pt-1 cursor-pointer hover:bg-slate-200 w-80 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                  <span className="sr-only">Close menu</span>
                   <svg
-                    className=" h-6"
-                    fill="currentColor"
+                    className="h-6 w-6"
                     xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    aria-hidden="true"
                   >
-                    <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M6 18L18 6M6 6l12 12"
+                    />
                   </svg>
-                  <span className="pl-2 pt-1 text-xs">Upload Images</span>
-                  <input
-                    type="file"
-                    className="hidden"
-                    onChange={(e) => uploadImg(e)}
-                  />
-                </label>
-              }
-
-              <div className="sm:col-span-2 py-4">
-                {uploadedImage?.length > 0 || apiBody?.reportImages?.length > 0
-                  ? uploadedImage?.map((docs: any) => (
-                      <div className="flex py-2">
-                        <PaperClipIcon
-                          className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                          aria-hidden="true"
-                        />
-                        <a
-                          href={docs?.url}
-                          className="underline text-blue-800"
-                          target="_blank"
-                        >
-                          {docs?.documentName}
-                        </a>
-                        <button
-                          onClick={(e) => deleteImgs(docs)}
-                          style={{
-                            pointerEvents: "initial",
-                          }}
-                        >
-                          <a href="#">
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-6 w-6 fill-error"
-                              viewBox="0 0 20 20"
-                            >
-                              <path
-                                fillRule="evenodd"
-                                d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                clipRule="evenodd"
-                              />
-                            </svg>
-                          </a>
-                        </button>
-                      </div>
-                    ))
-                  : null}
+                </button>{" "}
               </div>
             </div>
+          ) : null}
+        </div>
 
-            <div>
-              <button
-                type="button"
-                className="bg-white rounded-md p-2 inline-flex items-center justify-center text-gray-400 hover:text-gray-500"
-                onClick={() => setShowImageUpload(false)}
-              >
-                <span className="sr-only">Close menu</span>
-                <svg
-                  className="h-6 w-6"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>{" "}
-            </div>
-          </div>
-        ) : null}
+        <TemplatesModal
+          open={templateModal}
+          setOpen={setTemplateModal}
+          templateInfo={templateInfo}
+          apiBody={apiBody}
+          setApiBody={setApiBody}
+          loading={loading}
+        ></TemplatesModal>
       </div>
-
-      <TemplatesModal
-        open={templateModal}
-        setOpen={setTemplateModal}
-        templateInfo={templateInfo}
-        apiBody={apiBody}
-        setApiBody={setApiBody}
-        loading={loading}
-      ></TemplatesModal>
-    </div>
+    </>
   );
 }
 

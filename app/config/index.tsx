@@ -99,6 +99,9 @@ class CONFIG {
         specialities:{
           specialities: "specialities"
         },
+        departmentsList: {
+          list: "departments"
+        }
       },
     };
   }
@@ -264,7 +267,8 @@ class CONFIG {
           getRadiologyOrders:'Radiology/getAllRadiologyOrders',
           getRadiologyByRadiologyTestId:'Radiology/getRadiologyByRadiologyTestId',
           getDiagnosisItems:'Radiology/getDiagnosisItems',
-          updateDiagnosisItems:'Radiology/updateDiagnosisItems'
+          updateDiagnosisItems:'Radiology/updateDiagnosisItems',
+          updateFilmsByDiagnosisId:'Radiology/updateFilmsByDiagnosisId'
 
 
         }
@@ -311,6 +315,7 @@ class CONFIG {
       url: process.env.NEXT_PUBLIC_SCM_API_URI,
       path: {
         availableQuantity:"available-quantity/",
+        consume_inventory:"consume_inventory/"
       },
     };
   }
