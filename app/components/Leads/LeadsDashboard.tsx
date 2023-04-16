@@ -326,6 +326,8 @@ function LeadsDashboard(medexUid: any) {
 
   const clearFilter = () => {
     setStatusFilter(null)
+    setLeadStatus("")
+    setPatientName("")
     setStatus("")
     setUserSearch(null);
     // setDateFilters({});
