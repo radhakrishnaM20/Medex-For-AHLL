@@ -634,7 +634,7 @@ const Mainbody = () => {
       <>
         <div className="overflow-y-scroll">
           <div className="h-[32rem]">
-            <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll">
+            <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll overflow-auto ">
               <thead className="w-full bg-gray-100">
                 <tr className="">
                   <th
@@ -694,13 +694,13 @@ const Mainbody = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200 bg-white">
-                {loading && (
+                {/* {loading && (
                   <tr>
                     <td>
                       <Loader />
                     </td>
                   </tr>
-                )}
+                )} */}
                 {fulfillments?.length > 0 &&
                   fulfillments?.map((item: any, index: number) => (
                     <tr key={index}>
