@@ -58,7 +58,7 @@ function DepositsDashboard() {
   const [disableNext, setDisableNext] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
-  const [displayOrderDetails, setDisplayOrderDetails] = useState<any>([]);
+  const [displayOrderDetails, setDisplayOrderDetails] = useState<any>();
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
     to: DEFAULT_DATE_RANGE[1].unix(),

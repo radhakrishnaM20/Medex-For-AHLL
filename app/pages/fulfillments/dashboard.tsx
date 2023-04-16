@@ -41,7 +41,7 @@ const Mainbody = () => {
     moment().endOf("day"),
   ];
   const [open, setOpen] = useState<boolean>(false);
-  const [displayOrderDetails, setDisplayOrderDetails] = useState([]);
+  const [displayOrderDetails, setDisplayOrderDetails] = useState<any>();
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState(10);
   const [patientName, setPatientName] = useState("");
@@ -71,7 +71,7 @@ const Mainbody = () => {
   const [statusFilter, setStatusFilter] = useState<any>(null);
   const [content, setContent] = useState<any>(false);
   const [loading, setLoading] = useState(false);
-  const [orderDataByFilter, setOrderDataByFilter] = useState([]);
+  const [orderDataByFilter, setOrderDataByFilter] = useState<any>();
   const [facilityID, setFacilityID] = useState("");
   const [getDataFromDates, setGetDataFromDates] = useState([]);
   const [storeAllData, setStoreAllData] = useState([]);
