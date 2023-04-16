@@ -74,10 +74,16 @@ function DepositDashboard() {
           />
         </div>
 
-        {loading && <Loader />}
-        <div className="flex flex-col overflow-y-scroll">
-          <div className="h-[25rem]">
-            <table className="w-full p-2 border-gray-200 divide-slate-200">
+        {loading && (
+                      <tr>
+                        <td>
+                          <Loader />
+                        </td>
+                      </tr>
+                    )} 
+       <div className="inline-block min-w-full py-2 align-middle md:px-1">
+          <div className="lg:h-[42rem] overflow-y-scroll">
+            <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll">
               <thead className="bg-gray-100">
                 <tr>
                   <th
@@ -155,8 +161,8 @@ function DepositDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200 bg-white">
-                {currentPostInPage?.length
-                  ? currentPostInPage.map((contest: any, idx: any) => (
+                {currentPostInPage?.length > 0 &&
+                      currentPostInPage?.map((contest: any, idx: any) => (
                     <tr key={idx}>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
@@ -285,8 +291,7 @@ function DepositDashboard() {
                                   </button>
                                 </td> */}
                     </tr>
-                  ))
-                  : ""}
+                  ))}
               </tbody>
             </table>
           </div>

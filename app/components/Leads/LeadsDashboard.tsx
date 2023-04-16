@@ -658,6 +658,7 @@ function LeadsDashboard(medexUid: any) {
         </div>
 
         <div className="mt-3 relative">
+        {displayLeadDetails?.length >= 10 ? (
           <div className="items-end ">
             <Pagination
               postPerPage={postPerPage}
@@ -671,6 +672,9 @@ function LeadsDashboard(medexUid: any) {
               setDisableNext={setDisableNext}
             />
           </div>
+           ) : (
+            ""
+          )}
         </div>
         <div className="px-2 py-5 sm:px-3 -mt-4">
           <div
@@ -772,8 +776,8 @@ function LeadsDashboard(medexUid: any) {
                       </tr>
                     )}
                     {
-                      leadList?.length > 0 &&
-                      leadList?.map((res: any, idx: any) => (
+                      currentPostInPage?.length > 0 &&
+                      currentPostInPage?.map((res: any, idx: any) => (
                         <tr key={idx}>
                           <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                             {(currentPage - 1) * postPerPage + (idx + 1)}
