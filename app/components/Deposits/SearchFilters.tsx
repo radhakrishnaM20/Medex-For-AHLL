@@ -16,6 +16,7 @@ function SearchFilter({
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
   const [depositStatus,setDepositStatus]=useState('')
+  const [depositeFilter,setDepositeFilter]=useState('')
   const [filterOrdersByStatus,setFilterOrderyByStatus]=useState([])
   const keys = [
     "customerInfo.fullName",
@@ -50,6 +51,7 @@ function SearchFilter({
 
   const clearFilter = () => {
     setOrderDataByFilter(getOrders);
+    setDepositeFilter("")
     setPatientName("");
     setCurrentPage(1);
   };
@@ -104,7 +106,9 @@ function SearchFilter({
             </label>
             <div>
               <select className="max-w-sm h-10  focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                onChange={(e)=>updateDataFromStatus(e.target.value)}
+                value={depositeFilter}
+                onChange={(e)=>updateDataFromStatus(e.target.value)
+                }
               >
                 <option className="text-gray-400" hidden>
                   Select
@@ -115,6 +119,7 @@ function SearchFilter({
                 <option>{DepositStatus?.CONVERTED}</option>
                 <option>{DepositStatus?.CLOSED}</option>
                 <option>{DepositStatus?.CANCELLED}</option>
+                <option>{DepositStatus?.CANCELLATION_IN_PROGRESS}</option>
                 <option>Pending</option>
               </select>
             </div>

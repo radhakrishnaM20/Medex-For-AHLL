@@ -324,7 +324,8 @@ function DepositsDashboard() {
   const clearFilter = () => {
     setOrderDataByFilter([]);
     setDisplayOrderDetails([]);
-    setOrderStatus("none");
+
+    setOrderStatus("");
     setPatientName("");
     setPhoneNumber("");
     // console.log(DEFAULT_DATE_RANGE[0],DEFAULT_DATE_RANGE[1],"orderdatalength1");
