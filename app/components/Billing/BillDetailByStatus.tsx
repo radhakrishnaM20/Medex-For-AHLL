@@ -46,7 +46,7 @@ function OpenBill() {
   const [postPerPage, setPostPerPage] = useState(10);
   const [gettingData, setGettingData] = useState<any>([]);
   const [facilityID, setFacilityID] = useState("");
-  const [orderDataByFilter, setOrderDataByFilter] = useState<any>();
+  const [orderDataByFilter, setOrderDataByFilter] = useState([]);
   const [orderDate, setOrderDate] = useState("");
   const [orderStatus, setOrderStatus] = useState("none");
   const [patientName, setPatientName] = useState("");

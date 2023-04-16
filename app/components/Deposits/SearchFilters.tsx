@@ -3,6 +3,7 @@ import { useState } from "react";
 import Fuse from "fuse.js";
 import Pagination from "../Billing/Pagination";
 import { DepositStatus } from "../../models/MedexOrder";
+import { stat } from "fs/promises";
 function SearchFilter({
   getOrders,
   orderDataByFilter,
@@ -24,30 +25,63 @@ function SearchFilter({
     "customerInfo.email",
   ];
 
-  const filterOrderByName = (e: any) => {
-    console.log(e.target.value,'searching deposits')
-    let tempOrdersArray=getOrders
-    if(depositStatus.length && depositStatus!=='Select All'){
-        tempOrdersArray=filterOrdersByStatus
-    }
-    let filterSearchKeys = keys;
-    if (searchKeys?.length) {
-      filterSearchKeys = searchKeys;
-    }
-    setPatientName(e.target.value);
+console.log("getOrders-----------",getOrders)
 
-    const usingFuse = new Fuse(tempOrdersArray, {
-        useExtendedSearch: true,
-        keys: filterSearchKeys,
-      });
 
-      let result = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
-      paginate(1);
-      console.log(result,'result from fuse')
-    setOrderDataByFilter(
-      result.length ? result : getOrders.length ? getOrders : null
-    );
-  };
+  // const filterOrderByName = (e: any) => {
+  //   console.log(e.target.value,'searching deposits')
+  //   let tempOrdersArray=getOrders
+  //   if(depositStatus.length && depositStatus!=='Select All'){
+  //       tempOrdersArray=filterOrdersByStatus
+  //   }
+  //   let filterSearchKeys = keys;
+  //   if (searchKeys?.length) {
+  //     filterSearchKeys = searchKeys;
+  //   }
+  //   setPatientName(e.target.value);
+
+  //   const usingFuse = new Fuse(tempOrdersArray, {
+  //       useExtendedSearch: true,
+  //       keys: filterSearchKeys,
+  //     });
+
+  //     let result = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
+  //     paginate(1);
+  //     console.log(result,'result from fuse')
+  //   setOrderDataByFilter(
+  //     result.length ? result : getOrders.length ? getOrders : null
+  //   );
+  // };
+
+
+
+  // const filterOrderByName = (e: any) => {
+  //   const usingFuse = new Fuse(getOrders, {
+  //     keys: [
+  //       "customerInfo.fullName",
+  //       "customerInfo.phone",
+  //       "customerInfo.email",
+  //     ],
+  //     includeScore: false,
+  //   });
+  //   let result = usingFuse
+  //     .search(e.target.value)
+  //     .map((search: any) => search?.item);
+
+  //   setPatientName(e.target.value);
+  //   // setOrderDataByFilter(
+  //   //   result.length
+  //   //     ? result
+  //   //     : allDataFromStatus.length
+  //   //     ? allDataFromStatus
+  //   //     : storeAllData
+  //   // );
+  // };
+
+const filterOrderByName =(e:any)=>{
+let filterData =  getOrders.filter((item:any) => item?.depositStatus === patientName || item?.customerInfo?.fullName === depositeFilter);
+
+}
 
   const clearFilter = () => {
     setOrderDataByFilter(getOrders);
@@ -67,7 +101,7 @@ function SearchFilter({
   };
 
   const updateDataFromStatus=(status:any)=>{
-
+    setDepositeFilter(status)
     if(status=='Select All'){
         setOrderDataByFilter(getOrders)
     }
