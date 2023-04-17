@@ -157,6 +157,13 @@ const BillActionCenter = ({
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
 
+
+  useEffect(() => {
+    data();
+    creditNoteData();
+    getCancellationDateFun();
+  }, [router?.query?.orderId, ApiData?.orderId]);
+
   const getCancellationDateFun = async () => {
     const getCancellationDate: any =
       await iamService.getPreferenceByPreferenceType(
@@ -309,12 +316,6 @@ const BillActionCenter = ({
     // });
   };
 
-  useEffect(() => {
-    data();
-    creditNoteData();
-    getCancellationDateFun();
-  }, [router?.query?.orderId,ApiData?.orderId]);
-
   const PrintEstimateFun = () => {
     if (router?.query?.orderId) {
       window.open(
@@ -434,7 +435,7 @@ const BillActionCenter = ({
   }
 
   const cancelPackage = async (e: any) => {
-    console.log(refundableAmountForEmail,'refundableAmountForEmail in cancel package')
+    console.log(refundableAmountForEmail,invoiceApiData,'refundableAmountForEmail in cancel package')
     if(refundableAmountForEmail<=0 && apiSchemaData.orderType==MedexOrderType.RETAIL && apiSchemaData.status==MedexOrderStatus.PENDING){
       cancelOrderWithoutApproval()
       return
@@ -1159,10 +1160,8 @@ const BillActionCenter = ({
     console.log(
       "before data in retail",
       ApiData,
-      totalAmountForEmail,
-      amountPaidForEmail,
-      dueAmountForEmail,
-      refundableAmountForEmail
+      invoiceApiData,
+
     );
 
     var data: any = {
@@ -1184,7 +1183,7 @@ const BillActionCenter = ({
         orderDisplayID: ApiData?.orderDisplayId,
         orderType: ApiData?.orderType,
         orderStatus: ApiData?.status,
-        billNo: invoiceApiData?.invoiceDisplayId,
+        billNo: ApiData?.invoiceInfo?.invoiceDisplayId ? ApiData?.invoiceInfo?.invoiceDisplayId : invoiceApiData?.invoiceDisplayId,
 
         cancellationReason: ApiData?.cancelInfo?.cancelReason,
         cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
@@ -1263,7 +1262,8 @@ const BillActionCenter = ({
       });
     }
 
-    console.log(data?.orderInfo?.cancelledLineItems, "data?.orderInfo?.cancelledLineItems");
+    console.log(ApiData,ApiData?.invoiceInfo?.invoiceDisplayId,invoiceApiData?.invoiceDisplayId, "data?.orderInfo?.cancelledLineItems");
+
     if (approvalLogList.length > 0) {
       approvalLogList.map((item: any) => {
         data.approvalLog.push(item);
@@ -1834,10 +1834,21 @@ const BillActionCenter = ({
           pathname: '/billing/corporatebill',
           query: { orderId: res?.data?.orderId }
         });
-        //router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
+        // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
       }
     });
+    let timeout;
+    timeout = setTimeout(reloadfnc, 2000);
+
+    // if(ApiData?.orderId) {
+    //   location.reload()
+    // }
+    // location.reload
+    // router.push(`/billing/corporatebill?orderId=${ApiData?.orderId}`);
   };
+  const reloadfnc = () => {
+    location.reload()
+  }
 
   const popupModel = () => {
     console.log("Popup window");

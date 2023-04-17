@@ -138,7 +138,11 @@ const CreditNotePdf = ({
   
     const PrintFun = () => {
       if(router.query.authToken){
-        window.print();
+        let printContents : any= document.getElementById("data")?.innerHTML;
+      let originalContents = document.body.innerHTML;
+      document.body.innerHTML = printContents;
+      window.print();
+      document.body.innerHTML = originalContents;
       }
     }
 
@@ -321,13 +325,11 @@ const underscoreWordBreak = (e : any) => {
   return item
   }
 
-
-  const classNameForPrint = "text-center text-xs font-serif";
-  const classNameForDownload = "text-left pr-10 text-xs font-serif";
-
   return (
     <>
-      <div className="m-2 pl-3 bg-white">
+      <div 
+      id="data"
+      className="m-2 pl-3 bg-white">
         <div className="flex justify-between">
           <img
             className="h-24 lg:-ml-16"
@@ -782,7 +784,7 @@ const underscoreWordBreak = (e : any) => {
             {" "}
           </div>
           <Markup
-            className="text-[10px] px-2"
+            className="text-[9px] px-2"
             content={footerContentPref?.preferenceInfo?.footer}
           />
         </div>

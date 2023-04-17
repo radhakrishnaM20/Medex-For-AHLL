@@ -11,7 +11,13 @@ import Barcode from "react-barcode";
 import { MedexOrderType, MedexOrderStatus } from "../../models/MedexOrder";
 import moment from "moment";
 
-const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }: any) => {
+const InvoiceAfterCheckout = ({
+  download,
+  setDownload,
+  open,
+  setOpen,
+  ApiData,
+}: any) => {
   const [loading, setLoading] = useState(false);
   const { orderId, paymentId, authToken, facilityId }: any = useRouter().query;
   const loggedInUser: any = useAppSelector(
@@ -25,38 +31,38 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const [epochAge, setEpochAge] = useState<any>();
-  const [ordersData,setOrdersData] = useState<any>();
+  const [ordersData, setOrdersData] = useState<any>();
 
   let localTotalPaidAmount = 0;
 
   const data = () => {
     const res = ordersService
-    .getInvoiceByOrderIdwithToken(orderId, authToken)
-    .then((response: any) => {
-      console.log(response?.data?.invoice, "invoice data1");
-      setInvoiceData({ ...response?.data?.invoice });
-    })
-    .catch((err) => {
-      console.log(err);
-    });
-  }
+      .getInvoiceByOrderIdwithToken(orderId, authToken)
+      .then((response: any) => {
+        console.log(response?.data?.invoice, "invoice data1");
+        setInvoiceData({ ...response?.data?.invoice });
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  };
 
   const orderdata = () => {
     const orderdatares = ordersService
-    .getOrderByOrderId(
-      orderId,
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      authToken
-    )
-    .then((response: any) => {
-      console.log(response, `paymentlist`);
-      setOrdersData(response?.data?.order);
-      console.log(ordersData, "cashPdfDatacashPdfData");
-    })
-    .catch((err) => {
-      console.log(err);
-    });
-  }
+      .getOrderByOrderId(
+        orderId,
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        authToken
+      )
+      .then((response: any) => {
+        console.log(response, `paymentlist`);
+        setOrdersData(response?.data?.order);
+        console.log(ordersData, "cashPdfDatacashPdfData");
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  };
 
   const HeaderFun = async () => {
     await iamService
@@ -68,7 +74,7 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
       .catch((err) => {
         console.log(err);
       });
-  }
+  };
 
   const FooterFun = async () => {
     await iamService
@@ -80,28 +86,30 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
       .catch((err) => {
         console.log(err);
       });
-  }
+  };
 
   const PrintFun = () => {
-    window.print();
-  }
-    
+    // let printContents : any= document.getElementById("data")?.innerHTML;
+    //   let originalContents = document.body.innerHTML;
+    //   document.body.innerHTML = printContents;
+      window.print();
+      //document.body.innerHTML = originalContents;
+  };
+
   useEffect(() => {
-    
     data();
     orderdata();
     HeaderFun();
-    FooterFun(); 
+    FooterFun();
 
     const myTimeout = setTimeout(PrintFun, 1500);
-   
   }, []);
 
-  const underscoreWordBreak = (e : any) => {
-    let item = e.replaceAll("_"," ");
-    console.log(item, "ncjdcbcbbsu")
-    return item
-    }
+  const underscoreWordBreak = (e: any) => {
+    let item = e.replaceAll("_", " ");
+    console.log(item, "ncjdcbcbbsu");
+    return item;
+  };
 
   let date, month, year;
 
@@ -217,7 +225,6 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
     setHeadingName(invoiceTitle);
   }, [invoiceData]);
 
-
   const getAgeFromEpoch = (dob: any) => {
     let monthAge: any;
 
@@ -252,7 +259,7 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
         }
       }
       let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
-        monthAge == -1 ? 11 : monthAge 
+        monthAge == -1 ? 11 : monthAge
       }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
@@ -261,87 +268,91 @@ const InvoiceAfterCheckout = ({ download, setDownload, open, setOpen, ApiData }:
   console.log(epochAge, "thisaGE");
   console.log("Invoice Data", invoiceData);
   //console.log((new Date(invoiceData?.createdAt).getMilliseconds()),"bshytfffsrooogsb")
-  console.log(Math.floor(new Date(invoiceData?.createdAt).getTime()/1000.0), "bshytfffsrooogsb" )
+  console.log(
+    Math.floor(new Date(invoiceData?.createdAt).getTime() / 1000.0),
+    "bshytfffsrooogsb"
+  );
 
   const routeBack = () => {
     router.push(`../billing/retailBill?orderId=${orderId}`);
   };
 
-  function isFloat(n : any){
+  function isFloat(n: any) {
     return Number(n) === n && n % 1 !== 0;
-}
+  }
 
-const caclculateCGSTAmt=(item:any)=>{
-     
-  let taxValue=(item?.taxGroup?.taxes[
-        item?.taxGroup?.taxes.length -
-          item?.taxGroup?.taxes.length
+  const caclculateCGSTAmt = (item: any) => {
+    let taxValue =
+      (item?.taxGroup?.taxes[
+        item?.taxGroup?.taxes.length - item?.taxGroup?.taxes.length
       ].taxPercentage /
         100) *
-        (item?.unitPrice * item?.quantity -
-          (item?.price -
-            (item?.priceAfterDiscount
-              ? item?.priceAfterDiscount
-              : item?.price)))
+      (item?.unitPrice * item?.quantity -
+        (item?.price -
+          (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)));
 
-              console.log(isFloat(taxValue),'tax value for float',taxValue,taxValue.toFixed(2))
-              if(isFloat(taxValue)){
-                return taxValue.toFixed(2)
-              }else{
-                return taxValue+'.00'
-              }
-
+    console.log(
+      isFloat(taxValue),
+      "tax value for float",
+      taxValue,
+      taxValue.toFixed(2)
+    );
+    if (isFloat(taxValue)) {
+      return taxValue.toFixed(2);
+    } else {
+      return taxValue + ".00";
     }
+  };
 
-    const calculateSGSTAmt = (item: any) => {
-      let taxValue =        
-        (item?.taxGroup?.taxes[
-          item?.taxGroup?.taxes.length <= 2
-            ? item?.taxGroup?.taxes.length - 1
-            : item?.taxGroup?.taxes.length - 2
-        ].taxPercentage /
-          100) *
-          (item?.unitPrice * item?.quantity -
-            (item?.price -
-              (item?.priceAfterDiscount
-                ? item?.priceAfterDiscount
-                : item?.price)))
-                if(isFloat(taxValue)){
-                  return taxValue.toFixed(2)
-                }else{
-                  return taxValue+'.00'
-                }
+  const calculateSGSTAmt = (item: any) => {
+    let taxValue =
+      (item?.taxGroup?.taxes[
+        item?.taxGroup?.taxes.length <= 2
+          ? item?.taxGroup?.taxes.length - 1
+          : item?.taxGroup?.taxes.length - 2
+      ].taxPercentage /
+        100) *
+      (item?.unitPrice * item?.quantity -
+        (item?.price -
+          (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)));
+    if (isFloat(taxValue)) {
+      return taxValue.toFixed(2);
+    } else {
+      return taxValue + ".00";
     }
-
+  };
 
   return (
     <>
-      <div className="m-2 pl-3 bg-onPrimary">
-      <div>
+      <div
+      //id="data"
+        className="m-2 pl-3 bg-white"
+      >
+        <div>
           <button onClick={() => routeBack()}>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-            className="w-6 h-6"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"
-            />
-          </svg>
-        </button>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              className="w-6 h-6"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"
+              />
+            </svg>
+          </button>
         </div>
         <div className="flex justify-between">
           <img
-            className="h-24 lg:-ml-16"
+            className="h-24"
             src={headerPref?.preferenceInfo?.leftHeaderLogo}
           />
           <img
-            className="w-64 h-24 lg:-mr-10"
+            className="w-64 h-24 "
             src={headerPref?.preferenceInfo?.rightHeaderLogo}
           />
         </div>
@@ -379,10 +390,11 @@ const caclculateCGSTAmt=(item:any)=>{
                 </div>
                 <div className="font-serif font-semibold text-xs">Address</div>
                 {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? 
-                      ( <div className="font-serif font-semibold text-xs">
-                        Employer
-                      </div>) : null}
+                MedexOrderType.CORPORATE_AGREEMENT ? (
+                  <div className="font-serif font-semibold text-xs">
+                    Employer
+                  </div>
+                ) : null}
                 <div className="font-serif font-semibold text-xs">UHID</div>
               </div>
               <div>
@@ -391,7 +403,9 @@ const caclculateCGSTAmt=(item:any)=>{
                 <div className="font-serif font-semibold text-xs">:</div>
                 <div className="font-serif font-semibold text-xs">:</div>
                 {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (<div className="font-serif font-semibold text-xs">:</div>):null}
+                MedexOrderType.CORPORATE_AGREEMENT ? (
+                  <div className="font-serif font-semibold text-xs">:</div>
+                ) : null}
                 <div className="font-serif font-semibold text-xs">:</div>
               </div>
               <div>
@@ -401,7 +415,14 @@ const caclculateCGSTAmt=(item:any)=>{
                     : "--"}
                 </div>
                 <div className="text-xs font-serif">
-                  {getAgeFromEpoch(dateNew(invoiceData?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(invoiceData?.customerInfo?.dobInEpoch)) : "0"} /{" "}
+                  {getAgeFromEpoch(
+                    dateNew(invoiceData?.customerInfo?.dobInEpoch)
+                  )
+                    ? getAgeFromEpoch(
+                        dateNew(invoiceData?.customerInfo?.dobInEpoch)
+                      )
+                    : "0"}{" "}
+                  /{" "}
                   {invoiceData?.customerInfo?.gender
                     ? invoiceData?.customerInfo?.gender
                     : "--"}{" "}
@@ -418,13 +439,13 @@ const caclculateCGSTAmt=(item:any)=>{
                     : "--"}
                 </div>
                 {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <div className="text-xs font-serif">
-                  {ordersData?.employerInfo?.employerName
-                    ? ordersData?.employerInfo?.employerName
-                    : "--"}
-                </div>
-                      ): null}
+                MedexOrderType.CORPORATE_AGREEMENT ? (
+                  <div className="text-xs font-serif">
+                    {ordersData?.employerInfo?.employerName
+                      ? ordersData?.employerInfo?.employerName
+                      : "--"}
+                  </div>
+                ) : null}
                 <div className="text-xs font-serif">
                   {invoiceData?.customerInfo?.appUserDisplayId
                     ? invoiceData?.customerInfo?.appUserDisplayId
@@ -445,7 +466,9 @@ const caclculateCGSTAmt=(item:any)=>{
                 <div className="font-semibold text-xs font-serif">
                   Emp No/Auth Code
                 </div>
-                <div className="font-semibold text-xs font-serif">Prescribed Doctor</div>
+                <div className="font-semibold text-xs font-serif">
+                  Prescribed Doctor
+                </div>
               </div>
               <div>
                 <div className="font-serif font-semibold text-xs">:</div>
@@ -463,10 +486,11 @@ const caclculateCGSTAmt=(item:any)=>{
                 </div>
                 <div className="text-xs font-serif">
                   {dateNew(invoiceData?.createdAt)
-                    ? moment.unix(invoiceData?.createdAt).format(' MMM Do, YYYY, h:mm A')
-                    : "--"}
-                    {" "}
-                    {/* {moment.unix(invoiceData?.createdAt).format('dddd, MMMM Do, YYYY h:mm:ss A')} */}
+                    ? moment
+                        .unix(invoiceData?.createdAt)
+                        .format(" MMM Do, YYYY, h:mm A")
+                    : "--"}{" "}
+                  {/* {moment.unix(invoiceData?.createdAt).format('dddd, MMMM Do, YYYY h:mm:ss A')} */}
                 </div>
                 <div className="text-xs font-serif">
                   {" "}
@@ -509,28 +533,28 @@ const caclculateCGSTAmt=(item:any)=>{
                   <th className="pl-3 font-semibold text-xs font-serif">
                     SAC Code
                   </th>
-                  <th className="pl-3 font-semibold text-xs font-serif">
-                    Qty
+                  <th className="pl-3 font-semibold text-xs font-serif">Qty</th>
+                  <th className=" text-right font-semibold text-xs font-serif">
+                    Rate
                   </th>
-                  <th className=" text-right font-semibold text-xs font-serif">Rate</th>
                   <th className="text-right font-semibold text-xs font-serif">
                     Gross Value
                   </th>
                   {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                  <th className="text-right font-semibold text-xs font-serif">
-                    Discount 
-                  </th>
+                  MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                    <th className="text-right font-semibold text-xs font-serif">
+                      Discount
+                    </th>
                   )}
                   {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                      <th
-                        scope="col"
-                        className="text-right font-semibold text-xs font-serif"
-                      >
-                        Sponsored(%)
-                      </th>
-                    ) : null}
+                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                    <th
+                      scope="col"
+                      className="text-right font-semibold text-xs font-serif"
+                    >
+                      Sponsored(%)
+                    </th>
+                  ) : null}
                   <th className="text-right font-semibold text-xs font-serif">
                     Tax Amt
                   </th>
@@ -563,12 +587,19 @@ const caclculateCGSTAmt=(item:any)=>{
                       {index + 1}
                     </td>
                     <td className=" text-xs text-center break-words font-serif">
-                    {item?.itemDescription === "Registration"
+                      {item?.itemDescription === "Registration"
                         ? "Registration"
-                        : item?.departmentInfo?.departmentName || item?.careProviderInfo?.specialityInfo?.specialityName ||  item?.inclusions?.[0]?.departmentInfo?.departmentName || "--" }
+                        : item?.departmentInfo?.departmentName ||
+                          item?.careProviderInfo?.specialityInfo
+                            ?.specialityName ||
+                          item?.inclusions?.[0]?.departmentInfo
+                            ?.departmentName ||
+                          "--"}
                     </td>
                     <td className="break-words text-xs text-center font-serif">
-                      {item?.itemName ? underscoreWordBreak(item?.itemName) : "--"}
+                      {item?.itemName
+                        ? underscoreWordBreak(item?.itemName)
+                        : "--"}
                     </td>
                     <td className="text-xs text-center font-serif">
                       {item?.group?.sacNumber ? item?.group?.sacNumber : "--"}
@@ -578,33 +609,68 @@ const caclculateCGSTAmt=(item:any)=>{
                     </td>
                     <td className="text-right text-xs font-serif">
                       {" "}
-                      {isFloat(item?.unitPrice) ? (item?.unitPrice) : (item?.unitPrice) + ".00" || "0.00"}
+                      {isFloat(item?.unitPrice)
+                        ? item?.unitPrice
+                        : item?.unitPrice + ".00" || "0.00"}
                     </td>
-                    { <td className=" text-right text-xs font-serif">
-                               {isFloat((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price))
-                                 ? ((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price)).toFixed(2)
-                                 : ((item?.unitPrice * item?.quantity) - (item?.priceAfterDiscount ? item?.price - item?.priceAfterDiscount : item?.price - item?.price)) + ".00" ||  "0.00"}
-                         </td>}
-                         {ordersData?.orderType ===
+                    {
+                      <td className=" text-right text-xs font-serif">
+                        {isFloat(
+                          item?.unitPrice * item?.quantity -
+                            (item?.priceAfterDiscount
+                              ? item?.price - item?.priceAfterDiscount
+                              : item?.price - item?.price)
+                        )
+                          ? (
+                              item?.unitPrice * item?.quantity -
+                              (item?.priceAfterDiscount
+                                ? item?.price - item?.priceAfterDiscount
+                                : item?.price - item?.price)
+                            ).toFixed(2)
+                          : item?.unitPrice * item?.quantity -
+                              (item?.priceAfterDiscount
+                                ? item?.price - item?.priceAfterDiscount
+                                : item?.price - item?.price) +
+                              ".00" || "0.00"}
+                      </td>
+                    }
+                    {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
                       <td className="text-right text-xs font-serif">
                         {isFloat(item?.price - item?.priceAfterDiscount)
                           ? (item?.price - item?.priceAfterDiscount).toFixed(2)
-                          :((item?.price - item?.priceAfterDiscount) > 0 ? (item?.price - item?.priceAfterDiscount) + ".00" : "0.00" )}
+                          : item?.price - item?.priceAfterDiscount > 0
+                          ? item?.price - item?.priceAfterDiscount + ".00"
+                          : "0.00"}
                       </td>
                     )}
-                     {ordersData?.orderType ===
+                    {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? (
                       <td className="text-right text-xs font-serif">
-                        {isFloat(item?.sponsorshipAmount) ? (item?.sponsorshipAmount) : ((item?.sponsorshipAmount) > 0 ? (item?.sponsorshipAmount) + ".00" : "0.00")}
+                        {isFloat(item?.sponsorshipAmount)
+                          ? item?.sponsorshipAmount
+                          : item?.sponsorshipAmount > 0
+                          ? item?.sponsorshipAmount + ".00"
+                          : "0.00"}
                         <span>({item?.sponsorshipInfo?.sponsorship}%)</span>
                       </td>
                     ) : null}
-                      <td className="text-right text-xs font-serif">
+                    <td className="text-right text-xs font-serif">
                       {" "}
-                      {isFloat((item?.taxAfterDiscount ? item?.taxAfterDiscount : item?.taxAmount)) 
-                        ? ((item?.taxAfterDiscount ? item?.taxAfterDiscount : item?.taxAmount)).toFixed(2)
-                        : Number((item?.taxAfterDiscount ? item?.taxAfterDiscount : item?.taxAmount)) + ".00" || "0.00"}
+                      {isFloat(
+                        item?.taxAfterDiscount
+                          ? item?.taxAfterDiscount
+                          : item?.taxAmount
+                      )
+                        ? (item?.taxAfterDiscount
+                            ? item?.taxAfterDiscount
+                            : item?.taxAmount
+                          ).toFixed(2)
+                        : Number(
+                            item?.taxAfterDiscount
+                              ? item?.taxAfterDiscount
+                              : item?.taxAmount
+                          ) + ".00" || "0.00"}
                     </td>
                     {item?.taxGroup?.taxes[
                       item?.taxGroup?.taxes.length -
@@ -620,9 +686,11 @@ const caclculateCGSTAmt=(item:any)=>{
                         %
                       </td>
                     ) : (
-                      <td className="text-right text-xs font-serif">{"0.00"}</td>
+                      <td className="text-right text-xs font-serif">
+                        {"0.00"}
+                      </td>
                     )}
-                    { item?.taxGroup?.taxes[
+                    {item?.taxGroup?.taxes[
                       item?.taxGroup?.taxes.length -
                         item?.taxGroup?.taxes.length
                     ].taxPercentage ? (
@@ -630,7 +698,9 @@ const caclculateCGSTAmt=(item:any)=>{
                         {caclculateCGSTAmt(item)}
                       </td>
                     ) : (
-                      <td className="text-right text-xs font-serif">{"0.00"}</td>
+                      <td className="text-right text-xs font-serif">
+                        {"0.00"}
+                      </td>
                     )}
                     {item?.taxGroup?.taxes[
                       item?.taxGroup?.taxes.length <= 2
@@ -649,7 +719,10 @@ const caclculateCGSTAmt=(item:any)=>{
                         %
                       </td>
                     ) : (
-                      <td className="text-right text-xs font-serif"> {"0.00"}</td>
+                      <td className="text-right text-xs font-serif">
+                        {" "}
+                        {"0.00"}
+                      </td>
                     )}
                     {item?.taxGroup?.taxes[
                       item?.taxGroup?.taxes.length <= 2
@@ -661,13 +734,24 @@ const caclculateCGSTAmt=(item:any)=>{
                         {calculateSGSTAmt(item)}
                       </td>
                     ) : (
-                      <td className="text-right text-xs font-serif"> {"0.00"}</td>
+                      <td className="text-right text-xs font-serif">
+                        {" "}
+                        {"0.00"}
+                      </td>
                     )}
                     <td className=" text-xs font-serif text-right">
-                    {isFloat((item?.totalAfterDiscount)> 0 ? item?.totalAfterDiscount : item?.netValue) ?
-                          (((item?.totalAfterDiscount)> 0 ? item?.totalAfterDiscount : item?.netValue)).toFixed(2) :
-                          ((item?.totalAfterDiscount)> 0 ? item?.totalAfterDiscount : item?.netValue) + ".00" || "0.00"
-                      }
+                      {isFloat(
+                        item?.totalAfterDiscount > 0
+                          ? item?.totalAfterDiscount
+                          : item?.netValue
+                      )
+                        ? (item?.totalAfterDiscount > 0
+                            ? item?.totalAfterDiscount
+                            : item?.netValue
+                          ).toFixed(2)
+                        : (item?.totalAfterDiscount > 0
+                            ? item?.totalAfterDiscount
+                            : item?.netValue) + ".00" || "0.00"}
                     </td>
                   </tr>
                 ))}
@@ -675,52 +759,51 @@ const caclculateCGSTAmt=(item:any)=>{
             </table>
           </div>
           <div className="flex justify-between mt-10">
-             
             <div>
               <div className="flex">
-              {ApiData?.payments || invoiceData?.payments ?
-              <>
-                <div className="border-t-2 font-semibold text-xs font-serif border-b-2 pr-8 border-gray-800">
-                  Payments
-                </div>
-                <div className="border-t-2 font-semibold text-xs font-serif border-b-2 ml-3 pr-20 border-gray-800">
-                  Receipt No
-                </div>
-                <div className="border-t-2 font-semibold text-xs font-serif border-b-2 ml-3 lg:pr-20 sm: pr-16 border-gray-800">
-                  Pay Mode
-                </div>
-                <div className="border-t-2 font-semibold text-xs font-serif border-b-2 ml-3 lg:pr-20 sm: pr-10 border-gray-800">
-                  Amount Paid
-                </div>
-                </>
-                 : null}
+                {ApiData?.payments || invoiceData?.payments ? (
+                  <>
+                    <div className="border-t-2 font-semibold text-xs font-serif border-b-2 pr-8 border-gray-800">
+                      Payments
+                    </div>
+                    <div className="border-t-2 font-semibold text-xs font-serif border-b-2 ml-3 pr-20 border-gray-800">
+                      Receipt No
+                    </div>
+                    <div className="border-t-2 font-semibold text-xs font-serif border-b-2 ml-3 lg:pr-20 sm: pr-16 border-gray-800">
+                      Pay Mode
+                    </div>
+                    <div className="border-t-2 font-semibold text-xs font-serif border-b-2 ml-3 lg:pr-20 sm: pr-10 border-gray-800">
+                      Amount Paid
+                    </div>
+                  </>
+                ) : null}
               </div>
-              {ApiData?.payments || invoiceData?.payments ?
-              <>
-              {invoiceData?.payments?.map((data: any, idx: any) => (
-                <div key={idx} className="flex mt-2">
-                  <div className=" w-16 text-xs font-serif text-left">
-                    {dateNew(data?.paymentDate)
-                      ? dateNew(data?.paymentDate)
-                      : "-"}
-                  </div>
-                  <div className="w-36 ml-8 text-xs font-serif text-left">
-                    {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
-                  </div>
-                  <div className=" ml-2 w-20 text-xs font-serif text-left ">
-                    {data?.paymentMethod ? data?.paymentMethod : "--"}
-                  </div>
-                  <div className="ml-14 pl-2 w-16 justify-end text-xs font-serif text-right">
-                    {isFloat(data?.paymentAmount / 100)
-                      ? (data?.paymentAmount / 100).toFixed(2)
-                      : data?.paymentAmount / 100 + ".00" || "0.00"}
-                  </div>
-                </div>
-              ))}
-              </>
-                 : null}
+              {ApiData?.payments || invoiceData?.payments ? (
+                <>
+                  {invoiceData?.payments?.map((data: any, idx: any) => (
+                    <div key={idx} className="flex mt-2">
+                      <div className=" w-16 text-xs font-serif text-left">
+                        {dateNew(data?.paymentDate)
+                          ? dateNew(data?.paymentDate)
+                          : "-"}
+                      </div>
+                      <div className="w-36 ml-8 text-xs font-serif text-left">
+                        {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
+                      </div>
+                      <div className=" ml-2 w-20 text-xs font-serif text-left ">
+                        {data?.paymentMethod ? data?.paymentMethod : "--"}
+                      </div>
+                      <div className="ml-14 pl-2 w-16 justify-end text-xs font-serif text-right">
+                        {isFloat(data?.paymentAmount / 100)
+                          ? (data?.paymentAmount / 100).toFixed(2)
+                          : data?.paymentAmount / 100 + ".00" || "0.00"}
+                      </div>
+                    </div>
+                  ))}
+                </>
+              ) : null}
             </div>
-          
+
             <div className="">
               <div className="flex m-2">
                 <div className="flex justify-between">
@@ -729,26 +812,27 @@ const caclculateCGSTAmt=(item:any)=>{
                       Bill Amount
                     </div>
                     {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">Sponsored Amount</div> 
-                      ): null
-                      }
-                      {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                    <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">
-                      Total Discount
-                    </div>
-                      )}
-                       {ApiData?.payments || invoiceData?.payments  ? (
-                    <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">
-                      Amount Paid
-                    </div>
-                      ): null}
-                      {ApiData?.payments || invoiceData?.payments ?  (
-                    <div className="text-xs text-left  font-serif font-bold  text-gray-800 font-serif">
-                      Patient Payment
-                    </div>
-                      ): null}
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                      <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">
+                        Sponsored Amount
+                      </div>
+                    ) : null}
+                    {ordersData?.orderType ===
+                    MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                      <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">
+                        Total Discount
+                      </div>
+                    )}
+                    {ApiData?.payments || invoiceData?.payments ? (
+                      <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">
+                        Amount Paid
+                      </div>
+                    ) : null}
+                    {ApiData?.payments || invoiceData?.payments ? (
+                      <div className="text-xs text-left  font-serif font-bold  text-gray-800 font-serif">
+                        Patient Payment
+                      </div>
+                    ) : null}
                     {localTotalPaidAmount - localTotalPaidAmount ? (
                       <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">
                         Patient Due
@@ -763,44 +847,66 @@ const caclculateCGSTAmt=(item:any)=>{
                       :
                     </div>
                     {ApiData?.payments || invoiceData?.payments ? (
-                    <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
-                      :
-                    </div>
-                      ): null}
-                      {ApiData?.payments || invoiceData?.payments ? (
-                    <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
-                      :
-                    </div>
-                      ): null}
+                      <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
+                        :
+                      </div>
+                    ) : null}
+                    {ApiData?.payments || invoiceData?.payments ? (
+                      <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
+                        :
+                      </div>
+                    ) : null}
                   </div>
                   <div>
                     <div className="text-xs text-right font-serif text-gray-600 ml-4">
                       {isFloat(invoiceData?.totalAmount)
                         ? (invoiceData?.totalAmount).toFixed(2)
-                        : (invoiceData?.totalAmount) + ".00" || "0.00"}
+                        : invoiceData?.totalAmount + ".00" || "0.00"}
                     </div>
-                      {(ApiData?.payments || invoiceData?.payments && (ordersData?.orderType !==
-                      MedexOrderType.CORPORATE_AGREEMENT )) ?(
-                    <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                      {isFloat(invoiceData?.totalAmount - localTotalPaidAmount) ? (invoiceData?.totalAmount - localTotalPaidAmount).toFixed(2) : (invoiceData?.totalAmount - localTotalPaidAmount)+ ".00" || "0.00"}
-                    </div>
-                      ): null}
-                         {ordersData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT ? (
-                    <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                      {isFloat(invoiceData?.totalAmount - localTotalPaidAmount) ? (invoiceData?.totalAmount - localTotalPaidAmount).toFixed(2) : (invoiceData?.totalAmount - localTotalPaidAmount)+ ".00" || "0.00"}
-                    </div>
-                      ): null}
-                      {ApiData?.payments || invoiceData?.payments ?
-                    <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                      {isFloat(localTotalPaidAmount ) ? (localTotalPaidAmount).toFixed(2) : localTotalPaidAmount + ".00" || "0.00"}
-                    </div>
-                       : null }
-                    {ApiData?.payments  || invoiceData?.payments?
-                    <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                      {isFloat(localTotalPaidAmount ) ? (localTotalPaidAmount).toFixed(2) : localTotalPaidAmount + ".00" || "0.00"}
-                    </div>
-                     : null }
+                    {ApiData?.payments ||
+                    (invoiceData?.payments &&
+                      ordersData?.orderType !==
+                        MedexOrderType.CORPORATE_AGREEMENT) ? (
+                      <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                        {isFloat(
+                          invoiceData?.totalAmount - localTotalPaidAmount
+                        )
+                          ? (
+                              invoiceData?.totalAmount - localTotalPaidAmount
+                            ).toFixed(2)
+                          : invoiceData?.totalAmount -
+                              localTotalPaidAmount +
+                              ".00" || "0.00"}
+                      </div>
+                    ) : null}
+                    {ordersData?.orderType ===
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                      <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                        {isFloat(
+                          invoiceData?.totalAmount - localTotalPaidAmount
+                        )
+                          ? (
+                              invoiceData?.totalAmount - localTotalPaidAmount
+                            ).toFixed(2)
+                          : invoiceData?.totalAmount -
+                              localTotalPaidAmount +
+                              ".00" || "0.00"}
+                      </div>
+                    ) : null}
+                    {ApiData?.payments || invoiceData?.payments ? (
+                      <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                        {isFloat(localTotalPaidAmount)
+                          ? localTotalPaidAmount.toFixed(2)
+                          : localTotalPaidAmount + ".00" || "0.00"}
+                      </div>
+                    ) : null}
+                    {ApiData?.payments || invoiceData?.payments ? (
+                      <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                        {isFloat(localTotalPaidAmount)
+                          ? localTotalPaidAmount.toFixed(2)
+                          : localTotalPaidAmount + ".00" || "0.00"}
+                      </div>
+                    ) : null}
                     {localTotalPaidAmount - localTotalPaidAmount ? (
                       <div className="text-xs text-right font-serif text-gray-600 ml-4">
                         {localTotalPaidAmount - localTotalPaidAmount}
@@ -814,22 +920,26 @@ const caclculateCGSTAmt=(item:any)=>{
           <div className="flex justify-between mt-6">
             <div>
               <span className="font-semibold text-xs font-serif text-gray-800 font-serif">
-              Received With Thanks:
+                Received With Thanks:
               </span>
-              {(invoiceData?.totalAmount === (invoiceData?.totalAmount - localTotalPaidAmount)) ?    
-              <span className="pl-3 text-xs font-serif">
-                      {inWords(Math.round(invoiceData?.totalAmount - localTotalPaidAmount))}
-              </span> : 
-              <span className="pl-3 text-xs font-serif">
-                {inWords(Math.round(localTotalPaidAmount))}
-              </span>}
-             
-              {console.log(ApiData,'api data in prits')}
-              
+              {invoiceData?.totalAmount ===
+              invoiceData?.totalAmount - localTotalPaidAmount ? (
+                <span className="pl-3 text-xs font-serif">
+                  {inWords(
+                    Math.round(invoiceData?.totalAmount - localTotalPaidAmount)
+                  )}
+                </span>
+              ) : (
+                <span className="pl-3 text-xs font-serif">
+                  {inWords(Math.round(localTotalPaidAmount))}
+                </span>
+              )}
+
+              {console.log(ApiData, "api data in prits")}
             </div>
             <div className="text-xs font-serif">
               <span className="font-semibold text-xs text-gray-800 font-serif">
-                Authorized Signature 
+                Authorized Signature
               </span>
               <span className="pl-3 text-xs font-serif">
                 (
@@ -856,7 +966,7 @@ const caclculateCGSTAmt=(item:any)=>{
           </div> */}
           {/* {footerContentPref?.preferenceInfo?.footer} */}
           <Markup
-            className="px-4 text-[10px] "
+            className="px-4 text-[9px] "
             content={footerContentPref?.preferenceInfo?.footer}
           />
         </div>
