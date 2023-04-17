@@ -307,11 +307,11 @@ function ApplyDiscount({
       console.log(totalDiscount,twoPercentOfRevenueForThisMonth,'compare discount')
       setTotalDiscretionaryDiscountGivenThisMonth(totalDiscount)
      
-      if(twoPercentOfRevenueForThisMonth<=totalDiscount){
-        setAlertMessage('Limit exceeded for discretionary discount')
-        setOpen(true)
-        return
-      }
+      // if(twoPercentOfRevenueForThisMonth<=totalDiscount){
+      //   setAlertMessage('Limit exceeded for discretionary discount')
+      //   setOpen(true)
+      //   return
+      // }
 
       const getApproverList = await iamService.getApprovalAuthorityList(
         apiSchemaData?.facilityInfo?.facilityId,
