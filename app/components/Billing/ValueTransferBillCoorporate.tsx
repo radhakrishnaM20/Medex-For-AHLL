@@ -149,6 +149,7 @@ const ValueTransferBillInfo = ({
     setLoading(false);
   };
   console.log(apiData, `supportedDocuments`)
+
   const isCorporateNamesHandler = (skuInclusion: any) => {
 
     let isAddingSamePackage=false
@@ -189,16 +190,6 @@ const ValueTransferBillInfo = ({
       aggrementId: apiData?.agreementInfo.agreementId,
       aggrementName: apiData?.agreementInfo.agreementName,
     };
-
-//    let valueTransferInfo: {
-//         lineItems: [],
-//         rejectInfo: {
-//           rejectedAt: 0,
-//          rejectedBy: "",
-//           rejectedReason: "",
-//           description: "",
-//         },   
-//       }
 
 
     let inclusions: any = [];
@@ -296,16 +287,28 @@ const ValueTransferBillInfo = ({
     console.log(sponsorShipAmount,'sponsor paying amount')
 
     setModifiedTableItemData([])
-    apiData.valueTransferInfo={}
+
+ 
+
+
     let valueTransferLineItem=[]
     valueTransferLineItem.push(lineItemsSchema);
+    let allItemsForValueTransfer=[]
+    console.log(apiData?.valueTransferInfo,'apiData?.valueTransferInfo?.lineItems')
 
-    setModifiedTableItemData([...valueTransferLineItem]);
-    console.log(apiData.valueTransfer,'apiData.valueTransfer')
-   const objValueTrasnfer={
-        lineItems:valueTransferLineItem
+    if(apiData?.valueTransferInfo?.lineItems){
+      console.log('coming in apiData?.valueTransferInfo?.lineItems',apiData?.valueTransferInfo?.lineItems)
+      allItemsForValueTransfer=apiData?.valueTransferInfo.lineItems
     }
-    apiData.valueTransferInfo=objValueTrasnfer;
+      allItemsForValueTransfer.push(lineItemsSchema)
+    
+    console.log(allItemsForValueTransfer,'allItemsForValueTransfer')
+    setModifiedTableItemData([...allItemsForValueTransfer]);
+    console.log(apiData.valueTransfer,'apiData.valueTransfer')
+   const objValueTransfer={
+        lineItems:allItemsForValueTransfer
+    }
+    apiData.valueTransferInfo=objValueTransfer;
     setApiSchemaData(apiData)
     // apiData.valueTransferInfo.lineItems=modifiedTableItemData;
     console.log(apiData,modifiedTableItemData,'data rendering in valuetransfer')
