@@ -25,33 +25,30 @@ function SearchFilter({
     "customerInfo.email",
   ];
 
-console.log("getOrders-----------",getOrders)
+  const filterOrderByName = (e: any) => {
+    console.log(e.target.value,'searching deposits')
+    let tempOrdersArray=getOrders
+    if(depositStatus.length && depositStatus!=='Select All'){
+        tempOrdersArray=filterOrdersByStatus
+    }
+    let filterSearchKeys = keys;
+    if (searchKeys?.length) {
+      filterSearchKeys = searchKeys;
+    }
+    setPatientName(e.target.value);
 
+    const usingFuse = new Fuse(tempOrdersArray, {
+        useExtendedSearch: true,
+        keys: filterSearchKeys,
+      });
 
-  // const filterOrderByName = (e: any) => {
-  //   console.log(e.target.value,'searching deposits')
-  //   let tempOrdersArray=getOrders
-  //   if(depositStatus.length && depositStatus!=='Select All'){
-  //       tempOrdersArray=filterOrdersByStatus
-  //   }
-  //   let filterSearchKeys = keys;
-  //   if (searchKeys?.length) {
-  //     filterSearchKeys = searchKeys;
-  //   }
-  //   setPatientName(e.target.value);
-
-  //   const usingFuse = new Fuse(tempOrdersArray, {
-  //       useExtendedSearch: true,
-  //       keys: filterSearchKeys,
-  //     });
-
-  //     let result = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
-  //     paginate(1);
-  //     console.log(result,'result from fuse')
-  //   setOrderDataByFilter(
-  //     result.length ? result : getOrders.length ? getOrders : null
-  //   );
-  // };
+      let result = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
+      paginate(1);
+      console.log(result,'result from fuse')
+    setOrderDataByFilter(
+      result.length ? result : getOrders.length ? getOrders : null
+    );
+  };
 
 
 
@@ -77,11 +74,6 @@ console.log("getOrders-----------",getOrders)
   //   //     : storeAllData
   //   // );
   // };
-
-const filterOrderByName =(e:any)=>{
-let filterData =  getOrders.filter((item:any) => item?.depositStatus === patientName || item?.customerInfo?.fullName === depositeFilter);
-
-}
 
   const clearFilter = () => {
     setOrderDataByFilter(getOrders);
