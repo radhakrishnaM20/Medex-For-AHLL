@@ -123,16 +123,18 @@ const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
       },
       visitType: items?.typeOfVisit,
     };
-    console.log(items,orderData, `careProviderInfo`)
+    
 
 
     let configuration = null;
-    // && orderData?.orderType === OrderType.CORPORATE_AGREEMENT
-    if (items?.serviceType === ahllServiceTypes?.AHLL_OP_GP_CONSULTATION ) {
+    const order = await ordersService.getOrderByOrderId(orderId, fulfillmentData?.facilityInfo?.facilityId);
+    console.log(items,order, `careProviderInfo-123`)
+    if (items?.serviceType === ahllServiceTypes?.AHLL_MER && order?.data?.order?.orderType === OrderType.CORPORATE_AGREEMENT) {
       // Get order to read employerInfo
-      const order = await ordersService.getOrderByOrderId(orderId, fulfillmentData?.facilityInfo?.facilityId);
+     
       // Get employer to attach configuration key to encounter
       const employer = await iamService.getEmployerByEmployerId(order?.data?.order?.employerInfo?.employerId);
+      console.log(employer, `careProviderInfo-1`)
       if (employer?.data?.employer?.merCasesheetTemplateId) {
         configuration = {
           casesheetOverrideId: employer?.data?.employer?.merCasesheetTemplateId
@@ -148,7 +150,7 @@ const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
         }
       }
     }
-    console.log(configuration, "configuration-casesheet");
+    console.log(configuration, "configuration-casesheet123");
     // const encounterData = await this.fulfillmentService.createEncounterForItem(fulfillment, encounterConfiguration);
     // encounterId = encounterData.encounterId;
 

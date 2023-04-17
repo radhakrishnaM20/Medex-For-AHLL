@@ -114,7 +114,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
 
   const PrintFun = () => {
     if(router.query.authToken){
+      let printContents : any= document.getElementById("data")?.innerHTML;
+      let originalContents = document.body.innerHTML;
+      document.body.innerHTML = printContents;
       window.print();
+      document.body.innerHTML = originalContents;
     }
   }
 
@@ -376,9 +380,17 @@ console.log(item, "ncjdcbcbbsu")
 return item
 }
 
+const classNameForPrintWithMoreLineItems = "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-52 print:overflow-y:visible !important"
+   const classNameForPrintWithMediumLineItems = "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-44 print:overflow-y:visible !important"
+   const classNameForPrintWithLessLineItems = "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-32 print:overflow-y:visible !important"
+   const classNameForPrintWithMoreLessLineItems = "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-24 print:overflow-y:visible !important"
+
+
   return (
     <>
-      <div className=" pl-3 pr-3 bg-onPrimary">
+       <div 
+       id="data"
+       className="m-2 pl-3 bg-white">
         <div className="flex justify-between">
           <img
             className="h-20 "
@@ -388,7 +400,7 @@ return item
             className="w-64 h-20 "
             src={headerPref?.preferenceInfo?.rightHeaderLogo}
           />
-        </div>
+        </div>  
         <div className="border border-gray-900"></div>
         <div className="flex flex-col">
           <div className="flex-col p-0">

@@ -99,7 +99,11 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
 
   const PrintFun = () => {
     if(router.query.authToken){
+      let printContents : any= document.getElementById("data")?.innerHTML;
+      let originalContents = document.body.innerHTML;
+      document.body.innerHTML = printContents;
       window.print();
+      document.body.innerHTML = originalContents;
     }
   }
 
@@ -252,7 +256,9 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
 
   return (
     <>
-      <div className="m-2 pl-3 bg-white">
+      <div 
+      id="data" 
+      className="m-2 pl-3 bg-white">
         <div className="flex justify-between">
           <img
             className="h-20"
