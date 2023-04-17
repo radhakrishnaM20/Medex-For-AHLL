@@ -137,7 +137,7 @@ const Mainbody = () => {
         ],
       });
 
-      var result = usingFuse
+      var result:any = usingFuse
         .search(`^${patientName}`)
         .map((search) => search.item);
       setOrderDataByFilter(result);
