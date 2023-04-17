@@ -7907,7 +7907,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     <span className="text-red-700">*</span>
                   </h3>
                 </div>
-
+                {console.log(isConsentGiven, "thisConsentFormConsole.")}
+                  {/* theConsentformConsole */}
                 {submitButtonHide || isConsentGiven ?
                   <div className="flow-root">
                     <div className="float-left">
@@ -7967,6 +7968,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               disabled={disabled}
                               //defaultChecked={disabled}
                               onClick={(e) => submitHide(e)}
+                              required
                               value={field.value}
                               checked={submitButtonHide || isConsentGiven}
                               type="checkbox"
