@@ -8,7 +8,7 @@ import NProgress from "nprogress";
 import fulfillmentService from "../../services/fulfillment.service";
 import { toast } from "react-toastify";
 import Pagination from "../../components/Billing/Pagination";
-import { paginateIndex } from "../../components/Billing/ReUsableFunctions";
+import { dateNew, paginateIndex } from "../../components/Billing/ReUsableFunctions";
 import ordersService from "../../services/orders.service";
 import { Status } from "../../constants/orders.constants";
 import "antd/dist/antd.css";
@@ -45,6 +45,7 @@ const Mainbody = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState(10);
   const [patientName, setPatientName] = useState("");
+  const [leadDataByFilter, setLeadDataByFilter] = useState([]);
 
   const [dailogData, setDailogData] = useState<any>();
   const [selectedValue, setSelectedValue] = useState<any>("");
@@ -75,6 +76,7 @@ const Mainbody = () => {
   const [facilityID, setFacilityID] = useState("");
   const [getDataFromDates, setGetDataFromDates] = useState([]);
   const [storeAllData, setStoreAllData] = useState([]);
+  const [displayLeadDetails, setdisplayLeadDetails] = useState([]);
 
   const [orderStatus, setOrderStatus] = useState("none");
   const [selectedTrackingItem, setSelectedTrackingItem] = useState<any>();
@@ -134,6 +136,7 @@ const Mainbody = () => {
           "orderDisplayId",
           "invoiceInfo.invoiceDisplayId",
           "customerInfo.appUserDisplayId",
+          "orderInfo?.orderDisplayId"
         ],
       });
 
@@ -279,20 +282,47 @@ const Mainbody = () => {
     }
   };
 
-  const searchByUHIDHandler = (e: any) => {
-    if (e.target.value.length > 5) {
-      console.log(e.target.value, "Search by UHID");
-      filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
-      filters["limit"] = Constants.ITEMS_PER_PAGE;
-      filters["appUserDisplayId"] = e.target.value;
-      setUhid(e.target.value)
-      fulfillmentService.getFulfillments(filters).then((res: any) => {
-        console.log(res, `fulfillmentService123`);
-        setFulfillments(res?.data?.fulfillments ?? []);
-        setTotalFulfillments(res?.data?.totalDocs);
-        setStatusCounts(res?.data?.statusCounts);
+  // const searchByUHIDHandler = (e: any) => {
+  //   if (e.target.value.length > 5) {
+  //     console.log(e.target.value, "Search by UHID");
+  //     filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
+  //     filters["limit"] = Constants.ITEMS_PER_PAGE;
+  //     filters["appUserDisplayId"] = e.target.value;
+  //     setUhid(e.target.value)
+  //     fulfillmentService.getFulfillments(filters).then((res: any) => {
+  //       console.log(res, `fulfillmentService123`);
+  //       setFulfillments(res?.data?.fulfillments ?? []);
+  //       setTotalFulfillments(res?.data?.totalDocs);
+  //       setStatusCounts(res?.data?.statusCounts);
+  //     });
+  //   }
+  // };
+  const filterOrderByName = (e: any) => {
+    setPatientName(e);
+    if (e.length > 0) {
+      const usingFuse = new Fuse(allDataFromStatus, {
+        useExtendedSearch: true,
+        keys: [
+          "customerInfo.fullName",
+          "customerInfo.phone",
+          "customerInfo.email",
+          "invoiceInfo.invoiceDisplayId",
+          "customerInfo.appUserDisplayId",
+          "orderInfo?.orderDisplayId"
+        ],
       });
+
+      let result = usingFuse.search(e.target.value).map((search) => search.item);
+      setOrderDataByFilter(
+        result.length
+          ? result
+          : allDataFromStatus.length
+          ? allDataFromStatus
+          : storeAllData
+      );
     }
+    paginate(1);
+    console.log(e, `allDataFromStatus`);
   };
 
   const onDateChange = (dates: any, dateStrings: any) => {
@@ -458,34 +488,13 @@ const Mainbody = () => {
       setContent(true);
     } else setContent(false);
   };
-  const filterOrderByName = (e: any) => {
-    setUserSearch(e.target.value);
-    const usingFuse = new Fuse(fulfillments, {
-      keys: [
-        "customerInfo.fullName",
-        "customerInfo.phone",
-        "customerInfo.email",
-      ],
-      includeScore: false,
-    });
-    let result = usingFuse
-      .search(e.target.value)
-      .map((search: any) => search?.item);
-    console.log(result, fulfillments, `resultresult`);
-    setFulfillments(result);
-    // setOrderDataByFilter(
-    //   result.length
-    //     ? result
-    //     : allDataFromStatus.length
-    //     ? allDataFromStatus
-    //     : storeAllData
-    // );
-  };
+
 
 
 
   const clearFilter = () => {
     setStatusFilter(null)
+    setPatientName("")
     setStatus("")
     setUserSearch(null);
     setUhid(null);
@@ -596,13 +605,14 @@ const Mainbody = () => {
           </div>
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
             <label className="block text-gray-700 text-sm font-bold mb-2 pl-5">
-              Search by UHID
+              Filter By
             </label>
             <Combobox>
               <Combobox.Input
                 className="max-w-sm ml-5 w-56 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                placeholder="Enter UHID..."
-                onChange={(e: any) => searchByUHIDHandler(e)}
+                placeholder="UHID/Bill No/Order Id/Mobile No/Patient Name"
+                value={patientName}
+                onChange={(e: any) => filterOrderByName(e.target.value)}
               />
             </Combobox>
           </div>
@@ -653,7 +663,31 @@ const Mainbody = () => {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
                   >
-                    Customer
+                    Order Id
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                  >
+                    Date
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                  >
+                    Customer Name
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                  >
+                    Customer UHID
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                  >
+                    Mobile No.
                   </th>
                   <th
                     scope="col"
@@ -710,8 +744,21 @@ const Mainbody = () => {
                       <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
                         {item?.fulfillmentDisplayId}
                       </td>
+                      <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
+                        {item?.orderInfo?.orderDisplayId}
+                      </td>
+                      <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
+                        {dateNew(item?.metaInfo?.createdAt)}
+                        {console.log("fullfillments",fulfillments)}
+                      </td>
                       <td className="px-6 py-4 break-words text-left text-sm text-gray-500">
                         {item?.customerInfo?.appUserInfo?.title + " " + item?.customerInfo?.appUserInfo?.firstName + (item?.customerInfo?.appUserInfo?.middleName ? " " + item?.customerInfo?.appUserInfo?.middleName + " " : "") + " " + item?.customerInfo?.appUserInfo?.lastName}
+                      </td>
+                      <td className="px-6 py-4 break-words text-left text-sm text-gray-500">
+                        {item?.customerInfo?.appUserDisplayId}
+                      </td>
+                      <td className="px-6 py-4 break-words text-left text-sm text-gray-500">
+                        {item?.customerInfo?.phone}
                       </td>
                       <td className="px-6  whitespace-nowrap py-4 text-left text-sm text-gray-500">
                         {item?.itemInfo?.itemName}
