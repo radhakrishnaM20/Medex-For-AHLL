@@ -25,27 +25,11 @@ class CONFIG {
     return process.env.NEXT_PUBLIC_SCM_URI;
   }
 
-  iam() {
-    return {
-      url: process.env.NEXT_PUBLIC_MEDEX_IAM,
-      path: {
-        exchangeToken: "ahll/token/exchange",
-        preferences: {
-          getPreferences: "preferences",
-          getPreferenceByPreferenceType: "preferences/preferenceType"
-        },
-        users: {
-          addUser: "users/add",
-          getUserByMedexUID: "users/get",
-          getUserByAppUserId: "users/get/appuser",
-          searchUserByPhoneNumber: "prism/users/search",
-          getUserByUhid: "users/prism/user/get",
-          pushToPrism: "prism/users/push",
-          createUserByMedexUID:"orders/createUserByMedexUID",
-          family:"users/family/tags/add",
-          getFamilyMember:"users/family/tags"
 
-        },
+  iamMaster() {
+    return {
+      url: process.env.NEXT_PUBLIC_MEDEX_IAM_MASTERS,
+      path: {
         employers: {
           getEmployers: "employers",
           getAgreements: "sponsor/agreements",
@@ -67,9 +51,7 @@ class CONFIG {
         referrals: {
           listReferrals: "referrals"
         },
-        facilities: {
-          getFacilities: "facilities"
-        },
+      
         sku: {
           skulist: "skus",
           skuview: "skus/sku",
@@ -92,10 +74,91 @@ class CONFIG {
         approvingAuthorities:{
           approvingAuthorityList: "approval/hierarchy/list"
         },
+       
+        specialities:{
+          specialities: "specialities"
+        },
+        departmentsList: {
+          list: "departments"
+        }
+      },
+    };
+  }
+
+  iam() {
+    return {
+      url: process.env.NEXT_PUBLIC_MEDEX_IAM,
+      path: {
+        exchangeToken: "ahll/token/exchange",
+        preferences: {
+          getPreferences: "preferences",
+          getPreferenceByPreferenceType: "preferences/preferenceType"
+        },
+        facilities: {
+          getFacilities: "facilities"
+        },
+        users: {
+          addUser: "users/add",
+          getUserByMedexUID: "users/get",
+          getUserByAppUserId: "users/get/appuser",
+          searchUserByPhoneNumber: "prism/users/search",
+          getUserByUhid: "users/prism/user/get",
+          pushToPrism: "prism/users/push",
+          createUserByMedexUID:"orders/createUserByMedexUID",
+          family:"users/family/tags/add",
+          getFamilyMember:"users/family/tags"
+
+        },
         familyTags:{
           tagsAdd:"tags/add",
           tags:"tags"
         },
+
+        employers: {
+          getEmployers: "employers",
+          getAgreements: "sponsor/agreements",
+          getPackagesByAgreementId: "sponsor/agreements",
+          employers: "employers",
+        },
+        discounts: {
+          getDiscountPlanInfo: "discount/plans/"
+        },
+        doctors: {
+          getDoctors: "resources/facility"
+        },
+        ratecards: {
+          skuByTextWithRateCard: "ratecards/skus/search",
+          allRateCardSkus: "ratecards",
+          skuGroup: "ratecards/skuGroups",
+          skuSubGroup: "ratecards/skuSubGroups",
+        },
+        referrals: {
+          listReferrals: "referrals"
+        },
+       
+        sku: {
+          skulist: "skus",
+          skuview: "skus/sku",
+          skuByText: "skus/search",
+          getSkuServiceGroupFilter: "sku/groups",
+          getSkuServiceSubGroupFilter: "sku/subGroups",
+        },
+        consultationRatecards: {
+          searchDoctorByText: "consultation/ratecards/doctors/search",
+        },
+        taxGroups: {
+          listTaxGroups: "taxGroups/list"
+        },
+        addresses: {
+          postal_locations: "masters/postal_locations/search"
+        },
+        salutations: {
+          salutation_titles: "salutations"
+        },
+        approvingAuthorities:{
+          approvingAuthorityList: "approval/hierarchy/list"
+        },
+      
         specialities:{
           specialities: "specialities"
         },
