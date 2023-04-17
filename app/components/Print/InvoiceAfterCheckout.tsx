@@ -89,11 +89,11 @@ const InvoiceAfterCheckout = ({
   };
 
   const PrintFun = () => {
-    let printContents : any= document.getElementById("data")?.innerHTML;
-      let originalContents = document.body.innerHTML;
-      document.body.innerHTML = printContents;
+    // let printContents : any= document.getElementById("data")?.innerHTML;
+    //   let originalContents = document.body.innerHTML;
+    //   document.body.innerHTML = printContents;
       window.print();
-      document.body.innerHTML = originalContents;
+      //document.body.innerHTML = originalContents;
   };
 
   useEffect(() => {
@@ -322,17 +322,10 @@ const InvoiceAfterCheckout = ({
     }
   };
 
-  const classNameForPrintWithMoreLineItems =
-    "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-56 print:overflow-y:visible !important";
-  const classNameForPrintWithMediumLineItems =
-    "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-40 print:overflow-y:visible !important";
-  const classNameForPrintWithLessLineItems =
-    "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-36 print:overflow-y:visible !important";
-
   return (
     <>
       <div
-      id="data"
+      //id="data"
         className="m-2 pl-3 bg-white"
       >
         <div>
@@ -973,7 +966,7 @@ const InvoiceAfterCheckout = ({
           </div> */}
           {/* {footerContentPref?.preferenceInfo?.footer} */}
           <Markup
-            className="px-4 text-[10px] "
+            className="px-4 text-[9px] "
             content={footerContentPref?.preferenceInfo?.footer}
           />
         </div>
