@@ -108,7 +108,7 @@ console.log(isComplete,apiBody?.status,`isComplete1212`)
   return (
     <div>
       <CustomerInfo radiologyData={radiologyData} />
-      <div className=' h-screen min-h-[68rem]'>
+      <div className=' h-screen min-h-[72rem]'>
       <TestInfo
         radiologyData={radiologyData}
         templatesList={templatesList}
