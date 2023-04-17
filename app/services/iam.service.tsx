@@ -127,7 +127,7 @@ class IAM {
   async getDoctorsList(facilityId:string){
     return await axios({
       method: HTTP_METHODS.GET,
-      url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.doctors.getDoctors}/${facilityId}?role=doctor`
+      url: `${this.iamConfig.url}/${this.iamConfig.path.doctors.getDoctors}/${facilityId}?role=doctor`
     })
   }
   async getSpecialityBySpecialityId(specialityId:string){

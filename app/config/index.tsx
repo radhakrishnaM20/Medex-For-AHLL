@@ -39,9 +39,7 @@ class CONFIG {
         discounts: {
           getDiscountPlanInfo: "discount/plans/"
         },
-        doctors: {
-          getDoctors: "resources/facility"
-        },
+       
         ratecards: {
           skuByTextWithRateCard: "ratecards/skus/search",
           allRateCardSkus: "ratecards",
@@ -112,59 +110,62 @@ class CONFIG {
         familyTags:{
           tagsAdd:"tags/add",
           tags:"tags"
-        },
-
-        employers: {
-          getEmployers: "employers",
-          getAgreements: "sponsor/agreements",
-          getPackagesByAgreementId: "sponsor/agreements",
-          employers: "employers",
-        },
-        discounts: {
-          getDiscountPlanInfo: "discount/plans/"
-        },
+        }, 
         doctors: {
           getDoctors: "resources/facility"
         },
-        ratecards: {
-          skuByTextWithRateCard: "ratecards/skus/search",
-          allRateCardSkus: "ratecards",
-          skuGroup: "ratecards/skuGroups",
-          skuSubGroup: "ratecards/skuSubGroups",
-        },
-        referrals: {
-          listReferrals: "referrals"
-        },
+
+        // employers: {
+        //   getEmployers: "employers",
+        //   getAgreements: "sponsor/agreements",
+        //   getPackagesByAgreementId: "sponsor/agreements",
+        //   employers: "employers",
+        // },
+        // discounts: {
+        //   getDiscountPlanInfo: "discount/plans/"
+        // },
+        // doctors: {
+        //   getDoctors: "resources/facility"
+        // },
+        // ratecards: {
+        //   skuByTextWithRateCard: "ratecards/skus/search",
+        //   allRateCardSkus: "ratecards",
+        //   skuGroup: "ratecards/skuGroups",
+        //   skuSubGroup: "ratecards/skuSubGroups",
+        // },
+        // referrals: {
+        //   listReferrals: "referrals"
+        // },
        
-        sku: {
-          skulist: "skus",
-          skuview: "skus/sku",
-          skuByText: "skus/search",
-          getSkuServiceGroupFilter: "sku/groups",
-          getSkuServiceSubGroupFilter: "sku/subGroups",
-        },
-        consultationRatecards: {
-          searchDoctorByText: "consultation/ratecards/doctors/search",
-        },
-        taxGroups: {
-          listTaxGroups: "taxGroups/list"
-        },
-        addresses: {
-          postal_locations: "masters/postal_locations/search"
-        },
-        salutations: {
-          salutation_titles: "salutations"
-        },
-        approvingAuthorities:{
-          approvingAuthorityList: "approval/hierarchy/list"
-        },
+        // sku: {
+        //   skulist: "skus",
+        //   skuview: "skus/sku",
+        //   skuByText: "skus/search",
+        //   getSkuServiceGroupFilter: "sku/groups",
+        //   getSkuServiceSubGroupFilter: "sku/subGroups",
+        // },
+        // consultationRatecards: {
+        //   searchDoctorByText: "consultation/ratecards/doctors/search",
+        // },
+        // taxGroups: {
+        //   listTaxGroups: "taxGroups/list"
+        // },
+        // addresses: {
+        //   postal_locations: "masters/postal_locations/search"
+        // },
+        // salutations: {
+        //   salutation_titles: "salutations"
+        // },
+        // approvingAuthorities:{
+        //   approvingAuthorityList: "approval/hierarchy/list"
+        // },
       
-        specialities:{
-          specialities: "specialities"
-        },
-        departmentsList: {
-          list: "departments"
-        }
+        // specialities:{
+        //   specialities: "specialities"
+        // },
+        // departmentsList: {
+        //   list: "departments"
+        // }
       },
     };
   }
