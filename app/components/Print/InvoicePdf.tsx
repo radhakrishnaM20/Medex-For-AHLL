@@ -134,8 +134,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     }
   };
 
-
-
   useEffect(() => {
     (async () => {
       InvoicePdfData();
@@ -572,7 +570,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                       <div className="text-xs font-serif">
                         {" "}
                         {invoiceData?.referralInfo?.referralType == "Doctor"
-                          ? invoiceData?.referralInfo?.referralName
+                          ? invoiceData?.referralInfo?.referralName || "--"
                           : "Self"}
                       </div>
                       <div className="text-xs font-serif">

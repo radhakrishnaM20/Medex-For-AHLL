@@ -94,11 +94,11 @@ const EstimatePdf = ({
 
   const PrintFun = () => {
     if (router.query.authToken) {
-      let printContents : any= document.getElementById("data")?.innerHTML;
-      let originalContents = document.body.innerHTML;
-      document.body.innerHTML = printContents;
+      // let printContents : any= document.getElementById("data")?.innerHTML;
+      // let originalContents = document.body.innerHTML;
+      // document.body.innerHTML = printContents;
       window.print();
-      document.body.innerHTML = originalContents;
+      //document.body.innerHTML = originalContents;
     }
   };
 
@@ -264,6 +264,17 @@ const EstimatePdf = ({
     console.log(item, "ncjdcbcbbsu");
     return item;
   };
+
+  const beforePrint = () => {
+    let printContents : any= document.getElementById("data")?.innerHTML;
+      let originalContent = document.body.innerHTML;
+      document.body.innerHTML = printContents;
+      window.onafterprint = () =>{
+        document.body.innerHTML = originalContent;
+      }
+  }
+
+  window.onbeforeprint = beforePrint;
 
   return (
     <>
