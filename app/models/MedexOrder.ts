@@ -62,11 +62,11 @@ export class ApprovalStatus {
 
 }
 export class MedexOrdertransactionType {
-  static CASH = 'cash';
-  static PHONEPAY = 'phonePay';
-  static GPAY = 'gpay';
-  static RAZORPAY = 'razorPay';
-  static PINELABS = 'pineLabs'
+  static CASH = 'Cash';
+  static PHONEPAY = 'PhonePay';
+  static GPAY = 'Gpay';
+  static RAZORPAY = 'RazorPay';
+  static PINELABS = 'PineLabs'
 }
 export class MedexRegistrationStatus {
   static COLLECTED = 'COLLECTED';
@@ -203,9 +203,9 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
       return "EMI Approval In Progress";
     case MedexOrderStatus.REJECTED:
       return "Rejected";
-      case MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING:
+    case MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING:
       return "Value Transfer In Progress";
-      case MedexOrderStatus.DISCOUNT_PENDING:
+    case MedexOrderStatus.DISCOUNT_PENDING:
       return "Discount In Progress";
     case MedexOrderStatus.DEPOSITED:
       return "Deposited";
@@ -227,14 +227,14 @@ export function medexDiagnosisStatusDisplayName(status: MedexOrderStatus) {
       return "Report Completed";
     case MedexDiagnosisStatus.COMPLETE:
       return "Complete";
-    case MedexDiagnosisStatus.COMPLETED:  
+    case MedexDiagnosisStatus.COMPLETED:
       return "Completed";
-      case MedexDiagnosisStatus.IN_PROGRESS:
+    case MedexDiagnosisStatus.IN_PROGRESS:
       return "In Progress";
-      case MedexDiagnosisStatus.VALIDATED:
-        return "Validate";
-        case MedexDiagnosisStatus.CANCELLED:
-        return "Cancelled";
+    case MedexDiagnosisStatus.VALIDATED:
+      return "Validate";
+    case MedexDiagnosisStatus.CANCELLED:
+      return "Cancelled";
 
   }
 }
