@@ -80,6 +80,7 @@ export const MapTemplates = () => {
       departmentName: e?.target?.selectedOptions?.[0]?.innerText,
     };
 
+    setTestId({});
     // deptInfo.departmentName = e.target.value;
     // if (e.target.value === "radiology") {
     //   deptInfo.departmentId = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
@@ -162,11 +163,11 @@ export const MapTemplates = () => {
           setSelectedTemplates((selectedTemplates) =>
             selectedTemplates.concat(objFilteredData)
           );
-          // console.log(
-          //   selectedTemplates?.length,
-          //   objFilteredData,
-          //   "objFilteredData length"
-          // );
+          console.log(
+            selectedTemplates?.length,
+            objFilteredData,
+            "objFilteredData length"
+          );
         }
       } else {
         assignedTemplates?.data?.templateAssign?.map(
@@ -174,11 +175,11 @@ export const MapTemplates = () => {
             setSelectedTemplates((selectedTemplates) =>
               selectedTemplates.concat(template)
             );
-            // console.log(
-            //   selectedTemplates?.length,
-            //   template,
-            //   "selectedTemplates length"
-            // );
+            console.log(
+              selectedTemplates?.length,
+              template,
+              "selectedTemplates length"
+            );
           }
         );
       }
@@ -200,6 +201,7 @@ export const MapTemplates = () => {
       templateName: item?.templateName,
       isActive: true,
     };
+    console.log(selectedTemplates, "selectedTemplates while adding to table");
     if (selectedTemplates?.length === 0) {
       AssignToTestschema.departmentInfo = item?.departmentInfo;
       AssignToTestschema.templateInfo.push(templateSchema);
@@ -266,7 +268,7 @@ export const MapTemplates = () => {
   };
 
   console.log("deleted temps", selectedTemplates, loading);
-
+  console.log(selectedTemplates, "selectedTemplates for test");
   const mapTemplateHandler = async () => {
     if (selectedTemplates?.length > 0) {
       setLoading(true);
@@ -351,18 +353,22 @@ export const MapTemplates = () => {
               />
             )}
           </div>
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-              Select Template
-            </label>
-            <MedexCombobox
-              array={templateBydeptId}
-              idKey="templateId"
-              nameKey="templateName"
-              onSelect={(item: any) => selectedTemplateHandler(item)}
-              clearOnSelection={true}
-            />
-          </div>
+          {console.log(testId, "testttt")}
+          {testId?.testId ? (
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+              <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                Select Template
+              </label>
+              <MedexCombobox
+                array={templateBydeptId}
+                idKey="templateId"
+                nameKey="templateName"
+                onSelect={(item: any) => selectedTemplateHandler(item)}
+                clearOnSelection={true}
+              />
+            </div>
+          ) : null}
+
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 pt-6">
             <button
               onClick={() => mapTemplateHandler()}
@@ -442,8 +448,9 @@ export const MapTemplates = () => {
                       {items?.templateInfo?.map((temps: any, idx1) => (
                         <div className="flex grid grid-cols-2 gap-4">
                           {/* {console.log(items, "binding mapped Data")} */}
-                          
-                          <div className="truncate px-1 py-1">{temps?.templateName}
+
+                          <div className="truncate px-1 py-1">
+                            {temps?.templateName}
                           </div>
                           <div
                             className="space-x-3 space-y-3 px-1 py-1"
@@ -482,7 +489,6 @@ export const MapTemplates = () => {
                               </a>
                             </div>
                           </div>
-                        
                         </div>
                       ))}
                     </td>
