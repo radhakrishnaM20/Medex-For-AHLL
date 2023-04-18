@@ -431,7 +431,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
         totalAmount: tempApiSchemaData?.totalAmount,
         afterDiscountAmount: tempApiSchemaData?.totalAfterDiscount,
         amountPaid: tempApiSchemaData?.totalPaidAmount,
-        refundableAmount:refundableAmount
+        refundableAmount: refundableAmount.toFixed(2)
 
 
         },
