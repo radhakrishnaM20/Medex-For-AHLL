@@ -1,5 +1,4 @@
 //@ts-nocheck
-
 import Pagination from "../Billing/Pagination";
 import React, { useEffect, useState } from "react";
 import { paginateIndex } from "../Billing/ReUsableFunctions";
