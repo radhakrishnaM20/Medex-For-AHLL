@@ -36,6 +36,7 @@ const GenericDocumentsUpload = ({
       const imageData = { file: e.target?.result };
       //   setGenericDocs(imageData);
     };
+    console.log(file[0],file[0]?.name,file[0]?.type,file[0]?.size, `file[0]`);
     const formData = new FormData();
     formData.append("file", file[0]);
     const photoid = nanoid();
