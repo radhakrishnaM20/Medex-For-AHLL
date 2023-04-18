@@ -442,7 +442,9 @@ export const MapTemplates = () => {
                       {items?.templateInfo?.map((temps: any, idx1) => (
                         <div className="flex grid grid-cols-2 gap-4">
                           {/* {console.log(items, "binding mapped Data")} */}
-                          <div className="px-1 py-1">{temps?.templateName}</div>
+                          
+                          <div className="truncate px-1 py-1">{temps?.templateName}
+                          </div>
                           <div
                             className="space-x-3 space-y-3 px-1 py-1"
                             onClick={(template: any) =>
@@ -480,6 +482,7 @@ export const MapTemplates = () => {
                               </a>
                             </div>
                           </div>
+                        
                         </div>
                       ))}
                     </td>
