@@ -5666,6 +5666,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="pincode"
                             name="pincode"
                             type="text"
+                            required
                             maxLength={6}
                             placeholder="pincode"
                             onChange={(e: any) =>
