@@ -547,7 +547,7 @@ const BillTotal = ({
           (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
           tableItemData?.reduce(function (accumulator: any, item: any) {
             return item?.status === LineItemStatus.CANCELLED
-              ? Number(accumulator) + Number(item?.netValue)
+              ? Number(accumulator) +(Number(item?.netValue) *(Number(item?.quantity)))
               : Number(accumulator) + Number(0);
           }, 0) <
           0
@@ -555,7 +555,7 @@ const BillTotal = ({
             (apiSchemaData?.totalAmount
               ? Math.round(apiSchemaData?.totalAmount)
               : tableItemData?.reduce(function (accumulator: any, item: any) {
-                return Number(accumulator) + Number(item?.netValue);
+                return Number(accumulator) + (Number(item?.netValue) *(Number(item?.quantity)));
               }, 0)) -
             (apiSchemaData?.employerToPay
               ? apiSchemaData?.employerToPay
