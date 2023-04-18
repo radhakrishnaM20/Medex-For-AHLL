@@ -535,10 +535,7 @@ function LeadsDashboard(medexUid: any) {
   };
 
 
-  const paginationOrder = (e: any) => {
-    let val = e.target.value;
-    setPostPerPage(val);
-  };
+
 
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber),
@@ -549,6 +546,11 @@ function LeadsDashboard(medexUid: any) {
         : setDisableNext(false),
       pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
     //leadDataByFilter.length
+  };
+
+  const paginationOrder = (e: any) => {
+    let val = e.target.value;
+    setPostPerPage(val);
   };
 
   const showTrackApprovalsSlider = async (event: any) => {

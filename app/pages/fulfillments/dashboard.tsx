@@ -77,6 +77,7 @@ const Mainbody = () => {
   const [getDataFromDates, setGetDataFromDates] = useState([]);
   const [storeAllData, setStoreAllData] = useState([]);
   const [displayLeadDetails, setdisplayLeadDetails] = useState([]);
+  const [filterOrdersByStatus, setFilterOrderyByStatus] = useState([])
 
   const [orderStatus, setOrderStatus] = useState("none");
   const [selectedTrackingItem, setSelectedTrackingItem] = useState<any>();
@@ -87,13 +88,18 @@ const Mainbody = () => {
   const [disableNext, setDisableNext] = useState(false);
   const [uhid, setUhid] = useState(null)
   const count = useRef(1);
-
+const [getOrders,setGetOrder]= useState([])
   let filters: any = {};
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
 
-
+let searchKeys : [
+  "customerInfo.fullName",
+  "customerInfo.phone",
+  "customerInfo.email",
+  "orderDisplayId",
+]
 
   const getData = async (fromDateFilter: any, toDateFilter: any) => {
     setLoading(true);
@@ -118,14 +124,16 @@ const Mainbody = () => {
     );
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     setOrderDataByFilter(orderData?.data?.orders);
-    setDisplayOrderDetails(orderData?.data?.orders);
+    // setDisplayOrderDetails(orderData?.data?.orders);
     totalOrderscount = orderData?.data?.orders?.length;
     setGetDataFromDates(orderData?.data?.orders);
     setStoreAllData(orderData?.data?.orders);
+    
     setAllDataFromStatus(orderData?.data?.orders);
-
+    setFilterOrderyByStatus(orderData?.data?.orders)
     let tempOrderData = orderData?.data?.orders;
-
+    // setGetOrder(tempOrderData)
+console.log("temporderdata",tempOrderData)
     if (patientName.length) {
       const usingFuse = new Fuse(orderData?.data?.orders, {
         useExtendedSearch: true,
@@ -134,8 +142,6 @@ const Mainbody = () => {
           "customerInfo.phone",
           "customerInfo.email",
           "orderDisplayId",
-          "invoiceInfo.invoiceDisplayId",
-          "customerInfo.appUserDisplayId",
           "orderInfo?.orderDisplayId"
         ],
       });
@@ -175,38 +181,6 @@ const Mainbody = () => {
     );
   };
 
-  const filterOrderByStatus = (e: any) => {
-    setOrderStatus(e.target.value);
-
-    let tempOrdersArray = [];
-    console.log(
-      patientName.length,
-      patientName,
-      "patient name in status check"
-    );
-    if (patientName.length) {
-      tempOrdersArray = orderDataByFilter;
-    } else {
-      tempOrdersArray = storeAllData;
-    }
-    console.log(
-      tempOrdersArray,
-      orderDataByFilter,
-      storeAllData,
-      "all 3 arrays"
-    );
-
-    if (e.target.value !== "none") {
-      let tempData = tempOrdersArray.filter(
-        (orders: any) => orders?.status === e.target.value
-      );
-      console.log(tempData, "status data from temp data");
-      // setOrderDataByFilter(tempData);
-      setDisplayOrderDetails(tempData);
-      setAllDataFromStatus(tempData);
-    }
-    paginate(1);
-  };
 
   useEffect(() => {
     if (
@@ -222,12 +196,6 @@ const Mainbody = () => {
       : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     dateFilters,
   ]);
-
-  // useEffect(() => {
-  //   if (orderStatus === "none" || !patientName.length) {
-  //     getData(fromDateFilter, toDateFilter);
-  //   }
-  // }, [orderStatus, patientName]);
 
 
   function getRequiredPageNumber(action: string) {
@@ -273,6 +241,8 @@ const Mainbody = () => {
   };
 
   const addStatusFilter = (e: any) => {
+
+
     let status = e.target.value;
     setStatus(status)
     if (status != Status.DEFAULT) {
@@ -280,50 +250,24 @@ const Mainbody = () => {
     } else {
       setStatusFilter(null);
     }
-  };
-
-  // const searchByUHIDHandler = (e: any) => {
-  //   if (e.target.value.length > 5) {
-  //     console.log(e.target.value, "Search by UHID");
-  //     filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
-  //     filters["limit"] = Constants.ITEMS_PER_PAGE;
-  //     filters["appUserDisplayId"] = e.target.value;
-  //     setUhid(e.target.value)
-  //     fulfillmentService.getFulfillments(filters).then((res: any) => {
-  //       console.log(res, `fulfillmentService123`);
-  //       setFulfillments(res?.data?.fulfillments ?? []);
-  //       setTotalFulfillments(res?.data?.totalDocs);
-  //       setStatusCounts(res?.data?.statusCounts);
-  //     });
-  //   }
-  // };
-  const filterOrderByName = (e: any) => {
-    setPatientName(e);
-    if (e.length > 0) {
-      const usingFuse = new Fuse(allDataFromStatus, {
-        useExtendedSearch: true,
-        keys: [
-          "customerInfo.fullName",
-          "customerInfo.phone",
-          "customerInfo.email",
-          "invoiceInfo.invoiceDisplayId",
-          "customerInfo.appUserDisplayId",
-          "orderInfo?.orderDisplayId"
-        ],
-      });
-
-      let result = usingFuse.search(e.target.value).map((search) => search.item);
-      setOrderDataByFilter(
-        result.length
-          ? result
-          : allDataFromStatus.length
-          ? allDataFromStatus
-          : storeAllData
-      );
+    
+    if (status == 'Select All') {
+      setOrderDataByFilter(getOrders)
     }
-    paginate(1);
-    console.log(e, `allDataFromStatus`);
+    let tempOrdersArray = getOrders
+    if (patientName.length) {
+      tempOrdersArray = orderDataByFilter
+    }
+    setStatusFilter(status)
+    let tempData = getOrders?.filter((order: any) => order.depositStatus == status)
+
+    setOrderDataByFilter(tempData)
+    setFilterOrderyByStatus(tempData)
+
   };
+
+
+ 
 
   const onDateChange = (dates: any, dateStrings: any) => {
     console.log({ dates });
@@ -402,10 +346,12 @@ const Mainbody = () => {
           "Fullfillments status counts response",
           statusCountsReponse
         );
-        setFulfillments(fulfillmentsReponse?.data?.fulfillments ?? []);
+        setGetOrder(fulfillmentsReponse?.data?.fulfillments)
+        setFulfillments(fulfillmentsReponse?.data?.fulfillments);
         setTotalFulfillments(fulfillmentsReponse?.data?.totalDocs);
         setStatusCounts(statusCountsReponse?.data?.statusCounts);
-        console.log("status counts", statusCounts);
+        setDisplayOrderDetails(fulfillmentsReponse?.data?.fulfillments)
+        console.log("status counts", fulfillmentsReponse?.data?.fulfillments);
       })
       .catch((err) => {
         NProgress.done();
@@ -490,6 +436,30 @@ const Mainbody = () => {
   };
 
 
+  const filterOrderByName = (e: any) => {
+    console.log(e.target.value, 'searching deposits')
+    let tempOrdersArray = getOrders
+    if (status.length && status !== 'Select All') {
+      tempOrdersArray = filterOrdersByStatus
+    }
+    let filterSearchKeys = searchKeys;
+    if (searchKeys?.length) {
+      filterSearchKeys = searchKeys;
+    }
+    setPatientName(e.target.value);
+
+    const usingFuse = new Fuse(fulfillments, {
+      useExtendedSearch: true,
+      keys: filterSearchKeys,
+    });
+
+    let result:any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
+    paginate(1);
+    console.log(result, 'result from fuse')
+    setOrderDataByFilter(
+      result.length ? result : getOrders.length ? getOrders : null
+    );
+  };
 
 
   const clearFilter = () => {
@@ -531,7 +501,55 @@ const Mainbody = () => {
     //orderDataByFilter.length
   };
 
+  // const filterOrderByName = (e: any) => {
+  //   setPatientName(e.target.value);
+  //   console.log("ssssssssss",allDataFromStatus)
+  //   const usingFuse = new Fuse(
+  //     allDataFromStatus.length ? allDataFromStatus : storeAllData,
+  //     {
+  //       keys: [
+  //         "customerInfo.fullName",
+  //         "customerInfo.phone",
+  //         "customerInfo.email",
+  //         "orderDisplayId"
+  //       ],
+  //       includeScore: false,
+  //     }
+  //   );
+  //   let result = usingFuse.search(e.target.value).map((search) => search.item);
+  //   setOrderDataByFilter(
+  //     result.length
+  //       ? result
+  //       : allDataFromStatus.length
+  //       ? allDataFromStatus
+  //       : storeAllData
+  //   );
+  // };
 
+  // const filterOrderByName = (e:any) => {
+  //   console.log("e.target.value",e.target.value)
+  //   const filteredData:any = fulfillments.filter((item) => {
+  //     setPatientName(e.target.value)
+  //     // Convert keys to lowercase for case-insensitive search
+  //     const fullName = item.customerInfo.fullName;
+  //     const phone = item.customerInfo.phone;
+  //     const appUserDisplayId = item.customerInfo.appUserDisplayId;
+  //     // const orderDisplayId = item.orderInfo.orderDisplayId;
+  //     const searchTermLowerCase = e.target.value;
+      
+  //     // Check if any of the keys contain the search term
+  //     return (
+  //       fullName.includes(searchTermLowerCase) ||
+  //       phone.includes(searchTermLowerCase) ||
+  //      appUserDisplayId.includes(searchTermLowerCase) 
+  //     //  orderDisplayId.includes(searchTermLowerCase)
+  //       );
+  //   });
+  // setFulfillments(filteredData)
+  //  console.log("filteredData",filteredData);
+  // };
+
+ 
 
   return (
     <div className="h-screen">
@@ -603,19 +621,19 @@ const Mainbody = () => {
               <option value={Status.CANCELLED}>Cancelled</option>
             </select>
           </div>
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
-            <label className="block text-gray-700 text-sm font-bold mb-2 pl-5">
-              Filter By
-            </label>
-            <Combobox>
-              <Combobox.Input
-                className="max-w-sm ml-5 w-56 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                placeholder="UHID/Bill No/Order Id/Mobile No/Patient Name"
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+              <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                Filter By User
+              </label>
+              <input
+                placeholder="Name/PhoneNo/Email"
                 value={patientName}
-                onChange={(e: any) => filterOrderByName(e.target.value)}
+                className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                 onChange={(e) => filterOrderByName(e)}
+                type="text"
               />
-            </Combobox>
-          </div>
+            </div>
+
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
             <button
               onClick={clearFilter}
@@ -630,7 +648,7 @@ const Mainbody = () => {
         <div className="items-end ">
           <Pagination
             postPerPage={postPerPage}
-            totalPosts={displayOrderDetails.length}
+            totalPosts={orderDataByFilter.length}
             paginate={paginate}
             currentPage={currentPage}
             setCurrentPage={setCurrentPage}
