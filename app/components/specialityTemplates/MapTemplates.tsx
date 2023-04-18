@@ -56,6 +56,7 @@ export const MapTemplates = () => {
     let deptList = [];
     await iamService.getDepartmentsList().then((res: any) => {
       // setAllDepartmentsList(res?.departments)
+      console.log(res,`getDepartmentsList`)
       res?.data?.departments?.map((department: any) => {
         // console.log("department names", department?.departmentName);
         if (
