@@ -18,8 +18,7 @@ export default function EditTemplateModal({
   const [selectedFacilityList, setSelectedFacilityList] = useState([]);
   const [alertMessage, setAlertMessage] = useState("");
   const [showAlert, setShowAlert] = useState(false);
-  const [isChecked , setIsChecked] = useState(false)
-
+  const [isChecked, setIsChecked] = useState(false);
 
   const submitHandler = async () => {
     let tempInfo = {
@@ -27,7 +26,7 @@ export default function EditTemplateModal({
       departmentInfo: templateInfo?.departmentInfo,
       templateName: templateInfo?.templateName,
       facilityInfo: selectedFacilityList,
-      templateContent: data1, 
+      templateContent: data1,
       changeLog: [],
       isActive: true,
     };
@@ -42,8 +41,7 @@ export default function EditTemplateModal({
     setOpen(false);
     setAlertMessage("Updated Template succefully...");
     setShowAlert(true);
-    setIsChecked(false)
-
+    setIsChecked(false);
 
     // departmentName = "none"
     // setData1("")
@@ -108,8 +106,8 @@ export default function EditTemplateModal({
                     setSelectedFacilityList={setSelectedFacilityList}
                     setShowAlert={setShowAlert}
                     setAlertMessage={setAlertMessage}
-                    isChecked = {isChecked}
-                    setIsChecked = {setIsChecked}
+                    isChecked={isChecked}
+                    setIsChecked={setIsChecked}
                   />
 
                   <div className="bg-secondary-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">

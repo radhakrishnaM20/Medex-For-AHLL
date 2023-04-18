@@ -17,7 +17,6 @@ import iamService from "../../services/iam.service";
 import ratecardService from "../../services/ratecards.service";
 import router, { Router, useRouter } from "next/router";
 
-
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
 }
@@ -57,6 +56,7 @@ export const MapTemplates = () => {
     let deptList = [];
     await iamService.getDepartmentsList().then((res: any) => {
       // setAllDepartmentsList(res?.departments)
+      console.log(res,`getDepartmentsList`)
       res?.data?.departments?.map((department: any) => {
         // console.log("department names", department?.departmentName);
         if (
@@ -81,6 +81,7 @@ export const MapTemplates = () => {
       departmentName: e?.target?.selectedOptions?.[0]?.innerText,
     };
 
+    setTestId({});
     // deptInfo.departmentName = e.target.value;
     // if (e.target.value === "radiology") {
     //   deptInfo.departmentId = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
@@ -163,11 +164,11 @@ export const MapTemplates = () => {
           setSelectedTemplates((selectedTemplates) =>
             selectedTemplates.concat(objFilteredData)
           );
-          // console.log(
-          //   selectedTemplates?.length,
-          //   objFilteredData,
-          //   "objFilteredData length"
-          // );
+          console.log(
+            selectedTemplates?.length,
+            objFilteredData,
+            "objFilteredData length"
+          );
         }
       } else {
         assignedTemplates?.data?.templateAssign?.map(
@@ -175,11 +176,11 @@ export const MapTemplates = () => {
             setSelectedTemplates((selectedTemplates) =>
               selectedTemplates.concat(template)
             );
-            // console.log(
-            //   selectedTemplates?.length,
-            //   template,
-            //   "selectedTemplates length"
-            // );
+            console.log(
+              selectedTemplates?.length,
+              template,
+              "selectedTemplates length"
+            );
           }
         );
       }
@@ -201,6 +202,7 @@ export const MapTemplates = () => {
       templateName: item?.templateName,
       isActive: true,
     };
+    console.log(selectedTemplates, "selectedTemplates while adding to table");
     if (selectedTemplates?.length === 0) {
       AssignToTestschema.departmentInfo = item?.departmentInfo;
       AssignToTestschema.templateInfo.push(templateSchema);
@@ -267,7 +269,7 @@ export const MapTemplates = () => {
   };
 
   console.log("deleted temps", selectedTemplates, loading);
-
+  console.log(selectedTemplates, "selectedTemplates for test");
   const mapTemplateHandler = async () => {
     if (selectedTemplates?.length > 0) {
       setLoading(true);
@@ -292,9 +294,8 @@ export const MapTemplates = () => {
       }
 
       router.push({
-        pathname: "/specialityTemplates/templatesDashboard"
-      })
-
+        pathname: "/specialityTemplates/templatesDashboard",
+      });
     } else {
       setAlertMessage("Please Select Atleast One Test and Template");
       setShowAlert(true);
@@ -317,8 +318,8 @@ export const MapTemplates = () => {
         <h1 className="text-l font-bold pt-2 px-5">Map Templates to Tests</h1>
         <div className="m-4 grid grid-cols-5 gap-4">
           {/* select department */}
-          
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
               Department Name
             </label>
@@ -328,22 +329,22 @@ export const MapTemplates = () => {
               // value={departmentName}
             >
               <option value="none">Select Department</option>
-              {departmentsList?.map((department: any) => 
-              <option value={department?.departmentId}> {department?.departmentName}
-              </option>
-            )}
+              {departmentsList?.map((department: any) => (
+                <option value={department?.departmentId}>
+                  {" "}
+                  {department?.departmentName}
+                </option>
+              ))}
             </select>
           </div>
-          
 
           <div className="sm:mt-0 sm:col-span-2 sm:pr-3 ml-6">
-          <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                Select Test
-              </label>
+            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+              Select Test
+            </label>
             {loading ? (
               <Loader open={loading} setOpen={setLoading} />
             ) : (
-              
               <MedexCombobox
                 array={skuList}
                 idKey="skuId"
@@ -353,18 +354,22 @@ export const MapTemplates = () => {
               />
             )}
           </div>
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-          <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+          {console.log(testId, "testttt")}
+          {testId?.testId ? (
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+              <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                 Select Template
               </label>
-            <MedexCombobox
-              array={templateBydeptId}
-              idKey="templateId"
-              nameKey="templateName"
-              onSelect={(item: any) => selectedTemplateHandler(item)}
-              clearOnSelection={true}
-            />
-          </div>
+              <MedexCombobox
+                array={templateBydeptId}
+                idKey="templateId"
+                nameKey="templateName"
+                onSelect={(item: any) => selectedTemplateHandler(item)}
+                clearOnSelection={true}
+              />
+            </div>
+          ) : null}
+
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 pt-6">
             <button
               onClick={() => mapTemplateHandler()}
@@ -408,6 +413,18 @@ export const MapTemplates = () => {
                   Template Name(s)
                 </th>
                 {/* <th
+                  scope="col"
+                  className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                >
+                  Delete and change template
+                </th> */}
+                <th
+                  scope="col"
+                  className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                >
+                  Delete Item
+                </th>
+                {/* <th
                 colSpan={3}
                 className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
               >
@@ -432,7 +449,10 @@ export const MapTemplates = () => {
                       {items?.templateInfo?.map((temps: any, idx1) => (
                         <div className="flex grid grid-cols-2 gap-4">
                           {/* {console.log(items, "binding mapped Data")} */}
-                          <div className="px-1 py-1">{temps?.templateName}</div>
+
+                          <div className="truncate px-1 py-1">
+                            {temps?.templateName}
+                          </div>
                           <div
                             className="space-x-3 space-y-3 px-1 py-1"
                             onClick={(template: any) =>
@@ -482,7 +502,7 @@ export const MapTemplates = () => {
                       >
                         <div
                           className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                          data-tip="Delete"
+                          data-tip="Delete Item"
                         >
                           <a
                             href="#"
