@@ -17,7 +17,6 @@ import iamService from "../../services/iam.service";
 import ratecardService from "../../services/ratecards.service";
 import router, { Router, useRouter } from "next/router";
 
-
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
 }
@@ -292,9 +291,8 @@ export const MapTemplates = () => {
       }
 
       router.push({
-        pathname: "/specialityTemplates/templatesDashboard"
-      })
-
+        pathname: "/specialityTemplates/templatesDashboard",
+      });
     } else {
       setAlertMessage("Please Select Atleast One Test and Template");
       setShowAlert(true);
@@ -317,8 +315,8 @@ export const MapTemplates = () => {
         <h1 className="text-l font-bold pt-2 px-5">Map Templates to Tests</h1>
         <div className="m-4 grid grid-cols-5 gap-4">
           {/* select department */}
-          
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
               Department Name
             </label>
@@ -328,22 +326,22 @@ export const MapTemplates = () => {
               // value={departmentName}
             >
               <option value="none">Select Department</option>
-              {departmentsList?.map((department: any) => 
-              <option value={department?.departmentId}> {department?.departmentName}
-              </option>
-            )}
+              {departmentsList?.map((department: any) => (
+                <option value={department?.departmentId}>
+                  {" "}
+                  {department?.departmentName}
+                </option>
+              ))}
             </select>
           </div>
-          
 
           <div className="sm:mt-0 sm:col-span-2 sm:pr-3 ml-6">
-          <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                Select Test
-              </label>
+            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+              Select Test
+            </label>
             {loading ? (
               <Loader open={loading} setOpen={setLoading} />
             ) : (
-              
               <MedexCombobox
                 array={skuList}
                 idKey="skuId"
@@ -354,9 +352,9 @@ export const MapTemplates = () => {
             )}
           </div>
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-          <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                Select Template
-              </label>
+            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+              Select Template
+            </label>
             <MedexCombobox
               array={templateBydeptId}
               idKey="templateId"
