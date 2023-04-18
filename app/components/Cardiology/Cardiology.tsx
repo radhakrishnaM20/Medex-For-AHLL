@@ -123,7 +123,7 @@ function Cardiology() {
   return (
     <div>
       <CustomerInfo radiologyData={radiologyData} />
-      <div className="overflox-y-scroll min-h-[36rem]">
+      <div className="h-screen min-h-[72rem]">
         <TestInfo
           radiologyData={radiologyData}
           templatesList={templatesList}

@@ -89,11 +89,11 @@ const InvoiceAfterCheckout = ({
   };
 
   const PrintFun = () => {
-    let printContents : any= document.getElementById("data")?.innerHTML;
-      let originalContents = document.body.innerHTML;
-      document.body.innerHTML = printContents;
+    // let printContents : any= document.getElementById("data")?.innerHTML;
+    //   let originalContents = document.body.innerHTML;
+    //   document.body.innerHTML = printContents;
       window.print();
-      document.body.innerHTML = originalContents;
+      //document.body.innerHTML = originalContents;
   };
 
   useEffect(() => {
@@ -322,17 +322,10 @@ const InvoiceAfterCheckout = ({
     }
   };
 
-  const classNameForPrintWithMoreLineItems =
-    "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-56 print:overflow-y:visible !important";
-  const classNameForPrintWithMediumLineItems =
-    "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-40 print:overflow-y:visible !important";
-  const classNameForPrintWithLessLineItems =
-    "m-2 pl-3 bg-white print:scale-y-75  print:-translate-y-36 print:overflow-y:visible !important";
-
   return (
     <>
       <div
-      id="data"
+      //id="data"
         className="m-2 pl-3 bg-white"
       >
         <div>
@@ -355,21 +348,17 @@ const InvoiceAfterCheckout = ({
         </div>
         <div className="flex justify-between">
           <img
-            className="h-24"
+            className="h-20"
             src={headerPref?.preferenceInfo?.leftHeaderLogo}
           />
           <img
-            className="w-64 h-24 "
+            className="w-64 h-20"
             src={headerPref?.preferenceInfo?.rightHeaderLogo}
           />
         </div>
         <div className="border border-gray-900"></div>
         <div className="flex flex-col">
           <div className="flex-col p-0">
-            {/* <img
-              className="h-20 w-60"
-              src="https://media.istockphoto.com/photos/simple-image-of-a-striped-barcode-picture-id173843432?b=1&k=20&m=173843432&xs=170667a&w=0&h=482TxKTS3fTxafjm_yqareubSl3SCZ5dEyY-BFoiwuM="
-            /> */}
             <div className="  h-4 w-4  scale-50  ">
               <Barcode
                 options={"height:30px"}
@@ -380,13 +369,12 @@ const InvoiceAfterCheckout = ({
           <div className="text-center ml-8">
             <div className="font-black text-xl pt-8 font-serif">
               {headingName}
-              {/* Bill Of Supply */}
             </div>
           </div>
         </div>
-        <div className="mt-6">
+        <div className="mt-4">
           <div className="flex justify-between">
-            <div className="flex gap-4">
+            <div className="flex gap-2">
               <div className="">
                 <div className="font-semibold text-xs font-serif">Name</div>
                 <div className="font-serif font-semibold text-xs">
@@ -460,7 +448,7 @@ const InvoiceAfterCheckout = ({
                 </div>
               </div>
             </div>
-            <div className="mr-8 flex gap-4">
+            <div className="mr-8 flex gap-2">
               <div>
                 <div className="font-semibold text-xs font-serif">Bill No.</div>
                 <div className="font-semibold text-xs font-serif">
@@ -526,30 +514,30 @@ const InvoiceAfterCheckout = ({
           </div>
           <div>
             <table className="w-full ">
-              <thead className="p-3 border-t-2 border-b-2 border-gray-800">
+              <thead className=" border-t-2 border-b-2 border-gray-800">
                 <tr>
                   <th className="font-serif font-semibold pt-1 pb-1 text-xs">
                     #
                   </th>
-                  <th className="pl-3 font-semibold text-xs font-serif">
+                  <th className="pl-1 font-semibold text-xs font-serif">
                     Department
                   </th>
-                  <th className="pl-3 font-semibold break-words text-xs font-serif">
+                  <th className="pl-1 font-semibold break-words text-xs font-serif">
                     Description of Service
                   </th>
-                  <th className="pl-3 font-semibold text-xs font-serif">
+                  <th className="pl-1 font-semibold text-xs font-serif">
                     SAC Code
                   </th>
-                  <th className="pl-3 font-semibold text-xs font-serif">Qty</th>
-                  <th className=" text-right font-semibold text-xs font-serif">
+                  <th className="pl-1 font-semibold text-xs font-serif">Qty</th>
+                  <th className=" text-right pl-1 font-semibold text-xs font-serif">
                     Rate
                   </th>
-                  <th className="text-right font-semibold text-xs font-serif">
+                  <th className="text-right pl-1 font-semibold text-xs font-serif">
                     Gross Value
                   </th>
                   {ordersData?.orderType ===
                   MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                    <th className="text-right font-semibold text-xs font-serif">
+                    <th className="text-right pl-1 font-semibold text-xs font-serif">
                       Discount
                     </th>
                   )}
@@ -557,12 +545,12 @@ const InvoiceAfterCheckout = ({
                   MedexOrderType.CORPORATE_AGREEMENT ? (
                     <th
                       scope="col"
-                      className="text-right font-semibold text-xs font-serif"
+                      className="text-right pl-1 font-semibold text-xs font-serif"
                     >
                       Sponsored(%)
                     </th>
                   ) : null}
-                  <th className="text-right font-semibold text-xs font-serif">
+                  <th className="text-right pl-1 font-semibold text-xs font-serif">
                     Tax Amt
                   </th>
                   {/* {invoiceData?.lineItems?.taxGroup?.taxes?.map((taxItem: any, index: number) => (
@@ -570,19 +558,19 @@ const InvoiceAfterCheckout = ({
                       {taxItem.taxType}
                     </th>
                     ))} */}
-                  <th className="text-right font-semibold text-xs font-serif">
+                  <th className="text-right pl-1 font-semibold text-xs font-serif">
                     CGST Rate
                   </th>
-                  <th className="text-right font-semibold text-xs font-serif">
+                  <th className="text-right pl-1 font-semibold text-xs font-serif">
                     CGST Amt
                   </th>
-                  <th className="text-right font-semibold break-words text-xs font-serif">
+                  <th className="text-right pl-1 font-semibold break-words text-xs font-serif">
                     SGST/UTGST Rate
                   </th>
-                  <th className="text-right font-semibold break-words text-xs font-serif">
+                  <th className="text-right pl-1 font-semibold break-words text-xs font-serif">
                     SGST/UTGST Amt
                   </th>
-                  <th className="text-right font-semibold text-xs font-serif">
+                  <th className="text-right pl-1 font-semibold text-xs font-serif">
                     Net Value
                   </th>
                 </tr>
@@ -593,7 +581,7 @@ const InvoiceAfterCheckout = ({
                     <td className=" text-xs font-serif text-center">
                       {index + 1}
                     </td>
-                    <td className=" text-xs text-center break-words font-serif">
+                    <td className=" text-xs pl-1 text-center break-words font-serif">
                       {item?.itemDescription === "Registration"
                         ? "Registration"
                         : item?.departmentInfo?.departmentName ||
@@ -603,25 +591,25 @@ const InvoiceAfterCheckout = ({
                             ?.departmentName ||
                           "--"}
                     </td>
-                    <td className="break-words text-xs text-center font-serif">
+                    <td className="break-words pl-1 pt-2 text-xs text-center font-serif">
                       {item?.itemName
                         ? underscoreWordBreak(item?.itemName)
                         : "--"}
                     </td>
-                    <td className="text-xs text-center font-serif">
+                    <td className="text-xs pl-1 text-center font-serif">
                       {item?.group?.sacNumber ? item?.group?.sacNumber : "--"}
                     </td>
-                    <td className="text-center text-xs font-serif">
+                    <td className="text-center pl-1 text-xs font-serif">
                       {item?.quantity ? item?.quantity : "--"}
                     </td>
-                    <td className="text-right text-xs font-serif">
+                    <td className="text-right pl-1 text-xs font-serif">
                       {" "}
                       {isFloat(item?.unitPrice)
                         ? item?.unitPrice
                         : item?.unitPrice + ".00" || "0.00"}
                     </td>
                     {
-                      <td className=" text-right text-xs font-serif">
+                      <td className=" text-right pl-1 text-xs font-serif">
                         {isFloat(
                           item?.unitPrice * item?.quantity -
                             (item?.priceAfterDiscount
@@ -643,7 +631,7 @@ const InvoiceAfterCheckout = ({
                     }
                     {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                      <td className="text-right text-xs font-serif">
+                      <td className="text-right pl-1 text-xs font-serif">
                         {isFloat(item?.price - item?.priceAfterDiscount)
                           ? (item?.price - item?.priceAfterDiscount).toFixed(2)
                           : item?.price - item?.priceAfterDiscount > 0
@@ -653,7 +641,7 @@ const InvoiceAfterCheckout = ({
                     )}
                     {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? (
-                      <td className="text-right text-xs font-serif">
+                      <td className="text-right pl-1 text-xs font-serif">
                         {isFloat(item?.sponsorshipAmount)
                           ? item?.sponsorshipAmount
                           : item?.sponsorshipAmount > 0
@@ -662,7 +650,7 @@ const InvoiceAfterCheckout = ({
                         <span>({item?.sponsorshipInfo?.sponsorship}%)</span>
                       </td>
                     ) : null}
-                    <td className="text-right text-xs font-serif">
+                    <td className="text-right pl-1 text-xs font-serif">
                       {" "}
                       {isFloat(
                         item?.taxAfterDiscount
@@ -683,7 +671,7 @@ const InvoiceAfterCheckout = ({
                       item?.taxGroup?.taxes.length -
                         item?.taxGroup?.taxes.length
                     ].taxPercentage ? (
-                      <td className="text-right text-xs font-serif">
+                      <td className="text-right pl-1 text-xs font-serif">
                         {
                           item?.taxGroup?.taxes[
                             item?.taxGroup?.taxes.length -
@@ -693,7 +681,7 @@ const InvoiceAfterCheckout = ({
                         %
                       </td>
                     ) : (
-                      <td className="text-right text-xs font-serif">
+                      <td className="text-right pl-1 text-xs font-serif">
                         {"0.00"}
                       </td>
                     )}
@@ -701,11 +689,11 @@ const InvoiceAfterCheckout = ({
                       item?.taxGroup?.taxes.length -
                         item?.taxGroup?.taxes.length
                     ].taxPercentage ? (
-                      <td className="text-right text-xs font-serif">
+                      <td className="text-right pl-1 text-xs font-serif">
                         {caclculateCGSTAmt(item)}
                       </td>
                     ) : (
-                      <td className="text-right text-xs font-serif">
+                      <td className="text-right pl-1 text-xs font-serif">
                         {"0.00"}
                       </td>
                     )}
@@ -714,7 +702,7 @@ const InvoiceAfterCheckout = ({
                         ? item?.taxGroup?.taxes.length - 1
                         : item?.taxGroup?.taxes.length - 2
                     ].taxPercentage ? (
-                      <td className="text-right text-xs font-serif">
+                      <td className="text-right pl-1 text-xs font-serif">
                         {" "}
                         {
                           item?.taxGroup?.taxes[
@@ -726,7 +714,7 @@ const InvoiceAfterCheckout = ({
                         %
                       </td>
                     ) : (
-                      <td className="text-right text-xs font-serif">
+                      <td className="text-right pl-1 text-xs font-serif">
                         {" "}
                         {"0.00"}
                       </td>
@@ -736,17 +724,17 @@ const InvoiceAfterCheckout = ({
                         ? item?.taxGroup?.taxes.length - 1
                         : item?.taxGroup?.taxes.length - 2
                     ].taxPercentage ? (
-                      <td className="text-right text-xs font-serif">
+                      <td className="text-right pl-1 text-xs font-serif">
                         {" "}
                         {calculateSGSTAmt(item)}
                       </td>
                     ) : (
-                      <td className="text-right text-xs font-serif">
+                      <td className="text-right pl-1 text-xs font-serif">
                         {" "}
                         {"0.00"}
                       </td>
                     )}
-                    <td className=" text-xs font-serif text-right">
+                    <td className=" text-xs pl-1 font-serif text-right">
                       {isFloat(
                         item?.totalAfterDiscount > 0
                           ? item?.totalAfterDiscount
@@ -765,7 +753,7 @@ const InvoiceAfterCheckout = ({
               </tbody>
             </table>
           </div>
-          <div className="flex justify-between mt-10">
+          <div className="flex justify-between mt-6">
             <div>
               <div className="flex">
                 {ApiData?.payments || invoiceData?.payments ? (
@@ -973,7 +961,7 @@ const InvoiceAfterCheckout = ({
           </div> */}
           {/* {footerContentPref?.preferenceInfo?.footer} */}
           <Markup
-            className="px-4 text-[10px] "
+            className="px-4 text-[9px] "
             content={footerContentPref?.preferenceInfo?.footer}
           />
         </div>

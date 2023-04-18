@@ -12,6 +12,7 @@ import iamService from "../../services/iam.service";
 import Handlebars from "handlebars";
 import { PREFERENCE_TYPES } from "../../constants";
 import DailogBox from "./DailogBox";
+import creditNoteService from "../../services/creditNote.service";
 
 
 
@@ -25,8 +26,20 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
   const [openDailog,setOpenDailog]=useState(false)
   const router = useRouter();
   const { authToken }: any = useRouter().query;
+  const [reundedAmount,setRefundedAmount]=useState(0)
 
 
+useEffect(()=>{
+  getRefundedAmount()
+},[])
+
+  const getRefundedAmount=async()=>{
+    const getCreditNoteByOrderId=await creditNoteService.creditnoteByOrderId(ApischemaData.orderId)
+
+    const creditNoteArray=getCreditNoteByOrderId?.data?.CreditNote
+    let creditedAmount=creditNoteArray?.reduce((acc:any,item:any)=>acc+item?.creditAmount,0)
+
+  }
  
   const getDiscountType=(e:any)=>{
     applyingDiscountInfo.discountType=e.target.value
@@ -39,10 +52,12 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
         e.target.value=0
         setAlertMessage('Enter valid discount')
         setAlertMessageStatus(true)
+        return
     }else if(applyingDiscountInfo.discountType===DiscountType.RUPEE && e.target.value>ApischemaData.totalPaidAmount){
       e.target.value=0
       setAlertMessage('You cant apply for more than paid amount discount')
       setAlertMessageStatus(true)
+      return
     }
     else{
        applyingDiscountInfo.discountValue=e.target.value
@@ -61,7 +76,14 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
    
   }
  
-  const applyForClosedBillDiscount=()=>{
+  const applyForClosedBillDiscount=async()=>{
+
+
+    const getCreditNoteByOrderId=await creditNoteService.creditnoteByOrderId(ApischemaData.orderId)
+
+    const creditNoteArray=getCreditNoteByOrderId?.data?.CreditNote
+
+    let refundedAmountFromCancel=creditNoteArray?.reduce((acc:any,item:any)=>acc+item?.creditAmount,0)
 
     if(applyingDiscountInfo.discountValue<=0){
       setAlertMessage('Discount cannot be zero')
@@ -90,30 +112,25 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
     if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE){
       console.log('coming in post bill if')
-      let tempPassLocalPaidAmount=ApischemaData?.payments?.reduce((total:any, item:any) => total + (item.paymentAmount/100), 0) || 0;
+      let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc:any,item:any)=>acc+(item?.paymentAmount/100),0)
 
-      let isAnyItemCancelled=false
+        console.log(tempPassLocalPaidAmount,refundedAmountFromCancel,'tempPassLocalPaidAmount,refundedAmountFromCancel')
+            if(refundedAmountFromCancel>0){
+              tempPassLocalPaidAmount=tempPassLocalPaidAmount-refundedAmountFromCancel
+            }
 
-      tableItemData?.map((item:any)=>{
-        if(item.status=='cancelled'){
-        isAnyItemCancelled=true
-        tempPassLocalPaidAmount=tempPassLocalPaidAmount-item.totalAfterDiscount
-      }})
-
-      refundableAmount=tempPassLocalPaidAmount*tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100
+      console.log(tempPassLocalPaidAmount,'tempPassLocalPaidAmount on setting data')
+      refundableAmount=tempPassLocalPaidAmount- (tempPassLocalPaidAmount- tempPassLocalPaidAmount*tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)
       tempApiSchemaData.postBillDiscount.refundOnPostBill=refundableAmount
 
     }else if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.RUPEE){
       refundableAmount=tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
       tempApiSchemaData.postBillDiscount.refundOnPostBill=refundableAmount
     }
-      
-
-   
-        
-        console.log(tempApiSchemaData,'temp discount info in special')
+       
+        console.log(tempApiSchemaData,refundableAmount,'temp discount info in special')
         updateOpenOrder(tempApiSchemaData)
-        getApprovalAuthorityForDiscount(ApischemaData.orderId ,tempApiSchemaData )
+        getApprovalAuthorityForDiscount(ApischemaData.orderId ,tempApiSchemaData,refundableAmount )
         setApiSchemaData(tempApiSchemaData)
         setOpen(false)
         
@@ -150,7 +167,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
 
 
-  const getApprovalAuthorityForDiscount=async(orderId:any,tempApiSchemaData:any)=>{
+  const getApprovalAuthorityForDiscount=async(orderId:any,tempApiSchemaData:any,refundableAmount:any)=>{
    
       console.log('coming in else of calling approval list')
       let currentAuthorityApprover:any;
@@ -163,14 +180,14 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
             currentAuthorityApprover=authorityInfo
           }
         })
-        createApprovalLog(orderId,res?.data?.list,currentAuthorityApprover,tempApiSchemaData)
+        createApprovalLog(orderId,res?.data?.list,currentAuthorityApprover,tempApiSchemaData,refundableAmount)
       })
     
 
   }
 
 
-  const createApprovalLog=async(orderId:any,approvalsList:any,currentAuthorityApprover:any,tempApiSchemaData:any)=>{
+  const createApprovalLog=async(orderId:any,approvalsList:any,currentAuthorityApprover:any,tempApiSchemaData:any,refundableAmount:any)=>{
     let approvalLogBody = {
       status : ApprovalStatus.PENDING,
       approvalType: approvalsList?.approvalType,
@@ -184,40 +201,14 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       approvalHierarchyId=res?.data?.approvalHierarchyLog
       console.log(res?.data?.approvalHierarchyLog, "approval log creation")
     })
-    sendingOrderIdToTemplateHandler(currentAuthorityApprover.email,approvalsList,approvalHierarchyId,tempApiSchemaData);
+    sendingOrderIdToTemplateHandler(currentAuthorityApprover.email,approvalsList,approvalHierarchyId,tempApiSchemaData,refundableAmount);
   }
 
 
-  const sendingOrderIdToTemplateHandler = async (currentAuthorityApproverEmail:any,approvalsList:any,approvalHierarchyId:any,tempApiSchemaData:any) => {
+  const sendingOrderIdToTemplateHandler = async (currentAuthorityApproverEmail:any,approvalsList:any,approvalHierarchyId:any,tempApiSchemaData:any,refundableAmount:any) => {
 
     let approvalLogList=approvalsList
     let approverEmailId =currentAuthorityApproverEmail;
-
-    let refundableAmount=0
-
-    if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE){
-
-      let tempPassLocalPaidAmount=ApischemaData?.payments?.reduce((total:any, item:any) => total + (item.paymentAmount/100), 0) || 0;
-
-      let isAnyItemCancelled=false
-
-      tableItemData?.map((item:any)=>{
-        if(item.status=='cancelled'){
-        isAnyItemCancelled=true
-        tempPassLocalPaidAmount=tempPassLocalPaidAmount-item.totalAfterDiscount
-      }})
-
-      console.log(tempPassLocalPaidAmount,'tempPassLocalPaidAmount in email')
-
-      refundableAmount=tempPassLocalPaidAmount*tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100
-      console.log(refundableAmount,'refundableAmount in email');
-      
-    }else if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.RUPEE){
-      // refundableAmount=tempApiSchemaData?.totalAfterDiscount-tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
-      refundableAmount=tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
-      
-    }
-
     const source = `<!DOCTYPE html>
     <html>
     <script>
@@ -391,10 +382,6 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     
     </html>
     `
-    // var source = ""
-
-    // await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.POSTBILL_DISCOUNT_APPROVALL_TEMPLATE).then(
-    // (res:any) => source = res?.preferenceInfo?.template)
 
      console.log(tempApiSchemaData?.totalAfterDiscount,tempApiSchemaData,'api data in email passing')
    

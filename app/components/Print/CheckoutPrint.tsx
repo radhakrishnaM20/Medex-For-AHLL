@@ -94,11 +94,11 @@ const CheckoutPrint = ({}: any) => {
   }
 
   const PrintFun = () => {
-    let printContents : any= document.getElementById("data")?.innerHTML;
-      let originalContents = document.body.innerHTML;
-      document.body.innerHTML = printContents;
+    //  let printContents : any= document.getElementById("data")?.innerHTML;
+    //    let originalContents = document.body.innerHTML;
+    //    document.body.innerHTML = printContents;
       window.print();
-      document.body.innerHTML = originalContents;
+      //document.body.innerHTML = originalContents;
   }
   
   console.log(printAfterData, "printAfterData")
@@ -250,7 +250,7 @@ const CheckoutPrint = ({}: any) => {
   return (
     <>
       <div 
-      id="data"
+      //id="data"
       className="m-2 pl-3 bg-white">
         <div>
           <button onClick={() => routeBack()}>
