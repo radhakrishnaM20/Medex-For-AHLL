@@ -58,14 +58,11 @@ export const MapTemplates = () => {
       // setAllDepartmentsList(res?.departments)
       console.log(res,`getDepartmentsList`)
       res?.data?.departments?.map((department: any) => {
-        // console.log("department names", department?.departmentName);
-        if (
-          department?.departmentName?.toLowerCase().includes("radiology") ||
-          department?.departmentName?.toLowerCase().includes("cardiology")
-        ) {
+        console.log("department names", department?.departmentName);
+        
           deptList.push(department);
           // console.log("deptName", departmentsList);
-        }
+        
       });
       setDepartmentsList(deptList);
     });
