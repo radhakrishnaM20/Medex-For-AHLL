@@ -268,7 +268,10 @@ export const MapTemplates = () => {
   console.log("deleted temps", selectedTemplates, loading);
   console.log(selectedTemplates, "selectedTemplates for test");
   const mapTemplateHandler = async () => {
-    if (selectedTemplates?.length > 0) {
+
+
+console.log(selectedTemplates,"selectedTemplates11111111")
+    if (selectedTemplates?.length > 0 && selectedTemplates?.[0]?.templateInfo?.[0]?.templateName) {
       setLoading(true);
       let showAlert = selectedTemplates?.filter((template: any) => {
         template?.templateInfo.length === 0;
@@ -298,6 +301,9 @@ export const MapTemplates = () => {
       setShowAlert(true);
     }
     setLoading(false);
+
+
+
 
     // /billing/CkEditor
   };
@@ -335,7 +341,7 @@ export const MapTemplates = () => {
             </select>
           </div>
 
-          <div className="sm:mt-0 sm:col-span-2 sm:pr-3 ml-6">
+          <div className="sm:mt-0 sm:col-span-2 sm:pr-3 ml-24">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
               Select Test
             </label>
