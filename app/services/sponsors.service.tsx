@@ -2,7 +2,7 @@ import axios from "axios";
 import configService from "../config";
 import { HTTP_METHODS } from "../constants";
 class SponsorsService {
-    iamConfig = configService.iam();
+    iamConfig = configService.iamMaster();
     constructor() { }
 
     async getEmployers() {

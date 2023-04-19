@@ -147,9 +147,9 @@ const CorporateBill = () => {
         apiSchemaFormat.referralInfo.referralType =
           medexOrder?.referralInfo?.referralType;
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
-          medexOrder?.referralInfo?.contactInfo.phoneNumber;
+          medexOrder?.referralInfo?.contactInfo?.phoneNumber;
         apiSchemaFormat.referralInfo.contactInfo.email =
-          medexOrder?.referralInfo?.contactInfo.email;
+          medexOrder?.referralInfo?.contactInfo?.email;
         apiSchemaFormat.referralInfo.contactInfo.address =
           medexOrder?.referralInfo?.contactInfo?.address;
 
@@ -316,9 +316,9 @@ const CorporateBill = () => {
         apiSchemaFormat.status = "New Visit"; //MedexOrderStatus.OPEN;
         apiSchemaData.checkoutId = null;
 
-        setTableItemData(tableItemData=> []);
+        setTableItemData(()=> []);
         //apiSchemaData.push(apiSchemaFormat)
-        setApiSchemaData(apiSchemaData=> apiSchemaFormat);
+        setApiSchemaData(()=> apiSchemaFormat);
         console.log(
           apiSchemaFormat,
           apiSchemaData,
@@ -366,8 +366,8 @@ const CorporateBill = () => {
   const CreateOrdersData = () => {
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
-    apiSchemaData.status = MedexOrderStatus.OPEN;
-    apiSchemaData.orderType = MedexOrderType.CORPORATE_AGREEMENT;
+    apiSchemaData.status = MedexOrderStatus?.OPEN;
+    apiSchemaData.orderType = MedexOrderType?.CORPORATE_AGREEMENT;
     apiSchemaData.lineItems = tableItemData;
     apiSchemaData.agreementInfo = selectedAgreement;
     setApiSchemaData(apiSchemaData=>apiSchemaData);
@@ -394,9 +394,9 @@ const CorporateBill = () => {
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           // });
         }
-        if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
-        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
-        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+        if (apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
+        } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
+        } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           router.push("./openBill");
@@ -494,10 +494,10 @@ const CorporateBill = () => {
       email: apiSchemaData?.customerInfo?.email,
       phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
-    checkoutAmount: Math.round(apiSchemaData.customerToPay) * 100,
+    checkoutAmount: Math.round(apiSchemaData?.customerToPay) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
-    totalDisocuntAmount: Math.round(apiSchemaData.customerToPay * 100),
+    totalDisocuntAmount: Math.round(apiSchemaData?.customerToPay * 100),
     totalGstAmount: tableItemData?.reduce(function (
       accumulator: any,
       item: any
@@ -515,9 +515,9 @@ const CorporateBill = () => {
     ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
-        if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
-        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
-        } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+        if (apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
+        } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
+        } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
           setTitleDatavalue("Updated Successfully");
           setOpen(true);
           location.reload();
@@ -527,7 +527,7 @@ const CorporateBill = () => {
           location.reload();
         }
         if (estimateRoutingStatus) {
-          setEstimateOrderId(estimateOrderId=> res?.data?.orderId);
+          setEstimateOrderId(()=> res?.data?.orderId);
           console.log(res?.data?.orderId, "3order");
           //setShowPopupEstimate(true)
           setShowEstimatePopup(true);
@@ -548,12 +548,12 @@ const CorporateBill = () => {
 
   const UpdateOrdersData = () => {
     ordersService
-      .updateOrdersData(apiSchemaData, apiSchemaData.orderId)
+      .updateOrdersData(apiSchemaData, apiSchemaData?.orderId)
       .then((res) => {
         if (res?.data?.status == "Success") {
-          if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
-          } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
-          } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+          if (apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
+          } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
+          } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
             setTitleDatavalue("Updated Successfully");
             setOpen(true);
             router.push("./cancelledBill");
@@ -573,8 +573,8 @@ const CorporateBill = () => {
     let openDate = moment(new Date()).unix();
     if (queryId) {
       apiSchemaData.openInfo.openedAt = openDate;
-      apiSchemaData.status = MedexOrderStatus.OPEN;
-      apiSchemaData.orderType = MedexOrderType.CORPORATE_AGREEMENT;
+      apiSchemaData.status = MedexOrderStatus?.OPEN;
+      apiSchemaData.orderType = MedexOrderType?.CORPORATE_AGREEMENT;
       apiSchemaData.lineItems = tableItemData;
       apiSchemaData.customerToPay =
         Math.round(apiSchemaData?.totalAmount) -
@@ -587,9 +587,9 @@ const CorporateBill = () => {
         paymentOrderCreate.orderRefId = orderId;
         paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
         paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
-        (paymentOrderCreate.checkoutAmount = apiSchemaData.customerToPay * 100),
+        (paymentOrderCreate.checkoutAmount = apiSchemaData?.customerToPay * 100),
           console.log(
-            paymentOrderCreate.checkoutAmount,
+            paymentOrderCreate?.checkoutAmount,
             dueAmount,
             partialAmount,
             `paymentOrderCreate11`
@@ -605,7 +605,7 @@ const CorporateBill = () => {
                 apiSchemaData.checkoutId = rescheck?.data?.checkoutId;
 
                 ordersService
-                  .updateCheckoutIdByOrderId(orderId, apiSchemaData.checkoutId)
+                  .updateCheckoutIdByOrderId(orderId, apiSchemaData?.checkoutId)
                   .then((resOrder: any) => {
                     if (resOrder?.data?.status === "Success") {
                       //apiSchemaData.checkoutId = res?.data?.checkoutId;
@@ -628,7 +628,7 @@ const CorporateBill = () => {
       });
     } else {
       if (!apiSchemaData?.checkoutId) {
-        paymentOrderCreate.checkoutAmount = apiSchemaData.customerToPay * 100;
+        paymentOrderCreate.checkoutAmount = apiSchemaData?.customerToPay * 100;
         checkoutService
           .paymentCheckoutCreate(paymentOrderCreate)
           .then((res) => {
@@ -660,7 +660,7 @@ const CorporateBill = () => {
             }
           });
       } else if (
-        apiSchemaData?.status === MedexOrderStatus.OPEN &&
+        apiSchemaData?.status === MedexOrderStatus?.OPEN &&
         apiSchemaData?.checkoutId
       ) {
         checkoutService
@@ -697,12 +697,12 @@ const CorporateBill = () => {
 
   //=====================================update order ===================
   const updateOrderDetails = () => {
-    if (apiSchemaData?.status === MedexOrderStatus.NEW) {
-      apiSchemaData.status = MedexOrderStatus.OPEN;
+    if (apiSchemaData?.status === MedexOrderStatus?.NEW) {
+      apiSchemaData.status = MedexOrderStatus?.OPEN;
     }
     if (
-      apiSchemaData.status === MedexOrderStatus.OPEN ||
-      apiSchemaData.status === MedexOrderStatus.PENDING
+      apiSchemaData.status === MedexOrderStatus?.OPEN ||
+      apiSchemaData.status === MedexOrderStatus?.PENDING
     ) {
       if (router?.query?.visitId) {
         CreateOrdersData();
@@ -721,7 +721,7 @@ const CorporateBill = () => {
         }
       }
     }
-    if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
+    if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
       UpdateOrdersData();
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
@@ -733,7 +733,7 @@ const CorporateBill = () => {
       setOpen(true);
       router.push("./openBill");
     }
-    if (apiSchemaData?.status == MedexOrderStatus.cl) {
+    if (apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
       createPaymentOrder();
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
@@ -743,7 +743,7 @@ const CorporateBill = () => {
   const updateHandler = async () => {
     console.log(apiSchemaData, "apiSchemaData in update handler");
     if (
-      apiSchemaData?.status == MedexOrderStatus.CANCELLED &&
+      apiSchemaData?.status == MedexOrderStatus?.CANCELLED &&
       cancelReason == ""
     ) {
       setAlertMessageStatus(true);
@@ -899,11 +899,11 @@ const CorporateBill = () => {
   console.log(apiSchemaData, "ApidataInnnn");
   useEffect(() => {
     getData();
-    setApiSchemaData(apiSchemaData=>apiSchemaFormat);
+    setApiSchemaData(()=>apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
 
   const orderData = async (objOrderId: any) => {
-    setFulfillmentData( fulfillmentData=>[]);
+    setFulfillmentData( ()=>[]);
     const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
     setFulfillmentData( fulfillmentData=> fulfillmentData?.concat(data?.data?.fullfillmentData));
   };
@@ -1002,7 +1002,7 @@ const CorporateBill = () => {
             setApiSchemaData={setApiSchemaData}
           />
 
-          {apiSchemaData?.status === MedexOrderStatus.CLOSED ? 
+          {apiSchemaData?.status === MedexOrderStatus?.CLOSED ? 
             <GenericDocUpload
             ApiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
@@ -1038,7 +1038,7 @@ const CorporateBill = () => {
                   setBillInstructions={setBillInstructions}
                   billInstructions={billInstructions}/> */}
 
-          {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
+          {apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
           tableItemData?.length > 0 ? (
             <div>
               <div>
@@ -1080,13 +1080,13 @@ const CorporateBill = () => {
 
                 />
               </div>
-              {apiSchemaData?.status === MedexOrderStatus.NEW ||
-              apiSchemaData.status === MedexOrderStatus.OPEN ||
-              apiSchemaData?.status === MedexOrderStatus.PENDING ? null : (
+              {apiSchemaData?.status === MedexOrderStatus?.NEW ||
+              apiSchemaData?.status === MedexOrderStatus?.OPEN ||
+              apiSchemaData?.status === MedexOrderStatus?.PENDING ? null : (
                 <TableList
                   fulfillmentData={fulfillmentData}
                   orderData={orderData}
-                  orderId={router.query.orderId}
+                  orderId={router?.query?.orderId}
                   
                 />
               )}
