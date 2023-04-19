@@ -138,7 +138,7 @@ function TestInfo({
     };
     console.log(file[0], "fileee");
 
-    if (file[0]?.size > 256000) {
+    if (file[0]?.size > 2560000) {
       setAlertMessageStatus(true);
       setAlertMessage("please select a file less than 25mb");
       setLoading(false);
@@ -197,7 +197,7 @@ function TestInfo({
     };
     console.log(file[0], "fileee");
 
-    if (file[0]?.size > 256000) {
+    if (file[0]?.size > 2560000) {
       setAlertMessageStatus(true);
       setAlertMessage("please select a file less than 25mb");
       setLoading(false);
