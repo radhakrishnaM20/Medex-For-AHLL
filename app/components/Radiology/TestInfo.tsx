@@ -64,6 +64,9 @@ function TestInfo({
   const [quantityButtonHide, setQuantityButtonHide] = useState(false);
   const [availableQuantity, setAvailableQuantity] = useState(0);
 
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
+
   console.log(
     "showDocumentDivshowDocument",
     showDocumentDiv || apiBody?.reportDocuments?.length > 0
@@ -135,30 +138,48 @@ function TestInfo({
     };
     console.log(file[0], "fileee");
 
-    const formData = new FormData();
-    formData.append("file", file[0]);
-    const photoid = nanoid();
-    const data = {
-      photoid: photoid,
-      thumbnailWidth: 65,
-      thumbnailHeight: 65,
-      file: formData,
-    };
-    const uploadResult = await blobService.uploadBlob(data);
-    const result = JSON.parse(JSON.stringify(uploadResult));
-    console.log(result.data.data, `blobyrll`);
+    if (file[0]?.size > 256000) {
+      setAlertMessageStatus(true);
+      setAlertMessage("please select a file less than 25mb");
+      setLoading(false);
+      return;
+    }
 
-    uploadedImage.push({
-      url: result?.data?.data?.blobUrl,
-      documentName: imgName
-        ? imgName
-        : result?.data?.data?.extraInfo?.fileOriginalName,
-    });
+    if (
+      file[0]?.type === "image/jpeg" ||
+      file[0]?.type === "image/jpg" ||
+      file[0]?.type === "image/png"
+    ) {
+      const formData = new FormData();
+      formData.append("file", file[0]);
+      const photoid = nanoid();
+      const data = {
+        photoid: photoid,
+        thumbnailWidth: 65,
+        thumbnailHeight: 65,
+        file: formData,
+      };
+      const uploadResult = await blobService.uploadBlob(data);
+      const result = JSON.parse(JSON.stringify(uploadResult));
+      console.log(result.data.data, `blobyrll`);
 
-    setImgName("");
-    setUploadedImage(uploadedImage);
-    console.log(uploadedImage, `Uploaded Img`);
-    setLoading(false);
+      uploadedImage.push({
+        url: result?.data?.data?.blobUrl,
+        documentName: imgName
+          ? imgName
+          : result?.data?.data?.extraInfo?.fileOriginalName,
+      });
+
+      setImgName("");
+      setUploadedImage(uploadedImage);
+      console.log(uploadedImage, `Uploaded Img`);
+      setLoading(false);
+    } else {
+      setAlertMessageStatus(true);
+      setAlertMessage("please select a file format like jpg/jpeg/png");
+      setLoading(false);
+      return;
+    }
   };
 
   const uploadDoc = async (event: any) => {
@@ -176,31 +197,48 @@ function TestInfo({
     };
     console.log(file[0], "fileee");
 
-    const formData = new FormData();
-    formData.append("file", file[0]);
-    const photoid = nanoid();
-    const data = {
-      photoid: photoid,
-      thumbnailWidth: 65,
-      thumbnailHeight: 65,
-      file: formData,
-    };
-    const uploadResult = await blobService.uploadBlob(data);
-    const result = JSON.parse(JSON.stringify(uploadResult));
-    console.log(result.data.data, `blobyrll`);
+    if (file[0]?.size > 256000) {
+      setAlertMessageStatus(true);
+      setAlertMessage("please select a file less than 25mb");
+      setLoading(false);
+      return;
+    }
+    if (
+      file[0]?.type === "application/pdf" ||
+      file[0]?.type ===
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    ) {
+      const formData = new FormData();
+      formData.append("file", file[0]);
+      const photoid = nanoid();
+      const data = {
+        photoid: photoid,
+        thumbnailWidth: 65,
+        thumbnailHeight: 65,
+        file: formData,
+      };
+      const uploadResult = await blobService.uploadBlob(data);
+      const result = JSON.parse(JSON.stringify(uploadResult));
+      console.log(result.data.data, `blobyrll`);
 
-    uploadedDocuments.push({
-      url: result?.data?.data?.blobUrl,
-      documentName: docName
-        ? docName
-        : result?.data?.data?.extraInfo?.fileOriginalName,
-    });
+      uploadedDocuments.push({
+        url: result?.data?.data?.blobUrl,
+        documentName: docName
+          ? docName
+          : result?.data?.data?.extraInfo?.fileOriginalName,
+      });
 
-    setDocName("");
-    setUploadedDocuments(uploadedDocuments);
-    // apiBody.uploadedDocuments.push(uploadedDocuments)
-    console.log(uploadedDocuments, `Uploaded Doc`);
-    setLoading(false);
+      setDocName("");
+      setUploadedDocuments(uploadedDocuments);
+      // apiBody.uploadedDocuments.push(uploadedDocuments)
+      console.log(uploadedDocuments, `Uploaded Doc`);
+      setLoading(false);
+    } else {
+      setAlertMessageStatus(true);
+      setAlertMessage("please select a file format like pdf/doc/docx");
+      setLoading(false);
+      return;
+    }
   };
 
   const deleteDocs = async (uploadedFile: any) => {
@@ -310,6 +348,13 @@ function TestInfo({
           setOpen={setOpen}
           titleDataValue={titleDataValue}
         />
+        <div>
+          <AlertMesseages
+            open={alertMessageStatus}
+            setOpen={setAlertMessageStatus}
+            message={alertMessage}
+          />
+        </div>
       </div>
       <div className="pt-4">
         <h1 className="font-bold px-6 py-3 text-left text-xs text-black uppercase tracking-wider">
@@ -398,7 +443,12 @@ function TestInfo({
               <div className="bg-white m-2">
                 <div className="mx-auto grid  grid-cols-2 items-center gap-x-8 gap-y-10 sm:max-w-xl sm:grid-cols-6 sm:gap-x-10 lg:mx-0 lg:max-w-none lg:grid-cols-5">
                   <div className="relative">
-                    <h5>Films Required : {radiologyData?.requiredFilms ? radiologyData?.requiredFilms : "NA"}</h5>
+                    <h5>
+                      Films Required :{" "}
+                      {radiologyData?.requiredFilms
+                        ? radiologyData?.requiredFilms
+                        : "NA"}
+                    </h5>
                   </div>
                   <div className="relative pr-2">
                     <select
