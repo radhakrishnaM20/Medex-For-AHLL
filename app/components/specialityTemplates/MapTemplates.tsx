@@ -297,7 +297,7 @@ export const MapTemplates = () => {
         pathname: "/specialityTemplates/templatesDashboard",
       });
     } else {
-      setAlertMessage("Please Select Atleast One Test and Template");
+      setAlertMessage("Please Select Test and Template");
       setShowAlert(true);
     }
     setLoading(false);
@@ -389,7 +389,7 @@ export const MapTemplates = () => {
               <tr className="">
                 <th
                   scope="col"
-                  className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
+                  className="text-left font-bold px-6 py-3  text-xs text-secondary-500 uppercase tracking-wider"
                 >
                   S.No
                 </th>
@@ -424,6 +424,9 @@ export const MapTemplates = () => {
                 >
                   Delete Item
                 </th>
+                <th
+                                  className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                  ></th>
                 {/* <th
                 colSpan={3}
                 className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
@@ -465,7 +468,7 @@ export const MapTemplates = () => {
                             }
                           >
                             <div
-                              className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                              // className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                               data-tip="Delete Template"
                             >
                               <a
@@ -493,21 +496,22 @@ export const MapTemplates = () => {
                         </div>
                       ))}
                     </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
+                    <td className="text-left px-6 py-4 whitespace-nowrap  text-sm font-medium">
                       <div
-                        className="space-x-3 space-y-3 flex justify-center"
+                        // className="space-x-3 space-y-3 flex justify-center"
                         onClick={(template: any) =>
                           deleteTestHandler(items, idx)
                         }
                       >
                         <div
-                          className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                          data-tip="Delete Item"
+                              // className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                              data-tip="Delete Item"
                         >
                           <a
                             href="#"
                             className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
                             title="Delete"
+                            
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
@@ -526,6 +530,9 @@ export const MapTemplates = () => {
                           </a>
                         </div>
                       </div>
+                    </td>
+                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      
                     </td>
                   </tr>
                 ))
