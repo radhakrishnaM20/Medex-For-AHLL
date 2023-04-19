@@ -125,7 +125,7 @@ const RetailBill = () => {
   const [totalAmountForEmail, setTotalAmountForEmail] = useState(0)
   const [attachmentInfo, setAttachementInfo] = useState([])
   const [actionDisabled, setActionDisabled] = useState(false)
-  const [isDiscountCleared, setIsDiscountCleared] = useState(true)
+  const [isDiscountCleared, setIsDiscountCleared] = useState(false)
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus;
