@@ -56,13 +56,12 @@ export const MapTemplates = () => {
     let deptList = [];
     await iamService.getDepartmentsList().then((res: any) => {
       // setAllDepartmentsList(res?.departments)
-      console.log(res,`getDepartmentsList`)
+      console.log(res, `getDepartmentsList`);
       res?.data?.departments?.map((department: any) => {
         console.log("department names", department?.departmentName);
-        
-          deptList.push(department);
-          // console.log("deptName", departmentsList);
-        
+
+        deptList.push(department);
+        // console.log("deptName", departmentsList);
       });
       setDepartmentsList(deptList);
     });
@@ -268,10 +267,11 @@ export const MapTemplates = () => {
   console.log("deleted temps", selectedTemplates, loading);
   console.log(selectedTemplates, "selectedTemplates for test");
   const mapTemplateHandler = async () => {
-
-
-console.log(selectedTemplates,"selectedTemplates11111111")
-    if (selectedTemplates?.length > 0 && selectedTemplates?.[0]?.templateInfo?.[0]?.templateName) {
+    console.log(selectedTemplates, "selectedTemplates11111111");
+    if (
+      selectedTemplates?.length > 0 &&
+      selectedTemplates?.[0]?.templateInfo?.[0]?.templateName
+    ) {
       setLoading(true);
       let showAlert = selectedTemplates?.filter((template: any) => {
         template?.templateInfo.length === 0;
@@ -301,9 +301,6 @@ console.log(selectedTemplates,"selectedTemplates11111111")
       setShowAlert(true);
     }
     setLoading(false);
-
-
-
 
     // /billing/CkEditor
   };
