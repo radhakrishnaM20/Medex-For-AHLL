@@ -462,7 +462,7 @@ const underscoreWordBreak = (e : any) => {
                 <div className="text-xs font-serif">
                   {" "}
                   {ordersData?.referralInfo?.referralType == "Doctor"
-                    ? ordersData?.referralInfo?.referralName
+                    ? ordersData?.referralInfo?.referralName || "--"
                     : "Self"}
                 </div>
                 <div className="text-xs font-serif">

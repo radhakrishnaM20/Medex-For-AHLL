@@ -341,7 +341,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                 <div className="text-xs font-serif">
                   {" "}
                   {creditNoteData?.referralInfo?.referralType == "Doctor"
-                    ? creditNoteData?.referralInfo?.referralName
+                    ? creditNoteData?.referralInfo?.referralName || "--"
                     : "Self"}
                 </div>
                 <div className="text-xs font-serif">

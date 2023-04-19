@@ -433,7 +433,7 @@ const CheckoutPrint = ({}: any) => {
                   <div className="text-xs font-serif">
                     {" "}
                     {paymentsData?.referralInfo?.referralType == "Doctor"
-                      ? paymentsData?.referralInfo?.referralName
+                      ? paymentsData?.referralInfo?.referralName || "--"
                       : "Self"}
                   </div>
                   <div className="text-xs font-serif">
