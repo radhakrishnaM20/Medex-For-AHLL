@@ -11,6 +11,7 @@ import MedexCombobox from "../../utilities/combobox";
 import AgreementSlider from "./AgreementSlider";
 import AlertMesseages from "./AlertMesseages";
 import sponsorsService from "../../services/sponsors.service";
+import ValueTransferItemList from "./ValueTransferItemList";
 
 const ValueTransferBillInfo = ({
   apiData,
@@ -36,6 +37,7 @@ const ValueTransferBillInfo = ({
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [loaderForPackage,setLoaderForPackage]=useState(false)
+  const [selectedItemForValueTransfer,setSelectedItemForValueTransfer]=useState([])
 
 
 
@@ -71,6 +73,8 @@ const ValueTransferBillInfo = ({
   );
 
   const agreementSelectionhandler = async (agreement: any) => {
+    setSelectedItemForValueTransfer([])
+    apiData.valueTransferInfo={}
     setDocumentsRequired(false);
     setLoaderForPackage(true)
     console.log(agreement, "agreement info for displq");
@@ -149,19 +153,43 @@ const ValueTransferBillInfo = ({
     setLoading(false);
   };
   console.log(apiData, `supportedDocuments`)
-
+  console.log(tableItemData,'sfjsd')
   const isCorporateNamesHandler = (skuInclusion: any) => {
 
     let isAddingSamePackage=false
+    let itemsAllowedForValueTransfer=0
 
+    tableItemData?.map((item:any)=>{
+      if(item.valueTransfer==='VALUE_TRANSFER_REQUESTED'){
+        itemsAllowedForValueTransfer=itemsAllowedForValueTransfer+1
+      }
+    })
+    if(selectedItemForValueTransfer?.length>=itemsAllowedForValueTransfer){
+      setAlertMessage(`only ${itemsAllowedForValueTransfer} packages selected for value transfer`)
+      setAlertMessageStatus(true)
+      isAddingSamePackage=true
+      return;
+    }
     tableItemData.map((item:any)=>{
-      if(skuInclusion?.package?.skuId==item.itemId){
+      if(skuInclusion?.package?.skuId===item.itemId){
         setAlertMessage("package already exist")
         setAlertMessageStatus(true)
         isAddingSamePackage=true
         return;
       }
     })
+    console.log(selectedItemForValueTransfer,'selectedItemForValueTransfer')
+    if(selectedItemForValueTransfer?.length){
+      selectedItemForValueTransfer.map((item:any)=>{
+        console.log(item,skuInclusion?.package?.skuId,'checking for working')
+        if(skuInclusion?.package?.skuId==item.itemId){
+          setAlertMessage("package already exist in selected")
+          setAlertMessageStatus(true)
+          isAddingSamePackage=true
+          return;
+        }
+      })
+    }
 
     if(isAddingSamePackage){
       console.log('validated')
@@ -245,7 +273,7 @@ const ValueTransferBillInfo = ({
 
     let lineItemsSchema = {
       agreementInfo: agreementInfo,
-      itemId: skuInclusion?.packageId,
+      itemId: skuInclusion?.package?.skuId,
       itemName: skuInclusion?.package?.skuName,
       itemCode: skuInclusion?.package?.skuCode,
       itemDescription: skuInclusion?.package?.skuDescription,
@@ -304,6 +332,7 @@ const ValueTransferBillInfo = ({
     
     console.log(allItemsForValueTransfer,'allItemsForValueTransfer')
     setModifiedTableItemData([...allItemsForValueTransfer]);
+    setSelectedItemForValueTransfer(allItemsForValueTransfer)
     console.log(apiData.valueTransfer,'apiData.valueTransfer')
    const objValueTransfer={
         lineItems:allItemsForValueTransfer
@@ -573,6 +602,15 @@ console.log(apiData, "api data in Valuetransfer")
             </div>
           </div>
         ) : null}
+
+        {
+          <ValueTransferItemList 
+            apiData={apiData}
+            setApiData={setApiSchemaData}
+            itemData={selectedItemForValueTransfer}
+            setItemData={setSelectedItemForValueTransfer}
+          />
+        }
 
         {/* <Slider show={show} setShow={setShow} tableItemData={tableItemData} /> */}
         <AgreementSlider
