@@ -569,6 +569,8 @@ const OrderStatus = () => {
         `${MedexOrderStatus?.CLOSED}`,
         `${MedexOrderStatus?.CANCELLED}`,
         `${MedexOrderStatus?.PENDING}`,
+        // `PCO`
+
       ],
     },
     yAxis: {},
@@ -643,6 +645,20 @@ const OrderStatus = () => {
               shadowBlur: 1,
             },
           },
+
+          // {
+          //   value: orderStatusCount?.partially_cancelledOrders,
+          //   itemStyle: {
+          //     color: "#f1c40f",
+          //     borderType: "none",
+          //     opacity: 0.5,
+          //     barBorderRadius: 5,
+          //     borderWidth: 1,
+          //     borderColor: "#f1c40f",
+          //     shadowColor: "#f1c40f",
+          //     shadowBlur: 1,
+          //   },
+          // },
         ],
       },
     ],
@@ -665,9 +681,13 @@ const OrderStatus = () => {
       ],
     },
     yAxis: {},
+    textStyle: {
+      fontSize: 10,
+    },
     series: [
       {
         type: "bar",
+        barWidth: 70,
         data: [
           {
             value: Number(orderCashPerDay?.perDayOrdersAmountInCash),
@@ -675,11 +695,12 @@ const OrderStatus = () => {
               color: "#91cc75",
               borderType: "none",
               opacity: 0.5,
-              barBorderRadius: 5,
               borderWidth: 1,
               borderColor: "#91cc75",
               shadowColor: "#91cc75",
               shadowBlur: 1,
+              borderRadius: [5, 5, 0, 0]
+
             },
           },
 
@@ -689,11 +710,13 @@ const OrderStatus = () => {
               color: "#3498db",
               borderType: "none",
               opacity: 0.5,
-              barBorderRadius: 5,
               borderWidth: 1,
               borderColor: "#3498db",
               shadowColor: "#3498db",
               shadowBlur: 1,
+              overflow: "hidden",
+              borderRadius: [5, 5, 0, 0]
+
             },
           },
           {
@@ -702,11 +725,12 @@ const OrderStatus = () => {
               color: "#07bc0c",
               borderType: "none",
               opacity: 0.5,
-              barBorderRadius: 5,
               borderWidth: 1,
               borderColor: "#07bc0c",
               shadowColor: "#07bc0c",
               shadowBlur: 1,
+              borderRadius: [5, 5, 0, 0]
+
             },
           },
           {
@@ -715,11 +739,12 @@ const OrderStatus = () => {
               color: "#e74c3c",
               borderType: "none",
               opacity: 0.5,
-              barBorderRadius: 5,
               borderWidth: 1,
               borderColor: "#e74c3c",
               shadowColor: "#e74c3c",
               shadowBlur: 1,
+              borderRadius: [5, 5, 0, 0]
+
             },
           },
 
@@ -729,10 +754,10 @@ const OrderStatus = () => {
               color: "#f1c40f",
               borderType: "none",
               opacity: 0.5,
-              barBorderRadius: 5,
               borderWidth: 1,
               borderColor: "#f1c40f",
               shadowColor: "#f1c40f",
+              borderRadius: [5, 5, 0, 0],
               shadowBlur: 1,
             },
           },
@@ -741,10 +766,15 @@ const OrderStatus = () => {
     ],
   };
   const names: any = {
-    PCO: "partially cancelled(PCO) ",
-    CIP: "cancellation in progress(CIP)",
-    CAIP: "custom approval in progress(CAIP)",
-    EAIP: "emi approval in progress(EAIP)",
+    // New: `new visit ${orderStatusCount?.newOrders}`,
+    Open: `open orders ${orderStatusCount?.openOrders}`,
+    Closed: `closed orders ${orderStatusCount?.closedOrders}`,
+    Cancelled: `cancelled orders ${orderStatusCount?.cancelledOrders}`,
+    Pending: `pending orders ${orderStatusCount?.pendingOrders}`,
+    Pco: `partially cancelled(PCO) ${orderStatusCount?.partially_cancelledOrders}`,
+    Cip: `cancellation in progress(CIP) ${orderStatusCount?.cancellation_in_progressOrders}`,
+    Caip: `custom approval in progress(CAIP) ${orderStatusCount?.custom_approval_in_progressOrders}`,
+    Emi: `emi approval in progress(EAIP) ${orderStatusCount?.emi_approval_in_progressOrders}`,
   };
 
   const ordersStatusChart1 = {
@@ -754,41 +784,142 @@ const OrderStatus = () => {
         type: "shadow",
       },
       formatter: (params: any) => {
-        return `${names[params[0].axisValue]} <br/>
-                    ${params[0].data}
-                `;
+        return `${names[params[0].axisValue]} <br/>`;
       },
     },
-
     xAxis: {
-      data: [`PCO`, `CIP`, "CAIP", `EAIP`],
+      data: [`Open`, `Closed`, `Cancelled`, `Pending`, `Pco`, `Cip`, `Caip`, `Emi`],
     },
     yAxis: {},
     series: [
       {
         type: "bar",
+        barWidth: 70,
         data: [
-          orderStatusCount?.partially_cancelledOrders,
-          orderStatusCount?.cancellation_in_progressOrders,
-          orderStatusCount?.custom_approval_in_progressOrders,
-          orderStatusCount?.emi_approval_in_progressOrders,
+          // orderStatusCount?.newOrders,
+          // orderStatusCount?.openOrders,
+          // orderStatusCount?.closedOrders,
+          // orderStatusCount?.cancelledOrders,
+          // orderStatusCount?.pendingOrders,
+          // orderStatusCount?.partially_cancelledOrders,
+          // orderStatusCount?.cancellation_in_progressOrders,
+          // orderStatusCount?.custom_approval_in_progressOrders,
+          // orderStatusCount?.emi_approval_in_progressOrders,
+          // {
+          //   value: orderStatusCount?.newOrders,
+          //   itemStyle: {
+          //     color: "#3498db",
+          //     shadowColor: "#3498db",
+          //     borderType: "none",
+          //     opacity: 0.7,
+          //     shadowBlur: 3,
+          //     borderRadius: [5, 5, 0, 0]
+          //   },
+          // },
           {
+            value: orderStatusCount?.openOrders,
+            itemStyle: {
+              color: "#ABEBC6 ",
+              shadowColor: "#ABEBC6 ",
+              borderColor: "#ABEBC6 ",
+              borderType: "none",
+              opacity: 0.7,
+              shadowBlur: 3,
+              borderRadius: [5, 5, 0, 0]
+
+            },
+          },
+          {
+            value: orderStatusCount?.closedOrders,
             itemStyle: {
               color: "#91cc75",
               shadowColor: "#91cc75",
               borderType: "none",
-              opacity: 0.5,
+              borderColor: "#91cc75",
+              opacity: 0.7,
+              shadowBlur: 3,
+              borderRadius: [5, 5, 0, 0]
+            },
+          },
+          {
+            value: orderStatusCount?.cancelledOrders,
+            itemStyle: {
+              color: "#CB4335 ",
+              shadowColor: "#CB4335 ",
+              borderType: "none",
+              borderColor: "#CB4335",
+              opacity: 0.7,
+              shadowBlur: 3,
+              borderRadius: [5, 5, 0, 0]
+
+            },
+          },
+          {
+            value: orderStatusCount?.pendingOrders,
+            itemStyle: {
+              color: "#F39C12",
+              shadowColor: "#F39C12",
+              borderType: "none",
+              borderColor: "#F39C12",
+              opacity: 0.7,
+              shadowBlur: 3,
+              borderRadius: [5, 5, 0, 0]
+
+            },
+          },
+          {
+            value: orderStatusCount?.partially_cancelledOrders,
+            itemStyle: {
+              color: "#6C3483 ",
+              shadowColor: "#6C3483 ",
+              borderType: "none",
+              borderColor: "#6C3483",
+              opacity: 0.7,
+              shadowBlur: 3,
+              borderRadius: [5, 5, 0, 0]
+
+            },
+          },
+          {
+            value: orderStatusCount?.cancellation_in_progressOrders,
+            itemStyle: {
+              color: "#C0392B",
+              shadowColor: "#C0392B ",
+              borderType: "none",
+              borderColor: "#C0392B ",
+              opacity: 0.7,
+              shadowBlur: 3,
+              borderRadius: [5, 5, 0, 0]
+
+            },
+          },
+          {
+            value: orderStatusCount?.custom_approval_in_progressOrders,
+            itemStyle: {
+              color: "#C0392B",
+              shadowColor: "#C0392B",
+              borderType: "none",
+              borderColor: "#C0392B ",
+              opacity: 0.7,
+              shadowBlur: 3,
+              borderRadius: [5, 5, 0, 0]
+
+            },
+          },
+          {
+            value: orderStatusCount?.emi_approval_in_progressOrders,
+            itemStyle: {
+              color: "#C0392B",
+              shadowColor: "#C0392B",
+              borderColor: "#C0392B ",
+              borderType: "none",
+              opacity: 0.7,
+              shadowBlur: 3,
+              borderRadius: [5, 5, 0, 0]
+
             },
           },
         ],
-        itemStyle: {
-          barBorderRadius: 5,
-          borderWidth: 1,
-          borderType: "solid",
-          borderColor: "#73c0de",
-          shadowColor: "#5470c6",
-          shadowBlur: 1,
-        },
       },
     ],
   };
@@ -806,7 +937,7 @@ const OrderStatus = () => {
         name: "Orders Count",
         type: "pie",
         top: "20",
-        radius: ["40%", "80%"],
+        radius: ["30%", "70%"],
         avoidLabelOverlap: false,
         label: {
           show: false,
@@ -815,7 +946,7 @@ const OrderStatus = () => {
         emphasis: {
           label: {
             show: true,
-            fontSize: "40",
+            fontSize: "20",
             fontWeight: "bold",
           },
         },
@@ -825,10 +956,20 @@ const OrderStatus = () => {
         data: [
           {
             value: `${orderTypeCount?.retail} `,
+            itemStyle: {
+              color: "#91cc75",
+              shadowBlur: 3,
+              shadowColor: "#91cc75",
+            },
             name: `${MedexOrderType?.RETAIL} Rs.${orderTypeCountTotalAmount?.retail}`,
           },
           {
             value: `${orderTypeCount?.corporate}`,
+            itemStyle: {
+              color: "#3498DB",
+              shadowBlur: 3,
+              shadowColor: "#3498DB"
+            },
             name: `${MedexOrderType.CORPORATE_AGREEMENT} Rs.${orderTypeCountTotalAmount?.corporate}`,
           },
           // {
@@ -839,7 +980,91 @@ const OrderStatus = () => {
       },
     ],
   };
-
+  const totalOrdersTypePayMode = {
+    // tooltip: {
+    //   trigger: "item",
+    // },
+    legend: {
+      top: "1%",
+      left: "center",
+    },
+    series: [
+      {
+        // name: "Transaction Amount ",
+        type: "pie",
+        top: "50",
+        radius: ["30%", "70%"],
+        avoidLabelOverlap: false,
+        label: {
+          show: false,
+          position: "center",
+        },
+        emphasis: {
+          label: {
+            show: true,
+            fontSize: "20",
+            fontWeight: "bold",
+          },
+        },
+        labelLine: {
+          show: false,
+        },
+        data: [
+          {
+            value: `${Number(ordersTransationMode?.cash)} `,
+            itemStyle: {
+              color: "#91cc75",
+              borderType: "none",
+              shadowColor: "#91cc75",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.CASH} Rs.${Number(ordersTransationMode?.cash)}`,
+          },
+          {
+            value: `${Number(ordersTransationMode?.gPay)}`,
+            itemStyle: {
+              color: "#3498db",
+              borderType: "none",
+              shadowColor: "#3498db",
+              shadowBlur: 3,
+              overflow: "hidden",
+            },
+            name: `${MedexOrdertransactionType?.GPAY} Rs.${Number(ordersTransationMode?.gPay)}`,
+          },
+          {
+            value: `${Number(ordersTransationMode?.phonePe)}`,
+            itemStyle: {
+              color: "#07bc0c",
+              borderType: "none",
+              shadowColor: "#07bc0c",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.PHONEPAY} Rs.${Number(ordersTransationMode?.phonePe)}`,
+          },
+          {
+            value: `${Number(ordersTransationMode?.razoPay)}`,
+            itemStyle: {
+              color: "#e74c3c",
+              borderType: "none",
+              shadowColor: "#e74c3c",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.RAZORPAY} Rs.${Number(ordersTransationMode?.razoPay)}`,
+          },
+          {
+            value: `${Number(ordersTransationMode?.pineLabs)}`,
+            itemStyle: {
+              color: "#f1c40f",
+              borderType: "none",
+              shadowColor: "#f1c40f",
+              shadowBlur: 3,
+            },
+            name: `${MedexOrdertransactionType?.PINELABS} Rs.${Number(ordersTransationMode?.pineLabs)}`,
+          },
+        ],
+      },
+    ],
+  };
   const amountByOrdersType = {
     title: {
       // text: 'Referer of a Website',
@@ -1166,6 +1391,18 @@ const OrderStatus = () => {
   };
 
   useEffect(() => {
+
+    window.addEventListener(
+      "resize", getSizes, false);
+    // let out = document.querySelector(".output");
+
+    function getSizes() {
+      let zoom = ((window.outerWidth - 10)
+        / window.innerWidth) * 100;
+      console.log(zoom, "ZoomLevek")
+      // out.textContent = zoom;
+    }
+
     setOrdersFilter([]);
     if (dateFilters?.from === undefined || dateFilters?.to === undefined) {
     } else {
@@ -1344,49 +1581,29 @@ const OrderStatus = () => {
                     className="w-3/5 mt-4"
                   />
                   <div>
-                    <div className="grid grid-cols-6 mt-32 pb-2">
+                    <div className="grid grid-cols-6 gap-1 mt-32 pb-2">
                       <div className="text-gray-700 text-xs font-normal -mt-9 w-20">
-                        <span className="text-6xl font-extrabold text-green-500">
+                        <span className="text-6xl font-extrabold" style={{ color: "#3498DB" }}>
                           .
                         </span>
                         Corporate
-                      </div>
-                      <div className="text-gray-400 text-xs pl-3 pt-1">
-                        Count
-                      </div>
-                      <div className="text-xs font-normal pl-2 pt-1">
-                        {orderTypeCount?.corporate}
-                      </div>
-                      <div className="text-gray-400 text-xs pl-3 pt-1">
-                        Amount
-                      </div>
-                      <div className="text-xs font-normal pl-2 pt-1">
-                        Rs. {orderTypeCountTotalAmount?.corporate}
-                      </div>
-                    </div>
-                    {/* <div className="grid grid-cols-6 gap-4 pb-2">
-                      <div className="text-xs text-gray-700 font-normal -mt-9 w-20">
-                        <span className="text-6xl font-extrabold text-[#fcd34d]">
-                          .
-                        </span>
-                        Custom
                       </div>
                       <div className="text-gray-400 text-xs pl-2 pt-1">
                         Count
                       </div>
                       <div className="text-xs font-normal pt-1">
-                        {orderTypeCount?.custom}
+                        {orderTypeCount?.corporate}
                       </div>
                       <div className="text-gray-400 text-xs pl-1 pt-1">
                         Amount
                       </div>
                       <div className="text-xs font-normal pl-0 pt-1">
-                        Rs. {orderTypeCountTotalAmount?.custom}
+                        Rs. {orderTypeCountTotalAmount?.corporate}
                       </div>
-                    </div> */}
-                    <div className="grid grid-cols-6 gap-4 pb-2">
+                    </div>
+                    <div className="grid grid-cols-6 gap-1 pb-2">
                       <div className="text-xs text-gray-700 font-normal -mt-9">
-                        <span className="text-6xl font-extrabold text-blue-500">
+                        <span className="text-6xl font-extrabold text-green-500">
                           .
                         </span>
                         Retail
@@ -1465,8 +1682,8 @@ const OrderStatus = () => {
                 </div>
               </div> */}
             </div>
-            <div className="grid grid-cols-2 gap-10 -mt-20">
-              <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-3/4">
+            <div className="grid grid-cols-1 gap-2 -mt-20">
+              {/* <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-3/4">
                 <div className="flex justify-between">
                   <div className="flex flex-col">
                     <span className="text-gray-400">Statistics</span>
@@ -1477,7 +1694,7 @@ const OrderStatus = () => {
                 </div>
                 <hr />
                 <ReactEcharts option={ordersStatusChart} />
-              </div>
+              </div> */}
               <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-3/4">
                 <div className="flex justify-between">
                   <div className="flex flex-col">
@@ -1492,10 +1709,10 @@ const OrderStatus = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-10 -mt-24 mb-6">
-              <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-3/4">
-                <div className="flex justify-between">
-                  <div className="flex flex-col">
+            <div className="grid grid-cols-3 gap-2 -mt-24 mb-6 mr-10">
+              <div className="border col-span-2 shadow-md rounded-xl bg-white p-4 m-10 h-3/4 ">
+                <div className="flex justify-between overflow-x-auto">
+                  <div className="flex flex-col ">
                     <span className="text-gray-400">Statistics</span>
                     <span className="text-center pt-2 mb-2">
                       ORDERS BY PAYMENT MODE
@@ -1504,6 +1721,19 @@ const OrderStatus = () => {
                 </div>
                 <hr />
                 <ReactEcharts option={orderStatusByCash} />
+              </div>
+              <div>
+                <div className="border shadow-md rounded-xl bg-white p-4 my-10  h-3/4 ">
+                  <div className="flex ">
+                    <span className="text-gray-400">Chart</span>
+                  </div>
+                  <div className="flex ">
+                    <span className="text-gray-400">Transactions</span>
+                  </div>
+                  <ReactEcharts
+                    option={totalOrdersTypePayMode}
+                  />
+                </div>
               </div>
               {/* <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-3/4">
                 <div className="flex justify-between">
@@ -1531,8 +1761,8 @@ const OrderStatus = () => {
         return (
           <div className="h-screen overflow-y-auto scrollbar-hide">
             <div className="grid grid-cols-2 gap-4">
-              <div className="bg-white border shadow-md rounded m-2">
-                <div className="font-semibold text-md text-gray-800 ml-2">Cash Denominations </div>
+              <div className="bg-white border shadow-md rounded m-2 p-4">
+                <div className="font-semibold text-md text-gray-600 ml-2 ">Cash Denominations </div>
                 <div className="">
                   {denominations.map((denomination, idx: any) => (
                     <div className="" key={idx}>
@@ -1542,7 +1772,7 @@ const OrderStatus = () => {
                             htmlFor="last-name"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            <span className="font-semibold">
+                            <span className="font-semibold text-gray-600" >
                               {" "}
                               {`${denomination.varient > 1
                                 ? denomination.varient

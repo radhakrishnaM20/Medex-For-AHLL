@@ -138,11 +138,7 @@ const CreditNotePdf = ({
   
     const PrintFun = () => {
       if(router.query.authToken){
-        let printContents : any= document.getElementById("data")?.innerHTML;
-      let originalContents = document.body.innerHTML;
-      document.body.innerHTML = printContents;
       window.print();
-      document.body.innerHTML = originalContents;
       }
     }
 
@@ -324,6 +320,17 @@ const underscoreWordBreak = (e : any) => {
   console.log(item, "ncjdcbcbbsu")
   return item
   }
+
+  const beforePrint = () => {
+    let printContents : any= document.getElementById("data")?.innerHTML;
+      let originalContent = document.body.innerHTML;
+      document.body.innerHTML = printContents;
+      window.onafterprint = () =>{
+        document.body.innerHTML = originalContent;
+      }
+  }
+
+  window.onbeforeprint = beforePrint;
 
   return (
     <>
