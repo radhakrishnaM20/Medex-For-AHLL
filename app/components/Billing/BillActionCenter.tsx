@@ -37,6 +37,8 @@ import creditNoteService from "../../services/creditNote.service";
 import RefundReceiptPopup from "../Utility/RefundReceiptPopup";
 import RefeundReceiptmodel from "../Print/RefundReceiptmodel";
 import EachRefundReceipt from "../Print/EachRefundReceipt";
+import RetailValueTransferModal from "./retialVallueTransferModal";
+import RetailValueTransferBillInfo from "./RetailValueTransferBillInfo";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -128,6 +130,7 @@ const BillActionCenter = ({
   const [refundReceiptShowPopup, setRefundReceiptShowPopup] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [valueTransferModal, setValueTransferModal] = useState(false);
+  const [retialValueTransferModal,setRetialValueTransferModal]=useState(false)
   const [open, setOpen] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [showPrintInvoice, setPrintInvoice] = useState(true);
@@ -2811,8 +2814,6 @@ const BillActionCenter = ({
             </div>
             {/* </div> */}
           </div>
-
-         
         </div>
       </Modal>
 
@@ -2843,6 +2844,22 @@ const BillActionCenter = ({
           />
         </div>
       </ValueTransferModal>
+
+      <RetailValueTransferModal
+        title="ValueTransfer"
+        onClose={() => setRetialValueTransferModal(false)}
+        show={retialValueTransferModal}
+      >
+        <div className="bg-background shadow overflow-scroll sm:rounded-lg">
+          <div className="px-4 py-4">
+            <h2 className="text-md leading-6 font-large  text-gray-900">
+              Select Package For Value Transfer
+            </h2>
+          </div>
+
+          {<RetailValueTransferBillInfo></RetailValueTransferBillInfo>}
+        </div>
+      </RetailValueTransferModal>
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
       <div className="w-full">
@@ -3389,9 +3406,20 @@ const BillActionCenter = ({
           {ApiData?.status === MedexOrderStatus.CLOSED &&
           itemSelectedForValueTrnasfer &&
           ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
-          ApiData?.totalPaidAmount == "0" && !hidecancel ? (
+          ApiData?.totalPaidAmount == "0" &&
+          !hidecancel ? (
             <button
               onClick={() => setValueTransferModal(true)}
+              type="submit"
+              className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+            >
+              Value Transfer
+            </button>
+          ) : ApiData?.status === MedexOrderStatus.CLOSED &&
+            itemSelectedForValueTrnasfer &&
+            ApiData.orderType === MedexOrderType.RETAIL ? (
+            <button
+              onClick={() => setRetialValueTransferModal(true)}
               type="submit"
               className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
             >

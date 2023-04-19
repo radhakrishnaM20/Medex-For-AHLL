@@ -126,6 +126,7 @@ const RetailBill = () => {
   const [attachmentInfo, setAttachementInfo] = useState([])
   const [actionDisabled, setActionDisabled] = useState(false)
   const [isDiscountCleared, setIsDiscountCleared] = useState(false)
+  const [itemSelectedForValueTrnasfer,setItemSelectedForValueTransfer]=useState(false)
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus;
@@ -2579,7 +2580,7 @@ const RetailBill = () => {
 
   }
 
-
+console.log(apiSchemaData,"api data in retial")
 
 
   return (
@@ -2684,6 +2685,7 @@ const RetailBill = () => {
             authorityApproverForDiscretionary={authorityApproverForDiscretionary}
             actionDisabled={actionDisabled}
             saveOrderAsDraft={saveOrderAsDraft}
+            itemSelectedForValueTrnasfer={itemSelectedForValueTrnasfer}
           />
 
           {loading ? <Loader /> : null}
@@ -2779,6 +2781,7 @@ const RetailBill = () => {
             setApprovalsList={setApprovalsList}
             setActionDisabled={setActionDisabled}
             actionDisabled={actionDisabled}
+            setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
           />
 
           {getDiscountStatus ? (

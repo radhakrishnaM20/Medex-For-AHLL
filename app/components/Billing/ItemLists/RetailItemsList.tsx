@@ -6,6 +6,7 @@ import {
   LineItemStatus,
   MedexOrderStatus,
   MedexOrderType,
+  ValueTransferItemStatus,
 } from "../../../models/MedexOrder";
 import AlertMesseages from "../AlertMesseages";
 import Slider from "../slider";
@@ -42,6 +43,7 @@ const RetailItemsList = ({
   approvalsList,
   setApprovalsList,
   setActionDisabled,
+  setItemSelectedForValueTransfer,
   actionDisabled,
 }: any) => {
   const [show, setShow] = useState(false);
@@ -434,6 +436,26 @@ const RetailItemsList = ({
     });
   };
 
+  const getValueTransferredPackage = (e: any, contest: any) => {
+    let tempTableItemData = [...mappedItems];
+    if (e.target.checked) {
+      tempTableItemData.map((item: any) => {
+        if (item.itemId === contest.itemId) {
+          item.valueTransfer = ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED;
+        } 
+      });
+    }if(!e.target.checked){
+      tempTableItemData.map((item: any) => {
+        if (item.itemId === contest.itemId) {
+          delete item.valueTransfer
+        } 
+      });
+    }
+    setTableItemData(tempTableItemData);
+    setItemSelectedForValueTransfer(true);
+    console.log(tempTableItemData, "data in getValueTransferredPackage");
+  };
+
   return (
     <>
       <div className="flex flex-col border p-4">
@@ -578,6 +600,13 @@ const RetailItemsList = ({
                         ACTIONS
                       </th>
                     )}
+                     <th
+                        colSpan={1}
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        Value Transfer
+                      </th>
                     <th></th>
                   </tr>
                 </thead>
@@ -1076,96 +1105,12 @@ const RetailItemsList = ({
                             ) : (
                               <div className="bg-gray-100"></div>
                             )
-
-                            // hidecancel === true ? (
-                            //   ApiData?.status === MedexOrderStatus.PENDING ||
-                            //     ApiData?.status === MedexOrderStatus.CLOSED ||
-                            //     ApiData?.status ===
-                            //     MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
-                            //     ApiData?.lineItems?.some(
-                            //       (items: any) => items.itemId === contest?.itemId
-                            //     ) && contest?.cancelRequestRaised === true ? (
-                            //       <td className="pr-4">
-                            //         {console.log(contest?.cancelRequestRaised,hidecancel,"itemcancel")}
-                            //         <input
-                            //           type="checkbox"
-                            //           disabled={
-
-                            //             (ApiData?.status ===
-                            //               MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
-                            //               ApiData?.status ===
-                            //               MedexOrderStatus?.CLOSED ||
-                            //               ApiData?.status ===
-                            //               MedexOrderStatus?.CANCELLED) &&
-                            //             contest?.status ===
-                            //             LineItemStatus.CANCELLED
-
-                            //           }
-
-                            //           onClick={(e) =>
-                            //             checkBoxHandler(e, contest, idx)
-                            //           }
-                            //         />
-                            //       </td>
-                            //     ) : (
-                            //       <td className="pr-4">
-                            //       <input
-                            //         type="checkbox"
-                            //         checked={
-                            //           cancelledItems?.filter(
-                            //             (cancelled: any) =>
-                            //               cancelled?.itemId === contest?.itemId
-                            //           )?.cancelRequestRaised
-                            //         }
-                            //         onClick={(e) =>
-                            //           checkBoxHandler(e, contest, idx)
-                            //         }
-                            //       />
-                            //     </td>
-                            //     )
-                            //   ) : (
-                            //     <div className="bg-gray-100"></div>
-                            //   )
-                            // ) : ApiData?.status === MedexOrderStatus.PENDING ||
-                            //   ApiData?.status === MedexOrderStatus.CLOSED ||
-                            //   ApiData?.status ===
-                            //     MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
-                            //   ApiData?.lineItems?.some(
-                            //     (items: any) => items.itemId === contest?.itemId
-                            //   ) && contest?.cancelRequestRaised === true ? (
-                            //     <td className="pr-4">
-                            //       <input
-                            //         type="checkbox"
-                            //         disabled={
-
-                            //           (ApiData?.status ===
-                            //             MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
-                            //             ApiData?.status ===
-                            //               MedexOrderStatus?.CLOSED ||
-                            //             ApiData?.status ===
-                            //               MedexOrderStatus?.CANCELLED) &&
-                            //           contest?.status === LineItemStatus.CANCELLED
-
-                            //         }
-
-                            //         className="disabled: bg-gray-100 border-gray-100"
-                            //         onClick={(e) =>
-                            //           checkBoxHandler(e, contest, idx)
-                            //         }
-                            //       />
-                            //     </td>
-                            //   ) : (
-                            //     <div className="bg-gray-100"></div>
-                            //   )
-                            // ) : (
-                            //   <div className="bg-gray-100"></div>
-                            // )
                           }
-                          {console.log(
-                            contest?.cancelRequestRaised,
-                            hidecancel,
-                            "itemcancel1"
-                          )}
+                          {ApiData?.status===MedexOrderStatus.CLOSED ? 
+                              <td className="w-8 items-start ">
+                                <input type="checkbox" onChange={(e)=>getValueTransferredPackage(e,contest)}/>
+                              </td>:null
+                            }
                         </tr>
                       );
                     })
