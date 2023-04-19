@@ -256,16 +256,38 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {radiologyData?.status}
                     </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
+                    {radiologyData?.templateInfo ?   <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
                       <button onClick={editPreview}
                       disabled={radiologyData?.status === "cancelled"}
                       >Edit</button>
-                    </td>
+                    </td> 
+                    :
+
+
+                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    Template not selected
+                  </td>
+
+
+                    
+                    }
+
+
+                    {radiologyData?.templateInfo ? 
+                    
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
                       <button onClick={printAll}
                       disabled={radiologyData?.status === "cancelled"}
                       >Print</button>
-                    </td>
+                    </td> :
+
+<td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+template not selected
+</td>
+                  
+                  }
+                  
+                  
                    
                   </tr>
                 </tbody>
