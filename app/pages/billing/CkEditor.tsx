@@ -68,12 +68,12 @@ export default function ckEditor() {
     setShowLoader(true)
     await iamService.getDepartmentsList().then((res: any) => {
         res?.data?.departments?.map((department: any) => {
-        if(department?.departmentName?.toLowerCase().includes("radiology") 
-        || department?.departmentName?.toLowerCase().includes("cardiology")
-        ){
+        // if(department?.departmentName?.toLowerCase().includes("radiology") 
+        // || department?.departmentName?.toLowerCase().includes("cardiology")
+        // ){
           departmentsList.push(department)
           setDepartmentsList(departmentsList)
-        }
+        // }
       })
     })
     setShowLoader(false)
@@ -242,7 +242,7 @@ export default function ckEditor() {
            </div>
  
            {/* template name */}
-           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+           <div className="ml-12 sm:mt-0 sm:col-span-1 sm:pr-5">
              <label className="ml-1 block text-secondary-700 text-sm font-bold ml-2 pl-1">
                Template Name
              </label>
@@ -258,7 +258,7 @@ export default function ckEditor() {
              />
            </div>
  
-           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+           <div className="ml-4 sm:mt-0 sm:col-span-1 sm:pr-5">
              <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                Select Facility/Facilities
              </label>

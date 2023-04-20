@@ -448,16 +448,16 @@ export const MapTemplates = () => {
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {items?.testName}
                     </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
+                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
                       {items?.templateInfo?.map((temps: any, idx1) => (
-                        <div className="flex grid grid-cols-2 gap-4">
+                        <div className="flex">
                           {/* {console.log(items, "binding mapped Data")} */}
 
-                          <div className="truncate px-1 py-1">
+                          <div className="text-left truncate px-1 py-1">
                             {temps?.templateName}
                           </div>
                           <div
-                            className="space-x-3 space-y-3 px-1 py-1"
+                            className="space-x-1 space-y-1 py-1"
                             onClick={(template: any) =>
                               deleteTemplateHandler(
                                 temps,
@@ -468,7 +468,7 @@ export const MapTemplates = () => {
                             }
                           >
                             <div
-                              // className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                              className="relative before:z-10 before:absolute before:left-6 before:-top-3 before:w-max before:max-w-xs before:-translate-x-10 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-6 after:-top-3 after:h-0 after:w-0 after:-translate-x-4 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                               data-tip="Delete Template"
                             >
                               <a
@@ -481,14 +481,13 @@ export const MapTemplates = () => {
                                   fill="none"
                                   viewBox="0 0 24 24"
                                   stroke-width="1.5"
-                                  stroke="currentColor"
+                                  stroke="#ff0000"
                                   class="w-5 h-5"
                                 >
                                   <path
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
-                                    d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
-                                  />
+                                    d="M6 18L18 6M6 6l12 12"                                    />
                                 </svg>
                               </a>
                             </div>
@@ -496,7 +495,7 @@ export const MapTemplates = () => {
                         </div>
                       ))}
                     </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap  text-sm font-medium">
+                    <td className="text-left  px-10 py-4 whitespace-nowrap  text-sm font-medium">
                       <div
                         // className="space-x-3 space-y-3 flex justify-center"
                         onClick={(template: any) =>
@@ -504,8 +503,8 @@ export const MapTemplates = () => {
                         }
                       >
                         <div
-                              // className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                              data-tip="Delete Item"
+                               className="relative before:z-10 before:absolute before:left-6 before:-top-3 before:w-max before:max-w-xs before:-translate-x-10 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-6 after:-top-3 after:h-0 after:w-0 after:-translate-x-4 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                               data-tip="Delete Item"
                         >
                           <a
                             href="#"
@@ -518,7 +517,7 @@ export const MapTemplates = () => {
                               fill="none"
                               viewBox="0 0 24 24"
                               stroke-width="1.5"
-                              stroke="currentColor"
+                              stroke="#000000"
                               class="w-6 h-6"
                             >
                               <path
