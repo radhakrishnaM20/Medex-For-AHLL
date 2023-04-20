@@ -13,6 +13,8 @@ import { DatePicker, Button } from "antd";
 import FullfillmentSlider from "../../components/fullfillments/fullFillmentsSlider";
 import { medexFulfillmentDisplayName, MedexFulfillmentStatus } from "../../models/MedexOrder";
 import Fuse from "fuse.js";
+import Pagination from "../../components/Billing/Pagination";
+import { paginateIndex } from "../../components/Billing/ReUsableFunctions";
 
 const { RangePicker } = DatePicker;
 
@@ -47,6 +49,12 @@ const Mainbody = () => {
     "in progress": 0,
     fulfilled: 0,
   });
+  const [displayOrderDetails, setDisplayOrderDetails] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [postPerPage, setPostPerPage] = useState(10);
+  const [disablePrevious, setDisablePrevious] = useState(false);
+  const [disableNext, setDisableNext] = useState(false);
+  let totalOrderscount = 0;
 
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
@@ -164,7 +172,7 @@ const Mainbody = () => {
     listOrders(Constants.FIRSTPAGE);
   }, [statusFilter, userSearch, dateFilters]);
 
-  const listOrders = (action: any) => {
+  const listOrders = async(action: any) => {
     getRequiredPageNumber(action);
 
     let filters: any = {};
@@ -188,6 +196,8 @@ const Mainbody = () => {
 
     console.log({ filters, statusCountFilters });
     NProgress.start();
+    // const tempFulfillments=await fulfillmentService.getFulfillments()
+    // console.log(tempFulfillments,'tempFulfillments')
     Promise.all([
       fulfillmentService.getFulfillments(filters),
       fulfillmentService.getFulfillmentsStatusCounts(statusCountFilters),
@@ -202,7 +212,9 @@ const Mainbody = () => {
         setFulfillments(fulfillmentsReponse?.data?.fulfillments ?? []);
         setTotalFulfillments(fulfillmentsReponse?.data?.totalDocs);
         setStatusCounts(statusCountsReponse?.data?.statusCounts);
-        console.log("status counts", statusCounts);
+        setDisplayOrderDetails(fulfillmentsReponse?.data?.fulfillments ?? [])
+        totalOrderscount=fulfillmentsReponse?.data?.fulfillments?.length
+        console.log("status counts", fulfillmentsReponse?.data);
       })
       .catch((err) => {
         NProgress.done();
@@ -334,6 +346,32 @@ const Mainbody = () => {
     //   setStatusCounts(res?.data?.statusCounts);
     // });
   }
+
+  const currentPost = paginateIndex(
+    currentPage,
+    postPerPage,
+    displayOrderDetails
+  );
+
+  const paginate = (pageNumber: number) => {
+    setCurrentPage(pageNumber),
+      setDisablePrevious(false),
+      setDisableNext(false),
+      pageNumber * postPerPage >= totalOrderscount
+        ? setDisableNext(true)
+        : setDisableNext(false),
+      pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
+    //orderDataByFilter.length
+  };
+
+  let indexOfLastPost = currentPage * postPerPage;
+  let indexOfFirstPost = indexOfLastPost - postPerPage;
+  let currentPostInPage = displayOrderDetails.slice(
+    indexOfFirstPost,
+    indexOfLastPost
+  );
+
+  console.log(currentPostInPage,'currentPostInPage in fullfilments')
 
   return (
     <div className="h-screen">
@@ -542,6 +580,25 @@ const Mainbody = () => {
           </div>
         </div>
       </div>
+          <div className="mt-3 relative">
+          {/* {displayOrderDetails?.length >= 10 ? (
+            <div className="items-end ">
+              <Pagination
+                postPerPage={postPerPage}
+                totalPosts={displayOrderDetails.length}
+                paginate={paginate}
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
+                disablePrevious={disablePrevious}
+                setDisablePrevious={setDisablePrevious}
+                disableNext={disableNext}
+                setDisableNext={setDisableNext}
+              />
+            </div>
+          ) : (
+            ""
+          )} */}
+        </div>
       <>
         <div className="overflow-y-scroll">
           <div className="h-[23rem]">
@@ -605,8 +662,8 @@ const Mainbody = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 bg-white">
-              {fulfillments?.length > 0 &&
-                fulfillments?.map((item: any, index: number) => (
+              {currentPostInPage?.length > 0 &&
+                currentPostInPage?.map((item: any, index: number) => (
                   <tr key={index}>
                     <td className="px-6 py-2 whitespace-nowrap text-left text-sm text-gray-500">
                       {index + (count.current - 1) * Constants.ITEMS_PER_PAGE + 1} 
