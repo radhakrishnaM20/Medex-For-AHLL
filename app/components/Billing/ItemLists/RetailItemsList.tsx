@@ -1106,10 +1106,10 @@ const RetailItemsList = ({
                               <div className="bg-gray-100"></div>
                             )
                           }
-                          {ApiData?.status===MedexOrderStatus.CLOSED ? 
+                          {ApiData?.status===MedexOrderStatus.CLOSED && contest?.itemType=='package' ? 
                               <td className="w-8 items-start ">
                                 <input type="checkbox" onChange={(e)=>getValueTransferredPackage(e,contest)}/>
-                              </td>:null
+                              </td>:<td></td>
                             }
                         </tr>
                       );
