@@ -17,7 +17,6 @@ import iamService from "../../services/iam.service";
 import ratecardService from "../../services/ratecards.service";
 import router, { Router, useRouter } from "next/router";
 
-
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
 }
@@ -57,15 +56,12 @@ export const MapTemplates = () => {
     let deptList = [];
     await iamService.getDepartmentsList().then((res: any) => {
       // setAllDepartmentsList(res?.departments)
+      console.log(res, `getDepartmentsList`);
       res?.data?.departments?.map((department: any) => {
-        // console.log("department names", department?.departmentName);
-        if (
-          department?.departmentName?.toLowerCase().includes("radiology") ||
-          department?.departmentName?.toLowerCase().includes("cardiology")
-        ) {
-          deptList.push(department);
-          // console.log("deptName", departmentsList);
-        }
+        console.log("department names", department?.departmentName);
+
+        deptList.push(department);
+        // console.log("deptName", departmentsList);
       });
       setDepartmentsList(deptList);
     });
@@ -81,6 +77,7 @@ export const MapTemplates = () => {
       departmentName: e?.target?.selectedOptions?.[0]?.innerText,
     };
 
+    setTestId({});
     // deptInfo.departmentName = e.target.value;
     // if (e.target.value === "radiology") {
     //   deptInfo.departmentId = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
@@ -163,11 +160,11 @@ export const MapTemplates = () => {
           setSelectedTemplates((selectedTemplates) =>
             selectedTemplates.concat(objFilteredData)
           );
-          // console.log(
-          //   selectedTemplates?.length,
-          //   objFilteredData,
-          //   "objFilteredData length"
-          // );
+          console.log(
+            selectedTemplates?.length,
+            objFilteredData,
+            "objFilteredData length"
+          );
         }
       } else {
         assignedTemplates?.data?.templateAssign?.map(
@@ -175,11 +172,11 @@ export const MapTemplates = () => {
             setSelectedTemplates((selectedTemplates) =>
               selectedTemplates.concat(template)
             );
-            // console.log(
-            //   selectedTemplates?.length,
-            //   template,
-            //   "selectedTemplates length"
-            // );
+            console.log(
+              selectedTemplates?.length,
+              template,
+              "selectedTemplates length"
+            );
           }
         );
       }
@@ -201,6 +198,7 @@ export const MapTemplates = () => {
       templateName: item?.templateName,
       isActive: true,
     };
+    console.log(selectedTemplates, "selectedTemplates while adding to table");
     if (selectedTemplates?.length === 0) {
       AssignToTestschema.departmentInfo = item?.departmentInfo;
       AssignToTestschema.templateInfo.push(templateSchema);
@@ -267,9 +265,13 @@ export const MapTemplates = () => {
   };
 
   console.log("deleted temps", selectedTemplates, loading);
-
+  console.log(selectedTemplates, "selectedTemplates for test");
   const mapTemplateHandler = async () => {
-    if (selectedTemplates?.length > 0) {
+    console.log(selectedTemplates, "selectedTemplates11111111");
+    if (
+      selectedTemplates?.length > 0 &&
+      selectedTemplates?.[0]?.templateInfo?.[0]?.templateName
+    ) {
       setLoading(true);
       let showAlert = selectedTemplates?.filter((template: any) => {
         template?.templateInfo.length === 0;
@@ -292,11 +294,10 @@ export const MapTemplates = () => {
       }
 
       router.push({
-        pathname: "/specialityTemplates/templatesDashboard"
-      })
-
+        pathname: "/specialityTemplates/templatesDashboard",
+      });
     } else {
-      setAlertMessage("Please Select Atleast One Test and Template");
+      setAlertMessage("Please Select Test and Template");
       setShowAlert(true);
     }
     setLoading(false);
@@ -317,8 +318,8 @@ export const MapTemplates = () => {
         <h1 className="text-l font-bold pt-2 px-5">Map Templates to Tests</h1>
         <div className="m-4 grid grid-cols-5 gap-4">
           {/* select department */}
-          
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
               Department Name
             </label>
@@ -328,22 +329,22 @@ export const MapTemplates = () => {
               // value={departmentName}
             >
               <option value="none">Select Department</option>
-              {departmentsList?.map((department: any) => 
-              <option value={department?.departmentId}> {department?.departmentName}
-              </option>
-            )}
+              {departmentsList?.map((department: any) => (
+                <option value={department?.departmentId}>
+                  {" "}
+                  {department?.departmentName}
+                </option>
+              ))}
             </select>
           </div>
-          
 
-          <div className="sm:mt-0 sm:col-span-2 sm:pr-3 ml-6">
-          <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                Select Test
-              </label>
+          <div className="sm:mt-0 sm:col-span-2 sm:pr-3 ml-24">
+            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+              Select Test
+            </label>
             {loading ? (
               <Loader open={loading} setOpen={setLoading} />
             ) : (
-              
               <MedexCombobox
                 array={skuList}
                 idKey="skuId"
@@ -353,18 +354,22 @@ export const MapTemplates = () => {
               />
             )}
           </div>
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-          <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+          {console.log(testId, "testttt")}
+          {testId?.testId ? (
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+              <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                 Select Template
               </label>
-            <MedexCombobox
-              array={templateBydeptId}
-              idKey="templateId"
-              nameKey="templateName"
-              onSelect={(item: any) => selectedTemplateHandler(item)}
-              clearOnSelection={true}
-            />
-          </div>
+              <MedexCombobox
+                array={templateBydeptId}
+                idKey="templateId"
+                nameKey="templateName"
+                onSelect={(item: any) => selectedTemplateHandler(item)}
+                clearOnSelection={true}
+              />
+            </div>
+          ) : null}
+
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 pt-6">
             <button
               onClick={() => mapTemplateHandler()}
@@ -384,7 +389,7 @@ export const MapTemplates = () => {
               <tr className="">
                 <th
                   scope="col"
-                  className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
+                  className="text-left font-bold px-6 py-3  text-xs text-secondary-500 uppercase tracking-wider"
                 >
                   S.No
                 </th>
@@ -408,6 +413,19 @@ export const MapTemplates = () => {
                   Template Name(s)
                 </th>
                 {/* <th
+                  scope="col"
+                  className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                >
+                  Delete and change template
+                </th> */}
+                <th
+                  scope="col"
+                  className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                >
+                  Delete Item
+                </th>
+                <th className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"></th>
+                {/* <th
                 colSpan={3}
                 className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
               >
@@ -428,13 +446,16 @@ export const MapTemplates = () => {
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {items?.testName}
                     </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
+                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
                       {items?.templateInfo?.map((temps: any, idx1) => (
-                        <div className="flex grid grid-cols-2 gap-4">
+                        <div className="flex">
                           {/* {console.log(items, "binding mapped Data")} */}
-                          <div className="px-1 py-1">{temps?.templateName}</div>
+
+                          <div className="text-left truncate px-1 py-1">
+                            {temps?.templateName}
+                          </div>
                           <div
-                            className="space-x-3 space-y-3 px-1 py-1"
+                            className="space-x-1 space-y-1 py-1"
                             onClick={(template: any) =>
                               deleteTemplateHandler(
                                 temps,
@@ -445,7 +466,7 @@ export const MapTemplates = () => {
                             }
                           >
                             <div
-                              className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                              className="relative before:z-10 before:absolute before:left-6 before:-top-3 before:w-max before:max-w-xs before:-translate-x-10 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-6 after:-top-3 after:h-0 after:w-0 after:-translate-x-4 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                               data-tip="Delete Template"
                             >
                               <a
@@ -458,13 +479,13 @@ export const MapTemplates = () => {
                                   fill="none"
                                   viewBox="0 0 24 24"
                                   stroke-width="1.5"
-                                  stroke="currentColor"
+                                  stroke="#ff0000"
                                   class="w-5 h-5"
                                 >
                                   <path
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
-                                    d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                                    d="M6 18L18 6M6 6l12 12"
                                   />
                                 </svg>
                               </a>
@@ -473,16 +494,16 @@ export const MapTemplates = () => {
                         </div>
                       ))}
                     </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
+                    <td className="text-left  px-10 py-4 whitespace-nowrap  text-sm font-medium">
                       <div
-                        className="space-x-3 space-y-3 flex justify-center"
+                        // className="space-x-3 space-y-3 flex justify-center"
                         onClick={(template: any) =>
                           deleteTestHandler(items, idx)
                         }
                       >
                         <div
-                          className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                          data-tip="Delete"
+                          className="relative before:z-10 before:absolute before:left-6 before:-top-3 before:w-max before:max-w-xs before:-translate-x-10 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-6 after:-top-3 after:h-0 after:w-0 after:-translate-x-4 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                          data-tip="Delete Item"
                         >
                           <a
                             href="#"
@@ -494,7 +515,7 @@ export const MapTemplates = () => {
                               fill="none"
                               viewBox="0 0 24 24"
                               stroke-width="1.5"
-                              stroke="currentColor"
+                              stroke="#000000"
                               class="w-6 h-6"
                             >
                               <path
@@ -507,6 +528,7 @@ export const MapTemplates = () => {
                         </div>
                       </div>
                     </td>
+                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500"></td>
                   </tr>
                 ))
               ) : (

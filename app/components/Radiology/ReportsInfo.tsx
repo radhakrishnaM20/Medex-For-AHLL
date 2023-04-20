@@ -9,15 +9,16 @@ import { dobInEpochToAge } from "../../utilities/commons";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import moment from "moment";
 
-
-
-function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any) {
-
-
+function ReportsInfo({
+  radiologyData,
+  templatesList,
+  apiBody,
+  setApiBody,
+}: any) {
   const [loading, setLoading] = useState(false);
   const [templateModal, setTemplateModal] = useState(false);
   const [templateInfo, setTemplateInfo] = useState("");
-  const printAll = () => { 
+  const printAll = () => {
     // printArray();
 
     let header = `<!DOCTYPE html>
@@ -67,7 +68,7 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
     </div>
     
     <div class="center ; p1">
-  ${radiologyData?.status !== "Complete" ? `<h2>Provisional Report</h2>` : "" }
+  ${radiologyData?.status !== "Complete" ? `<h2>Provisional Report</h2>` : ""}
    
 
     <hr>
@@ -79,7 +80,7 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
     
     </body>
     </html>
-    `
+    `;
 
     let footer = `<!DOCTYPE html>
     <html>
@@ -121,7 +122,7 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
     </footer>
     </body>
     </html>
-    `
+    `;
     let body = `
     <html>
     <style>
@@ -135,36 +136,46 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
     </div>
     </body>
     </html>
-    `
+    `;
 
-    console.log("apireportsdata", apiBody, radiologyData)
-    let data :any = {
-      patientName : radiologyData?.customerInfo?.fullName,
-      age : dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch)),
-      uhid : radiologyData?.customerInfo?.appUserDisplayId,
-      visitId : radiologyData?.orderInfo?.orderDisplayId,
-      reportedOn : "",
-      printedOn : moment(new Date()).unix(),
-      consultDoctor : radiologyData?.conductedInfo?.conductedByName ? radiologyData?.conductedInfo?.conductedByName : "--",
-      refDoctor : "",
+    console.log("apireportsdata", apiBody, radiologyData);
+    let data: any = {
+      patientName: radiologyData?.customerInfo?.fullName,
+      age: dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch)),
+      uhid: radiologyData?.customerInfo?.appUserDisplayId,
+      visitId: radiologyData?.orderInfo?.orderDisplayId,
+      reportedOn: "",
+      printedOn: moment(new Date()).unix(),
+      consultDoctor: radiologyData?.conductedInfo?.conductedByName
+        ? radiologyData?.conductedInfo?.conductedByName
+        : "--",
+      refDoctor: "",
       testName: radiologyData?.testName,
-    }
+    };
     radiologyData?.changelog?.filter((res) => {
-         data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(new Date(res?.updatedAt * 1000)).utc(true).format("hh:mm:ss A")} `
-      })
-    data.printedOn = `${dateNew(data?.printedOn)} ${moment(new Date(data?.printedOn * 1000)).utc(true).format("hh:mm:ss A")}`
-  
-    console.log(data, "fefeeeeee")
+      data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
+        new Date(res?.updatedAt * 1000)
+      )
+        .utc(true)
+        .format("hh:mm:ss A")} `;
+    });
+    data.printedOn = `${dateNew(data?.printedOn)} ${moment(
+      new Date(data?.printedOn * 1000)
+    )
+      .utc(true)
+      .format("hh:mm:ss A")}`;
 
-    var reportHeader = Handlebars.compile(header)
-    var reportFooter = Handlebars.compile(footer)
+    console.log(data, "fefeeeeee");
 
-    var finalHeader = reportHeader(data)
-    var finalFooter = reportFooter(data)
+    var reportHeader = Handlebars.compile(header);
+    var reportFooter = Handlebars.compile(footer);
 
-    let finalTemplate = finalHeader + body + finalFooter
+    var finalHeader = reportHeader(data);
+    var finalFooter = reportFooter(data);
 
-    console.log( finalTemplate, finalFooter,  "report template11111")
+    let finalTemplate = finalHeader + body + finalFooter;
+
+    console.log(finalTemplate, finalFooter, "report template11111");
 
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
@@ -174,14 +185,11 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
 
     document.body.innerHTML = finalTemplate;
     window.print();
-    location.reload()
+    location.reload();
   };
 
-
-
-
   const editPreview = () => {
-    console.log(apiBody, `EditEditEdit`)
+    console.log(apiBody, `EditEditEdit`);
     setTemplateModal(true);
     setLoading(true);
     setTemplateInfo(apiBody?.templateInfo?.templateContent);
@@ -190,13 +198,8 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
 
   console.log(radiologyData, "radiology data");
   return (
-
-
-    <div >
-      <div>
-
-      
-      </div>
+    <div>
+      <div></div>
       <div className="pt-4">
         <h1 className="font-bold px-6 py-3 text-left text-xs text-black uppercase tracking-wider">
           Reports Info:
@@ -214,7 +217,6 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
                       S.No
                     </th>
 
-                 
                     <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
@@ -240,7 +242,6 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
                     >
                       Print
                     </th>
-                  
                   </tr>
                 </thead>
                 <tbody className="bg-onPrimary divide-y divide-gray-200">
@@ -248,7 +249,6 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       1
                     </td>
-              
 
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {radiologyData?.testName}
@@ -256,25 +256,40 @@ function ReportsInfo({ radiologyData, templatesList, apiBody, setApiBody }: any)
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {radiologyData?.status}
                     </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
-                      <button onClick={editPreview}
-                      disabled={radiologyData?.status === "cancelled"}
-                      >Edit</button>
-                    </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
-                      <button onClick={printAll}
-                      disabled={radiologyData?.status === "cancelled"}
-                      >Print</button>
-                    </td>
-                   
+                    {radiologyData?.templateInfo ? (
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
+                        <button
+                          onClick={editPreview}
+                          disabled={radiologyData?.status === "cancelled"}
+                        >
+                          Edit
+                        </button>
+                      </td>
+                    ) : (
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        Template not selected
+                      </td>
+                    )}
+
+                    {radiologyData?.templateInfo ? (
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
+                        <button
+                          onClick={printAll}
+                          disabled={radiologyData?.status === "cancelled"}
+                        >
+                          Print
+                        </button>
+                      </td>
+                    ) : (
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        template not selected
+                      </td>
+                    )}
                   </tr>
                 </tbody>
               </table>
             </div>
-
-
           </div>
-
         </div>
       </div>
 

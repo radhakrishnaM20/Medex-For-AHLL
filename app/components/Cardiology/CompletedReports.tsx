@@ -136,7 +136,10 @@ function SignOffReports() {
           "orderInfo.orderDisplayId",
           "orderInfo.orderId",
           "status",
-          "testName"
+          "testName",
+          "customerInfo.appUserInfo.firstName",
+          "customerInfo.appUserInfo.lastName",
+          "customerInfo.appUserInfo.middleName",
           ],
       });
 

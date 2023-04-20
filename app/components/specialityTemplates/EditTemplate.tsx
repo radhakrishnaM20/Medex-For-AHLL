@@ -15,27 +15,26 @@ export default function EditTemplate({
   setShowAlert,
   setAlertMessage,
   isChecked,
-  setIsChecked
+  setIsChecked,
 }: any) {
   const [editorLoaded, setEditorLoaded] = useState(false);
   const [facilityList, setFacilityList] = useState([]);
 
-  console.log("templateInftemplateInfoo", templateInfo)
+  console.log("templateInftemplateInfoo", templateInfo);
 
   useEffect(() => {
-    setEditorLoaded(true); 
+    setEditorLoaded(true);
     getFacilityList();
   }, [templateInfo?.templateId]);
 
   const displayFacilityList = () => {
     if (selectedFacilityList?.length === facilityList?.length) {
       // alert("hi")
-      setIsChecked(true)
+      setIsChecked(true);
+    } else {
+      setIsChecked(false);
     }
-    else{
-      setIsChecked(false)
-    }
-  }
+  };
 
   const getFacilityList = () => {
     iamService
@@ -46,8 +45,7 @@ export default function EditTemplate({
     setSelectedFacilityList(
       (selectedFacilityList) => templateInfo?.facilityInfo
     );
-    displayFacilityList()
-
+    displayFacilityList();
   };
 
   const facilitySelectionHandler = (item: any) => {
@@ -83,16 +81,15 @@ export default function EditTemplate({
   };
 
   const selectAllFacilitiesHandler = (e) => {
-    console.log(isChecked,e.target.checked, "isCheckedisChecked333")
-    
-    if(e.target.checked){
+    console.log(isChecked, e.target.checked, "isCheckedisChecked333");
+
+    if (e.target.checked) {
       setSelectedFacilityList(facilityList);
-      setIsChecked(e.target.checked)
+      setIsChecked(e.target.checked);
+    } else {
+      setSelectedFacilityList([]);
+      setIsChecked(e.target.checked);
     }
-    else{
-      setSelectedFacilityList([])
-      setIsChecked(e.target.checked)
-    }    
   };
 
   const editorRef: any = useRef();
@@ -135,22 +132,22 @@ export default function EditTemplate({
             />
             <input
               // checked = {!isChecked}
-              defaultChecked = {false}
-              checked = {isChecked}
-              type = "checkbox"
-              className = "text-sm ml-1 text-blue-600 "
+              defaultChecked={false}
+              checked={isChecked}
+              type="checkbox"
+              className="text-sm ml-1 text-blue-600 "
               onClick={(e) => selectAllFacilitiesHandler(e)}
             />
             <label className="text-sm mt-2 ml-1 text-blue-600 ">
-              Select All Facilities</label>
+              Select All Facilities
+            </label>
           </div>
         </div>
       </div>
 
-      { isChecked ?  
-      <div className = "ml-2 pl-3 text-blue-600"> Added All Facilities </div> :
-
-      (selectedFacilityList?.length > 0 ? (
+      {isChecked ? (
+        <div className="ml-2 pl-3 text-blue-600"> Added All Facilities </div>
+      ) : selectedFacilityList?.length > 0 ? (
         <div className="ml-2 px-4 py-2">
           <h2 className="text-sm font-medium text-gray-500 pl-2">
             Selected Facilities
@@ -186,8 +183,7 @@ export default function EditTemplate({
         </div>
       ) : (
         <div className="ml-3 pl-2 py-2"> No facilities are added.</div>
-      ))}
-     
+      )}
 
       <div className="overflow-y-auto  max-h-[42rem]">
         {editorLoaded ? (

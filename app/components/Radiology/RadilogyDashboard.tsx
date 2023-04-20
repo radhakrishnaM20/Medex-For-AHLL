@@ -1,5 +1,4 @@
 //@ts-nocheck
-
 import Pagination from "../Billing/Pagination";
 import React, { useEffect, useState } from "react";
 import { paginateIndex } from "../Billing/ReUsableFunctions";
@@ -141,6 +140,9 @@ function RadilogyDashboard() {
           "orderInfo.orderId",
           "status",
           "testName",
+          "customerInfo.appUserInfo.firstName",
+          "customerInfo.appUserInfo.lastName",
+          "customerInfo.appUserInfo.middleName",
         ],
       });
 
