@@ -164,15 +164,17 @@ const TemplatesDashboard = () => {
       // setAllDepartmentsList(res?.departments)
       res?.data?.departments?.map((department: any) => {
         // console.log("department names", department?.departmentName);
-        if (
-          department?.departmentName?.toLowerCase().includes("radiology") ||
-          department?.departmentName?.toLowerCase().includes("cardiology")
-        ) {
+        // if (
+        //   department?.departmentName?.toLowerCase().includes("radiology") ||
+        //   department?.departmentName?.toLowerCase().includes("cardiology")
+        // ) {
           deptList.push(department);
           // console.log("deptName", departmentsList);
-        }
+        // }
       });
-      setDepartmentsList(deptList);
+      // setDepartmentsList(deptList);
+      setDepartmentsList(deptList.sort((a: any, b: any) => a?.departmentName.localeCompare(b?.departmentName)));
+
     });
     totalOrderscount = departmentsList?.length;
   };
@@ -187,6 +189,7 @@ const TemplatesDashboard = () => {
   const resetFiltersHandler = () => {
     setTemplateListByDeptId(templateList);
     setDeptVal("");
+    location.reload();
   };
 
   console.log("templates list from date", templateList);

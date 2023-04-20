@@ -72,7 +72,9 @@ export default function ckEditor() {
         // || department?.departmentName?.toLowerCase().includes("cardiology")
         // ){
           departmentsList.push(department)
-          setDepartmentsList(departmentsList)
+          // setDepartmentsList(departmentsList)
+          setDepartmentsList(departmentsList.sort((a: any, b: any) => a?.departmentName.localeCompare(b?.departmentName)));
+
         // }
       })
     })

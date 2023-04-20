@@ -17,6 +17,7 @@ import iamService from "../../services/iam.service";
 import ratecardService from "../../services/ratecards.service";
 import router, { Router, useRouter } from "next/router";
 
+
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
 }
@@ -32,6 +33,7 @@ export const MapTemplates = () => {
   const [showAlert, setShowAlert] = useState(false);
   const [clearOnSelection, setClearOnSelection] = useState(false);
   const [departmentsList, setDepartmentsList] = useState([]);
+  const [limit, setLimit] = useState(20);
 
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
 
@@ -61,9 +63,12 @@ export const MapTemplates = () => {
         console.log("department names", department?.departmentName);
 
         deptList.push(department);
-        // console.log("deptName", departmentsList);
+        console.log("deptName", deptList);
       });
-      setDepartmentsList(deptList);
+      // setDepartmentsList(deptList);
+      // setDepartmentsList(deptList.sort((a: any, b: any) => a?.departmentName.localeCompare(b?.departmentName))?.slice(0, (limit ? limit : 20)));
+      setDepartmentsList(deptList.sort((a: any, b: any) => a?.departmentName.localeCompare(b?.departmentName)));
+ 
     });
   };
 
@@ -334,6 +339,8 @@ export const MapTemplates = () => {
                   {" "}
                   {department?.departmentName}
                 </option>
+        // setSubFilterData(rateCardListDataHandler?.data?.skus.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
+
               ))}
             </select>
           </div>
