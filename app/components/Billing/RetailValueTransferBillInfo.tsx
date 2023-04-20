@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { PREFERENCE_TYPES } from "../../constants";
-import { LineItemStatus, ValueTransferItemStatus } from "../../models/MedexOrder";
+import { DiscountType, LineItemStatus, ValueTransferItemStatus } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import ratecardService from "../../services/ratecards.service";
 import MedexCombobox from "../../utilities/combobox";
@@ -119,14 +119,21 @@ if(modifiedTableItemData?.length>=itemsAllowedForValueTransfer){
     );
     const skuItem = getSku?.data?.ratecardSku;
 
+    console.log(skuItem,getSku?.data,'sku item after selecting item')
+
     const valueTransferTableData: any = [...modifiedTableItemData];
+
+    let discountApplicableInfo = {
+        isDiscountApplicable: skuItem?.sku?.isDiscountApplicable?skuItem?.sku?.isDiscountApplicable:false,
+        discountType: DiscountType.PERCENTAGE,
+        discount: skuItem?.sku?.discountPercent?skuItem?.sku?.discountPercent:0,
+      };
 
     let lineItemsSchema = {
       rateCardInfo: {
         rateCardId: skuItem?.rateCardId,
         rateCardName: skuItem?.rateCardName,
       },
-
       itemId: skuItem?.sku?.skuId,
       itemName: skuItem?.sku?.skuName,
       itemCode: skuItem?.sku?.skuCode,
@@ -188,7 +195,7 @@ if(modifiedTableItemData?.length>=itemsAllowedForValueTransfer){
               skuItem?.sku?.discountPercent) /
               100
           : skuItem?.sku?.skuPrice) + 0, //need to add tax after discount here
-      discountInfo: {},
+      discountInfo: discountApplicableInfo,
       targetFacilityInfo: skuItem?.fulfillFacilityInfo,
       remarks: "",
     };

@@ -2763,7 +2763,7 @@ console.log(apiSchemaData,"api data in retial")
             ) : null}
           </div>
           <visitDetails />
-
+                {console.log(tableItemData,'table item data')}
           <ItemsList
             ApiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
