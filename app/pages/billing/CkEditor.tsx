@@ -219,7 +219,7 @@ export default function ckEditor() {
        <div>
        <h1 className="text-l font-bold pt-2 px-5">Create Template</h1>
        <div>
-         <div className="m-4 grid grid-cols-4 gap-3">
+         <div className="flex justify-between m-4 ">
            {/* drop-down to select department type */}
  
            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -242,7 +242,7 @@ export default function ckEditor() {
            </div>
  
            {/* template name */}
-           <div className="ml-12 sm:mt-0 sm:col-span-1 sm:pr-5">
+           <div className="ml-8 sm:mt-0 sm:col-span-1 sm:pr-5">
              <label className="ml-1 block text-secondary-700 text-sm font-bold ml-2 pl-1">
                Template Name
              </label>
@@ -260,7 +260,7 @@ export default function ckEditor() {
  
            <div className="ml-4 sm:mt-0 sm:col-span-1 sm:pr-5">
              <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-               Select Facility/Facilities
+              Facility/Facilities
              </label>
              <MedexCombobox
                array={facilityList}
@@ -279,7 +279,7 @@ export default function ckEditor() {
                  onClick={(e) => selectAllFacilitiesHandler(e)}
                />
                <label className="text-sm mt-2 ml-1 text-blue-600 ">
-                 Select All Facilities
+                 All Facilities
                </label>
              </div>
            </div>
