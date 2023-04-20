@@ -137,70 +137,8 @@ function DepositDashboard() {
     setLoading(false);
   };
 
-  // const filterOrderByName = (e: any) => {
-  //   console.log(e.target.value, 'searching deposits')
-  //   let tempOrdersArray = getOrders
-  //   if (depositStatus.length && depositStatus !== 'Select All') {
-  //     tempOrdersArray = filterOrdersByStatus
-  //   }
-  //   let filterSearchKeys = searchKeyForDeposit;
-  //   // if (searchKeys?.length) {
-  //   //   filterSearchKeys = searchKeys;
-  //   // }
-  //   setPatientName(e.target.value);
+ 
 
-  //   const usingFuse = new Fuse(tempOrdersArray, {
-  //     useExtendedSearch: true,
-  //     keys: filterSearchKeys,
-  //   });
-
-  //   let result: any = usingFuse.search(e.target.value).map((search) => search.item)
-  //   setOrderDataByFilter(
-  //     result.length
-  //       ? result
-  //       : allDataFromStatus.length
-  //       ? allDataFromStatus
-  //       : storeAllData
-  //   );
-  // };
-
-  // const filterOrderByName = (e: any) => {
-  //   var fullName
-  //   var phone
-  //   var appUserDisplayId
-  //   var depositDisplayId
-  //   var filteredData = getOrders.filter((item: any) => {
-  //     setPatientName(e.target.value)
-  //     console.log("getorderrrrrrr", filteredData)
-  //     // Convert keys to lowercase for case-insensitive search
-  //     fullName = item.customerInfo.fullName;
-  //     phone = item.customerInfo.phone;
-  //     appUserDisplayId = item.customerInfo.appUserDisplayId;
-  //     depositDisplayId = item.depositDisplayId;
-  //     // const orderDisplayId = item.orderInfo.orderDisplayId;
-  //     console.log("depositdisplayid-----", depositDisplayId)
-  //     const searchTermLowerCase = e.target.value;
-  //     console.log("e.target.value", e.target.value)
-  //     // Check if any of the keys contain the search term
-  //     if (
-  //       fullName.includes(searchTermLowerCase) ||
-  //       phone.includes(searchTermLowerCase) ||
-  //       appUserDisplayId.includes(searchTermLowerCase ||
-  //         depositDisplayId.includes(searchTermLowerCase)
-  //       )) {
-  //       setOrderDataByFilter(filteredData)
-  //     }
-  //     if(depositDisplayId === e.target.value){
-  //       setOrderDataByFilter(filteredData)
-  //     }
-
-  //   });
-  //   if (depositDisplayId === e.target.value) {
-  //     setOrderDataByFilter(filteredData)
-  //     console.log("ffffffffff", filteredData)
-  //   }
-  //   console.log("filteredData", filteredData);
-  // };
 
   const filterOrderByName = (e: any) => {
     console.log(e.target.value, 'searching deposits')
@@ -232,7 +170,6 @@ function DepositDashboard() {
     setOrderDataByFilter(getOrders);
     setDepositeFilter("")
     setPatientName("");
-    setCurrentPage(1);
     setDateFilters(
       {
         from: DEFAULT_DATE_RANGE[0].unix(),
@@ -400,7 +337,7 @@ function DepositDashboard() {
               </div>
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
                 <label className="block text-gray-700 text-sm font-bold mb-2 pl-5">
-                  Filter By
+                 Filter By
                 </label>
                 <Combobox>
                   <Combobox.Input

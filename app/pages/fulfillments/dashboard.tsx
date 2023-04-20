@@ -7,17 +7,14 @@ import moment from "moment";
 import NProgress from "nprogress";
 import fulfillmentService from "../../services/fulfillment.service";
 import { toast } from "react-toastify";
-import Pagination from "../../components/Billing/Pagination";
-import { dateNew, paginateIndex } from "../../components/Billing/ReUsableFunctions";
-import ordersService from "../../services/orders.service";
 import { Status } from "../../constants/orders.constants";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 import FullfillmentSlider from "../../components/fullfillments/fullFillmentsSlider";
 import { medexFulfillmentDisplayName, MedexFulfillmentStatus } from "../../models/MedexOrder";
 import Fuse from "fuse.js";
-import { useAppSelector } from "../../redux/hooks";
-import Loader from "../../components/Billing/Loader";
+import { paginateIndex } from "../../components/Billing/ReUsableFunctions";
+import Pagination from "../../components/Billing/Pagination";
 
 
 const { RangePicker } = DatePicker;
@@ -41,20 +38,17 @@ const Mainbody = () => {
     moment().endOf("day"),
   ];
   const [open, setOpen] = useState<boolean>(false);
-  const [displayOrderDetails, setDisplayOrderDetails] = useState([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [postPerPage, setPostPerPage] = useState(10);
-  const [patientName, setPatientName] = useState("");
-  const [leadDataByFilter, setLeadDataByFilter] = useState([]);
-
   const [dailogData, setDailogData] = useState<any>();
   const [selectedValue, setSelectedValue] = useState<any>("");
   const [subStatus, setSubStatus] = useState<any>("");
   const [fulfillments, setFulfillments] = useState<Array<any>>([]);
-  const [totalFulfillments, setTotalFulfillments] = useState<number>(0);
-  const [statusesArray, setStatusesArray] = useState<any>();
+  const [totalFulfillments, setTotalFulfillments] = useState<any>(0);
   const [allDataFromStatus, setAllDataFromStatus] = useState([]);
+  const [statusesArray, setStatusesArray] = useState<any>();
+  const [patientName, setPatientName] = useState("")
+  const [storeAllData, setStoreAllData] = useState([]);
 
+  const [orderDataByFilter, setOrderDataByFilter] = useState<any>()
   const [statusCounts, setStatusCounts] = useState<any>({
     created: 0,
     confirmed: 0,
@@ -71,132 +65,23 @@ const Mainbody = () => {
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [statusFilter, setStatusFilter] = useState<any>(null);
   const [content, setContent] = useState<any>(false);
-  const [loading, setLoading] = useState(false);
-  const [orderDataByFilter, setOrderDataByFilter] = useState([]);
-  const [facilityID, setFacilityID] = useState("");
-  const [getDataFromDates, setGetDataFromDates] = useState([]);
-  const [storeAllData, setStoreAllData] = useState([]);
-  const [displayLeadDetails, setdisplayLeadDetails] = useState([]);
-  const [filterOrdersByStatus, setFilterOrderyByStatus] = useState([])
-
-  const [orderStatus, setOrderStatus] = useState("none");
   const [selectedTrackingItem, setSelectedTrackingItem] = useState<any>();
   const [showTrackingModal, setShowTrackingModal] = useState(false);
   const [userSearch, setUserSearch] = useState(null);
   const [status, setStatus] = useState("")
+  const [uhid, setUhid] = useState("")
+  const [currentPage, setCurrentPage] = useState(1);
+  const postPerPage = 10;
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
-  const [uhid, setUhid] = useState(null)
   const count = useRef(1);
-const [getOrders,setGetOrder]= useState([])
-  let filters: any = {};
-  const loggedInUser: any = useAppSelector(
-    (state: any) => state.loggedInUserInfo
+  let indexOfLastPost = currentPage * postPerPage;
+  let indexOfFirstPost = indexOfLastPost - postPerPage;
+  let currentPostInPage = storeAllData.slice(
+    indexOfFirstPost,
+    indexOfLastPost
   );
-
-let searchKeys : [
-  "customerInfo.fullName",
-  "customerInfo.phone",
-  "customerInfo.email",
-  "orderDisplayId",
-]
-
-  const getData = async (fromDateFilter: any, toDateFilter: any) => {
-    setLoading(true);
-    setOrderDataByFilter([]);
-    setDisplayOrderDetails([]);
-    let fromUnix;
-    let passingToDate;
-    let toUnix;
-    fromUnix = moment(fromDateFilter).unix();
-    if (!fromUnix) {
-      passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
-      toUnix = passingToDate + 86399;
-      fromUnix = moment(fromDateFilter).unix();
-    } else {
-      passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
-      toUnix = passingToDate + 86399;
-    }
-    const orderData = await ordersService.getOrderList(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      dateFilters?.from,
-      dateFilters?.to
-    );
-    setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
-    setOrderDataByFilter(orderData?.data?.orders);
-    // setDisplayOrderDetails(orderData?.data?.orders);
-    totalOrderscount = orderData?.data?.orders?.length;
-    setGetDataFromDates(orderData?.data?.orders);
-    setStoreAllData(orderData?.data?.orders);
-    
-    setAllDataFromStatus(orderData?.data?.orders);
-    setFilterOrderyByStatus(orderData?.data?.orders)
-    let tempOrderData = orderData?.data?.orders;
-    // setGetOrder(tempOrderData)
-console.log("temporderdata",tempOrderData)
-    if (patientName.length) {
-      const usingFuse = new Fuse(orderData?.data?.orders, {
-        useExtendedSearch: true,
-        keys: [
-          "customerInfo.fullName",
-          "customerInfo.phone",
-          "customerInfo.email",
-          "orderDisplayId",
-          "orderInfo?.orderDisplayId"
-        ],
-      });
-
-      var result:any = usingFuse
-        .search(`^${patientName}`)
-        .map((search) => search.item);
-      setOrderDataByFilter(result);
-      setDisplayOrderDetails(result);
-      tempOrderData = [...result];
-    }
-    console.log(orderStatus, "order status data for status  value");
-    if (orderStatus.length) {
-      if (orderStatus !== "none") {
-        let tempData = tempOrderData.filter(
-          (orders: any) => orders?.status === orderStatus
-        );
-        console.log(tempData, orderStatus, "temp data on get data");
-        setDisplayOrderDetails(tempData);
-        setAllDataFromStatus(tempData);
-      }
-    }
-
-    try {
-      setLoading(true);
-      setLoading(false);
-    } catch (error: any) {
-      console.log(error.message);
-    }
-    setLoading(false);
-    console.log(
-      orderDataByFilter?.length,
-      totalOrderscount,
-      fromDateFilter,
-      toDateFilter,
-      "orderdatalength"
-    );
-  };
-
-
-  useEffect(() => {
-    if (
-      dateFilters && loggedInUser?.facilites?.facilityId
-        ? loggedInUser?.facilites?.facilityId
-        : loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    ) {
-      getData(dateFilters?.from, dateFilters?.to);
-    }
-  }, [
-    loggedInUser?.facilites?.facilityId
-      ? loggedInUser?.facilites?.facilityId
-      : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    dateFilters,
-  ]);
-
+  let filters: any = {};
 
   function getRequiredPageNumber(action: string) {
     if (action === Constants.FIRSTPAGE) {
@@ -223,26 +108,12 @@ console.log("temporderdata",tempOrderData)
     }
   }
   const [show, setShow] = useState(false);
-  let indexOfLastPost = currentPage * postPerPage;
-  let indexOfFirstPost = indexOfLastPost - postPerPage;
-  let currentPostInPage = displayOrderDetails.slice(
-    indexOfFirstPost,
-    indexOfLastPost
-  );
-
-  const currentPost = paginateIndex(
-    currentPage,
-    postPerPage,
-    displayOrderDetails
-  );
 
   const showSlider = (e: any) => {
     setShow(true);
   };
 
   const addStatusFilter = (e: any) => {
-
-
     let status = e.target.value;
     setStatus(status)
     if (status != Status.DEFAULT) {
@@ -250,25 +121,11 @@ console.log("temporderdata",tempOrderData)
     } else {
       setStatusFilter(null);
     }
-    
-    if (status == 'Select All') {
-      setOrderDataByFilter(getOrders)
-    }
-    let tempOrdersArray = getOrders
-    if (patientName.length) {
-      tempOrdersArray = orderDataByFilter
-    }
-    setStatusFilter(status)
-    let tempData = getOrders?.filter((order: any) => order.depositStatus == status)
-
-    setOrderDataByFilter(tempData)
-    setFilterOrderyByStatus(tempData)
-
   };
 
 
- 
 
+  console.log("fulfilmentsssssss", fulfillments)
   const onDateChange = (dates: any, dateStrings: any) => {
     console.log({ dates });
     setSelectedDateRanges(dates);
@@ -346,12 +203,12 @@ console.log("temporderdata",tempOrderData)
           "Fullfillments status counts response",
           statusCountsReponse
         );
-        setGetOrder(fulfillmentsReponse?.data?.fulfillments)
-        setFulfillments(fulfillmentsReponse?.data?.fulfillments);
+        setFulfillments(fulfillmentsReponse?.data?.fulfillments ?? []);
+        setAllDataFromStatus(fulfillmentsReponse?.data?.fulfillments ?? [])
         setTotalFulfillments(fulfillmentsReponse?.data?.totalDocs);
         setStatusCounts(statusCountsReponse?.data?.statusCounts);
-        setDisplayOrderDetails(fulfillmentsReponse?.data?.fulfillments)
-        console.log("status counts", fulfillmentsReponse?.data?.fulfillments);
+        setStoreAllData(fulfillmentsReponse?.data?.fulfillments)
+        console.log("status counts", statusCounts);
       })
       .catch((err) => {
         NProgress.done();
@@ -423,6 +280,16 @@ console.log("temporderdata",tempOrderData)
     });
   };
 
+  const paginate = (pageNumber: number) => {
+    setCurrentPage(pageNumber),
+      setDisablePrevious(false),
+      setDisableNext(false),
+      pageNumber * postPerPage >= fulfillments.length
+        ? setDisableNext(true)
+        : setDisableNext(false),
+      pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
+  };
+
   const openDailog = (data: any) => {
     console.log("selected", selectedValue);
     setDailogData(data);
@@ -436,38 +303,26 @@ console.log("temporderdata",tempOrderData)
   };
 
 
-  const filterOrderByName = (e: any) => {
-    console.log(e.target.value, 'searching deposits')
-    let tempOrdersArray = getOrders
-    if (status.length && status !== 'Select All') {
-      tempOrdersArray = filterOrdersByStatus
-    }
-    let filterSearchKeys = searchKeys;
-    if (searchKeys?.length) {
-      filterSearchKeys = searchKeys;
-    }
-    setPatientName(e.target.value);
 
-    const usingFuse = new Fuse(fulfillments, {
-      useExtendedSearch: true,
-      keys: filterSearchKeys,
-    });
+  const searchByUHIDHandler = (e: any) => {
+    const searchValue = e.target.value;
+    console.log("e.target.value", e.target.value)
+    setUhid(searchValue);
+    const filteredData: any = fulfillments.filter((ele: any) => {
 
-    let result:any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
-    paginate(1);
-    console.log(result, 'result from fuse')
-    setOrderDataByFilter(
-      result.length ? result : getOrders.length ? getOrders : null
-    );
+      return ele?.fulfillmentDisplayId == searchValue || ele?.customerInfo?.fullName == searchValue
+        || ele?.customerInfo?.appUserDisplayId == searchValue || ele?.fulfillmentDisplayId == searchValue
+
+    })
+    setStoreAllData(filteredData)
+    console.log("filteredData", filteredData)
   };
-
 
   const clearFilter = () => {
     setStatusFilter(null)
-    setPatientName("")
     setStatus("")
     setUserSearch(null);
-    setUhid(null);
+    setUhid("");
     // setDateFilters({});
     setDateFilters(
       {
@@ -478,78 +333,7 @@ console.log("temporderdata",tempOrderData)
     setSelectedDateRanges(
       DEFAULT_DATE_RANGE
     );
-    // filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
-    // filters["limit"] = Constants.ITEMS_PER_PAGE;
-    // filters["appUserDisplayId"] = "";
-    // fulfillmentService.getFulfillments(filters).then((res: any) => {
-    //   console.log(res, `fulfillmentService123`);
-    //   setFulfillments(res?.data?.fulfillments ?? []);
-    //   setTotalFulfillments(res?.data?.totalDocs);
-    //   setStatusCounts(res?.data?.statusCounts);
-    // });
   }
-  let totalOrderscount = 0;
-
-  const paginate = (pageNumber: number) => {
-    setCurrentPage(pageNumber),
-      setDisablePrevious(false),
-      setDisableNext(false),
-      pageNumber * postPerPage >= totalOrderscount
-        ? setDisableNext(true)
-        : setDisableNext(false),
-      pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
-    //orderDataByFilter.length
-  };
-
-  // const filterOrderByName = (e: any) => {
-  //   setPatientName(e.target.value);
-  //   console.log("ssssssssss",allDataFromStatus)
-  //   const usingFuse = new Fuse(
-  //     allDataFromStatus.length ? allDataFromStatus : storeAllData,
-  //     {
-  //       keys: [
-  //         "customerInfo.fullName",
-  //         "customerInfo.phone",
-  //         "customerInfo.email",
-  //         "orderDisplayId"
-  //       ],
-  //       includeScore: false,
-  //     }
-  //   );
-  //   let result = usingFuse.search(e.target.value).map((search) => search.item);
-  //   setOrderDataByFilter(
-  //     result.length
-  //       ? result
-  //       : allDataFromStatus.length
-  //       ? allDataFromStatus
-  //       : storeAllData
-  //   );
-  // };
-
-  // const filterOrderByName = (e:any) => {
-  //   console.log("e.target.value",e.target.value)
-  //   const filteredData:any = fulfillments.filter((item) => {
-  //     setPatientName(e.target.value)
-  //     // Convert keys to lowercase for case-insensitive search
-  //     const fullName = item.customerInfo.fullName;
-  //     const phone = item.customerInfo.phone;
-  //     const appUserDisplayId = item.customerInfo.appUserDisplayId;
-  //     // const orderDisplayId = item.orderInfo.orderDisplayId;
-  //     const searchTermLowerCase = e.target.value;
-      
-  //     // Check if any of the keys contain the search term
-  //     return (
-  //       fullName.includes(searchTermLowerCase) ||
-  //       phone.includes(searchTermLowerCase) ||
-  //      appUserDisplayId.includes(searchTermLowerCase) 
-  //     //  orderDisplayId.includes(searchTermLowerCase)
-  //       );
-  //   });
-  // setFulfillments(filteredData)
-  //  console.log("filteredData",filteredData);
-  // };
-
- 
 
   return (
     <div className="h-screen">
@@ -609,7 +393,6 @@ console.log("temporderdata",tempOrderData)
             </label>
             <select
               onChange={addStatusFilter}
-              // onChange={(e) => filterOrderByStatus(e)}
               className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               value={status}
             >
@@ -621,19 +404,33 @@ console.log("temporderdata",tempOrderData)
               <option value={Status.CANCELLED}>Cancelled</option>
             </select>
           </div>
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
-              <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                Filter By User
-              </label>
-              <input
-                placeholder="Name/PhoneNo/Email"
-                value={patientName}
-                className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                 onChange={(e) => filterOrderByName(e)}
-                type="text"
+          {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
+            <label className="block text-gray-700 text-sm font-bold mb-2 pl-5">
+              Search by UHID
+            </label>
+            <Combobox>
+              <Combobox.Input
+              
+                className="max-w-sm ml-5 w-56 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                placeholder="UHID/CustomerName/PhoneNo."
+                value={uhid}
+                onChange={(e: any) => searchByUHIDHandler(e)}
+                
               />
-            </div>
-
+            </Combobox>
+          </div> */}
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+              Filter By
+            </label>
+            <input
+              placeholder="Name/PhoneNo/Email"
+              value={uhid}
+              className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              onChange={(e: any) => searchByUHIDHandler(e)}
+              type="text"
+            />
+          </div>
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
             <button
               onClick={clearFilter}
@@ -643,26 +440,136 @@ console.log("temporderdata",tempOrderData)
           </div>
         </div>
       </div>
-      <div className="mt-3 relative">
-
-        <div className="items-end ">
-          <Pagination
-            postPerPage={postPerPage}
-            totalPosts={orderDataByFilter.length}
-            paginate={paginate}
-            currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
-            disablePrevious={disablePrevious}
-            setDisablePrevious={setDisablePrevious}
-            disableNext={disableNext}
-            setDisableNext={setDisableNext}
-          />
+      <div className="flex justify-between">
+        <p className="text-md text-gray-700 py-2 lg:ml-4 mr-3">
+          Showing{" "}
+          <span className="font-medium">
+            {totalFulfillments == 0
+              ? 0
+              : (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
+          </span>{" "}
+          to{" "}
+          <span className="font-medium">
+            {count.current * Constants.ITEMS_PER_PAGE > totalFulfillments
+              ? totalFulfillments
+              : count.current * Constants.ITEMS_PER_PAGE}
+          </span>{" "}
+          of <span className="font-medium">{totalFulfillments}</span> results
+        </p>
+        <div className="flex items-center" aria-label="Pagination">
+          <div className="flex-1 flex justify-between sm:justify-end lg:mr-2">
+            <button
+              disabled={count.current == 1 ? true : false}
+              className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1
+                ? "text-gray-400"
+                : "hover:bg-gray-100 text-gray-700"
+                }`}
+              onClick={() => listOrders(Constants.FIRSTPAGE)}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-5 w-5"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </button>
+            <button
+              disabled={count.current == 1 ? true : false}
+              className={`bg-white border-gray-300 text-gray-500 hover:bg-gray-50 hidden md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
+              ${count.current == 1
+                  ? "text-gray-400"
+                  : "hover:bg-gray-100 text-gray-700"
+                }`}
+              onClick={() => listOrders(Constants.PREVIOUSPAGE)}
+              title="Previous"
+            >
+              {count.current}
+            </button>
+            <button
+              disabled={
+                totalFulfillments == 0 ||
+                  count.current ==
+                  (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
+                    ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
+                    : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
+                    1)
+                  ? true
+                  : false
+              }
+              className={`bg-white border-gray-300 text-gray-500 hover:bg-gray-50 md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
+               ${totalFulfillments == 0 ||
+                count.current ==
+                (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
+                  ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
+                  : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
+                  1)}
+                  ? "text-gray-400"
+                  : "hover:bg-gray-100 text-gray-700"
+              }`}
+              onClick={() => listOrders(Constants.NEXTPAGE)}
+              title="Next"
+            >
+              {count.current + 1}
+            </button>
+            <button
+              disabled={
+                totalFulfillments == 0 ||
+                  count.current ==
+                  (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
+                    ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
+                    : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
+                    1)
+                  ? true
+                  : false
+              }
+              className={`inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalFulfillments == 0 ||
+                count.current ==
+                (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
+                  ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
+                  : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
+                  1)
+                ? "text-gray-400"
+                : "hover:bg-gray-100 text-gray-700"
+                }`}
+              onClick={() => listOrders(Constants.LASTPAGE)}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-5 w-5"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
+      {/* <Pagination
+       postPerPage={postPerPage}
+       totalPosts={fulfillments.length}
+       paginate={paginate}
+       currentPage={currentPage}
+       setCurrentPage={setCurrentPage}
+       disablePrevious={disablePrevious}
+       setDisablePrevious={setDisablePrevious}
+       disableNext={disableNext}
+       setDisableNext={setDisableNext}
+      /> */}
       <>
         <div className="overflow-y-scroll">
-          <div className="h-[32rem]">
-            <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll overflow-auto ">
+          <div className="h-[40rem]">
+            <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll">
               <thead className="w-full bg-gray-100">
                 <tr className="">
                   <th
@@ -681,31 +588,7 @@ console.log("temporderdata",tempOrderData)
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
                   >
-                    Order Id
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                  >
-                    Date
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                  >
-                    Customer Name
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                  >
-                    Customer UHID
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                  >
-                    Mobile No.
+                    Customer
                   </th>
                   <th
                     scope="col"
@@ -715,7 +598,7 @@ console.log("temporderdata",tempOrderData)
                   </th>
                   <th
                     scope="col"
-                    className="font-bold px-4 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
                   >
                     Item Type
                   </th>
@@ -746,37 +629,20 @@ console.log("temporderdata",tempOrderData)
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200 bg-white">
-                {/* {loading && (
-                  <tr>
-                    <td>
-                      <Loader />
-                    </td>
-                  </tr>
-                )} */}
-                {fulfillments?.length > 0 &&
-                  fulfillments?.map((item: any, index: number) => (
+                {
+
+
+                  storeAllData?.map((item: any, index: number) => (
                     <tr key={index}>
+                      {console.log(item, 'fulfillments or order')}
                       <td className="px-6 py-2 whitespace-nowrap text-left text-sm text-gray-500">
-                        {(currentPage - 1) * postPerPage + (index + 1)}
+                      {(currentPage - 1) * postPerPage + (index + 1)}
                       </td>
                       <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
                         {item?.fulfillmentDisplayId}
                       </td>
-                      <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
-                        {item?.orderInfo?.orderDisplayId}
-                      </td>
-                      <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
-                        {dateNew(item?.metaInfo?.createdAt)}
-                        {console.log("fullfillments",fulfillments)}
-                      </td>
                       <td className="px-6 py-4 break-words text-left text-sm text-gray-500">
                         {item?.customerInfo?.appUserInfo?.title + " " + item?.customerInfo?.appUserInfo?.firstName + (item?.customerInfo?.appUserInfo?.middleName ? " " + item?.customerInfo?.appUserInfo?.middleName + " " : "") + " " + item?.customerInfo?.appUserInfo?.lastName}
-                      </td>
-                      <td className="px-6 py-4 break-words text-left text-sm text-gray-500">
-                        {item?.customerInfo?.appUserDisplayId}
-                      </td>
-                      <td className="px-6 py-4 break-words text-left text-sm text-gray-500">
-                        {item?.customerInfo?.phone}
                       </td>
                       <td className="px-6  whitespace-nowrap py-4 text-left text-sm text-gray-500">
                         {item?.itemInfo?.itemName}
@@ -827,13 +693,11 @@ console.log("temporderdata",tempOrderData)
                         </button>
                       </td>
                     </tr>
-                  ))}{" "}
+                  ))
+
+                }
               </tbody>
-              {!fulfillments?.length && (
-                <div className="flex justify-center text-gray-500 text-lg">
-                  No Fulfillments found
-                </div>
-              )}
+
             </table>
           </div>
         </div>
@@ -849,3 +713,4 @@ console.log("temporderdata",tempOrderData)
 };
 
 export default Mainbody;
+
