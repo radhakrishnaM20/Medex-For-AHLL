@@ -783,7 +783,7 @@ const EstimatePdf = ({
             </div>
           </div>
         </div>
-        <div className="border-t-2 border-gray-800 mt-4">
+        <div className="border-t-2 border-gray-800 mt-4 break-inside-avoid">
           <div className="font-semibold text-md text-gray-900 font-serif pt-4"></div>
           <div>
             <Markup

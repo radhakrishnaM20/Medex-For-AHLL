@@ -786,7 +786,7 @@ const underscoreWordBreak = (e : any) => {
             ) : null}
           </div>
         </div>
-        <div className=" border-t-2 border-gray-800 mt-6">
+        <div className=" border-t-2 border-gray-800 mt-6 break-inside-avoid">
           <div className="font-semibold text-xs text-gray-900 font-serif">
             {" "}
           </div>

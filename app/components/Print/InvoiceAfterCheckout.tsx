@@ -975,15 +975,10 @@ const InvoiceAfterCheckout = ({
               </div>
             ) : null}
           </div>
-          <div className=" border-t-2 border-gray-800 mt-8">
+          <div className=" border-t-2 border-gray-800 mt-8 break-inside-avoid">
             <div className="font-semibold text-md text-gray-900 font-serif pt-2 text-sm">
               {" "}
             </div>
-            {/* <div className="font-semibold text-md text-gray-900 font-serif pt-4 text-sm">
-            Consultation validity is only 7 days from the Date of Bill
-            Generation
-          </div> */}
-            {/* {footerContentPref?.preferenceInfo?.footer} */}
             <Markup
               className="px-4 text-[9px] "
               content={footerContentPref?.preferenceInfo?.footer}
