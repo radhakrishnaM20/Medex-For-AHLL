@@ -433,7 +433,7 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
                   <div className="text-xs font-serif">
                     {" "}
                     {cashPdfData?.referralInfo?.referralType == "Doctor"
-                      ? cashPdfData?.referralInfo?.referralName
+                      ? cashPdfData?.referralInfo?.referralName || "--"
                       : "Self"}
                   </div>
                   <div className="text-xs font-serif">
@@ -617,7 +617,7 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
             <Loader />
           </div>
         ) : null}
-        <div className=" border-t-2 border-gray-800 mt-6">
+        <div className=" border-t-2 border-gray-800 mt-6 break-inside-avoid">
           <div className="font-semibold text-sm text-gray-900 font-serif pt-4">
             {" "}
           </div>
