@@ -29,6 +29,7 @@ const GenericDocUploadDialogbox = ({
             console.log(genericDocs.length, "check length")
             setShowAlert(true)
             setAlertMessage("Please select documents.")
+            return;
         }
         const docs: any = [];
        

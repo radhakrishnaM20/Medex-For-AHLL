@@ -2,7 +2,7 @@ import axios from "axios";
 import configService from "../config";
 import { HTTP_METHODS } from "../constants";
 class SkuService {
-  rateCardSkuConfig = configService.iam();
+  rateCardSkuConfig = configService.iamMaster();
 
   constructor() {}
 

@@ -509,26 +509,26 @@ function OpenBill() {
               >
                 {" "}
                 <option value="none">Select All</option>
-                <option value="open">Open</option>
-                <option value="pending">Pending</option>
-                <option value="Cancellation_In_Progress">
+                <option value={MedexOrderStatus.OPEN}>Open</option>
+                <option value={MedexOrderStatus.PENDING}>Pending</option>
+                <option value={MedexOrderStatus.CANCELLATION_IN_PROGRESS}>
                   Cancellation In Progress
                 </option>
-                <option value="emi_approval_in_progress">EMI Approval</option>
+                <option value={MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS}>EMI Approval</option>
                 {/* <option value="Cancellation_Request_Rejected">
                   Cancellation Rejected
                 </option> */}
-                <option value="Discount_In_Progress">
+                <option value={MedexOrderStatus.DISCOUNT_PENDING}>
                   Discount In Progress
                 </option>
-                <option value="Value_Transfer_In_Progress">
+                <option value={MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING}>
                   Value Transfer In Progress
                 </option>
                 {/* <option value="Cancellation_Request_Rejected">
                   Cancellation Rejected
                 </option> */}
-                <option value="cancelled">Cancelled</option>
-                <option value="closed">Closed</option>
+                <option value={MedexOrderStatus.CANCELLED}>Cancelled</option>
+                <option value={MedexOrderStatus.CLOSED}>Closed</option>
               </select>
             </div>
             

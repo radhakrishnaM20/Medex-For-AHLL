@@ -29,7 +29,8 @@ RUN echo NEXT_PUBLIC_CHECKOUT_APP_URI=https://checkout.play.medeintegra.app >> .
 RUN echo NEXT_PUBLIC_EMR_APP_URI=https://play.emr.studio >> .env.local
 RUN echo NEXT_PUBLIC_SCM_URI=https://rise.hng.co.in/SupplyChainManagement/indentlanding >> .env.local
 
-RUN echo NEXT_PUBLIC_MEDEX_IAM=https://iam.play.medeintegra.dev >> .env.local
+RUN echo NEXT_PUBLIC_MEDEX_IAM=https://iam-ahll-play.azurewebsites.net >> .env.local
+RUN echo NEXT_PUBLIC_MEDEX_IAM_MASTERS=https://masters-ahll-play.azurewebsites.net >> .env.local
 RUN echo NEXT_PUBLIC_MEDEX_APOLLO=https://payments.play.medeintegra.dev >> .env.local
 RUN echo NEXT_PUBLIC_ORDERS_URI=https://orders.play.medeintegra.dev >> .env.local
 RUN echo NEXT_PUBLIC_BLOB_URI=https://blob.play.medeintegra.dev >> .env.local
