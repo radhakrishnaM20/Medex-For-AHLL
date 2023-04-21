@@ -33,10 +33,18 @@ class DepositService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.depositHistoryByUhid}?depositId=${depositId}`
     });
   }
-  getDepositList(UHID: any,facilityId:any) {
+  
+  // getDepositList(UHID: any,facilityId:any) {
+  //   return axios({
+  //     method: HTTP_METHODS.GET,
+  //     url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.getDepositList}?UHID=${UHID}&facilityId=${facilityId}`,
+  //   });
+  // }
+  getDepositList(params ={}) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.getDepositList}?UHID=${UHID}&facilityId=${facilityId}`,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.allDeposits}`,
+      params
     });
   }
 
