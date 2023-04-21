@@ -16,6 +16,7 @@ const { RangePicker } = DatePicker;
 import Pagination from "../Billing/Pagination";
 import Fuse from "fuse.js";
 import { addDays } from "date-fns";
+import "antd/dist/antd.css";
 
 
 function DepositDashboard() {
@@ -58,7 +59,7 @@ function DepositDashboard() {
     addDays(state?.[0]?.endDate, 0).toLocaleDateString()
   );
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
-  const loggedInUser: any = useAppSelector(
+  const loggedInUser:any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
   const AllDeposits = async () => {
@@ -66,8 +67,8 @@ function DepositDashboard() {
     const getAllDeposits: any = await depositservice.getAllDeposits(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
-    setGetOrders(getAllDeposits?.data?.depositData);
-    setOrderDataByFilter(getAllDeposits?.data?.depositData);
+    // setGetOrders(getAllDeposits?.data?.depositData);
+    // setOrderDataByFilter(getAllDeposits?.data?.depositData);
     console.log(getAllDeposits?.data?.depositData, "getting deposit data");
     setLoading(false);
   };
@@ -80,14 +81,14 @@ function DepositDashboard() {
     indexOfFirstPost,
     indexOfLastPost
   );
-  const servicesUsed = () => {
-    currentPostInPage.map((items: any) => {
-      console.log(items, "helloo");
-      // items?.convertedInfo?.ConvertedOrder.map((services:any)=>{
-      //   console.log(services?.length, "used services");
-      // })
-    });
-  };
+  // const servicesUsed = () => {
+  //   currentPostInPage.map((items: any) => {
+  //     console.log(items, "helloo");
+  //     // items?.convertedInfo?.ConvertedOrder.map((services:any)=>{
+  //     //   console.log(services?.length, "used services");
+  //     // })
+  //   });
+  // };
 
   const searchKeyForDeposit = [
     "customerInfo.fullName",
@@ -97,50 +98,40 @@ function DepositDashboard() {
     "depositDisplayId",
   ];
 
-  const getData = async (fromDateFilter: any, toDateFilter: any) => {
-    setLoading(true);
-    setOrderDataByFilter([]);
-    let fromUnix;
-    let passingToDate;
-    let toUnix;
-    fromUnix = moment(fromDateFilter).unix();
-    if (!fromUnix) {
-      passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
-      toUnix = passingToDate + 86399;
-      fromUnix = moment(fromDateFilter).unix();
-    } else {
-      passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
-      toUnix = passingToDate + 86399;
-    }
-    console.log(
-      fromUnix,
-      toUnix,
-      fromDateFilter,
-      toDateFilter,
-      `toDateFiltertoDateFilter`
-    );
-    const orderStatus = await depositservice.getDepositList(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      dateFilters?.from,
-       dateFilters?.to
-    );
-    console.log(orderStatus, `orderStatusorderStatus`);
-    setOrderDataByFilter(orderStatus?.data?.orders);
-    setGetDataFromDates(orderStatus?.data?.orders);
-    setStoreAllData(orderStatus?.data?.orders);
-    try {
-      setLoading(true);
-      setLoading(false);
-    } catch (error: any) {
-      console.log(error.message);
-    }
-    setLoading(false);
+  const getFromDate = (item:any) => {
+    setState([item.selection]);
+    let fromDate = item?.selection?.startDate.toLocaleDateString();
+    let toDate = item?.selection?.endDate.toLocaleDateString();
+
+    setFromDateFilter(fromDate);
+    setToDateFilter(toDate);
+    console.log(fromDate, toDate, item, "setting to date");
   };
+
+
+  useEffect(() => {
+    if (
+      dateFilters && loggedInUser?.facilites?.facilityId
+        ? loggedInUser?.facilites?.facilityId
+        : loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    ) {
+      getData(dateFilters);
+    }
+  }, [
+    loggedInUser?.facilites?.facilityId
+      ? loggedInUser?.facilites?.facilityId
+      : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    dateFilters,
+  ]);
+
+ 
 
  
 
 
+
   const filterOrderByName = (e: any) => {
+    setPatientName(e.target.value);
     console.log(e.target.value, 'searching deposits')
     let tempOrdersArray = getOrders
     if (depositStatus.length && depositStatus !== 'Select All') {
@@ -150,7 +141,7 @@ function DepositDashboard() {
     if (searchKeyForDeposit?.length) {
       filterSearchKeys = searchKeyForDeposit;
     }
-    setPatientName(e.target.value);
+    
 
     const usingFuse = new Fuse(tempOrdersArray, {
       useExtendedSearch: true,
@@ -165,9 +156,46 @@ function DepositDashboard() {
     );
   };
 
-
+  const getData = async (dateFilters:any) => {
+    console.log("dateFIlteeeee",dateFilters)
+    setLoading(true);
+    setOrderDataByFilter([]);
+    let fromUnix = dateFilters.from;
+    let toUnix = dateFilters.to;
+      
+    console.log(
+      fromUnix,
+      toUnix,
+      
+      `toDateFiltertoDateFilter`
+    );
+    const filterData = {
+       "facilityId":loggedInUser.decodedTokenInfo.facility.facilityId,
+      fromUnix,
+      toUnix
+    }
+    console.log("fffffffff",filterData)
+    const orderStatus = await depositservice.getDepositList(
+      // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      filterData
+    );
+    console.log(orderStatus, `orderStatusorderStatus`);
+     setOrderDataByFilter(orderStatus?.data?.depositData);
+    setGetDataFromDates(orderStatus?.data?.depositData);
+    setStoreAllData(orderStatus?.data?.depositData);
+    setGetOrders(orderStatus?.data?.depositData)
+    try {
+      setLoading(true);
+      setLoading(false);
+    } catch (error: any) {
+      console.log(error.message);
+    }
+    setLoading(false);
+  };
+  
+  
   const clearFilter = () => {
-    setOrderDataByFilter(getOrders);
+    // setOrderDataByFilter(getOrders);
     setDepositeFilter("")
     setPatientName("");
     setDateFilters(
@@ -206,16 +234,19 @@ function DepositDashboard() {
     setOrderDataByFilter(tempData)
     setFilterOrderyByStatus(tempData)
   }
-
   const onDateChange = (dates: any, dateStrings: any) => {
+    console.log("onDatechange.........");
     console.log({ dates });
     setSelectedDateRanges(dates);
+    // remove filter and close calendar if there were no dates selected
     if (!dates) {
+      console.log("Daterange filter removed");
       setOpenCalendar(false);
       setDateFilters({});
     }
   };
   const onDaterangeCancel = () => {
+    console.log("Api last used date ranges:", dateFilters);
     setOpenCalendar(false);
     // setting api last used date ranges in calendar UI accordingly
     if (!dateFilters.from || !dateFilters.to) {
@@ -248,14 +279,14 @@ function DepositDashboard() {
 
   useEffect(() => {
     AllDeposits();
-    servicesUsed();
+    // servicesUsed();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
 
   const filterOrderByStatus = (e: any) => {
     setDepositStatus(e.target.value);
     if (e.target.value === "none") {
-      getData(fromDateFilter, toDateFilter);
+      getData(dateFilters);
     }
     let tempData = getDataFromDates.filter(
       (orders: any) => orders?.status === e.target.value
@@ -273,7 +304,7 @@ function DepositDashboard() {
                 <label className="block text-gray-700 text-sm font-bold mb-2">
                   Filter By Date
                 </label>
-                <RangePicker
+                {/* <RangePicker
                   className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                   ranges={{
                     Today: [moment().startOf("day"), moment().endOf("day")],
@@ -316,7 +347,51 @@ function DepositDashboard() {
                       </>
                     );
                   }}
-                />
+                /> */}
+                  <RangePicker
+                className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+                ranges={{
+                  Today: [moment().startOf("day"), moment().endOf("day")],
+                  "Last Week": [
+                    moment().subtract(6, "d").startOf("day"),
+                    moment().endOf("day"),
+                  ],
+                  "This Month": [
+                    moment().startOf("month"),
+                    moment().endOf("month"),
+                  ],
+                }}
+                open={openCalendar}
+                onChange={onDateChange}
+                disabledDate={(current) => current.isAfter(moment().subtract(1, "day"))}
+                onOpenChange={(value: boolean) => {
+                  console.log({ value });
+                  value && setOpenCalendar(true);
+                }}
+                value={selectedDateRanges}
+                renderExtraFooter={() => {
+                  return (
+                    <>
+                      <Button
+                        type="primary"
+                        size={"small"}
+                        className="float-right mt-2"
+                        onClick={addDateFilter}
+                      >
+                        Ok
+                      </Button>
+                      <Button
+                        type="default"
+                        size={"small"}
+                        className="float-right mt-2 mr-2"
+                        onClick={onDaterangeCancel}
+                      >
+                        Cancel
+                      </Button>
+                    </>
+                  );
+                }}
+              />
               </div> 
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
                 <label className="block text-gray-700 text-sm font-bold mb-2 pl-2">
@@ -343,7 +418,7 @@ function DepositDashboard() {
                 <Combobox>
                   <Combobox.Input
                     className="max-w-sm ml-5 w-56 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                    placeholder="Name/UHID/DEPOSIT ID"
+                    placeholder="Name/UHID/DepositID"
                     value={patientName}
                     onChange={(e) => filterOrderByName(e)}
                   />
@@ -376,7 +451,7 @@ function DepositDashboard() {
 
         {loading && <Loader />}
         <div className="flex flex-col overflow-y-scroll">
-          <div className="h-[35rem]">
+          <div className="lg:h-[38rem]">
             <table className="w-full p-2 border-gray-200 divide-slate-200">
               <thead className="bg-gray-100">
                 <tr>

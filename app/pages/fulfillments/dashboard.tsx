@@ -574,8 +574,8 @@ const Mainbody = () => {
       /> */}
       <>
       {/* {loading && <Loader />} */}
-        <div className="overflow-y-scroll">
-          <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
+        <div className="flex flex-col overflow-y-scroll">
+          <div className="lg:h-[38rem]">
             <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll">
               <thead className="w-full bg-gray-100">
                 <tr className="">

@@ -685,7 +685,7 @@ function LeadsDashboard(medexUid: any) {
           <div
             className="-my-2 -mx-3 overflow-y-auto scrollbar-hide">
             <div className="inline-block min-w-full py-2 align-middle md:px-1">
-              <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
+              <div className="overflow-x-auto lg:h-[38rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
                 <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll">
                   <thead className="w-full bg-gray-100">
                     <tr>

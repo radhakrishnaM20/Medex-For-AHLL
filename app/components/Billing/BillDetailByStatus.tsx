@@ -226,31 +226,31 @@ function OpenBill() {
   console.log("allDataFromStatus", allDataFromStatus)
 
   //================================filtering order by name/number/email ===============================
-  const filterOrderByName = (e: any) => {
-    console.log("allDataFromStatus",allDataFromStatus)
-    console.log("storeAllData",storeAllData)
-    setPatientName(e.target.value);
+  // const filterOrderByName = (e: any) => {
+  //   console.log("allDataFromStatus",allDataFromStatus)
+  //   console.log("storeAllData",storeAllData)
+  //   setPatientName(e.target.value);
 
-      const usingFuse = new Fuse(
-        allDataFromStatus.length ? allDataFromStatus : storeAllData,
-        {
-          keys: [
-            "customerInfo.fullName",
-            "customerInfo.phone",
-            "customerInfo.email",
-            "orderDisplayId"
-          ],
-          includeScore: false,
-        }
-      );
-    let result = usingFuse.search(e.target.value).map((search) => search.item);
-    console.log("resulttttttt",result)
-    console.log(" resulttttttt allDataFromStatus",allDataFromStatus)
-    console.log("resulttttttt,storeAllData",storeAllData)
-    setOrderDataByFilter(
-      result
-    );
-  };
+  //     const usingFuse = new Fuse(
+  //       allDataFromStatus.length ? allDataFromStatus : storeAllData,
+  //       {
+  //         keys: [
+  //           "customerInfo.fullName",
+  //           "customerInfo.phone",
+  //           "customerInfo.email",
+  //           "orderDisplayId"
+  //         ],
+  //         includeScore: false,
+  //       }
+  //     );
+  //   let result = usingFuse.search(e.target.value).map((search) => search.item);
+  //   console.log("resulttttttt",result)
+  //   console.log(" resulttttttt allDataFromStatus",allDataFromStatus)
+  //   console.log("resulttttttt,storeAllData",storeAllData)
+  //   setOrderDataByFilter(
+  //     result
+  //   );
+  // };
 
   const BillingKeys = [
     "customerInfo.fullName",
@@ -260,30 +260,30 @@ function OpenBill() {
     "orderDisplayId",
   ];
 
-  // const filterOrderByName = (e: any) => {
-  //   console.log(e.target.value, 'searching deposits')
-  //   let tempOrdersArray = storeAllData
-  //   if (orderStatus.length && orderStatus !== 'Select All') {
-  //     tempOrdersArray = storeAllData
-  //   }
-  //   let filterSearchKeys = BillingKeys;
-  //   if (BillingKeys?.length) {
-  //     filterSearchKeys = BillingKeys;
-  //   }
-  //   setPatientName(e.target.value);
+  const filterOrderByName = (e: any) => {
+    console.log(e.target.value, 'searching deposits')
+    let tempOrdersArray = storeAllData
+    if (orderStatus.length && orderStatus !== 'Select All') {
+      tempOrdersArray = storeAllData
+    }
+    let filterSearchKeys = BillingKeys;
+    if (BillingKeys?.length) {
+      filterSearchKeys = BillingKeys;
+    }
+    setPatientName(e.target.value);
 
-  //   const usingFuse = new Fuse(tempOrdersArray, {
-  //     useExtendedSearch: true,
-  //     keys: filterSearchKeys,
-  //   });
+    const usingFuse = new Fuse(tempOrdersArray, {
+      useExtendedSearch: true,
+      keys: filterSearchKeys,
+    });
 
-  //   let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
-  //   paginate(1);
-  //   console.log(result, 'result from fuse')
-  //   setOrderDataByFilter(
-  //     result.length ? result : storeAllData.length ? storeAllData : null
-  //   );
-  // };
+    let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
+    paginate(1);
+    console.log(result, 'result from fuse')
+    setOrderDataByFilter(
+      result.length ? result : storeAllData.length ? storeAllData : null
+    );
+  };
 
 
   //====================================clearing the filter ===============================
