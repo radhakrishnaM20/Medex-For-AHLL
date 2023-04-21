@@ -28,7 +28,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   const [payment, setPayment] = useState<any>();
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
-  const [epochAge, setEpochAge] = useState<any>();
   const [ordersData, setOrdersData] = useState<any>();
   const [totalCreditAmt, setTotalCreditAmt] = useState<any>();
   const [creditNote, setCreditNote] = useState<any>();
@@ -159,6 +158,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     }
   };
 
+
   useEffect(() => {
     (async () => {
       InvoicePdfData();
@@ -174,6 +174,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
       }
     })();
   }, [download, invoiceDownload, open]);
+
 
   const sendWindowUrl = async () => {
     setLoading(true);
@@ -401,6 +402,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     console.log(item, "ncjdcbcbbsu");
     return item;
   };
+
 
   const beforePrint = () => {
     let printContents: any = document.getElementById("data")?.innerHTML;
@@ -850,7 +852,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
               </tbody>
             </table>
           </div>
-          {creditNote?.length ? (
+          {ordersData?.lineItems?.map((item : any) =>(item?.status === "cancelled")) ? (
             <div>
               <div className="font-semibold pl-1  pt-4 text-s font-serif">
                 Cancelled Items
@@ -920,7 +922,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                   </tr>
                 </thead>
                 <tbody>
-                  {creditNoteLineItemData?.map((item: any, index: number) => (
+                  {ordersData?.lineItems?.map((item: any, index: number) => (
+                    <>
+                    {item?.status === "cancelled" ? 
                     <tr key={index}>
                       <td className=" text-xs font-serif text-center">
                         {index + 1}
@@ -1095,7 +1099,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                               ? item?.totalAfterDiscount
                               : item?.netValue) + ".00" || "0.00"}
                       </td>
-                    </tr>
+                    </tr> : null }
+                    </>
                   ))}
                 </tbody>
               </table>
