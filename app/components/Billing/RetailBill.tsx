@@ -1451,14 +1451,19 @@ const RetailBill = () => {
       console.log(partialAmount,paymentOrderCreate,'payment for checkout details')
       apiSchemaData.lineItems = tableItemData;
       let checkoutAmount=Math.round(apiSchemaData?.customerToPay * 100)
+      
       if(apiSchemaData.valueTransferOrderId){
         checkoutAmount=(Math.round(apiSchemaData?.customerToPay)-apiSchemaData.amountPaid)*100
       }
-      console.log(checkoutAmount,' checkout amount in func')
+      paymentOrderCreate.checkoutAmount =checkoutAmount
+      console.log(checkoutAmount,paymentOrderCreate,apiSchemaData?.checkoutId,' checkout amount in func')
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let checkout = paymentOrderCreate;
+       
+      
+      
         if (!apiSchemaData?.checkoutId) {
-          paymentOrderCreate.checkoutAmount =checkoutAmount
+          
 
           checkoutService
             .paymentCheckoutCreate(paymentOrderCreate)

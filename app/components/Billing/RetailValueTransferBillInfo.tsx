@@ -8,6 +8,7 @@ import { useAppSelector } from "../../redux/hooks";
 import RetialValueTransferTable from "./RetialValueTransferTable";
 import AlertMesseages from "./AlertMesseages";
 
+
 function RetailValueTransferBillInfo({
   tableItemData,
   setTableItemData,
@@ -23,6 +24,28 @@ function RetailValueTransferBillInfo({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
+  const getTaxAmount = (contest: any, taxGroups: any) => {
+    console.log(contest, "contest in tax retial")
+    const taxGroup = taxGroups.find(
+      (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
+    );
+
+    let totalTaxPer = 0;
+    taxGroup?.taxes?.forEach(
+      (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
+    );
+    return {
+      taxAfterDiscount:
+        (contest?.priceAfterDiscount >= 0
+          ? contest?.priceAfterDiscount
+          : contest?.price) *
+        (totalTaxPer / 100),
+      taxAmount: contest?.price * (totalTaxPer / 100),
+
+      taxGroup,
+    };
+  };
   const getItems = async () => {
     const rateCards: any = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.RATE_CARDS
@@ -185,6 +208,8 @@ let inclusions=[]
       console.log('inclusions created')
       console.log(inclusions.length,inclusions,'inclusions in value transfer')
 
+
+
     let lineItemsSchema = {
       rateCardInfo: {
         rateCardId: skuItem?.rateCardId,
@@ -209,20 +234,16 @@ let inclusions=[]
       quantity: skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1,
       group: skuItem?.sku?.skuGroup,
       subGroup: skuItem?.sku?.subGroup,
-      taxGroupInfo: {
-        taxGroupId: skuItem?.sku?.taxGroup?.taxGroupId
-          ? skuItem?.sku?.taxGroup?.taxGroupId
-          : null,
-        taxGroupName: skuItem?.sku?.taxGroup?.taxGroupName
-          ? skuItem?.sku?.taxGroup?.taxGroupName
-          : null,
-      },
+      taxGroupInfo: skuItem?.sku?.taxGroup,
+      taxGroup:{},
+      taxAmount:0,
+      taxAfterDiscount:0,
       unitPrice: skuItem?.sku?.skuPrice,
       price:
         skuItem?.sku?.skuPrice *
         (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1),
-      taxAmount: 0,
-      taxAfterDiscount: 0,
+    //   taxAmount: 0,
+    //   taxAfterDiscount: 0,
       netValue:
         skuItem?.sku?.skuPrice *
           (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
@@ -230,7 +251,7 @@ let inclusions=[]
       totalAmount:
         skuItem?.sku?.skuPrice *
           (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
-        0, //need to add tax here
+        0, 
       priceAfterDiscount:
         skuItem?.sku?.isDiscountApplicable &&
         skuItem?.sku?.discountPercent &&
@@ -250,11 +271,52 @@ let inclusions=[]
               skuItem?.sku?.skuQuantity *
               skuItem?.sku?.discountPercent) /
               100
-          : skuItem?.sku?.skuPrice) + 0, //need to add tax after discount here
+          : skuItem?.sku?.skuPrice) + 0, 
+      isDiscountApplicable:skuItem?.sku?.isDiscountApplicable?skuItem?.sku?.isDiscountApplicable:false,          
       discountInfo: discountApplicableInfo,
       targetFacilityInfo: skuItem?.fulfillFacilityInfo,
       remarks: "",
     };
+
+
+    const taxGroups = (await iamService.getTaxGroups())?.data
+    ?.taxGroups;
+    console.log(taxGroups,'passing tax to value transfer')
+    const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
+      lineItemsSchema,
+      taxGroups
+    );
+
+
+
+    if(taxAmount||taxAfterDiscount){
+        lineItemsSchema.taxAmount=taxAmount
+        lineItemsSchema.taxAfterDiscount=taxAfterDiscount
+        lineItemsSchema.totalAmount=
+        skuItem?.sku?.skuPrice *
+          (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
+        taxAmount
+
+        lineItemsSchema.netValue=
+        skuItem?.sku?.skuPrice *
+          (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
+        taxAmount
+
+        lineItemsSchema.totalAfterDiscount=(skuItem?.sku?.isDiscountApplicable &&
+            skuItem?.sku?.discountPercent &&
+            !apiData?.discountInfo?.planId
+              ? skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity -
+                (skuItem?.sku?.skuPrice *
+                  skuItem?.sku?.skuQuantity *
+                  skuItem?.sku?.discountPercent) /
+                  100
+              : skuItem?.sku?.skuPrice) + taxAfterDiscount
+              lineItemsSchema.taxGroup=taxGroup
+    }
+
+    
+
+    console.log(taxAmount,taxAfterDiscount,'tax amounts in value transfer')
 
 
 
@@ -283,7 +345,7 @@ let inclusions=[]
     tableItemData,
     " all sku passing to medex"
   );
-
+console.log(tableItemData,'table item data')
   return (
     <div>
       <div className="w-full py-12 h-full">
