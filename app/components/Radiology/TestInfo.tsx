@@ -441,7 +441,7 @@ function TestInfo({
             {/* <div className="relative p-4 right-0 border-b border-gray-200"> */}
             <div className="flex justify-between p-4 border-b border-gray-200">
               <div className="bg-white m-2">
-                <div className="mx-auto grid  grid-cols-2 items-center gap-x-8 gap-y-10 sm:max-w-xl sm:grid-cols-6 sm:gap-x-10 lg:mx-0 lg:max-w-none lg:grid-cols-5">
+                <div className="flex justify-between mx-auto items-center gap-x-8 gap-y-10 sm:max-w-xl sm:grid-cols-6 sm:gap-x-10 lg:mx-0 lg:max-w-none lg:grid-cols-5">
                   <div className="relative">
                     <h5>
                       Films Required :{" "}
@@ -450,7 +450,7 @@ function TestInfo({
                         : "NA"}
                     </h5>
                   </div>
-                  <div className="relative pr-2">
+                  <div className="flex relative pr-4">
                     <select
                       disabled={radiologyData?.status === "cancelled"}
                       name=""
