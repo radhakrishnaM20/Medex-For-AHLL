@@ -412,8 +412,7 @@ const Mainbody = () => {
             </select>
           </div>
          
-          {
-            statusByNameEnable ?
+         
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
               Filter By
@@ -425,8 +424,7 @@ const Mainbody = () => {
               onChange={(e: any) => searchByUHIDHandler(e)}
               type="text"
             />
-          </div>:null
-          }
+          </div>
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
             <button
               onClick={clearFilter}

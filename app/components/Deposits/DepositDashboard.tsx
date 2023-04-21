@@ -412,8 +412,7 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
                   <option>{DepositStatus?.CANCELLATION_IN_PROGRESS}</option>
                 </select>
               </div>
-             {
-              statusByNameEnable ?
+            
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
               <label className="block text-gray-700 text-sm font-bold mb-2 pl-5">
                Filter By
@@ -426,8 +425,8 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
                   onChange={(e) => filterOrderByName(e)}
                 />
               </Combobox>
-            </div>:null
-             }
+            </div>
+            
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
                 <button
                   onClick={clearFilter}

@@ -637,8 +637,7 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false)
 
               </select>
             </div>
-            {
-              statusByNameEnable ?
+         
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
               <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                 Filter By Customer
@@ -646,13 +645,11 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false)
               <input
                 placeholder="UHID/Mobile No/Patient Name"
                 value={patientName}
-                className="max-w-sm w-80 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                className="max-w-sm w-60 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                 onChange={(e) => filterOrderByName(e.target.value)}
                 type="text"
               />
-            </div>:
-            null
-            }
+            </div>
            
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
