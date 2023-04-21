@@ -999,6 +999,7 @@ const OrderStatus = () => {
           show: false,
           position: "center",
         },
+
         emphasis: {
           label: {
             show: true,
@@ -1010,6 +1011,7 @@ const OrderStatus = () => {
           show: false,
         },
         data: [
+
           {
             value: `${Number(ordersTransationMode?.cash)} `,
             itemStyle: {
@@ -1017,7 +1019,10 @@ const OrderStatus = () => {
               borderType: "none",
               shadowColor: "#91cc75",
               shadowBlur: 3,
+              label: "#CCD1D1 ",
+
             },
+            // color: "#ffff",
             name: `${MedexOrdertransactionType?.CASH} Rs.${Number(ordersTransationMode?.cash)}`,
           },
           {
@@ -1418,6 +1423,7 @@ const OrderStatus = () => {
     dateFilters,
     tableFalg,
     resetCash,
+    orderCashPerDay?.perDayOrdersAmountInCash
   ]);
 
   // dates -> [Moment, Moment],  dateStrings: [string, string]
@@ -1864,7 +1870,8 @@ const OrderStatus = () => {
                   </div>
                   <div className="my-2">
                     <p className="text-gray-600 text-base leading-tight font-medium mb-2">
-                      Acknowledgeble Amount :{" "}
+                      {orderCashPerDay?.perDayOrdersAmountInCash - roleCount >= 0 ? "Acknowledgeble Amount : " : "Exceeded Amount : "}
+                      {/* Acknowledgeble Amount :{" "} */}
                       <span className="text-gray-700 font-bold">
                         ₹ {orderCashPerDay?.perDayOrdersAmountInCash - roleCount}{" "}
                       </span>
