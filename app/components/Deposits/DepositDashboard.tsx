@@ -119,10 +119,10 @@ function DepositDashboard() {
       toDateFilter,
       `toDateFiltertoDateFilter`
     );
-    const orderStatus = await depositservice.getAllDeposits(
+    const orderStatus = await depositservice.getDepositList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      // dateFilters?.from,
-      //  dateFilters?.to
+      dateFilters?.from,
+       dateFilters?.to
     );
     console.log(orderStatus, `orderStatusorderStatus`);
     setOrderDataByFilter(orderStatus?.data?.orders);
@@ -269,7 +269,7 @@ function DepositDashboard() {
         <div>
           <div className="p-4 pt-8 bg-surface pb-4">
             <div className="flex">
-              {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                 <label className="block text-gray-700 text-sm font-bold mb-2">
                   Filter By Date
                 </label>
@@ -286,6 +286,7 @@ function DepositDashboard() {
                       moment().endOf("month"),
                     ],
                   }}
+                  disabledDate={(current) => current.isAfter(moment())}
                   open={openCalendar}
                   onChange={onDateChange}
                   onOpenChange={(value: boolean) => {
@@ -316,7 +317,7 @@ function DepositDashboard() {
                     );
                   }}
                 />
-              </div> */}
+              </div> 
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
                 <label className="block text-gray-700 text-sm font-bold mb-2 pl-2">
                   Filter By Status
@@ -342,7 +343,7 @@ function DepositDashboard() {
                 <Combobox>
                   <Combobox.Input
                     className="max-w-sm ml-5 w-56 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                    placeholder="Name/PhoneNo/UHID/DEPOSIT ID"
+                    placeholder="Name/UHID/DEPOSIT ID"
                     value={patientName}
                     onChange={(e) => filterOrderByName(e)}
                   />
@@ -375,7 +376,7 @@ function DepositDashboard() {
 
         {loading && <Loader />}
         <div className="flex flex-col overflow-y-scroll">
-          <div className="h-[30rem]">
+          <div className="h-[35rem]">
             <table className="w-full p-2 border-gray-200 divide-slate-200">
               <thead className="bg-gray-100">
                 <tr>

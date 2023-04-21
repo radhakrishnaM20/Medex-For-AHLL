@@ -15,6 +15,7 @@ import { medexFulfillmentDisplayName, MedexFulfillmentStatus } from "../../model
 import Fuse from "fuse.js";
 import { paginateIndex } from "../../components/Billing/ReUsableFunctions";
 import Pagination from "../../components/Billing/Pagination";
+import Loader from "../../components/Billing/Loader";
 
 
 const { RangePicker } = DatePicker;
@@ -69,6 +70,8 @@ const Mainbody = () => {
   const [showTrackingModal, setShowTrackingModal] = useState(false);
   const [userSearch, setUserSearch] = useState(null);
   const [status, setStatus] = useState("")
+  const [loading, setLoading] = useState(false);
+
   const [uhid, setUhid] = useState("")
   const [currentPage, setCurrentPage] = useState(1);
   const postPerPage = 10;
@@ -169,6 +172,7 @@ const Mainbody = () => {
   }, [statusFilter, userSearch, dateFilters]);
 
   const listOrders = (action: any) => {
+    setLoading(true);
     getRequiredPageNumber(action);
 
     let filters: any = {};
@@ -239,6 +243,7 @@ const Mainbody = () => {
         toast.error(message);
       });
     setOpen(false);
+    setLoading(false);
   };
 
   const TrackOrder = (data: any) => {
@@ -312,7 +317,7 @@ const Mainbody = () => {
 
       return ele?.fulfillmentDisplayId == searchValue || ele?.customerInfo?.fullName == searchValue
         || ele?.customerInfo?.appUserDisplayId == searchValue || ele?.fulfillmentDisplayId == searchValue
-
+         || ele?.orderInfo?.orderDisplayId == searchValue
     })
     setStoreAllData(filteredData)
     console.log("filteredData", filteredData)
@@ -357,6 +362,7 @@ const Mainbody = () => {
                 ],
               }}
               open={openCalendar}
+              disabledDate={(current) => current.isAfter(moment().subtract(1,"day"))}
               onChange={onDateChange}
               onOpenChange={(value: boolean) => {
                 console.log({ value });
@@ -424,9 +430,9 @@ const Mainbody = () => {
               Filter By
             </label>
             <input
-              placeholder="Name/PhoneNo/Email"
+              placeholder="Name/UHID/FulfillmentID/OrderID"
               value={uhid}
-              className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              className="max-w-sm w-60 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               onChange={(e: any) => searchByUHIDHandler(e)}
               type="text"
             />
@@ -460,7 +466,7 @@ const Mainbody = () => {
           <div className="flex-1 flex justify-between sm:justify-end lg:mr-2">
             <button
               disabled={count.current == 1 ? true : false}
-              className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1
+              className={` inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1
                 ? "text-gray-400"
                 : "hover:bg-gray-100 text-gray-700"
                 }`}
@@ -481,7 +487,7 @@ const Mainbody = () => {
             </button>
             <button
               disabled={count.current == 1 ? true : false}
-              className={`bg-white border-gray-300 text-gray-500 hover:bg-gray-50 hidden md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
+              className={`bg-primary-500 border-gray-300 text-white hover:bg-white-500 hidden md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
               ${count.current == 1
                   ? "text-gray-400"
                   : "hover:bg-gray-100 text-gray-700"
@@ -567,8 +573,9 @@ const Mainbody = () => {
        setDisableNext={setDisableNext}
       /> */}
       <>
+      {/* {loading && <Loader />} */}
         <div className="overflow-y-scroll">
-          <div className="h-[40rem]">
+          <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll">
               <thead className="w-full bg-gray-100">
                 <tr className="">
@@ -588,7 +595,13 @@ const Mainbody = () => {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
                   >
-                    Customer
+                    Order Id
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                  >
+                    Customer Name
                   </th>
                   <th
                     scope="col"
@@ -628,6 +641,7 @@ const Mainbody = () => {
                   </th>
                 </tr>
               </thead>
+
               <tbody className="divide-y divide-gray-200 bg-white">
                 {
 
@@ -636,12 +650,15 @@ const Mainbody = () => {
                     <tr key={index}>
                       {console.log(item, 'fulfillments or order')}
                       <td className="px-6 py-2 whitespace-nowrap text-left text-sm text-gray-500">
-                      {(currentPage - 1) * postPerPage + (index + 1)}
+                      {index + (count.current - 1) * Constants.ITEMS_PER_PAGE + 1} 
                       </td>
                       <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
                         {item?.fulfillmentDisplayId}
                       </td>
-                      <td className="px-6 py-4 break-words text-left text-sm text-gray-500">
+                      <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
+                        {item?.orderInfo?.orderDisplayId}
+                      </td>
+                      <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
                         {item?.customerInfo?.appUserInfo?.title + " " + item?.customerInfo?.appUserInfo?.firstName + (item?.customerInfo?.appUserInfo?.middleName ? " " + item?.customerInfo?.appUserInfo?.middleName + " " : "") + " " + item?.customerInfo?.appUserInfo?.lastName}
                       </td>
                       <td className="px-6  whitespace-nowrap py-4 text-left text-sm text-gray-500">
