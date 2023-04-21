@@ -144,6 +144,9 @@ function RadiologyReports() {
           "orderInfo.orderId",
           "status",
           "testName",
+          "customerInfo.appUserInfo.firstName",
+          "customerInfo.appUserInfo.lastName",
+          "customerInfo.appUserInfo.middleName",
           ],
       });
 
