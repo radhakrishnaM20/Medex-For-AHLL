@@ -59,7 +59,7 @@ function OpenBill() {
   const [disableNext, setDisableNext] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
-
+  const [statusByNameEnable,setStatusByName] = useState(false);
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
     to: DEFAULT_DATE_RANGE[1].unix(),
@@ -222,6 +222,7 @@ function OpenBill() {
     );
     setOrderDataByFilter(tempData);
     setAllDataFromStatus(tempData);
+    setStatusByName(true);
   };
   console.log("allDataFromStatus", allDataFromStatus)
 
@@ -502,8 +503,10 @@ function OpenBill() {
                 <option value={MedexOrderStatus.CLOSED}>Closed</option>
               </select>
             </div>
-
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+            
+            {
+              statusByNameEnable ?
+              <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
               <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                 Filter By User
               </label>
@@ -514,7 +517,9 @@ function OpenBill() {
                 onChange={(e) => filterOrderByName(e)}
                 type="text"
               />
-            </div>
+            </div>:null
+            }
+           
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
               {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}

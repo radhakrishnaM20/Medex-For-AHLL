@@ -48,7 +48,7 @@ const Mainbody = () => {
   const [statusesArray, setStatusesArray] = useState<any>();
   const [patientName, setPatientName] = useState("")
   const [storeAllData, setStoreAllData] = useState([]);
-
+  const [statusByNameEnable, setStatusByNameEnable] = useState(false)
   const [orderDataByFilter, setOrderDataByFilter] = useState<any>()
   const [statusCounts, setStatusCounts] = useState<any>({
     created: 0,
@@ -124,6 +124,7 @@ const Mainbody = () => {
     } else {
       setStatusFilter(null);
     }
+    setStatusByNameEnable(true)
   };
 
 
@@ -410,22 +411,10 @@ const Mainbody = () => {
               <option value={Status.CANCELLED}>Cancelled</option>
             </select>
           </div>
-          {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
-            <label className="block text-gray-700 text-sm font-bold mb-2 pl-5">
-              Search by UHID
-            </label>
-            <Combobox>
-              <Combobox.Input
-              
-                className="max-w-sm ml-5 w-56 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                placeholder="UHID/CustomerName/PhoneNo."
-                value={uhid}
-                onChange={(e: any) => searchByUHIDHandler(e)}
-                
-              />
-            </Combobox>
-          </div> */}
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+         
+          {
+            statusByNameEnable ?
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
               Filter By
             </label>
@@ -436,7 +425,8 @@ const Mainbody = () => {
               onChange={(e: any) => searchByUHIDHandler(e)}
               type="text"
             />
-          </div>
+          </div>:null
+          }
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
             <button
               onClick={clearFilter}

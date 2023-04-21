@@ -70,7 +70,7 @@ function LeadsDashboard(medexUid: any) {
   const [leadStatus, setLeadStatus] = useState("none");
   const [userSearch, setUserSearch] = useState(null);
   const [uhid, setUhid] = useState(null)
-
+const [statusByNameEnable, setStatusByNameEnable] = useState(false)
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [leadList, setLeadList] = useState([]);
   const [showModal, setShowModal] = useState(false);
@@ -530,6 +530,7 @@ function LeadsDashboard(medexUid: any) {
       // setLeadDataByFilter(tempData);
       setdisplayLeadDetails(tempData);
       setAllDataFromStatus(tempData);
+      setStatusByNameEnable(true);
     }
     paginate(1);
   };
@@ -626,7 +627,7 @@ function LeadsDashboard(medexUid: any) {
               </label>
               <select
                 onChange={(e) => filterOrderByStatus(e)}
-                className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                className="max-w-sm h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                 value={leadStatus}
               >
                 {" "}
@@ -636,8 +637,9 @@ function LeadsDashboard(medexUid: any) {
 
               </select>
             </div>
-
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+            {
+              statusByNameEnable ?
+              <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
               <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                 Filter By Customer
               </label>
@@ -648,7 +650,10 @@ function LeadsDashboard(medexUid: any) {
                 onChange={(e) => filterOrderByName(e.target.value)}
                 type="text"
               />
-            </div>
+            </div>:
+            null
+            }
+           
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
               {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}

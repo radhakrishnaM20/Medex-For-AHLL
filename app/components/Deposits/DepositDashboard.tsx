@@ -36,7 +36,7 @@ function DepositDashboard() {
   const [allDataFromStatus, setAllDataFromStatus] = useState([]);
   const [getDataFromDates, setGetDataFromDates] = useState([]);
   const [storeAllData, setStoreAllData] = useState([]);
-
+const [statusByNameEnable, setStatusByNameEnable] = useState(false);
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [getOrders, setGetOrders] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -233,6 +233,7 @@ function DepositDashboard() {
 
     setOrderDataByFilter(tempData)
     setFilterOrderyByStatus(tempData)
+    setStatusByNameEnable(true)
   }
   const onDateChange = (dates: any, dateStrings: any) => {
     console.log("onDatechange.........");
@@ -411,19 +412,22 @@ function DepositDashboard() {
                   <option>{DepositStatus?.CANCELLATION_IN_PROGRESS}</option>
                 </select>
               </div>
+             {
+              statusByNameEnable ?
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
-                <label className="block text-gray-700 text-sm font-bold mb-2 pl-5">
-                 Filter By
-                </label>
-                <Combobox>
-                  <Combobox.Input
-                    className="max-w-sm ml-5 w-56 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                    placeholder="Name/UHID/DepositID"
-                    value={patientName}
-                    onChange={(e) => filterOrderByName(e)}
-                  />
-                </Combobox>
-              </div>
+              <label className="block text-gray-700 text-sm font-bold mb-2 pl-5">
+               Filter By
+              </label>
+              <Combobox>
+                <Combobox.Input
+                  className="max-w-sm ml-5 w-56 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  placeholder="Name/UHID/DepositID"
+                  value={patientName}
+                  onChange={(e) => filterOrderByName(e)}
+                />
+              </Combobox>
+            </div>:null
+             }
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
                 <button
                   onClick={clearFilter}
