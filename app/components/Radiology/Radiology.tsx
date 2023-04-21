@@ -108,7 +108,7 @@ console.log(isComplete,apiBody?.status,`isComplete1212`)
   return (
     <div>
       <CustomerInfo radiologyData={radiologyData} />
-      <div className='overflow-y-scroll lg:h-[36rem]'>
+      <div className='overflow-y-scroll lg:h-[32rem] mb-8 pb-4'>
       <TestInfo
         radiologyData={radiologyData}
         templatesList={templatesList}

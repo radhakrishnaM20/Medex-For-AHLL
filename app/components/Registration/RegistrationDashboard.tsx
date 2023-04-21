@@ -24,7 +24,6 @@ import { useAppSelector } from "../../redux/hooks";
 import communicationService from "../../services/communication.service";
 import usersService from "../../services/users.service";
 import sponsorsService from "../../services/sponsors.service";
-import axios from "axios";
 import MedexCombobox from "../../utilities/combobox";
 import { Combobox } from "@headlessui/react";
 import { MedexRegistrationStatus } from "../../models/MedexOrder";
@@ -39,7 +38,6 @@ import * as fs from 'fs';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import { title } from "process";
-import { timeStamp } from "console";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -131,7 +129,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   ] = useState(false);
   const [route, setRoute] = useState("");
   const [selectedSponsor, setSelectedSponsor] = useState("");
-
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [isDateAuthentic, setIsDateAuthentic] = useState(false);
@@ -570,8 +567,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .then((response: any) => {
         setLocationData(response?.data?.postal_locations ?? []);
       });
+      
   };
-  console.log(searchArea, searchPincode, "123456")
 
   const getAddressByArea = async (e: any) => {
     if (addressChecked) {
@@ -613,7 +610,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSelectedPincode = (item: any) => {
-    console.log(item, "thnbgfcsd")
+    console.log(item?.pincode?.toString()?.length, "thnbgfcsd")
     //setSearchPincode(item?.pincode)
     setSelectedAddress(item);
     setSearchPincode(item?.pincode);
@@ -684,6 +681,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
     }
 
+    
     if (!(e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch) || !(ageYear || ageMonth || ageDay)) {
       console.log("e.dob", e.dob, e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch);
       console.log("e.dob ageyyy", ageYear)
@@ -693,13 +691,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAlertMessageStatus(true);
       return;
     }
-    // if(!validatePassportNumber){
-    //   setAlertMessage("Invalid Passport Number")
-    //   setAlertMessageStatus(true);
-    //   return;
-    // }
+
+
     console.log(e, 'value of form')
-    console.log(docsUrlForInternationalCustomerType, "bdcygcjndocsUrlForInternationalCustomerType")
 
     personalInfo = {
       nextToKinName: e.nextToKinName,
@@ -925,14 +919,22 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     setSchemaData(schemaPassing);
-
+    if(searchPincode.length<6){
+      setAlertMessage('Enter valid pin code')
+      setAlertMessageStatus(true)
+      return
+    }
+    if(searchPermanentPincode.length<6){
+      setAlertMessage('Enter valid pin code')
+      setAlertMessageStatus(true)
+      return
+    }
     console.log({ schemaData })
     // if(schemaData)
     //post api call
     postApiCallForRegistration(schemaPassing);
   }
   console.log(docsUrlForInternationalCustomerType, 'docsUrlForInternationalCustomerType')
-
   function addressHide(e: any) {
     if (e.target.checked) {
       setAddressChecked(true);
@@ -5666,6 +5668,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="pincode"
                             name="pincode"
                             type="text"
+                            required
                             maxLength={6}
                             placeholder="pincode"
                             onChange={(e: any) =>

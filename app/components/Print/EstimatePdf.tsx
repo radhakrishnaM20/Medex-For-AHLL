@@ -94,11 +94,11 @@ const EstimatePdf = ({
 
   const PrintFun = () => {
     if (router.query.authToken) {
-      let printContents : any= document.getElementById("data")?.innerHTML;
-      let originalContents = document.body.innerHTML;
-      document.body.innerHTML = printContents;
+      // let printContents : any= document.getElementById("data")?.innerHTML;
+      // let originalContents = document.body.innerHTML;
+      // document.body.innerHTML = printContents;
       window.print();
-      document.body.innerHTML = originalContents;
+      //document.body.innerHTML = originalContents;
     }
   };
 
@@ -265,6 +265,17 @@ const EstimatePdf = ({
     return item;
   };
 
+  const beforePrint = () => {
+    let printContents : any= document.getElementById("data")?.innerHTML;
+      let originalContent = document.body.innerHTML;
+      document.body.innerHTML = printContents;
+      window.onafterprint = () =>{
+        document.body.innerHTML = originalContent;
+      }
+  }
+
+  window.onbeforeprint = beforePrint;
+
   return (
     <>
       <div id="data" className="m-2 pl-3 bg-white ">
@@ -375,7 +386,7 @@ const EstimatePdf = ({
                 <div className="text-xs font-serif">
                   {" "}
                   {estimateData?.referralInfo?.referralType == "Doctor"
-                    ? estimateData?.referralInfo?.referralName
+                    ? estimateData?.referralInfo?.referralName || "--"
                     : "Self"}
                 </div>
                 <div className="text-xs font-serif">
@@ -772,7 +783,7 @@ const EstimatePdf = ({
             </div>
           </div>
         </div>
-        <div className="border-t-2 border-gray-800 mt-4">
+        <div className="border-t-2 border-gray-800 mt-4 break-inside-avoid">
           <div className="font-semibold text-md text-gray-900 font-serif pt-4"></div>
           <div>
             <Markup

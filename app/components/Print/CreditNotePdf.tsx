@@ -138,11 +138,7 @@ const CreditNotePdf = ({
   
     const PrintFun = () => {
       if(router.query.authToken){
-        let printContents : any= document.getElementById("data")?.innerHTML;
-      let originalContents = document.body.innerHTML;
-      document.body.innerHTML = printContents;
       window.print();
-      document.body.innerHTML = originalContents;
       }
     }
 
@@ -325,6 +321,17 @@ const underscoreWordBreak = (e : any) => {
   return item
   }
 
+  const beforePrint = () => {
+    let printContents : any= document.getElementById("data")?.innerHTML;
+      let originalContent = document.body.innerHTML;
+      document.body.innerHTML = printContents;
+      window.onafterprint = () =>{
+        document.body.innerHTML = originalContent;
+      }
+  }
+
+  window.onbeforeprint = beforePrint;
+
   return (
     <>
       <div 
@@ -455,7 +462,7 @@ const underscoreWordBreak = (e : any) => {
                 <div className="text-xs font-serif">
                   {" "}
                   {ordersData?.referralInfo?.referralType == "Doctor"
-                    ? ordersData?.referralInfo?.referralName
+                    ? ordersData?.referralInfo?.referralName || "--"
                     : "Self"}
                 </div>
                 <div className="text-xs font-serif">
@@ -779,7 +786,7 @@ const underscoreWordBreak = (e : any) => {
             ) : null}
           </div>
         </div>
-        <div className=" border-t-2 border-gray-800 mt-6">
+        <div className=" border-t-2 border-gray-800 mt-6 break-inside-avoid">
           <div className="font-semibold text-xs text-gray-900 font-serif">
             {" "}
           </div>

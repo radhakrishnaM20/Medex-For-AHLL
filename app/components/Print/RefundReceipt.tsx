@@ -360,7 +360,7 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
                   <div className="text-xs  font-serif">
                     {" "}
                     {invoiceData?.referralInfo?.referralType == "Doctor"
-                      ? invoiceData?.referralInfo?.referralName
+                      ? invoiceData?.referralInfo?.referralName || "--"
                       : "Self"}
                   </div>
                   
@@ -537,13 +537,6 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
           <div className="font-semibold text-sm text-gray-900 font-serif pt-4">
             {" "}
           </div>
-          {/* <div>
-            {" "}
-            <Markup
-              className="text-[9px]"
-              content={footerContentPref?.preferenceInfo?.footer}
-            />
-          </div> */}
         </div>
       </div>
     </>
