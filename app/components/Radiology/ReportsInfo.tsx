@@ -256,7 +256,7 @@ function ReportsInfo({
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {radiologyData?.status}
                     </td>
-                    {radiologyData?.templateInfo ? (
+                    {radiologyData?.templateInfo?.templateName ? (
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
                         <button
                           onClick={editPreview}
@@ -271,7 +271,7 @@ function ReportsInfo({
                       </td>
                     )}
 
-                    {radiologyData?.templateInfo ? (
+                    {radiologyData?.templateInfo?.templateName ? (
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
                         <button
                           onClick={printAll}
@@ -282,7 +282,7 @@ function ReportsInfo({
                       </td>
                     ) : (
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        template not selected
+                        Template not selected
                       </td>
                     )}
                   </tr>
