@@ -2666,6 +2666,21 @@ const BillActionCenter = ({
     }
     console.log(ApiData, "value transfer api");
   };
+
+  const retailValueTransferItem=async()=>{
+    console.log(apiSchemaData,' api data to retail  value transfer')
+    const tempApiData={...apiSchemaData}
+    tempApiData.lineItems=tableItemData
+    tempApiData.status=MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
+    console.log(tempApiData,'api data passing to value transfer')
+    setApiData(tempApiData)
+    setApiSchemaData(tempApiData)
+    setRetialValueTransferModal(false)
+    await ordersService.createOrdersData(tempApiData).then(()=>{
+      setTitleDatavalue('Updated Successfully')
+      setOpen(true)
+    })
+  }
   const valueTransfer = () => {
     ApiData.status = MedexOrderStatus?.CANCELLED;
     console.log(ApiData, "value transfer status");
@@ -2847,6 +2862,7 @@ const BillActionCenter = ({
         show={retialValueTransferModal}
         apiData={apiSchemaData}
         setApiSchemaData={setApiSchemaData}
+        retailValueTransferItem={retailValueTransferItem}
       >
         <div className="bg-background shadow overflow-scroll overflow-x-hidden sm:rounded-lg">
           <div className="px-4 py-4">
@@ -2884,7 +2900,7 @@ const BillActionCenter = ({
                     ? "bg-pendingStatus text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                     : ApiData?.status === MedexOrderStatus?.CLOSED
                     ? "bg-closedStatus text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                    : ApiData?.status === MedexOrderStatus?.CANCELLED
+                    : ApiData?.status === MedexOrderStatus?.CANCELLED 
                     ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
                     : ApiData?.status ===
                       MedexOrderStatus?.CANCELLATION_IN_PROGRESS
@@ -2892,6 +2908,8 @@ const BillActionCenter = ({
                     : ApiData?.status ===
                       MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING
                     ? "bg-valueTransferStatus text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                    : ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER 
+                    ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
                     : "bg-valueTransferStatus text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                 }
               >

@@ -265,6 +265,9 @@ const RetailBill = () => {
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
         apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
+        if(medexOrder?.valueTransferOrderId){
+          apiSchemaData.valueTransferOrderId=medexOrder.valueTransferOrderId
+        }
 
         setTableItemData(() => medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
@@ -1444,15 +1447,18 @@ const RetailBill = () => {
 
     }
     else {
+      console.log('coming in order create for checkout')
+      console.log(partialAmount,paymentOrderCreate,'payment for checkout details')
       apiSchemaData.lineItems = tableItemData;
-
+      let checkoutAmount=Math.round(apiSchemaData?.customerToPay * 100)
+      if(apiSchemaData.valueTransferOrderId){
+        checkoutAmount=(Math.round(apiSchemaData?.customerToPay)-apiSchemaData.amountPaid)*100
+      }
+      console.log(checkoutAmount,' checkout amount in func')
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let checkout = paymentOrderCreate;
         if (!apiSchemaData?.checkoutId) {
-          paymentOrderCreate.checkoutAmount =
-            partialAmount > 0
-              ? Math.round(apiSchemaData?.customerToPay * 100)
-              : Math.round(apiSchemaData?.customerToPay) * 100;
+          paymentOrderCreate.checkoutAmount =checkoutAmount
 
           checkoutService
             .paymentCheckoutCreate(paymentOrderCreate)

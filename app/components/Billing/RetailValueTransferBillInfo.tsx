@@ -119,7 +119,7 @@ if(modifiedTableItemData?.length>=itemsAllowedForValueTransfer){
     );
     const skuItem = getSku?.data?.ratecardSku;
 
-    console.log(skuItem,getSku?.data,'sku item after selecting item')
+    console.log(skuItem,'sku item after selecting item')
 
     const valueTransferTableData: any = [...modifiedTableItemData];
 
@@ -128,6 +128,62 @@ if(modifiedTableItemData?.length>=itemsAllowedForValueTransfer){
         discountType: DiscountType.PERCENTAGE,
         discount: skuItem?.sku?.discountPercent?skuItem?.sku?.discountPercent:0,
       };
+
+let inclusions=[]
+      for (let j = 0; j < skuItem?.sku?.inclusions?.length; j++) {
+        let objInclusionsSchema:any = {};
+        console.log(skuItem?.sku?.inclusions?.[j],'skuItem?.sku?.inclusions?.[j]')
+        objInclusionsSchema.itemId = skuItem?.sku?.inclusions?.[j]?.skuId;
+        objInclusionsSchema.itemName = skuItem?.sku?.inclusions?.[j]?.skuName;
+        objInclusionsSchema.itemCode = skuItem?.sku?.inclusions?.[j]?.skuCode;
+        objInclusionsSchema.isCombinedTest = skuItem?.sku?.inclusions?.[j]?.isCombinedTest;
+        objInclusionsSchema.isConsentRequired = skuItem?.sku?.inclusions?.[j]?.isConsentRequired;
+
+        objInclusionsSchema.itemDescription =
+          skuItem?.sku?.inclusions?.[j]?.skuDescription;
+        objInclusionsSchema.itemType = skuItem?.sku?.inclusions?.[j]?.skuType;
+        objInclusionsSchema.status = LineItemStatus.CREATED;
+        (objInclusionsSchema.cancelRequestRaised = false),
+          (objInclusionsSchema.statusLog = []);
+        objInclusionsSchema.unitPrice = skuItem?.sku?.inclusions?.[j]?.skuPrice;
+        objInclusionsSchema.quantity = skuItem?.sku?.inclusions?.[j]?.quantity
+          ? skuItem?.sku?.inclusions?.[j]?.quantity
+          : 1;
+        objInclusionsSchema.price = skuItem?.sku?.inclusions?.[j]?.skuPrice * 1;
+        objInclusionsSchema.group = {
+          groupId: skuItem?.sku?.inclusions?.[j]?.skuGroup?.skuGroupId,
+          groupName: skuItem?.sku?.inclusions?.[j]?.skuGroup?.skuGroupName,
+        };
+        objInclusionsSchema.subGroup = {
+          subGroupId: skuItem?.sku?.inclusions?.[j]?.skuSubGroup?.skuSubGroupId,
+          subGroupName:
+            skuItem?.sku?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
+        };
+
+
+        objInclusionsSchema.taxGroupInfo = skuItem?.sku?.inclusions?.[j]
+          .taxGroup
+          ? skuItem?.sku?.inclusions?.[j].taxGroup
+          : "";
+        objInclusionsSchema.serviceType =  skuItem?.sku?.inclusions?.[j]?.serviceType,
+          (objInclusionsSchema.sampleTypeInfo = {
+            sampleTypeId: skuItem?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeId,
+            sampleTypeName: skuItem?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeName,
+          }),
+          (objInclusionsSchema.departmentInfo = {
+            departmentId: skuItem?.sku?.inclusions?.[j]?.departmentInfo?.departmentId,
+            departmentName:  skuItem?.sku?.inclusions?.[j]?.departmentInfo?.departmentName,
+          }),
+          (objInclusionsSchema.taxGroupInfo = skuItem?.sku?.inclusions?.[j]
+            .taxGroup
+            ? skuItem?.sku?.inclusions?.[j].taxGroup
+            : "");
+
+        inclusions.push(objInclusionsSchema);
+      }
+
+      console.log('inclusions created')
+      console.log(inclusions.length,inclusions,'inclusions in value transfer')
 
     let lineItemsSchema = {
       rateCardInfo: {
@@ -142,7 +198,7 @@ if(modifiedTableItemData?.length>=itemsAllowedForValueTransfer){
       serviceType: skuItem?.sku?.serviceType,
       status: LineItemStatus.CREATED,
       cancelRequestRaised: false,
-      inclusions: skuItem?.sku?.inclusions,
+      inclusions: inclusions,
       parameters: skuItem?.sku?.parameters ? skuItem?.sku?.parameters : [],
       sampleTypeInfo: skuItem?.sku?.sampleTypeInfo
         ? skuItem?.sku?.sampleTypeInfo
@@ -199,6 +255,8 @@ if(modifiedTableItemData?.length>=itemsAllowedForValueTransfer){
       targetFacilityInfo: skuItem?.fulfillFacilityInfo,
       remarks: "",
     };
+
+
 
     let tempApiData = { ...apiData };
     console.log(lineItemsSchema, "line item schema for value transfer");
