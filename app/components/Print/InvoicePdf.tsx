@@ -525,7 +525,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                 </div>
                 {ordersData?.orderType ===
                 MedexOrderType.CORPORATE_AGREEMENT ? (
-                  <div className="text-xs break-words font-serif">
+                  <div className="text-xs break-words lowercase font-serif">
                     {ordersData?.employerInfo?.employerName
                       ? ordersData?.employerInfo?.employerName
                       : "--"}
@@ -533,7 +533,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                 ) : null}
                 {ordersData?.orderType ===
                 MedexOrderType.CORPORATE_AGREEMENT ? (
-                  <div className="text-xs break-words font-serif">
+                  <div className="text-xs break-words lowercase font-serif">
                     {ordersData?.lineItems?.[0]?.agreementInfo?.aggrementName
                       ? ordersData?.lineItems?.[0]?.agreementInfo?.aggrementName
                       : "--"}
@@ -1188,7 +1188,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         Patient Due
                       </div>
                     ) : null}
-                    {creditNote ? (
+                    {creditNote?.length ? (
                       <div className="text-xs text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                         Credited Amount
                       </div>
@@ -1217,7 +1217,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         :
                       </div>
                     ) : null}
-                    {creditNote ? (
+                    {creditNote?.length ? (
                       <div className="text-xs font-serif  text-gray-800 font-serif">
                         :
                       </div>
@@ -1284,7 +1284,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                               ".00" || "0.00"}
                       </div>
                     ) : null}
-                    {creditNote ? (
+                    {creditNote?.length ? (
                       <div className="text-xs text-right font-serif text-gray-600 ml-4">
                         {isFloat(totalCreditAmt)
                           ? totalCreditAmt.toFixed(2)
