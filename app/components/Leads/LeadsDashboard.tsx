@@ -644,7 +644,7 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false)
                 Filter By Customer
               </label>
               <input
-                placeholder="UHID/Bill No/Visit Id/Mobile No/Patient Name"
+                placeholder="UHID/Mobile No/Patient Name"
                 value={patientName}
                 className="max-w-sm w-80 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                 onChange={(e) => filterOrderByName(e.target.value)}
