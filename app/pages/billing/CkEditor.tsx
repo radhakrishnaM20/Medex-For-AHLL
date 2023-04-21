@@ -206,7 +206,7 @@ export default function ckEditor() {
     }
   };
 
-  // console.log("deptlist55", departmentsList)
+  console.log("deptlist55", departmentsList)
 
   console.log("facilitylisttttt", facilityList);
 

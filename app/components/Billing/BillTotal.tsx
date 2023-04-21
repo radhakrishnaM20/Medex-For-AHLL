@@ -1036,7 +1036,7 @@ const BillTotal = ({
      }
     }
     localTotalRefundableAmount=refundableAmount
-    setTotalRefundableAmount(refundableAmount)
+    setTotalRefundableAmount(cancelRequestedAmount)//refundableAmount
     console.log(Math.round(refundableAmount),cancelRequestedAmount,'refundableAmount in function of function')
   }
 
