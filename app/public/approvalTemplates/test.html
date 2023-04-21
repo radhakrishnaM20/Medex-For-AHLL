@@ -1,8 +1,14 @@
 <!DOCTYPE html>
 <html>
+<script src='https://cdn.jsdelivr.net/npm/handlebars@4.7.7/dist/handlebars.min.js'></script>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'>
 
 <head>
     <style>
+        .fontSize {
+            font-size: 11px;
+        }
+
         .grid-container {
             display: grid;
             row-gap: 2px;
@@ -62,143 +68,154 @@
 
 <body>
     <div>
-        <h1 class="center">Bill of Supply and Tax Invoice</h1>
+        <h2 class="center">Bill of Supply and Tax Invoice</h2>
     </div>
 
-    <div class="grid-container2 ; p1">
-        <div class="grid-item">
-            <div class="grid-container2 ; p1; leftAlign">
-                <div class="grid-item"><b> Name </b></div>
-                <div class="grid-item">:{{patientName}}</div>
-                <div class="grid-item"><b>Age/Gender</b></div>
-                <div class="grid-item">:{{age}}{{gender}}</div>
-                <div class="grid-item"><b>Contact No.</b></div>
-                <div class="grid-item">:{{mobileNumber}}</div>
-                <div class="grid-item"><b>Address</b></div>
-                <div class="grid-item">: {{address}}</div>
-                <div class="grid-item"><b>UHID</b></div>
-                <div class="grid-item">: {{uhid}}</div>
+    <div class="fontSize">
+        <div class="grid-container2 ; p1">
+            <div class="grid-item">
+                <div class="grid-container2 ; p1; leftAlign">
+                    <div class="grid-item"><b> Name </b></div>
+                    <div class="grid-item">:{{patientName}}</div>
+                    <div class="grid-item"><b>Age/Gender</b></div>
+                    <div class="grid-item">:{{age}}{{gender}}</div>
+                    <div class="grid-item"><b>Contact No.</b></div>
+                    <div class="grid-item">:{{mobileNumber}}</div>
+                    <div class="grid-item"><b>Address</b></div>
+                    <div class="grid-item">: {{address}}</div>
+                    <div class="grid-item"><b>UHID</b></div>
+                    <div class="grid-item">: {{uhid}}</div>
+                </div>
+            </div>
+            <div class="grid-item">
+                <div class="grid-container2 ; p1; rightAlign">
+                    <div class="grid-item"><b>Bill No</b></div>
+                    <div class="grid-item">:{{billNo}}</div>
+
+                    <div class="grid-item"><b>Bill/Reg Date</b></div>
+                    <div class="grid-item">: {{billDate}}</div>
+
+                    <div class="grid-item"><b>Referred by</b></div>
+                    <div class="grid-item">: {{refferedBy}}</div>
+
+                    <div class="grid-item"><b>Center</b></div>
+                    <div class="grid-item">: {{center}}</div>
+
+                    <div class="grid-item"><b>Prescribed Doctor</b></div>
+                    <div class="grid-item">: {{prescribedDoctor}}</div>
+                    <div class="grid-item"><b></b></div>
+                    <div class="grid-item"></div>
+                    <div class="grid-item"><b>Emp No/Auth Code</b></div>
+                    <div class="grid-item">: {{empNo}}</div>
+                </div>
             </div>
         </div>
-        <div class="grid-item">
-            <div class="grid-container2 ; p1; rightAlign">
-                <div class="grid-item"><b>Bill No</b></div>
-                <div class="grid-item">:{{billNo}}</div>
+        <table style="width:100%">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Department</th>
+                    <th>Description of
+                        Service</th>
+                    <th>SAC
+                        Code</th>
+                    <th>Qty</th>
+                    <th>Rate</th>
+                    <th>Gross
+                        Value</th>
+                    <th>Discount </th>
+                    <th>Tax</th>
+                    <th>CGST
+                        Rate</th>
+                    <th>CGST
+                        Amt</th>
+                    <th>SGST/UTGST
+                        Rate</th>
+                    <th>SGST/UTGST
+                        Amt</th>
+                    <th>Net
+                        Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each lineItemInfo}}
+                <tr>
+                    <td>{{sno}}</td>
+                    <td>{{departmentName}}</td>
+                    <td>{{itemDescription}}</td>
+                    <td>{{sacCode}}</td>
+                    <td>{{quantity}}</td>
+                    <td>{{unitPrice}}</td>
+                    <td>{{grossValue}}</td>
+                    <td>{{discountInRupees}} </td>
+                    <td>{{taxAfterDiscount}}</td>
+                    <td>{{CGSTRate}}</td>
+                    <td>{{CGSTAmt}}</td>
+                    <td>{{SGST_UTGSTRate}}</td>
+                    <td>{{SGST_UTGSTAmt}}</td>
+                    <td>{{netValue}}</td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+        <div class="grid-container2 ; p1">
+            <div class="grid-item">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Payments</th>
+                            <th>Receipt No</th>
+                            <th>Mode</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
 
-                <div class="grid-item"><b>Bill/Reg Date</b></div>
-                <div class="grid-item">: {{billDate}}</div>
+                        {{#each payments}}
 
-                <div class="grid-item"><b>Referred by</b></div>
-                <div class="grid-item">: {{refferedBy}}</div>
+                        <tr>
+                            <td>{{paymentDate}}</td>
+                            <td>{{paymentDisplayId}}</td>
+                            <td>{{paymentMethod}}</td>
+                            <td>{{paymentAmount}}</td>
+                        </tr>
 
-                <div class="grid-item"><b>Center</b></div>
-                <div class="grid-item">: {{center}}</div>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+            <div class="grid-item">
+                <div class="grid-container2 ; p1; rightAlign">
+                    <div class="grid-item"><b>Bill Amount</b></div>
+                    <div class="grid-item">: {{billAmount}}</div>
+                    <div class="grid-item"><b>Total Discount</b></div>
+                    <div class="grid-item">: {{totalDiscount}}</div>
+                    <div class="grid-item"><b>Amount Paid</b></div>
+                    <div class="grid-item">: {{amountPaid}}</div>
+                    <div class="grid-item"><b>Patient Payment</b></div>
+                    <div class="grid-item">: {{patientPayment}}</div>
 
-                <div class="grid-item"><b>Prescribed Doctor</b></div>
-                <div class="grid-item">: {{prescribedDoctor}}</div>
-                <div class="grid-item"><b></b></div>
-                <div class="grid-item"></div>
-                <div class="grid-item"><b>Emp No/Auth Code</b></div>
-                <div class="grid-item">: {{empNo}}</div>
+                </div>
             </div>
         </div>
+        <div class="grid-container2 ; p1">
+            <div class="grid-item">
+                <div class="grid-container2 ; p1; leftAlign">
+                    <div class="grid-item"><b>Received With Thanks:</b></div>
+                    <div class="grid-item"> {{receivedAmt}}</div>
+                </div>
+            </div>
+            <div class="grid-item">
+                <div class="grid-container2 ; p1; rightAlign">
+                    <div class="grid-item"><b>Authorized Signature</b></div>
+                    <div class="grid-item"> {{authorisedSign}}</div>
+                </div>
+            </div>
+        </div>
+        <hr>
     </div>
-    <table style="width:100%">
-        <thead>
-            <tr>
-                <th>#</th>
-                <th>Department</th>
-                <th>Description of
-                    Service</th>
-                <th>SAC
-                    Code</th>
-                <th>Qty</th>
-                <th>Rate</th>
-                <th>Gross
-                    Value</th>
-                <th>Discount </th>
-                <th>Tax</th>
-                <th>CGST
-                    Rate</th>
-                <th>CGST
-                    Amt</th>
-                <th>SGST/UTGST
-                    Rate</th>
-                <th>SGST/UTGST
-                    Amt</th>
-                <th>Net
-                    Value</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <th>{{#}}</th>
-                <th>{{department}}</th>
-                <th>{{serviceDesc}}</th>
-                <th>{{sacCode}}</th>
-                <th>{{Qty}}</th>
-                <th>{{Rate}}</th>
-                <th>{{grossValue}}</th>
-                <th>{{discount}} </th>
-                <th>{{tax}}</th>
-                <th>{{CGSTRate}}</th>
-                <th>{{CGSTAmt}}</th>
-                <th>{{SGST/UTGSTRate}}</th>
-                <th>{{SGST/UTGSTAmt}}</th>
-                <th>{{netValue}}</th>
-            </tr>
-        </tbody>
-    </table>
-    <div class="grid-container2 ; p1">
-        <div class="grid-item">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Payments</th>
-                        <th>Receipt No</th>
-                        <th>Mode</th>
-                        <th>Amount</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <th>{{payments}}</th>
-                        <th>{{receiptNo}}</th>
-                        <th>{{mode}}</th>
-                        <th>{{amount}}</th>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        <div class="grid-item">
-            <div class="grid-container2 ; p1; rightAlign">
-                <div class="grid-item"><b>Bill Amount</b></div>
-                <div class="grid-item">: {{billAmount}}</div>
-                <div class="grid-item"><b>Total Discount</b></div>
-                <div class="grid-item">: {{totalDiscount}}</div>
-                <div class="grid-item"><b>Amount Paid</b></div>
-                <div class="grid-item">: {{amountPaid}}</div>
-                <div class="grid-item"><b>Patient Payment</b></div>
-                <div class="grid-item">: {{patientPayment}}</div>
 
-            </div>
-        </div>
-    </div>
-    <div class="grid-container2 ; p1">
-        <div class="grid-item">
-            <div class="grid-container2 ; p1; leftAlign">
-                <div class="grid-item"><b>Received With Thanks:</b></div>
-                <div class="grid-item"> {{Eight thousand Six hundred and Sixty Five only}}</div>
-            </div>
-        </div>
-        <div class="grid-item">
-            <div class="grid-container2 ; p1; rightAlign">
-                <div class="grid-item"><b>Authorized Signature</b></div>
-                <div class="grid-item"> {{(Kondapur FDE)}}</div>
-            </div>
-        </div>
-    </div>
-    <hr>
+
 
 </body>
 
