@@ -415,7 +415,7 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
             
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
               <label className="block text-gray-700 text-sm font-bold mb-2 pl-5">
-               Filter By
+              Filter By Customer
               </label>
               <Combobox>
                 <Combobox.Input
@@ -426,7 +426,7 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
                 />
               </Combobox>
             </div>
-            
+
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
                 <button
                   onClick={clearFilter}
