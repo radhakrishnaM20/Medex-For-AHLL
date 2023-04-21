@@ -1073,8 +1073,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
           </div> */}
                 {/* {footerContentPref?.preferenceInfo?.footer} */}
                 <Markup
-                  className="px-4 text-[9px] "
-                  content={footerContentPref?.preferenceInfo?.footer}
+                  className = "px-4 text-[9px]"
+                  content = {footerContentPref?.preferenceInfo?.footer}
                 />
               </div>
             </div>
