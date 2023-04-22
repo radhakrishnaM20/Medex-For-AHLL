@@ -198,6 +198,10 @@ const CorporateBill = () => {
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
+        if(medexOrder?.valueTransferOrderId){
+          apiSchemaData.valueTransferOrderId=medexOrder?.valueTransferOrderId
+          apiSchemaData.previousOrderPaidAmount=medexOrder?.previousOrderPaidAmount
+        }
 
         setSelectedAgreement(selectedAgreement=> medexOrder?.agreementInfo)
         setBillInstructions(billInstructions=> medexOrder?.supportedDocuments)

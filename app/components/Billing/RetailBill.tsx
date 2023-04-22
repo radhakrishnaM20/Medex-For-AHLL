@@ -266,7 +266,8 @@ const RetailBill = () => {
         apiSchemaFormat.orderType = medexOrder?.orderType;
         apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
         if(medexOrder?.valueTransferOrderId){
-          apiSchemaData.valueTransferOrderId=medexOrder.valueTransferOrderId
+          apiSchemaData.valueTransferOrderId=medexOrder?.valueTransferOrderId
+          apiSchemaData.previousOrderPaidAmount=medexOrder?.previousOrderPaidAmount
         }
 
         setTableItemData(() => medexOrder?.lineItems);
@@ -1450,10 +1451,11 @@ const RetailBill = () => {
       console.log('coming in order create for checkout')
       console.log(partialAmount,paymentOrderCreate,'payment for checkout details')
       apiSchemaData.lineItems = tableItemData;
+     
       let checkoutAmount=Math.round(apiSchemaData?.customerToPay * 100)
       
       if(apiSchemaData.valueTransferOrderId){
-        checkoutAmount=(Math.round(apiSchemaData?.customerToPay)-apiSchemaData.amountPaid)*100
+        checkoutAmount=(Math.round(apiSchemaData?.customerToPay)-apiSchemaData?.previousOrderPaidAmount)*100
       }
       paymentOrderCreate.checkoutAmount =checkoutAmount
       console.log(checkoutAmount,paymentOrderCreate,apiSchemaData?.checkoutId,' checkout amount in func')
