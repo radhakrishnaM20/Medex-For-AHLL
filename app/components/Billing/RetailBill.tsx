@@ -512,6 +512,8 @@ const RetailBill = () => {
         
       }
       if (queryId) {
+        // let tempApiSchemaData={...ordersSchema}
+        // setApiSchemaData(tempApiSchemaData)
         const medexOrder = await ordersService.getPDetailsByVisit(
           queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -688,6 +690,15 @@ const RetailBill = () => {
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status = MedexOrderStatus?.NEW //"New Visit"; //MedexOrderStatus.OPEN;
+        apiSchemaFormat.valueTransferInfo={
+          lineItems: []  ,
+          rejectInfo: {
+            rejectedAt: 0,
+           rejectedBy: "",
+            rejectedReason: "",
+            description: "",
+          },   
+        }
         setApiSchemaData(() => apiSchemaFormat);
 
         setGetDiscountStatus(
@@ -2782,6 +2793,7 @@ console.log(apiSchemaData,"api data in retial")
           </div>
           <visitDetails />
                 {console.log(tableItemData,'table item data')}
+                {console.log(apiSchemaData?.valueTransferInfo,'api data above item list')}
           <ItemsList
             ApiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}

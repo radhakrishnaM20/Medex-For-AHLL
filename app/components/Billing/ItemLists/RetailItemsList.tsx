@@ -1131,6 +1131,7 @@ const RetailItemsList = ({
           </div>
         </div>
       </div>
+      {console.log(ApiData?.valueTransferInfo.lineItems,'ApiData?.valueTransferInfo.lineItems?.length')}
       {ApiData?.valueTransferInfo.lineItems?.length ? 
       <ValueTransferRequestedTable 
         ApiData={ApiData}
