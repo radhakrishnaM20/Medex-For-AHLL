@@ -2480,6 +2480,7 @@ const RetailBill = () => {
 
   const orderData = async (objOrderId) => {
     const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
+    console.log(data?.data?.fullfillmentData,'data?.data?.fullfillmentData')
     setFulfillmentData(data?.data?.fullfillmentData);
   };
 
@@ -2859,7 +2860,7 @@ console.log(apiSchemaData,"api data in retial")
           />
           {apiSchemaData?.status === MedexOrderStatus.NEW ||
             apiSchemaData.status === MedexOrderStatus.OPEN ||
-            apiSchemaData?.status === MedexOrderStatus.PENDING ? null : (
+            (apiSchemaData?.status === MedexOrderStatus.PENDING && apiSchemaData?.isComingFromValueTransfer)? null : (
             <TableList
               fulfillmentData={fulfillmentData}
               orderData={orderData}

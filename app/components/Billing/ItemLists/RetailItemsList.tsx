@@ -600,6 +600,7 @@ const RetailItemsList = ({
                         ACTIONS
                       </th>
                     )}
+                    {ApiData?.status===MedexOrderStatus.CLOSED ? 
                      <th
                         colSpan={1}
                         scope="col"
@@ -607,6 +608,8 @@ const RetailItemsList = ({
                       >
                         Value Transfer
                       </th>
+:null                    
+                  }
                     <th></th>
                   </tr>
                 </thead>
