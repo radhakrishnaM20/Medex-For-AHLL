@@ -15,29 +15,23 @@ import { Combobox, Dialog, Transition } from "@headlessui/react";
 const { RangePicker } = DatePicker;
 import Pagination from "../Billing/Pagination";
 import Fuse from "fuse.js";
-import { addDays } from "date-fns";
+import { addDays, isToday } from "date-fns";
 import "antd/dist/antd.css";
 
 
 function DepositDashboard() {
   const DEFAULT_DATE_RANGE: any = [
-    moment().subtract(6, "d").startOf("day"),
+    moment().startOf("day"),
     moment().endOf("day"),
   ];
-  const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
-  });
   const [depositeFilter, setDepositeFilter] = useState('')
   const [depositStatus, setDepositStatus] = useState('')
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedDateRanges, setSelectedDateRanges] =
-    useState<any>(DEFAULT_DATE_RANGE);
+
   const [allDataFromStatus, setAllDataFromStatus] = useState([]);
   const [getDataFromDates, setGetDataFromDates] = useState([]);
   const [storeAllData, setStoreAllData] = useState([]);
 const [statusByNameEnable, setStatusByNameEnable] = useState(false);
-  const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [getOrders, setGetOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [patientName, setPatientName] = useState("");
@@ -45,6 +39,14 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
   const [filterOrdersByStatus, setFilterOrderyByStatus] = useState([])
   const postPerPage = 10;
+  const [dateFilters, setDateFilters] = useState<any>({
+    from: DEFAULT_DATE_RANGE[0].unix(),
+    to: DEFAULT_DATE_RANGE[1].unix(),
+  });
+  const [selectedDateRanges, setSelectedDateRanges] =
+    useState<any>(DEFAULT_DATE_RANGE);
+  const [openCalendar, setOpenCalendar] = useState<boolean>(false);
+
   const [state, setState] = useState([
     {
       startDate: new Date(),
@@ -198,6 +200,8 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
     // setOrderDataByFilter(getOrders);
     setDepositeFilter("")
     setPatientName("");
+    setDateFilters(null);
+    setSelectedDateRanges(null)
     setDateFilters(
       {
         from: DEFAULT_DATE_RANGE[0].unix(),
@@ -205,7 +209,7 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
       }
     )
     setSelectedDateRanges(
-      DEFAULT_DATE_RANGE
+      isToday
     );
   };
 
@@ -349,10 +353,10 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
                     );
                   }}
                 /> */}
-                  <RangePicker
+                 <RangePicker
                 className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                 ranges={{
-                  Today: [moment().startOf("day"), moment().endOf("day")],
+                  Today: [moment().startOf("day"), moment().endOf("day").subtract(1,"day")],
                   "Last Week": [
                     moment().subtract(6, "d").startOf("day"),
                     moment().endOf("day"),
@@ -364,7 +368,7 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
                 }}
                 open={openCalendar}
                 onChange={onDateChange}
-                
+                disabledDate={(current) => current.isAfter(moment().subtract(1, "day"))}
                 onOpenChange={(value: boolean) => {
                   console.log({ value });
                   value && setOpenCalendar(true);
