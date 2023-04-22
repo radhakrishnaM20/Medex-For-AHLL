@@ -35,7 +35,7 @@ class Constants {
 const Mainbody = () => {
   // Default date range - Last week
   const DEFAULT_DATE_RANGE: any = [
-    moment().subtract(6, "d").startOf("day"),
+    moment().startOf("day"),
     moment().endOf("day"),
   ];
   const [open, setOpen] = useState<boolean>(false);
@@ -56,6 +56,7 @@ const Mainbody = () => {
     "in progress": 0,
     fulfilled: 0,
   });
+const [serachResultArray,setSearchResultArray]=useState<any>([])
 
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
@@ -80,7 +81,7 @@ const Mainbody = () => {
   const count = useRef(1);
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
-  let currentPostInPage = storeAllData.slice(
+  let currentPostInPage = fulfillments.slice(
     indexOfFirstPost,
     indexOfLastPost
   );
@@ -116,13 +117,32 @@ const Mainbody = () => {
     setShow(true);
   };
 
-  const addStatusFilter = (e: any) => {
-    let status = e.target.value;
+  const addStatusFilter = (status: any) => {
+    console.log("aaaaaa",status)
+
+    // setStatus(e.target.value)
+    // if (status != Status.DEFAULT) {
+    //   setStatusFilter(status); 
+    // } else {
+    //   setStatusFilter(null);
+    // }
     setStatus(status)
-    if (status != Status.DEFAULT) {
-      setStatusFilter(status);
-    } else {
-      setStatusFilter(null);
+    if (status == 'Select All') {
+    
+      setOrderDataByFilter(fulfillments)
+      setSearchResultArray(fulfillments)
+    }
+    let tempOrdersArray = fulfillments
+    if (uhid.length) {
+      tempOrdersArray = fulfillments
+      console.log("tempOrdersArray",tempOrdersArray)
+    }
+    // setStatus(e.target.value)
+    let tempData = fulfillments?.filter((order: any) => order.status == status)
+
+    setOrderDataByFilter(tempData)
+    if(tempData){
+      setSearchResultArray(tempData)
     }
     setStatusByNameEnable(true)
   };
@@ -208,10 +228,13 @@ const Mainbody = () => {
           "Fullfillments status counts response",
           statusCountsReponse
         );
-        setFulfillments(fulfillmentsReponse?.data?.fulfillments ?? []);
-        setAllDataFromStatus(fulfillmentsReponse?.data?.fulfillments ?? [])
+        setFulfillments(fulfillmentsReponse?.data?.fulfillments);
+        
+        setAllDataFromStatus(fulfillmentsReponse?.data?.fulfillments)
         setTotalFulfillments(fulfillmentsReponse?.data?.totalDocs);
         setStatusCounts(statusCountsReponse?.data?.statusCounts);
+        setOrderDataByFilter(fulfillmentsReponse?.data?.fulfillments)
+        setSearchResultArray(fulfillmentsReponse?.data?.fulfillments)
         setStoreAllData(fulfillmentsReponse?.data?.fulfillments)
         console.log("status counts", statusCounts);
       })
@@ -310,19 +333,49 @@ const Mainbody = () => {
 
 
 
-  const searchByUHIDHandler = (e: any) => {
-    const searchValue = e.target.value;
-    console.log("e.target.value", e.target.value)
-    setUhid(searchValue);
-    const filteredData: any = fulfillments.filter((ele: any) => {
+  // const searchByUHIDHandler = (e: any) => {
+  //   setUhid(e.target.value);
+  //   console.log("e.target.value", e.target.value)
 
-      return ele?.fulfillmentDisplayId == searchValue || ele?.customerInfo?.fullName == searchValue
-        || ele?.customerInfo?.appUserDisplayId == searchValue || ele?.fulfillmentDisplayId == searchValue
-         || ele?.orderInfo?.orderDisplayId == searchValue
-    })
-    setStoreAllData(filteredData)
-    console.log("filteredData", filteredData)
+  //   const filteredData: any = fulfillments.filter((ele: any) => {
+
+  //     return ele?.fulfillmentDisplayId == e.target.value || ele?.customerInfo?.fullName == e.target.value
+  //       || ele?.customerInfo?.appUserDisplayId == e.target.value || ele?.fulfillmentDisplayId == e.target.value
+  //        || ele?.orderInfo?.orderDisplayId == e.target.value
+  //   })
+  //   setStoreAllData(filteredData)
+  //   console.log("filteredData", filteredData)
+  // };
+  console.log(orderDataByFilter,'temp array for search')
+
+  const filterOrderByName = (e: any) => {
+    setUhid(e.target.value);
+    console.log(e.target.value, 'searching deposits')
+    console.log(orderDataByFilter,'temp array for search')
+    let tempOrdersArray = orderDataByFilter
+
+    const filterSearchKeys = [
+      "customerInfo.fullName",
+      "customerInfo.phone",
+      "customerInfo.email",
+      "customerInfo.appUserDisplayId",
+      "orderInfo.orderDisplayId",
+      "fulfillmentDisplayId"
+    ];
+    const usingFuse = new Fuse(tempOrdersArray, {
+      useExtendedSearch: true,
+      keys: filterSearchKeys,
+    });
+
+    let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
+
+    console.log(result, 'result from fuse')
+
+    setOrderDataByFilter(
+      result.length ? result : serachResultArray.length ? serachResultArray : null
+    );
   };
+
 
   const clearFilter = () => {
     setStatusFilter(null)
@@ -363,7 +416,7 @@ const Mainbody = () => {
                 ],
               }}
               open={openCalendar}
-              disabledDate={(current) => current.isAfter(moment().subtract(1,"day"))}
+              disabledDate={(current) => current.isAfter(moment().subtract(1, "day"))}
               onChange={onDateChange}
               onOpenChange={(value: boolean) => {
                 console.log({ value });
@@ -399,7 +452,7 @@ const Mainbody = () => {
               Filter By Status
             </label>
             <select
-              onChange={addStatusFilter}
+              onChange={(e)=>addStatusFilter(e.target.value)}
               className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               value={status}
             >
@@ -411,17 +464,17 @@ const Mainbody = () => {
               <option value={Status.CANCELLED}>Cancelled</option>
             </select>
           </div>
-         
-         
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+
+
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-            Filter By Customer
+              Filter By Customer
             </label>
             <input
               placeholder="Name/UHID/FulfillmentID/OrderID"
               value={uhid}
               className="max-w-sm w-60 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              onChange={(e: any) => searchByUHIDHandler(e)}
+              onChange={(e: any) => filterOrderByName(e)}
               type="text"
             />
           </div>
@@ -561,7 +614,7 @@ const Mainbody = () => {
        setDisableNext={setDisableNext}
       /> */}
       <>
-      {/* {loading && <Loader />} */}
+        {/* {loading && <Loader />} */}
         <div className="flex flex-col overflow-y-scroll">
           <div className="lg:h-[38rem]">
             <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll">
@@ -634,11 +687,11 @@ const Mainbody = () => {
                 {
 
 
-                  storeAllData?.map((item: any, index: number) => (
+orderDataByFilter?.map((item: any, index: number) => (
                     <tr key={index}>
                       {console.log(item, 'fulfillments or order')}
                       <td className="px-6 py-2 whitespace-nowrap text-left text-sm text-gray-500">
-                      {index + (count.current - 1) * Constants.ITEMS_PER_PAGE + 1} 
+                        {index + (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
                       </td>
                       <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
                         {item?.fulfillmentDisplayId}

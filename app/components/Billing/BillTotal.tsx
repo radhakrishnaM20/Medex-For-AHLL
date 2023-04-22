@@ -1185,12 +1185,14 @@ const BillTotal = ({
 
           <div className="px-4 py-5 sm:p-6">
             <dt className="text-base font-normal text-gray-900">Amount Paid</dt>
-            <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+            <dd >
+            {/* className="mt-1 flex justify-between items-baseline md:block lg:flex" */}
               <div className="flex items-baseline text-2xl font-semibold">
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
                 {totalPaidAmount}
+               
               </div>
               <div className="ml-6">
 
@@ -1202,14 +1204,15 @@ const BillTotal = ({
                     View Transactions
                   </div>
                 ) : null}
-                {(apiSchemaData?.status === MedexOrderStatus?.PENDING ||apiSchemaData?.status === MedexOrderStatus?.CLOSED ||apiSchemaData?.status === MedexOrderStatus?.OPEN) && (apiSchemaData?.checkoutId) ? (
+                 {(apiSchemaData?.status === MedexOrderStatus?.PENDING ||apiSchemaData?.status === MedexOrderStatus?.CLOSED ||apiSchemaData?.status === MedexOrderStatus?.OPEN) && (apiSchemaData?.checkoutId) ? (
                   <div
                     onClick={() => getCheckoutTransactionsByCheckoutId()}
                     className="underline cursor-pointer inline-flex items-baseline sm:mr-4 rounded-full text-sm font-medium md:mt-2 lg:mt-0"
                   >
-                    Get Missed Transactions
+                  <p  className="text-red-800">Get Missed Transactions</p>  
                   </div>
                 ) : null}
+               
                 {apiSchemaData.status === MedexOrderStatus.CLOSED &&
                   apiSchemaData?.orderType === MedexOrderType.RETAIL &&
                   (apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.approved && apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.pending) && apiSchemaData?.totalPaidAmount > 0 ? (
