@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 //@ts-nocheck
 import React from "react";
-import Router from "next/router"; 
+import Router from "next/router";
 import { useEffect, useState } from "react";
 import Pagination from "../Billing/Pagination";
 import { useAppSelector } from "../../redux/hooks";
@@ -116,19 +116,19 @@ function RateCardApprovalDashboard() {
       dateFilters?.from,
       dateFilters?.to
     );
-    console.log(orderData,' order data for rate cards')
+    console.log(orderData, ' order data for rate cards')
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
-    setOrderDataByFilter(orderData?.data?.orders);
-    setDisplayOrderDetails(orderData?.data?.orders);
-    totalOrderscount = orderData?.data?.orders?.length;
-    setGetDataFromDates(orderData?.data?.orders);
-    setStoreAllData(orderData?.data?.orders);
-    setAllDataFromStatus(orderData?.data?.orders);
+    setOrderDataByFilter(orderData?.data?.approvalList);
+    setDisplayOrderDetails(orderData?.data?.approvalList);
+    totalOrderscount = orderData?.data?.approvalList?.length;
+    setGetDataFromDates(orderData?.data?.approvalList);
+    setStoreAllData(orderData?.data?.approvalList);
+    setAllDataFromStatus(orderData?.data?.approvalList);
 
-    let tempOrderData = orderData?.data?.orders;
+    let tempOrderData = orderData?.data?.approvalList;
 
     if (patientName.length) {
-      const usingFuse = new Fuse(orderData?.data?.orders, {
+      const usingFuse = new Fuse(orderData?.data?.approvalList, {
         useExtendedSearch: true,
         keys: [
           "customerInfo.fullName",
@@ -292,7 +292,13 @@ function RateCardApprovalDashboard() {
   };
 
   console.log(allDataFromStatus, orderDataByFilter, "allDataFromStatus");
-
+  const approveHandler = async (event: any) => {
+    console.log(event?.rateCardId, "SingleRate Card Data")
+    Router.push({
+      pathname: "/rateCardApprovalDashBoard/dashBoard",
+      query: `sourceId=${event?.rateCardId}`
+    });
+  }
   //================================filtering order by name/number/email ===============================
   const filterOrderByName = (e: any) => {
     setPatientName(e);
@@ -346,7 +352,7 @@ function RateCardApprovalDashboard() {
   };
 
   const routeHandler = (contest) => {
-   
+
     if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
       Router.push({
         pathname: "../billing/corporatebill",
@@ -404,14 +410,13 @@ function RateCardApprovalDashboard() {
     setOpenCalendar(false);
   };
 
-  const showTrackApprovalsSlider = async (event: any) => {
-    const getApprovalsList = await ordersService
-      .getApprovalLog(event?.orderId)
-      .then((res) => {
-        setApprovalListOrders(res?.data?.approvalList?.changeLog);
-      });
-    setShowApprovalsSlider(true);
-  };
+  // const showTrackApprovalsSlider = async (event: any) => {
+  //   const getApprovalsList = await rateCardApprovalService.getApprovlRateCardsList(event?.orderId)
+  //     .then((res) => {
+  //       setApprovalListOrders(res?.data?.approvalList?.changeLog);
+  //     });
+  //   setShowApprovalsSlider(true);
+  // };
 
   return (
     <>
@@ -485,19 +490,19 @@ function RateCardApprovalDashboard() {
                   Cancellation In Progress
                 </option>
                 <option value={MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS}>EMI Approval</option>
- 
+
                 <option value={MedexOrderStatus.DISCOUNT_PENDING}>
                   Discount In Progress
                 </option>
                 <option value={MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING}>
                   Value Transfer In Progress
                 </option>
-  
+
                 <option value={MedexOrderStatus.CANCELLED}>Cancelled</option>
                 <option value={MedexOrderStatus.CLOSED}>Closed</option>
               </select>
             </div>
-            
+
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
               <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                 Filter By Customer
@@ -541,7 +546,75 @@ function RateCardApprovalDashboard() {
             ""
           )}
         </div>
-        <div className="-my-2 pb-12">
+
+
+        <div className="px-4 sm:px-6 lg:px-8">
+          <div className="sm:flex sm:items-center my-5">
+            <div className="sm:flex-auto">
+              <h1 className="text-xl font-bold leading-6 text-gray-600">Rate Card Approval DashBoard</h1>
+            </div>
+          </div>
+        </div>
+        <div className="mt-8">
+          <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+            <div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+              <div className="overflow-y-auto shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg">
+                <table className="min-w-full divide-y divide-gray-300">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+                        S.No
+                      </th>
+                      <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+                        RateCard Name
+                      </th>
+                      <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                        EffectiveFrom
+                      </th>
+                      <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                        EffectiveTo
+                      </th>
+                      <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                        Active
+                      </th>
+                      <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200 bg-white">
+                    {currentPostInPage?.length && currentPostInPage ? currentPostInPage.map((context: any, idx: number) => (
+                      <tr key={idx}>
+                        <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                          {idx + 1}
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.rateCardName}</td>
+                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.effectiveFrom}</td>
+                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.effectiveTo}</td>
+                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.isActive}</td>
+                        <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                          <div className="flex justify-content-center align-items-center">
+                            <button className="text-gray-600 mr-4  px-4  " onClick={(e) => approveHandler(context)} >
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" className="w-6 h-6">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                              </svg>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    )) : <>
+                      <div className=' flex justify-content-center'>
+                        <p className='text-center'>No Data Found</p>
+                      </div>
+                    </>}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        {/* <div className="-my-2 pb-12">
           <div className="py-2 align-middle">
             <div className="border-b border-gray-200 sm:rounded-lg shadow-lg">
               <div className="h-[24rem] overflow-x-scroll">
@@ -619,6 +692,7 @@ function RateCardApprovalDashboard() {
                       </th>
                     </tr>
                   </thead>
+
 
                   {/* <tbody className="bg-onPrimary divide-y divide-gray-200">
                     {loading && (
@@ -861,11 +935,11 @@ function RateCardApprovalDashboard() {
                         ))
                       : null}
                   </tbody> */}
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
+        {/* </table> */}
+        {/* </div> */}
+        {/* </div> */}
+        {/* </div> */}
+        {/* </div> */}
 
         <TrackApprovalsSlider
           show={showApprovalsSlider}
