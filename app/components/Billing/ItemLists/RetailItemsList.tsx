@@ -22,6 +22,7 @@ import ParameterSlider from "../parameterSlider";
 import { Printer } from "heroicons-react";
 import router from "next/router";
 import ScmPackageSlider from "../ScmPackageSlider";
+import ValueTransferRequestedTable from "./ValueTransferRequestedTable";
 
 let corpTaxAmountSum = 0;
 
@@ -1130,6 +1131,11 @@ const RetailItemsList = ({
           </div>
         </div>
       </div>
+      {ApiData?.valueTransferInfo.lineItems?.length ? 
+      <ValueTransferRequestedTable 
+        ApiData={ApiData}
+      />
+    :null}
       <Slider
         show={show}
         setShow={setShow}

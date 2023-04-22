@@ -265,6 +265,10 @@ const RetailBill = () => {
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
         apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
+
+        if(medexOrder?.valueTransferInfo){
+          apiSchemaData.valueTransferInfo=medexOrder?.valueTransferInfo
+        }
         if(medexOrder?.valueTransferOrderId){
           apiSchemaData.valueTransferOrderId=medexOrder?.valueTransferOrderId
           apiSchemaData.previousOrderPaidAmount=medexOrder?.previousOrderPaidAmount

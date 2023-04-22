@@ -140,7 +140,7 @@ function RetialValueTransferTable({itemData,setItemData,apiData,setApiData}:any)
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       {contest?.priceAfterDiscount}
                     </td>
-                    <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                    <td className=" px-6 py-4 flex whitespace-nowrap text-sm text-secondary-500">
                     {contest?.taxAfterDiscount
                         ? Math.round(contest?.taxAfterDiscount)
                         : contest?.taxAmount
@@ -153,7 +153,7 @@ function RetialValueTransferTable({itemData,setItemData,apiData,setApiData}:any)
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
-                            className="h-3.5 w-3.5 ml-1"
+                            className="h-3.5 w-3.5 ml-1 cursor-pointer"
                             fill="none"
                             viewBox="0 0 24 24"
                             stroke="currentColor"
