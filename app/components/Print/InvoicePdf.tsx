@@ -413,8 +413,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
 
   return (
     <>
-      <div id="data">
-        <div className="m-2 pl-3 bg-white">
+      <div id="data" className="bg-white ">
+        <div className="p-4">
           <div className="flex justify-between">
             <img
               className="h-20 "
