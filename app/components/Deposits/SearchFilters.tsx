@@ -3,6 +3,12 @@ import { useState } from "react";
 import Fuse from "fuse.js";
 import Pagination from "../Billing/Pagination";
 import { DepositStatus } from "../../models/MedexOrder";
+import { stat } from "fs/promises";
+import { DatePicker, Button } from "antd";
+import moment from "moment";
+import { Combobox, Dialog, Transition } from "@headlessui/react";
+
+
 function SearchFilter({
   getOrders,
   orderDataByFilter,
@@ -12,11 +18,24 @@ function SearchFilter({
   postPerPage,
   searchKeys,
 }: any) {
+  const { RangePicker } = DatePicker;
+  const DEFAULT_DATE_RANGE: any = [
+    moment().subtract(6, "d").startOf("day"),
+    moment().endOf("day"),
+  ];
+  const [openCalendar, setOpenCalendar] = useState<boolean>(false);
+  const [dateFilters, setDateFilters] = useState<any>({
+    from: DEFAULT_DATE_RANGE[0].unix(),
+    to: DEFAULT_DATE_RANGE[1].unix(),
+  });
+  const [selectedDateRanges, setSelectedDateRanges] =
+    useState<any>(DEFAULT_DATE_RANGE);
   const [patientName, setPatientName] = useState("");
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
-  const [depositStatus,setDepositStatus]=useState('')
-  const [filterOrdersByStatus,setFilterOrderyByStatus]=useState([])
+  const [depositStatus, setDepositStatus] = useState('')
+  const [depositeFilter, setDepositeFilter] = useState('')
+  const [filterOrdersByStatus, setFilterOrderyByStatus] = useState([])
   const keys = [
     "customerInfo.fullName",
     "customerInfo.phone",
@@ -24,10 +43,10 @@ function SearchFilter({
   ];
 
   const filterOrderByName = (e: any) => {
-    console.log(e.target.value,'searching deposits')
-    let tempOrdersArray=getOrders
-    if(depositStatus.length && depositStatus!=='Select All'){
-        tempOrdersArray=filterOrdersByStatus
+    console.log(e.target.value, 'searching deposits')
+    let tempOrdersArray = getOrders
+    if (depositStatus.length && depositStatus !== 'Select All') {
+      tempOrdersArray = filterOrdersByStatus
     }
     let filterSearchKeys = keys;
     if (searchKeys?.length) {
@@ -36,20 +55,46 @@ function SearchFilter({
     setPatientName(e.target.value);
 
     const usingFuse = new Fuse(tempOrdersArray, {
-        useExtendedSearch: true,
-        keys: filterSearchKeys,
-      });
+      useExtendedSearch: true,
+      keys: filterSearchKeys,
+    });
 
-      let result = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
-      paginate(1);
-      console.log(result,'result from fuse')
+    let result = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
+    paginate(1);
+    console.log(result, 'result from fuse')
     setOrderDataByFilter(
       result.length ? result : getOrders.length ? getOrders : null
     );
   };
 
+
+
+  // const filterOrderByName = (e: any) => {
+  //   const usingFuse = new Fuse(getOrders, {
+  //     keys: [
+  //       "customerInfo.fullName",
+  //       "customerInfo.phone",
+  //       "customerInfo.email",
+  //     ],
+  //     includeScore: false,
+  //   });
+  //   let result = usingFuse
+  //     .search(e.target.value)
+  //     .map((search: any) => search?.item);
+
+  //   setPatientName(e.target.value);
+  //   // setOrderDataByFilter(
+  //   //   result.length
+  //   //     ? result
+  //   //     : allDataFromStatus.length
+  //   //     ? allDataFromStatus
+  //   //     : storeAllData
+  //   // );
+  // };
+
   const clearFilter = () => {
     setOrderDataByFilter(getOrders);
+    setDepositeFilter("")
     setPatientName("");
     setCurrentPage(1);
   };
@@ -64,87 +109,166 @@ function SearchFilter({
       pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
   };
 
-  const updateDataFromStatus=(status:any)=>{
-
-    if(status=='Select All'){
-        setOrderDataByFilter(getOrders)
+  const updateDataFromStatus = (status: any) => {
+    setDepositeFilter(status)
+    if (status == 'Select All') {
+      setOrderDataByFilter(getOrders)
     }
-    let tempOrdersArray=getOrders
-    if(patientName.length){
-        tempOrdersArray=orderDataByFilter
+    let tempOrdersArray = getOrders
+    if (patientName.length) {
+      tempOrdersArray = orderDataByFilter
     }
     setDepositStatus(status)
-    let tempData=getOrders?.filter((order:any)=>order.depositStatus==status)
+    let tempData = getOrders?.filter((order: any) => order.depositStatus == status)
 
     setOrderDataByFilter(tempData)
     setFilterOrderyByStatus(tempData)
   }
 
+  const onDateChange = (dates: any, dateStrings: any) => {
+    console.log({ dates });
+    setSelectedDateRanges(dates);
+    if (!dates) {
+      setOpenCalendar(false);
+      setDateFilters({});
+    }
+  };
+  const onDaterangeCancel = () => {
+    setOpenCalendar(false);
+    // setting api last used date ranges in calendar UI accordingly
+    if (!dateFilters.from || !dateFilters.to) {
+      setSelectedDateRanges(null);
+    } else {
+      setSelectedDateRanges([
+        moment(dateFilters.from * 1000),
+        moment(dateFilters.to * 1000),
+      ]);
+    }
+  };
+
+  const addDateFilter = () => {
+    const dates = selectedDateRanges;
+    if (dates && dates.length === 2) {
+      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
+      const dateFilters = {
+        from: dates[0].startOf("day").unix(),
+        to: dates[1].endOf("day").unix(),
+      };
+      setDateFilters(dateFilters);
+    } else {
+      console.log("Daterange filter removed");
+      setDateFilters({});
+    }
+    setOpenCalendar(false);
+  };
+
   return (
-    <div>
-      <div className="flex bg-surface justify-between  p-4">
-        <div className="flex justify-start">
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 font-bold">
-            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-              Filter By
+    <div className="h-screen">
+    
+       <div className="p-4 pt-8 bg-surface">
+        <div className="flex">
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            <label className="block text-gray-700 text-sm font-bold mb-2">
+              Filter By Date
             </label>
-            <div>
-              <input
-                placeholder="Name/PhoneNo/Email/UHID/DepositId"
-                value={patientName}
-                className="w-80   focus:ring-indigo-500 cursor-pointer h-10 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                onChange={(e) => filterOrderByName(e)}
-                type="text"
-              />
-            </div>
+            <RangePicker
+              className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+              ranges={{
+                Today: [moment().startOf("day"), moment().endOf("day")],
+                "Last Week": [
+                  moment().subtract(6, "d").startOf("day"),
+                  moment().endOf("day"),
+                ],
+                "This Month": [
+                  moment().startOf("month"),
+                  moment().endOf("month"),
+                ],
+              }}
+              open={openCalendar}
+              onChange={onDateChange}
+              onOpenChange={(value: boolean) => {
+                console.log({ value });
+                value && setOpenCalendar(true);
+              }}
+              value={selectedDateRanges}
+              renderExtraFooter={() => {
+                return (
+                  <>
+                    <Button
+                      type="primary"
+                      size={"small"}
+                      className="float-right mt-2"
+                      onClick={addDateFilter}
+                    >
+                      Ok
+                    </Button>
+                    <Button
+                      type="default"
+                      size={"small"}
+                      className="float-right mt-2 mr-2"
+                      onClick={onDaterangeCancel}
+                    >
+                      Cancel
+                    </Button>
+                  </>
+                );
+              }}
+            />
           </div>
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 font-bold">
-            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
+            <label className="block text-gray-700 text-sm font-bold mb-2 pl-2">
               Filter By Status
             </label>
-            <div>
-              <select className="max-w-sm h-10  focus:ring-indigo-500 cursor-pointer focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                onChange={(e)=>updateDataFromStatus(e.target.value)}
-              >
-                <option className="text-gray-400" hidden>
-                  Select
-                </option>
-                <option>Select All</option>
+            <select
+              className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              value={depositeFilter}
+              onChange={(e) => updateDataFromStatus(e.target.value)}            >
+              {" "}
+              <option>Select All</option>
                 <option>{DepositStatus?.NEW}</option>
                 <option>{DepositStatus?.DEPOSITED}</option>
                 <option>{DepositStatus?.CONVERTED}</option>
                 <option>{DepositStatus?.CLOSED}</option>
                 <option>{DepositStatus?.CANCELLED}</option>
-                <option>Pending</option>
-              </select>
-            </div>
+                <option>{DepositStatus?.CANCELLATION_IN_PROGRESS}</option>
+            </select>
           </div>
-          <div className="mt-7">
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
+            <label className="block text-gray-700 text-sm font-bold mb-2 pl-5">
+              Search by UHID
+            </label>
+            <Combobox>
+              <Combobox.Input
+                className="max-w-sm ml-5 w-56 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                placeholder="Enter UHID..."
+                onChange={(e) => filterOrderByName(e)}
+                />
+            </Combobox>
+          </div>
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
             <button
               onClick={clearFilter}
-              className="bg-transparent hover:bg-blue-500 text-blue-700 font-normal hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded mt-1 ml-3"
-            >
-              Clear
+              className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-2">
+              Reset Filters
             </button>
           </div>
         </div>
-
-        {orderDataByFilter?.length > 10 ? (
-          <div className=" mt-7">
-            <Pagination
-              postPerPage={postPerPage}
-              totalPosts={orderDataByFilter.length}
-              paginate={paginate}
-              currentPage={currentPage}
-              setCurrentPage={setCurrentPage}
-              disablePrevious={disablePrevious}
-              setDisablePrevious={setDisablePrevious}
-              disableNext={disableNext}
-              setDisableNext={setDisableNext}
-            />
-          </div>
-        ) : null}
       </div>
+      <div className="mt-3">
+        <Pagination
+          postPerPage={postPerPage}
+          totalPosts={orderDataByFilter.length}
+          paginate={paginate}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          disablePrevious={disablePrevious}
+          setDisablePrevious={setDisablePrevious}
+          disableNext={disableNext}
+          setDisableNext={setDisableNext}
+        />
+        <br />
+      </div>
+
     </div>
   );
 }
