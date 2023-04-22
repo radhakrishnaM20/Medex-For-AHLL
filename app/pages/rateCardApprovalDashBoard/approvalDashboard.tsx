@@ -1,3 +1,4 @@
+import RateCardApprovalDashboard from "../../components/RateCardApprovals/RateCardApprovalDashboard";
 import RateCardApprovalsParent from "../../components/RateCardApprovals/RateCardApprovals";
 
 
@@ -5,7 +6,8 @@ import RateCardApprovalsParent from "../../components/RateCardApprovals/RateCard
 const rateCardApprovalDashBoard = () => {
     return (
         <>
-            <RateCardApprovalsParent />
+            {/* <RateCardApprovalsParent /> */}
+            <RateCardApprovalDashboard />
         </>
     )
 }
