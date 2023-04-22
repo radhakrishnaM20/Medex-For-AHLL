@@ -60,6 +60,7 @@ const OrderStatus = () => {
   const [ordersFilter, setOrdersFilter] = useState<any>({ filterData: [] });
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
   const [totalOrdersAmount, setTotalOrdersAmount] = useState<any>();
+  const [exeededAmount, setExceededAmount] = useState<Number>();
   const [orderCashPerDay, setOrderCashPerDay] = useState({
     perDayOrdersAmountInCash: 0,
   });
@@ -1393,6 +1394,8 @@ const OrderStatus = () => {
     //   setOpen(true);
     //   return;
     // }
+
+    setExceededAmount(orderCashPerDay?.perDayOrdersAmountInCash - roleCount);
   };
 
   useEffect(() => {
@@ -1872,8 +1875,9 @@ const OrderStatus = () => {
                     <p className="text-gray-600 text-base leading-tight font-medium mb-2">
                       {orderCashPerDay?.perDayOrdersAmountInCash - roleCount >= 0 ? "Acknowledgeble Amount : " : "Exceeded Amount : "}
                       {/* Acknowledgeble Amount :{" "} */}
-                      <span className="text-gray-700 font-bold">
-                        ₹ {orderCashPerDay?.perDayOrdersAmountInCash - roleCount}{" "}
+                      <span className="text-gray-700 font-bold text-2xl" >
+                        {console.log(Math.abs(orderCashPerDay?.perDayOrdersAmountInCash - roleCount), "abs Number ")}
+                        ₹ {Math.abs(orderCashPerDay?.perDayOrdersAmountInCash - roleCount)}{" "}
                       </span>
                     </p>
                   </div>
