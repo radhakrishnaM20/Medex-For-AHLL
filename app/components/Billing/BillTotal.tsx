@@ -1202,7 +1202,7 @@ const BillTotal = ({
                     View Transactions
                   </div>
                 ) : null}
-                {(apiSchemaData?.status !== MedexOrderStatus?.CANCELLED ||apiSchemaData?.status !== MedexOrderStatus?.NEW ||apiSchemaData?.status !== MedexOrderStatus?.OPEN) && (apiSchemaData?.checkoutId) ? (
+                {(apiSchemaData?.status === MedexOrderStatus?.PENDING ||apiSchemaData?.status === MedexOrderStatus?.CLOSED ||apiSchemaData?.status === MedexOrderStatus?.OPEN) && (apiSchemaData?.checkoutId) ? (
                   <div
                     onClick={() => getCheckoutTransactionsByCheckoutId()}
                     className="underline cursor-pointer inline-flex items-baseline sm:mr-4 rounded-full text-sm font-medium md:mt-2 lg:mt-0"
