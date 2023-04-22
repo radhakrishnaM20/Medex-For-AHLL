@@ -160,19 +160,19 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
     console.log("dateFIlteeeee",dateFilters)
     setLoading(true);
     setOrderDataByFilter([]);
-    let fromUnix = dateFilters.from;
-    let toUnix = dateFilters.to;
+    let from = dateFilters.from;
+    let to = dateFilters.to;
       
     console.log(
-      fromUnix,
-      toUnix,
+      from,
+      to,
       
       `toDateFiltertoDateFilter`
     );
     const filterData = {
        "facilityId":loggedInUser.decodedTokenInfo.facility.facilityId,
-      fromUnix,
-      toUnix
+      from,
+      to
     }
     console.log("fffffffff",filterData)
     const orderStatus = await depositservice.getDepositList(
@@ -364,7 +364,7 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
                 }}
                 open={openCalendar}
                 onChange={onDateChange}
-                disabledDate={(current) => current.isAfter(moment().subtract(1, "day"))}
+                
                 onOpenChange={(value: boolean) => {
                   console.log({ value });
                   value && setOpenCalendar(true);
