@@ -35,7 +35,7 @@ class Constants {
 const Mainbody = () => {
   // Default date range - Last week
   const DEFAULT_DATE_RANGE: any = [
-    moment().subtract(6, "d").startOf("day"),
+    moment().startOf("day"),
     moment().endOf("day"),
   ];
   const [open, setOpen] = useState<boolean>(false);
@@ -311,14 +311,14 @@ const Mainbody = () => {
 
 
   const searchByUHIDHandler = (e: any) => {
-    const searchValue = e.target.value;
+    setUhid(e.target.value);
     console.log("e.target.value", e.target.value)
-    setUhid(searchValue);
+    
     const filteredData: any = fulfillments.filter((ele: any) => {
 
-      return ele?.fulfillmentDisplayId == searchValue || ele?.customerInfo?.fullName == searchValue
-        || ele?.customerInfo?.appUserDisplayId == searchValue || ele?.fulfillmentDisplayId == searchValue
-         || ele?.orderInfo?.orderDisplayId == searchValue
+      return ele?.fulfillmentDisplayId == e.target.value || ele?.customerInfo?.fullName == e.target.value
+        || ele?.customerInfo?.appUserDisplayId == e.target.value || ele?.fulfillmentDisplayId == e.target.value
+         || ele?.orderInfo?.orderDisplayId == e.target.value
     })
     setStoreAllData(filteredData)
     console.log("filteredData", filteredData)
