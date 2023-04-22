@@ -39,7 +39,7 @@ const GenericDocumentsUpload = ({
       //   setGenericDocs(imageData);
     };
     console.log(file[0], file[0]?.name, file[0]?.type, file[0]?.size, `file[0]`);
-    if (file[0]?.size > 25600) {
+    if (file[0]?.size > 2560000) {
       setAlertMessageStatus(true);
       setAlertMessage('please select a file less than 25mb');
       setLoading(false);
