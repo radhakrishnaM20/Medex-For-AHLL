@@ -126,6 +126,7 @@ const RetailBill = () => {
   const [attachmentInfo, setAttachementInfo] = useState([])
   const [actionDisabled, setActionDisabled] = useState(false)
   const [isDiscountCleared, setIsDiscountCleared] = useState(false)
+  const [itemSelectedForValueTrnasfer,setItemSelectedForValueTransfer]=useState(false)
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus;
@@ -264,6 +265,15 @@ const RetailBill = () => {
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
         apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
+        apiSchemaData.isComingFromValueTransfer=medexOrder?.isComingFromValueTransfer ?medexOrder?.isComingFromValueTransfer:false
+
+        if(medexOrder?.valueTransferInfo){
+          apiSchemaData.valueTransferInfo=medexOrder?.valueTransferInfo
+        }
+        if(medexOrder?.valueTransferOrderId){
+          apiSchemaData.valueTransferOrderId=medexOrder?.valueTransferOrderId
+          apiSchemaData.previousOrderPaidAmount=medexOrder?.previousOrderPaidAmount
+        }
 
         setTableItemData(() => medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
@@ -504,6 +514,8 @@ const RetailBill = () => {
         
       }
       if (queryId) {
+        // let tempApiSchemaData={...ordersSchema}
+        // setApiSchemaData(tempApiSchemaData)
         const medexOrder = await ordersService.getPDetailsByVisit(
           queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -680,6 +692,15 @@ const RetailBill = () => {
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status = MedexOrderStatus?.NEW //"New Visit"; //MedexOrderStatus.OPEN;
+        apiSchemaFormat.valueTransferInfo={
+          lineItems: []  ,
+          rejectInfo: {
+            rejectedAt: 0,
+           rejectedBy: "",
+            rejectedReason: "",
+            description: "",
+          },   
+        }
         setApiSchemaData(() => apiSchemaFormat);
 
         setGetDiscountStatus(
@@ -1444,15 +1465,24 @@ const RetailBill = () => {
 
     }
     else {
+      console.log('coming in order create for checkout')
+      console.log(partialAmount,paymentOrderCreate,'payment for checkout details')
       apiSchemaData.lineItems = tableItemData;
-
+     
+      let checkoutAmount=Math.round(apiSchemaData?.customerToPay * 100)
+      
+      if(apiSchemaData.valueTransferOrderId){
+        checkoutAmount=(Math.round(apiSchemaData?.customerToPay)-apiSchemaData?.previousOrderPaidAmount)*100
+      }
+      paymentOrderCreate.checkoutAmount =checkoutAmount
+      console.log(checkoutAmount,paymentOrderCreate,apiSchemaData?.checkoutId,' checkout amount in func')
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let checkout = paymentOrderCreate;
+       
+      
+      
         if (!apiSchemaData?.checkoutId) {
-          paymentOrderCreate.checkoutAmount =
-            partialAmount > 0
-              ? Math.round(apiSchemaData?.customerToPay * 100)
-              : Math.round(apiSchemaData?.customerToPay) * 100;
+          
 
           checkoutService
             .paymentCheckoutCreate(paymentOrderCreate)
@@ -2467,6 +2497,7 @@ const RetailBill = () => {
 
   const orderData = async (objOrderId) => {
     const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
+    console.log(data?.data?.fullfillmentData,'data?.data?.fullfillmentData')
     setFulfillmentData(data?.data?.fullfillmentData);
   };
 
@@ -2580,7 +2611,7 @@ const RetailBill = () => {
 
   }
 
-
+console.log(apiSchemaData,"api data in retial")
 
 
   return (
@@ -2685,6 +2716,7 @@ const RetailBill = () => {
             authorityApproverForDiscretionary={authorityApproverForDiscretionary}
             actionDisabled={actionDisabled}
             saveOrderAsDraft={saveOrderAsDraft}
+            itemSelectedForValueTrnasfer={itemSelectedForValueTrnasfer}
           />
 
           {loading ? <Loader /> : null}
@@ -2762,7 +2794,8 @@ const RetailBill = () => {
             ) : null}
           </div>
           <visitDetails />
-
+                {console.log(tableItemData,'table item data')}
+                {console.log(apiSchemaData?.valueTransferInfo,'api data above item list')}
           <ItemsList
             ApiData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
@@ -2780,6 +2813,7 @@ const RetailBill = () => {
             setApprovalsList={setApprovalsList}
             setActionDisabled={setActionDisabled}
             actionDisabled={actionDisabled}
+            setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
           />
 
           {getDiscountStatus ? (
@@ -2844,7 +2878,7 @@ const RetailBill = () => {
           />
           {apiSchemaData?.status === MedexOrderStatus.NEW ||
             apiSchemaData.status === MedexOrderStatus.OPEN ||
-            apiSchemaData?.status === MedexOrderStatus.PENDING ? null : (
+            (apiSchemaData?.status === MedexOrderStatus.PENDING && apiSchemaData?.isComingFromValueTransfer)? null : (
             <TableList
               fulfillmentData={fulfillmentData}
               orderData={orderData}

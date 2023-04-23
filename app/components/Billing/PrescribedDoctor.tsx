@@ -73,7 +73,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                 ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
                 (ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.OPEN) ||
                 ApiData?.status === MedexOrderStatus.CLOSED ||
-                ApiData?.status === MedexOrderStatus.CANCELLED ||
+                ApiData?.status === MedexOrderStatus.CANCELLED ||ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
                 disabled
               }
               as="div"
