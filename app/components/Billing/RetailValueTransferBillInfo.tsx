@@ -31,6 +31,7 @@ function RetailValueTransferBillInfo({
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
 
+    console.log(taxGroup ,'tax grupo resulta')
     let totalTaxPer = 0;
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
@@ -234,7 +235,10 @@ let inclusions=[]
       quantity: skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1,
       group: skuItem?.sku?.skuGroup,
       subGroup: skuItem?.sku?.subGroup,
-      taxGroupInfo: skuItem?.sku?.taxGroup,
+      taxGroupInfo: {
+        taxGroupId: skuItem?.sku?.taxGroup?.taxGroupId,
+        taxGroupName: skuItem?.sku?.taxGroup?.taxGroupName,
+      },
       taxGroup:{},
       taxAmount:0,
       taxAfterDiscount:0,
@@ -242,12 +246,11 @@ let inclusions=[]
       price:
         skuItem?.sku?.skuPrice *
         (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1),
-    //   taxAmount: 0,
-    //   taxAfterDiscount: 0,
+
       netValue:
         skuItem?.sku?.skuPrice *
           (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
-        0, //need to add tax here
+        0, 
       totalAmount:
         skuItem?.sku?.skuPrice *
           (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
@@ -281,12 +284,14 @@ let inclusions=[]
     const taxGroups = (await iamService.getTaxGroups())?.data
     ?.taxGroups;
     console.log(taxGroups,'passing tax to value transfer')
+    console.log(lineItemsSchema?.taxGroupInfo,'tax info passing to fun',taxGroups)
     const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
       lineItemsSchema,
       taxGroups
     );
 
-
+    console.log(taxGroup,'tax group data in value transfer')
+    // lineItemsSchema.taxGroupInfo=taxGroup
 
     if (
       Number(apiData?.discountInfo?.discountInfo?.discountValue) > 0 &&
