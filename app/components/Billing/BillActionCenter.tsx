@@ -2707,6 +2707,381 @@ const BillActionCenter = ({
     setApiData(tempApiData)
     setApiSchemaData(tempApiData)
     setRetialValueTransferModal(false)
+
+
+    let approvalHierarchyId: any = "";
+    let approvalLogList: any;
+    let approvalLogBody = {};
+    let approverEmailId = "";
+
+
+    await iamService
+    .getApprovalAuthorityList(
+      ApiData?.facilityInfo?.facilityId,
+      ApprovalType?.VALUE_TRANSFER
+    )
+    .then((approvalRes) => {
+      approvalRes.data.list.hierarchyList.map((authorityInfo: any) => {
+        authorityInfo.status = ApprovalStatus?.PENDING;
+        if (authorityInfo.level == 1) {
+          setCurrentApprover(authorityInfo);
+          approverEmailId = authorityInfo.email;
+
+          approvalLogBody = {
+            status: ApprovalStatus?.PENDING,
+            approvalType: ApprovalType?.VALUE_TRANSFER,
+            sourceId: ApiData.orderId,
+            currentApproverInfo: authorityInfo,
+            changeLog: approvalRes?.data?.list?.hierarchyList,
+          };
+          approvalLogList = approvalRes?.data?.list?.hierarchyList;
+          console.log(approvalRes?.data, "approvals list value transfer");
+        }
+      });
+      setApprovalsList(approvalRes.data.list);
+    });
+
+    await ordersService.createApprovallog(approvalLogBody).then((res) => {
+      // console.log(res,approvalLogBody, "approval log creation emi")
+      approvalHierarchyId = res?.data?.approvalHierarchyLog;
+    });
+
+    var data: any = {
+      customerName: ApiData?.customerInfo?.fullName,
+      customerAge: ApiData?.customerInfo?.age,
+      customerGender: ApiData?.customerInfo?.gender,
+      customerUhid: ApiData?.customerInfo?.appUserDisplayId,
+      customerMobile: ApiData?.customerInfo?.phone,
+      customerEmail: ApiData?.customerInfo?.email,
+      customerAdress: ApiData?.customerInfo?.address,
+      email: approverEmailId,
+      approvalHierarchyId: approvalHierarchyId,
+      approvalLog: [],
+
+      orderInfo: {
+        orderID: ApiData?.orderId,
+        orderDisplayID: ApiData?.orderDisplayId,
+        orderType: ApiData?.orderType,
+        orderStatus: ApiData?.status,
+        billNo: invoiceApiData?.invoiceDisplayId,
+
+        valueTransferLineItems: [],
+
+        lineItems: [],
+
+        totalAmount: ApiData?.totalAmount,
+        afterDiscountAmount: ApiData?.totalAfterDiscount,
+        amountPaid: ApiData?.totalPaidAmount,
+        amountDue: ApiData?.customerToPay,
+        customerToPay:0,
+        refundAmount:0,
+        taxAmount: ApiData?.taxAfterDiscount
+          ? ApiData?.taxAfterDiscount
+          : ApiData?.taxAmount
+            ? ApiData?.taxAmount
+            : 0,
+      },
+    };
+
+    let newOrderLineItems:any=[]
+
+    if (
+      process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" ||
+      process.env.NEXT_PUBLIC_AUTH0_ORIGIN ===
+      "https://ahll.play.medeintegra.app"
+    ) {
+      data.baseUrlRoute = "approvalEmail.html";
+    } else if (
+      process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one"
+    ) {
+      data.baseUrlRoute = "approvalEmailDemo.html";
+    }
+
+    let valueTransferSource = ` <!DOCTYPE html>
+    <html>
+      <script>
+        function approve(url) {
+            window.open(url);
+        }
+        function reject(url) {
+            window.open(url);
+        }
+       // window.addEventListener("load", fill_template);
+        // alert("hello")
+    
+      </script>
+      <!-- <script src="./orderApprovalTemplate-variables.js"></script> -->
+      <script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.7/dist/handlebars.min.js"></script>
+    
+      <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.7/handlebars.min.js" integrity="sha512-RNLkV3d+aLtfcpEyFG8jRbnWHxUqVZozacROI4J2F1sTaDqo1dPQYs01OMi1t1w9Y2FdbSCDSQ2ZVdAC8bzgAg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> -->
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+     <body>
+     <div style="float: right; margin-right:10px; margin-top:20px">
+     <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+     border: none;
+      color: white;
+      padding: 10px 25px;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+      font-size: 16px;
+      border-radius: 10px;
+      margin: 4px 2px;
+      cursor: pointer;">Take Action</a>
+       </div>
+       <p style="font-size: 20px";>Dear Authoriser, please find the details of line items for which value transfer is requested. Kindly do the needful. </p>
+      <br />
+      <div>
+      <hr>
+       <div>
+       
+         <h5 style="font-size:16px">Customer Details:</h5>
+         <table style="width: 100%;">
+         <thead>
+           <tr>
+               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Info:</th>
+               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Identifier(UHID): </th>
+               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Contact Info: </th>
+               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Address: </th>
+           </tr>
+         </thead>
+        <tbody>
+           <tr>
+               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerName}}, {{customerAge}} ,{{customerGender}}</td>
+               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
+               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}}, {{customerEmail}}</td>
+               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAdress}}</td>
+           </tr>
+         </tbody>
+       </table>
+        <h5 style="font-size:16px">Additional Information:</h5>
+        <table style="width: 100%;">
+        <thead>
+          <tr>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Order Id:</th>
+              
+          </tr>
+        </thead>
+       <tbody>
+          <tr>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px">{{orderInfo.orderDisplayID}}</td>
+              
+          </tr>
+        </tbody>
+      </table>
+      
+        <h5 style="font-size:16px">Value Transfer from Package: </h5>
+        <table style="width: 100%;">
+            <thead>
+                <tr>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Package Name</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer To Pay</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each orderInfo.lineItems}}
+                <tr>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAmount}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{netValue}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+        <h5 style="font-size:16px">Value Transfer To Package: </h5>
+        <table style="width: 100%;">
+            <thead>
+            <tr>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Package Name</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Tax Amount</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
+            <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer To Pay</th>
+
+        </tr>
+            </thead>
+            <tbody>
+                {{#each orderInfo.valueTransferLineItems}}
+                <tr>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAmount}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{netValue}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+        <table style="width: 100%;">
+          <thead>
+            <tr>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Total Amount</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer To Pay</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Paid</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Refund Amount</th>
+              
+             
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.totalAmount}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.customerToPay}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.amountPaid}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.refundAmount}}</td>
+              
+            </tr>
+           </tbody>
+        </table>
+
+        <h5 style="font-size:16px">Approval Information:</h5>
+        <table style="width: 100%;">
+        <thead>
+            <tr>
+                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
+                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
+                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
+                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
+               
+            </tr>
+        </thead>
+        <tbody>
+                      {{#each approvalLog}}
+
+            <tr>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
+                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+               </tr>
+                        {{/each}}
+            
+        </tbody>
+    </table>
+      
+        <div style="float: right; margin-right:10px; margin-top:20px">
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+        border: none;
+         color: white;
+         padding: 10px 25px;
+         text-align: center;
+         text-decoration: none;
+         display: inline-block;
+         font-size: 16px;
+         border-radius: 10px;
+         margin: 4px 2px;
+         cursor: pointer;">Take Action</a>
+        </div>
+     </body>
+     
+    </html>`;
+
+    console.log(data, "data passing to email in else");
+    console.log(tempApiData, "temp api data in value transfer");
+    console.log(ApiData, "api data for value transfer");
+    if (tempApiData?.lineItems?.length > 0) {
+      console.log(tempApiData?.lineItems?.length, "valuetransferdata");
+      tableItemData?.map((lineItemsData: any, idx: any) => {
+        if(lineItemsData.valueTransfer){
+          lineItemsData.customerToPay =lineItemsData?.totalAfterDiscount
+  
+          // console.log(lineItemsData, "line items data for order item");
+          lineItemsData.index = idx + 1
+          data?.orderInfo?.lineItems.push(lineItemsData);
+        }else{
+          newOrderLineItems.push(lineItemsData)
+        }
+      });
+      tempApiData?.valueTransferInfo?.lineItems?.map((lineItemsData: any, idx: any) => {
+        console.log(lineItemsData,Number(lineItemsData?.totalAfterDiscount),'line item data for customer to pay')
+        lineItemsData.customerToPay =lineItemsData.totalAfterDiscount
+        // data.orderInfo.customerToPay=data?.orderInfo?.customerToPay+Number(lineItemsData?.totalAfterDiscount)
+        lineItemsData.index = idx + 1
+        data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
+        newOrderLineItems.push(lineItemsData)
+      });
+    }
+    console.log(newOrderLineItems?.length,'new order line items')
+    let tempCustomerToPay=0
+    newOrderLineItems?.map((item:any)=>{
+      console.log(item?.totalAfterDiscount,'new order items total after discount')
+      tempCustomerToPay=tempCustomerToPay+item?.totalAfterDiscount
+      data.orderInfo.customerToPay=data?.orderInfo?.customerToPay+Number(item?.totalAfterDiscount)
+      data.orderInfo.totalAfterDiscount=data?.orderInfo?.customerToPay+Number(item?.totalAfterDiscount)
+    })
+
+    console.log(tempCustomerToPay,'tempCustomerToPay')
+
+
+    console.log(data.orderInfo.customerToPay<tempApiData.amountPaid,'data.orderInfo.customerToPay<tempApiData.amountPaid',data.orderInfo.customerToPay,tempApiData.amountPaid)
+    if(data.orderInfo.customerToPay<tempApiData.amountPaid){
+      data.orderInfo.refundAmount=tempApiData.amountPaid-data.orderInfo.customerToPay
+      console.log(tempApiData.amountPaid-data.orderInfo.customerToPay,'refund amount on value transfer')
+    }
+
+
+    if(tempApiData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount){
+      let tempTotalAfterDiscount=data?.orderInfo?.totalAmount
+      let discountValue=Number(tempApiData?.discountInfo?.discountInfo?.discountValue)
+      let discountIn=tempApiData?.discountInfo?.discountInfo?.discountType
+
+      if(discountValue>0 && discountIn===DiscountType.PERCENTAGE ) {
+        tempTotalAfterDiscount=tempTotalAfterDiscount- (tempTotalAfterDiscount*discountValue/100)
+      }else if(discountValue>0 &&  discountIn===DiscountType.RUPEE && discountValue<data?.orderInfo?.totalAfterDiscount){
+        tempTotalAfterDiscount=data?.orderInfo?.totalAfterDiscount-discountValue
+      }
+      data.orderInfo.totalAfterDiscount=tempTotalAfterDiscount
+      data.orderInfo.customerToPay=tempTotalAfterDiscount
+    }
+    console.log(tempApiData, "temp api data for value transfer");
+
+    if (approvalLogList.length > 0) {
+      // console.log("logggg1", approvalLogList,ApiData?.lineItems)
+      approvalLogList.map((item: any) => {
+        data.approvalLog.push(item);
+      });
+    }
+    var template: any = Handlebars.compile(valueTransferSource);
+    let finalTemplateData: any = template(data);
+    console.log( data, "checkkk6754");
+
+    let emailBody = {
+      emails: [
+        {
+          templateId: "email_trigger",
+          email: approverEmailId,
+          // email: "nitesh.t@hng.co.in",
+          subject: "Corporate Value Transfer Email Approval",
+          templateData: finalTemplateData,
+        },
+      ],
+    };
+
+    await ordersService
+    .approvalEmailTriggering(emailBody.emails)
+    .then((res: any) => {
+      console.log(res, emailBody?.emails, "emi email response");
+    });
+
     await ordersService.createOrdersData(tempApiData).then(()=>{
       setTitleDatavalue('Updated Successfully')
       setOpen(true)
