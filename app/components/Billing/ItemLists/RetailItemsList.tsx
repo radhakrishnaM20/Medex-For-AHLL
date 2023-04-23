@@ -467,7 +467,7 @@ const RetailItemsList = ({
     console.log('clling in use Effect')
     console.log(tableItemData,'table item data for check')
     const cancelledItems = tableItemData?.filter((item: any) =>
-    item.status === LineItemStatus.CANCELLED || item.status === LineItemStatus.CANCEL_REQUESTED
+    (item.status === LineItemStatus.CANCELLED || item.status === LineItemStatus.CANCEL_REQUESTED) && ApiData?.status!==MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER
   );
   console.log(cancelledItems,'cancelledItems for value transfer')
   setHideValueTransfer(cancelledItems.length > 0);
@@ -618,7 +618,9 @@ const RetailItemsList = ({
                         ACTIONS
                       </th>
                     )}
-                    {ApiData?.status===MedexOrderStatus.CLOSED && !hidecancel &&!hideValueTransfer ? 
+                    <th></th>
+                    {console.log((ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER),!hidecancel,!hideValueTransfer,'check on pneding')}
+                    {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER) && !hidecancel &&!hideValueTransfer ? 
                      <th
                         colSpan={1}
                         scope="col"
@@ -628,7 +630,6 @@ const RetailItemsList = ({
                       </th>
 :null                    
                   }
-                    <th></th>
                   </tr>
                 </thead>
                 <tbody className="bg-gray-100 divide-y divide-gray-200">
@@ -1117,14 +1118,16 @@ const RetailItemsList = ({
                           ) : (
                             <div className="bg-gray-100"></div>
                           )}
-                          {ApiData?.status === MedexOrderStatus.CLOSED && !hidecancel &&!hideValueTransfer &&
+                          {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER)&& !hidecancel &&!hideValueTransfer &&
                           contest?.itemType == "package" ? (
-                            <td className="w-8 items-start ">
+                            <td className="w-8 text-center ">
                               <input
                                 type="checkbox"
                                 onChange={(e) =>
                                   getValueTransferredPackage(e, contest)
                                 }
+                                defaultChecked={contest.valueTransfer}
+                                disabled={ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER}
                               />
                             </td>
                           ) : (
