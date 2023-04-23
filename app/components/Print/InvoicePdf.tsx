@@ -524,7 +524,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                   </div>
                   {ordersData?.orderType ===
                   MedexOrderType.CORPORATE_AGREEMENT ? (
-                    <div className="text-xs break-words lowercase font-serif">
+                    <div className="text-xs line-clamp-1 w-80 break-words uppercase font-serif">
                       {ordersData?.employerInfo?.employerName
                         ? ordersData?.employerInfo?.employerName
                         : "--"}
@@ -532,7 +532,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                   ) : null}
                   {ordersData?.orderType ===
                   MedexOrderType.CORPORATE_AGREEMENT ? (
-                    <div className="text-xs break-words lowercase font-serif">
+                    <div className="text-xs break-words w-72 font-serif">
                       {ordersData?.lineItems?.[0]?.agreementInfo?.aggrementName
                         ? ordersData?.lineItems?.[0]?.agreementInfo
                             ?.aggrementName
@@ -579,12 +579,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                     "invoiceData?.createdAt"
                   )}
                   <div className="text-xs font-serif">
-                    {/* {dateNew(invoiceData?.createdAt)
-                    ? moment(invoiceData?.createdAt * 1000)
-                        .local()
-                        .format(" MMM Do, YYYY, h:mm A")
-                    : "--"}{" "} */}
-                    {/* { timeStampToIst(invoiceData?.createdAt)} */}
                     {moment(invoiceData?.createdAt).format("lll")}
                   </div>
                   <div className="text-xs font-serif">
