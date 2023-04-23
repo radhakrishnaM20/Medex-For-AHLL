@@ -472,6 +472,7 @@ const RetailItemsList = ({
   console.log(cancelledItems,'cancelledItems for value transfer')
   setHideValueTransfer(cancelledItems.length > 0);
   },[tableItemData,cancelledItems])
+
   console.log(hideValueTransfer,'hideValueTransfer')
 
   return (
@@ -620,7 +621,7 @@ const RetailItemsList = ({
                     )}
                     <th></th>
                     {console.log((ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER),!hidecancel,!hideValueTransfer,'check on pneding')}
-                    {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER) && !hidecancel &&!hideValueTransfer ? 
+                    {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER) && !hidecancel &&!hideValueTransfer && !ApiData?.postBillDiscount?.discountInfo?.discountValue? 
                      <th
                         colSpan={1}
                         scope="col"
@@ -1118,7 +1119,7 @@ const RetailItemsList = ({
                           ) : (
                             <div className="bg-gray-100"></div>
                           )}
-                          {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER)&& !hidecancel &&!hideValueTransfer &&
+                          {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER)&& !hidecancel && !hideValueTransfer && !ApiData?.postBillDiscount?.discountInfo?.discountValue &&
                           contest?.itemType == "package" ? (
                             <td className="w-8 text-center ">
                               <input
