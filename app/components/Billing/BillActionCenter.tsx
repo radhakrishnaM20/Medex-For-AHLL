@@ -2769,7 +2769,7 @@ const BillActionCenter = ({
 
         lineItems: [],
 
-        totalAmount: ApiData?.totalAmount,
+        totalAmount: 0,
         afterDiscountAmount: ApiData?.totalAfterDiscount,
         amountPaid: ApiData?.totalPaidAmount,
         amountDue: ApiData?.customerToPay,
@@ -3022,21 +3022,20 @@ const BillActionCenter = ({
     }
     console.log(newOrderLineItems?.length,'new order line items')
     let tempCustomerToPay=0
+
     newOrderLineItems?.map((item:any)=>{
-      console.log(item?.totalAfterDiscount,'new order items total after discount')
+      console.log(item,'new order items total after discount')
       tempCustomerToPay=tempCustomerToPay+item?.totalAfterDiscount
       data.orderInfo.customerToPay=data?.orderInfo?.customerToPay+Number(item?.totalAfterDiscount)
       data.orderInfo.totalAfterDiscount=data?.orderInfo?.customerToPay+Number(item?.totalAfterDiscount)
+      data.orderInfo.totalAmount=data.orderInfo.totalAmount+item?.netValue
     })
 
+    console.log(data.orderInfo.totalAmount,'data.orderInfo.totalAmount')
     console.log(tempCustomerToPay,'tempCustomerToPay')
 
 
     console.log(data.orderInfo.customerToPay<tempApiData.amountPaid,'data.orderInfo.customerToPay<tempApiData.amountPaid',data.orderInfo.customerToPay,tempApiData.amountPaid)
-    if(data.orderInfo.customerToPay<tempApiData.amountPaid){
-      data.orderInfo.refundAmount=tempApiData.amountPaid-data.orderInfo.customerToPay
-      console.log(tempApiData.amountPaid-data.orderInfo.customerToPay,'refund amount on value transfer')
-    }
 
 
     if(tempApiData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount){
@@ -3051,6 +3050,11 @@ const BillActionCenter = ({
       }
       data.orderInfo.totalAfterDiscount=tempTotalAfterDiscount
       data.orderInfo.customerToPay=tempTotalAfterDiscount
+    }
+
+    if(data.orderInfo.customerToPay<tempApiData.amountPaid){
+      data.orderInfo.refundAmount=Number(tempApiData.amountPaid-data.orderInfo.customerToPay).toFixed(2)
+      console.log(tempApiData.amountPaid-data.orderInfo.customerToPay,'refund amount on value transfer')
     }
     console.log(tempApiData, "temp api data for value transfer");
 
