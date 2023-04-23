@@ -357,19 +357,33 @@ const underscoreWordBreak = (e : any) => {
               />
             </div>
           </div>
-          {ordersData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
-            <div className="text-center ml-8">
-              <div className="font-black text-2xl pt-8 font-serif">
-                Credit Note
-              </div>
-            </div>
-          ) : (
-            <div className="text-center ml-8">
-              <div className="font-black text-2xl pt-8 font-serif">
-                Refund Note
-              </div>
-            </div>
-          )}
+          {ordersData?.isComingFromValueTransfer ? 
+                 ordersData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
+                  <div className="text-center ml-8">
+                    <div className="font-black text-2xl pt-8 font-serif">
+                      Credit Note from Value Transfer
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center ml-8">
+                    <div className="font-black text-2xl pt-8 font-serif">
+                      Refund Note from Value Transfer
+                    </div>
+                  </div>
+                ): ordersData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
+                  <div className="text-center ml-8">
+                    <div className="font-black text-2xl pt-8 font-serif">
+                      Credit Note
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center ml-8">
+                    <div className="font-black text-2xl pt-8 font-serif">
+                      Refund Note
+                    </div>
+                  </div>
+                ) }
+         
         </div>
         <div className="pt-6">
           <div className="flex justify-between">
@@ -588,7 +602,8 @@ const underscoreWordBreak = (e : any) => {
                 <tr>
                   <th className="text-left font-semibold text-xs font-serif">#</th>
                   <th className="text-left font-semibold text-xs font-serif">
-                    Cancelled Item Details
+                    {ordersData?.isComingFromValueTransfer ? "Value Transfered Items" : "Cancelled Items"}
+                    
                   </th>
                   <th className="text-right font-semibold text-xs font-serif">
                     Unit Price
