@@ -216,7 +216,8 @@ class CONFIG {
           patientnewvisit: "orders/visits",
           createOrderForValueTransfer: "orders/createOrderForValueTransfer",
           cashRestrictByPatientId:'orders/cashRestrictByPatientId',
-          updateOrderForPostBillReject:'orders/updateOrderForPostBillReject'
+          updateOrderForPostBillReject:'orders/updateOrderForPostBillReject',
+          
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
@@ -368,7 +369,7 @@ class CONFIG {
       path: {
         payments: {
           paymentCheckoutCreate: "checkout/create",
-          checkoutByCheckoutId: "orders/checkoutByCheckoutId",
+          checkoutByCheckoutId: "orders/checkoutId",
           updateCheckout: "checkout/updateCheckout",
         },
       },

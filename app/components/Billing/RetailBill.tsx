@@ -455,6 +455,7 @@ const RetailBill = () => {
         apiSchemaFormat.cancelInfo.cancelReason = "";
         apiSchemaFormat.cancelInfo.description = "";
         apiSchemaFormat.payments = [];
+        apiSchemaFormat.checkoutId =null;
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = MedexOrderType.RETAIL;
         apiSchemaFormat.status = MedexOrderStatus.NEW; //MedexOrderStatus.OPEN;
@@ -686,7 +687,7 @@ const RetailBill = () => {
         apiSchemaFormat.cancelInfo.cancelledBy = "";
         apiSchemaFormat.cancelInfo.cancelReason = "";
         apiSchemaFormat.cancelInfo.description = "";
-
+        apiSchemaFormat.checkoutId =null;
         apiSchemaFormat.payments = [];
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;

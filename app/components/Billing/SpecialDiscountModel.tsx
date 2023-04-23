@@ -418,7 +418,7 @@ useEffect(()=>{
         totalAmount: tempApiSchemaData?.totalAmount,
         afterDiscountAmount: tempApiSchemaData?.totalAfterDiscount,
         amountPaid: tempApiSchemaData?.totalPaidAmount,
-        refundableAmount: refundableAmount.toFixed(2)
+        refundableAmount: Number(refundableAmount)?.toFixed(2)
 
 
         },

@@ -4,6 +4,7 @@ import { HTTP_METHODS } from "../constants";
 
 class OrdersService {
   ordersConfig = configService.orders();
+  checkOutConfig = configService.checkoutApi();
   constructor() { }
 
   createOrdersData(data: any) {
@@ -304,6 +305,20 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateByTemplateId}`,
       params:data
     })
+  }
+
+  getPaymentsByCheckoutId(data: any){
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.checkOutConfig.url}/${this.checkOutConfig.path.payments.checkoutByCheckoutId}?checkoutId=${data}`,
+    })
+  }
+  getOrdersWebhookForMissedTransactions(checkoutId:any,facilityId:any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.ordersWebhook}/${checkoutId}/${facilityId}`,
+    })
+    
   }
 
 }
