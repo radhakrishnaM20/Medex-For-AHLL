@@ -212,7 +212,7 @@ function ValueTransferRequestedTable({ ApiData }: any) {
                       {contest?.netValue}
                     </td>
                     <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {contest?.totalAfterDiscount}
+                      {Math.round(contest?.totalAfterDiscount)}
                     </td>
 
                     {console.log("value transfer item data in table", contest)}

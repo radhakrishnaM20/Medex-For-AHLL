@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { PREFERENCE_TYPES } from "../../constants";
-import { DiscountType, LineItemStatus, ValueTransferItemStatus } from "../../models/MedexOrder";
+import { DiscountApplyingAs, DiscountType, LineItemStatus, ValueTransferItemStatus } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import ratecardService from "../../services/ratecards.service";
 import MedexCombobox from "../../utilities/combobox";
@@ -278,7 +278,6 @@ let inclusions=[]
       remarks: "",
     };
 
-
     const taxGroups = (await iamService.getTaxGroups())?.data
     ?.taxGroups;
     console.log(taxGroups,'passing tax to value transfer')
@@ -287,6 +286,28 @@ let inclusions=[]
       taxGroups
     );
 
+
+
+    if (
+      Number(apiData?.discountInfo?.discountInfo?.discountValue) > 0 &&
+      apiData?.discountInfo?.planCategory !==
+        DiscountApplyingAs.DiscretionaryDiscount
+    ) {
+      let discount = apiData?.discountInfo?.discountInfo?.discountValue;
+      let price = lineItemsSchema.price;
+      let totalAmount = lineItemsSchema.totalAmount; //because need to update totalAfterDiscount with new discount
+      let tempTotalAfterDiscount = 0;
+      let tempPriceAfterDiscount = 0;
+      lineItemsSchema.discountInfo.discount = discount;
+
+      lineItemsSchema.discountInfo.discountType =
+        apiData?.discountInfo?.discountInfo?.discountType;
+
+      tempTotalAfterDiscount = price - (price * discount) / 100;
+      lineItemsSchema.priceAfterDiscount = tempTotalAfterDiscount.toFixed(2);
+      tempPriceAfterDiscount = totalAmount - (totalAmount * discount) / 100;
+      lineItemsSchema.totalAfterDiscount = tempPriceAfterDiscount.toFixed(2);
+    }
 
 
     if(taxAmount||taxAfterDiscount){
@@ -313,7 +334,6 @@ let inclusions=[]
               : skuItem?.sku?.skuPrice) + taxAfterDiscount
               lineItemsSchema.taxGroup=taxGroup
     }
-
     
 
     console.log(taxAmount,taxAfterDiscount,'tax amounts in value transfer')
