@@ -10,6 +10,7 @@ import {
   ApprovalStatus,
   DiscountType,
   DiscountApplyingAs,
+  ValueTransferItemStatus,
 } from "../../models/MedexOrder";
 import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
@@ -1875,6 +1876,20 @@ const BillActionCenter = ({
       setAlertMessageStatus(true);
       return;
     }
+    let valueTransferRequested=0
+    let packageSelectedForValueTransfer=apiSchemaData?.valueTransferInfo?.lineItems?.length
+
+    tableItemData?.map((item:any)=>{
+      if(item.valueTransfer===ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED){
+        valueTransferRequested=valueTransferRequested+1
+      }
+    })
+
+    if(valueTransferRequested!==packageSelectedForValueTransfer){
+      setAlertMessage(`Need to select ${valueTransferRequested} packages for vale transfer`)
+      setAlertMessageStatus(true)
+      return
+    }
     let tempApiData = { ...ApiData };
     console.log(tempApiData, "api data corporate bill");
     if (
@@ -2669,6 +2684,22 @@ const BillActionCenter = ({
 
   const retailValueTransferItem=async()=>{
     console.log(apiSchemaData,' api data to retail  value transfer')
+    let valueTransferRequested=0
+    let packageSelectedForValueTransfer=apiSchemaData?.valueTransferInfo?.lineItems?.length
+
+    tableItemData?.map((item:any)=>{
+      if(item.valueTransfer===ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED){
+        valueTransferRequested=valueTransferRequested+1
+      }
+    })
+
+    if(valueTransferRequested!==packageSelectedForValueTransfer){
+      setAlertMessage(`Need to select ${valueTransferRequested} packages for vale transfer`)
+      setAlertMessageStatus(true)
+      return
+    }
+
+    
     const tempApiData={...apiSchemaData}
     tempApiData.lineItems=tableItemData
     tempApiData.status=MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
