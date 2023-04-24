@@ -64,6 +64,7 @@ const RetailBill = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  
 
   const apiSchemaFormat = ordersSchema;
   (apiSchemaFormat.clientId = loggedInUser?.clientId),

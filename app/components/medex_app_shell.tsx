@@ -285,27 +285,36 @@ function MedeXAppShell({
     setShow(true);
     setFamilyTag(true);
   }
+  let getScopes: any = [];
 
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
   const getAhllAppScopes = async () => {
-    const getAppScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.AHLL_APP_SCOPES
-    );
-    const scopesFromPreference = getAppScopes?.preferenceInfo?.appScopes;
-    console.log(scopesFromPreference, "app scopes from preference");
-    const scopesToDisplay: any = [];
-    navigation.map((allScopes) => {
-      scopesFromPreference?.map((preferenceScopes: any) => {
-        if (preferenceScopes == allScopes?.value) {
-          scopesToDisplay.push(allScopes);
-        }
+    // const getAppScopes = await iamService.getPreferenceByPreferenceType(
+    //   PREFERENCE_TYPES.AHLL_APP_SCOPES
+    // );
+  
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES);
+      // const scopesFromPreference = getAppScopes?.preferenceInfo?.appScopes;
+      console.log(scopesFromPreference, "app scopes from preference");
+      const scopesToDisplay: any = [];
+      navigation.map((allScopes) => {
+        scopesFromPreference?.[0]?.preferenceInfo?.appScopes?.map((preferenceScopes: any) => {
+          if (preferenceScopes == allScopes?.value) {
+            scopesToDisplay.push(allScopes);
+          }
+        });
       });
-    });
-    setSideNavBarFromScopes(scopesToDisplay);
-    console.log(
-      scopesToDisplay,
-      getAppScopes?.data?.preference?.preferenceInfo?.appScopes,
-      "scopes to display"
-    );
+      setSideNavBarFromScopes(scopesToDisplay);
+      // console.log(
+      //   scopesToDisplay,
+      //   getAppScopes?.data?.preference?.preferenceInfo?.appScopes,
+      //   "scopes to display"
+      // );
+    }
+   
   };
 
   // console.log({loggedInUser})
@@ -345,7 +354,7 @@ function MedeXAppShell({
       getAhllAppScopes();
       list();
     }
-  }, [exchangeToken, leads]);
+  }, [exchangeToken, leads,getScopes]);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
