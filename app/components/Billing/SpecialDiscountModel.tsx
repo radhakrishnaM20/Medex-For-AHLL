@@ -407,7 +407,7 @@ useEffect(()=>{
         emiSponsor: "",
         remarks: "",
         emiReqRaisedAt: "",
-        amountDue: tempApiSchemaData.totalAfterDiscount-tempApiSchemaData.totalPaidAmount,
+        amountDue: 0,
         lineItems: tempApiSchemaData.lineItems,
 
 
@@ -423,6 +423,7 @@ useEffect(()=>{
 
         },
       }
+
       if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app"){
               data.baseUrlRoute = "approvalEmail.html"
             } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
