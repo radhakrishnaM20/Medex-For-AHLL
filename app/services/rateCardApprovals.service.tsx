@@ -13,20 +13,20 @@ class ApprovalRateCard {
     getApprovlRateCardsList(params = {}) {
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.ordersConfig.url}/${this.ordersConfig?.path?.rateCardApprovals?.getApprovalRateCardList}`, params
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.rateCardApprovals.getApprovalRateCardList}`, params
         });
     }
     rateCardApproveService(params = {}) {
         return axios({
             method: HTTP_METHODS.PATCH,
-            url: `${this.ordersConfig?.url}/${this.ordersConfig?.path?.rateCardApprovals?.rateCardApprove}`, params
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.rateCardApprovals.rateCardApprove}`, params
         })
     }
     getApprovalHierarchyIdHandler(params = {}) {
         console.log(params)
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.ordersConfig?.url}/${this.ordersConfig?.path?.rateCardApprovals?.approvalListByApprovalId}`, params
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.rateCardApprovals.approvalListByApprovalId}`, params
         })
     }
 }
