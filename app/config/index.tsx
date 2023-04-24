@@ -58,6 +58,11 @@ class CONFIG {
           getSkuServiceGroupFilter: "sku/groups",
           getSkuServiceSubGroupFilter: "sku/subGroups",
         },
+        rateCardApprovals: {
+          getApprovalRateCardList: "approval/pendingApprovalList",
+          rateCardApprove: "approval/updateApprovalByApprovalId",
+          approvalListByApprovalId: "approval/approvalListByApprovalId"
+        },
         consultationRatecards: {
           searchDoctorByText: "consultation/ratecards/doctors/search",
         },
