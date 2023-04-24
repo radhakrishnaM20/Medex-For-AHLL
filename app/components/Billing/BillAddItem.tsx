@@ -383,23 +383,28 @@ const BillAddItem = ({
         console.log(result,'result after group')
 
         setFilterData(result);
-        setSubFilterData(result)
-        // setSubFilterData([...subFilterData, ...result?.slice(0, limit ? limit : 20)]);
+        setSubFilterData(result);
         return;
       }
 
       const usingFuse = new Fuse(itemsFromRateCard, {
         keys: ["sku.skuCode", "sku.skuName"],
-        includeScore: true,
+        includeMatches: true,
         useExtendedSearch: true,
+        shouldSort: true,
+        includeScore: true,
+        threshold: 0.2,
+        distance: 100,
+        minMatchCharLength: 1,
+        // maxPatternLength: 32,
+         
       });
       const result: any = await usingFuse
         .search(`'${e}`)
         .map((search) => search.item);
 
       setFilterData(result);
-      setSubFilterData(result?.sort((a:any,b:any)=>a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)))
-      // setSubFilterData([...subFilterData, ...result?.slice(0, limit ? limit : 20)]);
+      setSubFilterData(result?.sort((a:any,b:any)=>a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
       console.log(result, "result from fuse");
     } else {
       setFilterData(itemsFromRateCard);
@@ -407,23 +412,7 @@ const BillAddItem = ({
 
 
     setTempId({ ...tempId, tempIndex: limit ? limit : 20 });
-    // setSubFilterData([...subFilterData,...filterData?.slice(0,8)]);
-
-    // if (e.length > 0) 
-
-    //   // =============================== calling sku from rate card new api=====================
-    //   const searchSkuFromRateCard = await skuservice.rateCardSkuByText(
-    //     collectRateCardId,
-    //     serviceGroup,
-    //     serviceSubGroup,
-    //     e
-    //   );
-    //   console.log(searchSkuFromRateCard, "searchSkuFromRateCard");
-
-    //   setFilterData(searchSkuFromRateCard?.data?.skus);
-    // } else {
-    //   setFilterData([]);
-    // }
+   
   };
   console.log(filterData, subFilterData, "yhyyhyh");
 
