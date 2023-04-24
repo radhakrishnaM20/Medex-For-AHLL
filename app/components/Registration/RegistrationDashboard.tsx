@@ -919,12 +919,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     setSchemaData(schemaPassing);
-    if(searchPincode.length<6){
+    if(searchPincode?.length<6){
       setAlertMessage('Enter valid pin code')
       setAlertMessageStatus(true)
       return
     }
-    if(searchPermanentPincode.length<6){
+    if(searchPermanentPincode?.length<6){
       setAlertMessage('Enter valid pin code')
       setAlertMessageStatus(true)
       return

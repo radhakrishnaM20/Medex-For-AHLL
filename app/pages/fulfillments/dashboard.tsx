@@ -13,6 +13,10 @@ import { DatePicker, Button } from "antd";
 import FullfillmentSlider from "../../components/fullfillments/fullFillmentsSlider";
 import { medexFulfillmentDisplayName, MedexFulfillmentStatus } from "../../models/MedexOrder";
 import Fuse from "fuse.js";
+import { paginateIndex } from "../../components/Billing/ReUsableFunctions";
+import Pagination from "../../components/Billing/Pagination";
+import Loader from "../../components/Billing/Loader";
+
 
 const { RangePicker } = DatePicker;
 
@@ -31,7 +35,7 @@ class Constants {
 const Mainbody = () => {
   // Default date range - Last week
   const DEFAULT_DATE_RANGE: any = [
-    moment().subtract(6, "d").startOf("day"),
+    moment().startOf("day"),
     moment().endOf("day"),
   ];
   const [open, setOpen] = useState<boolean>(false);
@@ -39,14 +43,20 @@ const Mainbody = () => {
   const [selectedValue, setSelectedValue] = useState<any>("");
   const [subStatus, setSubStatus] = useState<any>("");
   const [fulfillments, setFulfillments] = useState<Array<any>>([]);
-  const [totalFulfillments, setTotalFulfillments] = useState<number>(0);
+  const [totalFulfillments, setTotalFulfillments] = useState<any>(0);
+  const [allDataFromStatus, setAllDataFromStatus] = useState([]);
   const [statusesArray, setStatusesArray] = useState<any>();
+  const [patientName, setPatientName] = useState("")
+  const [storeAllData, setStoreAllData] = useState([]);
+  const [statusByNameEnable, setStatusByNameEnable] = useState(false)
+  const [orderDataByFilter, setOrderDataByFilter] = useState<any>()
   const [statusCounts, setStatusCounts] = useState<any>({
     created: 0,
     confirmed: 0,
     "in progress": 0,
     fulfilled: 0,
   });
+const [serachResultArray,setSearchResultArray]=useState<any>([])
 
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
@@ -60,10 +70,21 @@ const Mainbody = () => {
   const [selectedTrackingItem, setSelectedTrackingItem] = useState<any>();
   const [showTrackingModal, setShowTrackingModal] = useState(false);
   const [userSearch, setUserSearch] = useState(null);
-  const [status,setStatus]=useState("")
-  const [uhid, setUhid] = useState(null)
-  const count = useRef(1);
+  const [status, setStatus] = useState("")
+  const [loading, setLoading] = useState(false);
 
+  const [uhid, setUhid] = useState("")
+  const [currentPage, setCurrentPage] = useState(1);
+  const postPerPage = 10;
+  const [disablePrevious, setDisablePrevious] = useState(false);
+  const [disableNext, setDisableNext] = useState(false);
+  const count = useRef(1);
+  let indexOfLastPost = currentPage * postPerPage;
+  let indexOfFirstPost = indexOfLastPost - postPerPage;
+  let currentPostInPage = fulfillments.slice(
+    indexOfFirstPost,
+    indexOfLastPost
+  );
   let filters: any = {};
 
   function getRequiredPageNumber(action: string) {
@@ -78,9 +99,9 @@ const Mainbody = () => {
       const endPage = Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE);
 
       count.current ==
-      (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
-        ? endPage
-        : endPage + 1)
+        (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
+          ? endPage
+          : endPage + 1)
         ? totalFulfillments % Constants.ITEMS_PER_PAGE == 0
           ? endPage
           : endPage + 1
@@ -96,32 +117,39 @@ const Mainbody = () => {
     setShow(true);
   };
 
-  const addStatusFilter = (e: any) => {
-    let status = e.target.value;
+  const addStatusFilter = (status: any) => {
+    console.log("aaaaaa",status)
+
+    // setStatus(e.target.value)
+    // if (status != Status.DEFAULT) {
+    //   setStatusFilter(status); 
+    // } else {
+    //   setStatusFilter(null);
+    // }
     setStatus(status)
-    if (status != Status.DEFAULT) {
-      setStatusFilter(status);
-    } else {
-      setStatusFilter(null);
+    if (status == 'Select All') {
+    
+      setOrderDataByFilter(fulfillments)
+      setSearchResultArray(fulfillments)
     }
+    let tempOrdersArray = fulfillments
+    if (uhid.length) {
+      tempOrdersArray = fulfillments
+      console.log("tempOrdersArray",tempOrdersArray)
+    }
+    // setStatus(e.target.value)
+    let tempData = fulfillments?.filter((order: any) => order.status == status)
+
+    setOrderDataByFilter(tempData)
+    if(tempData){
+      setSearchResultArray(tempData)
+    }
+    setStatusByNameEnable(true)
   };
 
-  const searchByUHIDHandler = (e: any) => {
-    if (e.target.value.length > 5) {
-      console.log(e.target.value, "Search by UHID");
-      filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
-      filters["limit"] = Constants.ITEMS_PER_PAGE;
-      filters["appUserDisplayId"] = e.target.value;
-      setUhid(e.target.value)
-      fulfillmentService.getFulfillments(filters).then((res: any) => {
-        console.log(res, `fulfillmentService123`);
-        setFulfillments(res?.data?.fulfillments ?? []);
-        setTotalFulfillments(res?.data?.totalDocs);
-        setStatusCounts(res?.data?.statusCounts);
-      });
-    }
-  };
 
+
+  console.log("fulfilmentsssssss", fulfillments)
   const onDateChange = (dates: any, dateStrings: any) => {
     console.log({ dates });
     setSelectedDateRanges(dates);
@@ -165,20 +193,21 @@ const Mainbody = () => {
   }, [statusFilter, userSearch, dateFilters]);
 
   const listOrders = (action: any) => {
+    setLoading(true);
     getRequiredPageNumber(action);
 
     let filters: any = {};
     filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
     filters["limit"] = Constants.ITEMS_PER_PAGE;
     // filters["appUserDisplayId"] = "APJ1.Y0VCS2UHQ7HT";
-    
+
     if (statusFilter) filters["status"] = statusFilter;
     if (userSearch) filters["userSearch"] = userSearch;
-    if(uhid) {
+    if (uhid) {
       filters["appUserDisplayId"] = uhid;
     }
     else if (dateFilters.from) {
-        Object.assign(filters, dateFilters);
+      Object.assign(filters, dateFilters);
     }
 
     const statusCountFilters: any = { ...filters };
@@ -199,9 +228,14 @@ const Mainbody = () => {
           "Fullfillments status counts response",
           statusCountsReponse
         );
-        setFulfillments(fulfillmentsReponse?.data?.fulfillments ?? []);
+        setFulfillments(fulfillmentsReponse?.data?.fulfillments);
+        
+        setAllDataFromStatus(fulfillmentsReponse?.data?.fulfillments)
         setTotalFulfillments(fulfillmentsReponse?.data?.totalDocs);
         setStatusCounts(statusCountsReponse?.data?.statusCounts);
+        setOrderDataByFilter(fulfillmentsReponse?.data?.fulfillments)
+        setSearchResultArray(fulfillmentsReponse?.data?.fulfillments)
+        setStoreAllData(fulfillmentsReponse?.data?.fulfillments)
         console.log("status counts", statusCounts);
       })
       .catch((err) => {
@@ -210,7 +244,7 @@ const Mainbody = () => {
         console.log(message, err);
         toast.error(message);
       });
-      console.log(statusFilter, userSearch, dateFilters,"orderdatalength");
+    console.log(statusFilter, userSearch, dateFilters, "orderdatalength");
   };
 
   const UpdateOrder = () => {
@@ -233,6 +267,7 @@ const Mainbody = () => {
         toast.error(message);
       });
     setOpen(false);
+    setLoading(false);
   };
 
   const TrackOrder = (data: any) => {
@@ -274,6 +309,16 @@ const Mainbody = () => {
     });
   };
 
+  const paginate = (pageNumber: number) => {
+    setCurrentPage(pageNumber),
+      setDisablePrevious(false),
+      setDisableNext(false),
+      pageNumber * postPerPage >= fulfillments.length
+        ? setDisableNext(true)
+        : setDisableNext(false),
+      pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
+  };
+
   const openDailog = (data: any) => {
     console.log("selected", selectedValue);
     setDailogData(data);
@@ -285,35 +330,58 @@ const Mainbody = () => {
       setContent(true);
     } else setContent(false);
   };
+
+
+
+  // const searchByUHIDHandler = (e: any) => {
+  //   setUhid(e.target.value);
+  //   console.log("e.target.value", e.target.value)
+
+  //   const filteredData: any = fulfillments.filter((ele: any) => {
+
+  //     return ele?.fulfillmentDisplayId == e.target.value || ele?.customerInfo?.fullName == e.target.value
+  //       || ele?.customerInfo?.appUserDisplayId == e.target.value || ele?.fulfillmentDisplayId == e.target.value
+  //        || ele?.orderInfo?.orderDisplayId == e.target.value
+  //   })
+  //   setStoreAllData(filteredData)
+  //   console.log("filteredData", filteredData)
+  // };
+  console.log(orderDataByFilter,'temp array for search')
+
   const filterOrderByName = (e: any) => {
-    setUserSearch(e.target.value);
-    const usingFuse = new Fuse(fulfillments, {
-      keys: [
-        "customerInfo.fullName",
-        "customerInfo.phone",
-        "customerInfo.email",
-      ],
-      includeScore: false,
+    setUhid(e.target.value);
+    console.log(e.target.value, 'searching deposits')
+    console.log(orderDataByFilter,'temp array for search')
+    let tempOrdersArray = orderDataByFilter
+
+    const filterSearchKeys = [
+      "customerInfo.fullName",
+      "customerInfo.phone",
+      "customerInfo.email",
+      "customerInfo.appUserDisplayId",
+      "orderInfo.orderDisplayId",
+      "fulfillmentDisplayId"
+    ];
+    const usingFuse = new Fuse(tempOrdersArray, {
+      useExtendedSearch: true,
+      keys: filterSearchKeys,
     });
-    let result = usingFuse
-      .search(e.target.value)
-      .map((search: any) => search?.item);
-    console.log(result, fulfillments, `resultresult`);
-    setFulfillments(result);
-    // setOrderDataByFilter(
-    //   result.length
-    //     ? result
-    //     : allDataFromStatus.length
-    //     ? allDataFromStatus
-    //     : storeAllData
-    // );
+
+    let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
+
+    console.log(result, 'result from fuse')
+
+    setOrderDataByFilter(
+      result.length ? result : serachResultArray.length ? serachResultArray : null
+    );
   };
+
 
   const clearFilter = () => {
     setStatusFilter(null)
     setStatus("")
     setUserSearch(null);
-    setUhid(null);
+    setUhid("");
     // setDateFilters({});
     setDateFilters(
       {
@@ -324,15 +392,6 @@ const Mainbody = () => {
     setSelectedDateRanges(
       DEFAULT_DATE_RANGE
     );
-    // filters["skip"] = (count.current - 1) * Constants.ITEMS_PER_PAGE;
-    // filters["limit"] = Constants.ITEMS_PER_PAGE;
-    // filters["appUserDisplayId"] = "";
-    // fulfillmentService.getFulfillments(filters).then((res: any) => {
-    //   console.log(res, `fulfillmentService123`);
-    //   setFulfillments(res?.data?.fulfillments ?? []);
-    //   setTotalFulfillments(res?.data?.totalDocs);
-    //   setStatusCounts(res?.data?.statusCounts);
-    // });
   }
 
   return (
@@ -357,6 +416,7 @@ const Mainbody = () => {
                 ],
               }}
               open={openCalendar}
+              disabledDate={(current) => current.isAfter(moment().subtract(1, "day"))}
               onChange={onDateChange}
               onOpenChange={(value: boolean) => {
                 console.log({ value });
@@ -392,7 +452,7 @@ const Mainbody = () => {
               Filter By Status
             </label>
             <select
-              onChange={addStatusFilter}
+              onChange={(e)=>addStatusFilter(e.target.value)}
               className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               value={status}
             >
@@ -404,22 +464,24 @@ const Mainbody = () => {
               <option value={Status.CANCELLED}>Cancelled</option>
             </select>
           </div>
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
-            <label className="block text-gray-700 text-sm font-bold mb-2 pl-5">
-              Search by UHID
+
+
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+              Filter By Customer
             </label>
-            <Combobox>
-              <Combobox.Input
-                className="max-w-sm ml-5 w-56 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                placeholder="Enter UHID..."
-                onChange={(e: any) => searchByUHIDHandler(e)}
-              />
-            </Combobox>
+            <input
+              placeholder="Name/UHID/FulfillmentID/OrderID"
+              value={uhid}
+              className="max-w-sm w-60 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              onChange={(e: any) => filterOrderByName(e)}
+              type="text"
+            />
           </div>
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
-            <button 
-            onClick={clearFilter}
-            className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-2">
+            <button
+              onClick={clearFilter}
+              className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-2">
               Reset Filters
             </button>
           </div>
@@ -445,24 +507,11 @@ const Mainbody = () => {
           <div className="flex-1 flex justify-between sm:justify-end lg:mr-2">
             <button
               disabled={count.current == 1 ? true : false}
-              className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                count.current == 1
-                  ? "text-gray-400"
-                  : "hover:bg-gray-100 text-gray-700"
-              }`}
+              className={` inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1
+                ? "text-gray-400"
+                : "hover:bg-gray-100 text-gray-700"
+                }`}
               onClick={() => listOrders(Constants.FIRSTPAGE)}
-            >
-              First Page
-            </button>
-            <button
-              disabled={count.current == 1 ? true : false}
-              className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                count.current == 1
-                  ? "text-gray-400"
-                  : "hover:bg-gray-100 text-gray-700"
-              }`}
-              onClick={() => listOrders(Constants.PREVIOUSPAGE)}
-              title="Previous"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -478,28 +527,64 @@ const Mainbody = () => {
               </svg>
             </button>
             <button
+              disabled={count.current == 1 ? true : false}
+              className={`bg-primary-500 border-gray-300 text-white hover:bg-white-500 hidden md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
+              ${count.current == 1
+                  ? "text-gray-400"
+                  : "hover:bg-gray-100 text-gray-700"
+                }`}
+              onClick={() => listOrders(Constants.PREVIOUSPAGE)}
+              title="Previous"
+            >
+              {count.current}
+            </button>
+            <button
               disabled={
                 totalFulfillments == 0 ||
-                count.current ==
+                  count.current ==
                   (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
                     ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
                     : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
-                      1)
+                    1)
                   ? true
                   : false
               }
-              className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                totalFulfillments == 0 ||
+              className={`bg-white border-gray-300 text-gray-500 hover:bg-gray-50 md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
+               ${totalFulfillments == 0 ||
                 count.current ==
-                  (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
-                    ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
-                    : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
-                      1)
+                (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
+                  ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
+                  : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
+                  1)}
                   ? "text-gray-400"
                   : "hover:bg-gray-100 text-gray-700"
               }`}
               onClick={() => listOrders(Constants.NEXTPAGE)}
               title="Next"
+            >
+              {count.current + 1}
+            </button>
+            <button
+              disabled={
+                totalFulfillments == 0 ||
+                  count.current ==
+                  (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
+                    ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
+                    : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
+                    1)
+                  ? true
+                  : false
+              }
+              className={`inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalFulfillments == 0 ||
+                count.current ==
+                (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
+                  ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
+                  : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
+                  1)
+                ? "text-gray-400"
+                : "hover:bg-gray-100 text-gray-700"
+                }`}
+              onClick={() => listOrders(Constants.LASTPAGE)}
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -514,166 +599,164 @@ const Mainbody = () => {
                 />
               </svg>
             </button>
-            <button
-              disabled={
-                totalFulfillments == 0 ||
-                count.current ==
-                  (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
-                    ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
-                    : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
-                      1)
-                  ? true
-                  : false
-              }
-              className={`inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                totalFulfillments == 0 ||
-                count.current ==
-                  (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
-                    ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
-                    : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
-                      1)
-                  ? "text-gray-400"
-                  : "hover:bg-gray-100 text-gray-700"
-              }`}
-              onClick={() => listOrders(Constants.LASTPAGE)}
-            >
-              Last Page
-            </button>
           </div>
         </div>
       </div>
+      {/* <Pagination
+       postPerPage={postPerPage}
+       totalPosts={fulfillments.length}
+       paginate={paginate}
+       currentPage={currentPage}
+       setCurrentPage={setCurrentPage}
+       disablePrevious={disablePrevious}
+       setDisablePrevious={setDisablePrevious}
+       disableNext={disableNext}
+       setDisableNext={setDisableNext}
+      /> */}
       <>
-        <div className="overflow-y-scroll">
-          <div className="h-[23rem]">
-          <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll">
-            <thead className="w-full bg-gray-100">
-              <tr className="">
-                <th
-                  scope="col"
-                  className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                >
-                  S.No
-                </th>
-                <th
-                  scope="col"
-                  className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                >
-                  Fulfillment Id
-                </th>
-                <th
-                  scope="col"
-                  className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                >
-                  Customer
-                </th>
-                <th
-                  scope="col"
-                  className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                >
-                  Item Name
-                </th>
-                <th
-                  scope="col"
-                  className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                >
-                  Item Type
-                </th>
-                <th
-                  scope="col"
-                  className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                >
-                  Group
-                </th>
-                <th
-                  scope="col"
-                  className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                >
-                  Status
-                </th>
-                <th
-                  scope="col"
-                  className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                >
-                  Track
-                </th>
-                <th
-                  scope="col"
-                  className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                >
-                  View
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200 bg-white">
-              {fulfillments?.length > 0 &&
-                fulfillments?.map((item: any, index: number) => (
-                  <tr key={index}>
-                    <td className="px-6 py-2 whitespace-nowrap text-left text-sm text-gray-500">
-                      {index + (count.current - 1) * Constants.ITEMS_PER_PAGE + 1} 
-                    </td>
-                    <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
-                      {item?.fulfillmentDisplayId}
-                    </td>
-                    <td className="px-6 py-4 break-words text-left text-sm text-gray-500">
-                      {item?.customerInfo?.appUserInfo?.title+ " "+ item?.customerInfo?.appUserInfo?.firstName + (item?.customerInfo?.appUserInfo?.middleName ?  " " + item?.customerInfo?.appUserInfo?.middleName+ " " : "") + " " + item?.customerInfo?.appUserInfo?.lastName}
-                    </td>
-                    <td className="px-6  whitespace-nowrap py-4 text-left text-sm text-gray-500">
-                      {item?.itemInfo?.itemName}
-                    </td>
-                    <td className="px-6 py-4  text-left text-sm text-gray-500 capitalize">
-                      {(item?.lineItemInfo?.lineItemType ? item?.lineItemInfo?.lineItemType : "--")}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                      {(item?.itemInfo?.group?.groupName ? item?.itemInfo?.group?.groupName : "--")}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                      <span
-                        className={
-                          item?.status === MedexFulfillmentStatus.CREATED
-                            ? "bg-green-100 text-green-800 text-sm font-small mr-2 px-2.5 py-1.5 rounded-full   capitalize"
-                            : item?.status === MedexFulfillmentStatus.INPROGRESS
-                            ? "bg-yellow-100 text-yellow-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                            : item?.status === MedexFulfillmentStatus.FULFILLED
-                            ? "bg-blue-100 text-blue-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                            : item?.status === MedexFulfillmentStatus.CANCELLED
-                            ? "bg-red-100 text-red-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                            : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                        }
-                      >
-                       {medexFulfillmentDisplayName(item?.status) }
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 flex-nowrap text-left text-sm font-medium">
-                      <button
-                        onClick={() => {
-                          setShow(true);
-                          setSelectedTrackingItem(item);
-                          openItemTrackDailog(item);
-                        }}
-                        className="mt-1 cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
-                      >
-                        Track
-                      </button>
-                    </td>
-                    <td className="px-6 py-4 flex-nowrap text-left text-sm font-medium">
-                      <button
-                        onClick={() => {
-                          ViewOrder(item);
-                        }}
-                        className="mt-1 cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
-                       >
-                        View
-                      </button>
-                    </td>
-                  </tr>
-                ))}{" "}
-            </tbody>
-            {!fulfillments?.length && (
-              <div className="flex justify-center text-gray-500 text-lg">
-                No Fulfillments found
-              </div>
-            )}
-          </table>
+        {/* {loading && <Loader />} */}
+        <div className="flex flex-col overflow-y-scroll">
+          <div className="lg:h-[38rem]">
+            <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll">
+              <thead className="w-full bg-gray-100">
+                <tr className="">
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                  >
+                    S.No
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                  >
+                    Fulfillment Id
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                  >
+                    Order Id
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                  >
+                    Customer Name
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                  >
+                    Item Name
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                  >
+                    Item Type
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                  >
+                    Group
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                  >
+                    Status
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                  >
+                    Track
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                  >
+                    View
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody className="divide-y divide-gray-200 bg-white">
+                {
+
+
+orderDataByFilter?.map((item: any, index: number) => (
+                    <tr key={index}>
+                      {console.log(item, 'fulfillments or order')}
+                      <td className="px-6 py-2 whitespace-nowrap text-left text-sm text-gray-500">
+                        {index + (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
+                      </td>
+                      <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
+                        {item?.fulfillmentDisplayId}
+                      </td>
+                      <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
+                        {item?.orderInfo?.orderDisplayId}
+                      </td>
+                      <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
+                        {item?.customerInfo?.appUserInfo?.title + " " + item?.customerInfo?.appUserInfo?.firstName + (item?.customerInfo?.appUserInfo?.middleName ? " " + item?.customerInfo?.appUserInfo?.middleName + " " : "") + " " + item?.customerInfo?.appUserInfo?.lastName}
+                      </td>
+                      <td className="px-6  whitespace-nowrap py-4 text-left text-sm text-gray-500">
+                        {item?.itemInfo?.itemName}
+                      </td>
+                      <td className="px-6 py-4  text-left text-sm text-gray-500 capitalize">
+                        {(item?.lineItemInfo?.lineItemType ? item?.lineItemInfo?.lineItemType : "--")}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
+                        {(item?.itemInfo?.group?.groupName ? item?.itemInfo?.group?.groupName : "--")}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
+                        <span
+                          className={
+                            item?.status === MedexFulfillmentStatus.CREATED
+                              ? "bg-green-100 text-green-800 text-sm font-small mr-2 px-2.5 py-1.5 rounded-full   capitalize"
+                              : item?.status === MedexFulfillmentStatus.INPROGRESS
+                                ? "bg-yellow-100 text-yellow-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                : item?.status === MedexFulfillmentStatus.FULFILLED
+                                  ? "bg-blue-100 text-blue-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                  : item?.status === MedexFulfillmentStatus.CANCELLED
+                                    ? "bg-red-100 text-red-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                    : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                          }
+                        >
+                          {medexFulfillmentDisplayName(item?.status)}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 flex-nowrap text-left text-sm font-medium">
+                        <button
+                          onClick={() => {
+                            setShow(true);
+                            setSelectedTrackingItem(item);
+                            openItemTrackDailog(item);
+                          }}
+                          className="mt-1 cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
+                        >
+                          Track
+                        </button>
+                      </td>
+                      <td className="px-6 py-4 flex-nowrap text-left text-sm font-medium">
+                        <button
+                          onClick={() => {
+                            ViewOrder(item);
+                          }}
+                          className="mt-1 cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
+                        >
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+
+                }
+              </tbody>
+
+            </table>
           </div>
         </div>
         <FullfillmentSlider
@@ -688,3 +771,4 @@ const Mainbody = () => {
 };
 
 export default Mainbody;
+
