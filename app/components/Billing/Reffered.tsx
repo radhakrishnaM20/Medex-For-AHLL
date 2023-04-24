@@ -82,6 +82,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
         >
           Referred By
         </label>
+        {console.log(" ApiData?.referralInfo?.",ApiData)}
         <div className="sm:col-span-2 items-center">
           <div className="sm:col-span-1 sm:pr-5">
             <select
@@ -93,16 +94,18 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
                 ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
                 (ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.OPEN) ||
                 ApiData?.status === MedexOrderStatus.CLOSED ||
-                ApiData?.status === MedexOrderStatus.CANCELLED ||
+                ApiData?.status === MedexOrderStatus.CANCELLED ||ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
                 disabled
               }
               id="payment"
               name="payment"
-              defaultValue={
-                referralBy?.referralTypeId
-                  ? referralBy?.referralTypeId
-                  : ApiData?.referralInfo?.referralTypeId
-              }
+              // defaultValue={
+              //   ApiData?.referralInfo?.referralTypeId
+              //   ? ApiData?.referralInfo?.referralTypeId   
+              //   :referralBy?.referralTypeId
+                  
+              // }
+              
               value={
                 ApiData?.referralInfo?.referralTypeId
                   ? ApiData?.referralInfo?.referralTypeId

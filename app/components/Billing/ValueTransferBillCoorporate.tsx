@@ -11,6 +11,7 @@ import MedexCombobox from "../../utilities/combobox";
 import AgreementSlider from "./AgreementSlider";
 import AlertMesseages from "./AlertMesseages";
 import sponsorsService from "../../services/sponsors.service";
+import ValueTransferItemList from "./ValueTransferItemList";
 
 const ValueTransferBillInfo = ({
   apiData,
@@ -23,7 +24,7 @@ const ValueTransferBillInfo = ({
   documentsRequired,
   setDocumentsRequired,
   setBillInstructions,
-  billInstructions
+  billInstructions,
 }: any) => {
   const [show, setShow] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
@@ -35,17 +36,28 @@ const ValueTransferBillInfo = ({
   const [modifiedTableItemData, setModifiedTableItemData] = useState([]);
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
-  const [loaderForPackage,setLoaderForPackage]=useState(false)
-
-
-
+  const [loaderForPackage, setLoaderForPackage] = useState(false);
+  const [selectedItemForValueTransfer, setSelectedItemForValueTransfer] =
+    useState([]);
 
   const getItemsOfRateCard = async (employerId: any) => {
     setBillInstructions();
     setCorporateAgreements();
-    if (employerId) {
-      const getItems = await sponsorsService.getAgreementBySponsorId(employerId);
-      console.log(getItems?.data, `getItems`);
+    if (apiData?.employerInfo?.employerId) {
+      const getItems = await sponsorsService.getAgreementBySponsorId(
+        employerId
+      );
+      console.log(getItems?.data?.agreements, `getItems`);
+      let allAgreements = getItems?.data?.agreements;
+      let agreement: any = {};
+      allAgreements?.filter((agg: any) => {
+        if (agg.agreementId === apiData?.agreementInfo?.agreementId) {
+          agreement = agg;
+          return;
+        }
+      });
+      console.log(agreement, "agreement on use effect");
+      agreementSelectionhandler(agreement);
       setCorporateAgreements(getItems?.data?.agreements);
     }
   };
@@ -71,8 +83,10 @@ const ValueTransferBillInfo = ({
   );
 
   const agreementSelectionhandler = async (agreement: any) => {
+    setSelectedItemForValueTransfer([]);
+    apiData.valueTransferInfo = {};
     setDocumentsRequired(false);
-    setLoaderForPackage(true)
+    setLoaderForPackage(true);
     console.log(agreement, "agreement info for displq");
     setAgreementData("");
     // modifiedTableItemData = [];
@@ -83,9 +97,7 @@ const ValueTransferBillInfo = ({
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
     });
-    // let filterPackages = corporateAgreements?.filter(
-    //   (agreements: any) => agreements?.agreementId === agreement?.agreementId
-    // );
+
     setBillInstructions(
       agreement?.billingInstructions
         ? agreement?.billingInstructions
@@ -98,22 +110,19 @@ const ValueTransferBillInfo = ({
     apiData.agreementInfo = {
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
-      //sponsorshipPercent: "",
     };
-    // setDocumentsRequired(filterPackages?.[0]?.supportingDocumentsRequired);
-    const hunderPercentSponsoredPackages=getPackages?.data?.agreement?.filter((item:any)=>item?.sponsorshipPercent==100)
+    const hunderPercentSponsoredPackages = getPackages?.data?.agreement?.filter(
+      (item: any) => item?.sponsorshipPercent == 100
+    );
     setAgreementPackages(hunderPercentSponsoredPackages);
-    setLoaderForPackage(false)
+    setLoaderForPackage(false);
   };
   console.log(billInstructions, `documentsRequired`);
 
   const packageSelectionhandler = (context: any) => {
-
-   
     console.log(context, `packageSelectionhandler`);
 
     isCorporateNamesHandler(context);
-    //alert(JSON.stringify(selectedAgreement));
   };
 
   const fileHandler = async (event: any, info: any) => {
@@ -148,29 +157,55 @@ const ValueTransferBillInfo = ({
     setApiSchemaData(apiData);
     setLoading(false);
   };
-  console.log(apiData, `supportedDocuments`)
+  console.log(apiData, `supportedDocuments`);
+  console.log(tableItemData, "sfjsd");
   const isCorporateNamesHandler = (skuInclusion: any) => {
+    let isAddingSamePackage = false;
+    let itemsAllowedForValueTransfer = 0;
 
-    let isAddingSamePackage=false
-
-    tableItemData.map((item:any)=>{
-      if(skuInclusion?.package?.skuId==item.itemId){
-        setAlertMessage("package already exist")
-        setAlertMessageStatus(true)
-        isAddingSamePackage=true
+    tableItemData?.map((item: any) => {
+      if (item.valueTransfer === "VALUE_TRANSFER_REQUESTED") {
+        itemsAllowedForValueTransfer = itemsAllowedForValueTransfer + 1;
+      }
+    });
+    if (selectedItemForValueTransfer?.length >= itemsAllowedForValueTransfer) {
+      setAlertMessage(
+        `only ${itemsAllowedForValueTransfer} packages selected for value transfer`
+      );
+      setAlertMessageStatus(true);
+      isAddingSamePackage = true;
+      return;
+    }
+    tableItemData.map((item: any) => {
+      if (skuInclusion?.package?.skuId === item.itemId) {
+        setAlertMessage("package already exist");
+        setAlertMessageStatus(true);
+        isAddingSamePackage = true;
         return;
       }
-    })
-
-    if(isAddingSamePackage){
-      console.log('validated')
-      apiData.valueTransferInfo={}
-      setApiSchemaData(apiData)
-      setModifiedTableItemData([])
-      return
+    });
+    console.log(selectedItemForValueTransfer, "selectedItemForValueTransfer");
+    if (selectedItemForValueTransfer?.length) {
+      selectedItemForValueTransfer.map((item: any) => {
+        console.log(item, skuInclusion?.package?.skuId, "checking for working");
+        if (skuInclusion?.package?.skuId == item.itemId) {
+          setAlertMessage("package already exist in selected");
+          setAlertMessageStatus(true);
+          isAddingSamePackage = true;
+          return;
+        }
+      });
     }
- 
-    console.log(skuInclusion, tableItemData,"skuInclusion");
+
+    if (isAddingSamePackage) {
+      console.log("validated");
+      apiData.valueTransferInfo = {};
+      setApiSchemaData(apiData);
+      setModifiedTableItemData([]);
+      return;
+    }
+
+    console.log(skuInclusion, tableItemData, "skuInclusion");
 
     const item = tableItemData.find(
       (res: any) => res?.itemId === skuInclusion?.packageId
@@ -190,37 +225,29 @@ const ValueTransferBillInfo = ({
       aggrementName: apiData?.agreementInfo.agreementName,
     };
 
-//    let valueTransferInfo: {
-//         lineItems: [],
-//         rejectInfo: {
-//           rejectedAt: 0,
-//          rejectedBy: "",
-//           rejectedReason: "",
-//           description: "",
-//         },   
-//       }
-
-
     let inclusions: any = [];
     for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
       let objInclusionsSchema = {};
-      console.log(objInclusionsSchema,"items1223")
+      console.log(objInclusionsSchema, "items1223");
       objInclusionsSchema.itemId =
         skuInclusion?.package?.inclusions?.[j]?.skuId;
       objInclusionsSchema.itemName =
         skuInclusion?.package?.inclusions?.[j]?.skuName;
       objInclusionsSchema.itemCode =
         skuInclusion?.package?.inclusions?.[j]?.skuCode;
-        objInclusionsSchema.departmentInfo=skuInclusion?.package?.inclusions?.[j]?.departmentInfo,
-        objInclusionsSchema.sampleTypeInfo=skuInclusion?.package?.inclusions?.[j]?.sampleTypeInfo
+      (objInclusionsSchema.departmentInfo =
+        skuInclusion?.package?.inclusions?.[j]?.departmentInfo),
+        (objInclusionsSchema.sampleTypeInfo =
+          skuInclusion?.package?.inclusions?.[j]?.sampleTypeInfo);
       objInclusionsSchema.itemDescription =
         skuInclusion?.package?.inclusions?.[j]?.skuDescription;
       objInclusionsSchema.itemType =
         skuInclusion?.package?.inclusions?.[j]?.skuType;
-        objInclusionsSchema.serviceType =skuInclusion?.package?.inclusions?.[j]?.serviceType;
+      objInclusionsSchema.serviceType =
+        skuInclusion?.package?.inclusions?.[j]?.serviceType;
       objInclusionsSchema.status = LineItemStatus.CREATED;
-      objInclusionsSchema.cancelRequestRaised = false,
-        objInclusionsSchema.statusLog = [];
+      (objInclusionsSchema.cancelRequestRaised = false),
+        (objInclusionsSchema.statusLog = []);
       objInclusionsSchema.unitPrice =
         skuInclusion?.package?.inclusions?.[j]?.skuPrice;
       objInclusionsSchema.quantity = skuInclusion?.package?.inclusions?.[j]
@@ -241,25 +268,33 @@ const ValueTransferBillInfo = ({
           skuInclusion?.package?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
       };
 
-      objInclusionsSchema.contrast=skuInclusion?.package?.inclusions?.[j]?.contrast,
-      objInclusionsSchema.filmsRequired=skuInclusion?.package?.inclusions?.[j]?.filmsRequired,
-      objInclusionsSchema.filmsUsed=skuInclusion?.package?.inclusions?.[j]?.filmsUsed,
-      objInclusionsSchema.taxGroupInfo =
-        skuInclusion?.package?.inclusions?.[j].taxGroup ? skuInclusion?.package?.inclusions?.[j].taxGroup : "";
+      (objInclusionsSchema.contrast =
+        skuInclusion?.package?.inclusions?.[j]?.contrast),
+        (objInclusionsSchema.filmsRequired =
+          skuInclusion?.package?.inclusions?.[j]?.filmsRequired),
+        (objInclusionsSchema.filmsUsed =
+          skuInclusion?.package?.inclusions?.[j]?.filmsUsed),
+        (objInclusionsSchema.taxGroupInfo = skuInclusion?.package?.inclusions?.[
+          j
+        ].taxGroup
+          ? skuInclusion?.package?.inclusions?.[j].taxGroup
+          : "");
       inclusions.push(objInclusionsSchema);
     }
 
-    let sponsorShipAmount=skuInclusion?.package?.skuPrice - (skuInclusion?.package?.skuPrice * skuInclusion?.sponsorshipPercent /100)
-
+    let sponsorShipAmount =
+      skuInclusion?.package?.skuPrice -
+      (skuInclusion?.package?.skuPrice * skuInclusion?.sponsorshipPercent) /
+        100;
 
     let lineItemsSchema = {
       agreementInfo: agreementInfo,
-      itemId: skuInclusion?.packageId,
+      itemId: skuInclusion?.package?.skuId,
       itemName: skuInclusion?.package?.skuName,
       itemCode: skuInclusion?.package?.skuCode,
       itemDescription: skuInclusion?.package?.skuDescription,
       itemType: skuInclusion?.package?.skuType,
-      serviceType:skuInclusion?.package?.serviceType,
+      serviceType: skuInclusion?.package?.serviceType,
       sponsorshipInfo: {
         sponsorship: skuInclusion?.sponsorshipPercent,
       },
@@ -268,9 +303,7 @@ const ValueTransferBillInfo = ({
       cancelRequestRaised: false,
       statusLog: [],
       unitPrice: skuInclusion?.package?.skuPrice,
-      quantity: skuInclusion?.quantity
-        ? skuInclusion?.quantity
-        : 1,
+      quantity: skuInclusion?.quantity ? skuInclusion?.quantity : 1,
       price: skuInclusion?.package?.skuPrice * 1,
       group: {
         groupId: skuInclusion?.package?.skuGroup?.skuGroupId,
@@ -281,37 +314,65 @@ const ValueTransferBillInfo = ({
         subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
       },
       targetFacilityInfo: targetFacilityInfo,
-      taxAmount:0,
-      netValue: skuInclusion?.package?.skuPrice * (skuInclusion?.package?.quantity
-        ? skuInclusion?.package?.quantity
-        : 1),
-      sponsorshipAmount:skuInclusion?.sponsorshipPercent==100? skuInclusion?.package?.skuPrice : skuInclusion?.package?.skuPrice - (skuInclusion?.package?.skuPrice * skuInclusion?.sponsorshipPercent /100),
-      totalAfterDiscount:skuInclusion?.sponsorshipPercent==100?skuInclusion?.package?.skuPrice * (skuInclusion?.package?.quantity
-        ? skuInclusion?.package?.quantity
-        : 1) : skuInclusion?.package?.skuPrice - sponsorShipAmount
+      taxAmount: 0,
+      netValue:
+        skuInclusion?.package?.skuPrice *
+        (skuInclusion?.package?.quantity ? skuInclusion?.package?.quantity : 1),
+      sponsorshipAmount:
+        skuInclusion?.sponsorshipPercent == 100
+          ? skuInclusion?.package?.skuPrice
+          : skuInclusion?.package?.skuPrice -
+            (skuInclusion?.package?.skuPrice *
+              skuInclusion?.sponsorshipPercent) /
+              100,
+      totalAfterDiscount:
+        skuInclusion?.sponsorshipPercent == 100
+          ? skuInclusion?.package?.skuPrice *
+            (skuInclusion?.package?.quantity
+              ? skuInclusion?.package?.quantity
+              : 1)
+          : skuInclusion?.package?.skuPrice - sponsorShipAmount,
+    };
 
-      
-    }
+    console.log(sponsorShipAmount, "sponsor paying amount");
 
-    console.log(sponsorShipAmount,'sponsor paying amount')
+    setModifiedTableItemData([]);
 
-    setModifiedTableItemData([])
-    apiData.valueTransferInfo={}
-    let valueTransferLineItem=[]
+    let valueTransferLineItem = [];
     valueTransferLineItem.push(lineItemsSchema);
+    let allItemsForValueTransfer = [];
+    console.log(
+      apiData?.valueTransferInfo,
+      "apiData?.valueTransferInfo?.lineItems"
+    );
 
-    setModifiedTableItemData([...valueTransferLineItem]);
-    console.log(apiData.valueTransfer,'apiData.valueTransfer')
-   const objValueTrasnfer={
-        lineItems:valueTransferLineItem
+    if (apiData?.valueTransferInfo?.lineItems) {
+      console.log(
+        "coming in apiData?.valueTransferInfo?.lineItems",
+        apiData?.valueTransferInfo?.lineItems
+      );
+      allItemsForValueTransfer = apiData?.valueTransferInfo.lineItems;
     }
-    apiData.valueTransferInfo=objValueTrasnfer;
-    setApiSchemaData(apiData)
+    allItemsForValueTransfer.push(lineItemsSchema);
+
+    console.log(allItemsForValueTransfer, "allItemsForValueTransfer");
+    setModifiedTableItemData([...allItemsForValueTransfer]);
+    setSelectedItemForValueTransfer(allItemsForValueTransfer);
+    console.log(apiData.valueTransfer, "apiData.valueTransfer");
+    const objValueTransfer = {
+      lineItems: allItemsForValueTransfer,
+    };
+    apiData.valueTransferInfo = objValueTransfer;
+    setApiSchemaData(apiData);
     // apiData.valueTransferInfo.lineItems=modifiedTableItemData;
-    console.log(apiData,modifiedTableItemData,'data rendering in valuetransfer')
+    console.log(
+      apiData,
+      modifiedTableItemData,
+      "data rendering in valuetransfer"
+    );
   };
   console.log(modifiedTableItemData, `tableItemData in Valuetransfer`);
-console.log(apiData, "api data in Valuetransfer")
+  console.log(apiData, "api data in Valuetransfer");
   const showSlider = (e) => {
     setShow(true);
   };
@@ -337,24 +398,10 @@ console.log(apiData, "api data in Valuetransfer")
             >
               Agreement Name:
             </label>
-            {/* {apiData.status === MedexOrderStatus.NEW ||
-              apiData.status === MedexOrderStatus.OPEN ? ( */}
-              <div className="sm:col-span-3 items-center text-sm text-gray-900 w-4/5">
-                <MedexCombobox
-                  array={corporateAgreements}
-                  idKey="agreementId"
-                  nameKey="agreementName"
-                  onSelect={agreementSelectionhandler}
-                />
-              </div>
-            {/* ) : ( */}
-              {/* <label
-                htmlFor="country"
-                className="col-span-2 flex text-sm font-medium text-gray-700 sm:mt-px sm:pt-2"
-              >
-                {apiData?.agreementInfo.agreementName}
-              </label> */}
-            {/* )} */}
+            <div className="sm:col-span-3 items-center text-sm text-gray-500 w-4/5 pt-4 text-left font-bold ">
+              {apiData?.agreementInfo?.agreementName}
+            </div>
+
             {selectedAgreement ? (
               <div className="col-span-1 w-40 -mt-1 -ml-10">
                 <button
@@ -401,47 +448,54 @@ console.log(apiData, "api data in Valuetransfer")
                                   <td className="w-4 px-3 py-4 text-sm text-gray-500">
                                     {apiData?.supportedDocuments?.length
                                       ? apiData?.supportedDocuments?.map(
-                                        (uploadedFile: any) => {
-                                          if (
-                                            uploadedFile?.documentFor ===
-                                            docsInfo?.title
-                                          ) {
-                                            return (
-                                              <div className="flex">
-                                                <PaperClipIcon
-                                                  className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                                                  aria-hidden="true"
-                                                />
-                                                <a target="_blank" href={uploadedFile?.url}>
-                                                  <p className="text-ellipsis overflow-hidden">{uploadedFile?.documentName}</p>
-                                                </a>
-                                                <button
-                                                  onClick={(e) =>
-                                                    deleteDocs(uploadedFile)
-                                                  }
-                                                  style={{
-                                                    pointerEvents: "initial",
-                                                  }}
-                                                >
-                                                  <a href="#">
-                                                    <svg
-                                                      xmlns="http://www.w3.org/2000/svg"
-                                                      className="h-6 w-6 fill-error"
-                                                      viewBox="0 0 20 20"
-                                                    >
-                                                      <path
-                                                        fillRule="evenodd"
-                                                        d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                                        clipRule="evenodd"
-                                                      />
-                                                    </svg>
+                                          (uploadedFile: any) => {
+                                            if (
+                                              uploadedFile?.documentFor ===
+                                              docsInfo?.title
+                                            ) {
+                                              return (
+                                                <div className="flex">
+                                                  <PaperClipIcon
+                                                    className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                                    aria-hidden="true"
+                                                  />
+                                                  <a
+                                                    target="_blank"
+                                                    href={uploadedFile?.url}
+                                                  >
+                                                    <p className="text-ellipsis overflow-hidden">
+                                                      {
+                                                        uploadedFile?.documentName
+                                                      }
+                                                    </p>
                                                   </a>
-                                                </button>
-                                              </div>
-                                            );
+                                                  <button
+                                                    onClick={(e) =>
+                                                      deleteDocs(uploadedFile)
+                                                    }
+                                                    style={{
+                                                      pointerEvents: "initial",
+                                                    }}
+                                                  >
+                                                    <a href="#">
+                                                      <svg
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                        className="h-6 w-6 fill-error"
+                                                        viewBox="0 0 20 20"
+                                                      >
+                                                        <path
+                                                          fillRule="evenodd"
+                                                          d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                                          clipRule="evenodd"
+                                                        />
+                                                      </svg>
+                                                    </a>
+                                                  </button>
+                                                </div>
+                                              );
+                                            }
                                           }
-                                        }
-                                      )
+                                        )
                                       : null}
                                   </td>
                                   <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td>
@@ -459,14 +513,6 @@ console.log(apiData, "api data in Valuetransfer")
                                         Supporting Documents
                                       </span>
                                       <input
-                                        // disabled={
-                                        //   apiData?.status ==
-                                        //     MedexOrderStatus.OPEN ||
-                                        //     apiData?.status ==
-                                        //     MedexOrderStatus.NEW
-                                        //     ? false
-                                        //     : true
-                                        // }
                                         type="file"
                                         className="hidden"
                                         defaultFile={blobUrl}
@@ -494,51 +540,8 @@ console.log(apiData, "api data in Valuetransfer")
               ) : null}
             </div>
           ) : null}
-          
-          {/* {apiData.supportedDocuments?.length > 0 ? (
-            <div className="py-4 col-start-2 col-span-3">
-              <dt className="text-sm font-medium text-gray-500">
-                Selected Documents
-              </dt>
-              <MedexDocuments 
-                array={apiData?.supportedDocuments}
-                nameKey={"documentName"}
-                urlKey={"url"}
-              />
-            </div>
-          ) : (
-            ""
-          )} */}
         </div>
-        {/* <div className="flex-col col-start-2 col-span-3"> */}
-        {/* {apiData?.status === MedexOrderStatus.NEW ||
-            apiData?.status === MedexOrderStatus.OPEN ? null : ( */}
-            {/* <div className="ml-24 col-start-2 col-span-3">
-              <div className="grid space-x-2 min-h-0 md:min-h-full grid-cols-3 ">
-                {apiData?.supportedDocuments?.map((uploadedFile: any) => (
-                  <div
-                    key={uploadedFile?.documentName}
-                    className="relative space-x-4 items-center  bg-white px-3 py-3  focus-within:ring-indigo-500 focus-within:ring-offset-2 hover:border-gray-400"
-                  >
-                    <div className="flex flex-shrink-0">
-                      <PaperClipIcon
-                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <div className="min-w-5 flex-1">
-                      <a href={uploadedFile?.url} target="_blank" className="focus:outline-none">
-                        <span className="absolute inset-0" aria-hidden="true" />
-                        <p className="text-sm break-normal font-medium text-indigo-900">{uploadedFile?.documentName}</p>
-                        {/* <p className="truncate text-sm text-gray-500">{person.role}</p> */}
-                      {/* </a>
-                    </div>
-                  </div> */}
-                {/* ))} */}
-              {/* </div>
-            </div> */} 
-          {/* )} */}
-          {/* </div> */}
+        {console.log(selectedAgreement, "selectedAgreement selectedAgreement")}
         {selectedAgreement?.agreementId ? (
           <div className="border-t p-4 grid grid-cols-4">
             <div className="col-span-1 text-lg w-10 mt-2">Package</div>
@@ -549,29 +552,30 @@ console.log(apiData, "api data in Valuetransfer")
               >
                 Add Package
               </label>
-              {/*<dt className="text-sm font-medium text-gray-500">Select an Agreement</dt>*/}
               <div className="sm:col-span-3 items-center text-sm text-gray-900 ml-7 w-full">
-
                 <MedexCombobox
                   array={agreementPackages}
                   idKey="packageId"
-                  nameKey='agreementInfo.agreementName'
+                  nameKey="agreementInfo.agreementName"
                   onSelect={packageSelectionhandler}
-                  // clearOnSelection={true}
                 />
               </div>
               <div className="sm:col-span-1 mr-16 mb-6 items-center text-sm text-gray-900  w-full">
-                {
-                  loaderForPackage ? 
-                  <Loader />
-                  :null
-                }
+                {loaderForPackage ? <Loader /> : null}
               </div>
             </div>
           </div>
         ) : null}
 
-        {/* <Slider show={show} setShow={setShow} tableItemData={tableItemData} /> */}
+        {
+          <ValueTransferItemList
+            apiData={apiData}
+            setApiData={setApiSchemaData}
+            itemData={selectedItemForValueTransfer}
+            setItemData={setSelectedItemForValueTransfer}
+          />
+        }
+
         <AgreementSlider
           show={show}
           setShow={setShow}
@@ -579,11 +583,11 @@ console.log(apiData, "api data in Valuetransfer")
         />
       </div>
       <div>
-      <AlertMesseages
-        open={alertMessageStatus}
-        setOpen={setAlertMessageStatus}
-        message={alertMessage}
-      />
+        <AlertMesseages
+          open={alertMessageStatus}
+          setOpen={setAlertMessageStatus}
+          message={alertMessage}
+        />
       </div>
     </>
   );

@@ -112,7 +112,8 @@ function DoctorActionCenter({
         verifiedBy: loggedInUser?.email,
         verifiedId: loggedInUser?.resourceId,
         verifiedAt: moment().unix()
-      }
+      },
+      templateInfo:radiologyData?.templateInfo,
     };
 
     console.log(body, "bodyyy");
