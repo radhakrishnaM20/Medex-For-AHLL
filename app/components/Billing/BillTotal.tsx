@@ -825,6 +825,11 @@ const BillTotal = ({
         // }
         setRefundAfterPostBill(tempRefundAfterPostBill)
       }
+
+      if(apiSchemaData?.postBillDiscount?.discountStatus===DiscountStatus.approved){
+        const refundedAmount=Number(apiSchemaData?.postBillDiscount?.refundOnPostBill)
+        setRefundAfterPostBill(refundedAmount)
+      }
     }
 
     if (
