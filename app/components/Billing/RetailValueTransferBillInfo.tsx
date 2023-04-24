@@ -25,13 +25,18 @@ function RetailValueTransferBillInfo({
     (state: any) => state.loggedInUserInfo
   );
 
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
   const getTaxAmount = (contest: any, taxGroups: any) => {
     console.log(contest, "contest in tax retial")
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
 
-    console.log(taxGroup ,'tax grupo resulta')
+    console.log(taxGroup, 'tax grupo resulta')
     let totalTaxPer = 0;
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
@@ -48,14 +53,16 @@ function RetailValueTransferBillInfo({
     };
   };
   const getItems = async () => {
-    const rateCards: any = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.RATE_CARDS
-    );
-    console.log(rateCards?.preferenceInfo?.rateCards, "rate cards for skus");
+    
     const collectRateCardId: any = [];
-    rateCards?.preferenceInfo?.rateCards?.map((rateCardIds: any) => {
-      collectRateCardId.push(rateCardIds.rateCardId);
-    });
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
+      console.log(scopesFromPreference, "app scopes from preference");
+
+      scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((rateCardIds: any) => {
+        collectRateCardId.push(rateCardIds.rateCardId);
+      });
+    }
     const skuFromRateCards = await ratecardService.allRateCardSkus(
       collectRateCardId
     );
@@ -103,38 +110,38 @@ function RetailValueTransferBillInfo({
   const addValueTransferPackage = async (item: any) => {
     console.log(item, "sku inclustion for value transfer");
 
-    let abortFunction=false
-    let itemsAllowedForValueTransfer=0
+    let abortFunction = false
+    let itemsAllowedForValueTransfer = 0
 
-    tableItemData?.filter((itemData:any)=>{
-        if(itemData?.valueTransfer===ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED){
-            itemsAllowedForValueTransfer= itemsAllowedForValueTransfer+1
-        }
-        if(itemData.itemId===item.skuId){
-            setAlertMessage('Package already exist in order')
-            setAlertMessageStatus(true)
-            abortFunction=true
-        }
+    tableItemData?.filter((itemData: any) => {
+      if (itemData?.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
+        itemsAllowedForValueTransfer = itemsAllowedForValueTransfer + 1
+      }
+      if (itemData.itemId === item.skuId) {
+        setAlertMessage('Package already exist in order')
+        setAlertMessageStatus(true)
+        abortFunction = true
+      }
     })
 
-if(modifiedTableItemData?.length>=itemsAllowedForValueTransfer){
-    setAlertMessage(`only ${itemsAllowedForValueTransfer} items are selected for value transfer`)
-    setAlertMessageStatus(true)
-    return
-}
-    if(modifiedTableItemData?.length){
-        modifiedTableItemData?.filter((itemData:any)=>{
-            if(itemData.itemId===item.skuId){
-                setAlertMessage('Package already exist in selected table')
-                setAlertMessageStatus(true)
-                abortFunction=true
-                return
-            }
-        })
+    if (modifiedTableItemData?.length >= itemsAllowedForValueTransfer) {
+      setAlertMessage(`only ${itemsAllowedForValueTransfer} items are selected for value transfer`)
+      setAlertMessageStatus(true)
+      return
+    }
+    if (modifiedTableItemData?.length) {
+      modifiedTableItemData?.filter((itemData: any) => {
+        if (itemData.itemId === item.skuId) {
+          setAlertMessage('Package already exist in selected table')
+          setAlertMessageStatus(true)
+          abortFunction = true
+          return
+        }
+      })
     }
 
-    if(abortFunction){
-        return
+    if (abortFunction) {
+      return
     }
 
     const getSku = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
@@ -143,71 +150,71 @@ if(modifiedTableItemData?.length>=itemsAllowedForValueTransfer){
     );
     const skuItem = getSku?.data?.ratecardSku;
 
-    console.log(skuItem,'sku item after selecting item')
+    console.log(skuItem, 'sku item after selecting item')
 
     const valueTransferTableData: any = [...modifiedTableItemData];
 
     let discountApplicableInfo = {
-        isDiscountApplicable: skuItem?.sku?.isDiscountApplicable?skuItem?.sku?.isDiscountApplicable:false,
-        discountType: DiscountType.PERCENTAGE,
-        discount: skuItem?.sku?.discountPercent?skuItem?.sku?.discountPercent:0,
+      isDiscountApplicable: skuItem?.sku?.isDiscountApplicable ? skuItem?.sku?.isDiscountApplicable : false,
+      discountType: DiscountType.PERCENTAGE,
+      discount: skuItem?.sku?.discountPercent ? skuItem?.sku?.discountPercent : 0,
+    };
+
+    let inclusions = []
+    for (let j = 0; j < skuItem?.sku?.inclusions?.length; j++) {
+      let objInclusionsSchema: any = {};
+      console.log(skuItem?.sku?.inclusions?.[j], 'skuItem?.sku?.inclusions?.[j]')
+      objInclusionsSchema.itemId = skuItem?.sku?.inclusions?.[j]?.skuId;
+      objInclusionsSchema.itemName = skuItem?.sku?.inclusions?.[j]?.skuName;
+      objInclusionsSchema.itemCode = skuItem?.sku?.inclusions?.[j]?.skuCode;
+      objInclusionsSchema.isCombinedTest = skuItem?.sku?.inclusions?.[j]?.isCombinedTest;
+      objInclusionsSchema.isConsentRequired = skuItem?.sku?.inclusions?.[j]?.isConsentRequired;
+
+      objInclusionsSchema.itemDescription =
+        skuItem?.sku?.inclusions?.[j]?.skuDescription;
+      objInclusionsSchema.itemType = skuItem?.sku?.inclusions?.[j]?.skuType;
+      objInclusionsSchema.status = LineItemStatus.CREATED;
+      (objInclusionsSchema.cancelRequestRaised = false),
+        (objInclusionsSchema.statusLog = []);
+      objInclusionsSchema.unitPrice = skuItem?.sku?.inclusions?.[j]?.skuPrice;
+      objInclusionsSchema.quantity = skuItem?.sku?.inclusions?.[j]?.quantity
+        ? skuItem?.sku?.inclusions?.[j]?.quantity
+        : 1;
+      objInclusionsSchema.price = skuItem?.sku?.inclusions?.[j]?.skuPrice * 1;
+      objInclusionsSchema.group = {
+        groupId: skuItem?.sku?.inclusions?.[j]?.skuGroup?.skuGroupId,
+        groupName: skuItem?.sku?.inclusions?.[j]?.skuGroup?.skuGroupName,
+      };
+      objInclusionsSchema.subGroup = {
+        subGroupId: skuItem?.sku?.inclusions?.[j]?.skuSubGroup?.skuSubGroupId,
+        subGroupName:
+          skuItem?.sku?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
       };
 
-let inclusions=[]
-      for (let j = 0; j < skuItem?.sku?.inclusions?.length; j++) {
-        let objInclusionsSchema:any = {};
-        console.log(skuItem?.sku?.inclusions?.[j],'skuItem?.sku?.inclusions?.[j]')
-        objInclusionsSchema.itemId = skuItem?.sku?.inclusions?.[j]?.skuId;
-        objInclusionsSchema.itemName = skuItem?.sku?.inclusions?.[j]?.skuName;
-        objInclusionsSchema.itemCode = skuItem?.sku?.inclusions?.[j]?.skuCode;
-        objInclusionsSchema.isCombinedTest = skuItem?.sku?.inclusions?.[j]?.isCombinedTest;
-        objInclusionsSchema.isConsentRequired = skuItem?.sku?.inclusions?.[j]?.isConsentRequired;
 
-        objInclusionsSchema.itemDescription =
-          skuItem?.sku?.inclusions?.[j]?.skuDescription;
-        objInclusionsSchema.itemType = skuItem?.sku?.inclusions?.[j]?.skuType;
-        objInclusionsSchema.status = LineItemStatus.CREATED;
-        (objInclusionsSchema.cancelRequestRaised = false),
-          (objInclusionsSchema.statusLog = []);
-        objInclusionsSchema.unitPrice = skuItem?.sku?.inclusions?.[j]?.skuPrice;
-        objInclusionsSchema.quantity = skuItem?.sku?.inclusions?.[j]?.quantity
-          ? skuItem?.sku?.inclusions?.[j]?.quantity
-          : 1;
-        objInclusionsSchema.price = skuItem?.sku?.inclusions?.[j]?.skuPrice * 1;
-        objInclusionsSchema.group = {
-          groupId: skuItem?.sku?.inclusions?.[j]?.skuGroup?.skuGroupId,
-          groupName: skuItem?.sku?.inclusions?.[j]?.skuGroup?.skuGroupName,
-        };
-        objInclusionsSchema.subGroup = {
-          subGroupId: skuItem?.sku?.inclusions?.[j]?.skuSubGroup?.skuSubGroupId,
-          subGroupName:
-            skuItem?.sku?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
-        };
-
-
-        objInclusionsSchema.taxGroupInfo = skuItem?.sku?.inclusions?.[j]
+      objInclusionsSchema.taxGroupInfo = skuItem?.sku?.inclusions?.[j]
+        .taxGroup
+        ? skuItem?.sku?.inclusions?.[j].taxGroup
+        : "";
+      objInclusionsSchema.serviceType = skuItem?.sku?.inclusions?.[j]?.serviceType,
+        (objInclusionsSchema.sampleTypeInfo = {
+          sampleTypeId: skuItem?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeId,
+          sampleTypeName: skuItem?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeName,
+        }),
+        (objInclusionsSchema.departmentInfo = {
+          departmentId: skuItem?.sku?.inclusions?.[j]?.departmentInfo?.departmentId,
+          departmentName: skuItem?.sku?.inclusions?.[j]?.departmentInfo?.departmentName,
+        }),
+        (objInclusionsSchema.taxGroupInfo = skuItem?.sku?.inclusions?.[j]
           .taxGroup
           ? skuItem?.sku?.inclusions?.[j].taxGroup
-          : "";
-        objInclusionsSchema.serviceType =  skuItem?.sku?.inclusions?.[j]?.serviceType,
-          (objInclusionsSchema.sampleTypeInfo = {
-            sampleTypeId: skuItem?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeId,
-            sampleTypeName: skuItem?.sku?.inclusions?.[j]?.sampleTypeInfo?.sampleTypeName,
-          }),
-          (objInclusionsSchema.departmentInfo = {
-            departmentId: skuItem?.sku?.inclusions?.[j]?.departmentInfo?.departmentId,
-            departmentName:  skuItem?.sku?.inclusions?.[j]?.departmentInfo?.departmentName,
-          }),
-          (objInclusionsSchema.taxGroupInfo = skuItem?.sku?.inclusions?.[j]
-            .taxGroup
-            ? skuItem?.sku?.inclusions?.[j].taxGroup
-            : "");
+          : "");
 
-        inclusions.push(objInclusionsSchema);
-      }
+      inclusions.push(objInclusionsSchema);
+    }
 
-      console.log('inclusions created')
-      console.log(inclusions.length,inclusions,'inclusions in value transfer')
+    console.log('inclusions created')
+    console.log(inclusions.length, inclusions, 'inclusions in value transfer')
 
 
 
@@ -239,9 +246,9 @@ let inclusions=[]
         taxGroupId: skuItem?.sku?.taxGroup?.taxGroupId,
         taxGroupName: skuItem?.sku?.taxGroup?.taxGroupName,
       },
-      taxGroup:{},
-      taxAmount:0,
-      taxAfterDiscount:0,
+      taxGroup: {},
+      taxAmount: 0,
+      taxAfterDiscount: 0,
       unitPrice: skuItem?.sku?.skuPrice,
       price:
         skuItem?.sku?.skuPrice *
@@ -249,54 +256,54 @@ let inclusions=[]
 
       netValue:
         skuItem?.sku?.skuPrice *
-          (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
-        0, 
+        (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
+        0,
       totalAmount:
         skuItem?.sku?.skuPrice *
-          (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
-        0, 
+        (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
+        0,
       priceAfterDiscount:
         skuItem?.sku?.isDiscountApplicable &&
-        skuItem?.sku?.discountPercent &&
-        !apiData?.discountInfo?.planId
+          skuItem?.sku?.discountPercent &&
+          !apiData?.discountInfo?.planId
           ? skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity -
-            (skuItem?.sku?.skuPrice *
-              skuItem?.sku?.skuQuantity *
-              skuItem?.sku?.discountPercent) /
-              100
+          (skuItem?.sku?.skuPrice *
+            skuItem?.sku?.skuQuantity *
+            skuItem?.sku?.discountPercent) /
+          100
           : skuItem?.sku?.skuPrice,
       totalAfterDiscount:
         (skuItem?.sku?.isDiscountApplicable &&
-        skuItem?.sku?.discountPercent &&
-        !apiData?.discountInfo?.planId
+          skuItem?.sku?.discountPercent &&
+          !apiData?.discountInfo?.planId
           ? skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity -
-            (skuItem?.sku?.skuPrice *
-              skuItem?.sku?.skuQuantity *
-              skuItem?.sku?.discountPercent) /
-              100
-          : skuItem?.sku?.skuPrice) + 0, 
-      isDiscountApplicable:skuItem?.sku?.isDiscountApplicable?skuItem?.sku?.isDiscountApplicable:false,          
+          (skuItem?.sku?.skuPrice *
+            skuItem?.sku?.skuQuantity *
+            skuItem?.sku?.discountPercent) /
+          100
+          : skuItem?.sku?.skuPrice) + 0,
+      isDiscountApplicable: skuItem?.sku?.isDiscountApplicable ? skuItem?.sku?.isDiscountApplicable : false,
       discountInfo: discountApplicableInfo,
       targetFacilityInfo: skuItem?.fulfillFacilityInfo,
       remarks: "",
     };
 
     const taxGroups = (await iamService.getTaxGroups())?.data
-    ?.taxGroups;
-    console.log(taxGroups,'passing tax to value transfer')
-    console.log(lineItemsSchema?.taxGroupInfo,'tax info passing to fun',taxGroups)
+      ?.taxGroups;
+    console.log(taxGroups, 'passing tax to value transfer')
+    console.log(lineItemsSchema?.taxGroupInfo, 'tax info passing to fun', taxGroups)
     const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
       lineItemsSchema,
       taxGroups
     );
 
-    console.log(taxGroup,'tax group data in value transfer')
+    console.log(taxGroup, 'tax group data in value transfer')
     // lineItemsSchema.taxGroupInfo=taxGroup
 
     if (
       Number(apiData?.discountInfo?.discountInfo?.discountValue) > 0 &&
       apiData?.discountInfo?.planCategory !==
-        DiscountApplyingAs.DiscretionaryDiscount
+      DiscountApplyingAs.DiscretionaryDiscount
     ) {
       let discount = apiData?.discountInfo?.discountInfo?.discountValue;
       let price = lineItemsSchema.price;
@@ -315,33 +322,33 @@ let inclusions=[]
     }
 
 
-    if(taxAmount||taxAfterDiscount){
-        lineItemsSchema.taxAmount=taxAmount
-        lineItemsSchema.taxAfterDiscount=taxAfterDiscount
-        lineItemsSchema.totalAmount=
+    if (taxAmount || taxAfterDiscount) {
+      lineItemsSchema.taxAmount = taxAmount
+      lineItemsSchema.taxAfterDiscount = taxAfterDiscount
+      lineItemsSchema.totalAmount =
         skuItem?.sku?.skuPrice *
-          (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
+        (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
         taxAmount
 
-        lineItemsSchema.netValue=
+      lineItemsSchema.netValue =
         skuItem?.sku?.skuPrice *
-          (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
+        (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
         taxAmount
 
-        lineItemsSchema.totalAfterDiscount=(skuItem?.sku?.isDiscountApplicable &&
-            skuItem?.sku?.discountPercent &&
-            !apiData?.discountInfo?.planId
-              ? skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity -
-                (skuItem?.sku?.skuPrice *
-                  skuItem?.sku?.skuQuantity *
-                  skuItem?.sku?.discountPercent) /
-                  100
-              : skuItem?.sku?.skuPrice) + taxAfterDiscount
-              lineItemsSchema.taxGroup=taxGroup
+      lineItemsSchema.totalAfterDiscount = (skuItem?.sku?.isDiscountApplicable &&
+        skuItem?.sku?.discountPercent &&
+        !apiData?.discountInfo?.planId
+        ? skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity -
+        (skuItem?.sku?.skuPrice *
+          skuItem?.sku?.skuQuantity *
+          skuItem?.sku?.discountPercent) /
+        100
+        : skuItem?.sku?.skuPrice) + taxAfterDiscount
+      lineItemsSchema.taxGroup = taxGroup
     }
-    
 
-    console.log(taxAmount,taxAfterDiscount,'tax amounts in value transfer')
+
+    console.log(taxAmount, taxAfterDiscount, 'tax amounts in value transfer')
 
 
 
@@ -370,7 +377,7 @@ let inclusions=[]
     tableItemData,
     " all sku passing to medex"
   );
-console.log(tableItemData,'table item data')
+  console.log(tableItemData, 'table item data')
   return (
     <div>
       <div className="w-full py-12 h-full">
@@ -400,7 +407,7 @@ console.log(tableItemData,'table item data')
           />
         ) : null}
       </div>
-      <AlertMesseages open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage}/>
+      <AlertMesseages open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage} />
     </div>
   );
 }

@@ -47,7 +47,11 @@ export default function CreateDeposit() {
   const depositSchemaFormat = depositsSchema;
   const { authToken }: any = useRouter().query;
   const exchangeToken = localStorage.getItem("exchangeToken");
+  let getScopes: any = [];
 
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
 
   const facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
   depositSchemaFormat.clientId = loggedInUser?.appId;
@@ -121,8 +125,9 @@ export default function CreateDeposit() {
       };
       // depositSchemaFormat.orderId = null
       console.log(depositSchemaFormat, "depositschema format");
-      setEmailConfiguration(await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES))
-
+      setEmailConfiguration(
+        getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES)?.[0]
+       )
       setApiSchemaData((apiSchemaData) => depositSchemaFormat);
 
     }
@@ -210,7 +215,7 @@ export default function CreateDeposit() {
           setTableItemData(() => res?.data?.depositData?.skus);
           setApiSchemaData(() => depositSchemaFormat);
         });
-      setEmailConfiguration(await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES))
+      setEmailConfiguration(getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES)?.[0])
     }
   };
   console.log(apiSchemaData, `depositschema format123`);

@@ -75,7 +75,11 @@ const CustomApproval = () => {
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
- 
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
 
   const getData = async () => {
     let amountPaid = 0;
@@ -129,10 +133,9 @@ const CustomApproval = () => {
         apiSchemaFormat.referralInfo.contactInfo.address =
           medexOrder?.referralInfo?.contactInfo?.address;
 
-
         setTableItemData(medexOrder?.lineItems);
-
-        setGetDiscountStatus((await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.BILLING))?.preferenceInfo?.isDiscountEnabled && medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT)
+        
+        setGetDiscountStatus((getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING)?.[0])?.preferenceInfo?.isDiscountEnabled && medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT)
 
         apiSchemaFormat.agreementInfo.agreementId =
           medexOrder?.agreementInfo?.agreementId;

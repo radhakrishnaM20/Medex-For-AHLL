@@ -75,6 +75,12 @@ const RetailBill = () => {
   const [approvalLogId, setApprovalLogId] = useState<any>()
 
   let estimateRoutingStatus = false;
+
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
   // let getDiscountStatus;
   const getData = async () => {
     let amountPaid = 0;
@@ -187,8 +193,8 @@ const RetailBill = () => {
           medexOrder,
           "apiSchemaFormat order in order id func"
         );
-
-        setGetDiscountStatus((await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.BILLING))?.preferenceInfo?.isDiscountEnabled && medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT)
+        
+        setGetDiscountStatus((getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING)?.[0])?.preferenceInfo?.isDiscountEnabled && medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT)
       }
     } catch (error: any) {
       console.log(error.message);
@@ -282,13 +288,20 @@ const RetailBill = () => {
   },[])
 
   const gettingAllRateCardIds=async()=>{
-    const rateCards: any = await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.RATE_CARDS);
-    const tempAllRateCards=[]
-    rateCards?.preferenceInfo?.rateCards?.map((rateCardIds: any) => {
-      tempAllRateCards.push(rateCardIds.rateCardId);
-    });
 
-    callRateCardItems(tempAllRateCards)
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
+     
+      console.log(scopesFromPreference, "app scopes from preference");
+      const tempAllRateCards: any = [];
+      navigation.map((allScopes) => {
+        scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((preferenceScopes: any) => {
+            tempAllRateCards.push(preferenceScopes);
+        });
+      });
+    }
+    callRateCardItems(tempAllRateCards);
+    
   }
 
   const callRateCardItems=async(tempAllRateCards)=>{

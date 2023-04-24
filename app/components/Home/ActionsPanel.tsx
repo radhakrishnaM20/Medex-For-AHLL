@@ -259,9 +259,6 @@ const ActionsPanel = () => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES);
 
-
-      // const scopesFromPreference = getScopes?.preferenceInfo?.appScopes;
-      // console.log(scopesFromPreference, "loggedInUserPreferences-123");
       const firstScopesToDisplay: any = [];
       const secondaryScopesToDisplay: any = [];
       actions.map((frstAction) => {

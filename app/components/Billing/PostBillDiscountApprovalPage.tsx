@@ -80,6 +80,12 @@ const RetailBill = () => {
 
   let estimateRoutingStatus = false;
   // let getDiscountStatus;
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+
   const getData = async () => {
     let amountPaid = 0;
 
@@ -188,10 +194,8 @@ const RetailBill = () => {
         );
 
         setGetDiscountStatus(
-          (
-            await iamService.getPreferenceByPreferenceType(
-              PREFERENCE_TYPES.BILLING
-            )
+          ( 
+            getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING)?.[0]
           )?.preferenceInfo?.isDiscountEnabled &&
           medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
         );

@@ -79,24 +79,32 @@ const BillAddDoctors = ({
     getConsultationRateCards();
   }, []);
 
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+
   const getConsultationRateCards = async () => {
-    const getRateCards = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.CONSULTATION_RATE_CARDS
-    );
-    console.log(
-      getRateCards?.preferenceInfo?.rateCards,
-      "rate card info for consultation"
-    );
     let passingRateCards: any;
-    getRateCards?.preferenceInfo?.rateCards?.map((id: any) => {
-      passingRateCards = id?.doctorRateCardId
-        ? passingRateCards?.length
-          ? passingRateCards + "," + id?.doctorRateCardId
-          : id?.doctorRateCardId
-        : passingRateCards?.length
-        ? passingRateCards + "," + id?.rateCardId
-        : id?.rateCardId;
-    });
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
+      console.log(scopesFromPreference, "app scopes from preference");
+       console.log(
+        scopesFromPreference?.[0]?.preferenceInfo?.rateCards,
+        "rate card info for consultation"
+      );
+      scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((id: any) => {
+        passingRateCards = id?.doctorRateCardId
+          ? passingRateCards?.length
+            ? passingRateCards + "," + id?.doctorRateCardId
+            : id?.doctorRateCardId
+          : passingRateCards?.length
+          ? passingRateCards + "," + id?.rateCardId
+          : id?.rateCardId;
+      });
+    }
+   
 
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,

@@ -291,13 +291,10 @@ function MedeXAppShell({
     (state: any) => state?.preferences
   );
   const getAhllAppScopes = async () => {
-    // const getAppScopes = await iamService.getPreferenceByPreferenceType(
-    //   PREFERENCE_TYPES.AHLL_APP_SCOPES
-    // );
   
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES);
-      // const scopesFromPreference = getAppScopes?.preferenceInfo?.appScopes;
+     
       console.log(scopesFromPreference, "app scopes from preference");
       const scopesToDisplay: any = [];
       navigation.map((allScopes) => {
@@ -308,11 +305,6 @@ function MedeXAppShell({
         });
       });
       setSideNavBarFromScopes(scopesToDisplay);
-      // console.log(
-      //   scopesToDisplay,
-      //   getAppScopes?.data?.preference?.preferenceInfo?.appScopes,
-      //   "scopes to display"
-      // );
     }
    
   };
@@ -775,7 +767,7 @@ function MedeXAppShell({
                     </Link>
                   ))}
 
-                  <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">
+                  {/* <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">
                     <button
                       onClick={localLogout}
                       className={classNames(
@@ -799,7 +791,7 @@ function MedeXAppShell({
                       </svg>
                       Logout
                     </button>
-                  </div>
+                  </div> */}
                 </div>
               </div>
             </nav>

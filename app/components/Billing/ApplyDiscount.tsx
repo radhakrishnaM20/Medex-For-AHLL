@@ -54,8 +54,8 @@ function ApplyDiscount({
   const [discretionaryDiscountApprovers, setDiscretionaryDiscountApprovers] =
     useState([]);
   const [discountApprover, setDiscountApprover] = useState();
-  const [totalDiscretionaryDiscountGivenThisMonth,setTotalDiscretionaryDiscountGivenThisMonth]=useState(0)
-  const [twoPercentOfRevenueForThisMonth,setTwoPercentOfRevenueForThisMonth]=useState(100000)
+  const [totalDiscretionaryDiscountGivenThisMonth, setTotalDiscretionaryDiscountGivenThisMonth] = useState(0)
+  const [twoPercentOfRevenueForThisMonth, setTwoPercentOfRevenueForThisMonth] = useState(100000)
 
   // const discretionaryDiscountApprovers=
   // [{name:'Nitesh',email:"niteshtagadghar3@gmail.com"},
@@ -64,29 +64,36 @@ function ApplyDiscount({
   // ]
 
 
-  useEffect(()=>{
-    if(apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount){
+  useEffect(() => {
+    if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
       setIsSelectedDiscretionaryDiscount(true)
       getApproversForDiscretionaryDiscount()
     }
-  },[apiSchemaData])
+  }, [apiSchemaData])
 
-  const getSelectedDiscretionaryDiscountApprover=(item:any)=>{
+  const getSelectedDiscretionaryDiscountApprover = (item: any) => {
     setAuthorityApproverForDiscretionary(item)
     setDiscountApprover(item);
-    console.log(item.email,'selected discretionary discount approver')
+    console.log(item.email, 'selected discretionary discount approver')
   }
 
   function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");
   }
+
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
   const callDiscountPlans = async () => {
-    const discountPlans =
-      (
-        await iamService.getPreferenceByPreferenceType(
-          PREFERENCE_TYPES.DISCOUNT_PLANS
-        )
-      )?.preferenceInfo?.plans ?? [];
+    let discountPlans:any =[];
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.DISCOUNT_PLANS);
+      console.log(scopesFromPreference, "app scopes from preference");
+       discountPlans = scopesFromPreference?.[0]?.preferenceInfo?.plans ?? [];
+    }
+    
     console.log(discountPlans, "discount plans");
     setGetAllDiscountPlans(discountPlans);
     setFilterDiscountPlans(discountPlans);
@@ -159,10 +166,10 @@ function ApplyDiscount({
         console.log(
           rateCardItem?.sku?.discountPercent
             ? rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity -
-                (rateCardItem?.sku?.skuPrice *
-                  rateCardItem?.sku?.skuQuantity *
-                  rateCardItem?.sku?.discountPercent) /
-                  100
+            (rateCardItem?.sku?.skuPrice *
+              rateCardItem?.sku?.skuQuantity *
+              rateCardItem?.sku?.discountPercent) /
+            100
             : rateCardItem?.sku?.skuPrice,
           "calculatin clrearsd"
         );
@@ -177,10 +184,10 @@ function ApplyDiscount({
           tableItems.discountInfo.discountType = DiscountType.PERCENTAGE;
           tableItems.priceAfterDiscount = rateCardItem?.sku?.discountPercent
             ? rateCardItem?.sku?.skuPrice * tableItems?.quantity -
-              (rateCardItem?.sku?.skuPrice *
-                tableItems?.quantity *
-                rateCardItem?.sku?.discountPercent) /
-                100
+            (rateCardItem?.sku?.skuPrice *
+              tableItems?.quantity *
+              rateCardItem?.sku?.discountPercent) /
+            100
             : rateCardItem?.sku?.skuPrice;
         }
       });
@@ -192,10 +199,10 @@ function ApplyDiscount({
         console.log(
           rateCardItem?.sku?.discountPercent
             ? rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity -
-                (rateCardItem?.sku?.skuPrice *
-                  rateCardItem?.sku?.skuQuantity *
-                  rateCardItem?.sku?.discountPercent) /
-                  100
+            (rateCardItem?.sku?.skuPrice *
+              rateCardItem?.sku?.skuQuantity *
+              rateCardItem?.sku?.discountPercent) /
+            100
             : rateCardItem?.sku?.skuPrice,
           "calculatin clrearsd"
         );
@@ -208,10 +215,10 @@ function ApplyDiscount({
             : 0;
           tableItems.priceAfterDiscount = rateCardItem?.sku?.discountPercent
             ? rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity -
-              (rateCardItem?.sku?.skuPrice *
-                rateCardItem?.sku?.skuQuantity *
-                rateCardItem?.sku?.discountPercent) /
-                100
+            (rateCardItem?.sku?.skuPrice *
+              rateCardItem?.sku?.skuQuantity *
+              rateCardItem?.sku?.discountPercent) /
+            100
             : rateCardItem?.sku?.skuPrice;
         }
       });
@@ -253,13 +260,13 @@ function ApplyDiscount({
   };
 
   const viewRejectReason = () => {
-    if(apiSchemaData?.discountInfo?.discountRejectReason?.length){
+    if (apiSchemaData?.discountInfo?.discountRejectReason?.length) {
       setOpen(true);
       setAlertMessage(apiSchemaData?.discountInfo?.discountRejectReason);
-    }else{
+    } else {
       setOpen(true);
       setAlertMessage("Discount rejected from email ");
-      
+
     }
   };
 
@@ -267,16 +274,16 @@ function ApplyDiscount({
 
     setIsDiscountCleared(false)
 
-    let itemsInTable=false
+    let itemsInTable = false
 
-    tableItemData?.map((item:any)=>{
-      if(item?.itemType!==Sku_Type.REGISTRATION){
-        itemsInTable=true
+    tableItemData?.map((item: any) => {
+      if (item?.itemType !== Sku_Type.REGISTRATION) {
+        itemsInTable = true
       }
     })
 
 
-    if(!itemsInTable){
+    if (!itemsInTable) {
       document.getElementsByName("randomComboBoxUnique")[0].value = "";
       setAlertMessage('No Items In Table')
       setOpen(true)
@@ -285,12 +292,12 @@ function ApplyDiscount({
 
     tableItemData?.map((items) => {
       if (items?.discountInfo?.isDiscountApplicable) {
-         setIsSelectedDiscretionaryDiscount(false);
+        setIsSelectedDiscretionaryDiscount(false);
       }
     });
 
     const getPlan = await iamService.getDiscountPlanInfo(item?.planId);
-    if(!getPlan?.data?.discountPlan){
+    if (!getPlan?.data?.discountPlan) {
       setAlertMessage('Discount not available ')
       setOpen(true)
     }
@@ -299,14 +306,14 @@ function ApplyDiscount({
       getPlan?.data?.discountPlan?.planCategory ==
       DiscountApplyingAs.DiscretionaryDiscount
     ) {
-     
+
 
       //getting total discretionary discount applied in this month
-      const discountGivenThisMonth=await discretionaryDiscountService.getDiscountGivenForThisMonth()
-      const totalDiscount=discountGivenThisMonth?.data?.getDiscretionaryDiscountRecordOfThisMonth?.[0]?.discount
-      console.log(totalDiscount,twoPercentOfRevenueForThisMonth,'compare discount')
+      const discountGivenThisMonth = await discretionaryDiscountService.getDiscountGivenForThisMonth()
+      const totalDiscount = discountGivenThisMonth?.data?.getDiscretionaryDiscountRecordOfThisMonth?.[0]?.discount
+      console.log(totalDiscount, twoPercentOfRevenueForThisMonth, 'compare discount')
       setTotalDiscretionaryDiscountGivenThisMonth(totalDiscount)
-     
+
       // if(twoPercentOfRevenueForThisMonth<=totalDiscount){
       //   setAlertMessage('Limit exceeded for discretionary discount')
       //   setOpen(true)
@@ -317,26 +324,26 @@ function ApplyDiscount({
         apiSchemaData?.facilityInfo?.facilityId,
         ApprovalType.DISCRETIONARY_DISCOUNT
       );
-      console.log(getApproverList,'getApproverList')
+      console.log(getApproverList, 'getApproverList')
       let tempApproverListWithCount =
         getApproverList?.data?.list?.hierarchyList;
 
-           if(!tempApproverListWithCount?.length){
-          setAlertMessage('No approver for selected discount, please select another discount')
-          setOpen(true)
-          // clearDiscount()
-          return
-        }
+      if (!tempApproverListWithCount?.length) {
+        setAlertMessage('No approver for selected discount, please select another discount')
+        setOpen(true)
+        // clearDiscount()
+        return
+      }
 
       console.log(tempApproverListWithCount?.[0], "tempApproverListWithCount");
 
-       for(let i=0; i<tempApproverListWithCount?.length; i++){
-        const getCount=  await ordersService.isApproverAllowedToApprove(tempApproverListWithCount[i]?.email,tempApproverListWithCount[i]?.count)
-        tempApproverListWithCount[i].countsUsed=getCount?.data?.result?.countUsed
-        tempApproverListWithCount[i].countsRemaining=getCount?.data?.result?.countRemaining
-        tempApproverListWithCount[i].isCapableToApprove=getCount?.data?.result?.isCapableToApprove
-        console.log(getCount,'count for approver')
-       }
+      for (let i = 0; i < tempApproverListWithCount?.length; i++) {
+        const getCount = await ordersService.isApproverAllowedToApprove(tempApproverListWithCount[i]?.email, tempApproverListWithCount[i]?.count)
+        tempApproverListWithCount[i].countsUsed = getCount?.data?.result?.countUsed
+        tempApproverListWithCount[i].countsRemaining = getCount?.data?.result?.countRemaining
+        tempApproverListWithCount[i].isCapableToApprove = getCount?.data?.result?.isCapableToApprove
+        console.log(getCount, 'count for approver')
+      }
 
       setDiscretionaryDiscountApprovers(tempApproverListWithCount);
 
@@ -344,33 +351,33 @@ function ApplyDiscount({
     applyDiscount(getPlan?.data?.discountPlan);
   };
 
-  const getApproversForDiscretionaryDiscount=async()=>{
+  const getApproversForDiscretionaryDiscount = async () => {
     setIsSelectedDiscretionaryDiscount(true);
 
     const getApproverList = await iamService.getApprovalAuthorityList(
       apiSchemaData?.facilityInfo?.facilityId,
       ApprovalType.DISCRETIONARY_DISCOUNT
     );
-    console.log(getApproverList,'getApproverList')
+    console.log(getApproverList, 'getApproverList')
     let tempApproverListWithCount =
       getApproverList?.data?.list?.hierarchyList;
 
-         if(!tempApproverListWithCount?.length){
-        setAlertMessage('No approver for selected discount, please select another discount')
-        setOpen(true)
-        // clearDiscount()
-        return
-      }
+    if (!tempApproverListWithCount?.length) {
+      setAlertMessage('No approver for selected discount, please select another discount')
+      setOpen(true)
+      // clearDiscount()
+      return
+    }
 
     console.log(tempApproverListWithCount?.[0], "tempApproverListWithCount");
 
-     for(let i=0; i<tempApproverListWithCount?.length; i++){
-      const getCount=  await ordersService.isApproverAllowedToApprove(tempApproverListWithCount[i]?.email,tempApproverListWithCount[i]?.count)
-      tempApproverListWithCount[i].countsUsed=getCount?.data?.result?.countUsed
-      tempApproverListWithCount[i].countsRemaining=getCount?.data?.result?.countRemaining
-      tempApproverListWithCount[i].isCapableToApprove=getCount?.data?.result?.isCapableToApprove
-      console.log(getCount,'count for approver')
-     }
+    for (let i = 0; i < tempApproverListWithCount?.length; i++) {
+      const getCount = await ordersService.isApproverAllowedToApprove(tempApproverListWithCount[i]?.email, tempApproverListWithCount[i]?.count)
+      tempApproverListWithCount[i].countsUsed = getCount?.data?.result?.countUsed
+      tempApproverListWithCount[i].countsRemaining = getCount?.data?.result?.countRemaining
+      tempApproverListWithCount[i].isCapableToApprove = getCount?.data?.result?.isCapableToApprove
+      console.log(getCount, 'count for approver')
+    }
 
     setDiscretionaryDiscountApprovers(tempApproverListWithCount);
   }
@@ -382,8 +389,8 @@ function ApplyDiscount({
       <div className="p-4 grid grid-cols-4">
         {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
           apiSchemaData?.status === MedexOrderStatus.NEW) &&
-        !disable &&
-        apiSchemaData?.discountInfo?.discountStatus !==
+          !disable &&
+          apiSchemaData?.discountInfo?.discountStatus !==
           DiscountStatus.approved ? (
           <div className="col-span-1 flex justify-between">
             <h3 className="text-lg leading-6 font-medium text-gray-900">
@@ -396,9 +403,9 @@ function ApplyDiscount({
           <div className="flex flex-row justify-between  gap-x-8">
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
-            apiSchemaData?.discountInfo?.discountStatus !==
+              apiSchemaData?.discountInfo?.discountStatus !==
               DiscountStatus.approved &&
-            !disable ? (
+              !disable ? (
               <MedexCombobox
                 array={getAllDiscountPlans}
                 idKey="planId"
@@ -410,149 +417,149 @@ function ApplyDiscount({
             <div className="mt-1">
               {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
                 apiSchemaData?.status === MedexOrderStatus.NEW) &&
-              isSelectedDiscretionaryDiscount &&
-              apiSchemaData?.discountInfo?.discountStatus !==
+                isSelectedDiscretionaryDiscount &&
+                apiSchemaData?.discountInfo?.discountStatus !==
                 DiscountStatus.approved &&
-              !disable ? (
+                !disable ? (
                 <div className="w-auto relative rounded-md h-10  border col-span-6 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                <Combobox
-                  onChange={(item: any) => {
-                    getSelectedDiscretionaryDiscountApprover(item);
-                  }}
-                  value={discountApprover?.name}
-                >
-                  <Combobox.Input
-                    type="text"
-                    placeholder="Select Approver"
-                    className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                  />
-                  <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
-                            <svg
-                              className="ml-2 w-4 h-4"
-                              aria-hidden="true"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M19 9l-7 7-7-7"
-                              ></path>
-                            </svg>
-                          </Combobox.Button>
-                  <Combobox.Options className="overflow-y-auto h-80">
-                    {discretionaryDiscountApprovers?.map(
-                      (item: any, idx: any) => (
-                        <Combobox.Option
-                          key={idx}
-                          value={item}
-                          disabled={!item?.isCapableToApprove}
-                          className={
-                            (({ active }) =>
-                              classNames(
-                                "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                                active
-                                  ? "bg-indigo-600 text-white"
-                                  : "text-gray-900"
-                              ),
-                            classNames(
-                              "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
-                              !item?.isCapableToApprove
-                                ? "bg-gray-200 text-gray-700"
-                                : "text-gray-900 hover:bg-indigo-600 hover:text-white"
-                            ))
-                          }
-                        >
-                          {({ active, selected }) => (
-                            <>
-                              <li>
-                                <div className="flex overflow-x-auto">
+                  <Combobox
+                    onChange={(item: any) => {
+                      getSelectedDiscretionaryDiscountApprover(item);
+                    }}
+                    value={discountApprover?.name}
+                  >
+                    <Combobox.Input
+                      type="text"
+                      placeholder="Select Approver"
+                      className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                    />
+                    <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
+                      <svg
+                        className="ml-2 w-4 h-4"
+                        aria-hidden="true"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M19 9l-7 7-7-7"
+                        ></path>
+                      </svg>
+                    </Combobox.Button>
+                    <Combobox.Options className="overflow-y-auto h-80">
+                      {discretionaryDiscountApprovers?.map(
+                        (item: any, idx: any) => (
+                          <Combobox.Option
+                            key={idx}
+                            value={item}
+                            disabled={!item?.isCapableToApprove}
+                            className={
+                              (({ active }) =>
+                                classNames(
+                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  active
+                                    ? "bg-indigo-600 text-white"
+                                    : "text-gray-900"
+                                ),
+                                classNames(
+                                  "relative cursor-default select-none py-2 pl-3 pr-9 bg-white rounded-md z-50",
+                                  !item?.isCapableToApprove
+                                    ? "bg-gray-200 text-gray-700"
+                                    : "text-gray-900 hover:bg-indigo-600 hover:text-white"
+                                ))
+                            }
+                          >
+                            {({ active, selected }) => (
+                              <>
+                                <li>
+                                  <div className="flex overflow-x-auto">
+                                    <span
+                                      className={classNames(
+                                        "truncate",
+                                        selected && "font-semibold"
+                                      )}
+                                    >
+                                      {console.log(item, 'mappppp')}
+                                      <div className="text-sm pl-2 pt-2">
+                                        {item?.role}:{" "}
+                                        <span className="text-sm">
+                                          {item?.name}
+                                        </span>
+                                      </div>
+                                    </span>
+                                  </div>
+                                </li>
+                                <li>
+                                  <div className="flex overflow-x-auto ">
+                                    <span
+                                      className={classNames(
+                                        "truncate",
+                                        selected && "font-semibold"
+                                      )}
+                                    >
+                                      <div className="text-sm pl-2 pt-2">
+                                        Request Allowed:{" "}
+                                        <span className="text-md  font-bold ">
+                                          {item?.count}
+                                        </span>
+                                      </div>
+                                    </span>
+                                  </div>
+                                </li>
+                                <li>
+                                  <div className="flex overflow-x-auto ">
+                                    <span
+                                      className={classNames(
+                                        "truncate",
+                                        selected && "font-semibold"
+                                      )}
+                                    >
+                                      <div className="text-sm pl-2 pt-2">
+                                        Request Remaining:{" "}
+                                        <span className="text-md font-bold">
+                                          {item?.countsRemaining}
+                                        </span>
+                                      </div>
+                                    </span>
+                                  </div>
+                                </li>
+                                {selected && (
                                   <span
                                     className={classNames(
-                                      "truncate",
-                                      selected && "font-semibold"
+                                      "absolute inset-y-0 right-0 flex items-center pr-4",
+                                      active ? "text-white" : "text-indigo-600"
                                     )}
-                                  >
-                                    {console.log(item,'mappppp')}
-                                    <div className="text-sm pl-2 pt-2">
-                                      {item?.role}:{" "}
-                                      <span className="text-sm">
-                                        {item?.name}
-                                      </span>
-                                    </div>
-                                  </span>
-                                </div>
-                              </li>
-                              <li>
-                                <div className="flex overflow-x-auto ">
-                                  <span
-                                    className={classNames(
-                                      "truncate",
-                                      selected && "font-semibold"
-                                    )}
-                                  >
-                                    <div className="text-sm pl-2 pt-2">
-                                      Request Allowed:{" "}
-                                      <span className="text-md  font-bold ">
-                                        {item?.count}
-                                      </span>
-                                    </div>
-                                  </span>
-                                </div>
-                              </li>
-                              <li>
-                                <div className="flex overflow-x-auto ">
-                                  <span
-                                    className={classNames(
-                                      "truncate",
-                                      selected && "font-semibold"
-                                    )}
-                                  >
-                                    <div className="text-sm pl-2 pt-2">
-                                      Request Remaining:{" "}
-                                      <span className="text-md font-bold">
-                                        {item?.countsRemaining}
-                                      </span>
-                                    </div>
-                                  </span>
-                                </div>
-                              </li>
-                              {selected && (
-                                <span
-                                  className={classNames(
-                                    "absolute inset-y-0 right-0 flex items-center pr-4",
-                                    active ? "text-white" : "text-indigo-600"
-                                  )}
-                                ></span>
-                              )}
-                            </>
-                          )}
-                        </Combobox.Option>
-                      )
-                    )}
-                  </Combobox.Options>
-                </Combobox>
+                                  ></span>
+                                )}
+                              </>
+                            )}
+                          </Combobox.Option>
+                        )
+                      )}
+                    </Combobox.Options>
+                  </Combobox>
                 </div>
               ) : null}
             </div>
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
-            tableItemData?.length &&
-            discountInfo?.planId &&
-            discountInfo?.discountStatus !==
+              tableItemData?.length &&
+              discountInfo?.planId &&
+              discountInfo?.discountStatus !==
               DiscountStatus.approved ? (
-                <div className="w-42 mt-3 mr-2" >
+              <div className="w-42 mt-3 mr-2" >
 
-              <button onClick={clearDiscount} className=" inline-flex   items-center mx-2 px-3 py-1 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                <button onClick={clearDiscount} className=" inline-flex   items-center mx-2 px-3 py-1 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                   Clear Discount
-              </button>
-                </div>
+                </button>
+              </div>
             ) : null}
           </div>
-          
+
 
           {console.log(
             discretionaryDiscountApprovers,
@@ -600,7 +607,7 @@ function ApplyDiscount({
 
                   <div className="flex mt-2">
                     {apiSchemaData?.discountInfo?.discountStatus ===
-                    DiscountStatus?.rejected  ? (
+                      DiscountStatus?.rejected ? (
                       <div
                         className="mr-24 flex cursor-pointer "
                         onClick={() => viewRejectReason()}
@@ -625,11 +632,11 @@ function ApplyDiscount({
                 </div>
 
                 {discountInfo?.isDocumentsRequired &&
-                apiSchemaData?.discountInfo?.discountStatus !==
+                  apiSchemaData?.discountInfo?.discountStatus !==
                   DiscountStatus.approved &&
-                (apiSchemaData?.status === MedexOrderStatus.OPEN ||
-                  apiSchemaData?.status === MedexOrderStatus.NEW) &&
-                !disable ? (
+                  (apiSchemaData?.status === MedexOrderStatus.OPEN ||
+                    apiSchemaData?.status === MedexOrderStatus.NEW) &&
+                  !disable ? (
                   <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
                     <label className="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:mt-0 sm:w-auto sm:text-sm">
                       <svg
@@ -646,7 +653,7 @@ function ApplyDiscount({
                       <input
                         disabled={
                           apiSchemaData?.status == MedexOrderStatus.OPEN ||
-                          apiSchemaData?.status == MedexOrderStatus.NEW
+                            apiSchemaData?.status == MedexOrderStatus.NEW
                             ? false
                             : true
                         }

@@ -92,6 +92,12 @@ const CorporateBill = () => {
 
   var creditNoteID;
 
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
   const getData = async () => {
@@ -330,11 +336,12 @@ const CorporateBill = () => {
           "apiSchemaFormat-apiSchemaData"
         );
       }
-
-      const callingPreference = await iamService.getPreferenceByPreferenceType(
-        PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES
-      );
-      setEmailConfiguration(callingPreference);
+      if (getScopes?.length > 0) {
+        const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES);
+        console.log(scopesFromPreference, "app scopes from preference");
+        setEmailConfiguration(scopesFromPreference?.[0]);
+      }
+     
     } catch (error: any) {
       console.log(error.message);
     }

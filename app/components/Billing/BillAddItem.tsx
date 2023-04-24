@@ -150,22 +150,30 @@ const BillAddItem = ({
   }, [allRateCardForFilter]);
   //===================================getting rate card list ===================================
 
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
   console.log(loggedInUser, `loggedInUserloggedInUser`);
   const gettingRateCardList = async () => {
-    const rateCards: any = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.RATE_CARDS
-    );
-    console.log(
-      rateCards?.preferenceInfo?.rateCards,
-      rateCardId?.data?.facility?.[0]?.rateCardInfo,
-      "calling rate card from preference"
-    );
-    setRateCardIds(rateCards?.preferenceInfo?.rateCards);
-    setAllRateCardForFilter(rateCards?.preferenceInfo?.rateCards);
-    allSkusFromRateCards(rateCards?.preferenceInfo?.rateCards);
+
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
+      console.log(scopesFromPreference, "app scopes from preference");
+        setRateCardIds(scopesFromPreference?.[0]?.preferenceInfo?.rateCards);
+        setAllRateCardForFilter(scopesFromPreference?.[0]?.preferenceInfo?.rateCards);
+        allSkusFromRateCards(scopesFromPreference?.[0]?.preferenceInfo?.rateCards);
+    }
+  
+    
+    // setRateCardIds(rateCards?.preferenceInfo?.rateCards);
+    // setAllRateCardForFilter(rateCards?.preferenceInfo?.rateCards);
+    // allSkusFromRateCards(rateCards?.preferenceInfo?.rateCards);
     //console.log(rateCardId?.data?.facility?.[0]?.rateCardInfo, "rate card id");
   };
 
