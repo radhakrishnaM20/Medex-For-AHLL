@@ -410,7 +410,11 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false)
       : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     dateFilters,
   ]);
+  let getScopes: any = [];
 
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
   useEffect(() => {
     list(Constants.FIRSTPAGE);
   }, [statusFilter, , dateFilters]);
@@ -427,12 +431,24 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false)
     ["status", "skip", "limit"].forEach(
       (param) => delete statusCountFilters[param]
     );
-    const getAppScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.AHLL_APP_SCOPES
-    );
-    console.log(getAppScopes?.preferenceInfo?.appScopes, `getAppScopes`);
+
+ 
+
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES);
+      console.log(scopesFromPreference, " buttonss");
+
+    
+
+    // const getAppScopes = await iamService.getPreferenceByPreferenceType(
+
+    //   PREFERENCE_TYPES.AHLL_APP_SCOPES
+    // );
+    // console.log(getAppScopes?.preferenceInfo?.appScopes, `getAppScopes`);
     let sourceFacilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-    getAppScopes?.preferenceInfo?.appScopes.map((scopes: any) => {
+
+
+    scopesFromPreference?.[0]?.preferenceInfo?.appScopes.map((scopes: any) => {
       if (scopes === "create_leads") {
         filters["sourceFacilityId"] = sourceFacilityId;
         setSourceView(true);
@@ -442,6 +458,8 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false)
         setSourceView(false);
       }
     });
+
+  }
     // var resultArray: any = [];
     console.log(filters, `filters123`);
     Promise.all([await leadsService.leadsList(filters)])

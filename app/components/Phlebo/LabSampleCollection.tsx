@@ -388,13 +388,16 @@ function LabSampleCollection() {
 
   const [consentTemplate, setConsentTemplate] = useState("");
   const templateFunc = async () => {
-    const res = await iamService.getPreferenceByPreferenceType(
-      "PHLEBO_CONCENT_FORM"
-    );
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PHLEBO_CONCENT_FORM);
+      setConsentTemplate(scopesFromPreference?.[0]?.preferenceInfo?.template)
+          console.log(res?.preferenceInfo?.template, "sampledata in consent");
 
-    console.log(res?.preferenceInfo?.template, "sampledata in consent");
-
-    setConsentTemplate(res?.preferenceInfo?.template);
+    }
+    // const res = await iamService.getPreferenceByPreferenceType(
+    //   "PHLEBO_CONCENT_FORM"
+    // );
+    // setConsentTemplate(res?.preferenceInfo?.template);
   };
 
   // let signurl=consentTemplate.document.getElementById('sig-dataUrl').innerHTML;

@@ -7,6 +7,7 @@ import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import AlertMesseages from "../Billing/AlertMesseages";
+import { useAppSelector } from "../../redux/hooks";
 // import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 // import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 // import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
@@ -149,12 +150,27 @@ const PatientDeath = () => {
         }
         setMinutes(minutes);
     }
+
+    let getScopes: any = [];
+
+    getScopes = useAppSelector(
+      (state: any) => state?.preferences
+    );
+
     const getPreferencesByDeathReason = async () => {
-        const preferenceTypes = await iamService.getPreferenceByPreferenceType(
-            PREFERENCE_TYPES.DEATH_REASON
-        );
-        console.log(preferenceTypes?.preferenceInfo?.reasons, "preferenceTypes");
-        setDeathReasons(preferenceTypes?.preferenceInfo?.reasons);
+
+        if (getScopes?.length > 0) {
+            const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.DEATH_REASON);
+            console.log(scopesFromPreference, " preferenceTypes");
+            setDeathReasons(scopesFromPreference?.[0]?.preferenceInfo?.reasons)
+          }
+
+
+        // const preferenceTypes = await iamService.getPreferenceByPreferenceType(
+        //     PREFERENCE_TYPES.DEATH_REASON
+        // );
+        // console.log(preferenceTypes?.preferenceInfo?.reasons, "preferenceTypes");
+        // setDeathReasons(preferenceTypes?.preferenceInfo?.reasons);
     }
 
     const getUserDetailsByMedexID = async (medexId: any) => {

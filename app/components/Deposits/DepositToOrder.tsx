@@ -39,7 +39,17 @@ export default function Deposits() {
   const router = useRouter();
   const depositId: any = router?.query?.depositId;
   const depositSchemaFormat = ordersSchema;
-  console.log(depositSchemaFormat, "table item data schema for tax order Schema");
+  console.log(
+    depositSchemaFormat,
+    "table item data schema for tax order Schema"
+  );
+
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+
 
   const getDeposit = async () => {
     let depositSku: any = [];
@@ -89,8 +99,6 @@ export default function Deposits() {
             res?.data?.depositData?.referralInfo?.contactInfo?.email),
           (depositSchemaFormat.referralInfo.contactInfo.phoneNumber =
             res?.data?.depositData?.referralInfo?.contactInfo?.phoneNumber),
-
-
           (depositSchemaFormat.payments = ""),
           (depositSchemaFormat.cancelInfo.cancelledAt =
             res?.data?.depositData?.cancelInfo?.cancelledAt),
@@ -195,8 +203,17 @@ export default function Deposits() {
       });
     console.log(tableItemData, "hhhhhhhh");
 
-    setGetDiscountStatus((await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.BILLING))?.preferenceInfo?.isDiscountEnabled)
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING);
+      console.log(scopesFromPreference, " buttonss");
+      setGetDiscountStatus(scopesFromPreference?.[0]?.preferenceInfo?.isDiscountEnabled)
+    }
+    // setGetDiscountStatus(
+    //   (await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.BILLING))
+    //     ?.preferenceInfo?.isDiscountEnabled
+    // );
     // setEmailConfiguration(await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES))
+    
     setApiSchemaData(depositSchemaFormat);
   };
   console.log(apiSchemaData, "apiquantity check");
@@ -237,7 +254,7 @@ export default function Deposits() {
                 selectedOrderItems[j].skuQuantity,
               price: Number(
                 selectedOrderItems[j].skuPrice /
-                selectedOrderItems[j].skuQuantity
+                  selectedOrderItems[j].skuQuantity
               ),
               group: selectedOrderItems[j].skuGroup?.skuGroupName,
               subGroup: selectedOrderItems[j].skuSubGroup?.skuSubGroupName,
@@ -264,11 +281,11 @@ export default function Deposits() {
               // targetFacilityInfo: targetFacilityInfo,
               netValue: Number(
                 selectedOrderItems[j].skuPrice /
-                selectedOrderItems[j].skuQuantity
+                  selectedOrderItems[j].skuQuantity
               ),
               totalAfterDiscount: Number(
                 selectedOrderItems[j].skuPrice /
-                selectedOrderItems[j].skuQuantity
+                  selectedOrderItems[j].skuQuantity
               ),
               statusLog: [],
               remarks: "",
@@ -304,14 +321,14 @@ export default function Deposits() {
     console.log(convertToOrder, "data while converting to order");
 
     depositservice.depositToOrder(convertToOrder).then((res) => {
-      let orderId: any = res?.data?.data
+      let orderId: any = res?.data?.data;
       console.log(res, `ressssssssss`);
       if (res?.data?.data?.status == "Unsuccessfull") {
         setTitleDatavalue(res?.data?.data?.message);
         setOpen(true);
       } else {
         // router.push("../billing/retailBill");
-        console.log(res?.data?.depositToOrder, "api data for route")
+        console.log(res?.data?.depositToOrder, "api data for route");
         router.push({
           pathname: "../billing/retailBill",
           query: { orderId: orderId },
@@ -357,7 +374,7 @@ export default function Deposits() {
         <div className="float-right md:flex md:items-center md:justify-end">
           <div className=" mt-12 flex md:mt-0 md:ml-8">
             {tableItemData?.[0]?.inclusions.length > 0 ||
-              selectedOrderItems.length ? (
+            selectedOrderItems.length ? (
               <button
                 type="button"
                 onClick={createOrder}
@@ -397,7 +414,6 @@ export default function Deposits() {
           setOrdersListFromChild={setOrdersListFromChild}
           ordersListFromChild={ordersListFromChild}
           setDepositTotal={setDepositTotal}
-          
         />
 
         <DepositBillTotal

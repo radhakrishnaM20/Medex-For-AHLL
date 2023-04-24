@@ -37,22 +37,41 @@ function DoctorActionCenter({
     (state: any) => state.loggedInUserInfo
   );
   console.log(loggedInUser, "loggedInUser")
+
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+
   const getConsultationRateCards = async (searchText: any) => {
     console.log("searchTextsearchText", searchText);
-    const getRateCards = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.CONSULTATION_RATE_CARDS
-    );
 
-    let passingRateCards: any;
-    getRateCards?.preferenceInfo?.rateCards?.map((id: any) => {
-      passingRateCards = id?.doctorRateCardId
-        ? passingRateCards?.length
-          ? passingRateCards + "," + id?.doctorRateCardId
-          : id?.doctorRateCardId
-        : passingRateCards?.length
-          ? passingRateCards + "," + id?.rateCardId
-          : id?.rateCardId;
-    });
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
+      console.log(scopesFromPreference, " buttonss");
+
+
+      // setPatientActionButtons(scopesFromPreference?.[0])
+
+
+      let passingRateCards: any;
+      scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((id: any) => {
+        passingRateCards = id?.doctorRateCardId
+          ? passingRateCards?.length
+            ? passingRateCards + "," + id?.doctorRateCardId
+            : id?.doctorRateCardId
+          : passingRateCards?.length
+            ? passingRateCards + "," + id?.rateCardId
+            : id?.rateCardId;
+      });
+    }
+    // const getRateCards = await iamService.getPreferenceByPreferenceType(
+
+    //   PREFERENCE_TYPES.CONSULTATION_RATE_CARDS
+    // );
+
+   
 
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,
@@ -62,6 +81,7 @@ function DoctorActionCenter({
 
     console.log(doctorFromIam?.data?.ratecards, "doctorFromIam");
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
+
   };
   const doctorHandler = (items: any) => {
     console.log("item9865787568", items);
