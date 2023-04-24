@@ -51,7 +51,9 @@ class CONFIG {
           listReferrals: "referrals"
         },
         rateCardApprovals: {
-          getApprovalRateCardList: "approval/pendingApprovalList"
+          getApprovalRateCardList: "approval/pendingApprovalList",
+          rateCardApprove: "approval/updateApprovalByApprovalId",
+          approvalListByApprovalId: "approval/approvalListByApprovalId"
         },
         sku: {
           skulist: "skus",

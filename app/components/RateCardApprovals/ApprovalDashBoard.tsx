@@ -1,19 +1,28 @@
 import { useEffect, useState } from "react";
 import rateCardApprovalService from "../../services/rateCardApprovals.service";
 import Router from 'next/router';
+import { useAppSelector } from "../../redux/hooks";
+import AlertMesseages from "../Billing/AlertMesseages";
+import { setOptions } from "react-chartjs-2/dist/utils";
 
 const ApprovalDashBoardComponent = () => {
 
     const [rateCardResponseData, setRateCardResponseData] = useState<any>([]);
     const [rateCardSkuData, setRateCardSkuData] = useState<any>();
-
-
+    const [approvalHierarchyId, setApprovalHierarchyId] = useState<any>();
+    const [alertMessage, setAlertMessage] = useState("");
+    const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+    const [open, setOpen] = useState<boolean>(false)
+    let rateCardId = Router?.query;
+    console.log(rateCardId?.sourceId, "rateCardId")
+    const loggedInUser: any = useAppSelector(
+        (state: any) => state.loggedInUserInfo
+    );
     const rateCardData = async () => {
-        const parms = {
-            rateCardId: Router?.query
-        }
         const rateCard = await rateCardApprovalService?.getApprovlRateCardsList(Router?.query);
         setRateCardResponseData(rateCard?.data?.approvalList);
+        const approvalHierarchyIdResponse = await rateCardApprovalService?.getApprovalHierarchyIdHandler(Router?.query);
+        setApprovalHierarchyId(approvalHierarchyIdResponse?.data?.approvalList);
         rateCard?.data?.approvalList?.map((res: any) => {
             setRateCardSkuData(res);
         });
@@ -23,15 +32,43 @@ const ApprovalDashBoardComponent = () => {
             pathname: '/rateCardApprovalDashBoard/approvalDashboard'
         });
     };
+    const approvalHandler = async () => {
+        const params = {
+            approvalHierarchyId: approvalHierarchyId?.approvalHierarchyId,
+            email: loggedInUser?.decodedTokenInfo?.email,
+            status: "Approved",
+            sourceId: rateCardId?.sourceId
+        }
+        console.log(params, "params")
+        try {
+            await rateCardApprovalService?.rateCardApproveService(params).then((res: any) => {
+                if (res.status === 200) {
+                    setOpen(true);
+                    setAlertMessageStatus(true);
+                    setAlertMessage("RateCard Updated");
+                }
+                else {
+                    return
+                }
+            });
+        } catch (error) {
+            setOpen(false);
+            setAlertMessageStatus(false);
+            setAlertMessage("Failed to Updated RateCard.");
+        }
+    }
     useEffect(() => {
         rateCardData();
-    }, [])
+    }, [open])
     return (
         <>
             <div className="my-5 p-5">
                 <div className="flex justify-between items-center text-gray-500">
                     <div className="text-3xl ">
                         <h1 >SKU'S DashBoard</h1>
+                        <div className="mt-2">
+                            <h1 className="text-sm">RateCard Name : <span>{rateCardSkuData?.rateCardName}</span></h1>
+                        </div>
                     </div>
                     <div>
                         <button className="text-md mr-4 rounded-full bg-sky-500 hover:bg-sky-700  px-6 py-2 text-white h " onClick={goBackHandler}>Back</button>
@@ -147,15 +184,20 @@ const ApprovalDashBoardComponent = () => {
                         </div>
                     </div>
                 </div>
-                <div>
-                    <div className="flex justify-end">
-                        <button className="text-md mr-4 rounded-full bg-sky-500 hover:bg-sky-700  px-6 py-2 text-white h ">Approve</button>
-                        <button className="text-md mr-4 rounded-full bg-red-500 hover:bg-sky-700  px-6 py-2 text-white h ">Reject</button>
+                {console.log(approvalHierarchyId, "approvalHierarchyId")}
+                {approvalHierarchyId?.status === 'Pending' ?
+                    <div>
+                        <div className="flex justify-end">
+                            <button className="text-md mr-4 rounded-full bg-sky-500 hover:bg-sky-700  px-6 py-2 text-white h" onClick={approvalHandler}>Approve</button>
+                            <button className="text-md mr-4 rounded-full bg-red-500 hover:bg-sky-700  px-6 py-2 text-white h ">Reject</button>
+                        </div>
                     </div>
-                </div>
+                    : ""}
             </div>
 
-
+            <AlertMesseages
+                open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage}
+            />
         </>
     )
 
