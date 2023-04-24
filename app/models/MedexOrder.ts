@@ -25,8 +25,9 @@ export class MedexOrderStatus {
   static CANCEL_REQUEST_REJECTED = "Cancellation_Request_Rejected";
   static VALUE_TRANSFER_APPROVAL_PENDING = "Value_Transfer_In_Progress";
   static DISCOUNT_PENDING = "Discount_In_Progress";
-  static DEPOSITED = "deposited"
-  static CONVERTED = "converted"
+  static DEPOSITED = "deposited";
+  static CONVERTED = "converted";
+  static CANCELLED_WITH_VALUE_TRANSFER="Cancelled_With_ValueTransfer"
 }
 export class MedexDiagnosisStatus {
   static PATIENT_ARRIVED = "Patient Arrived";
@@ -191,6 +192,8 @@ export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
       return "Partially Cancelled";
     case MedexOrderStatus.CANCELLED:
       return "Cancelled";
+    case MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER:
+      return "Cancelled_With_ValueTransfer";
     case MedexOrderStatus.HIDDEN:
       return "Hidden";
     case MedexOrderStatus.PENDING:

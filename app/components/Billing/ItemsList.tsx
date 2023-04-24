@@ -167,6 +167,7 @@ const ItemsList = ({
           setApprovalsList={setApprovalsList}
           setActionDisabled={setActionDisabled}
           actionDisabled = {actionDisabled}
+          setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
         />
       ) : (
         ""
