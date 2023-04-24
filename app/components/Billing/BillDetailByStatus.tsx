@@ -265,7 +265,7 @@ function OpenBill() {
     console.log(e.target.value, 'searching deposits')
     let tempOrdersArray = storeAllData
     if (orderStatus.length && orderStatus !== 'Select All') {
-      tempOrdersArray = storeAllData
+      tempOrdersArray = orderDataByFilter
     }
     let filterSearchKeys = BillingKeys;
     if (BillingKeys?.length) {
@@ -379,6 +379,7 @@ function OpenBill() {
         setApprovalListOrders(res?.data?.approvalList?.changeLog);
       });
     setShowApprovalsSlider(true);
+    console.log("getApprovalsList",getApprovalsList)
   };
 
   return (
