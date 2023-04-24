@@ -47,6 +47,7 @@ export const ordersSchema = {
     isDocumentsRequired: false,
     planId: '',
     planName: '',
+    planCategory:'',
   },
 
   employerInfo: {
