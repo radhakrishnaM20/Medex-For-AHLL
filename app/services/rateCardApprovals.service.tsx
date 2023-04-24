@@ -4,6 +4,7 @@ import { HTTP_METHODS } from "../constants";
 
 
 class ApprovalRateCard {
+
     ordersConfig;
     constructor() {
         this.ordersConfig = configService.iamMaster();
@@ -22,6 +23,7 @@ class ApprovalRateCard {
         })
     }
     getApprovalHierarchyIdHandler(params = {}) {
+        console.log(params)
         return axios({
             method: HTTP_METHODS.GET,
             url: `${this.ordersConfig?.url}/${this.ordersConfig?.path?.rateCardApprovals?.approvalListByApprovalId}`, params
