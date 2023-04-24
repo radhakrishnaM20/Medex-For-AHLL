@@ -2878,7 +2878,7 @@ console.log(apiSchemaData,"api data in retial")
           />
           {apiSchemaData?.status === MedexOrderStatus.NEW ||
             apiSchemaData.status === MedexOrderStatus.OPEN ||
-            (apiSchemaData?.status === MedexOrderStatus.PENDING && apiSchemaData?.isComingFromValueTransfer)? null : (
+            (apiSchemaData?.status === MedexOrderStatus.PENDING && !apiSchemaData?.isComingFromValueTransfer)? null : (
             <TableList
               fulfillmentData={fulfillmentData}
               orderData={orderData}
