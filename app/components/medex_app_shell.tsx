@@ -1,5 +1,6 @@
 /* eslint-disable react/no-unknown-property */
 //@ts-nocheck
+import { GetServerSideProps, NextPage } from "next";
 import { Fragment, useEffect, useState } from "react";
 import { CheckCircleIcon, OfficeBuildingIcon } from "@heroicons/react/outline";
 import packageInfo from "../package.json"
@@ -63,7 +64,11 @@ import {
   NotificationBell,
   IMessage,
 } from "@novu/notification-center";
+// import { useUserIp } from "utils/useUserIp";
 
+type Props = {
+  ip: string;
+};
 const user = {
   name: "Chelsea Hagon",
   email: "chelsea.hagon@example.com",
@@ -186,32 +191,32 @@ const navigation = [
   },
 
   {
-    name:"SignOff Reports",
-    href:"/Radiology/signOffReports",
+    name: "SignOff Reports",
+    href: "/Radiology/signOffReports",
     icon: UserGroupIcon,
-    current:false,
-    value:"sign_off_reports",
+    current: false,
+    value: "sign_off_reports",
   },
   {
-    name:"Completed Reports",
-    href:"/Radiology/completedReports",
+    name: "Completed Reports",
+    href: "/Radiology/completedReports",
     icon: CashIcon,
-    current:false,
-    value:"completedReports",
+    current: false,
+    value: "completedReports",
   },
   {
-    name:"SignOff cardio Reports",
-    href:"/cardiology/signOffReports",
+    name: "SignOff cardio Reports",
+    href: "/cardiology/signOffReports",
     icon: UserGroupIcon,
-    current:false,
-    value:"cardiologySignOffReports",
+    current: false,
+    value: "cardiologySignOffReports",
   },
   {
-    name:"Completed cardio Reports",
-    href:"/cardiology/completedReports",
+    name: "Completed cardio Reports",
+    href: "/cardiology/completedReports",
     icon: CashIcon,
-    current:false,
-    value:"cardiologyCompletedReports",
+    current: false,
+    value: "cardiologyCompletedReports",
   },
   // {
   //   name: "Reports",
@@ -259,7 +264,11 @@ function MedeXAppShell({
   localLogout,
   clearLocalStorage,
   removeAppshellHtml,
+  props
 }: any) {
+  // const ip = useUserIp();
+   console.log(props?.ip,"ip");
+   alert(props?.ip);
   const DEFAULT_DATE_RANGE: any = [
     moment().startOf("day"),
     moment().endOf("day"),
@@ -453,9 +462,9 @@ function MedeXAppShell({
                   d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"
                 />
               </svg> */}
-              <svg 
-                viewBox="0 0 24 24" 
-                fill="none" 
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
                 xmlns="http://www.w3.org/2000/svg"
                 stroke-width="1.5"
                 stroke="currentColor"
@@ -516,9 +525,9 @@ function MedeXAppShell({
             </Menu.Items> */}
             <div className=" p-3 flex flex-col origin-top-right absolute z-10 right-0 mt-1 w-96 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 py-1 focus:outline-none">
               <div className="flex items-center justify-center mb-3">
-                <svg 
-                  viewBox="0 0 24 24" 
-                  fill="none" 
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
                   xmlns="http://www.w3.org/2000/svg"
                   stroke-width="1.5"
                   stroke="currentColor"
@@ -547,6 +556,8 @@ function MedeXAppShell({
               </div>
               <div className="border-t-[1.5px] border-gray-400 pt-6 pb-4 flex items-center justify-center text-[12px] text-gray-500">
                 Version: <span className="text-gray-600 pl-1">{packageInfo?.version}</span>
+                <br />
+                IP : <span className="text-gray-600 pl-1"></span>
               </div>
             </div>
           </Transition>
@@ -729,8 +740,8 @@ function MedeXAppShell({
                         item.current && router.asPath == "/"
                           ? "bg-primary-800 text-onPrimary shadow"
                           : router.asPath === item.href
-                          ? "bg-primary-800 text-onPrimary shadow"
-                          : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
+                            ? "bg-primary-800 text-onPrimary shadow"
+                            : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
                         "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
                       )}
                       // aria-current={item.current ? "page" : undefined}
@@ -817,8 +828,8 @@ function MedeXAppShell({
                   <div className="flex-1 flex cursor-pointer">
                     <div
                       className="w-full flex md:ml-0"
-                      // action="#"
-                      // method="GET"
+                    // action="#"
+                    // method="GET"
                     >
                       {/* <label htmlFor="search-field" className="sr-only">
                         Search for Customer by Mobile Number Or UHID
@@ -863,8 +874,30 @@ function MedeXAppShell({
     <main className="flex-1 w-full overflow-y-scroll scrollbar-hide h-screen">{children}</main>
   );
 }
+export async function getServerSideProps(context:any) {
+  let ip;
+
+  const { req } = context;
+
+  if (req.headers['x-forwarded-for']) {
+    ip = req.headers['x-forwarded-for'].split(',')[0];
+  } else if (req.headers['x-real-ip']) {
+    ip = req.connection.remoteAddress;
+  } else {
+    ip = req.connection.remoteAddress;
+  }
+
+  console.log(ip);
+  return {
+    props: {
+      ip,
+    },
+  };
+}
 
 export default withAuthHoc(MedeXAppShell);
+
+
 
 function PopoverWrapper() {
   const router = useRouter();
@@ -899,3 +932,4 @@ function PopoverWrapper() {
 //     clearInterval(intervalObject)
 //   }
 // },300)
+
