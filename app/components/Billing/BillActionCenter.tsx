@@ -3074,7 +3074,7 @@ const BillActionCenter = ({
           templateId: "email_trigger",
           email: approverEmailId,
           // email: "nitesh.t@hng.co.in",
-          subject: "Corporate Value Transfer Email Approval",
+          subject: "Retail Value Transfer Email Approval",
           templateData: finalTemplateData,
         },
       ],
