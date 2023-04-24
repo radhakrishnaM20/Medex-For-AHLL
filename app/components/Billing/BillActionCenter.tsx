@@ -3074,7 +3074,7 @@ const BillActionCenter = ({
           templateId: "email_trigger",
           email: approverEmailId,
           // email: "nitesh.t@hng.co.in",
-          subject: "Corporate Value Transfer Email Approval",
+          subject: "Retail Value Transfer Email Approval",
           templateData: finalTemplateData,
         },
       ],
@@ -3727,7 +3727,7 @@ const BillActionCenter = ({
                   </button>
                 ) : null}
 
-                {totalRefundedAmount > 0 ? (
+                {totalRefundedAmount > 0  && ApiData?.status!==MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER? (
                   <button
                     onClick={openModel}
                     type="submit"
@@ -3738,7 +3738,7 @@ const BillActionCenter = ({
                       : "Refund Notes"}
                   </button>
                 ) : null}
-                {totalRefundedAmount > 0 ? (
+                {totalRefundedAmount > 0   && ApiData?.status!==MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER? (
                   <button
                     className="underline cursor-pointer text-xs text-gray-800"
                     type="submit"
@@ -3766,7 +3766,7 @@ const BillActionCenter = ({
             </button>
           ) : ApiData?.status === MedexOrderStatus.CLOSED &&
             itemSelectedForValueTrnasfer &&
-            ApiData.orderType === MedexOrderType.RETAIL ? (
+            ApiData.orderType === MedexOrderType.RETAIL && !hidecancel ? (
             <button
               onClick={() => setRetialValueTransferModal(true)}
               type="submit"
