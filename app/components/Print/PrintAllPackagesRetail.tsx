@@ -1,20 +1,14 @@
-import { useRouter } from "next/router";
+import router, { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
-import { saveAs } from "file-saver";
 import ordersService from "../../services/orders.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
-import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import Barcode from "react-barcode";
-import blobService from "../../services/blob.service";
-import { MedexOrderType } from "../../models/MedexOrder";
 import moment from "moment";
-// import { useBarcode } from 'react-barcodes';
 
 const PrintAllPackagesRetail = () => {
-  const [loading, setLoading] = useState(false);
   const { orderId, paymentId, authToken, facilityId }: any = useRouter().query;
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -22,16 +16,11 @@ const PrintAllPackagesRetail = () => {
 
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [invoiceData, setInvoiceData] = useState<any>();
-  const [headingName, setHeadingName] = useState<any>();
-  const [payment, setPayment] = useState<any>();
   const [headerPref, setHeadePref] = useState<any>();
-  const [footerContentPref, setFooterContentPref] = useState<any>();
-  const [epochAge, setEpochAge] = useState<any>();
   const [ordersData, setOrdersData] = useState<any>();
-  const [planName, setPlanName] = useState();
 
-  useEffect(() => {
-    const orderdata = ordersService
+    const OrdersData = async () => {
+      const orderdata = await ordersService
       .getOrderByOrderId(
         orderId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -44,9 +33,10 @@ const PrintAllPackagesRetail = () => {
       .catch((err) => {
         console.log(err);
       });
-    //setOrdersData(orderdata?.data?.order)
-    console.log(orderdata, "getInvoiceByOrderIdwithToken");
-    const data = ordersService
+    }
+
+    const InvoiceData = async () => {
+      const Invoicedata = await ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
         console.log(response?.data?.invoice, "invoice data1");
@@ -55,19 +45,34 @@ const PrintAllPackagesRetail = () => {
       .catch((err) => {
         console.log(err);
       });
+    }
 
-    iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
-      .then((headerLogoPref: any) => {
-        console.log("headerlogores", headerLogoPref);
-        setHeadePref(headerLogoPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+    const HeadersData = async () => {
+   const HeaderData = await iamService
+    .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
+    .then((headerLogoPref: any) => {
+      console.log("headerlogores", headerLogoPref);
+      setHeadePref(headerLogoPref);
+    })
+    .catch((err) => {
+      console.log(err);
+    });
+    }
+
+    const PrintFun = () => {
+        window.print();
+    };
+  
+
+  useEffect(() => {
+
+    OrdersData();
+    InvoiceData();
+    HeadersData();
+
+    const myTimeout = setTimeout(PrintFun, 1500);
+
   }, []);
-  console.log(authToken, orderId, "isthisorderIdandauthtokencoming");
-  console.log(ordersData, "thisistheordersData");
 
   const getAgeFromEpoch = (dob: any) => {
     let monthAge: any;
@@ -109,15 +114,55 @@ const PrintAllPackagesRetail = () => {
     }
   };
 
+  const ReloadFun = () => {
+    window.location.reload();
+  };
+  const routeBack = () => {
+    router.push(`../billing/retailBill?orderId=${orderId}`);
+    let timOut = setTimeout(ReloadFun);
+  };
+
+  const beforePrint = () => {
+    let printContents: any = document.getElementById("data")?.innerHTML;
+    let originalContent = document.body.innerHTML;
+    document.body.innerHTML = printContents;
+    window.onafterprint = () => {
+      document.body.innerHTML = originalContent;
+    };
+  };
+
+  window.onbeforeprint = beforePrint;
+
   return (
-    <div className="flex flex-col h-screen overflow-scroll m-2 pl-3 bg-onPrimary">
+    <div>
+    <div  className="bg-white-400 cursor-pointer w-6 h-6">
+    {(window.onclick = routeBack)}
+    <button>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke-width="1.5"
+        stroke="currentColor"
+        className="w-6 h-6"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"
+        />
+      </svg>
+    </button>
+  </div>
+    <div id="data">
+    <div className="flex flex-col p-2 pl-3 bg-onPrimary">
       <div className="flex justify-between">
         <img
-          className="h-24 lg:-ml-16"
+          className="h-20"
           src={headerPref?.preferenceInfo?.leftHeaderLogo}
         />
         <img
-          className="w-64 h-24 lg:-mr-10"
+          className="w-64 h-20"
           src={headerPref?.preferenceInfo?.rightHeaderLogo}
         />
       </div>
@@ -133,32 +178,31 @@ const PrintAllPackagesRetail = () => {
                     <div className="font-serif font-semibold text-xs">
                       Address
                     </div>
-                    <div className="font-serif font-semibold text-xs">plan</div>
+                    <div className="font-serif font-semibold text-xs">Plan</div>
                   </div>
                   <div className="flex-col space-y-3">
-                    <div className="font-serif font-semibold text-xs pl-2">
+                    <div className="font-serif text-xs pl-2">
                       :
                     </div>
-                    <div className="font-serif font-semibold text-xs pl-2">
+                    <div className="font-serif text-xs pl-2">
                       :
                     </div>
-                    <div className="font-serif font-semibold text-xs pl-2">
+                    <div className="font-serif text-xs pl-2">
                       :
                     </div>
                   </div>
                   <div className="flex-col space-y-3">
                     <div className="text-xs capitalize font-serif pl-2">
-                      {console.log(ordersData, "fullName")}
                       {ordersData?.customerInfo?.fullName
                         ? ordersData?.customerInfo?.fullName
                         : "--"}
                     </div>
-                    <div className="text-xs capitalize font-serif pl-2">
+                    <div className="text-xs font-serif pl-2">
                       {ordersData?.customerInfo?.address
                         ? ordersData?.customerInfo?.address
                         : "--"}
                     </div>
-                    <div className="text-xs capitalize font-serif pl-2">
+                    <div className="text-xs font-serif pl-2">
                       {ordersData?.agreementInfo?.agreementName
                         ? ordersData?.agreementInfo?.agreementName
                         : "--"}
@@ -197,9 +241,9 @@ const PrintAllPackagesRetail = () => {
                     <>
                     {item?.inclusions?.length ? <div className="flex">
                         <div className="font-serif font-semibold text-xs">
-                          Package Name :
+                          Package:
                         </div>
-                        <div className="text-xs capitalize font-serif">
+                        <div className="text-xs font-serif">
                           {item?.itemName ? item?.itemName : ""}
                         </div>
                       </div> : ""}
@@ -230,7 +274,7 @@ const PrintAllPackagesRetail = () => {
                 <Barcode value={ordersData?.customerInfo?.appUserDisplayId} />
                 <div></div>
               </div>
-              <div className="lg:mt-16 sm:mt-24">
+              <div className="lg:mt-14 sm:mt-20">
                 <div className="flex pl-4">
                   <div className="font-serif font-semibold text-xs">
                     OP No :
@@ -270,13 +314,13 @@ const PrintAllPackagesRetail = () => {
                 <table className="w-full">
                   <thead className="p-4 border-t-2 border-b-2 border-gray-800">
                     <tr>
-                      <th className="font-semibold font-serif text-xs pt-1">
+                      <th className="font-semibold font-serif text-xs">
                         Sno.
                       </th>
-                      <th className="font-semibold font-serif text-xs pt-1">
+                      <th className="font-semibold font-serif text-xs">
                         Service Type/Service Name
                       </th>
-                      <th className="font-semibold font-serif text-xs pt-1">
+                      <th className="font-semibold font-serif text-xs">
                         Department
                       </th>
                     </tr>
@@ -310,7 +354,8 @@ const PrintAllPackagesRetail = () => {
           ))}
         </div>
       </div>
-      <div></div>
+    </div>
+    </div>
     </div>
   );
 };
