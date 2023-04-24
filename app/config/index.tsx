@@ -50,11 +50,7 @@ class CONFIG {
         referrals: {
           listReferrals: "referrals"
         },
-        rateCardApprovals: {
-          getApprovalRateCardList: "approval/pendingApprovalList",
-          rateCardApprove: "approval/updateApprovalByApprovalId",
-          approvalListByApprovalId: "approval/approvalListByApprovalId"
-        },
+
         sku: {
           skulist: "skus",
           skuview: "skus/sku",
@@ -175,7 +171,6 @@ class CONFIG {
     };
   }
 
-
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
@@ -222,7 +217,8 @@ class CONFIG {
           patientnewvisit: "orders/visits",
           createOrderForValueTransfer: "orders/createOrderForValueTransfer",
           cashRestrictByPatientId: 'orders/cashRestrictByPatientId',
-          updateOrderForPostBillReject: 'orders/updateOrderForPostBillReject'
+          updateOrderForPostBillReject: 'orders/updateOrderForPostBillReject',
+
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
@@ -374,7 +370,7 @@ class CONFIG {
       path: {
         payments: {
           paymentCheckoutCreate: "checkout/create",
-          checkoutByCheckoutId: "orders/checkoutByCheckoutId",
+          checkoutByCheckoutId: "orders/checkoutId",
           updateCheckout: "checkout/updateCheckout",
         },
       },
@@ -389,6 +385,12 @@ class CONFIG {
       },
     };
   }
+
+
+
+
+
+
 }
 
 const configService = new CONFIG();
