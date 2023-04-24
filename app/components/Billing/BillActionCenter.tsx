@@ -3766,7 +3766,7 @@ const BillActionCenter = ({
             </button>
           ) : ApiData?.status === MedexOrderStatus.CLOSED &&
             itemSelectedForValueTrnasfer &&
-            ApiData.orderType === MedexOrderType.RETAIL ? (
+            ApiData.orderType === MedexOrderType.RETAIL && !hidecancel ? (
             <button
               onClick={() => setRetialValueTransferModal(true)}
               type="submit"

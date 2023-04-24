@@ -480,7 +480,7 @@ const RetailItemsList = ({
       <div className="flex flex-col border p-4">
         {ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
         ApiData.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ||
-        ApiData.status === MedexOrderStatus.DISCOUNT_PENDING ||
+        ApiData.status === MedexOrderStatus.DISCOUNT_PENDING ||  ApiData.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
         ApiData?.postBillDiscount?.discountStatus === DiscountStatus.pending ? (
           <div className="px-1 pb-2 flex justify-end">
             <button
