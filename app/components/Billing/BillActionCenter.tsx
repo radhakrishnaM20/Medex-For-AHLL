@@ -3727,7 +3727,7 @@ const BillActionCenter = ({
                   </button>
                 ) : null}
 
-                {totalRefundedAmount > 0 ? (
+                {totalRefundedAmount > 0  && ApiData?.status!==MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER? (
                   <button
                     onClick={openModel}
                     type="submit"
@@ -3738,7 +3738,7 @@ const BillActionCenter = ({
                       : "Refund Notes"}
                   </button>
                 ) : null}
-                {totalRefundedAmount > 0 ? (
+                {totalRefundedAmount > 0   && ApiData?.status!==MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER? (
                   <button
                     className="underline cursor-pointer text-xs text-gray-800"
                     type="submit"
