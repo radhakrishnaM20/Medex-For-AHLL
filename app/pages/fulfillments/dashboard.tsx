@@ -245,7 +245,13 @@ const [serachResultArray,setSearchResultArray]=useState<any>([])
         toast.error(message);
       });
     console.log(statusFilter, userSearch, dateFilters, "orderdatalength");
+
   };
+
+  const clearDataAfterFirstPage = ()=>{
+    setStatus('')
+    setUhid("");
+  }
 
   const UpdateOrder = () => {
     const body = {
@@ -559,7 +565,7 @@ const [serachResultArray,setSearchResultArray]=useState<any>([])
                   ? "text-gray-400"
                   : "hover:bg-gray-100 text-gray-700"
               }`}
-              onClick={() => listOrders(Constants.NEXTPAGE)}
+              onClick={() => {listOrders(Constants.NEXTPAGE)}}
               title="Next"
             >
               {count.current + 1}

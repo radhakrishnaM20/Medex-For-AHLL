@@ -4986,8 +4986,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 )}
                                 name="emailId"
                                 control={control}
-                                rules={{ required: false }}
+                                rules={{ required: true }}
                               />
+                              {errors.emailId &&
+                          errors.emailId.type === "required" && (
+                            <p
+                              role="alert"
+                              className="text-red-500 text-xs pt-1"
+                            >
+                              Email Address is required
+                            </p>
+                          )}
                             </div> :
                             <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                               <label
@@ -5019,8 +5028,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 )}
                                 name="emailId"
                                 control={control}
-                                rules={{ required: false }}
+                                rules={{ required: true }}
                               />
+                              {errors.emailId &&
+                          errors.emailId.type === "required" && (
+                            <p
+                              role="alert"
+                              className="text-red-500 text-xs pt-1"
+                            >
+                              Email Address is required
+                            </p>
+                          )}
                             </div>
                         }</>
                     ) : (inputDisabledEmail ?
