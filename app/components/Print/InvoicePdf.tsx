@@ -855,7 +855,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                 </tbody>
               </table>
             </div>
-            {creditNote?.length ? (
+            {creditNote?.length && !ordersData?.isComingFromValueTransfer ? (
               <div>
                 <div className="font-semibold pl-1  pt-4 text-s font-serif">
                   Cancelled Items
@@ -1212,7 +1212,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           Patient Due
                         </div>
                       ) : null}
-                      {creditNote?.length ? (
+                      {creditNote?.length && !ordersData?.isComingFromValueTransfer ? (
                         <div className="text-xs text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                           Credited Amount
                         </div>
@@ -1241,7 +1241,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           :
                         </div>
                       ) : null}
-                      {creditNote?.length ? (
+                      {creditNote?.length && !ordersData?.isComingFromValueTransfer ? (
                         <div className="text-xs font-serif  text-gray-800 font-serif">
                           :
                         </div>
@@ -1309,7 +1309,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ".00" || "0.00"}
                         </div>
                       ) : null}
-                      {creditNote?.length ? (
+                      {creditNote?.length && !ordersData?.isComingFromValueTransfer ? (
                         <div className="text-xs text-right font-serif text-gray-600 ml-4">
                           {isFloat(totalCreditAmt)
                             ? totalCreditAmt.toFixed(2)
