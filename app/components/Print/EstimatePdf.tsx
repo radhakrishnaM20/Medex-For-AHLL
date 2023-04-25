@@ -11,7 +11,6 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
 import { MedexOrderType } from "../../models/MedexOrder";
-import styles from "../../styles/DownloadPopup.module.css";
 
 const EstimatePdf = ({
   downloadEstimate,
@@ -24,8 +23,6 @@ const EstimatePdf = ({
   const ID = router.query?.orderId;
   //const authToken = router.query?.authToken;
 
-  const { visitId }: any = useRouter().query;
-
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   const loggedInUser: any = useAppSelector(
@@ -35,7 +32,6 @@ const EstimatePdf = ({
   const [headerPref, setHeadePref] = useState<any>();
   const [estimateData, setEstimateData] = useState<any>("");
   const [footerContentPref, setFooterContentPref] = useState<any>();
-  const [epochAge, setEpochAge] = useState<any>();
 
   let date, month, year;
   let localTotalPaidAmount = 0;
@@ -94,11 +90,7 @@ const EstimatePdf = ({
 
   const PrintFun = () => {
     if (router.query.authToken) {
-      // let printContents : any= document.getElementById("data")?.innerHTML;
-      // let originalContents = document.body.innerHTML;
-      // document.body.innerHTML = printContents;
       window.print();
-      //document.body.innerHTML = originalContents;
     }
   };
 
@@ -261,7 +253,6 @@ const EstimatePdf = ({
 
   const underscoreWordBreak = (e: any) => {
     let item = e.replaceAll("_", " ");
-    console.log(item, "ncjdcbcbbsu");
     return item;
   };
 

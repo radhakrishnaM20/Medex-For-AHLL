@@ -178,8 +178,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
 
     let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}&invoiceDownload=true`;
 
-    // let windowUrl = 'https://ahll.play.medeintegra.app' + `/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`
-
     let billing = blobService
       .sendWindowurl(windowUrl)
       .then((response: any) => {
@@ -199,7 +197,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         setPayment({ ...response?.data?.order, paymentlist });
       })
       .catch((err) => console.log(err.message));
-    //setOpen(false)
   };
 
   let date, month, year;
@@ -285,7 +282,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   }
 
   useEffect(() => {
-    //getAgeFromEpoch();
     let hasTaxItemsCount = 0;
     let isTaxFoundForAnyItem = false;
     const invoiceItems = invoiceData?.lineItems || [];
@@ -1130,7 +1126,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
               </div>
             ) : null}
 
-            <div className="flex justify-between mt-6">
+            <div className="flex justify-between mt-2">
               <div>
                 <div className="flex">
                   {ApiData?.payments || invoiceData?.payments ? (
@@ -1167,73 +1163,13 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                             ? data?.paymentDisplayId
                             : "--"}
                         </div>
-                        <div>
-                          <div className="text-xs text-right font-serif text-gray-600 ml-2">
-                            {isFloat(invoiceData?.totalAmount)
-                              ? (invoiceData?.totalAmount).toFixed(2)
-                              : invoiceData?.totalAmount + ".00" || "0.00"}
-                          </div>
-                          {ordersData?.orderType !==
-                            MedexOrderType.CORPORATE_AGREEMENT &&
-                          (ApiData?.payments || invoiceData?.payments) ? (
-                            <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                              {ApiData?.isComingFromValueTransfer ? 
-                              ApiData?.totalAmount-ApiData?.totalAfterDiscount.toFixed(2)
-                              :isFloat(
-                                invoiceData?.totalAmount - localTotalPaidAmount
-                              )
-                                ? (
-                                    invoiceData?.totalAmount -
-                                    localTotalPaidAmount
-                                  ).toFixed(2)
-                                : invoiceData?.totalAmount -
-                                    localTotalPaidAmount +
-                                    ".00" || "0.00"}
-                            </div>
-                          ) : null}
-                          {ordersData?.orderType ===
-                          MedexOrderType.CORPORATE_AGREEMENT ? (
-                            <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                              {isFloat(
-                                invoiceData?.totalAmount - localTotalPaidAmount
-                              )
-                                ? (
-                                    invoiceData?.totalAmount -
-                                    localTotalPaidAmount
-                                  ).toFixed(2)
-                                : invoiceData?.totalAmount -
-                                    localTotalPaidAmount +
-                                    ".00" || "0.00"}
-                            </div>
-                          ) : null}
-                          {ApiData?.payments || invoiceData?.payments ? (
-                            <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                              {isFloat(localTotalPaidAmount)
-                                ? localTotalPaidAmount.toFixed(2)
-                                : localTotalPaidAmount + ".00 " || "0.00"}
-                            </div>
-                          ) : null}
-                          {ApiData?.payments || invoiceData?.payments ? (
-                            <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                              {isFloat(localTotalPaidAmount)
-                                ? localTotalPaidAmount.toFixed(2)
-                                : localTotalPaidAmount + ".00 " || "0.00"}
-                            </div>
-                          ) : null}
-                          {ordersData?.orderType ===
-                          MedexOrderType.CORPORATE_AGREEMENT ? (
-                            <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                              {isFloat(
-                                localTotalPaidAmount - localTotalPaidAmount
-                              )
-                                ? (
-                                    localTotalPaidAmount - localTotalPaidAmount
-                                  ).toFixed(2)
-                                : localTotalPaidAmount -
-                                    localTotalPaidAmount +
-                                    ".00" || "0.00"}
-                            </div>
-                          ) : null}
+                        <div className="w-20 text-xs font-serif text-left">
+                          {data?.paymentMethod ? data?.paymentMethod : "--"}
+                        </div>
+                        <div className=" pl-2 w-16 justify-end text-xs font-serif text-right">
+                          {isFloat(data?.paymentAmount / 100)
+                            ? (data?.paymentAmount / 100).toFixed(2)
+                            : data?.paymentAmount / 100 + ".00" || "0.00"}
                         </div>
                       </div>
                     ))}
@@ -1428,12 +1364,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
               className="px-4 text-[9px] "
               content={footerContentPref?.preferenceInfo?.footer}
             />
-            {/* <div
-            dangerouslySetInnerHTML={{
-              __html: footerContentPref?.preferenceInfo?.footer,
-            }}
-            className="text-xs mt-10"
-          ></div> */}
           </div>
         </div>
       </div>
