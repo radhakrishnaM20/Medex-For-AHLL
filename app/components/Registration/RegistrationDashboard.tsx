@@ -2526,6 +2526,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setPatientConsentModal(false);
     acceptConsent()
   }
+  const closing = (e:any) =>{
+    SetConsentAcceptCheck(true);
+    setPatientConsentModal(false);
+  }
 
 
   const CalculateDOB = () => {
@@ -3045,6 +3049,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       <PatientConsentFormModal
         title="patientConsentForm"
         onClose={onClosed}
+        closing={closing}
 
         show={patientConsentModal}
         setIsConsentGiven={setIsConsentGiven}

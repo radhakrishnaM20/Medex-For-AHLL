@@ -398,6 +398,7 @@ export default function MedexUid() {
     // const ButtonsFromPreference = getScopes?.preferenceInfo.buttons;
     // setPatientActionButtons(getScopes?.preferenceInfo.buttons);
   };
+  console.log(patientActionButtons,"patient action buttonsss")
 
   const getTabsFromPreference = async () => {
 
@@ -828,6 +829,9 @@ export default function MedexUid() {
             </div>
             <div className="mt-4 mr-4">
               <div className="sm:col-span-1 flex justify-items-center ml-[3rem] mt-2">
+                
+                {console.log(patientActionButtons,"patientActionButtons")}
+
                 {patientActionButtons
                   ? patientActionButtons.map((butons: any, idx: any) => (
                     
