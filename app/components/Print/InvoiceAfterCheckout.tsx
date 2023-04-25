@@ -687,7 +687,7 @@ const InvoiceAfterCheckout = ({
                                 : item?.taxAmount
                             ) + ".00" || "0.00"}
                       </td>
-                      {item?.taxGroup?.taxes[
+                      {item?.taxGroup?.taxes?.length ? item?.taxGroup?.taxes[
                         item?.taxGroup?.taxes.length -
                           item?.taxGroup?.taxes.length
                       ].taxPercentage ? (
@@ -704,8 +704,10 @@ const InvoiceAfterCheckout = ({
                         <td className="text-right pl-1 text-xs font-serif">
                           {"0.00"}
                         </td>
-                      )}
-                      {item?.taxGroup?.taxes[
+                      ) :<td className="text-right pl-1 text-xs font-serif">
+                      {"0.00"}
+                    </td>}
+                      {item?.taxGroup?.taxes?.length ? item?.taxGroup?.taxes[
                         item?.taxGroup?.taxes.length -
                           item?.taxGroup?.taxes.length
                       ].taxPercentage ? (
@@ -716,8 +718,10 @@ const InvoiceAfterCheckout = ({
                         <td className="text-right pl-1 text-xs font-serif">
                           {"0.00"}
                         </td>
-                      )}
-                      {item?.taxGroup?.taxes[
+                      ):  <td className="text-right pl-1 text-xs font-serif">
+                      {"0.00"}
+                    </td>}
+                      {item?.taxGroup?.taxes?.length ? item?.taxGroup?.taxes[
                         item?.taxGroup?.taxes.length <= 2
                           ? item?.taxGroup?.taxes.length - 1
                           : item?.taxGroup?.taxes.length - 2
@@ -738,8 +742,11 @@ const InvoiceAfterCheckout = ({
                           {" "}
                           {"0.00"}
                         </td>
-                      )}
-                      {item?.taxGroup?.taxes[
+                      ): <td className="text-right pl-1 text-xs font-serif">
+                      {" "}
+                      {"0.00"}
+                    </td>}
+                      {item?.taxGroup?.taxes?.length ?item?.taxGroup?.taxes[
                         item?.taxGroup?.taxes.length <= 2
                           ? item?.taxGroup?.taxes.length - 1
                           : item?.taxGroup?.taxes.length - 2
@@ -753,7 +760,10 @@ const InvoiceAfterCheckout = ({
                           {" "}
                           {"0.00"}
                         </td>
-                      )}
+                      ): <td className="text-right pl-1 text-xs font-serif">
+                      {" "}
+                      {"0.00"}
+                    </td>}
                       <td className=" text-xs pl-1 font-serif text-right">
                         {isFloat(
                           item?.totalAfterDiscount > 0
