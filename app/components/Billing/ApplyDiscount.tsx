@@ -22,6 +22,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
 import discretionaryDiscountService from '../../services/discretionaryDiscount.service'
 import { Sku_Type } from "../../models/MedexSku";
+import { useAppSelector } from "../../redux/hooks";
 
 function ApplyDiscount({
   discountInfo,

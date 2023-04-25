@@ -221,6 +221,9 @@ const ActionsPanel = () => {
   const [open, setOpen] = useState(true);
   const router = useRouter();
   // const loggedInUser: any = useAppSelector((state) => state?.preferences);
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
   const [firstActionList, setFirstActionList] = useState([]);
   const [secActionList, setSecondActionList] = useState([]);
 
@@ -230,12 +233,6 @@ const ActionsPanel = () => {
   function SearchModalViewHandler(action: any) {
     // console.log(action, "action data");
     // console.log(action.name, action.name === "Registration");
-
-    const loggedInUser: any = useAppSelector(
-      (state: any) => state.loggedInUserInfo
-    );
-
-
     switch (action.name) {
       case "Registration":
         // console.log("Opening registration ");

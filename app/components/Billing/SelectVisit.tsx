@@ -6,6 +6,7 @@ import { useRouter } from "next/router";
 import { CheckCircleIcon } from "@heroicons/react/solid";
 import { PREFERENCE_TYPES } from "../../constants";
 import ratecardService from "../../services/ratecards.service";
+import { useAppSelector } from "../../redux/hooks";
 
 const SelectVisit = ({
   open,
