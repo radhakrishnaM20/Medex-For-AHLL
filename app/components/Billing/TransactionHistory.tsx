@@ -31,7 +31,7 @@ function TransactionHistory({ apiSchemaData }: any) {
 
   return (
     <div>
-      <div className="billTotal-main overflow-y-scroll h-[25rem] pb-16">
+      <div className="billTotal-main overflow-y-scroll -mt-4 h-[25rem] pb-16">
         <div className="flex justify-between bg-surface ">
           <h4 className="mt-4 text-gray-800 font-bold pl-4">
             Transactions History
