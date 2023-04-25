@@ -1999,22 +1999,7 @@ const RetailBill = () => {
     items.sku = getSkuData?.data?.ratecardSku?.sku
     let itemStatus: boolean = false;
     let compareId: any;
-    let abortIfSameService=false
-
-    if (tableItemData?.length) {
-      for (const item of tableItemData) {
-        if (item?.inclusions?.some(inc => inc?.serviceType === items?.sku?.serviceType)) {
-          setAlertMessageForDisocunt('Same service is already present in added package');
-          setAlertMessageStatusForDisocunt(true);
-          abortIfSameService=true
-          return;
-        }
-      }
-    }
-    //if adding item of same serviceType already present in previous packages 
-    if(abortIfSameService){
-      return
-    }
+    
 
     if (items?.sku?.skuType === Sku_Type.SCM_PACKAGE) {
       let filters = {
@@ -2038,43 +2023,6 @@ const RetailBill = () => {
         })
       ))
     }
-
-
-    tableItemData
-      ? tableItemData.map((res: any, idx: any) => {
-        compareId = res?.itemId;
-
-        if (
-          res?.itemId === items?.sku?.skuId &&
-          res?.rateCardInfo?.rateCardId === items?.rateCardId &&
-          apiSchemaData?.orderType === MedexOrderType.RETAIL
-        ) {
-          // debugger
-
-          itemStatus = true;
-          setAlertMessageStatus(true);
-          setAlertMessage("Are you sure want to Add Another Item");
-          setQuantity(res);
-        } else if (
-          res?.itemId === items?.sku?.skuId &&
-          apiSchemaData?.orderType !== MedexOrderType.RETAIL
-        ) {
-          itemStatus = true;
-          setAlertMessageStatus(true);
-          setAlertMessage("Are you sure want to Add Another Item");
-          setQuantity(res);
-        } else if (
-          res?.itemId === items?.skuId &&
-          apiSchemaData?.orderType === MedexOrderType.CUSTOM
-        ) {
-          itemStatus = true;
-          // itemStatus = true;
-          setAlertMessageStatus(true);
-          setAlertMessage("Are you sure want to Add Another Item");
-          setQuantity(res);
-        }
-      })
-      : null;
 
     let discountApplicableInfo = {
       isDiscountApplicable: items?.sku?.isDiscountApplicable ? items?.sku?.isDiscountApplicable : false,
@@ -2786,6 +2734,8 @@ console.log(apiSchemaData,"api data in retial")
                 orderType={apiSchemaData?.orderType}
                 itemsFromRateCard={itemsFromRateCard}
                 setItemsFromRateCard={setItemsFromRateCard}
+                tableItemData={tableItemData}
+                setTableItemData={setTableItemData}
               />
             ) : null}
           </div>
