@@ -93,7 +93,7 @@ const RetailItemsList = ({
 
   useEffect(() => {
     getWaiveOffEnableStatus();
-  }, []);
+  }, [ getScopes?.length]);
 
   console.log(hideValueTransfer, "hideValueTransfer");
 

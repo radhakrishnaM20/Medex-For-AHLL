@@ -393,7 +393,7 @@ export default function CreateDeposit() {
   };
   useEffect(() => {
     getDeposit();
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, getScopes?.length]);
   console.log(depositId, `depositIddepositId`);
 
   useEffect(()=>{

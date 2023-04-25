@@ -200,7 +200,7 @@ const PatientDeath = () => {
         getUserDetailsByMedexID(router?.query?.medexUid);
         getHours();
         getMinutes();
-    }, [])
+    }, [ getScopes?.length])
 
     function cancelEvent() {
         router.push(`/customer/${patientDeath?.medexUID}`);

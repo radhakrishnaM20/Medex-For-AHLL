@@ -157,7 +157,7 @@ export const SearchCommandPalette = ({
 
   useEffect(() => {
     relationMapping();
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId,  getScopes?.length]);
 
   const relationMapping = async () => {
     if (loggedInUser?.decodedTokenInfo) {

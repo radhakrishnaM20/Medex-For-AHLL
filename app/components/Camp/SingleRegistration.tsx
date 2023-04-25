@@ -27,7 +27,7 @@ export default function AlertMesseages({ open, setOpen, setSingleRegistrationDat
 
   useEffect(() => {
     getSalutationsFromPreference();
-  }, [])
+  }, [ getScopes?.length])
 
   const getSalutationsFromPreference = async () => {
 
