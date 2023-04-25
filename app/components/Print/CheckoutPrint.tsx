@@ -2,25 +2,17 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import ordersService from "../../services/orders.service";
-import { saveAs } from "file-saver";
-import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import Barcode from "react-barcode";
 import { MedexOrderType } from "../../models/MedexOrder";
-import { Button } from "antd";
-import { is } from "immer/dist/internal";
 import moment from "moment";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
-import { windowWhen } from "rxjs";
 
 const CheckoutPrint = ({}: any) => {
   const router = useRouter();
   const { authToken }: any = useRouter().query;
-  // const orderId = router.query?.orderID;
-  // const ID = router.query?.orderId;
-  //const authToken = router.query?.authToken;
 
   const orderId = localStorage.getItem("orderIdForPayments");
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -34,7 +26,6 @@ const CheckoutPrint = ({}: any) => {
   const [printAfterData, setPrintAfterData] = useState<any>(false);
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const [paymentsInTenMins, setPaymentsInTenMins] = useState(0);
-  const hideContent = true;
 
   let date, month, year;
   let localTotalPaidAmount = 0;
@@ -94,11 +85,7 @@ const CheckoutPrint = ({}: any) => {
   }
 
   const PrintFun = () => {
-    //  let printContents : any= document.getElementById("data")?.innerHTML;
-    //    let originalContents = document.body.innerHTML;
-    //    document.body.innerHTML = printContents;
       window.print();
-      //document.body.innerHTML = originalContents;
   }
   
   console.log(printAfterData, "printAfterData")
@@ -239,9 +226,6 @@ const CheckoutPrint = ({}: any) => {
 
   console.log(moment.unix(paymentsInTenMins), "paymetns date");
 
-  const classNameForPrint = "pt-3 text-center pl-5 text-xs font-serif";
-  const classNameForDownload = "pt-3 text-left pl-5 text-xs font-serif";
-
   function isFloat(n : any){
     return Number(n) === n && n % 1 !== 0;
 }
@@ -250,8 +234,7 @@ const CheckoutPrint = ({}: any) => {
   return (
     <>
       <div 
-      //id="data"
-      className="m-2 pl-3 bg-white">
+      className="m-2 pl-3 bg-white print:-translate-y-12">
         <div>
           <button onClick={() => routeBack()}>
           <svg
@@ -272,11 +255,11 @@ const CheckoutPrint = ({}: any) => {
         </div>
         <div className="flex justify-between">
           <img
-            className="h-24 lg:-ml-16"
+            className="h-20"
             src={headerPref?.preferenceInfo?.leftHeaderLogo}
           />
           <img
-            className="w-64 h-24 lg:-mr-10"
+            className="w-64 h-20"
             src={headerPref?.preferenceInfo?.rightHeaderLogo}
           />
         </div>
@@ -601,7 +584,6 @@ const CheckoutPrint = ({}: any) => {
           </div>
         </div>
       </div>
-      {/* } */} 
     </>
   );
 };

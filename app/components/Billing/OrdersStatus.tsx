@@ -60,6 +60,7 @@ const OrderStatus = () => {
   const [ordersFilter, setOrdersFilter] = useState<any>({ filterData: [] });
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
   const [totalOrdersAmount, setTotalOrdersAmount] = useState<any>();
+  const [exeededAmount, setExceededAmount] = useState<Number>();
   const [orderCashPerDay, setOrderCashPerDay] = useState({
     perDayOrdersAmountInCash: 0,
   });
@@ -999,6 +1000,7 @@ const OrderStatus = () => {
           show: false,
           position: "center",
         },
+
         emphasis: {
           label: {
             show: true,
@@ -1010,6 +1012,7 @@ const OrderStatus = () => {
           show: false,
         },
         data: [
+
           {
             value: `${Number(ordersTransationMode?.cash)} `,
             itemStyle: {
@@ -1017,7 +1020,10 @@ const OrderStatus = () => {
               borderType: "none",
               shadowColor: "#91cc75",
               shadowBlur: 3,
+              label: "#CCD1D1 ",
+
             },
+            // color: "#ffff",
             name: `${MedexOrdertransactionType?.CASH} Rs.${Number(ordersTransationMode?.cash)}`,
           },
           {
@@ -1388,6 +1394,8 @@ const OrderStatus = () => {
     //   setOpen(true);
     //   return;
     // }
+
+    setExceededAmount(orderCashPerDay?.perDayOrdersAmountInCash - roleCount);
   };
 
   useEffect(() => {
@@ -1418,6 +1426,7 @@ const OrderStatus = () => {
     dateFilters,
     tableFalg,
     resetCash,
+    orderCashPerDay?.perDayOrdersAmountInCash
   ]);
 
   // dates -> [Moment, Moment],  dateStrings: [string, string]
@@ -1864,9 +1873,11 @@ const OrderStatus = () => {
                   </div>
                   <div className="my-2">
                     <p className="text-gray-600 text-base leading-tight font-medium mb-2">
-                      Acknowledgeble Amount :{" "}
-                      <span className="text-gray-700 font-bold">
-                        ₹ {orderCashPerDay?.perDayOrdersAmountInCash - roleCount}{" "}
+                      {orderCashPerDay?.perDayOrdersAmountInCash - roleCount >= 0 ? "Acknowledgeble Amount : " : "Exceeded Amount : "}
+                      {/* Acknowledgeble Amount :{" "} */}
+                      <span className="text-gray-700 font-bold text-2xl" >
+                        {console.log(Math.abs(orderCashPerDay?.perDayOrdersAmountInCash - roleCount), "abs Number ")}
+                        ₹ {Math.abs(orderCashPerDay?.perDayOrdersAmountInCash - roleCount)}{" "}
                       </span>
                     </p>
                   </div>
