@@ -52,7 +52,7 @@ function DoctorActionCenter({
       console.log(scopesFromPreference, " buttonss");
 
 
-      // setPatientActionButtons(scopesFromPreference?.[0])
+      setPatientActionButtons(scopesFromPreference?.[0])
 
 
       let passingRateCards: any;

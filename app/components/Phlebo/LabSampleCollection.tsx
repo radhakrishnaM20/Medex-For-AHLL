@@ -15,6 +15,7 @@ import blobService from "../../services/blob.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import iamService from "../../services/iam.service";
 import ordersService from "../../services/orders.service";
+import { PREFERENCE_TYPES } from "../../constants";
 // import { dateNew } from "../Billing/ReUsableFunctions";
 // import {ReactToPrint} from 'react-to-print';
 
@@ -386,12 +387,19 @@ function LabSampleCollection() {
 
   // }let signatureURL=''
 
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+
   const [consentTemplate, setConsentTemplate] = useState("");
   const templateFunc = async () => {
+
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PHLEBO_CONCENT_FORM);
       setConsentTemplate(scopesFromPreference?.[0]?.preferenceInfo?.template)
-          console.log(res?.preferenceInfo?.template, "sampledata in consent");
+          console.log(scopesFromPreference?.[0]?.preferenceInfo?.template, "sampledata in consent");
 
     }
     // const res = await iamService.getPreferenceByPreferenceType(
