@@ -171,7 +171,7 @@ const BillActionCenter = ({
     data();
     creditNoteData();
     getCancellationDateFun();
-  }, [router?.query?.orderId, ApiData?.orderId]);
+  }, [router?.query?.orderId, ApiData?.orderId,getScopes?.length]);
 
   const getCancellationDateFun = async () => {
 
@@ -1353,12 +1353,9 @@ const BillActionCenter = ({
     if (e.title === CheckoutType?.CHECKOUT) {
       if (getScopes?.length > 0) {
         const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.MEDEX_CHECKOUT);
-        if(scopesFromPreference?.[0]?.preferenceInfo?.MEDEX_CHECKOUT)
+        if(scopesFromPreference?.[0])
            checkOut=true;
       }
-      // await iamService.getPreferenceByPreferenceType(
-        // PREFERENCE_TYPES?.MEDEX_CHECKOUT
-        // )
       if (checkOut) {
         if (apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && apiSchemaData?.status === MedexOrderStatus?.OPEN) {
           apiSchemaData.lineItems = tableItemData
