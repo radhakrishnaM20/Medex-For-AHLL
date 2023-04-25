@@ -220,6 +220,7 @@ function OpenBill() {
     let tempData = getDataFromDates.filter(
       (orders: any) => orders?.status === e.target.value
     );
+    console.log("tempdataa",tempData)
     setOrderDataByFilter(tempData);
     setAllDataFromStatus(tempData);
     setStatusByName(true);
@@ -282,7 +283,7 @@ function OpenBill() {
     paginate(1);
     console.log(result, 'result from fuse')
     setOrderDataByFilter(
-      result.length ? result : storeAllData.length ? storeAllData : null
+      result.length ? result : orderDataByFilter.length ? orderDataByFilter : null
     );
   };
 
