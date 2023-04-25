@@ -267,7 +267,7 @@ const ActionsPanel = () => {
       });
       secondaryActions?.map((secAction) => {
         let objexist = scopesFromPreference?.[0]?.preferenceInfo?.appScopes?.filter((preferenceScopes: any) => preferenceScopes === secAction?.value);
-        console.log(objexist, objexist.length, "loggedInUserPreferences----");
+        // console.log(objexist, objexist.length, "loggedInUserPreferences----");
         if (objexist?.length > 0) {
           secondaryScopesToDisplay.push(secAction);
         }

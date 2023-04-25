@@ -47,6 +47,7 @@ export default function CreateDeposit() {
   const depositSchemaFormat = depositsSchema;
   const { authToken }: any = useRouter().query;
   const exchangeToken = localStorage.getItem("exchangeToken");
+  
   let getScopes: any = [];
 
   getScopes = useAppSelector(
@@ -215,7 +216,9 @@ export default function CreateDeposit() {
           setTableItemData(() => res?.data?.depositData?.skus);
           setApiSchemaData(() => depositSchemaFormat);
         });
-      setEmailConfiguration(getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES)?.[0])
+      setEmailConfiguration(
+        getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES)?.[0]
+        )
     }
   };
   console.log(apiSchemaData, `depositschema format123`);

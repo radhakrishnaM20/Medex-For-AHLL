@@ -293,6 +293,7 @@ function MedeXAppShell({
     setShow(true);
     setFamilyTag(true);
   }
+console.log(sideNavBarFromScopes,"sideNavBarFromScopes")
   let getScopes: any = [];
 
   getScopes = useAppSelector(
@@ -309,12 +310,13 @@ function MedeXAppShell({
         scopesFromPreference?.[0]?.preferenceInfo?.appScopes?.map((preferenceScopes: any) => {
           if (preferenceScopes == allScopes?.value) {
             scopesToDisplay.push(allScopes);
+
           }
         });
       });
       setSideNavBarFromScopes(scopesToDisplay);
     }
-   
+
   };
 
   // console.log({loggedInUser})

@@ -410,6 +410,7 @@ function LeadsDashboard(medexUid: any) {
       : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     dateFilters,
   ]);
+
   let getScopes: any = [];
 
   getScopes = useAppSelector(
@@ -419,11 +420,7 @@ function LeadsDashboard(medexUid: any) {
     list(Constants.FIRSTPAGE);
   }, [statusFilter, , dateFilters]);
 
-  let getScopes: any = [];
 
-  getScopes = useAppSelector(
-    (state: any) => state?.preferences
-  );
   const list = async (action: any) => {
     let filters: any = {};
     if (statusFilter) filters["leadStatus"] = statusFilter;
@@ -437,7 +434,7 @@ function LeadsDashboard(medexUid: any) {
       (param) => delete statusCountFilters[param]
     );
    
-    console.log(getAppScopes?.preferenceInfo?.appScopes, `getAppScopes`);
+    // console.log(getAppScopes?.preferenceInfo?.appScopes, `getAppScopes`);
     let sourceFacilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
 
     if (getScopes?.length > 0) {
