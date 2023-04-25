@@ -11,6 +11,7 @@ import { XCircle } from "heroicons-react";
 import { PREFERENCE_TYPES } from "../../constants";
 import ratecardService from "../../services/ratecards.service";
 import ordersService from "../../services/orders.service";
+import { useAppSelector } from "../../redux/hooks";
 
 
 const ConsultationForm = ({

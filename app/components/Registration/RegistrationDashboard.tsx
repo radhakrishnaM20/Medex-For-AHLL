@@ -137,6 +137,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //   { insuranceName: "Aegon Life Insurance", id: "2342342" },
   //   { insuranceName: "Bharti Axa Life Insurance", id: "2342343" },
   // ]);
+
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+  
   const [selectedAddress, setSelectedAddress] = useState<any>({
     pincode: "",
     area: ""
@@ -326,7 +333,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   useEffect(() => {
     templateFunc()
     declaringSchema();
-  }, []);
+  }, [ getScopes?.length]);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -1205,11 +1212,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setDocsUrlForVipCustomerType([]);
   }
 
-  let getScopes: any = [];
 
-  getScopes = useAppSelector(
-    (state: any) => state?.preferences
-  );
   console.log(getScopes,"getScopes");
 
   const getSalutationsFromPreference = async () => {
