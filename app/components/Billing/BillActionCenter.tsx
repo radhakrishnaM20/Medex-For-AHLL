@@ -1356,9 +1356,6 @@ const BillActionCenter = ({
         if(scopesFromPreference?.[0])
            checkOut=true;
       }
-      // await iamService.getPreferenceByPreferenceType(
-        // PREFERENCE_TYPES?.MEDEX_CHECKOUT
-        // )
       if (checkOut) {
         if (apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && apiSchemaData?.status === MedexOrderStatus?.OPEN) {
           apiSchemaData.lineItems = tableItemData
