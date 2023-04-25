@@ -370,7 +370,7 @@ function RetailValueTransferBillInfo({
 
   useEffect(() => {
     getItems();
-  }, []);
+  }, [getScopes?.length]);
 
   console.log(
     modifiedTableItemData,

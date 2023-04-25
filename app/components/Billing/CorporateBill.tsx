@@ -912,7 +912,7 @@ const CorporateBill = () => {
   useEffect(() => {
     getData();
     setApiSchemaData(()=>apiSchemaFormat);
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query,getScopes?.length]);
 
   const orderData = async (objOrderId: any) => {
     setFulfillmentData( ()=>[]);

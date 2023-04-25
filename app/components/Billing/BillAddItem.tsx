@@ -134,22 +134,6 @@ const BillAddItem = ({
     }
 
   };
-  useEffect(() => {
-    subGroupService(rateCardId, serviceGroup);
-  }, [serviceGroup]);
-  useEffect(() => {
-    if (orderType === MedexOrderType?.RETAIL) {
-      gettingRateCardList();
-    }
-  }, [orderType]);
-  useEffect(() => {
-    groupService(rateCardId);
-  }, [rateCardId, getRateCardIds]);
-  useEffect(() => {
-    settingAllRateCard();
-  }, [allRateCardForFilter]);
-  //===================================getting rate card list ===================================
-
   let getScopes: any = [];
 
   getScopes = useAppSelector(
@@ -159,6 +143,23 @@ const BillAddItem = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  useEffect(() => {
+    subGroupService(rateCardId, serviceGroup);
+  }, [serviceGroup]);
+  useEffect(() => {
+    if (orderType === MedexOrderType?.RETAIL) {
+      gettingRateCardList();
+    }
+  }, [orderType,getScopes?.length]);
+  useEffect(() => {
+    groupService(rateCardId);
+  }, [rateCardId, getRateCardIds]);
+  useEffect(() => {
+    settingAllRateCard();
+  }, [allRateCardForFilter]);
+  //===================================getting rate card list ===================================
+
+  
   console.log(loggedInUser, `loggedInUserloggedInUser`);
   const gettingRateCardList = async () => {
 

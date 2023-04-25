@@ -1393,7 +1393,7 @@ const ViewCustomPage = () => {
   useEffect(() => {
     getData();
     setApiSchemaData(apiSchemaFormat);
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query,getScopes?.length]);
 
   useEffect(() => {
     if (router?.query?.visitId && orderId) {

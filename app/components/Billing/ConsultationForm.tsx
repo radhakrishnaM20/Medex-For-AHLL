@@ -95,7 +95,7 @@ const ConsultationForm = ({
   useEffect(() => {
     setSelectedDoctorDetails("")
     getConsultationRateCards();
-  }, [open]);
+  }, [open,getScopes?.length]);
 
   function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");

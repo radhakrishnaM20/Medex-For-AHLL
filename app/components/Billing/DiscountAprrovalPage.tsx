@@ -285,7 +285,7 @@ const RetailBill = () => {
 
   useEffect(()=>{
     gettingAllRateCardIds()
-  },[])
+  },[getScopes?.length])
 
   const gettingAllRateCardIds=async()=>{
 

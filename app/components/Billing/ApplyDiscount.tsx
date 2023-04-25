@@ -110,7 +110,7 @@ function ApplyDiscount({
 
   useEffect(() => {
     callDiscountPlans();
-  }, []);
+  }, [getScopes?.length]);
   const uploadDocuments = async (event: any) => {
     setLoading(true);
     const file = event.target.files;

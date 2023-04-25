@@ -354,7 +354,7 @@ function MedeXAppShell({
       getAhllAppScopes();
       list();
     }
-  }, [exchangeToken, leads,getScopes]);
+  }, [exchangeToken, leads,getScopes?.length]);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {

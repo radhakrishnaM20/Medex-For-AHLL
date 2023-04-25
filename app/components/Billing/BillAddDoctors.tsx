@@ -74,16 +74,15 @@ const BillAddDoctors = ({
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [openVisit, setOpenVisit] = useState(false);
 
-  useEffect(() => {
-    setSelectedDoctorDetails("");
-    getConsultationRateCards();
-  }, []);
-
   let getScopes: any = [];
 
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
+  useEffect(() => {
+    setSelectedDoctorDetails("");
+    getConsultationRateCards();
+  }, [getScopes?.length]);
 
   const getConsultationRateCards = async () => {
     let passingRateCards: any;

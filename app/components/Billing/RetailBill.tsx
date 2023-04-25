@@ -1682,7 +1682,7 @@ const RetailBill = () => {
 
   useEffect(() => {
     getData();
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, orderId, router?.query?.leadId, queryId]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, orderId, router?.query?.leadId, queryId,getScopes?.length]);
 
 
   useEffect(() => {
