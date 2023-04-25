@@ -354,27 +354,59 @@ export default function MedexUid() {
     );
   }
 
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+
+
   const getScopesFromPreference = async () => {
-    const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.BILLING_BUTTONS
-    );
-    const ButtonsFromPreference = getScopes?.preferenceInfo.buttons;
-    setPreferenceButtons(getScopes?.preferenceInfo.buttons);
+
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING_BUTTONS);
+      console.log(scopesFromPreference, " buttonss");
+      setPreferenceButtons(scopesFromPreference?.[0]?.preferenceInfo?.buttons)
+    }
+
+
+
+    // const getScopes = await iamService.getPreferenceByPreferenceType(
+    //   PREFERENCE_TYPES.BILLING_BUTTONS
+    // );
+    // const ButtonsFromPreference = getScopes?.preferenceInfo.buttons;
+    // setPreferenceButtons(getScopes?.preferenceInfo.buttons);
+
+
   };
 
   const getPatientActionsFromPreference = async () => {
-    const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PATIENT_MODIFY_ACTIONS
-    );
-    const ButtonsFromPreference = getScopes?.preferenceInfo.buttons;
-    setPatientActionButtons(getScopes?.preferenceInfo.buttons);
+
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PATIENT_MODIFY_ACTIONS);
+      console.log(scopesFromPreference, " buttonss");
+      setPatientActionButtons(scopesFromPreference?.[0]?.preferenceInfo?.buttons)
+    }
+
+
+    // const getScopes = await iamService.getPreferenceByPreferenceType(
+      // PREFERENCE_TYPES.PATIENT_MODIFY_ACTIONS
+    // );
+    // const ButtonsFromPreference = getScopes?.preferenceInfo.buttons;
+    // setPatientActionButtons(getScopes?.preferenceInfo.buttons);
   };
 
   const getTabsFromPreference = async () => {
-    const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.CUSTOMER_DASHBOARD_TABS
-    );
-    const tabsFromPreference = getScopes?.preferenceInfo.tabs;
+
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CUSTOMER_DASHBOARD_TABS);
+      console.log(scopesFromPreference, " buttonss");
+      setPatientActionButtons(scopesFromPreference?.[0]?.preferenceInfo?.tabs)
+
+    // const getScopes = await iamService.getPreferenceByPreferenceType(
+    //   PREFERENCE_TYPES.CUSTOMER_DASHBOARD_TABS
+    // );
+    const tabsFromPreference = scopesFromPreference?.[0]?.preferenceInfo?.tabs;
 
     tabs?.map((chkTabs: any) => {
       for (let i = 0; i < tabsFromPreference?.length; i++) {
@@ -413,6 +445,8 @@ export default function MedexUid() {
         }
       }
     });
+
+  }
     setTabs([...tabs]);
     // console.log(tabsFromPreference, tabs, "getTabsFromPreference1")
   };

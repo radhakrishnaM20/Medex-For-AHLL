@@ -1205,13 +1205,31 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setDocsUrlForVipCustomerType([]);
   }
 
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+
   const getSalutationsFromPreference = async () => {
-    const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.SALUTATIONS
-    );
+
+
+
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.SALUTATIONS);
+      console.log(scopesFromPreference, " buttonss");
+      setSalutionsTitles(scopesFromPreference?.[0]?.preferenceInfo?.salutations?.sort((a: any, b: any) => a?.localeCompare(b)))
+      console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
+    }
+
+
+
+    // const getScopes = await iamService.getPreferenceByPreferenceType(
+    //   PREFERENCE_TYPES.SALUTATIONS
+    // );
     // const salutationsPreference = getScopes?.preferenceInfo.salutations;
-    setSalutionsTitles(getScopes?.preferenceInfo.salutations?.sort((a: any, b: any) => a?.localeCompare(b)))
-    console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
+    // setSalutionsTitles(getScopes?.preferenceInfo.salutations?.sort((a: any, b: any) => a?.localeCompare(b)))
+    // console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
 
   };
 
@@ -1221,15 +1239,30 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       setStoreSponsorList(sponsors?.data?.employers);
 
-      const prismPreference = await iamService.getPreferenceByPreferenceType(
-        PREFERENCE_TYPES.USER_PRISM_INTEGRATION
-      );
-      setPrsimPreference(prismPreference);
+    
 
-      const paymentPreference = await iamService.getPreferenceByPreferenceType(
-        PREFERENCE_TYPES.USER_REGISTRATION_FEE
-      );
-      setPayamentPreference(paymentPreference);
+        if (getScopes?.length > 0) {
+          const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_PRISM_INTEGRATION);
+          console.log(scopesFromPreference, " buttonss");
+          setPrsimPreference(scopesFromPreference?.[0])
+          // console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
+        }
+
+        // PREFERENCE_TYPES.USER_PRISM_INTEGRATION
+        // setPrsimPreference(prismPreference);
+
+
+        if (getScopes?.length > 0) {
+          const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE);
+          console.log(scopesFromPreference, " buttonss");
+          setPayamentPreference(scopesFromPreference?.[0])
+          // console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
+        }
+
+      // const paymentPreference = await iamService.getPreferenceByPreferenceType(
+      //   PREFERENCE_TYPES.USER_REGISTRATION_FEE
+      // );
+      // setPayamentPreference(paymentPreference);
 
       getSalutationsFromPreference();
       let noneSchema = [
@@ -2297,9 +2330,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
   const [consentTemplate, setConsentTemplate] = useState("")
   const templateFunc = async () => {
-    const res = await iamService.getPreferenceByPreferenceType("REGISTRATION_CONCENT_FORM")
-    setConsentTemplate(res?.preferenceInfo?.template)
+
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REGISTRATION_CONCENT_FORM);
+      console.log(scopesFromPreference, " buttonss");
+      setConsentTemplate(scopesFromPreference?.[0]?.preferenceInfo?.template)
+    }
   }
+
+  //   const res = await iamService.getPreferenceByPreferenceType("REGISTRATION_CONCENT_FORM")
+  //   setConsentTemplate(res?.preferenceInfo?.template)
+  // }
 
   let signatureURL = ''
 

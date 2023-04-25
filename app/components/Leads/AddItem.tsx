@@ -24,6 +24,7 @@ import { it } from 'date-fns/locale';
 import leadsService from '../../services/lead.service';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
+import { useAppSelector } from '../../redux/hooks';
 export class SearchItemFrom {
     static SKU = "sku";
     static RATE_CARD = "ratecard";
@@ -131,6 +132,11 @@ const AddItem = ({ patientDetails, searchItemFrom,
         setAvailableFacilities(result);
 
     }
+    let getScopes: any = [];
+
+    getScopes = useAppSelector(
+      (state: any) => state?.preferences
+    );
 
     const facilityHandler = async (data: any) => {
         if (!patientDetails?.leadId) {
@@ -141,8 +147,17 @@ const AddItem = ({ patientDetails, searchItemFrom,
         patientDetails.facilityInfo.facilityId = data?.facilityId,
             patientDetails.facilityInfo.facilityName = data?.facilityName
 
+    //             if (getScopes?.length > 0) {
+    //   const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
+    //   console.log(scopesFromPreference, " buttonss");
+    //             }
+
         const rateCards: any = await iamService.getPreferenceByPreferenceType(`${PREFERENCE_TYPES.RATE_CARDS}/sourceId/${data?.facilityId}`);
+
+console.log(rateCards,"rateCards from preff")
+
         const collectRateCardId: any = [];
+
         rateCards?.preferenceInfo?.rateCards?.map((rateCardIds: any) => {
             collectRateCardId.push(rateCardIds.rateCardId);
         });
@@ -242,12 +257,22 @@ const AddItem = ({ patientDetails, searchItemFrom,
     };
 
     const gettingRateCardList = async () => {
-        const rateCards: any = await iamService.getPreferenceByPreferenceType(
-            PREFERENCE_TYPES.RATE_CARDS
-        );
-        setRateCardIds(rateCards?.preferenceInfo?.rateCards);
-        setAllRateCardForFilter(rateCards?.preferenceInfo?.rateCards);
-        allSkusFromRateCards(rateCards?.preferenceInfo?.rateCards);
+
+        if (getScopes?.length > 0) {
+            const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
+            // console.log(scopesFromPreference, " buttonss");
+            setRateCardIds(scopesFromPreference?.[0]?.preferenceInfo?.rateCards);
+            setAllRateCardForFilter(scopesFromPreference?.[0]?.preferenceInfo?.rateCards)
+            allSkusFromRateCards(scopesFromPreference?.[0]?.preferenceInfo?.rateCards)
+
+          }
+
+        // const rateCards: any = await iamService.getPreferenceByPreferenceType(
+        //     PREFERENCE_TYPES.RATE_CARDS
+        // );
+        // setRateCardIds(rateCards?.preferenceInfo?.rateCards);
+        // setAllRateCardForFilter(rateCards?.preferenceInfo?.rateCards);
+        // allSkusFromRateCards(rateCards?.preferenceInfo?.rateCards);
         //console.log(rateCardId?.data?.facility?.[0]?.rateCardInfo, "rate card id");
     };
 

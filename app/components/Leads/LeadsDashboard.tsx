@@ -410,7 +410,11 @@ function LeadsDashboard(medexUid: any) {
       : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     dateFilters,
   ]);
+  let getScopes: any = [];
 
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
   useEffect(() => {
     list(Constants.FIRSTPAGE);
   }, [statusFilter, , dateFilters]);
