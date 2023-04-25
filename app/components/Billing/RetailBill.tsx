@@ -1999,6 +1999,23 @@ const RetailBill = () => {
     items.sku = getSkuData?.data?.ratecardSku?.sku
     let itemStatus: boolean = false;
     let compareId: any;
+    let abortIfSameService=false
+
+    if (tableItemData?.length) {
+      for (const item of tableItemData) {
+        if (item?.inclusions?.some(inc => inc?.serviceType === items?.sku?.serviceType)) {
+          setAlertMessageForDisocunt('Same service is already present in added package');
+          setAlertMessageStatusForDisocunt(true);
+          abortIfSameService=true
+          return;
+        }
+      }
+    }
+    //if adding item of same serviceType already present in previous packages 
+    if(abortIfSameService){
+      return
+    }
+
     if (items?.sku?.skuType === Sku_Type.SCM_PACKAGE) {
       let filters = {
       }
