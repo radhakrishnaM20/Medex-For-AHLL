@@ -384,7 +384,7 @@ export default function MedexUid() {
 
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PATIENT_MODIFY_ACTIONS);
-      console.log(scopesFromPreference, " buttonss");
+      console.log(scopesFromPreference, "patient modify actions");
       setPatientActionButtons(scopesFromPreference?.[0]?.preferenceInfo?.buttons)
     }
 
@@ -395,6 +395,7 @@ export default function MedexUid() {
     // const ButtonsFromPreference = getScopes?.preferenceInfo.buttons;
     // setPatientActionButtons(getScopes?.preferenceInfo.buttons);
   };
+  console.log(patientActionButtons,"patient action buttonsss")
 
   const getTabsFromPreference = async () => {
 
@@ -825,6 +826,9 @@ export default function MedexUid() {
             </div>
             <div className="mt-4 mr-4">
               <div className="sm:col-span-1 flex justify-items-center ml-[3rem] mt-2">
+                
+                {console.log(patientActionButtons,"patientActionButtons")}
+
                 {patientActionButtons
                   ? patientActionButtons.map((butons: any, idx: any) => (
                     <div key={idx}>

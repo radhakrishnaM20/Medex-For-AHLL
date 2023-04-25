@@ -166,11 +166,11 @@ const PatientDeath = () => {
           }
 
 
-        // const preferenceTypes = await iamService.getPreferenceByPreferenceType(
-        //     PREFERENCE_TYPES.DEATH_REASON
-        // );
-        // console.log(preferenceTypes?.preferenceInfo?.reasons, "preferenceTypes");
-        // setDeathReasons(preferenceTypes?.preferenceInfo?.reasons);
+    //     const preferenceTypes = await iamService.getPreferenceByPreferenceType(
+    //         PREFERENCE_TYPES.DEATH_REASON
+    //     );
+    //     console.log(preferenceTypes?.preferenceInfo?.reasons, "preferenceTypes");
+    //     setDeathReasons(preferenceTypes?.preferenceInfo?.reasons);
     }
 
     const getUserDetailsByMedexID = async (medexId: any) => {
