@@ -212,38 +212,34 @@ function OpenBill() {
 
   //============================filtering order by status============================
 
-  console.log("getDataFromDates",getDataFromDates)
-
-
   const filterOrderByStatus = (e: any) => {
     setOrderStatus(e.target.value);
-    if (e.target.value === "none") {
-      getData(fromDateFilter, toDateFilter);
-    }
-
-    
    
-
-    if(orderStatus && !patientName)
+    if(orderStatus || patientName )
     {
+      if (e.target.value === "none") {
+        getData(fromDateFilter, toDateFilter);
+      }
       let tempData = getDataFromDates.filter(
         (orders: any) => orders?.status === e.target.value
       );
-      console.log("tempdataa22222",tempData2)
       setOrderDataByFilter(tempData);
       setAllDataFromStatus(tempData);
       setStatusByName(true);
-      console.log("tempdataa11111",tempData)
-
     }
-    if(patientName && orderStatus){
-
+    if(patientName && orderStatus)
+    {
+      let  tempData2 = getDataFromDates.filter(
+        (order:any) => ((order?.customerInfo?.fullName === patientName || 
+        order?.customerInfo?.phone === patientName || order?.customerInfo?.appUserDisplayId === patientName) && order?.status === e.target.value) 
+      )
+      setOrderDataByFilter(tempData2)
+      setAllDataFromStatus(tempData2);
+      setStatusByName(true);
     }
-   let  tempData2 = getDataFromDates.filter(
-      (order:any) => ((order?.customerInfo?.fullName === patientName || 
-      order?.customerInfo?.phone === patientName || order?.customerInfo?.appUserDisplayId === patientName) && order?.status === e.target.value) 
-    )
-    setOrderDataByFilter(tempData2)
+    
+
+
 
    
   };
@@ -284,9 +280,12 @@ function OpenBill() {
     "orderDisplayId",
   ];
 
+  console.log("storeAlldata",storeAllData)
+
   const filterOrderByName = (e: any) => {
     console.log(e.target.value, 'searching deposits')
     let tempOrdersArray = storeAllData
+    console.log("storeAlldata",storeAllData)
     if (orderStatus.length && orderStatus !== 'Select All') {
       tempOrdersArray = orderDataByFilter
     }
@@ -305,7 +304,7 @@ function OpenBill() {
     paginate(1);
     console.log(result, 'result from fuse')
     setOrderDataByFilter(
-      result.length ? result : orderDataByFilter.length ? orderDataByFilter : null
+      result.length ? result : storeAllData.length ? storeAllData : null
     );
   };
 
@@ -402,7 +401,6 @@ function OpenBill() {
         setApprovalListOrders(res?.data?.approvalList?.changeLog);
       });
     setShowApprovalsSlider(true);
-    console.log("getApprovalsList",getApprovalsList)
   };
 
   return (
