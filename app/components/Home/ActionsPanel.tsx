@@ -288,7 +288,7 @@ const ActionsPanel = () => {
     // if (exchangeToken) {
     //   getScopesFromPreference();
     // }
-  }, [getScopes]);
+  }, [getScopes,  getScopes?.length]);
 
   const getScopesFromPreference = async () => {
     const getScopes: any = useAppSelector(

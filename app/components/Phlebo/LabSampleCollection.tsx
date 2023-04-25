@@ -505,7 +505,7 @@ function LabSampleCollection() {
 
     setPrintAllBarcodesArray(printAllBarcodesArray);
     // ordersByOrderId();
-  }, [orderDisplayId, loggedInUser,printAllBarcodesArray]);
+  }, [orderDisplayId, loggedInUser,printAllBarcodesArray,  getScopes?.length]);
 
   return (
     <>

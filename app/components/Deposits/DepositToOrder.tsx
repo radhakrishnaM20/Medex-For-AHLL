@@ -213,7 +213,7 @@ export default function Deposits() {
     //     ?.preferenceInfo?.isDiscountEnabled
     // );
     // setEmailConfiguration(await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES))
-    
+
     setApiSchemaData(depositSchemaFormat);
   };
   console.log(apiSchemaData, "apiquantity check");
@@ -359,7 +359,7 @@ export default function Deposits() {
 
   useEffect(() => {
     getDeposit();
-  }, [router?.query?.depositId]);
+  }, [router?.query?.depositId,  getScopes?.length]);
 
   return (
     <>

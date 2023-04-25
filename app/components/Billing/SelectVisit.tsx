@@ -91,7 +91,7 @@ const SelectVisit = ({
 
   useEffect(() => {
     getConsultationRateCards();
-  }, [open]);
+  }, [open, getScopes?.length]);
 
   function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");

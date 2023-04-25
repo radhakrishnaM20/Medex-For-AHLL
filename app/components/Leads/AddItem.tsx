@@ -212,7 +212,7 @@ console.log(rateCards,"rateCards from preff")
 
         gettingRateCardList();
 
-    }, []);
+    }, [ getScopes?.length]);
 
     const allSkusFromRateCards = async (getRateCardIds: any) => {
         const collectRateCardId: any = [];
