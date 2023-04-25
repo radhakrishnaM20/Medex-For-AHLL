@@ -1210,15 +1210,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
+  console.log(getScopes,"getScopes");
 
   const getSalutationsFromPreference = async () => {
 
-
-
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.SALUTATIONS);
-      console.log(scopesFromPreference, " buttonss");
-      setSalutionsTitles(scopesFromPreference?.[0]?.preferenceInfo?.salutations?.sort((a: any, b: any) => a?.localeCompare(b)))
+      console.log(scopesFromPreference?.[0]?.preferenceInfo?.salutations, " buttonss");
+      let objSort=scopesFromPreference?.[0]?.preferenceInfo?.salutations; //?.sort((a: any, b: any) => a?.localeCompare(b))
+      setSalutionsTitles(objSort); //
       console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
     }
 
@@ -1234,12 +1234,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   useEffect(() => {
+   
     (async () => {
       const sponsors = await sponsorsService.getEmployers();
 
       setStoreSponsorList(sponsors?.data?.employers);
-
-    
 
         if (getScopes?.length > 0) {
           const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_PRISM_INTEGRATION);
@@ -1293,7 +1292,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       //searchingHandler(phoneNumber);
       // getFormData();
     })();
-  }, [router, router.query?.prismUHId]);
+  }, [router, router.query?.prismUHId,getScopes?.length]);
 
   useEffect(() => {
     const handleScroll = () => {
