@@ -412,9 +412,10 @@ function LabSampleCollection() {
     testDescription: consentSample?.testDescription,
     // customerEmail: schemaData?.appUserInfo?.communication?.emailId
     customerSignature: "",
+    date: new Date().toLocaleString(),
   };
 
-  console.log(data, "data");
+  console.log(data, "data22");
   const template: any = Handlebars.compile(consentTemplate);
 
   let finalConsentTemplate: any = template(data);
