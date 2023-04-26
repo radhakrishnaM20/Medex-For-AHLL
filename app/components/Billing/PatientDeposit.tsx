@@ -220,7 +220,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                 <div className="grid grid-cols-1 my-2">
                   <div className="flex  ">
                     <div className="flex mx-1">
-                      <p className="mr-2 self-center">
+                      <p className="mr-1 self-center">
                         Patient Deposit Balance :
                       </p>
                       <p className="self-center font-bold">

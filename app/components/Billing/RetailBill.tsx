@@ -129,7 +129,7 @@ const RetailBill = () => {
   const [itemSelectedForValueTrnasfer,setItemSelectedForValueTransfer]=useState(false)
   let estimateRoutingStatus = false;
   let creditNoteID;
-  // let getDiscountStatus;
+  // let getDiscountStatus; 
 
   const getData = async () => {
     setTableItemData([])
@@ -2717,6 +2717,7 @@ console.log(apiSchemaData,"api data in retial")
             actionDisabled={actionDisabled}
             saveOrderAsDraft={saveOrderAsDraft}
             itemSelectedForValueTrnasfer={itemSelectedForValueTrnasfer}
+            fulfillmentData={fulfillmentData}
           />
 
           {loading ? <Loader /> : null}
@@ -2725,7 +2726,6 @@ console.log(apiSchemaData,"api data in retial")
           <BillCustomerInfo customerDetails={apiSchemaData} />
         </div>
         <div className="flex-1 overflow-y-auto scrollbar-hide overflow-x-hidden mb-12">
-
 
           {apiSchemaData?.employerInfo?.employerId === null ||
             apiSchemaData?.employerInfo?.employerId === undefined ||
@@ -2866,6 +2866,7 @@ console.log(apiSchemaData,"api data in retial")
             getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
             discountInfo={discountInfo}
             setHideCancel={setHideCancel}
+            
           />
 
 
