@@ -307,7 +307,7 @@ function LabSampleCollection() {
       });
     console.log(body, "bodyyy");
     AllTestSamples();
-    // AllTestSamples();
+    AllTestSamples();
     console.log(getOrders, "getOrders");
   };
 
@@ -338,6 +338,35 @@ function LabSampleCollection() {
     AllTestSamples();
     AllTestSamples();
   };
+  const changeToPending = async () => {
+    console.log("hello");
+    let body: any = {};
+    selectedTests.map((contest: any) => {
+      // body.push({
+      //   sampleCollectionItemId: contest?.sampleCollectionItemId,
+      //   sampleId: cupdateSamplesontest?.sampleId,
+      // });
+      body = {
+        status: "pending",
+        // subStatus: "user not available",
+      };
+      console.log(body, "body of cancelsamples api");
+      phleboservice
+        .cancelSample(body, contest?.sampleCollectionItemId)
+        .then((response: any) => {})
+        .catch((err) => {
+          const message = `Error Updating fulfillment status`;
+          // toast.error(message);
+        });
+    });
+    console.log(body, "body of cancelsamples api");
+    console.log(getOrders, "getOrders");
+    setSelectedTests([]);
+    AllTestSamples();
+    AllTestSamples();
+    AllTestSamples();
+  };
+
 
   const updatingSubStatus = (e: any, item: any) => {
     let body: any = {};
@@ -582,6 +611,18 @@ function LabSampleCollection() {
                       </button>
                     </div>
                   ) : null}
+                   {selectedTests.length > 0 ? (
+                    <div className="sm:col-span-1">
+                      <button
+                        onClick={() => changeToPending()}
+                        type="button"
+                        // onClick={createOrder}
+                        className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-yellow-700 bg-yellow-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500"
+                      >
+                        Change to Pending
+                      </button>
+                    </div>
+                  ) : null}
                 </div>
               </div>
 
@@ -703,7 +744,7 @@ function LabSampleCollection() {
                                 "currentPostInPage"
                               )}
                               <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.status == "cancelled" ||
+                                {contest?.status == "sample transferred" ||
                                 contest?.status == "sample collected" ? (
                                   <input
                                     id="default-checkbox"
