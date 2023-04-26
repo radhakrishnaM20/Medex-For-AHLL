@@ -161,14 +161,14 @@ const navigation = [
     href: "/Radiology/radilogyDashboard",
     icon: ReceiptRefundIcon,
     current: false,
-    value: "radiologyDashboard",
+    value: "radiology_dashboard",
   },
   {
     name: "Manage Reports",
     href: "/Radiology/radiologyReports",
     icon: ShoppingCartIcon,
     current: false,
-    value: "radiologyReports",
+    value: "radiology_reports",
   },
   {
     name: "Cardiology Dashboard",
