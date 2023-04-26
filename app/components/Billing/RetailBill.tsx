@@ -260,7 +260,7 @@ const RetailBill = () => {
         apiSchemaFormat.prescribedInfo.doctorName = medexOrder?.prescribedInfo?.doctorName
 
         apiSchemaData.sourceOfAwareness = medexOrder?.sourceOfAwareness;
-        
+
         apiSchemaFormat.refundPatientDepositInfo = medexOrder?.refunrefundPatientDepositInfo
 
         apiSchemaFormat.payments = medexOrder?.payments;
@@ -2559,8 +2559,10 @@ const RetailBill = () => {
 
   const saveOrderAsDraft = () => {
 
+    let tempApiData={...apiSchemaData}
+
     if (isDiscountCleared) {
-      apiSchemaData.discountInfo = {}
+      tempApiData.discountInfo = {}
     }
     const tempTableItemData=tableItemData
     tempTableItemData?.map((lineItemsData: any, idx: any) => {
@@ -2585,14 +2587,14 @@ const RetailBill = () => {
       }
     });
     let openDate = moment(new Date()).unix();
-    apiSchemaData.openInfo.openedAt = openDate;
-    // apiSchemaData.status = MedexOrderStatus.OPEN;
-    apiSchemaData.orderType = MedexOrderType.RETAIL;
-    apiSchemaData.lineItems = tempTableItemData;
-    apiSchemaData.status = MedexOrderStatus.OPEN
+    tempApiData.openInfo.openedAt = openDate;
+    // tempApiData.status = MedexOrderStatus.OPEN;
+    tempApiData.orderType = MedexOrderType.RETAIL;
+    tempApiData.lineItems = tempTableItemData;
+    tempApiData.status = MedexOrderStatus.OPEN
 
-    if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount && (apiSchemaData.status == MedexOrderStatus.NEW || apiSchemaData.status == MedexOrderStatus.OPEN)) {
-      apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount
+    if (tempApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount && (tempApiData.status == MedexOrderStatus.NEW || tempApiData.status == MedexOrderStatus.OPEN)) {
+      tempApiData.customerToPay = tempApiData.totalAfterDiscount
     }
 
     ordersService.createOrdersData(apiSchemaData).then((res) => {

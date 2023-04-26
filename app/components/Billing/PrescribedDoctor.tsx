@@ -18,7 +18,10 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   const [searchedValue, setSearchedValue] = useState("");
   const [data, setData] = useState([]);
   const [awarenessOptionsData, setAwarenessOptionsData] = useState([]);
-  const [awarenessDataValue, setAwarenessDataValue] = useState();
+  const [awarenessDataValue, setAwarenessDataValue] = useState({
+    awarenessSourceId:"",
+    awarenessSourceName:""
+  });
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo)
@@ -69,16 +72,26 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   }
 
   const sourceOfAwareness = (e: any) => {
-     const optionsData = optionHandler(e);
-     console.log(optionsData,'source of awareness')
-     
-     setAwarenessDataValue({awarenessSourceId: optionsData[1], awarenessSourceName:optionsData[0]});
-          let tempApiData={...ApiData}
-          tempApiData.sourceOfAwareness.awarenessSourceId = optionsData[1];
-          tempApiData.sourceOfAwareness.awarenessSourceName = optionsData[0];
-          setApiSchemaData(tempApiData);
-         console.log(tempApiData, "thisdata")
-  }  
+    const optionsData = optionHandler(e);
+    console.log(optionsData, "source of awareness");
+
+    let tempAwarenessDetails={
+      awarenessSourceId:optionsData[1],
+      awarenessSourceName:optionsData[0]
+    }
+
+    awarenessDataValue.awarenessSourceId = optionsData[1];
+    awarenessDataValue.awarenessSourceName = optionsData[0];
+
+    let tempApiData = {...ApiData};
+
+    tempApiData.sourceOfAwareness=tempAwarenessDetails
+
+    setApiSchemaData(tempApiData);
+    setAwarenessDataValue(awarenessDataValue);
+  };  
+        console.log(ApiData.sourceOfAwareness, "thisdata" ,awarenessDataValue,)
+  console.log(awarenessDataValue, "awarenessSource")
   console.log(awarenessOptionsData, "awarenessOptionsData")
   console.log(ApiData,`context232`)
   return (
@@ -187,9 +200,8 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
               disabled
             }
             className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-            value={ApiData?.sourceOfAwareness?.awarenessSourceName}
             >
-              <option hidden>{"Select"}</option>
+              <option hidden>{( awarenessDataValue?.awarenessSourceName || ApiData?.sourceOfAwareness?.awarenessSourceName)||'Select'}</option>
               {awarenessOptionsData.map(awarenessOptionsData => (
                 <option className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">{awarenessOptionsData}</option>
               ))}
