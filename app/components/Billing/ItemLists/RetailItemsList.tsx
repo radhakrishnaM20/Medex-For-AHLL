@@ -23,6 +23,7 @@ import { Printer } from "heroicons-react";
 import router from "next/router";
 import ScmPackageSlider from "../ScmPackageSlider";
 import ValueTransferRequestedTable from "./ValueTransferRequestedTable";
+import { useAppSelector } from "../../../redux/hooks";
 
 let corpTaxAmountSum = 0;
 
@@ -73,17 +74,26 @@ const RetailItemsList = ({
     setopen(true);
   };
 
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+
+
   const getWaiveOffEnableStatus = async () => {
-    const waiveOffPreference = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.REGISTRATION_FEE_WAIVE_OFF
-    );
-    console.log(waiveOffPreference, "data for waive of");
-    setIsWaiveOffEnabled(waiveOffPreference?.preferenceInfo?.isEnabled);
+
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REGISTRATION_FEE_WAIVE_OFF);
+     
+      console.log( scopesFromPreference?.[0], "data for waive of");
+      setIsWaiveOffEnabled( scopesFromPreference?.[0]?.preferenceInfo?.isEnabled);
+    }
   };
 
   useEffect(() => {
     getWaiveOffEnableStatus();
-  }, []);
+  }, [ getScopes?.length]);
 
   console.log(hideValueTransfer, "hideValueTransfer");
 

@@ -70,7 +70,7 @@ function LeadsDashboard(medexUid: any) {
   const [leadStatus, setLeadStatus] = useState("none");
   const [userSearch, setUserSearch] = useState(null);
   const [uhid, setUhid] = useState(null)
-const [statusByNameEnable, setStatusByNameEnable] = useState(false)
+  const [statusByNameEnable, setStatusByNameEnable] = useState(false)
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [leadList, setLeadList] = useState([]);
   const [showModal, setShowModal] = useState(false);
@@ -411,9 +411,15 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false)
     dateFilters,
   ]);
 
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
   useEffect(() => {
     list(Constants.FIRSTPAGE);
   }, [statusFilter, , dateFilters]);
+
 
   const list = async (action: any) => {
     let filters: any = {};
@@ -427,21 +433,25 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false)
     ["status", "skip", "limit"].forEach(
       (param) => delete statusCountFilters[param]
     );
-    const getAppScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.AHLL_APP_SCOPES
-    );
-    console.log(getAppScopes?.preferenceInfo?.appScopes, `getAppScopes`);
+   
+    // console.log(getAppScopes?.preferenceInfo?.appScopes, `getAppScopes`);
     let sourceFacilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-    getAppScopes?.preferenceInfo?.appScopes.map((scopes: any) => {
-      if (scopes === "create_leads") {
-        filters["sourceFacilityId"] = sourceFacilityId;
-        setSourceView(true);
-      } else {
-        filters["facilityId"] = sourceFacilityId;
-        Object.assign(filters, dateFilters);
-        setSourceView(false);
-      }
-    });
+
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES);
+      scopesFromPreference?.[0]?.preferenceInfo?.appScopes?.map((preferenceScopes: any) => {
+        if (preferenceScopes === "create_leads") {
+          filters["sourceFacilityId"] = sourceFacilityId;
+          setSourceView(true);
+        } else {
+          filters["facilityId"] = sourceFacilityId;
+          Object.assign(filters, dateFilters);
+          setSourceView(false);
+        }
+      });
+    }
+
+
     // var resultArray: any = [];
     console.log(filters, `filters123`);
     Promise.all([await leadsService.leadsList(filters)])
@@ -589,7 +599,7 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false)
                   ],
                 }}
                 open={openCalendar}
-                disabledDate={(current) => current.isAfter(moment().subtract(1,"day"))}
+                disabledDate={(current) => current.isAfter(moment().subtract(1, "day"))}
                 onChange={onDateChange}
                 onOpenChange={(value: boolean) => {
                   console.log({ value });
@@ -637,8 +647,8 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false)
 
               </select>
             </div>
-         
-              <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
               <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                 Filter By Customer
               </label>
@@ -650,7 +660,7 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false)
                 type="text"
               />
             </div>
-           
+
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
               {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
@@ -665,21 +675,21 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false)
         </div>
 
         <div className="mt-3 relative">
-        {displayLeadDetails?.length >= 10 ? (
-          <div className="items-end ">
-            <Pagination
-              postPerPage={postPerPage}
-              totalPosts={displayLeadDetails.length}
-              paginate={paginate}
-              currentPage={currentPage}
-              setCurrentPage={setCurrentPage}
-              disablePrevious={disablePrevious}
-              setDisablePrevious={setDisablePrevious}
-              disableNext={disableNext}
-              setDisableNext={setDisableNext}
-            />
-          </div>
-           ) : (
+          {displayLeadDetails?.length >= 10 ? (
+            <div className="items-end ">
+              <Pagination
+                postPerPage={postPerPage}
+                totalPosts={displayLeadDetails.length}
+                paginate={paginate}
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
+                disablePrevious={disablePrevious}
+                setDisablePrevious={setDisablePrevious}
+                disableNext={disableNext}
+                setDisableNext={setDisableNext}
+              />
+            </div>
+          ) : (
             ""
           )}
         </div>
