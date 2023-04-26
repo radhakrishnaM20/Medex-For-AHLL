@@ -73,11 +73,11 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
      console.log(optionsData,'source of awareness')
      
      setAwarenessDataValue({awarenessSourceId: optionsData[1], awarenessSourceName:optionsData[0]});
-          //let tempApiData={...ApiData}
-          ApiData.sourceOfAwareness.awarenessSourceId = optionsData[1];
-          ApiData.sourceOfAwareness.awarenessSourceName = optionsData[0];
-          setApiSchemaData(ApiData);
-        // console.log(tempApiData, "thisdata")
+          let tempApiData={...ApiData}
+          tempApiData.sourceOfAwareness.awarenessSourceId = optionsData[1];
+          tempApiData.sourceOfAwareness.awarenessSourceName = optionsData[0];
+          setApiSchemaData(tempApiData);
+         console.log(tempApiData, "thisdata")
   }  
   console.log(awarenessOptionsData, "awarenessOptionsData")
   console.log(ApiData,`context232`)
