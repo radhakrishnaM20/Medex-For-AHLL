@@ -175,14 +175,14 @@ const navigation = [
     href: "/cardiology/cardiologyDashboard",
     icon: ReceiptRefundIcon,
     current: false,
-    value: "cardiologyDashboard",
+    value: "cardiology_dashboard",
   },
   {
     name: "Manage Reports",
     href: "/cardiology/cardiologyReports",
     icon: ShoppingCartIcon,
     current: false,
-    value: "cardiologyReports",
+    value: "cardiology_reports",
   },
 
   {
@@ -197,21 +197,21 @@ const navigation = [
     href: "/Radiology/completedReports",
     icon: CashIcon,
     current: false,
-    value: "completedReports",
+    value: "completed_reports",
   },
   {
     name: "SignOff cardio Reports",
     href: "/cardiology/signOffReports",
     icon: UserGroupIcon,
     current: false,
-    value: "cardiologySignOffReports",
+    value: "cardiology_sign_off_reports",
   },
   {
     name: "Completed cardio Reports",
     href: "/cardiology/completedReports",
     icon: CashIcon,
     current: false,
-    value: "cardiologyCompletedReports",
+    value: "cardiology_completed_reports",
   },
   // {
   //   name: "Reports",
@@ -232,7 +232,7 @@ const navigation = [
     href: "/specialityTemplates/templatesDashboard",
     icon: ClipboardListIcon,
     current: false,
-    value: "specialityTemplate",
+    value: "speciality_template",
   },
   {
     name: "Scm Dashboard",

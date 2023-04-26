@@ -1996,6 +1996,8 @@ const RetailBill = () => {
     items.sku = getSkuData?.data?.ratecardSku?.sku
     let itemStatus: boolean = false;
     let compareId: any;
+    
+
     if (items?.sku?.skuType === Sku_Type.SCM_PACKAGE) {
       let filters = {
       }
@@ -2018,43 +2020,6 @@ const RetailBill = () => {
         })
       ))
     }
-
-
-    tableItemData
-      ? tableItemData.map((res: any, idx: any) => {
-        compareId = res?.itemId;
-
-        if (
-          res?.itemId === items?.sku?.skuId &&
-          res?.rateCardInfo?.rateCardId === items?.rateCardId &&
-          apiSchemaData?.orderType === MedexOrderType.RETAIL
-        ) {
-          // debugger
-
-          itemStatus = true;
-          setAlertMessageStatus(true);
-          setAlertMessage("Are you sure want to Add Another Item");
-          setQuantity(res);
-        } else if (
-          res?.itemId === items?.sku?.skuId &&
-          apiSchemaData?.orderType !== MedexOrderType.RETAIL
-        ) {
-          itemStatus = true;
-          setAlertMessageStatus(true);
-          setAlertMessage("Are you sure want to Add Another Item");
-          setQuantity(res);
-        } else if (
-          res?.itemId === items?.skuId &&
-          apiSchemaData?.orderType === MedexOrderType.CUSTOM
-        ) {
-          itemStatus = true;
-          // itemStatus = true;
-          setAlertMessageStatus(true);
-          setAlertMessage("Are you sure want to Add Another Item");
-          setQuantity(res);
-        }
-      })
-      : null;
 
     let discountApplicableInfo = {
       isDiscountApplicable: items?.sku?.isDiscountApplicable ? items?.sku?.isDiscountApplicable : false,
@@ -2766,6 +2731,8 @@ const RetailBill = () => {
                 orderType={apiSchemaData?.orderType}
                 itemsFromRateCard={itemsFromRateCard}
                 setItemsFromRateCard={setItemsFromRateCard}
+                tableItemData={tableItemData}
+                setTableItemData={setTableItemData}
               />
             ) : null}
           </div>

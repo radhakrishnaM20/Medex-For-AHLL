@@ -13,6 +13,8 @@ import ratecardService from "../../services/ratecards.service";
 import InfiniteScroll from "react-infinite-scroll-component";
 import axios from "axios";
 import Loader from "./Loader";
+import AskToAddItem from "./AskToAddItem";
+import QantityPopup from "./QuantityPopup";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -48,6 +50,8 @@ const BillAddItem = ({
   orderType,
   itemsFromRateCard,
   setItemsFromRateCard,
+  tableItemData,
+  setTableItemData
 }: any) => {
   const [filterData, setFilterData] = useState([]);
   const [subFilterData, setSubFilterData] = useState<any>([]);
@@ -68,6 +72,12 @@ const BillAddItem = ({
   const [searchKey, setSearchKey] = useState("");
   const [limit, setLimit] = useState(8);
   const [loading, setLoading] = useState(false);
+  const [alertMessage,setAlertMessage]=useState('')
+  const [alertMessageStatus,setAlertMessageStatus]=useState(false)
+  const [alertMessageForQuantity,setAlertMessageForQuantity]=useState('')
+  const [alertMessageStatusForQuantity,setAlertMessageStatusForQuantity]=useState(false)
+  const [quantity,setQuantity]=useState<any>({})
+  const [skuSchema,setSkuSchema]=useState<any>({})
   console.log(serviceGroup, serviceSubGroup, "group detaisl");
 
   const serviceGroupHandler = async (e: any) => {
@@ -446,6 +456,48 @@ const BillAddItem = ({
         rateCardName: getSkuData?.data?.ratecardSku?.rateCardName,
         sku: getSkuData?.data?.ratecardSku?.sku
       };
+      let skuItem=getSkuData?.data?.ratecardSku?.sku
+      let abortIfSameService=false
+      let tempTableData:any=tableItemData
+      let checkForSameService=true
+
+      if (tableItemData?.length) {
+        tableItemData.filter((res: any) => {
+          if (
+            res?.itemId === skuItem?.skuId &&
+            res?.rateCardInfo?.rateCardId === skuSchema?.rateCardId
+          ) {
+            setQuantity(res);
+            addQuantity()
+            abortIfSameService=true
+            checkForSameService=false
+          }
+        });
+      }
+
+      if (tempTableData?.length && checkForSameService) {
+        const matchingItem = tempTableData.find((item:any) => {
+          if (skuItem.skuType !== 'package' && item.inclusions?.some((inc:any) => inc.serviceType === skuItem.serviceType)) {
+            setAlertMessage(`${skuItem.skuName} has the same service type present in an added package`);
+            return true;
+          } else if (skuItem.skuType === 'package' && skuItem.inclusions?.some((inc:any) => inc.serviceType === item.serviceType)) {
+            setAlertMessage(`${item.itemName} has the same service type as present in the adding package`);
+            return true;
+          }
+          return false;
+        });
+      
+        if (matchingItem) {
+          abortIfSameService = true;
+          sameServiceAdded(skuSchema)
+          return;
+        }
+      }
+      
+    //if adding item of same serviceType already present in previous packages 
+    if(abortIfSameService){
+      return
+    }
       // const getSkuData=await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId,items?.sku?.skuId,)
       console.log(skuSchema, getSkuData, "sku data from new service")
       onItemSelected(skuSchema);
@@ -548,6 +600,22 @@ const BillAddItem = ({
     setSubFilterData([])
     
 
+  }
+
+
+  const sameServiceAdded=(skuSchema:any)=>{
+    setAlertMessageStatus(true)
+    setSkuSchema(skuSchema)
+    setSubFilterData([])
+    setSearchKey('')
+  }
+
+  const addQuantity=()=>{
+    setAlertMessageStatusForQuantity(true);
+    setAlertMessageForQuantity("Are you sure want to Add Another Item");
+    setSubFilterData([])
+    setSearchKey('')
+    
   }
 
   return (
@@ -679,6 +747,21 @@ const BillAddItem = ({
         searchItemFrom={searchItemFrom}
       // rateCardName={selectedRateCard?.rateCardName}
       />
+      <AskToAddItem 
+        open={alertMessageStatus}
+        setOpen={setAlertMessageStatus}
+        message={alertMessage}
+        onItemSelected={onItemSelected}
+        skuSchema={skuSchema}
+      />
+      <QantityPopup
+            quantity={quantity}
+            tableItemData={tableItemData}
+            setTableItemData={setTableItemData}
+            open={alertMessageStatusForQuantity}
+            setOpen={setAlertMessageStatusForQuantity}
+            message={alertMessageForQuantity}
+          />
     </div>
   );
 };
