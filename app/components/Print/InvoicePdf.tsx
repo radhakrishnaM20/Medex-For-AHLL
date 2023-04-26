@@ -1198,7 +1198,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                             ? data?.paymentDisplayId
                             : "--"}
                         </div>
-                        <div className="w-20 text-xs font-serif text-left">
+                        <div className="w-20 text-xs break-words font-serif text-left">
                           {data?.paymentMethod ? data?.paymentMethod : "--"}
                         </div>
                         <div className=" pl-2 w-16 justify-end text-xs font-serif text-right">

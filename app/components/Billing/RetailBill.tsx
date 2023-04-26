@@ -241,7 +241,6 @@ const RetailBill = () => {
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
         apiSchemaFormat.openInfo.description =
           medexOrder?.openInfo?.description;
-        
         apiSchemaData.invoiceInfo = medexOrder?.invoiceInfo
 
         apiSchemaFormat.closedInfo.closedAt = medexOrder?.closedInfo?.closedAt;
@@ -259,6 +258,9 @@ const RetailBill = () => {
         apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
         apiSchemaFormat.prescribedInfo.doctorId = medexOrder?.prescribedInfo?.doctorId
         apiSchemaFormat.prescribedInfo.doctorName = medexOrder?.prescribedInfo?.doctorName
+
+        apiSchemaData.sourceOfAwareness = medexOrder?.sourceOfAwareness;
+        
         apiSchemaFormat.refundPatientDepositInfo = medexOrder?.refunrefundPatientDepositInfo
 
         apiSchemaFormat.payments = medexOrder?.payments;
@@ -454,6 +456,7 @@ const RetailBill = () => {
         apiSchemaFormat.cancelInfo.cancelledBy = "";
         apiSchemaFormat.cancelInfo.cancelReason = "";
         apiSchemaFormat.cancelInfo.description = "";
+        apiSchemaFormat.sourceOfAwareness=ordersSchema.sourceOfAwareness
         apiSchemaFormat.payments = [];
         apiSchemaFormat.checkoutId =null;
         apiSchemaFormat.supportedDocuments = [];
@@ -682,7 +685,10 @@ const RetailBill = () => {
         apiSchemaFormat.closedInfo.closedAt = "";
         apiSchemaFormat.closedInfo.closedBy = "";
         apiSchemaFormat.closedInfo.description = "";
-
+        apiSchemaFormat.sourceOfAwareness={
+          awarenessSourceName: "",
+          awarenessSourceId: ""
+        };
         apiSchemaFormat.cancelInfo.cancelledAt = "";
         apiSchemaFormat.cancelInfo.cancelledBy = "";
         apiSchemaFormat.cancelInfo.cancelReason = "";
@@ -2746,7 +2752,7 @@ console.log(apiSchemaData,"api data in retial")
             /> : null
           }
 
-
+          {console.log(apiSchemaData,'api data in retial')}
           <div className="flex">
             <PrescribedDoctor
 
