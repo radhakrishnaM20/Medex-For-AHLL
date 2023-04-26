@@ -87,16 +87,16 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
         console.log(err);
       });
   };
+
   const PrintFun = () => {
     if(router.query.authToken){
       window.print();
     }
   }
 
-  console.log(ordersData, "orderorderorder")
-
   useEffect(() => {
     getOrdersData();
+
     const myTimeout = setTimeout(PrintFun, 1500);
 
   }, [orderID ? orderID : orderIDFromLocalStorage]);
@@ -217,16 +217,31 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
     }
   };
 
-  const classNameForPrint = "text-center text-xs text font-serif";
-  const classNameForDownload = "text-center text-xs text font-serif";
-
   function isFloat(n : any){
     return Number(n) === n && n % 1 !== 0;
 }
 
+const underscoreWordBreak = (e: any) => {
+  let item = e.replaceAll("_", " ");
+  console.log(item, "ncjdcbcbbsu");
+  return item;
+};
+
+const beforePrint = () => {
+  let printContents: any = document.getElementById("data")?.innerHTML;
+  let originalContent = document.body.innerHTML;
+  document.body.innerHTML = printContents;
+  window.onafterprint = () => {
+    document.body.innerHTML = originalContent;
+  };
+};
+
+window.onbeforeprint = beforePrint;
+
   return (
     <>
-      <div className="m-2 pl-3 bg-white">
+    <div id="data">
+      <div className="p-2 pl-3 bg-white">
         <div className="flex justify-between">
           <img
             className="h-20 "
@@ -394,12 +409,12 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                     <td
                       className= "text-center break-words text-xs text font-serif"
                     >
-                      {item?.itemName ? item?.itemName : "--"}
+                      {item?.itemName ? underscoreWordBreak(item?.itemName) : "--"}
                     </td>
                     <td
                       className= "text-right text-xs text font-serif"
                     >
-                      {isFloat(item?.unitPrice) ? Math.round(item?.unitPrice) : (item?.unitPrice) + ".00" || "0.00"}
+                      {isFloat(item?.unitPrice) ? (item?.unitPrice).toFixed(2) : (item?.unitPrice) + ".00" || "0.00"}
                     </td>
                     <td
                       className= "text-right text-xs text font-serif"
@@ -409,18 +424,18 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                     <td
                       className= "text-right text-xs text font-serif"
                     >
-                      {isFloat(item?.price) ? Math.round(item?.price) : (item?.price) + ".00" || "0.00"}
+                      {isFloat(item?.price) ?(item?.price).toFixed(2) : (item?.price) + ".00" || "0.00"}
                     </td>
                     <td
                       className= "text-right text-xs text font-serif"
                     >
-                      {isFloat(item?.taxAmount) ? Math.round(item?.taxAmount) : item?.taxAmount + ".00" || "0.00"}
+                      {isFloat(item?.taxAmount) ? (item?.taxAmount).toFixed(2) : item?.taxAmount + ".00" || "0.00"}
                     </td>
                     <td
                       className= "text-right text-xs text font-serif"
                     >
                       {isFloat(item?.totalAfterDiscount)
-                        ? Math.round(item?.totalAfterDiscount)
+                        ? (item?.totalAfterDiscount).toFixed(2)
                         : item?.totalAfterDiscount + ".00" || "0.00"}
                     </td>
                   </tr>
@@ -431,17 +446,17 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
           <div className="flex justify-between mt-6">
             <div>
               <div className="flex">
-                <div className="border-t-2 pt-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-2 border-gray-800">
+                <div className="border-t-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-2 border-gray-800">
                   Client Type
                 </div>
-                <div className="border-t-2 pt-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-20 border-gray-800">
+                <div className="border-t-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-20 border-gray-800">
                   Name
                 </div>
-                {/* <div className="border-t-2 pt-2 font-semibold font-serif text-xs border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
+                {/* <div className="border-t-2 font-semibold font-serif text-xs border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
                   Refund Mode
                 </div> */}
-                <div className="border-t-2 pt-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-4 border-gray-800">
-                  Amount
+                <div className="border-t-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-6 border-gray-800">
+                 Total Amount
                 </div>
               </div>
               <div className="flex mt-2">
@@ -450,14 +465,14 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                     ? creditNoteData?.creditTo?.clientType
                     : "--"}
                 </div>
-                <div className="pl-7 w-32  font-serif text-xs text-start">
+                <div className="pl-7 w-36 break-words font-serif text-xs text-start">
                   {creditNoteData?.creditTo?.name
                     ? creditNoteData?.creditTo?.name
                     : "--"}
                 </div>
-                <div className="pl-6 text-xs font-serif text-right">
+                <div className="pl-9 text-xs font-serif text-right">
                   {isFloat(creditNoteData?.totalAmount)
-                    ? Math.round(creditNoteData?.totalAmount)
+                    ? (creditNoteData?.totalAmount).toFixed(2)
                     : creditNoteData?.totalAmount + ".00" || "0.00"}
                 </div>
               </div>
@@ -465,7 +480,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
             <div className="flex mt-6">
               <div className="ml-2">
                 <div className="text-xs text-left  font-serif font-bold  text-gray-800 font-serif">
-                  Total Amount
+                  Total After Amount
                 </div>
                 <div className="text-xs text-left  font-serif font-bold  text-gray-800 font-serif">
                 Refundable Amount
@@ -492,17 +507,17 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
               <div className="ml-2">
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
                   {isFloat(ordersData?.totalAfterDiscount)
-                    ? ordersData?.totalAfterDiscount
+                    ? (ordersData?.totalAfterDiscount).toFixed(2)
                     : (ordersData?.totalAfterDiscount) + ".00"}
                 </div>
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
                   {isFloat(creditNoteData?.creditAmount)
-                    ? (creditNoteData?.creditAmount)
+                    ? (creditNoteData?.creditAmount).toFixed(2)
                     : (creditNoteData?.creditAmount) + ".00"}
                   {/* {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"} */}
                 </div>
                 <div className="text-xs text-right font-serif text-gray-600 ml-4">
-                  {isFloat(ordersData?.totalAfterDiscount - creditNoteData?.creditAmount) ? (ordersData?.totalAfterDiscount - creditNoteData?.creditAmount) : (ordersData?.totalAfterDiscount - creditNoteData?.creditAmount)+ ".00"}
+                  {isFloat(ordersData?.totalAfterDiscount - creditNoteData?.creditAmount) ? (ordersData?.totalAfterDiscount - creditNoteData?.creditAmount).toFixed(2) : (ordersData?.totalAfterDiscount - creditNoteData?.creditAmount)+ ".00"}
                 </div>
               </div>
             </div>
@@ -540,10 +555,11 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
             {" "}
           </div>
           <Markup
-            className="text-[10px] px-2"
+            className="text-[9px] px-2"
             content={footerContentPref?.preferenceInfo?.footer}
           />
         </div>
+      </div>
       </div>
     </>
   );
