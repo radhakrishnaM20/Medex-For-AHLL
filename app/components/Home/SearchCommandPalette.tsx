@@ -148,18 +148,35 @@ export const SearchCommandPalette = ({
     (state: any) => state.loggedInUserInfo
   );
 
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+
+
   useEffect(() => {
     relationMapping();
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId,  getScopes?.length]);
 
   const relationMapping = async () => {
     if (loggedInUser?.decodedTokenInfo) {
-      const getScopes = await iamService.getPreferenceByPreferenceType(
-        PREFERENCE_TYPES.RELATIONS
-      );
+
+      if (getScopes?.length > 0) {
+        const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RELATIONS);
+        // console.log(scopesFromPreference, " buttonss");
+        setRelationship(scopesFromPreference?.[0]?.preferenceInfo?.relations);
+
+      }
+
+      // const getScopes = await iamService.getPreferenceByPreferenceType(
+      //   PREFERENCE_TYPES.RELATIONS
+      // );
 
       // const salutationsPreference = getScopes?.preferenceInfo.salutations;
-      setRelationship(getScopes?.preferenceInfo?.relations);
+      // setRelationship(getScopes?.preferenceInfo?.relations);
+
+
     }
   };
 
