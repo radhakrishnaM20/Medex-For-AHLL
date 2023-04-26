@@ -4,7 +4,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { useRouter } from "next/router";
-import { ApprovalStatus, ApprovalType, DiscountType } from "../../models/MedexOrder";
+import { ApprovalStatus, ApprovalType, DiscountApplyingAs, DiscountType, LineItemStatus } from "../../models/MedexOrder";
 import { DiscountStatus } from "../../models/MedexOrder";
 import AlertMesseages from "./AlertMesseages";
 import ordersService from "../../services/orders.service";
@@ -46,8 +46,14 @@ useEffect(()=>{
     setApplyingDiscountInfo(applyingDiscountInfo)
   }
 
-  const getDiscountValue=(e:any)=>{
-  
+  const getDiscountValue=async(e:any)=>{
+
+    if(applyingDiscountInfo.discountType === ""){
+      setAlertMessage('Select Discount Type')
+      setAlertMessageStatus(true)
+      return;
+    }
+
     if(applyingDiscountInfo.discountType===DiscountType.PERCENTAGE && e.target.value>100 || e.target.value<0 ){
         e.target.value=0
         setAlertMessage('Enter valid discount')
@@ -91,6 +97,7 @@ useEffect(()=>{
       return
     }
 
+
     let tempApiSchemaData={...ApischemaData}
 
 
@@ -108,23 +115,37 @@ useEffect(()=>{
       
   }
 
-  
-
     if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE){
       console.log('coming in post bill if')
       let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc:any,item:any)=>acc+(item?.paymentAmount/100),0)
 
-        console.log(tempPassLocalPaidAmount,refundedAmountFromCancel,'tempPassLocalPaidAmount,refundedAmountFromCancel')
             if(refundedAmountFromCancel>0){
               tempPassLocalPaidAmount=tempPassLocalPaidAmount-refundedAmountFromCancel
             }
 
-      console.log(tempPassLocalPaidAmount,'tempPassLocalPaidAmount on setting data')
+
       refundableAmount=tempPassLocalPaidAmount- (tempPassLocalPaidAmount- tempPassLocalPaidAmount*tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)
+      console.log(refundableAmount,'refundableAmount on post bill')
       tempApiSchemaData.postBillDiscount.refundOnPostBill=refundableAmount
 
     }else if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.RUPEE){
-      refundableAmount=tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+
+      let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc:any,item:any)=>acc+(item?.paymentAmount/100),0)
+        refundableAmount=tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+
+      console.log(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue  ,tempPassLocalPaidAmount-refundedAmountFromCancel,'tempPassLocalPaidAmount-refundedAmountFromCancel')
+     
+      if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount-refundedAmountFromCancel) ){
+        setAlertMessage(`Maximum refund can be ${Math.round(tempPassLocalPaidAmount-refundedAmountFromCancel)}`)
+        setAlertMessageStatus(true)
+        return
+      }
+      // if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType === ""){
+      //   setAlertMessage('Select Discount Type');
+      //   setAlertMessageStatus(true);
+      //   return;
+      // }
+    
       tempApiSchemaData.postBillDiscount.refundOnPostBill=refundableAmount
     }
        
@@ -407,7 +428,7 @@ useEffect(()=>{
         emiSponsor: "",
         remarks: "",
         emiReqRaisedAt: "",
-        amountDue: tempApiSchemaData.totalAfterDiscount-tempApiSchemaData.totalPaidAmount,
+        amountDue: 0,
         lineItems: tempApiSchemaData.lineItems,
 
 
@@ -423,6 +444,7 @@ useEffect(()=>{
 
         },
       }
+
       if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app"){
               data.baseUrlRoute = "approvalEmail.html"
             } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {

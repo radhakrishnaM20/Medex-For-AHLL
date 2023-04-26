@@ -23,6 +23,7 @@ import { Printer } from "heroicons-react";
 import router from "next/router";
 import ScmPackageSlider from "../ScmPackageSlider";
 import ValueTransferRequestedTable from "./ValueTransferRequestedTable";
+import { useAppSelector } from "../../../redux/hooks";
 
 let corpTaxAmountSum = 0;
 
@@ -68,26 +69,33 @@ const RetailItemsList = ({
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
   const [parameterSlider, setParameterSlider] = useState(false);
   const [selectedParameters, setSelectedParameters] = useState([]);
-  const [hideValueTransfer,setHideValueTransfer]=useState(false)
+  const [hideValueTransfer, setHideValueTransfer] = useState(false);
   const openTaxModal = () => {
     setopen(true);
   };
 
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+
+
   const getWaiveOffEnableStatus = async () => {
-    const waiveOffPreference = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.REGISTRATION_FEE_WAIVE_OFF
-    );
-    console.log(waiveOffPreference, "data for waive of");
-    setIsWaiveOffEnabled(waiveOffPreference?.preferenceInfo?.isEnabled);
+
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REGISTRATION_FEE_WAIVE_OFF);
+     
+      console.log( scopesFromPreference?.[0], "data for waive of");
+      setIsWaiveOffEnabled( scopesFromPreference?.[0]?.preferenceInfo?.isEnabled);
+    }
   };
 
   useEffect(() => {
     getWaiveOffEnableStatus();
-  }, []);
+  }, [ getScopes?.length]);
 
-
-
-  console.log(hideValueTransfer,'hideValueTransfer')
+  console.log(hideValueTransfer, "hideValueTransfer");
 
   let isEditable =
     (ApiData?.orderType === MedexOrderType.RETAIL ||
@@ -136,7 +144,7 @@ const RetailItemsList = ({
   };
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
-    console.log(tableItemData[idx],"quantityIncrementhanler");
+    console.log(tableItemData[idx], "quantityIncrementhanler");
     if (itemId === tableItemData[idx]?.itemId) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
 
@@ -201,7 +209,7 @@ const RetailItemsList = ({
     setTableItemData(tableData);
   };
   const checkBoxHandler = (e: any, context: any, idx: any) => {
-    console.log('calling cancellatoni')
+    console.log("calling cancellatoni");
     if (e.target.checked) {
       if (
         cancelledItems?.some(
@@ -217,64 +225,125 @@ const RetailItemsList = ({
             cancelItem?.rateCardInfo?.rateCardId ===
               context?.rateCardInfo?.rateCardId
           ) {
-            console.log(context,'contex for  cancel items 1')
+            console.log(context, "contex for  cancel items 1");
             context.status = LineItemStatus.CANCEL_REQUESTED;
             context.cancelRequestRaised = true;
-            context.refundAmount=context?.totalAfterDiscount
-            if(ApiData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount){
-              const tempRefundAmount=context.totalAfterDiscount - (context.totalAfterDiscount * Number(ApiData?.discountInfo?.discountInfo?.discountValue) /100)
-              context.refundAmount=Math.round(tempRefundAmount)
+            context.refundAmount = context?.totalAfterDiscount;
+            if (
+              ApiData?.discountInfo?.planCategory ===
+              DiscountApplyingAs.DiscretionaryDiscount
+            ) {
+              const tempRefundAmount =
+                context.totalAfterDiscount -
+                (context.totalAfterDiscount *
+                  Number(ApiData?.discountInfo?.discountInfo?.discountValue)) /
+                  100;
+              context.refundAmount = Math.round(tempRefundAmount);
             }
-            console.log(context, 'contex for  cancel items 2')
-            console.log(Number(ApiData?.postBillDiscount?.discountInfo?.discountValue),ApiData?.postBillDiscount?.discountStatus,'checking for chekc')
-            if(Number(ApiData?.postBillDiscount?.discountInfo?.discountValue)&&ApiData?.postBillDiscount?.discountStatus!==DiscountStatus.rejected){
-              if(ApiData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE){
-                console.log('coming in refund for post bill',context.refundAmount)
-                const tempRefundAmount=context.refundAmount - (context.refundAmount * Number(ApiData?.postBillDiscount?.discountInfo?.discountValue)/100)
-               console.log(tempRefundAmount,'tempRefundAmount in post bill')
-                context.refundAmount=tempRefundAmount
+            console.log(context, "contex for  cancel items 2");
+            console.log(
+              Number(ApiData?.postBillDiscount?.discountInfo?.discountValue),
+              ApiData?.postBillDiscount?.discountStatus,
+              "checking for chekc"
+            );
+            if (
+              Number(ApiData?.postBillDiscount?.discountInfo?.discountValue) &&
+              ApiData?.postBillDiscount?.discountStatus !==
+                DiscountStatus.rejected
+            ) {
+              if (
+                ApiData?.postBillDiscount?.discountInfo?.discountType ===
+                DiscountType.PERCENTAGE
+              ) {
+                console.log(
+                  "coming in refund for post bill",
+                  context.refundAmount
+                );
+                const tempRefundAmount =
+                  context.refundAmount -
+                  (context.refundAmount *
+                    Number(
+                      ApiData?.postBillDiscount?.discountInfo?.discountValue
+                    )) /
+                    100;
+                console.log(tempRefundAmount, "tempRefundAmount in post bill");
+                context.refundAmount = tempRefundAmount;
               }
-              if(ApiData?.postBillDiscount?.discountInfo?.discountType===DiscountType.RUPEE){
-                const postBillFromRupeeToPercent=(ApiData?.postBillDiscount?.discountInfo?.discountValue/context.refundAmount)*100
-                const tempRefundAmount=context?.refundAmount- ( context?.refundAmount - (context?.refundAmount*postBillFromRupeeToPercent/100))
-                context.refundAmount=tempRefundAmount
+              if (
+                ApiData?.postBillDiscount?.discountInfo?.discountType ===
+                DiscountType.RUPEE
+              ) {
+                const postBillFromRupeeToPercent =
+                  (ApiData?.postBillDiscount?.discountInfo?.discountValue /
+                    context.refundAmount) *
+                  100;
+                const tempRefundAmount =
+                  context?.refundAmount -
+                  (context?.refundAmount -
+                    (context?.refundAmount * postBillFromRupeeToPercent) / 100);
+                context.refundAmount = tempRefundAmount;
               }
             }
-            console.log(context, 'contex for  cancel items 3')
+            console.log(context, "contex for  cancel items 3");
           }
         });
       } else {
-        
         context.status = LineItemStatus.CANCEL_REQUESTED;
         context.cancelRequestRaised = true;
         context.orderId = ApiData?.orderId;
-        context.refundAmount=context?.totalAfterDiscount
-        if(ApiData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount){
-          const tempRefundAmount=context.totalAfterDiscount - (context.totalAfterDiscount * Number(ApiData?.discountInfo?.discountInfo?.discountValue) /100)
-          context.refundAmount=Math.round(tempRefundAmount)
+        context.refundAmount = context?.totalAfterDiscount;
+        if (
+          ApiData?.discountInfo?.planCategory ===
+          DiscountApplyingAs.DiscretionaryDiscount
+        ) {
+          const tempRefundAmount =
+            context.totalAfterDiscount -
+            (context.totalAfterDiscount *
+              Number(ApiData?.discountInfo?.discountInfo?.discountValue)) /
+              100;
+          context.refundAmount = Math.round(tempRefundAmount);
         }
         cancelledItems?.push(context);
         // setCancelledItems(cancelledItems);
-        console.log(context,'contex for  cancel items 4')
+        console.log(context, "contex for  cancel items 4");
 
-        if(Number(ApiData?.postBillDiscount?.discountInfo?.discountValue)&&ApiData?.postBillDiscount?.discountStatus!==DiscountStatus.rejected){
-          if(ApiData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE){
-            console.log('coming in refund for post bill',context.refundAmount)
-            const tempRefundAmount=context.refundAmount - (context.refundAmount * Number(ApiData?.postBillDiscount?.discountInfo?.discountValue)/100)
-           console.log(tempRefundAmount,'tempRefundAmount in post bill')
-            context.refundAmount=tempRefundAmount
+        if (
+          Number(ApiData?.postBillDiscount?.discountInfo?.discountValue) &&
+          ApiData?.postBillDiscount?.discountStatus !== DiscountStatus.rejected
+        ) {
+          if (
+            ApiData?.postBillDiscount?.discountInfo?.discountType ===
+            DiscountType.PERCENTAGE
+          ) {
+            console.log("coming in refund for post bill", context.refundAmount);
+            const tempRefundAmount =
+              context.refundAmount -
+              (context.refundAmount *
+                Number(
+                  ApiData?.postBillDiscount?.discountInfo?.discountValue
+                )) /
+                100;
+            console.log(tempRefundAmount, "tempRefundAmount in post bill");
+            context.refundAmount = tempRefundAmount;
           }
-          if(ApiData?.postBillDiscount?.discountInfo?.discountType===DiscountType.RUPEE){
-            const postBillFromRupeeToPercent=(ApiData?.postBillDiscount?.discountInfo?.discountValue/context.refundAmount)*100
-            const tempRefundAmount=context?.refundAmount- ( context?.refundAmount - (context?.refundAmount*postBillFromRupeeToPercent/100))
-            context.refundAmount=tempRefundAmount
+          if (
+            ApiData?.postBillDiscount?.discountInfo?.discountType ===
+            DiscountType.RUPEE
+          ) {
+            const postBillFromRupeeToPercent =
+              (ApiData?.postBillDiscount?.discountInfo?.discountValue /
+                context.refundAmount) *
+              100;
+            const tempRefundAmount =
+              context?.refundAmount -
+              (context?.refundAmount -
+                (context?.refundAmount * postBillFromRupeeToPercent) / 100);
+            context.refundAmount = tempRefundAmount;
           }
         }
-        console.log(context, 'contex for  cancel items 5')
+        console.log(context, "contex for  cancel items 5");
       }
-    } 
-    
-    else {
+    } else {
       cancelledItems.map((cancelItem: any) => {
         if (
           cancelItem?.itemId === context?.itemId &&
@@ -282,13 +351,13 @@ const RetailItemsList = ({
             context?.rateCardInfo?.rateCardId
         ) {
           context.status = LineItemStatus.CREATED;
-          context.refundAmount=0
+          context.refundAmount = 0;
           context.cancelRequestRaised = false;
         }
       });
     }
     // cancelledItems[idx]=context;
-    
+
     setCancelledItems([...cancelledItems]);
 
     console.log(cancelledItems, "cancelleditemsStatus");
@@ -362,8 +431,8 @@ const RetailItemsList = ({
 
   useEffect(() => {
     const disable = tableItemData.filter((item: any) => {
-      if(item?.isIncrementAllowed &&item?.isDecrementAllowed){
-        return
+      if (item?.isIncrementAllowed && item?.isDecrementAllowed) {
+        return;
       }
       if (
         item?.isIncrementAllowed &&
@@ -387,7 +456,6 @@ const RetailItemsList = ({
     }
   }, [tableItemData]);
 
-  
   const showSlider = (contest: any) => {
     setShow(true);
     setSliderInclusions(contest);
@@ -448,13 +516,14 @@ const RetailItemsList = ({
       tempTableItemData.map((item: any) => {
         if (item.itemId === contest.itemId) {
           item.valueTransfer = ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED;
-        } 
+        }
       });
-    }if(!e.target.checked){
+    }
+    if (!e.target.checked) {
       tempTableItemData.map((item: any) => {
         if (item.itemId === contest.itemId) {
-          delete item.valueTransfer
-        } 
+          delete item.valueTransfer;
+        }
       });
     }
     setTableItemData(tempTableItemData);
@@ -462,18 +531,20 @@ const RetailItemsList = ({
     console.log(tempTableItemData, "data in getValueTransferredPackage");
   };
 
+  useEffect(() => {
+    console.log("clling in use Effect");
+    console.log(tableItemData, "table item data for check");
+    const cancelledItems = tableItemData?.filter(
+      (item: any) =>
+        (item.status === LineItemStatus.CANCELLED ||
+          item.status === LineItemStatus.CANCEL_REQUESTED) &&
+        ApiData?.status !== MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER
+    );
+    console.log(cancelledItems, "cancelledItems for value transfer");
+    setHideValueTransfer(cancelledItems.length > 0);
+  }, [tableItemData, cancelledItems]);
 
-  useEffect(()=>{
-    console.log('clling in use Effect')
-    console.log(tableItemData,'table item data for check')
-    const cancelledItems = tableItemData?.filter((item: any) =>
-    (item.status === LineItemStatus.CANCELLED || item.status === LineItemStatus.CANCEL_REQUESTED) && ApiData?.status!==MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER
-  );
-  console.log(cancelledItems,'cancelledItems for value transfer')
-  setHideValueTransfer(cancelledItems.length > 0);
-  },[tableItemData,cancelledItems])
-
-  console.log(hideValueTransfer,'hideValueTransfer')
+  console.log(hideValueTransfer, "hideValueTransfer");
 
   return (
     <>
@@ -481,6 +552,7 @@ const RetailItemsList = ({
         {ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
         ApiData.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ||
         ApiData.status === MedexOrderStatus.DISCOUNT_PENDING ||
+        ApiData.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
         ApiData?.postBillDiscount?.discountStatus === DiscountStatus.pending ? (
           <div className="px-1 pb-2 flex justify-end">
             <button
@@ -517,9 +589,9 @@ const RetailItemsList = ({
                               className="relative before:z-10 before:absolute before:left-4/5 before:-top-2 before:w-max before:max-w-xs before:-translate-x-4/5 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/4 after:-top-3 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                               data-tip="All Inclusions"
                             >
-                            <Printer
-                              onClick={() => PrintAllPackages()}
-                            ></Printer>
+                              <Printer
+                                onClick={() => PrintAllPackages()}
+                              ></Printer>
                             </div>
                           </span>
                         )}
@@ -620,22 +692,35 @@ const RetailItemsList = ({
                       </th>
                     )}
                     <th></th>
-                    {console.log((ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER),!hidecancel,!hideValueTransfer,'check on pneding')}
-                    {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER) && !hidecancel &&!hideValueTransfer && !ApiData?.postBillDiscount?.discountInfo?.discountValue? 
-                     <th
+                    {console.log(
+                      ApiData?.status === MedexOrderStatus.CLOSED ||
+                        ApiData?.status ===
+                          MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER,
+                      !hidecancel,
+                      !hideValueTransfer,
+                      "check on pneding"
+                    )}
+                    {(ApiData?.status === MedexOrderStatus.CLOSED ||
+                      ApiData?.status ===
+                        MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
+                      ApiData?.status ===
+                        MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) &&
+                    !hidecancel &&
+                    !hideValueTransfer &&
+                    !ApiData?.postBillDiscount?.discountInfo?.discountValue ? (
+                      <th
                         colSpan={1}
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
                       >
                         Value Transfer
                       </th>
-:null                    
-                  }
+                    ) : null}
                   </tr>
                 </thead>
                 <tbody className="bg-gray-100 divide-y divide-gray-200">
                   {mappedItems ? (
-                    mappedItems?.map((contest: any,  idx: any) => {
+                    mappedItems?.map((contest: any, idx: any) => {
                       const message = "No items Added";
                       return (
                         <tr key={idx}>
@@ -1119,7 +1204,15 @@ const RetailItemsList = ({
                           ) : (
                             <div className="bg-gray-100"></div>
                           )}
-                          {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER)&& !hidecancel && !hideValueTransfer && !ApiData?.postBillDiscount?.discountInfo?.discountValue &&
+                          {(ApiData?.status === MedexOrderStatus.CLOSED ||
+                            ApiData?.status ===
+                              MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
+                            ApiData?.status ===
+                              MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) &&
+                          !hidecancel &&
+                          !hideValueTransfer &&
+                          !ApiData?.postBillDiscount?.discountInfo
+                            ?.discountValue &&
                           contest?.itemType == "package" ? (
                             <td className="w-8 text-center ">
                               <input
@@ -1127,8 +1220,21 @@ const RetailItemsList = ({
                                 onChange={(e) =>
                                   getValueTransferredPackage(e, contest)
                                 }
+                                className={
+                                  ApiData?.status ===
+                                    MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
+                                  ApiData?.status ===
+                                    MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
+                                    ? "bg-slate-300 border-none"
+                                    : ""
+                                }
                                 defaultChecked={contest.valueTransfer}
-                                disabled={ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER}
+                                disabled={
+                                  ApiData?.status ===
+                                    MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
+                                  ApiData?.status ===
+                                    MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
+                                }
                               />
                             </td>
                           ) : (
@@ -1150,12 +1256,13 @@ const RetailItemsList = ({
           </div>
         </div>
       </div>
-      {console.log(ApiData?.valueTransferInfo.lineItems,'ApiData?.valueTransferInfo.lineItems?.length')}
-      {ApiData?.valueTransferInfo.lineItems?.length ? 
-      <ValueTransferRequestedTable 
-        ApiData={ApiData}
-      />
-    :null}
+      {console.log(
+        ApiData?.valueTransferInfo.lineItems,
+        "ApiData?.valueTransferInfo.lineItems?.length"
+      )}
+      {ApiData?.valueTransferInfo.lineItems?.length ? (
+        <ValueTransferRequestedTable ApiData={ApiData} />
+      ) : null}
       <Slider
         show={show}
         setShow={setShow}
@@ -1172,12 +1279,11 @@ const RetailItemsList = ({
         ApiData={ApiData}
       />
       <ScmPackageSlider
-       show={scmPackageSlider}
-       setShow={setScmPackageSlider}
-       inclusions={scmPackageInclusion}
-       
-        />
-      
+        show={scmPackageSlider}
+        setShow={setScmPackageSlider}
+        inclusions={scmPackageInclusion}
+      />
+
       <ParameterSlider
         show={parameterSlider}
         setShow={setParameterSlider}

@@ -166,28 +166,28 @@ const navigation = [
     href: "/Radiology/radilogyDashboard",
     icon: ReceiptRefundIcon,
     current: false,
-    value: "radiologyDashboard",
+    value: "radiology_dashboard",
   },
   {
     name: "Manage Reports",
     href: "/Radiology/radiologyReports",
     icon: ShoppingCartIcon,
     current: false,
-    value: "radiologyReports",
+    value: "radiology_reports",
   },
   {
     name: "Cardiology Dashboard",
     href: "/cardiology/cardiologyDashboard",
     icon: ReceiptRefundIcon,
     current: false,
-    value: "cardiologyDashboard",
+    value: "cardiology_dashboard",
   },
   {
     name: "Manage Reports",
     href: "/cardiology/cardiologyReports",
     icon: ShoppingCartIcon,
     current: false,
-    value: "cardiologyReports",
+    value: "cardiology_reports",
   },
 
   {
@@ -202,21 +202,21 @@ const navigation = [
     href: "/Radiology/completedReports",
     icon: CashIcon,
     current: false,
-    value: "completedReports",
+    value: "completed_reports",
   },
   {
     name: "SignOff cardio Reports",
     href: "/cardiology/signOffReports",
     icon: UserGroupIcon,
     current: false,
-    value: "cardiologySignOffReports",
+    value: "cardiology_sign_off_reports",
   },
   {
     name: "Completed cardio Reports",
     href: "/cardiology/completedReports",
     icon: CashIcon,
     current: false,
-    value: "cardiologyCompletedReports",
+    value: "cardiology_completed_reports",
   },
   // {
   //   name: "Reports",
@@ -237,7 +237,7 @@ const navigation = [
     href: "/specialityTemplates/templatesDashboard",
     icon: ClipboardListIcon,
     current: false,
-    value: "specialityTemplate",
+    value: "speciality_template",
   },
   {
     name: "Scm Dashboard",
@@ -245,6 +245,14 @@ const navigation = [
     icon: CubeIcon,
     current: false,
     value: "scmTemplate",
+  },
+
+  {
+    name: "RateCard Approval",
+    href: "/rateCardApprovalDashBoard/approvalDashboard",
+    icon: CollectionOutline,
+    current: false,
+    value: "deposits",
   },
 ];
 const secondaryNavigation = [
@@ -294,27 +302,30 @@ function MedeXAppShell({
     setShow(true);
     setFamilyTag(true);
   }
+console.log(sideNavBarFromScopes,"sideNavBarFromScopes")
+  let getScopes: any = [];
 
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
   const getAhllAppScopes = async () => {
-    const getAppScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.AHLL_APP_SCOPES
-    );
-    const scopesFromPreference = getAppScopes?.preferenceInfo?.appScopes;
-    console.log(scopesFromPreference, "app scopes from preference");
-    const scopesToDisplay: any = [];
-    navigation.map((allScopes) => {
-      scopesFromPreference?.map((preferenceScopes: any) => {
-        if (preferenceScopes == allScopes?.value) {
-          scopesToDisplay.push(allScopes);
-        }
+  
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES);
+     
+      console.log(scopesFromPreference, "app scopes from preference");
+      const scopesToDisplay: any = [];
+      navigation.map((allScopes) => {
+        scopesFromPreference?.[0]?.preferenceInfo?.appScopes?.map((preferenceScopes: any) => {
+          if (preferenceScopes == allScopes?.value) {
+            scopesToDisplay.push(allScopes);
+
+          }
+        });
       });
-    });
-    setSideNavBarFromScopes(scopesToDisplay);
-    console.log(
-      scopesToDisplay,
-      getAppScopes?.data?.preference?.preferenceInfo?.appScopes,
-      "scopes to display"
-    );
+      setSideNavBarFromScopes(scopesToDisplay);
+    }
+
   };
 
   // console.log({loggedInUser})
@@ -354,7 +365,7 @@ function MedeXAppShell({
       getAhllAppScopes();
       list();
     }
-  }, [exchangeToken, leads]);
+  }, [exchangeToken, leads,getScopes?.length]);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -777,7 +788,7 @@ function MedeXAppShell({
                     </Link>
                   ))}
 
-                  <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">
+                  {/* <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">
                     <button
                       onClick={localLogout}
                       className={classNames(
@@ -801,7 +812,7 @@ function MedeXAppShell({
                       </svg>
                       Logout
                     </button>
-                  </div>
+                  </div> */}
                 </div>
               </div>
             </nav>

@@ -47,6 +47,7 @@ export const ordersSchema = {
     isDocumentsRequired: false,
     planId: '',
     planName: '',
+    planCategory:'',
   },
 
   employerInfo: {
@@ -99,6 +100,10 @@ export const ordersSchema = {
       ifsc: "",
       supportingDocuments: [],
     }, 
+    sourceOfAwareness: {
+      awarenessSourceName: "",
+      awarenessSourceId: ""
+    },
     upiDetails: {
       upiId: "",
     },
