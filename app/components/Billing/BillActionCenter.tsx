@@ -2765,7 +2765,7 @@ const BillActionCenter = ({
     }
 
     
-    const tempApiData={...apiSchemaData}
+    const tempApiData:any={...apiSchemaData}
     tempApiData.lineItems=tableItemData
     tempApiData.status=MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
     console.log(tempApiData,'api data passing to value transfer')
@@ -3063,10 +3063,11 @@ const BillActionCenter = ({
     console.log(data, "data passing to email in else");
     console.log(tempApiData, "temp api data in value transfer");
     console.log(ApiData, "api data for value transfer");
+   
     if (tempApiData?.lineItems?.length > 0) {
       console.log(tempApiData?.lineItems?.length, "valuetransferdata");
       tableItemData?.map((lineItemsData: any, idx: any) => {
-        if(lineItemsData.valueTransfer){
+        if(lineItemsData.valueTransfer==ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED){
           lineItemsData.customerToPay =lineItemsData?.totalAfterDiscount
   
           // console.log(lineItemsData, "line items data for order item");
@@ -3144,6 +3145,9 @@ const BillActionCenter = ({
         },
       ],
     };
+
+    tempApiData.valueTransferInfo.customerToPay=data.orderInfo.customerToPay
+    tempApiData.valueTransferInfo.refundAmount=data?.orderInfo?.refundAmount
 
     await ordersService
     .approvalEmailTriggering(emailBody.emails)
