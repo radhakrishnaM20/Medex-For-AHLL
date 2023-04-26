@@ -212,17 +212,40 @@ function OpenBill() {
 
   //============================filtering order by status============================
 
+  console.log("getDataFromDates",getDataFromDates)
+
+
   const filterOrderByStatus = (e: any) => {
     setOrderStatus(e.target.value);
     if (e.target.value === "none") {
       getData(fromDateFilter, toDateFilter);
     }
-    let tempData = getDataFromDates.filter(
-      (orders: any) => orders?.status === e.target.value
-    );
-    setOrderDataByFilter(tempData);
-    setAllDataFromStatus(tempData);
-    setStatusByName(true);
+
+    
+   
+
+    if(orderStatus && !patientName)
+    {
+      let tempData = getDataFromDates.filter(
+        (orders: any) => orders?.status === e.target.value
+      );
+      console.log("tempdataa22222",tempData2)
+      setOrderDataByFilter(tempData);
+      setAllDataFromStatus(tempData);
+      setStatusByName(true);
+      console.log("tempdataa11111",tempData)
+
+    }
+    if(patientName && orderStatus){
+
+    }
+   let  tempData2 = getDataFromDates.filter(
+      (order:any) => ((order?.customerInfo?.fullName === patientName || 
+      order?.customerInfo?.phone === patientName || order?.customerInfo?.appUserDisplayId === patientName) && order?.status === e.target.value) 
+    )
+    setOrderDataByFilter(tempData2)
+
+   
   };
   console.log("allDataFromStatus", allDataFromStatus)
 
@@ -282,7 +305,7 @@ function OpenBill() {
     paginate(1);
     console.log(result, 'result from fuse')
     setOrderDataByFilter(
-      result.length ? result : storeAllData.length ? storeAllData : null
+      result.length ? result : orderDataByFilter.length ? orderDataByFilter : null
     );
   };
 
@@ -379,6 +402,7 @@ function OpenBill() {
         setApprovalListOrders(res?.data?.approvalList?.changeLog);
       });
     setShowApprovalsSlider(true);
+    console.log("getApprovalsList",getApprovalsList)
   };
 
   return (

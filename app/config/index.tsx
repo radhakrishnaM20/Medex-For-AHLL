@@ -29,6 +29,7 @@ class CONFIG {
   iamMaster() {
     return {
       url: process.env.NEXT_PUBLIC_MEDEX_IAM_MASTERS,
+      // url: "http://localhost:3006",
       path: {
         employers: {
           getEmployers: "employers",
@@ -39,7 +40,7 @@ class CONFIG {
         discounts: {
           getDiscountPlanInfo: "discount/plans/"
         },
-       
+
         ratecards: {
           skuByTextWithRateCard: "ratecards/skus/search",
           allRateCardSkus: "ratecards",
@@ -49,13 +50,18 @@ class CONFIG {
         referrals: {
           listReferrals: "referrals"
         },
-      
+
         sku: {
           skulist: "skus",
           skuview: "skus/sku",
           skuByText: "skus/search",
           getSkuServiceGroupFilter: "sku/groups",
           getSkuServiceSubGroupFilter: "sku/subGroups",
+        },
+        rateCardApprovals: {
+          getApprovalRateCardList: "approval/pendingApprovalList",
+          rateCardApprove: "approval/updateApprovalByApprovalId",
+          approvalListByApprovalId: "approval/approvalListByApprovalId"
         },
         consultationRatecards: {
           searchDoctorByText: "consultation/ratecards/doctors/search",
@@ -69,11 +75,11 @@ class CONFIG {
         salutations: {
           salutation_titles: "salutations"
         },
-        approvingAuthorities:{
+        approvingAuthorities: {
           approvingAuthorityList: "approval/hierarchy/list"
         },
-       
-        specialities:{
+
+        specialities: {
           specialities: "specialities"
         },
         departmentsList: {
@@ -102,15 +108,15 @@ class CONFIG {
           searchUserByPhoneNumber: "prism/users/search",
           getUserByUhid: "users/prism/user/get",
           pushToPrism: "prism/users/push",
-          createUserByMedexUID:"orders/createUserByMedexUID",
-          family:"users/family/tags/add",
-          getFamilyMember:"users/family/tags"
+          createUserByMedexUID: "orders/createUserByMedexUID",
+          family: "users/family/tags/add",
+          getFamilyMember: "users/family/tags"
 
         },
-        familyTags:{
-          tagsAdd:"tags/add",
-          tags:"tags"
-        }, 
+        familyTags: {
+          tagsAdd: "tags/add",
+          tags: "tags"
+        },
         doctors: {
           getDoctors: "resources/facility"
         },
@@ -136,7 +142,7 @@ class CONFIG {
         // referrals: {
         //   listReferrals: "referrals"
         // },
-       
+
         // sku: {
         //   skulist: "skus",
         //   skuview: "skus/sku",
@@ -159,7 +165,7 @@ class CONFIG {
         // approvingAuthorities:{
         //   approvingAuthorityList: "approval/hierarchy/list"
         // },
-      
+
         // specialities:{
         //   specialities: "specialities"
         // },
@@ -172,8 +178,8 @@ class CONFIG {
 
   orders() {
     return {
-       url: process.env.NEXT_PUBLIC_ORDERS_URI,
-      //  url: "http://localhost:3002",
+      url: process.env.NEXT_PUBLIC_ORDERS_URI,
+      // url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -215,16 +221,16 @@ class CONFIG {
           getordersbypatient: "orders/getOrdersByPatientId",
           patientnewvisit: "orders/visits",
           createOrderForValueTransfer: "orders/createOrderForValueTransfer",
-          cashRestrictByPatientId:'orders/cashRestrictByPatientId',
-          updateOrderForPostBillReject:'orders/updateOrderForPostBillReject',
-          
+          cashRestrictByPatientId: 'orders/cashRestrictByPatientId',
+          updateOrderForPostBillReject: 'orders/updateOrderForPostBillReject',
+
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
           approvalLog: "approval-hierarchy/pendingApprovalListBySourceId",
           pendingApprovalsList: "approval-hierarchy/pendingApprovalList",
           updateApprovals: "approval-hierarchy/updateHierarchyByHierarchyId",
-          isApproverAllowedToApprove:"approval-hierarchy/approverMailsCountForDiscretionaryDiscount",
+          isApproverAllowedToApprove: "approval-hierarchy/approverMailsCountForDiscretionaryDiscount",
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",
@@ -248,14 +254,14 @@ class CONFIG {
           depositsByDepositId: "deposits/depositId",
           depositHistoryByUhid: "deposits/getDepositHistoryByUhid",
           depositsByPhoneNumber: "deposits/getDepositByPhoneNumber",
-          getDepositList:"deposits/getDepositList",
+          getDepositList: "deposits/getDepositList",
           updateTransactionInfoByDepositId: "deposits/updateTransactionInfoByDepositId",
           depositToOrder: "deposits/depositToOrder",
           depositHistoryByDepositId: "deposits/depositHistoryByDepositId",
           update: "deposits/update",
           getDepositsByStatus: "deposits/getDepositByStatus",
           successCallBackByCheckoutId: "deposit-webhook/successCallBackByCheckoutId",
-          cashRestrictByDepositId:'deposits/cashRestrictByDepositId',
+          cashRestrictByDepositId: 'deposits/cashRestrictByDepositId',
         },
         walletApi: {
           createWallet: "wallet/create",
@@ -271,7 +277,7 @@ class CONFIG {
           walletCreditWebhook: "webhook/wallet-credit/create",
           successCallBackWebHook: "webhook/wallet-credit/successCallBackByCheckoutId",
         },
-        
+
         patientDeposit: {
           createPatientDeposit: "patientDeposit/create",
           getPatientDepositByAppUserId: "patientDeposit/getPatientDepositByAppUserId",
@@ -283,7 +289,7 @@ class CONFIG {
 
           createPatientDepositHistory: "patientDeposit-history",
           getAllPatientDepositHistory: "patientDeposit-history/history",
-          
+
           getPatientDepositHistoryByAppUserId: "patientDeposit/getPatientDepositHistoryByAppUserId",
 
           // refundPatientDeposit: "refundPatientDeposit/refundPatientDepositnew",
@@ -301,39 +307,39 @@ class CONFIG {
         emails: {
           triggerApprovalEmail: "novu/mail/send"
         },
-        labSamples:{
+        labSamples: {
           labSampleCollection: "lab-Sample-Collection/list",
           labSampleId: "lab-sample-collection/sample",
           collectSample: "lab-sample-collection/collect-sample",
           transferSample: "lab-sample-collection/transfer-sample",
-          update:"lab-sample-collection",
-          cancelSample:"lab-sample-collection"
+          update: "lab-sample-collection",
+          cancelSample: "lab-sample-collection"
         },
-        discretionaryDiscount:{
-          getTotalDiscountGiverForThisMonth:'discretionaryDiscount/getDiscretionaryDiscountForThisMonth'
+        discretionaryDiscount: {
+          getTotalDiscountGiverForThisMonth: 'discretionaryDiscount/getDiscretionaryDiscountForThisMonth'
         },
-        camp:{
-          createCamp:'camp/createCamp',
-          getCampCollection:'camp/getCampCollection',
-          deleteCamp:"camp/deleteCamp",
-          campByCampId:"camp/campDetailsByCampId",
-          getAgreementsByCampId:"camp/agreementsByCampId"
+        camp: {
+          createCamp: 'camp/createCamp',
+          getCampCollection: 'camp/getCampCollection',
+          deleteCamp: "camp/deleteCamp",
+          campByCampId: "camp/campDetailsByCampId",
+          getAgreementsByCampId: "camp/agreementsByCampId"
         },
-        specialityTemplates:{
-          createTemplate:'radiology/createTemplate',
-          getTemplatesList:'radiology/templatesList',
+        specialityTemplates: {
+          createTemplate: 'radiology/createTemplate',
+          getTemplatesList: 'radiology/templatesList',
           getTemplateByDept: 'radiology/templatesListByDept',
-          assignTemplatesToTest:'radiology/TemplateAssignToTest',
+          assignTemplatesToTest: 'radiology/TemplateAssignToTest',
           getTemplateAssignedToTest: 'radiology/templateListByTest',
-          getTemplateByTemplateId:'radiology/getTemplateByTemplateId'
+          getTemplateByTemplateId: 'radiology/getTemplateByTemplateId'
         },
-        radiology:{
-          createRadiologyOrder:'Radiology/create',
-          getRadiologyOrders:'Radiology/getAllRadiologyOrders',
-          getRadiologyByRadiologyTestId:'Radiology/getRadiologyByRadiologyTestId',
-          getDiagnosisItems:'Radiology/getDiagnosisItems',
-          updateDiagnosisItems:'Radiology/updateDiagnosisItems',
-          updateFilmsByDiagnosisId:'Radiology/updateFilmsByDiagnosisId'
+        radiology: {
+          createRadiologyOrder: 'Radiology/create',
+          getRadiologyOrders: 'Radiology/getAllRadiologyOrders',
+          getRadiologyByRadiologyTestId: 'Radiology/getRadiologyByRadiologyTestId',
+          getDiagnosisItems: 'Radiology/getDiagnosisItems',
+          updateDiagnosisItems: 'Radiology/updateDiagnosisItems',
+          updateFilmsByDiagnosisId: 'Radiology/updateFilmsByDiagnosisId'
 
 
         }
@@ -379,14 +385,14 @@ class CONFIG {
     return {
       url: process.env.NEXT_PUBLIC_SCM_API_URI,
       path: {
-        availableQuantity:"available-quantity/",
-        consume_inventory:"consume_inventory/"
+        availableQuantity: "available-quantity/",
+        consume_inventory: "consume_inventory/"
       },
     };
   }
 
 
-  
+
 
 
 
