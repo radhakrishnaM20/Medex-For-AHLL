@@ -93,7 +93,7 @@ const actions = [
     href: "/Radiology/radilogyDashboard",
     iconForeground: "text-indigo-700",
     iconBackground: "bg-indigo-50",
-    value: "radiologyDashboard",
+    value: "radiology_dashboard",
   },
   {
     icon: ShoppingCartIcon,
@@ -101,7 +101,7 @@ const actions = [
     href: "/Radiology/radiologyReports",
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
-    value: "radiologyReports",
+    value: "radiology_reports",
   },
   {
     icon:CashIcon,
@@ -109,7 +109,7 @@ const actions = [
     href: "/Radiology/completedReports",
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
-    value: "completedReports",
+    value: "completed_reports",
   },
   {
     icon: ReceiptRefundIcon,
@@ -117,7 +117,7 @@ const actions = [
     href: "/cardiology/cardiologyDashboard",
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
-    value: "cardiologyDashboard",
+    value: "cardiology_dashboard",
   },
   {
     icon: ShoppingCartIcon,
@@ -125,7 +125,7 @@ const actions = [
     href: "/cardiology/cardiologyReports",
     iconForeground: "text-indigo-700",
     iconBackground: "bg-indigo-50",
-    value: "cardiologyReports",
+    value: "cardiology_reports",
   },
   {
     name:"SignOff Reports",
@@ -133,7 +133,7 @@ const actions = [
     icon: UserGroupIcon,
     iconForeground: "text-indigo-700",
     iconBackground: "bg-indigo-50",
-    value:"cardiologySignOffReports",
+    value:"cardiology_sign_off_reports",
   },
   {
     name:"Completed Reports",
@@ -141,7 +141,7 @@ const actions = [
     icon: CashIcon,
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
-    value:"cardiologyCompletedReports",
+    value:"cardiology_completed_reports",
   },
   {
     icon: UserGroupIcon,
