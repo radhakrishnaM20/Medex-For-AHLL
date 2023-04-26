@@ -119,6 +119,7 @@ const BillActionCenter = ({
   discountInfo,
   saveOrderAsDraft,
   setApiData,
+  fulfillmentData,
 }: any) => {
   console.log(actionDisabled, `actionDisabled`);
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
@@ -736,6 +737,28 @@ const BillActionCenter = ({
           </tr>
         </tbody>
       </table>
+      <h5 style="font-size:16px">Fulfillment Details: </h5>
+          <table style="width: 100%;">
+              <thead>
+                  <tr>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Inclusion Details</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfillment Status</th>
+                  </tr>
+              </thead>
+              <tbody>
+                  {{#each fulfillmentInfo}}
+                  <tr>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{lineItemInfo.lineItemName}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemInfo.itemName}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                  </tr>
+                  {{/each}}
+              </tbody>
+          </table>
+
       <h5 style="font-size:16px">Approval Information:</h5>
       <table style="width: 100%;">
           <thead>
@@ -938,6 +961,28 @@ const BillActionCenter = ({
                 </tr>
               </tbody>
             </table>
+            <h5 style="font-size:16px">Fulfillment Details: </h5>
+          <table style="width: 100%;">
+              <thead>
+                  <tr>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Inclusion Details</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfillment Status</th>
+                  </tr>
+              </thead>
+              <tbody>
+                  {{#each fulfillmentInfo}}
+                  <tr>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{lineItemInfo.lineItemName}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemInfo.itemName}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                  </tr>
+                  {{/each}}
+              </tbody>
+          </table>
+
             <h5 style="font-size:16px">Approval Information:</h5>
             <table style="width: 100%;">
                   <thead>
@@ -1224,7 +1269,9 @@ const BillActionCenter = ({
             ? ApiData?.refundableAmount
             : refundableAmountForEmail,
       },
+      fulfillmentInfo : fulfillmentData,
     };
+    
 
     if (
       process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" ||
@@ -1274,7 +1321,11 @@ const BillActionCenter = ({
       });
     }
 
-    console.log(ApiData, ApiData?.invoiceInfo?.invoiceDisplayId, invoiceApiData?.invoiceDisplayId, "data?.orderInfo?.cancelledLineItems");
+    data?.fulfillmentInfo?.map((fulfillment: any, index: any) => 
+    fulfillment.index = Number(index) + 1
+    )
+
+    console.log(ApiData, data, fulfillmentData, "data?.orderInfo?.cancelledLineItems");
 
     if (approvalLogList.length > 0) {
       approvalLogList.map((item: any) => {
@@ -1319,7 +1370,7 @@ const BillActionCenter = ({
           templateId: "email_trigger",
           email: currentApprover?.email,
           subject: "Order cancellation approval requested",
-          templateData: String(finalTemplateData),
+          templateData: String(finalTemplateData), 
         },
       ],
     };
@@ -1397,7 +1448,7 @@ const BillActionCenter = ({
         //   return partialPayHandler();
         // } else {
         //   setAlertMessage(
-        //     "Sorry,User should not pay more then 2 lacs in cash mode"
+        //     "Sorry, User should not pay more then 2 lacs in cash mode"
         //   );
         //   setAlertMessageStatus(true);
         // }
