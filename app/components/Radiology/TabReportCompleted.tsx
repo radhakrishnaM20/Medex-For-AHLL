@@ -20,7 +20,7 @@ import moment from "moment";
 
 const { RangePicker } = DatePicker;
 
-function RadilogyDashboard() {
+function TabReportCompleted() {
   const DEFAULT_DATE_RANGE: any = [
     moment().subtract(1, "d").startOf("day"),
     moment().endOf("day"),
@@ -523,4 +523,4 @@ function RadilogyDashboard() {
   );
 }
 
-export default RadilogyDashboard;
+export default TabReportCompleted;
