@@ -315,11 +315,17 @@ function OpenBill() {
     );
   };
 
+
+  useEffect(()=>{
+    filterByUser(user)
+  },[storeAllData.length])
+
   const filterByUser = (e: any) => {
-    if (e.target.checked === true) {
+
+    if (e == true) {
       // var updatedList = [...user];
-      console.log("e.target.value1111", e.target.checked)
-      setUser(e.target.checked);
+      console.log("e.target.value1111", e)
+      setUser(e);
       console.log("e.target.value", user)
       // console.log("e.target.value",user)
       let newFilterdata = [];
@@ -333,27 +339,28 @@ function OpenBill() {
           newFilterdata.push(orderDataByFilter[i])
           setOrderDataByFilter(newFilterdata);
           // setUser(false)
-        } else {
+        } 
+        // else {
 
-          let tempData = newFilterdata.filter(
-            (orders: any, index: any) => (orders[i]?.metaInfo?.createdBy === loggedInUser?.resourceId)
-          );
-          console.log("tempdata2222", tempData)
+        //   let tempData = newFilterdata.filter(
+        //     (orders: any, index: any) => (orders[i]?.metaInfo?.createdBy === loggedInUser?.resourceId)
+        //   );
+        //   console.log("tempdata2222", tempData)
 
-          setOrderDataByFilter(tempData);
-          setUser(!user)
-        }
+        //   setOrderDataByFilter(tempData);
+        //   setUser(!user)
+        // }
 
       }
     } else {
-      setUser(true)
+      setUser(false)
       setOrderDataByFilter(storeAllData)
     }
     // setUser(!user);
 
   }
 
-  // const filterByUser = (e: any) => {
+  // cost filterByUser = (e: any) => {
   //   const isChecked = e.target.checked;
 
   //   if (isChecked) {
@@ -614,9 +621,9 @@ function OpenBill() {
                 <option value={"Kondapur"} defaultChecked>Kondapur</option>
                 <option value={"Ameerpeth"} >Ameerpeth</option>
               </select> */}
-              <input  class="w-6 h-6 ml-5 mt-2" type="checkbox" defaultChecked={user}
+              <input  className="w-6 h-6 ml-5 mt-2 rounded" type="checkbox" checked={user}
               
-                onChange={(e) => filterByUser(e)} />
+                onChange={(e) => filterByUser(e.target.checked)} />
             </div>
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">

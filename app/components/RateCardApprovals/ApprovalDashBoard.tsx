@@ -41,7 +41,7 @@ const ApprovalDashBoardComponent = () => {
         }
         console.log(params, "params")
         try {
-            await rateCardApprovalService?.rateCardApproveService(params).then((res: any) => {
+            await rateCardApprovalService?.getApprovlRateCardsList(params).then((res: any) => {
                 if (res.status === 200) {
                     setOpen(true);
                     setAlertMessageStatus(true);
@@ -184,8 +184,7 @@ const ApprovalDashBoardComponent = () => {
                         </div>
                     </div>
                 </div>
-                {console.log(approvalHierarchyId, "approvalHierarchyId")}
-                {approvalHierarchyId?.status === 'Pending' ?
+                {approvalHierarchyId?.status === 'Pending' || approvalHierarchyId?.status === null ?
                     <div>
                         <div className="flex justify-end">
                             <button className="text-md mr-4 rounded-full bg-sky-500 hover:bg-sky-700  px-6 py-2 text-white h" onClick={approvalHandler}>Approve</button>
