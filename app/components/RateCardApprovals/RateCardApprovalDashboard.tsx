@@ -128,8 +128,8 @@ function RateCardApprovalDashboard() {
       toUnix = passingToDate + 86399;
     }
     const filters = {
-      // "email": loggedInUser?.decodedTokenInfo?.email,
-      "mailId": "hemichand.y@hng.co.in",
+      "email": loggedInUser?.decodedTokenInfo?.email,
+      // "mailId": "hemichand.y@hng.co.in",
       "status": "Pending",
       // "from": dateFilters?.from,
       // "to": dateFilters?.to,
