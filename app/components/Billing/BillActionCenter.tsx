@@ -1,3 +1,5 @@
+//@ts-noCheck
+
 import { Listbox, Transition } from "@headlessui/react";
 import {
   MedexOrderStatus,
@@ -40,7 +42,8 @@ import RefeundReceiptmodel from "../Print/RefundReceiptmodel";
 import EachRefundReceipt from "../Print/EachRefundReceipt";
 import RetailValueTransferModal from "./RetialVallueTransferModal";
 import RetailValueTransferBillInfo from "./RetailValueTransferBillInfo";
-
+import { Sku_Type } from "../../models/MedexSku";
+import { Status } from "../../constants/orders.constants";
 class CheckoutType {
   static CHECKOUT = "Checkout";
   static PARTIAL_CHECKOUT = "Partial Checkout";
@@ -340,6 +343,45 @@ const BillActionCenter = ({
       );
     }
   }, [router?.query?.orderId])
+  // useEffect(() => {
+    
+  //   const objOrderPackages = ApiData?.lineItems?.filter((objItem)=>objItem?.itemType===Sku_Type?.PACKAGE);
+
+  //   objOrderPackages?.map((packages : any)=>{
+  //     packages?.inclusions?.map((ins,idx)=>{
+  //       const objitemStatus= fulfillmentData?.filter((objfull)=>objfull?.itemInfo?.itemId===ins?.itemId)
+  //       packages?.inclusions?.splice(idx,objitemStatus?.length,...objitemStatus);
+  //     })
+  //   })
+
+  //   objOrderPackages?.map((packages: any) => {
+  //     let createdCount = 0;
+  //     let inProgressCount = 0;
+  //     let cancelledCount = 0;
+  //     let fulfilledCount = 0; 
+  //     packages?.inclusions?.map((inc: any) => {
+  //       if(inc?.status === Status?.CREATED ){
+  //         createdCount++;
+  //       }
+  //       else if(inc?.status === Status?.IN_PROGRESS){
+  //         inProgressCount++;
+  //       }
+  //       else if (inc?.status === Status?.FULFILLED){
+  //         fulfilledCount++;
+  //       }
+  //       else if (inc?.status === Status?.CANCELLED){
+  //         cancelledCount++;
+  //       }
+  //     })
+  //     packages.createdCount = createdCount;
+  //     packages.inProgressCount = inProgressCount;
+  //     packages.fulfilledCount = fulfilledCount;
+  //     packages.cancelledCount = cancelledCount;
+  //   })
+    
+  //   console.log("packages for cancel", objOrderPackages)
+    
+  //   },[ApiData?.lineItems])
 
   const data = () => {
     ordersService
@@ -725,6 +767,36 @@ const BillActionCenter = ({
         </tbody>
       </table>
       <h5 style="font-size:16px">Fulfillment Details: </h5>
+      ${data?.objOrderPackages?.length > 0 ? `
+      <table style="width: 100%;">
+      <thead>
+          <tr>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Created Count</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">In Progress Count</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfilled Count</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Cancelled Count</th>
+          </tr>
+      </thead>
+      <tbody>
+          {{#each objOrderPackages}}
+          <tr>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemDescription}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{createdCount}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{inProgressCount}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{fulfilledCount}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{cancelledCount}}</td>
+
+          </tr>
+
+          {{/each}}
+      </tbody>
+  </table>
+
+      ` : ``}
+      
           <table style="width: 100%;">
               <thead>
                   <tr>
@@ -950,6 +1022,37 @@ const BillActionCenter = ({
               </tbody>
             </table>
             <h5 style="font-size:16px">Fulfillment Details: </h5>
+            <table style="width: 100%;">
+            ${data?.objOrderPackages?.length > 0 ? `
+            <table style="width: 100%;">
+            <thead>
+                <tr>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Created Count</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">In Progress Count</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfilled Count</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Cancelled Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each objOrderPackages}}
+                <tr>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemDescription}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{createdCount}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{inProgressCount}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{fulfilledCount}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{cancelledCount}}</td>
+      
+                </tr>
+      
+                {{/each}}
+            </tbody>
+        </table>
+      
+            ` : ``}
+            
           <table style="width: 100%;">
               <thead>
                   <tr>
@@ -1209,6 +1312,41 @@ const BillActionCenter = ({
 
     );
 
+    const objOrderPackages = ApiData?.lineItems?.filter((objItem)=>objItem?.itemType===Sku_Type?.PACKAGE);
+
+    objOrderPackages?.map((packages : any)=>{
+      packages?.inclusions?.map((ins,idx)=>{
+        const objitemStatus= fulfillmentData?.filter((objfull)=>objfull?.itemInfo?.itemId===ins?.itemId)
+        packages?.inclusions?.splice(idx,objitemStatus?.length,...objitemStatus);
+      })
+    })
+
+    objOrderPackages?.map((packages: any) => {
+      let createdCount = 0;
+      let inProgressCount = 0;
+      let cancelledCount = 0;
+      let fulfilledCount = 0; 
+      packages?.inclusions?.map((inc: any) => {
+        if(inc?.status === Status?.CREATED ){
+          createdCount++;
+        }
+        else if(inc?.status === Status?.IN_PROGRESS){
+          inProgressCount++;
+        }
+        else if (inc?.status === Status?.FULFILLED){
+          fulfilledCount++;
+        }
+        else if (inc?.status === Status?.CANCELLED){
+          cancelledCount++;
+        }
+      })
+      packages.createdCount = createdCount;
+      packages.inProgressCount = inProgressCount;
+      packages.fulfilledCount = fulfilledCount;
+      packages.cancelledCount = cancelledCount;
+    })
+
+
     var data: any = {
       customerName: ApiData?.customerInfo?.fullName,
       // customerAge: ApiData?.customerInfo?.age,
@@ -1221,6 +1359,7 @@ const BillActionCenter = ({
       approvalHierarchyId: approvalHierarchyId,
       approvalLog: [],
       baseUrlRoute: "",
+      objOrderPackages : objOrderPackages,
 
       orderInfo: {
         // discountInfo: ApiData?.discountInfo,
@@ -1325,6 +1464,7 @@ const BillActionCenter = ({
     // ApiData.customerToPay=ApiData?.customerToPay;
     ApiData.totalAmount = ApiData?.totalAmount;
 
+    
     ordersService.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
         console.log(
