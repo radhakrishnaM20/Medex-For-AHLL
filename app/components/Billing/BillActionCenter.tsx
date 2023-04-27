@@ -165,23 +165,32 @@ const BillActionCenter = ({
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
 
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
 
   useEffect(() => {
     data();
     creditNoteData();
     getCancellationDateFun();
-  }, [router?.query?.orderId, ApiData?.orderId]);
+  }, [router?.query?.orderId, ApiData?.orderId,getScopes?.length]);
 
   const getCancellationDateFun = async () => {
-    const getCancellationDate: any =
-      await iamService.getPreferenceByPreferenceType(
-        PREFERENCE_TYPES?.ORDER_CANCEL_ALLOWED_DAYS
+
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ORDER_CANCEL_ALLOWED_DAYS);
+     
+      console.log(scopesFromPreference, "app scopes from preference");
+      
+      setCancellationDays(scopesFromPreference?.[0]?.preferenceInfo?.numberOfDays);
+      console.log(
+        scopesFromPreference?.[0]?.preferenceInfo?.numberOfDays,
+        "getCancellationDate card info for consultation"
       );
-    setCancellationDays(getCancellationDate?.preferenceInfo?.numberOfDays);
-    console.log(
-      getCancellationDate?.preferenceInfo?.numberOfDays,
-      "getCancellationDate card info for consultation"
-    );
+    }
+  
   };
 
 
@@ -207,12 +216,16 @@ const BillActionCenter = ({
     // setPrintInvoice(false);
   };
 
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+
   const getPreferenceInfo = async () => {
-    const emailsPref = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES
-    );
-    console.log("email confg", emailsPref);
-    return emailsPref;
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES);
+      console.log(scopesFromPreference, "app scopes from preference");
+        return scopesFromPreference?.[0];
+    }
   };
 
   const ReviewButtonHandler = async () => {
@@ -861,8 +874,7 @@ const BillActionCenter = ({
     // var retailSource = "";
     // var corporateSource = ""; 
 
-    // await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.RETAIL_APPROVAL_TEMPLATE).then((res: any) => retailSource = res?.preferenceInfo?.template)
-    // await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.CORPORATE_APPROVAL_TEMPLATE).then((res: any) => corporateSource = res?.preferenceInfo?.template)
+    
 
     var corporateSource = ` <!DOCTYPE html>
         <html>
@@ -1528,12 +1540,14 @@ const BillActionCenter = ({
     if (e.title === CheckoutType?.EMI_APPROVAL) {
       setOpenEmiDialog(true);
     }
+    let checkOut=false;
     if (e.title === CheckoutType?.CHECKOUT) {
-      if (
-        await iamService.getPreferenceByPreferenceType(
-          PREFERENCE_TYPES?.MEDEX_CHECKOUT
-        )
-      ) {
+      if (getScopes?.length > 0) {
+        const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.MEDEX_CHECKOUT);
+        if(scopesFromPreference?.[0])
+           checkOut=true;
+      }
+      if (checkOut) {
         if (apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && apiSchemaData?.status === MedexOrderStatus?.OPEN) {
           apiSchemaData.lineItems = tableItemData
           console.log(apiSchemaData, 'api data on corporate save')
@@ -1825,7 +1839,7 @@ const BillActionCenter = ({
 
           // var source = "";
 
-          // await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.EMI_APPROVAL_TEMPLATE).then((res:any) => source = res?.preferenceInfo?.template )
+          
 
           var data: any = {
             customerName: ApiData?.customerInfo?.fullName,
@@ -2356,7 +2370,7 @@ const BillActionCenter = ({
 
       // let valueTransferSource = "";
 
-      // await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.VALUE_TRANSFER_TEMPLATE).then((res) => valueTransferSource = res?.preferenceInfo?.template )
+      
 
       console.log(
         process.env.NEXT_PUBLIC_AUTH0_ORIGIN,
@@ -2891,7 +2905,7 @@ const BillActionCenter = ({
     }
 
     
-    const tempApiData={...apiSchemaData}
+    const tempApiData:any={...apiSchemaData}
     tempApiData.lineItems=tableItemData
     tempApiData.status=MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
     console.log(tempApiData,'api data passing to value transfer')
@@ -3189,10 +3203,11 @@ const BillActionCenter = ({
     console.log(data, "data passing to email in else");
     console.log(tempApiData, "temp api data in value transfer");
     console.log(ApiData, "api data for value transfer");
+   
     if (tempApiData?.lineItems?.length > 0) {
       console.log(tempApiData?.lineItems?.length, "valuetransferdata");
       tableItemData?.map((lineItemsData: any, idx: any) => {
-        if(lineItemsData.valueTransfer){
+        if(lineItemsData.valueTransfer==ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED){
           lineItemsData.customerToPay =lineItemsData?.totalAfterDiscount
   
           // console.log(lineItemsData, "line items data for order item");
@@ -3270,6 +3285,9 @@ const BillActionCenter = ({
         },
       ],
     };
+
+    tempApiData.valueTransferInfo.customerToPay=data.orderInfo.customerToPay
+    tempApiData.valueTransferInfo.refundAmount=data?.orderInfo?.refundAmount
 
     await ordersService
     .approvalEmailTriggering(emailBody.emails)

@@ -36,6 +36,11 @@ const PatientDeposit = ({ medexUser }: any) => {
     (state: any) => state.loggedInUserInfo
   );
 
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
   console.log(loggedInUser, "loggedInUserloggedInUser11111")
 
   const amountValidationHandler = async (e: any) => {
@@ -43,14 +48,14 @@ const PatientDeposit = ({ medexUser }: any) => {
     let isValid = regex.test(e.target.value);
     if (isValid) {
       if (e.target.value != "") {
-        if (Number(e.target.value) <= (depositLimit?Number(depositLimit):0)) {
+        if (Number(e.target.value) <= (depositLimit ? Number(depositLimit) : 0)) {
           setPatientDepositTransferAmount(e.target.value);
-        }else{
+        } else {
           setShowAlert(true);
-          setAlertMessage(`Deposit Amount should not be greater then ${depositLimit?depositLimit:0}`);
+          setAlertMessage(`Deposit Amount should not be greater then ${depositLimit ? depositLimit : 0}`);
         }
       }
-      else{
+      else {
         setPatientDepositTransferAmount(e.target.value);
       }
     }
@@ -67,11 +72,15 @@ const PatientDeposit = ({ medexUser }: any) => {
       setPatientAppUserId(medexUser?.appUserId);
       setPatientDepositData(patientDeposit);
     }
-    const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES?.DEPOSIT_LIMIT
-    );
-    console.log(getScopes?.preferenceInfo?.limit,"getScopes?.preferenceInfo.DEPOSIT_LIMIT") ;
-    setDepositLimit(()=>getScopes?.preferenceInfo?.limit);
+    
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.DEPOSIT_LIMIT);
+
+      console.log(scopesFromPreference, "app scopes from preference");
+      console.log(scopesFromPreference?.[0]?.preferenceInfo?.limit, "getScopes?.preferenceInfo.DEPOSIT_LIMIT");
+      setDepositLimit(() => scopesFromPreference?.[0]?.preferenceInfo?.limit);
+    }
+
   };
   //===============getting patient deposit data and patient Data  Handler Fucntion Ends ==================//
 
@@ -214,54 +223,54 @@ const PatientDeposit = ({ medexUser }: any) => {
           {patientDepositData?.data?.singlePatientDepositData !== null ? (
             <div className="flex w-full justify-between">
 
-            <div className="flex">
-
-              <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-80 mr-3 ml-2">
-                <div className="grid grid-cols-1 my-2">
-                  <div className="flex  ">
-                    <div className="flex mx-1">
-                      <p className="mr-1 self-center">
-                        Patient Deposit Balance :
-                      </p>
-                      <p className="self-center font-bold">
-                        {patientDepositData?.data?.singlePatientDepositData
-                          ?.totalBalance / 100}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </section>
-
               <div className="flex">
-                <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-[25rem] flex">
-                  <div className="grid grid-cols-1 ">
-                    <div className="flex ">
-                      <input
-                        type="number"
-                        name="amount"
-                        value={patientDepositTransferAmount}
-                        id="amount"
-                        min="0"
-                        max={depositLimit}
-                        maxLength={8}
-                        onChange={(e) => amountValidationHandler(e)}
-                        className="shadow-sm mr-3 focus:ring-indigo-500 focus:border-indigo-500 block w-[14rem] sm:text-sm border-gray-300 rounded-md"
-                        placeholder="Amount"
-                      />
+
+                <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-80 mr-3 ml-2">
+                  <div className="grid grid-cols-1 my-2">
+                    <div className="flex  ">
+                      <div className="flex mx-1">
+                        <p className="mr-2 self-center">
+                          Patient Deposit Balance :
+                        </p>
+                        <p className="self-center font-bold">
+                          {patientDepositData?.data?.singlePatientDepositData
+                            ?.totalBalance / 100}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center">
-                    <button
-                      onClick={patientDepositRechargehandler}
-                      type="button"
-                      className="ml-2 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                    >
-                      Add Money
-                    </button>
                   </div>
                 </section>
+
+                <div className="flex">
+                  <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-[25rem] flex">
+                    <div className="grid grid-cols-1 ">
+                      <div className="flex ">
+                        <input
+                          type="number"
+                          name="amount"
+                          value={patientDepositTransferAmount}
+                          id="amount"
+                          min="0"
+                          max={depositLimit}
+                          maxLength={8}
+                          onChange={(e) => amountValidationHandler(e)}
+                          className="shadow-sm mr-3 focus:ring-indigo-500 focus:border-indigo-500 block w-[14rem] sm:text-sm border-gray-300 rounded-md"
+                          placeholder="Amount"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex items-center">
+                      <button
+                        onClick={patientDepositRechargehandler}
+                        type="button"
+                        className="ml-2 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                      >
+                        Add Money
+                      </button>
+                    </div>
+                  </section>
+                </div>
               </div>
-            </div>
             </div>
           ) : (
             <div className=" mt-2  ml-4 pl-2">
@@ -278,7 +287,7 @@ const PatientDeposit = ({ medexUser }: any) => {
         </div>
 
 
-        
+
 
         <Transition.Root show={open} as={Fragment}>
           <Dialog as="div" className="relative z-10" onClose={setOpen}>

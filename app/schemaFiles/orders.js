@@ -100,6 +100,10 @@ export const ordersSchema = {
       ifsc: "",
       supportingDocuments: [],
     }, 
+    sourceOfAwareness: {
+      awarenessSourceName: "",
+      awarenessSourceId: ""
+    },
     upiDetails: {
       upiId: "",
     },

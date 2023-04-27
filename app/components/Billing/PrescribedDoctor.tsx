@@ -17,6 +17,11 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   const [filteredData, setFilteredData] = useState([]);
   const [searchedValue, setSearchedValue] = useState("");
   const [data, setData] = useState([]);
+  const [awarenessOptionsData, setAwarenessOptionsData] = useState([]);
+  const [awarenessDataValue, setAwarenessDataValue] = useState({
+    awarenessSourceId:"",
+    awarenessSourceName:""
+  });
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo)
@@ -30,6 +35,8 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
 
   useEffect(() => {
     getDoctors();
+    awarenessFun ();
+
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
  
@@ -59,13 +66,41 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     setFilteredData([]);
   };
 
+  const awarenessFun = () => {
+    let arrData = ['Newspaper', 'Internet/Emails', 'Social Media', 'None of these'];
+     setAwarenessOptionsData(arrData);
+  }
+
+  const sourceOfAwareness = (e: any) => {
+    const optionsData = optionHandler(e);
+    console.log(optionsData, "source of awareness");
+
+    let tempAwarenessDetails={
+      awarenessSourceId:optionsData[1],
+      awarenessSourceName:optionsData[0]
+    }
+
+    awarenessDataValue.awarenessSourceId = optionsData[1];
+    awarenessDataValue.awarenessSourceName = optionsData[0];
+
+    let tempApiData = {...ApiData};
+
+    tempApiData.sourceOfAwareness=tempAwarenessDetails
+
+    setApiSchemaData(tempApiData);
+    setAwarenessDataValue(awarenessDataValue);
+  };  
+        console.log(ApiData.sourceOfAwareness, "thisdata" ,awarenessDataValue,)
+  console.log(awarenessDataValue, "awarenessSource")
+  console.log(awarenessOptionsData, "awarenessOptionsData")
   console.log(ApiData,`context232`)
   return (
-    <div className="grid grid-cols-4 py-4 px-4 border-b">
-      <p className="col-span-1 text-lg pt-1">
+    <>
+    <div className="grid grid-cols-4 py-4 px-4 border-b text-center w-3/6">
+      <p className="col-span-1 text-md pt-1">
         Prescribed / Advised Doctor:
       </p>
-      <div className="col-span-3 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start">
+      <div className="col-span-3 sm:grid sm:grid-cols-4 sm:gap-4 sm:items-start font-bold">
           <div className="sm:col-span-2">
             <Combobox
                disabled={
@@ -147,6 +182,34 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
        
       </div>
     </div>
+    <div className="grid grid-cols-4 py-4 px-4 border-b text-center w-3/6">
+      <p className="col-span-1 text-md pt-1">
+      Sources of Awareness :
+      </p>
+      <div className="col-span-3 sm:grid sm:grid-cols-4 sm:gap-4 sm:items-start">
+        {console.log(awarenessOptionsData,'awarenessOptionsData')}
+          <div className="sm:col-span-2">
+            <select
+            onChange={(e) => sourceOfAwareness(e)}
+            disabled={
+              ApiData?.status === MedexOrderStatus.PENDING ||
+              ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
+              (ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.OPEN) ||
+              ApiData?.status === MedexOrderStatus.CLOSED ||
+              ApiData?.status === MedexOrderStatus.CANCELLED ||ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
+              disabled
+            }
+            className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+            >
+              <option hidden>{( awarenessDataValue?.awarenessSourceName || ApiData?.sourceOfAwareness?.awarenessSourceName)||'Select'}</option>
+              {awarenessOptionsData.map(awarenessOptionsData => (
+                <option className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">{awarenessOptionsData}</option>
+              ))}
+            </select>
+          </div>
+      </div>
+    </div>
+    </>
   );
 }
 
