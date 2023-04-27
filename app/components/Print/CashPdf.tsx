@@ -344,7 +344,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   return (
     <>
       <div>
-        <div className="lg:p-4 print:-p-4 bg-white">
+        <div className="p-4 bg-white">
           <div className="flex justify-between  print:-pt-[0.375rem]">
             <img
               className=" h-20 print:h-[3rem]"
