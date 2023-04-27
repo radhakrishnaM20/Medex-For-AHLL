@@ -177,7 +177,7 @@ export const SampleTransfer = () => {
   };
 
   useEffect(() => {
-    labSampleCollection();
+    // labSampleCollection();
     datePicker();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
