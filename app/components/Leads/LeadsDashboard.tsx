@@ -60,6 +60,7 @@ function LeadsDashboard(medexUid: any) {
     indexOfFirstPost,
     indexOfLastPost
   );
+
   const [statusFilter, setStatusFilter] = useState<any>(null);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -171,6 +172,7 @@ function LeadsDashboard(medexUid: any) {
     let tempData = leadList?.filter((order: any) => order.status == e.target.value)
 
     setOrderDataByFilter(tempData)
+    setLeadList(tempData)
     if (tempData) {
       setSearchResultArray(tempData)
     }
@@ -228,6 +230,9 @@ function LeadsDashboard(medexUid: any) {
     console.log(result, 'result from fuse')
 
     setOrderDataByFilter(
+      result.length ? result : null
+    );
+    setLeadList(
       result.length ? result : null
     );
   };
@@ -356,6 +361,7 @@ function LeadsDashboard(medexUid: any) {
     list();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
+  console.log(currentPostInPage,'currentPostInPage')
   return (
     <>
       <div className="overflow-hidden">
@@ -787,7 +793,7 @@ function LeadsDashboard(medexUid: any) {
                   </thead>
                   <tbody className="divide-y divide-gray-200 bg-white">
                     {
-                      orderDataByFilter?.map((res: any, index: number) => (
+                      currentPostInPage?.map((res: any, index: number) => (
                         <tr key={index}>
                           <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                             {index + (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
