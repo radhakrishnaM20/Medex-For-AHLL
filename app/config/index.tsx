@@ -176,6 +176,7 @@ class CONFIG {
     };
   }
 
+  
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
