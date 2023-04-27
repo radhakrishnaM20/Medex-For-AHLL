@@ -182,7 +182,6 @@ const BillActionCenter = ({
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ORDER_CANCEL_ALLOWED_DAYS);
      
-      console.log(scopesFromPreference, "app scopes from preference");
       
       setCancellationDays(scopesFromPreference?.[0]?.preferenceInfo?.numberOfDays);
       console.log(
