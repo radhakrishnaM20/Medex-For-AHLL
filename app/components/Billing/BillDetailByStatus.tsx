@@ -62,7 +62,7 @@ function OpenBill() {
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
   const [statusByNameEnable, setStatusByName] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
-  const [user, setUser] = useState(false);
+  const [user, setUser] = useState(true);
   const [open, setOpen] = useState(false)
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
@@ -316,7 +316,7 @@ function OpenBill() {
   };
 
   const filterByUser = (e: any) => {
-    if (e.target.checked == true) {
+    if (e.target.checked === true) {
       // var updatedList = [...user];
       console.log("e.target.value1111", e.target.checked)
       setUser(e.target.checked);
@@ -346,7 +346,7 @@ function OpenBill() {
 
       }
     } else {
-      setUser(false)
+      setUser(true)
       setOrderDataByFilter(storeAllData)
     }
     // setUser(!user);
@@ -614,7 +614,8 @@ function OpenBill() {
                 <option value={"Kondapur"} defaultChecked>Kondapur</option>
                 <option value={"Ameerpeth"} >Ameerpeth</option>
               </select> */}
-              <input className="w-50" type="checkbox" checked={user}
+              <input  class="w-6 h-6 ml-5 mt-2" type="checkbox" defaultChecked={user}
+              
                 onChange={(e) => filterByUser(e)} />
             </div>
 
