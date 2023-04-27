@@ -3,7 +3,7 @@
 //@ts-nocheck
 
 import { Fragment, useEffect, useState } from "react";
-import { useRouter } from "next/router";
+import { Router, useRouter } from "next/router";
 import { Combobox, Dialog, Transition } from "@headlessui/react";
 import { SearchIcon } from "@heroicons/react/solid";
 import { ChevronRightIcon } from "@heroicons/react/solid";

@@ -367,18 +367,19 @@ const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
                                 items?.orderInfo?.orderType ===
                                   MedexOrderType.RETAIL) ? (
                                 <div>
-                                  <button
+                                 
+                                  {items?.itemInfo?.careProviderInfo
+                                    ?.careProviderName ? (
+                                    <div>
+                                       <button
                                     onClick={(e) => {
                                       setOpenConsultation(true);
                                       setConsultationData(items);
                                     }}
                                     className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2"
                                   >
-                                    Select Doctor
+                                    Update Doctor
                                   </button>
-                                  {items?.itemInfo?.careProviderInfo
-                                    ?.careProviderName ? (
-                                    <div>
                                       Doctor{" "}
                                       <span>
                                         {
@@ -387,7 +388,15 @@ const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
                                         }
                                       </span>
                                     </div>
-                                  ) : null}
+                                  ) :  <button
+                                  onClick={(e) => {
+                                    setOpenConsultation(true);
+                                    setConsultationData(items);
+                                  }}
+                                  className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2"
+                                >
+                                  Select Doctor
+                                </button>}
                                 </div>
                               ) : (items?.itemInfo?.itemType ===
                                   Sku_Type.CONSULTATION &&

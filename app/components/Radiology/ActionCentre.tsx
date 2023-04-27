@@ -47,13 +47,14 @@ function ActionCentre({
 
   const getConsultationRateCards = async (searchText: any) => {
     console.log("searchTextsearchText", searchText);
+    let passingRateCards: any;
 
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
       console.log(scopesFromPreference, " buttonss");
 
 
-      let passingRateCards: any;
+    
       scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((id: any) => {
         passingRateCards = id?.doctorRateCardId
           ? passingRateCards?.length

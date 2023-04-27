@@ -2303,13 +2303,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const SponsorClear = () => {
     setClearSponsorDetails(true);
   }
-  const [consentTemplate, setConsentTemplate] = useState("")
+  const [consentTemplate, setConsentTemplate] = useState<string>("")
   const templateFunc = async () => {
 
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REGISTRATION_CONCENT_FORM);
-      console.log(scopesFromPreference, " buttonss");
-      setConsentTemplate(scopesFromPreference?.[0]?.preferenceInfo?.template)
+      console.log(scopesFromPreference?.[0]?.preferenceInfo?.template, " buttonss111");
+      setConsentTemplate(scopesFromPreference?.[0]?.preferenceInfo?.template ? scopesFromPreference?.[0]?.preferenceInfo?.template : "")
     }
   }
 

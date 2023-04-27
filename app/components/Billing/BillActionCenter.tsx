@@ -1,3 +1,5 @@
+//@ts-noCheck
+
 import { Listbox, Transition } from "@headlessui/react";
 import {
   MedexOrderStatus,
@@ -40,7 +42,8 @@ import RefeundReceiptmodel from "../Print/RefundReceiptmodel";
 import EachRefundReceipt from "../Print/EachRefundReceipt";
 import RetailValueTransferModal from "./RetialVallueTransferModal";
 import RetailValueTransferBillInfo from "./RetailValueTransferBillInfo";
-
+import { Sku_Type } from "../../models/MedexSku";
+import { Status } from "../../constants/orders.constants";
 class CheckoutType {
   static CHECKOUT = "Checkout";
   static PARTIAL_CHECKOUT = "Partial Checkout";
@@ -179,7 +182,6 @@ const BillActionCenter = ({
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ORDER_CANCEL_ALLOWED_DAYS);
      
-      console.log(scopesFromPreference, "app scopes from preference");
       
       setCancellationDays(scopesFromPreference?.[0]?.preferenceInfo?.numberOfDays);
       console.log(
@@ -353,6 +355,45 @@ const BillActionCenter = ({
       );
     }
   }, [router?.query?.orderId])
+  // useEffect(() => {
+    
+  //   const objOrderPackages = ApiData?.lineItems?.filter((objItem)=>objItem?.itemType===Sku_Type?.PACKAGE);
+
+  //   objOrderPackages?.map((packages : any)=>{
+  //     packages?.inclusions?.map((ins,idx)=>{
+  //       const objitemStatus= fulfillmentData?.filter((objfull)=>objfull?.itemInfo?.itemId===ins?.itemId)
+  //       packages?.inclusions?.splice(idx,objitemStatus?.length,...objitemStatus);
+  //     })
+  //   })
+
+  //   objOrderPackages?.map((packages: any) => {
+  //     let createdCount = 0;
+  //     let inProgressCount = 0;
+  //     let cancelledCount = 0;
+  //     let fulfilledCount = 0; 
+  //     packages?.inclusions?.map((inc: any) => {
+  //       if(inc?.status === Status?.CREATED ){
+  //         createdCount++;
+  //       }
+  //       else if(inc?.status === Status?.IN_PROGRESS){
+  //         inProgressCount++;
+  //       }
+  //       else if (inc?.status === Status?.FULFILLED){
+  //         fulfilledCount++;
+  //       }
+  //       else if (inc?.status === Status?.CANCELLED){
+  //         cancelledCount++;
+  //       }
+  //     })
+  //     packages.createdCount = createdCount;
+  //     packages.inProgressCount = inProgressCount;
+  //     packages.fulfilledCount = fulfilledCount;
+  //     packages.cancelledCount = cancelledCount;
+  //   })
+    
+  //   console.log("packages for cancel", objOrderPackages)
+    
+  //   },[ApiData?.lineItems])
 
   const data = () => {
     ordersService
@@ -738,6 +779,36 @@ const BillActionCenter = ({
         </tbody>
       </table>
       <h5 style="font-size:16px">Fulfillment Details: </h5>
+      ${data?.objOrderPackages?.length > 0 ? `
+      <table style="width: 100%;">
+      <thead>
+          <tr>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Created Count</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">In Progress Count</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfilled Count</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Cancelled Count</th>
+          </tr>
+      </thead>
+      <tbody>
+          {{#each objOrderPackages}}
+          <tr>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemDescription}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{createdCount}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{inProgressCount}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{fulfilledCount}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{cancelledCount}}</td>
+
+          </tr>
+
+          {{/each}}
+      </tbody>
+  </table>
+
+      ` : ``}
+      
           <table style="width: 100%;">
               <thead>
                   <tr>
@@ -962,6 +1033,37 @@ const BillActionCenter = ({
               </tbody>
             </table>
             <h5 style="font-size:16px">Fulfillment Details: </h5>
+            <table style="width: 100%;">
+            ${data?.objOrderPackages?.length > 0 ? `
+            <table style="width: 100%;">
+            <thead>
+                <tr>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Created Count</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">In Progress Count</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfilled Count</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Cancelled Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each objOrderPackages}}
+                <tr>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemDescription}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{createdCount}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{inProgressCount}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{fulfilledCount}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{cancelledCount}}</td>
+      
+                </tr>
+      
+                {{/each}}
+            </tbody>
+        </table>
+      
+            ` : ``}
+            
           <table style="width: 100%;">
               <thead>
                   <tr>
@@ -1221,6 +1323,41 @@ const BillActionCenter = ({
 
     );
 
+    const objOrderPackages = ApiData?.lineItems?.filter((objItem)=>objItem?.itemType===Sku_Type?.PACKAGE);
+
+    objOrderPackages?.map((packages : any)=>{
+      packages?.inclusions?.map((ins,idx)=>{
+        const objitemStatus= fulfillmentData?.filter((objfull)=>objfull?.itemInfo?.itemId===ins?.itemId)
+        packages?.inclusions?.splice(idx,objitemStatus?.length,...objitemStatus);
+      })
+    })
+
+    objOrderPackages?.map((packages: any) => {
+      let createdCount = 0;
+      let inProgressCount = 0;
+      let cancelledCount = 0;
+      let fulfilledCount = 0; 
+      packages?.inclusions?.map((inc: any) => {
+        if(inc?.status === Status?.CREATED ){
+          createdCount++;
+        }
+        else if(inc?.status === Status?.IN_PROGRESS){
+          inProgressCount++;
+        }
+        else if (inc?.status === Status?.FULFILLED){
+          fulfilledCount++;
+        }
+        else if (inc?.status === Status?.CANCELLED){
+          cancelledCount++;
+        }
+      })
+      packages.createdCount = createdCount;
+      packages.inProgressCount = inProgressCount;
+      packages.fulfilledCount = fulfilledCount;
+      packages.cancelledCount = cancelledCount;
+    })
+
+
     var data: any = {
       customerName: ApiData?.customerInfo?.fullName,
       // customerAge: ApiData?.customerInfo?.age,
@@ -1233,6 +1370,7 @@ const BillActionCenter = ({
       approvalHierarchyId: approvalHierarchyId,
       approvalLog: [],
       baseUrlRoute: "",
+      objOrderPackages : objOrderPackages,
 
       orderInfo: {
         // discountInfo: ApiData?.discountInfo,
@@ -1337,6 +1475,7 @@ const BillActionCenter = ({
     // ApiData.customerToPay=ApiData?.customerToPay;
     ApiData.totalAmount = ApiData?.totalAmount;
 
+    
     ordersService.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
         console.log(
@@ -1966,10 +2105,11 @@ const BillActionCenter = ({
       let employerToPay = 0;
       let totalAmount = 0;
 
-      const tempValueTransferLineItem =
-        tempApiData?.valueTransferInfo?.lineItems;
+  
+      let tempValueTransferLineItem = tableItemData?.filter((item:any)=>item.valueTransfer!==ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED)
+      tempValueTransferLineItem=tempValueTransferLineItem.concat(tempApiData?.valueTransferInfo?.lineItems);
       for (let i = 0; i < tempValueTransferLineItem?.length; i++) {
-        employerToPay =
+        employerToPay =employerToPay+
           (tempValueTransferLineItem[i]?.netValue *
             tempValueTransferLineItem[i]?.sponsorshipInfo?.sponsorship) /
           100;
@@ -1977,19 +2117,10 @@ const BillActionCenter = ({
       }
       console.log(employerToPay, "employer to pay in value transfer");
 
-      // tempApiData.totalAmount = totalAmount;
-      // tempApiData.totalAfterDiscount = totalAmount;
-      // tempApiData.employerToPay = employerToPay;
-      // (tempApiData.openInfo.openedAt = openDate),
-      //   (tempApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
       tempApiData.status = MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING;
       tempApiData.lineItems = tableItemData;
 
-      // tempApiData.customerToPay =
-      //   Math.round(tempApiData?.totalAmount) -
-      //   Math.round(tempApiData?.employerToPay);
-      // apiSchemaData.employerToPay = employerToPay;
-      //   setApiSchemaData(tempApiData);
+
       console.log(tempApiData, "passing data in condition 1");
       let approvalHierarchyId: any = "";
       let approvalLogList: any;
@@ -2050,7 +2181,7 @@ const BillActionCenter = ({
 
           lineItems: [],
 
-          totalAmount: ApiData?.totalAmount,
+          totalAmount: totalAmount,
           amountSponsored: employerToPay,
         },
       };
@@ -2228,14 +2359,6 @@ const BillActionCenter = ({
        
       </html>`;
 
-      // let valueTransferSource = "";
-
-      
-
-      console.log(
-        process.env.NEXT_PUBLIC_AUTH0_ORIGIN,
-        "process.env.NEXT_PUBLIC_AUTH0_ORIGIN "
-      );
       if (
         process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" ||
         process.env.NEXT_PUBLIC_AUTH0_ORIGIN ===
@@ -2249,11 +2372,11 @@ const BillActionCenter = ({
         data.baseUrlRoute = "approvalEmailDemo.html";
       }
 
-      console.log(data, "data passing to value transfer");
       if (tempApiData?.lineItems?.length > 0) {
         console.log(tempApiData?.lineItems?.length, "valuetransferdata");
         tableItemData?.map((lineItemsData: any, idx: any) => {
-          lineItemsData.customerToPay =
+          if(lineItemsData.valueTransfer===ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED){
+            lineItemsData.customerToPay =
             lineItemsData?.netValue -
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo?.sponsorship) /
@@ -2264,6 +2387,7 @@ const BillActionCenter = ({
             100;
           lineItemsData.index = idx + 1;
           data?.orderInfo?.lineItems.push(lineItemsData);
+          }
         });
         tempApiData?.valueTransferInfo?.lineItems?.map((lineItemsData: any, idx: any) => {
           lineItemsData.customerToPay =
@@ -2276,7 +2400,6 @@ const BillActionCenter = ({
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo?.sponsorship) /
             100;
-          data.orderInfo.totalAmount = lineItemsData?.netValue;
           lineItemsData.sponsorshipAmount =
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo?.sponsorship) /
@@ -2285,6 +2408,8 @@ const BillActionCenter = ({
           data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
         });
       }
+      tempApiData.valueTransferInfo.employerToPay=employerToPay
+      tempApiData.valueTransferInfo.totalAmount=totalAmount
       console.log(tempApiData, data, "temp api data in value transfer");
 
       if (approvalLogList.length > 0) {
@@ -2343,29 +2468,26 @@ const BillActionCenter = ({
       //   Math.round(tempApiData?.employerToPay);
 
       let employerToPay = 0;
-      let totalAmount = 0;
+      let newOrderTotalAmount = 0;
 
-      const tempValueTransferLineItem =
-        tempApiData?.valueTransferInfo?.lineItems;
+    
+      let tempValueTransferLineItem = tableItemData?.filter((item:any)=>item.valueTransfer!==ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED)
+      console.log('tempValueTransferLineItem not matched',tempValueTransferLineItem)
+      tempValueTransferLineItem=tempValueTransferLineItem.concat(tempApiData?.valueTransferInfo?.lineItems);
+      console.log(tempValueTransferLineItem?.length,'tempValueTransferLineItem after concat',tempValueTransferLineItem)
       for (let i = 0; i < tempValueTransferLineItem?.length; i++) {
         console.log(
           tempValueTransferLineItem[i],
           "tempValueTransferLineItem[i]"
         );
-        employerToPay =
+        employerToPay =employerToPay+
           (tempValueTransferLineItem[i]?.netValue *
             tempValueTransferLineItem[i]?.sponsorshipInfo?.sponsorship) /
           100;
-        totalAmount = totalAmount + tempValueTransferLineItem[i]?.netValue;
+          newOrderTotalAmount = newOrderTotalAmount + tempValueTransferLineItem[i]?.netValue;
       }
-      console.log(employerToPay, "employer to pay in value transfer 2");
 
-      // tempApiData.totalAmount = totalAmount;
-      // tempApiData.totalAfterDiscount = totalAmount;
-      // tempApiData.employerToPay = employerToPay;
-      //setApiSchemaData(tempApiData);
-      console.log(tempApiData, "passing data in condition 2");
-      // apiSchemaData.employerToPay = employerToPay;
+
 
       let approvalHierarchyId: any = "";
       let approvalLogList: any;
@@ -2399,7 +2521,7 @@ const BillActionCenter = ({
         });
 
       await ordersService.createApprovallog(approvalLogBody).then((res) => {
-        // console.log(res,approvalLogBody, "approval log creation emi")
+
         approvalHierarchyId = res?.data?.approvalHierarchyLog;
       });
 
@@ -2429,7 +2551,7 @@ const BillActionCenter = ({
 
           lineItems: [],
 
-          totalAmount: ApiData?.totalAmount,
+          totalAmount: newOrderTotalAmount,
           afterDiscountAmount: ApiData?.totalAfterDiscount,
           amountSponsored: employerToPay,
           amountPaid: ApiData?.totalPaidAmount,
@@ -2655,13 +2777,11 @@ const BillActionCenter = ({
        
       </html>`;
 
-      console.log(data, "data passing to email in else");
-      console.log(tempApiData, "temp api data in value transfer");
-      console.log(ApiData, "api data for value transfer");
       if (tempApiData?.lineItems?.length > 0) {
         console.log(tempApiData?.lineItems?.length, "valuetransferdata");
         tableItemData?.map((lineItemsData: any, idx: any) => {
-          lineItemsData.customerToPay =
+          if(lineItemsData.valueTransfer===ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED){
+            lineItemsData.customerToPay =
             lineItemsData?.netValue -
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo?.sponsorship) /
@@ -2670,9 +2790,9 @@ const BillActionCenter = ({
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo?.sponsorship) /
             100;
-          // console.log(lineItemsData, "line items data for order item");
-          lineItemsData.index = idx + 1
+          lineItemsData.index = idx + 1;
           data?.orderInfo?.lineItems.push(lineItemsData);
+          }
         });
         tempApiData?.valueTransferInfo?.lineItems?.map((lineItemsData: any, idx: any) => {
           lineItemsData.customerToPay =
@@ -2685,15 +2805,13 @@ const BillActionCenter = ({
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo?.sponsorship) /
             100;
-          data.orderInfo.totalAmount = lineItemsData?.netValue;
-          lineItemsData.sponsorshipAmount =
-            (lineItemsData?.netValue *
-              lineItemsData?.sponsorshipInfo?.sponsorship) /
-            100;
           lineItemsData.index = idx + 1
           data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
         });
       }
+      tempApiData.valueTransferInfo.employerToPay=employerToPay
+      tempApiData.valueTransferInfo.totalAmount=newOrderTotalAmount
+      tempApiData.valueTransferInfo.refundAmount=0
       console.log(tempApiData, "temp api data for value transfer");
 
       if (approvalLogList.length > 0) {
@@ -3067,6 +3185,7 @@ const BillActionCenter = ({
     if (tempApiData?.lineItems?.length > 0) {
       console.log(tempApiData?.lineItems?.length, "valuetransferdata");
       tableItemData?.map((lineItemsData: any, idx: any) => {
+
         if(lineItemsData.valueTransfer==ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED){
           lineItemsData.customerToPay =lineItemsData?.totalAfterDiscount
   

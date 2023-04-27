@@ -343,24 +343,23 @@ const CreditNotePdf = ({
 
   return (
     <>
-      <div id="data" className="bg-white  ">
-        <div className="p-4">
-          <div className="flex justify-between">
+      <div id="data">
+        <div className="lg:p-4 bg-white lg:p-4 bg-white print:-p-[0.25rem]">
+          <div className="flex justify-between flex justify-between print:-pt-[0.375rem]">
             <img
-              className="h-24 lg:-ml-16"
+              className="h-20 print:h-[3rem]"
               src={headerPref?.preferenceInfo?.leftHeaderLogo}
             />
             <img
-              className="w-64 h-24 lg:-mr-10"
+              className="w-64 h-20 print:h-[3rem] print:w-[12rem]"
               src={headerPref?.preferenceInfo?.rightHeaderLogo}
             />
           </div>
           <div className="border border-gray-900"></div>
           <div className="flex flex-col">
-            <div className="flex-col">
-              <div className="  h-4 w-4  scale-50">
+            <div className="flex-col print:w-[0.125rem] print:h-[0.125rem]">
+              <div className="  h-2 w-2  scale-50  print:-translate-x-4">
                 <Barcode
-                  options={"height:30px"}
                   value={creditNote?.customerInfo?.appUserDisplayId}
                 />
               </div>
@@ -368,26 +367,26 @@ const CreditNotePdf = ({
             {ordersData?.isComingFromValueTransfer ? (
             ordersData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
               <div className="text-center ml-8">
-                <div className="font-black text-2xl pt-8 font-serif">
+                <div className="font-black lg:text-xl print:text-[0.875rem] pt-8 font-serif">
                   Credit Note from Value Transfer
                 </div>
               </div>
             ) : (
               <div className="text-center ml-8">
-                <div className="font-black text-2xl pt-8 font-serif">
+                <div className="font-black lg:text-xl print:text-[0.875rem] pt-8 font-serif">
                   Refund Note From Value Transfer
                 </div>
               </div>
             )  ): (
             ordersData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
               <div className="text-center ml-8">
-                <div className="font-black text-2xl pt-8 font-serif">
+                <div className="font-black lg:text-xl print:text-[0.875rem] pt-8 font-serif">
                   Credit Note
                 </div>
               </div>
             ) : (
               <div className="text-center ml-8">
-                <div className="font-black text-2xl pt-8 font-serif">
+                <div className="font-black lg:text-xl print:text-[0.875rem] pt-8 font-serif">
                   Refund Note
                 </div>
               </div>
@@ -398,32 +397,32 @@ const CreditNotePdf = ({
             <div className="flex justify-between">
               <div className="flex gap-2">
                 <div className="">
-                  <div className="font-semibold text-xs font-serif">Name</div>
-                  <div className="font-serif font-semibold text-xs">
+                  <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">Name</div>
+                  <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                     Age/Gender
                   </div>
-                  <div className="font-serif font-semibold text-xs">
+                  <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                     Contact No.
                   </div>
-                  <div className="font-serif font-semibold text-xs">
+                  <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                     Address
                   </div>
-                  <div className="font-serif font-semibold text-xs">UHID</div>
+                  <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">UHID</div>
                 </div>
                 <div>
-                  <div className="font-serif text-xs">:</div>
-                  <div className="font-serif text-xs">:</div>
-                  <div className="font-serif text-xs">:</div>
-                  <div className="font-serif text-xs">:</div>
-                  <div className="font-serif text-xs">:</div>
+                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
+                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
+                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
+                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
+                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
                 </div>
                 <div>
-                  <div className="text-xs capitalize font-serif">
+                  <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                     {ordersData?.customerInfo?.fullName
                       ? ordersData?.customerInfo?.fullName
                       : "--"}
                   </div>
-                  <div className="text-xs font-serif">
+                  <div className="lg:text-xs print:text-[.65rem] font-serif">
                     {getAgeFromEpoch(
                       dateNew(ordersData?.customerInfo?.dobInEpoch)
                     )
@@ -436,18 +435,18 @@ const CreditNotePdf = ({
                       ? ordersData?.customerInfo?.gender
                       : "--"}{" "}
                   </div>
-                  <div className="text-xs font-serif">
+                  <div className="lg:text-xs print:text-[.65rem] font-serif">
                     {ordersData?.customerInfo?.phone
                       ? ordersData?.customerInfo?.phone
                       : "--"}
                   </div>
-                  <div className="text-xs font-serif">
+                  <div className="lg:text-xs print:text-[.65rem] font-serif">
                     {" "}
                     {ordersData?.customerInfo?.address
                       ? ordersData?.customerInfo?.address
                       : "--"}
                   </div>
-                  <div className="text-xs font-serif">
+                  <div className="lg:text-xs print:text-[.65rem] font-serif">
                     {ordersData?.customerInfo?.appUserDisplayId
                       ? ordersData?.customerInfo?.appUserDisplayId
                       : "--"}
@@ -456,40 +455,40 @@ const CreditNotePdf = ({
               </div>
               <div className="flex gap-2">
                 <div>
-                  <div className="font-semibold text-xs font-serif">
+                  <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                     Bill No.
                   </div>
-                  <div className="font-semibold text-xs font-serif">
+                  <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                     Created Date
                   </div>
-                  <div className="font-semibold text-xs font-serif">
+                  <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                     Referred by
                   </div>
-                  <div className="font-semibold text-xs font-serif">Center</div>
+                  <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">Center</div>
                   {ordersData?.orderType ===
                   MedexOrderType.CORPORATE_AGREEMENT ? (
-                    <div className="font-semibold text-xs font-serif">
+                    <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                       Emp No/Auth Code
                     </div>
                   ) : null}
                 </div>
                 <div>
-                  <div className="font-serif text-xs">:</div>
-                  <div className="font-serif text-xs">:</div>
-                  <div className="font-serif text-xs">:</div>
-                  <div className="font-serif text-xs">:</div>
+                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
+                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
+                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
+                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
                   {ordersData?.orderType ===
                   MedexOrderType.CORPORATE_AGREEMENT ? (
-                    <div className="font-serif text-xs">:</div>
+                    <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
                   ) : null}
                 </div>
                 <div>
-                  <div className="text-xs font-serif">
+                  <div className="lg:text-xs print:text-[.65rem] font-serif">
                     {creditNote?.creditNoteDisplayId
                       ? creditNote?.creditNoteDisplayId
                       : "--"}
                   </div>
-                  <div className="text-xs font-serif">
+                  <div className="lg:text-xs print:text-[.65rem] font-serif">
                     {/* {dateNew(creditNote?.createdAt)
                     ? moment
                         .unix(creditNote?.createdAt)
@@ -497,20 +496,20 @@ const CreditNotePdf = ({
                     : "--"} */}
                     {moment(creditNote?.createdAt).format("lll")}
                   </div>
-                  <div className="text-xs font-serif">
+                  <div className="lg:text-xs print:text-[.65rem] font-serif">
                     {" "}
                     {ordersData?.referralInfo?.referralType == "Doctor"
                       ? ordersData?.referralInfo?.referralName || "--"
                       : "Self"}
                   </div>
-                  <div className="text-xs font-serif">
+                  <div className="lg:text-xs print:text-[.65rem] font-serif">
                     {ordersData?.facilityInfo?.facilityName
                       ? ordersData?.facilityInfo?.facilityName
                       : "--"}
                   </div>
                   {ordersData?.orderType ===
                   MedexOrderType.CORPORATE_AGREEMENT ? (
-                    <div className="text-xs font-serif">
+                    <div className="lg:text-xs print:text-[.65rem] font-serif">
                       {ordersData?.employerInfo?.employeeId
                         ? ordersData?.employerInfo?.employeeId
                         : "--"}
@@ -523,24 +522,24 @@ const CreditNotePdf = ({
               <table className="w-full mt-2">
                 <thead className=" border-t-2 border-b-2 border-gray-800">
                   <tr>
-                    <th className="text-left font-semibold text-xs font-serif">
+                    <th className="text-left font-semibold lg:text-xs print:text-[.65rem] font-serif">
                       #
                     </th>
-                    <th className=" text-left break-words font-semibold text-xs font-serif">
+                    <th className=" text-left break-words font-semibold lg:text-xs print:text-[.65rem] font-serif">
                       Total Item Details
                     </th>
-                    <th className="text-right font-semibold text-xs font-serif">
+                    <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
                       Unit Price
                     </th>
-                    <th className="text-right font-semibold text-xs font-serif">
+                    <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
                       Qty
                     </th>
-                    <th className="text-right font-semibold text-xs font-serif">
+                    <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
                       Price
                     </th>
                     {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                      <th className="pl-2 text-right font-semibold text-xs font-serif">
+                      <th className="pl-2 text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
                         Discount Amt
                       </th>
                     )}
@@ -548,15 +547,15 @@ const CreditNotePdf = ({
                     MedexOrderType.CORPORATE_AGREEMENT ? (
                       <th
                         scope="col"
-                        className="pl-2 text-right font-semibold text-xs font-serif"
+                        className="pl-2 text-right font-semibold lg:text-xs print:text-[.65rem] font-serif"
                       >
                         Sponsored Amt (%)
                       </th>
                     ) : null}
-                    <th className="text-right font-semibold text-xs font-serif">
+                    <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
                       Tax Amt
                     </th>
-                    <th className="text-right font-semibold text-xs font-serif">
+                    <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
                       Net Value
                     </th>
                   </tr>
@@ -567,36 +566,31 @@ const CreditNotePdf = ({
 
                     <tr key={index}>
                       <td
-                        //  className={
-                        //   router.query.authToken
-                        //     ? classNameForPrint
-                        //     : classNameForDownload
-                        // }
-                        className="text-left font-serif  text-xs"
+                        className="text-left font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]"
                       >
                         {index + 1}
                       </td>
-                      <td className="text-left w-40 break-words pt-2 font-serif  text-xs">
+                      <td className="text-left w-40 break-words lg:pt-2 print:pt-1 font-serif  lg:text-xs print:text-[.65rem]">
                         {item?.itemName
                           ? underscoreWordBreak(item?.itemName)
                           : "--"}
                       </td>
-                      <td className="text-right font-serif  text-xs">
+                      <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                         {isFloat(item?.unitPrice)
                           ? (item?.unitPrice).toFixed(2)
                           : item?.unitPrice + ".00" || "0.00"}
                       </td>
-                      <td className="text-right font-serif  text-xs">
+                      <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                         {item?.quantity ? item?.quantity : "--"}
                       </td>
-                      <td className="text-right font-serif  text-xs">
+                      <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                         {isFloat(item?.price)
                           ? (item?.price).toFixed(2)
                           : item?.price + ".00" || "0.00"}
                       </td>
                       {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                        <td className="text-right pl-2 text-xs font-serif">
+                        <td className="text-right pl-2 lg:text-xs print:text-[.65rem] lg:pt-2 print:pt-1 font-serif">
                           {isFloat(item?.price - item?.priceAfterDiscount)
                             ? (item?.price - item?.priceAfterDiscount).toFixed(
                                 2
@@ -608,19 +602,19 @@ const CreditNotePdf = ({
                       )}
                       {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <td className="text-right pl-2 text-xs font-serif">
+                        <td className="text-right pl-2 lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem] font-serif">
                           {isFloat(item?.sponsorshipAmount)
                             ? (item?.sponsorshipAmount).toFixed(2)
                             : item?.sponsorshipAmount + ".00" || "0.00"}
                           <span>({item?.sponsorshipInfo?.sponsorship}%)</span>
                         </td>
                       ) : null}
-                      <td className="text-right font-serif  text-xs">
+                      <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                         {isFloat(item?.taxAmount)
                           ? (item?.taxAmount).toFixed(2)
                           : item?.taxAmount + ".00" || "0.00"}
                       </td>
-                      <td className="text-right font-serif  text-xs">
+                      <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                         {isFloat(item?.totalAfterDiscount)
                           ? (item?.totalAfterDiscount).toFixed(2)
                           : item?.totalAfterDiscount + ".00" || "0.00"}
@@ -632,24 +626,24 @@ const CreditNotePdf = ({
               <table className="w-full mt-2">
                 <thead className=" border-t-2 border-b-2 border-gray-800">
                   <tr>
-                    <th className="text-left font-semibold text-xs font-serif">
+                    <th className="text-left font-semibold lg:text-xs print:text-[.65rem] font-serif">
                       #
                     </th>
-                    <th className="text-left font-semibold text-xs font-serif">
+                    <th className="text-left font-semibold lg:text-xs print:text-[.65rem] font-serif">
                      {ordersData?.isComingFromValueTransfer ? 'Value Transferred Items' :'Cancelled Item Details' }
                     </th>
-                    <th className="text-right font-semibold text-xs font-serif">
+                    <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
                       Unit Price
                     </th>
-                    <th className="text-right font-semibold text-xs font-serif">
+                    <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
                       Qty
                     </th>
-                    <th className="text-right font-semibold text-xs font-serif">
+                    <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
                       Price
                     </th>
                     {ordersData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                      <th className="pl-2 text-right font-semibold text-xs font-serif">
+                      <th className="pl-2 text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
                         Discount Amt
                       </th>
                     )}
@@ -657,15 +651,15 @@ const CreditNotePdf = ({
                     MedexOrderType.CORPORATE_AGREEMENT ? (
                       <th
                         scope="col"
-                        className="pl-2 text-right font-semibold text-xs font-serif"
+                        className="pl-2 text-right font-semibold lg:text-xs print:text-[.65rem] font-serif"
                       >
                         Sponsored Amt (%)
                       </th>
                     ) : null}
-                    <th className="text-right font-semibold text-xs font-serif">
+                    <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
                       Tax Amt
                     </th>
-                    <th className="text-right font-semibold text-xs font-serif">
+                    <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
                       Net Value
                     </th>
                   </tr>
@@ -675,30 +669,30 @@ const CreditNotePdf = ({
                     //item?.itemId === (selectedCreditNoteItemId ?  selectedCreditNoteItemId :localStorage?.creditNoteItemId)
 
                     <tr key={index}>
-                      <td className="text-left font-serif  text-xs">
+                      <td className="text-left font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                         {index + 1}
                       </td>
-                      <td className="text-left w-40 break-words pt-2 font-serif  text-xs">
+                      <td className="text-left w-40 break-words lg:pt-2 print:pt-1 font-serif  lg:text-xs print:text-[.65rem]">
                         {item?.itemName
                           ? underscoreWordBreak(item?.itemName)
                           : "--"}
                       </td>
-                      <td className="text-right font-serif  text-xs">
+                      <td className="text-right font-serif lg:pt-2 print:pt-1  lg:text-xs print:text-[.65rem]">
                         {isFloat(item?.unitPrice)
                           ? (item?.unitPrice).toFixed(2)
                           : item?.unitPrice + ".00" || "0.00"}
                       </td>
-                      <td className="text-right font-serif  text-xs">
+                      <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                         {item?.quantity ? item?.quantity : "--"}
                       </td>
-                      <td className="text-right font-serif  text-xs">
+                      <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                         {isFloat(item?.price)
                           ? (item?.price).toFixed(2)
                           : item?.price + ".00" || "0.00"}
                       </td>
                       {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                        <td className="text-right pl-2 text-xs font-serif">
+                        <td className="text-right pl-2 lg:text-xs print:text-[.65rem] lg:pt-2 print:pt-1 font-serif">
                           {isFloat(item?.price - item?.priceAfterDiscount)
                             ? (item?.price - item?.priceAfterDiscount).toFixed(
                                 2
@@ -710,19 +704,19 @@ const CreditNotePdf = ({
                       )}
                       {ordersData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? (
-                        <td className="text-right pl-2 text-xs font-serif">
+                        <td className="text-right pl-2 lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem] font-serif">
                           {isFloat(item?.sponsorshipAmount)
                             ? (item?.sponsorshipAmount).toFixed(2)
                             : item?.sponsorshipAmount + ".00" || "0.00"}
                           <span>({item?.sponsorshipInfo?.sponsorship}%)</span>
                         </td>
                       ) : null}
-                      <td className="text-right font-serif  text-xs">
+                      <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                         {isFloat(item?.taxAmount)
                           ? (item?.taxAmount).toFixed(2)
                           : item?.taxAmount + ".00" || "0.00"}
                       </td>
-                      <td className="text-right font-serif  text-xs">
+                      <td className="text-right font-serif lg:pt-2 print:pt-1 lg:text-xs print:text-[.65rem]">
                         {isFloat(item?.totalAfterDiscount)
                           ? (item?.totalAfterDiscount).toFixed(2)
                           : item?.totalAfterDiscount + ".00" || "0.00"}
@@ -736,34 +730,34 @@ const CreditNotePdf = ({
               <table>
                 <thead className="flex">
                   <tr>
-                    <th className="border-t-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-20 border-gray-800">
+                    <th className="border-t-2 font-semibold font-serif lg:text-xs print:text-[.65rem] border-b-2 lg:ml-3 lg:pr-20 print:ml-1 print:pr-10 border-gray-800">
                       Client Type
                     </th>
-                    <th className="border-t-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-28  border-gray-800">
+                    <th className="border-t-2 font-semibold font-serif lg:text-xs print:text-[.65rem] border-b-2 lg:ml-3 lg:pr-28 print:ml-1 print:pr-14  border-gray-800">
                       Name
                     </th>
-                    <th className=" border-t-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-10 border-gray-800">
+                    <th className=" border-t-2 font-semibold font-serif lg:text-xs print:text-[.65rem] border-b-2 lg:ml-3 lg:pr-10 print:ml-1 print:pr-5 border-gray-800">
                       Amount
                     </th>
                   </tr>
                 </thead>
                 <tbody className="flex mt-2">
                   <tr>
-                    <td className="font-serif text-xs ">
+                    <td className="font-serif lg:text-xs print:text-[.65rem] ">
                       {creditNote?.creditTo?.clientType
                         ? creditNote?.creditTo?.clientType
                         : "--"}
                     </td>
                   </tr>
                   <tr>
-                    <td className="pl-12  w-60 font-serif text-xs ">
+                    <td className="lg:pl-8 print:pl-4 break-words  lg:w-60 print:w-28 font-serif lg:text-xs print:text-[.65rem] ">
                       {creditNote?.creditTo?.name
                         ? creditNote?.creditTo?.name
                         : "--"}
                     </td>
                   </tr>
                   <tr>
-                    <td className=" text-xs font-serif ">
+                    <td className=" lg:text-xs print:pl-6 print:text-[.65rem] font-serif ">
                       {isFloat(creditNote?.totalAmount)
                         ? (creditNote?.totalAmount).toFixed(2)
                         : creditNote?.totalAmount + ".00" || "0.00"}
@@ -774,39 +768,39 @@ const CreditNotePdf = ({
               <div className="flex m-2">
                 <div className="flex">
                   <div className="ml-2">
-                    <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">
+                    <div className="lg:text-xs print:text-[.65rem] text-left font-serif font-bold  text-gray-800 font-serif">
                       Total Amount
                     </div>
-                    <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">
+                    <div className="lg:text-xs print:text-[.65rem] text-left font-serif font-bold  text-gray-800 font-serif">
                       Total After Discount
                     </div>
-                    <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">
+                    <div className="lg:text-xs print:text-[.65rem] text-left font-serif font-bold  text-gray-800 font-serif">
                       Credit Amount
                     </div>
                   </div>
                   <div className="ml-2">
-                    <div className="text-xs font-serif text-gray-800 font-serif">
+                    <div className="lg:text-xs print:text-[.65rem] font-serif text-gray-800 font-serif">
                       :
                     </div>
-                    <div className="text-xs font-serif text-gray-800 font-serif">
+                    <div className="lg:text-xs print:text-[.65rem] font-serif text-gray-800 font-serif">
                       :
                     </div>
-                    <div className="text-xs font-serif text-gray-800 font-serif">
+                    <div className="lg:text-xs print:text-[.65rem] font-serif text-gray-800 font-serif">
                       :
                     </div>
                   </div>
                   <div className="">
-                    <div className="text-xs text-right font-serif text-gray-600 ml-2">
+                    <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-2">
                       {isFloat(ordersData?.totalAmount)
                         ? (ordersData?.totalAmount).toFixed(2)
                         : ordersData?.totalAmount + ".00" || "0.00"}
                     </div>
-                    <div className="text-xs text-right font-serif text-gray-600 ml-2">
+                    <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-2">
                       {isFloat(ordersData?.totalAfterDiscount)
                         ? (ordersData?.totalAfterDiscount).toFixed(2)
                         : ordersData?.totalAfterDiscount + ".00" || "0.00"}
                     </div>
-                    <div className="text-xs text-right font-serif text-gray-600 ml-2">
+                    <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-2">
                       {isFloat(creditNote?.creditAmount)
                         ? (creditNote?.creditAmount).toFixed(2)
                         : creditNote?.creditAmount + ".00" || "0.00"}
@@ -817,19 +811,19 @@ const CreditNotePdf = ({
               </div>
             </div>
             <div className="flex justify-between mt-10">
-              <div>
-                <span className="font-semibold text-gray-black font-serif text-xs">
+              <div className="print:w-[16rem]">
+                <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
                   Credited Amount in Rupees:
                 </span>
-                <span className="pl-3 text-xs font-serif">
+                <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
                   {inWords(Math.round(creditNote?.creditAmount))}
                 </span>
               </div>
-              <div className="text-xs font-serif">
-                <span className="font-semibold text-gray-black font-serif text-xs">
+              <div className="lg:text-xs print:text-[.65rem] font-serif">
+                <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
                   Authorized Signature
                 </span>
-                <span className="pl-3 text-xs font-serif">
+                <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
                   (
                   {ordersData?.metaInfo?.user_metadata?.fullName
                     ? ordersData?.metaInfo?.user_metadata?.fullName
@@ -845,11 +839,11 @@ const CreditNotePdf = ({
             </div>
           </div>
           <div className=" border-t-2 border-gray-800 mt-6 break-inside-avoid">
-            <div className="font-semibold text-xs text-gray-900 font-serif">
+            <div className="font-semibold lg:text-xs print:text-[.65rem] text-gray-900 font-serif">
               {" "}
             </div>
             <Markup
-              className="text-[9px] px-2"
+              className="lg:text-[9px] print:text-[6px] px-2"
               content={footerContentPref?.preferenceInfo?.footer}
             />
           </div>

@@ -1,299 +1,360 @@
 <!DOCTYPE html>
-<html>
-<script src='https://cdn.jsdelivr.net/npm/handlebars@4.7.7/dist/handlebars.min.js'></script>
-<meta name='viewport' content='width=device-width, initial-scale=1.0'>
-<link href='https://fonts.googleapis.com/css?family=Libre Barcode 39' rel='stylesheet'>
-
-<head>
-    <style>
-        .justify-between {
-            justify-content: space-between !important;
-        }
-
-        .h-20 {
-            height: 5rem !important;
-        }
-
-        .w-64 {
-            width: 16rem !important;
-        }
-
-        .fontSize {
-            font-size: 11px;
-        }
-
-        .grid-container {
-            display: grid;
-            row-gap: 2px;
-            grid-template-columns: auto auto auto auto;
-            padding: 2px;
-        }
-
-        .grid-container2 {
-            display: grid;
-            row-gap: 2px;
-            grid-template-columns: auto auto;
-            padding: 2px;
-        }
-
-        .p1 {
-            font-family: "Times New Roman", Times, serif;
-        }
-
-        .grid-item {
-            padding: 2px;
-            text-align: left;
-        }
-
-        .center {
-            text-align: center;
-        }
-
-        .rightAlign {
-            float: right
-        }
-
-
-        .leftAlign {
-            float: left;
-        }
-
-        .barcode {
-            font-family: 'Libre Barcode 39';
-            font-size: 24px;
-        }
-
-        .fixed-header,
-        .fixed-footer {
-            width: 100%;
-            position: fixed;
-            /* background: #fff; */
-            padding: 10px 0;
-            /* color: #fff; */
-        }
-
-        .fixed-header {
-            top: 0;
-        }
-
-        .fixed-footer {
-            bottom: 0;
-        }
-
-        table {
-            border-collapse: collapse;
-            padding: 2px;
-        }
-
-        table thead tr th {
-            border-top: 2px solid #000000;
-            border-bottom: 2px solid #000000;
-            padding: 2px;
-        }
-
-        table tbody tr td {
-            padding: 2px;
-            font-weight: normal;
-            text-align: center;
-        }
-
-        hr {
-            border: 1px solid #000000;
-        }
-    </style>
-</head>
-
-<body>
-    <div class="flex justify-between fixed-header">
-        <img class="h-20"
-            src="https://blob.play.medeintegra.dev/blob/mede_blob_6c80f195-cc5d-4beb-8888-c2a8c4909902.png">
-    </div>
-
-    <div style="position: static; margin-top: 112px; margin-bottom:112px">
-        <hr>
-        <div style="display:flex;flex-direction:row;justify-content:space-between;width: 100%;">
-            <div style="margin-top: 1px;">
-                <p class="barcode">{{uhid}}</p>
-                <p style="font-size : 8px; margin-top:-32px; text-align: center;"> {{uhid}} </p>
-            </div>
-            <div></div>
+    <html>
+    <script src='https://cdn.jsdelivr.net/npm/handlebars@4.7.7/dist/handlebars.min.js'></script>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <link href='https://fonts.googleapis.com/css?family=Libre Barcode 39' rel='stylesheet'>
+    
+    <head>
+        <style>
+            .justify-between {
+                justify-content: space-between !important;
+            }
+    
+            .h-20 {
+                height: 5rem !important;
+            }
+    
+            .w-64 {
+                width: 16rem !important;
+            }
+    
+            .fontSize {
+                font-size: 11px;
+            }
+    
+            .grid-container {
+                display: grid;
+                row-gap: 2px;
+                grid-template-columns: auto auto auto auto;
+                padding: 2px;
+            }
+    
+            .grid-container2 {
+                display: grid;
+                row-gap: 2px;
+                grid-template-columns: auto auto;
+                padding: 2px;
+            }
+    
+            .p1 {
+                font-family: "Times New Roman", Times, serif;
+            }
+    
+            .grid-item {
+                padding: 2px;
+                text-align: left;
+            }
+    
+            .center {
+                text-align: center;
+            }
+    
+            .rightAlign {
+                float: right
+            }
+    
+    
+            .leftAlign {
+                float: left;
+            }
+    
+            .barcode {
+                font-family: 'Libre Barcode 39';
+                font-size: 24px;
+            }
+    
+            .fixed-header,
+            .fixed-footer {
+                width: 100%;
+                position: fixed;
+                /* background: #fff; */
+                padding: 10px 0;
+                /* color: #fff; */
+            }
+    
+            .fixed-header {
+                top: 0;
+            }
+    
+            .fixed-footer {
+                bottom: 0;
+            }
+    
+            table {
+                border-collapse: collapse;
+                padding: 2px;
+            }
+    
+            table thead tr th {
+                border-top: 2px solid #000000;
+                border-bottom: 2px solid #000000;
+                padding: 2px;
+            }
+    
+            table tbody tr td {
+                padding: 2px;
+                font-weight: normal;
+                text-align: center;
+            }
+    
+            hr {
+                border: 1px solid #000000;
+            }
+        </style>
+    </head>
+    
+    <body>
+        <div class="flex justify-between fixed-header">
+            <img class="h-20"
+                src="https://blob.play.medeintegra.dev/blob/mede_blob_6c80f195-cc5d-4beb-8888-c2a8c4909902.png">
         </div>
-        <div style="margin-top: -64px;margin-bottom:48px;">
-            <h2 class="center">{{invoiceTitle}}</h2>
-        </div>
-        <div class="fontSize">
-            <div class="grid-container2 ; p1">
-                <div class="grid-item">
-                    <div class="grid-container2 ; p1; leftAlign">
-                        <div class="grid-item"><b> Name </b></div>
-                        <div class="grid-item">: {{patientName}}</div>
-                        <div class="grid-item"><b>Age/Gender</b></div>
-                        <div class="grid-item">: {{age}}/{{gender}}</div>
-                        <div class="grid-item"><b>Contact No.</b></div>
-                        <div class="grid-item">: {{mobileNumber}}</div>
-                        <div class="grid-item"><b>Address</b></div>
-                        <div class="grid-item">: {{address}}</div>
-                        <div class="grid-item"><b>UHID</b></div>
-                        <div class="grid-item">: {{uhid}}</div>
-                        ${
-                        objOrderData?.orderType === 'corporate_agreement'
-                        ? `
-                        <div class="grid-item"><b>Corporate</b></div>
-                        <div class="grid-item">: {{corpName}}</div>
-                        <div class="grid-item"><b>Plan</b></div>
-                        <div class="grid-item">: {{corpPlan}}</div>
-                        `
-                        : ``
-                        }
-                    </div>
-                </div>
-                <div class="grid-item">
-                    <div class="grid-container2 ; p1; rightAlign">
-                        <div class="grid-item"><b>Bill No</b></div>
-                        <div class="grid-item">: {{billNo}}</div>
-
-                        <div class="grid-item"><b>Bill/Reg Date</b></div>
-                        <div class="grid-item">: {{billDate}}</div>
-
-                        <div class="grid-item"><b>Referred by</b></div>
-                        <div class="grid-item">: {{refferedBy}}</div>
-
-                        <div class="grid-item"><b>Center</b></div>
-                        <div class="grid-item">: {{center}}</div>
-
-                        <div class="grid-item"><b>Prescribed Doctor</b></div>
-                        <div class="grid-item">: {{prescribedDoctor}}</div>
-                        <div class="grid-item"><b></b></div>
-                        <div class="grid-item"></div>
-                        <div class="grid-item"><b>Emp No/Auth Code</b></div>
-                        <div class="grid-item">: {{empNo}}</div>
-                    </div>
-                </div>
-            </div>
-            <table style="width:100%">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Department</th>
-                        <th>Description of
-                            Service</th>
-                        <th>SAC
-                            Code</th>
-                        <th>Qty</th>
-                        <th>Rate</th>
-                        <th>Gross
-                            Value</th>
-                        ${
-                        objOrderData?.orderType === 'corporate_agreement'
-                        ? `<th>Sponsored Amt(%)</th>`
-                        : `<th>Discount </th>`
-                        }
-
-                        <th>Tax</th>
-                        <th>CGST
-                            Rate</th>
-                        <th>CGST
-                            Amt</th>
-                        <th>SGST/UTGST
-                            Rate</th>
-                        <th>SGST/UTGST
-                            Amt</th>
-                        <th>Net
-                            Value</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {{#each lineItemInfo}}
-                    <tr>
-                        <td>{{sno}}</td>
-                        <td>{{departmentName}}</td>
-                        <td>{{itemDescription}}</td>
-                        <td>{{sacCode}}</td>
-                        <td>{{quantity}}</td>
-                        <td style="text-align: right;">{{unitPrice}}</td>
-                        <td style="text-align: right;">{{grossValue}}</td>
-                        ${
-                        objOrderData?.orderType === 'corporate_agreement'
-                        ? `<td style="text-align: right;">{{sponsorshipAmount}}<span> ({{sponsorshipPercent}}%) </td> `
-                        : `<td style="text-align: right;">{{discountInRupees}} </td>`
-                        }
-                        <td style="text-align: right;">{{taxAfterDiscount}}</td>
-                        <td style="text-align: right;">{{CGSTRate}}</td>
-                        <td style="text-align: right;">{{CGSTAmt}}</td>
-                        <td style="text-align: right;">{{SGST_UTGSTRate}}</td>
-                        <td style="text-align: right;">{{SGST_UTGSTAmt}}</td>
-                        <td style="text-align: right;">{{netValue}}</td>
-                    </tr>
-                    {{/each}}
-                </tbody>
-            </table>
-            <div class="grid-container2 ; p1">
-                <div class="grid-item">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Payments</th>
-                                <th>Receipt No</th>
-                                <th>Mode</th>
-                                <th>Amount</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-
-                            {{#each payments}}
-
-                            <tr>
-                                <td style="text-align: left;" >{{paymentDate}}</td>
-                                <td style="text-align: left;">{{paymentDisplayId}}</td>
-                                <td style="text-align: left;">{{paymentMethod}}</td>
-                                <td style="text-align: right;">{{paymentAmount}}</td>
-                            </tr>
-
-                            {{/each}}
-                        </tbody>
-                    </table>
-                </div>
-                <div class="grid-item">
-                    <div class="grid-container2 ; p1; rightAlign">
-                        <div class="grid-item"><b>Bill Amount</b></div>
-                        <div class="grid-item" style="text-align: right;">: {{billAmount}}</div>
-                        ${
-                        objOrderData?.orderType === 'corporate_agreement'
-                        ? `<div class="grid-item"><b>Corporate Due</b></div>
-                        <div class="grid-item" style="text-align: right;">: {{corpToPay}}</div>`
-                        : `<div class="grid-item"><b>Total Discount</b></div>
-                        <div class="grid-item" style="text-align: right;">: {{totalDiscount}}</div>`
-                        }
-                        <div class="grid-item"><b>Amount Paid</b></div>
-                        <div class="grid-item" style="text-align: right;">: {{amountPaid}}</div>
-                        <div class="grid-item"><b>Patient Payment</b></div>
-                        <div class="grid-item" style="text-align: right;">: {{patientPayment}}</div>
-
-                    </div>
-                </div>
-            </div>
-            <div class="grid-container2 ; p1">
-                <div class="grid-item">
-                    <div class="grid-container2 ; p1; leftAlign">
-                        <div class="grid-item"><b>Received With Thanks:</b></div>
-                        <div class="grid-item"> {{receivedAmt}}</div>
-                    </div>
-                </div>
-                <div class="grid-item">
-                    <div class="grid-container2 ; p1; rightAlign">
-                        <div class="grid-item"><b>Authorized Signature</b></div>
-                        <div class="grid-item"> {{authorisedSign}}</div>
-                    </div>
-                </div>
-            </div>
+    
+        <div style="position: static; margin-top: 112px; margin-bottom:112px">
             <hr>
+            <div style="display:flex;flex-direction:row;justify-content:space-between;width: 100%;">
+                <div style="margin-top: 1px;">
+                    <p class="barcode">{{uhid}}</p>
+                    <p style="font-size : 8px; margin-top:-32px; text-align: center;"> {{uhid}} </p>
+                </div>
+                <div></div>
+            </div>
+            <div style="margin-top: -64px;margin-bottom:48px;">
+                <h2 class="center">{{invoiceTitle}}</h2>
+            </div>
+            <div class="fontSize">
+                <div class="grid-container2 ; p1">
+                    <div class="grid-item">
+                        <div class="grid-container2 ; p1; leftAlign">
+                            <div class="grid-item"><b> Name </b></div>
+                            <div class="grid-item">: {{patientName}}</div>
+                            <div class="grid-item"><b>Age/Gender</b></div>
+                            <div class="grid-item">: {{age}}/{{gender}}</div>
+                            <div class="grid-item"><b>Contact No.</b></div>
+                            <div class="grid-item">: {{mobileNumber}}</div>
+                            <div class="grid-item"><b>Address</b></div>
+                            <div class="grid-item">: {{address}}</div>
+                            <div class="grid-item"><b>UHID</b></div>
+                            <div class="grid-item">: {{uhid}}</div>
+                            ${
+                            objOrderData?.orderType === 'corporate_agreement'
+                            ? `
+                            <div class="grid-item"><b>Corporate</b></div>
+                            <div class="grid-item">: {{corpName}}</div>
+                            <div class="grid-item"><b>Plan</b></div>
+                            <div class="grid-item">: {{corpPlan}}</div>
+                            `
+                            : ``
+                            }
+                        </div>
+                    </div>
+                    <div class="grid-item">
+                        <div class="grid-container2 ; p1; rightAlign">
+                            <div class="grid-item"><b>Bill No</b></div>
+                            <div class="grid-item">: {{billNo}}</div>
+    
+                            <div class="grid-item"><b>Bill/Reg Date</b></div>
+                            <div class="grid-item">: {{billDate}}</div>
+    
+                            <div class="grid-item"><b>Referred by</b></div>
+                            <div class="grid-item">: {{refferedBy}}</div>
+    
+                            <div class="grid-item"><b>Center</b></div>
+                            <div class="grid-item">: {{center}}</div>
+    
+                            <div class="grid-item"><b>Prescribed Doctor</b></div>
+                            <div class="grid-item">: {{prescribedDoctor}}</div>
+                            <div class="grid-item"><b></b></div>
+                            <div class="grid-item"></div>
+                            <div class="grid-item"><b>Emp No/Auth Code</b></div>
+                            <div class="grid-item">: {{empNo}}</div>
+                        </div>
+                    </div>
+                </div>
+                <table style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Department</th>
+                            <th>Description of
+                                Service</th>
+                            <th>SAC
+                                Code</th>
+                            <th>Qty</th>
+                            <th>Rate</th>
+                            <th>Gross
+                                Value</th>
+                            ${
+                            objOrderData?.orderType === 'corporate_agreement'
+                            ? `<th>Sponsored Amt(%)</th>`
+                            : `<th>Discount </th>`
+                            }
+    
+                            <th>Tax</th>
+                            <th>CGST
+                                Rate</th>
+                            <th>CGST
+                                Amt</th>
+                            <th>SGST/UTGST
+                                Rate</th>
+                            <th>SGST/UTGST
+                                Amt</th>
+                            <th>Net
+                                Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each lineItemInfo}}
+                        <tr>
+                            <td>{{sno}}</td>
+                            <td>{{departmentName}}</td>
+                            <td>{{itemDescription}}</td>
+                            <td>{{sacCode}}</td>
+                            <td>{{quantity}}</td>
+                            <td style="text-align: right;">{{unitPrice}}</td>
+                            <td style="text-align: right;">{{grossValue}}</td>
+                            ${
+                            objOrderData?.orderType === 'corporate_agreement'
+                            ? `<td style="text-align: right;">{{sponsorshipAmount}}<span> ({{sponsorshipPercent}}%) </td> `
+                            : `<td style="text-align: right;">{{discountInRupees}} </td>`
+                            }
+                            <td style="text-align: right;">{{taxAfterDiscount}}</td>
+                            <td style="text-align: right;">{{CGSTRate}}</td>
+                            <td style="text-align: right;">{{CGSTAmt}}</td>
+                            <td style="text-align: right;">{{SGST_UTGSTRate}}</td>
+                            <td style="text-align: right;">{{SGST_UTGSTAmt}}</td>
+                            <td style="text-align: right;">{{netValue}}</td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+                <h5 style="font-size:13px">Cancelled Items:</h5>
+                <table style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Department</th>
+                            <th>Description of
+                                Service</th>
+                            <th>SAC
+                                Code</th>
+                            <th>Qty</th>
+                            <th>Rate</th>
+                            <th>Gross
+                                Value</th>
+                            ${
+                            objOrderData?.orderType === 'corporate_agreement'
+                            ? `<th>Sponsored Amt(%)</th>`
+                            : `<th>Discount </th>`
+                            }
+    
+                            <th>Tax</th>
+                            <th>CGST
+                                Rate</th>
+                            <th>CGST
+                                Amt</th>
+                            <th>SGST/UTGST
+                                Rate</th>
+                            <th>SGST/UTGST
+                                Amt</th>
+                            <th>Net
+                                Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each cancelledLineItems}}
+                        <tr>
+                            <td>{{sno}}</td>
+                            <td>{{departmentName}}</td>
+                            <td>{{itemDescription}}</td>
+                            <td>{{sacCode}}</td>
+                            <td>{{quantity}}</td>
+                            <td style="text-align: right;">{{unitPrice}}</td>
+                            <td style="text-align: right;">{{grossValue}}</td>
+                            ${
+                            objOrderData?.orderType === 'corporate_agreement'
+                            ? `<td style="text-align: right;">{{sponsorshipAmount}}<span> ({{sponsorshipPercent}}%) </td> `
+                            : `<td style="text-align: right;">{{discountInRupees}} </td>`
+                            }
+                            <td style="text-align: right;">{{taxAfterDiscount}}</td>
+                            <td style="text-align: right;">{{CGSTRate}}</td>
+                            <td style="text-align: right;">{{CGSTAmt}}</td>
+                            <td style="text-align: right;">{{SGST_UTGSTRate}}</td>
+                            <td style="text-align: right;">{{SGST_UTGSTAmt}}</td>
+                            <td style="text-align: right;">{{netValue}}</td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+
+                <div class="grid-container2 ; p1">
+                    <div class="grid-item">
+                    ${objInvoiceData?.payments?.length > 0 ? `
+                    <table>
+                            <thead>
+                                <tr>
+                                    <th>Payments</th>
+                                    <th>Receipt No</th>
+                                    <th>Mode</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+    
+                                {{#each payments}}
+    
+                                <tr>
+                                    <td style="text-align: left;" >{{paymentDate}}</td>
+                                    <td style="text-align: left;">{{paymentDisplayId}}</td>
+                                    <td style="text-align: left;">{{paymentMethod}}</td>
+                                    <td style="text-align: right;">{{paymentAmount}}</td>
+                                </tr>
+    
+                                {{/each}}
+                            </tbody>
+                        </table>` : `<div></div>`}
+                        
+                    </div>
+                    <div class="grid-item">
+                        <div class="grid-container2 ; p1; rightAlign">
+                            <div class="grid-item"><b>Bill Amount</b></div>
+                            <div class="grid-item" style="text-align: right;">: {{billAmount}}</div>
+                            ${
+                            objOrderData?.orderType === 'corporate_agreement'
+                            ? `<div class="grid-item"><b>Corporate Due</b></div>
+                            <div class="grid-item" style="text-align: right;">: {{corpToPay}}</div>`
+                            : `<div class="grid-item"><b>Total Discount</b></div>
+                            <div class="grid-item" style="text-align: right;">: {{totalDiscount}}</div>`
+                            }
+                            <div class="grid-item"><b>Amount Paid</b></div>
+                            <div class="grid-item" style="text-align: right;">: {{amountPaid}}</div>
+                            <div class="grid-item"><b>Patient Payment</b></div>
+                            <div class="grid-item" style="text-align: right;">: {{patientPayment}}</div>
+    
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-container2 ; p1">
+                    <div class="grid-item">
+                        <div class="grid-container2 ; p1; leftAlign">
+                            <div class="grid-item"><b>Received With Thanks:</b></div>
+                            <div class="grid-item"> {{receivedAmt}}</div>
+                        </div>
+                    </div>
+                    <div class="grid-item">
+                        <div class="grid-container2 ; p1; rightAlign">
+                            <div class="grid-item"><b>Authorized Signature</b></div>
+                            <div class="grid-item"> {{authorisedSign}}</div>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+            </div>
         </div>
-    </div>
-
-    <div class="flex justify-between fixed-footer">
-        <img class="h-20"
-            src="https://blob.play.medeintegra.dev/blob/mede_blob_6c80f195-cc5d-4beb-8888-c2a8c4909902.png">
-    </div>
-</body>
-
-</html>
+    
+        <div class="flex justify-between fixed-footer">
+            <img class="h-20"
+                src="https://blob.play.medeintegra.dev/blob/mede_blob_6c80f195-cc5d-4beb-8888-c2a8c4909902.png">
+        </div>
+    </body>
+    
+    </html>

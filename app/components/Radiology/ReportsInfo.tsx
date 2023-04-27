@@ -82,6 +82,51 @@ function ReportsInfo({
     </html>
     `;
 
+    let body = `
+    <html>
+    <style>
+    #background{
+    padding-top:10%;
+   position:fixed;
+   z-index:0;
+   color: #0d745e;
+  font-size: 100px;
+  font-weight: 400px;
+  display: grid;
+  justify-content: center;
+  align-content: center;
+  opacity: 0.2;
+}
+
+// #content{
+//    position:absolute;
+//    z-index:1;
+// }
+
+#bg-text
+{
+   color:lightgrey;
+   font-size:100px;
+   transform:rotate(300deg);
+   -webkit-transform:rotate(300deg);
+}
+    .p1 {
+      font-family: "Times New Roman", Times, serif;
+    }
+    </style>
+    <body> 
+    <div id="background">
+  <p id="bg-text">Provisional Report</p>
+  <br>
+ 
+	</div>
+    <div class="p1"  id="content">
+    ${apiBody?.templateInfo?.templateContent}
+    </div>
+    </body>
+    </html>
+    `;
+
     let footer = `<!DOCTYPE html>
     <html>
     <style>
@@ -120,20 +165,6 @@ function ReportsInfo({
     </div>
     <div class="p1">  <p class="right"> Dr. VIJAYA KUMAR M </p></div>
     </footer>
-    </body>
-    </html>
-    `;
-    let body = `
-    <html>
-    <style>
-    .p1 {
-      font-family: "Times New Roman", Times, serif;
-    }
-    </style>
-    <body> 
-    <div class="p1">
-    ${apiBody?.templateInfo?.templateContent}
-    </div>
     </body>
     </html>
     `;
@@ -273,12 +304,13 @@ function ReportsInfo({
 
                     {radiologyData?.templateInfo?.templateName ? (
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
-                        <button
+                        <a
+                          target="_blank"
                           onClick={printAll}
                           disabled={radiologyData?.status === "cancelled"}
                         >
                           Print
-                        </button>
+                        </a>
                       </td>
                     ) : (
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
