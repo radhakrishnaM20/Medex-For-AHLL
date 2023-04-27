@@ -186,7 +186,7 @@ console.log(currentPostInPage,"currentPostInPage")
     filters["facilityId"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     filters["serviceType"] = ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION;
-    filters["status"] = MedexDiagnosisStatus.COMPLETE;;
+    filters["status"] = MedexDiagnosisStatus.COMPLETE;
     filters["doctorId"] = loggedInUser?.resourceId;
 
     if (dateFilters.from) {
