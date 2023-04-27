@@ -16,7 +16,7 @@ class ApprovalRateCard {
             url: `${this.ordersConfig.url}/${this.ordersConfig.path.rateCardApprovals.getApprovalRateCardList}`, params
         });
     }
-    rateCardApproveService(params = {}) {
+    rateCardApproveUpdate(params = {}) {
         return axios({
             method: HTTP_METHODS.PATCH,
             url: `${this.ordersConfig.url}/${this.ordersConfig.path.rateCardApprovals.rateCardApprove}`, params
@@ -28,6 +28,12 @@ class ApprovalRateCard {
             method: HTTP_METHODS.GET,
             url: `${this.ordersConfig.url}/${this.ordersConfig.path.rateCardApprovals.approvalListByApprovalId}`, params
         })
+    }
+    getModifiedSkusRateCard(rateCardId: any) {
+        return axios({
+            method: HTTP_METHODS?.GET,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.rateCardApprovals.getModifiedSkusRateCard}/${rateCardId}/modified/skus`
+        });
     }
 }
 
