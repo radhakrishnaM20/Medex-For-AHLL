@@ -21,7 +21,7 @@
       type: "PATCH",
       success: function (data) {
         if (data?.message === "ok") {
-          document.querySelector(".success").innerHTML = `Order Updated Successfully. ${data.approvalLog}`;
+          document.querySelector(".success").innerHTML = ` ${data.approvalLog}`;
           console.log(JSON.stringify(data), "Success");
         }
         else {
@@ -57,7 +57,7 @@
 <body>
   <div id="buttonsInfo" class="center">
    
-    <h4> <span id="name"></span> needs your approval.</h4>
+    <h4> <span id="name"></span> Rate Card needs your approval.</h4>
     <script>  
     document.getElementById("name").innerHTML = params.get("customerName");
     </script>
