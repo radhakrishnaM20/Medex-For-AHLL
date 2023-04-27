@@ -274,8 +274,8 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
                   <div className="text-xs  font-serif">
                      {
                       (patientDepositData?.customerInfo?.age)
-                      ? patientDepositData?.customerInfo?.age 
-                      :getAgeFromEpoch(
+                      ? patientDepositData?.customerInfo?.age + "Y"
+                      : getAgeFromEpoch(
                         dateNew(patientDepositData?.customerInfo?.dobInEpoch)
                       )||  "--"}{" "}
                     /{" "} 

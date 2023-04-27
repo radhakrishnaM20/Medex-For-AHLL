@@ -231,15 +231,15 @@ function LeadsDashboard(medexUid: any) {
       passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
       toUnix = passingToDate + 86399;
     }
-    console.log("leadservice---------------12333333", leadsService?.leadsList)
+  
     const leadData = await leadsService.leadsList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       dateFilters?.from,
       dateFilters?.to
     );
-    console.log("leadservice--------------------", leadData)
+    console.log("leadservice--------------------", leadData?.data?.leads)
     setLeadDataByFilter(leadData?.data?.leads);
-    setdisplayLeadDetails(leadData?.data?.leads);
+    // setdisplayLeadDetails(leadData?.data?.leads);
     totalLeadcount = leadData?.data?.leads?.length;
     setGetDataFromDates(leadData?.data?.leads);
     setStoreAllData(leadData?.data?.leads);
@@ -397,6 +397,7 @@ function LeadsDashboard(medexUid: any) {
 
 
   useEffect(() => {
+    list(Constants.FIRSTPAGE);
     if (
       dateFilters && loggedInUser?.facilites?.facilityId
         ? loggedInUser?.facilites?.facilityId
@@ -409,6 +410,7 @@ function LeadsDashboard(medexUid: any) {
       ? loggedInUser?.facilites?.facilityId
       : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     dateFilters,
+    statusFilter
   ]);
 
   let getScopes: any = [];
@@ -416,9 +418,9 @@ function LeadsDashboard(medexUid: any) {
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
-  useEffect(() => {
-    list(Constants.FIRSTPAGE);
-  }, [statusFilter, , dateFilters]);
+  // useEffect(() => {
+  //   list(Constants.FIRSTPAGE);
+  // }, [statusFilter, , dateFilters]);
 
 
   const list = async (action: any) => {
@@ -491,7 +493,9 @@ function LeadsDashboard(medexUid: any) {
         //   }
         // }
         // console.log("elements", resultArray)
+        setdisplayLeadDetails(leadsReponse?.data?.leads)
         setLeadList(leadsReponse?.data?.leads);
+        console.log("leadsReponse?.data?.leads",)
         setLeads(leadsReponse?.data?.leads.length);
       })
       .catch((err) => {

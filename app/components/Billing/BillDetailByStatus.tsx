@@ -24,6 +24,7 @@ import ordersService from "../../services/orders.service";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 import TrackApprovalsSlider from "./TrackApprovalsSlider";
+import AlertMesseages from "../../components/Billing/AlertMesseages";
 
 const { RangePicker } = DatePicker;
 
@@ -59,11 +60,15 @@ function OpenBill() {
   const [disableNext, setDisableNext] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
-  const [statusByNameEnable,setStatusByName] = useState(false);
+  const [statusByNameEnable, setStatusByName] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
+  const [user, setUser] = useState(true);
+  const [open, setOpen] = useState(false)
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
     to: DEFAULT_DATE_RANGE[1].unix(),
   });
+  let facilityName = "";
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
@@ -82,6 +87,9 @@ function OpenBill() {
     addDays(state?.[0]?.endDate, 0).toLocaleDateString()
   );
 
+  const [userCreatedBy, setUserCreatedBy] = useState("")
+
+
   console.log(fromDateFilter, toDateFilter, "from and to initial call");
   const selectionRange = {
     startDate: new Date(),
@@ -91,6 +99,9 @@ function OpenBill() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
+  console.log("loggedInUser", loggedInUser)
+
 
   //==================================converting ist to yyyy-mm-dd===========================
 
@@ -119,11 +130,14 @@ function OpenBill() {
     const orderStatus = await ordersService.getOrderList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       dateFilters?.from,
-      dateFilters?.to
+      dateFilters?.to,
+      loggedInUser?.resourceId
     );
     console.log(orderStatus, `orderStatusorderStatus`);
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     setOrderDataByFilter(orderStatus?.data?.orders);
+    setUserCreatedBy(orderStatus?.data?.orders[0]?.metaInfo?.updatedBy)
+    console.log("orderStatus?.data?.orders[0]?.metaInfo?.updatedBy", orderStatus?.data?.orders[0]?.metaInfo?.updatedBy)
     setGetDataFromDates(orderStatus?.data?.orders);
     setStoreAllData(orderStatus?.data?.orders);
     try {
@@ -134,6 +148,8 @@ function OpenBill() {
     }
     setLoading(false);
   };
+
+
 
   const paginationOrder = (e: any) => {
     let val = e.target.value;
@@ -212,40 +228,29 @@ function OpenBill() {
 
   //============================filtering order by status============================
 
-  console.log("getDataFromDates",getDataFromDates)
-
-
   const filterOrderByStatus = (e: any) => {
     setOrderStatus(e.target.value);
-    if (e.target.value === "none") {
-      getData(fromDateFilter, toDateFilter);
-    }
 
-    
-   
-
-    if(orderStatus && !patientName)
-    {
+    if (orderStatus || patientName) {
+      if (e.target.value === "none") {
+        getData(fromDateFilter, toDateFilter);
+      }
       let tempData = getDataFromDates.filter(
         (orders: any) => orders?.status === e.target.value
       );
-      console.log("tempdataa22222",tempData2)
       setOrderDataByFilter(tempData);
       setAllDataFromStatus(tempData);
       setStatusByName(true);
-      console.log("tempdataa11111",tempData)
-
     }
-    if(patientName && orderStatus){
-
+    if (patientName && orderStatus) {
+      let tempData2 = getDataFromDates.filter(
+        (order: any) => ((order?.customerInfo?.fullName === patientName ||
+          order?.customerInfo?.phone === patientName || order?.customerInfo?.appUserDisplayId === patientName) && order?.status === e.target.value)
+      )
+      setOrderDataByFilter(tempData2)
+      setAllDataFromStatus(tempData2);
+      setStatusByName(true);
     }
-   let  tempData2 = getDataFromDates.filter(
-      (order:any) => ((order?.customerInfo?.fullName === patientName || 
-      order?.customerInfo?.phone === patientName || order?.customerInfo?.appUserDisplayId === patientName) && order?.status === e.target.value) 
-    )
-    setOrderDataByFilter(tempData2)
-
-   
   };
   console.log("allDataFromStatus", allDataFromStatus)
 
@@ -287,7 +292,8 @@ function OpenBill() {
   const filterOrderByName = (e: any) => {
     console.log(e.target.value, 'searching deposits')
     let tempOrdersArray = storeAllData
-    if (orderStatus.length && orderStatus !== 'Select All') {
+    console.log("storeAlldata", storeAllData)
+    if (orderStatus.length || orderStatus === 'Select All') {
       tempOrdersArray = orderDataByFilter
     }
     let filterSearchKeys = BillingKeys;
@@ -305,10 +311,62 @@ function OpenBill() {
     paginate(1);
     console.log(result, 'result from fuse')
     setOrderDataByFilter(
-      result.length ? result : orderDataByFilter.length ? orderDataByFilter : null
+      result.length ? result : storeAllData.length ? storeAllData : null
     );
   };
 
+  const filterByUser = (e: any) => {
+    if (e.target.checked === true) {
+      // var updatedList = [...user];
+      console.log("e.target.value1111", e.target.checked)
+      setUser(e.target.checked);
+      console.log("e.target.value", user)
+      // console.log("e.target.value",user)
+      let newFilterdata = [];
+
+      for (let i = 0; i < orderDataByFilter.length; i++) {
+        if (loggedInUser?.resourceId == orderDataByFilter[i]?.metaInfo?.createdBy) {
+          let tempdata = orderDataByFilter.filter(
+            (orders: any) => orders[i]?.metaInfo?.createdBy !== loggedInUser?.resourceId
+          )
+          console.log("tempdata1111", tempdata)
+          newFilterdata.push(orderDataByFilter[i])
+          setOrderDataByFilter(newFilterdata);
+          // setUser(false)
+        } else {
+
+          let tempData = newFilterdata.filter(
+            (orders: any, index: any) => (orders[i]?.metaInfo?.createdBy === loggedInUser?.resourceId)
+          );
+          console.log("tempdata2222", tempData)
+
+          setOrderDataByFilter(tempData);
+          setUser(!user)
+        }
+
+      }
+    } else {
+      setUser(true)
+      setOrderDataByFilter(storeAllData)
+    }
+    // setUser(!user);
+
+  }
+
+  // const filterByUser = (e: any) => {
+  //   const isChecked = e.target.checked;
+
+  //   if (isChecked) {
+  //     const newFilterData = orderDataByFilter.filter(
+  //       order => order?.metaInfo?.createdBy === loggedInUser?.resourceId
+  //     );
+  //     setOrderDataByFilter(newFilterData);
+  //     setUser(true);
+  //   } else {
+  //     setOrderDataByFilter(storeAllData);
+  //     setUser(false);
+  //   }
+  // };
 
   //====================================clearing the filter ===============================
   const clearFilter = () => {
@@ -316,6 +374,7 @@ function OpenBill() {
     setOrderStatus("none");
     setPatientName("");
     setPhoneNumber("");
+    setUser(false)
     // getData(fromDateFilter, toDateFilter);
     setAllDataFromStatus([]);
     setCurrentPage(1);
@@ -402,7 +461,6 @@ function OpenBill() {
         setApprovalListOrders(res?.data?.approvalList?.changeLog);
       });
     setShowApprovalsSlider(true);
-    console.log("getApprovalsList",getApprovalsList)
   };
 
   return (
@@ -527,11 +585,11 @@ function OpenBill() {
                 <option value={MedexOrderStatus.CLOSED}>Closed</option>
               </select>
             </div>
-            
-            
-              <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+
+
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
               <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-              Filter By Customer
+                Filter By Customer
               </label>
               <input
                 placeholder="Name/PhoneNo/OrderID"
@@ -542,6 +600,25 @@ function OpenBill() {
               />
             </div>
 
+
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+              <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                My Orders
+              </label>
+              {/* <select
+              
+                className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                value={user}
+              >
+                <option hidden></option>
+                <option value={"Kondapur"} defaultChecked>Kondapur</option>
+                <option value={"Ameerpeth"} >Ameerpeth</option>
+              </select> */}
+              <input  class="w-6 h-6 ml-5 mt-2" type="checkbox" defaultChecked={user}
+              
+                onChange={(e) => filterByUser(e)} />
+            </div>
+
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
               {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
               <button
@@ -550,6 +627,7 @@ function OpenBill() {
               >
                 Reset Filters
               </button>
+
             </div>
           </div>
         </div>
@@ -908,6 +986,8 @@ function OpenBill() {
           // setApprovalsList={setApprovalsList}
           approvalListOrders={approvalListOrders}
         />
+        <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
+
       </div>
     </>
   );
