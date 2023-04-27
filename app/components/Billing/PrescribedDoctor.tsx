@@ -84,9 +84,9 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     awarenessDataValue.awarenessSourceName = optionsData[0];
 
     let tempApiData = {...ApiData};
+    console.log(tempApiData, "sourceOfAwareness")
 
-    tempApiData.sourceOfAwareness=tempAwarenessDetails
-
+    tempApiData.sourceOfAwareness=awarenessDataValue
     setApiSchemaData(tempApiData);
     setAwarenessDataValue(awarenessDataValue);
   };  
