@@ -390,11 +390,16 @@ class CONFIG {
       },
     };
   }
-
-
-
-
-
+  loyaltyLogAPIService() {
+    return {
+      url: process.env.NEXT_PUBLIC_ORDERS_URI,
+      path: {
+        loyaltyLogs: {
+          getByMobileno:"loyalty-logs/getByMobileNumber"
+        },
+      },
+    };
+  }
 
 }
 
