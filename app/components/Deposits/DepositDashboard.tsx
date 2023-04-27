@@ -133,18 +133,18 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
 
 
   const filterOrderByName = (e: any) => {
-    setPatientName(e.target.value);
     console.log(e.target.value, 'searching deposits')
     let tempOrdersArray = getOrders
-    if (depositStatus.length && depositStatus !== 'Select All') {
+    if (depositStatus.length || depositStatus === 'Select All') {
       tempOrdersArray = filterOrdersByStatus
     }
     let filterSearchKeys = searchKeyForDeposit;
     if (searchKeyForDeposit?.length) {
       filterSearchKeys = searchKeyForDeposit;
     }
-    
+    setPatientName(e.target.value);
 
+console.log("temporderarray",tempOrdersArray)
     const usingFuse = new Fuse(tempOrdersArray, {
       useExtendedSearch: true,
       keys: filterSearchKeys,
@@ -229,7 +229,9 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
       setOrderDataByFilter(getOrders)
     }
     let tempOrdersArray = getOrders
-    if (patientName.length) {
+    if(status || patientName)
+    {
+      if (patientName.length) {
       tempOrdersArray = orderDataByFilter
     }
     setDepositStatus(status)
@@ -238,6 +240,16 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
     setOrderDataByFilter(tempData)
     setFilterOrderyByStatus(tempData)
     setStatusByNameEnable(true)
+    }
+    if(patientName && status)
+    {
+      let tempData = getOrders?.filter(
+      (order: any) => ((order?.customerInfo?.fullName === patientName ||
+        order?.customerInfo?.phone === patientName || order?.customerInfo?.appUserDisplayId === patientName) && order?.depositStatus === status)
+      )
+      setOrderDataByFilter(tempData);
+    }
+    
   }
   const onDateChange = (dates: any, dateStrings: any) => {
     console.log("onDatechange.........");

@@ -320,7 +320,9 @@ function MedeXAppShell({
 
   const list = async () => {
     let filters: any = {};
+    
     let sourceFacilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    console.log("sourceFacilityId",loggedInUser)
     filters["leadStatus"] = "CREATED";
     filters["facilityId"] = sourceFacilityId;
 
@@ -337,7 +339,7 @@ function MedeXAppShell({
 
         // setLeadList(leadsReponse?.data?.leads);
         setLeads(leadsReponse?.data?.leads.length);
-        // console.log("lead count", leadsReponse?.data?.leads?.length);
+    console.log("lead count---------", leadsService.leadsList());
       })
       .catch((err) => {
         NProgress.done();
@@ -412,7 +414,7 @@ function MedeXAppShell({
     role: `#${loggedInUser?.roles?.[0]}`,
     facilityName: `${loggedInUser?.decodedTokenInfo?.facility?.facilityName}`,
   };
-  // console.log(sideNavBarFromScopes, "userdetails ");
+  console.log(userdetails, "userdetails ");
   return !removeAppshellHtml ? (
     <div className="min-h-full bg-white overflow-hidden">
       <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4  space-x-6 pt-2 mr-4 -mt-2 -mb-[11px]">
