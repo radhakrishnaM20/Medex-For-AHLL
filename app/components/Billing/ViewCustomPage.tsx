@@ -120,6 +120,12 @@ const ViewCustomPage = () => {
     }, 2000);
   };
 
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+
   const getData = async () => {
     let amountPaid = 0;
     try {
@@ -253,16 +259,12 @@ const ViewCustomPage = () => {
 
         setGetDiscountStatus(
           (
-            await iamService.getPreferenceByPreferenceType(
-              PREFERENCE_TYPES.BILLING
-            )
+            getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING)?.[0]
           )?.preferenceInfo?.isDiscountEnabled &&
           medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
         );
         setEmailConfiguration(
-          await iamService.getPreferenceByPreferenceType(
-            PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES
-          )
+          getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES)?.[0]
         );
       }
       console.log("checking custom price remarks", apiSchemaFormat);
@@ -458,22 +460,14 @@ const ViewCustomPage = () => {
 
         setGetDiscountStatus(
           (
-            await iamService.getPreferenceByPreferenceType(
-              PREFERENCE_TYPES.BILLING
-            )
+            getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING)?.[0]
           )?.preferenceInfo?.isDiscountEnabled &&
           medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
         );
-
-        // setEmailConfiguration(
-        //   await iamService.getPreferenceByPreferenceType(
-        //     PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES
-        //   )
-        // );
-        const callingPreference = await iamService.getPreferenceByPreferenceType(
-          PREFERENCE_TYPES.AHLL_APPROVAL_AUTHORITIES
+        setEmailConfiguration(
+          getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES)?.[0]
         );
-        setEmailConfiguration(callingPreference);
+       
       }
       getCreditNoteByPatientId();
     } catch (error: any) {
@@ -1399,7 +1393,7 @@ const ViewCustomPage = () => {
   useEffect(() => {
     getData();
     setApiSchemaData(apiSchemaFormat);
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query,getScopes?.length]);
 
   useEffect(() => {
     if (router?.query?.visitId && orderId) {

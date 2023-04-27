@@ -1,3 +1,5 @@
+//@ts-noCheck
+
 import { Listbox, Transition } from "@headlessui/react";
 import {
   MedexOrderStatus,
@@ -40,7 +42,8 @@ import RefeundReceiptmodel from "../Print/RefundReceiptmodel";
 import EachRefundReceipt from "../Print/EachRefundReceipt";
 import RetailValueTransferModal from "./RetialVallueTransferModal";
 import RetailValueTransferBillInfo from "./RetailValueTransferBillInfo";
-
+import { Sku_Type } from "../../models/MedexSku";
+import { Status } from "../../constants/orders.constants";
 class CheckoutType {
   static CHECKOUT = "Checkout";
   static PARTIAL_CHECKOUT = "Partial Checkout";
@@ -119,6 +122,7 @@ const BillActionCenter = ({
   discountInfo,
   saveOrderAsDraft,
   setApiData,
+  fulfillmentData,
 }: any) => {
   console.log(actionDisabled, `actionDisabled`);
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
@@ -161,23 +165,31 @@ const BillActionCenter = ({
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
 
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
 
   useEffect(() => {
     data();
     creditNoteData();
     getCancellationDateFun();
-  }, [router?.query?.orderId, ApiData?.orderId]);
+  }, [router?.query?.orderId, ApiData?.orderId,getScopes?.length]);
 
   const getCancellationDateFun = async () => {
-    const getCancellationDate: any =
-      await iamService.getPreferenceByPreferenceType(
-        PREFERENCE_TYPES?.ORDER_CANCEL_ALLOWED_DAYS
+
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ORDER_CANCEL_ALLOWED_DAYS);
+     
+      
+      setCancellationDays(scopesFromPreference?.[0]?.preferenceInfo?.numberOfDays);
+      console.log(
+        scopesFromPreference?.[0]?.preferenceInfo?.numberOfDays,
+        "getCancellationDate card info for consultation"
       );
-    setCancellationDays(getCancellationDate?.preferenceInfo?.numberOfDays);
-    console.log(
-      getCancellationDate?.preferenceInfo?.numberOfDays,
-      "getCancellationDate card info for consultation"
-    );
+    }
+  
   };
 
 
@@ -203,12 +215,16 @@ const BillActionCenter = ({
     // setPrintInvoice(false);
   };
 
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+
   const getPreferenceInfo = async () => {
-    const emailsPref = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES
-    );
-    console.log("email confg", emailsPref);
-    return emailsPref;
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES);
+      console.log(scopesFromPreference, "app scopes from preference");
+        return scopesFromPreference?.[0];
+    }
   };
 
   const ReviewButtonHandler = async () => {
@@ -339,6 +355,45 @@ const BillActionCenter = ({
       );
     }
   }, [router?.query?.orderId])
+  // useEffect(() => {
+    
+  //   const objOrderPackages = ApiData?.lineItems?.filter((objItem)=>objItem?.itemType===Sku_Type?.PACKAGE);
+
+  //   objOrderPackages?.map((packages : any)=>{
+  //     packages?.inclusions?.map((ins,idx)=>{
+  //       const objitemStatus= fulfillmentData?.filter((objfull)=>objfull?.itemInfo?.itemId===ins?.itemId)
+  //       packages?.inclusions?.splice(idx,objitemStatus?.length,...objitemStatus);
+  //     })
+  //   })
+
+  //   objOrderPackages?.map((packages: any) => {
+  //     let createdCount = 0;
+  //     let inProgressCount = 0;
+  //     let cancelledCount = 0;
+  //     let fulfilledCount = 0; 
+  //     packages?.inclusions?.map((inc: any) => {
+  //       if(inc?.status === Status?.CREATED ){
+  //         createdCount++;
+  //       }
+  //       else if(inc?.status === Status?.IN_PROGRESS){
+  //         inProgressCount++;
+  //       }
+  //       else if (inc?.status === Status?.FULFILLED){
+  //         fulfilledCount++;
+  //       }
+  //       else if (inc?.status === Status?.CANCELLED){
+  //         cancelledCount++;
+  //       }
+  //     })
+  //     packages.createdCount = createdCount;
+  //     packages.inProgressCount = inProgressCount;
+  //     packages.fulfilledCount = fulfilledCount;
+  //     packages.cancelledCount = cancelledCount;
+  //   })
+    
+  //   console.log("packages for cancel", objOrderPackages)
+    
+  //   },[ApiData?.lineItems])
 
   const data = () => {
     ordersService
@@ -723,6 +778,58 @@ const BillActionCenter = ({
           </tr>
         </tbody>
       </table>
+      <h5 style="font-size:16px">Fulfillment Details: </h5>
+      ${data?.objOrderPackages?.length > 0 ? `
+      <table style="width: 100%;">
+      <thead>
+          <tr>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Created Count</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">In Progress Count</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfilled Count</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Cancelled Count</th>
+          </tr>
+      </thead>
+      <tbody>
+          {{#each objOrderPackages}}
+          <tr>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemDescription}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{createdCount}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{inProgressCount}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{fulfilledCount}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{cancelledCount}}</td>
+
+          </tr>
+
+          {{/each}}
+      </tbody>
+  </table>
+
+      ` : ``}
+      
+          <table style="width: 100%;">
+              <thead>
+                  <tr>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Inclusion Details</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfillment Status</th>
+                  </tr>
+              </thead>
+              <tbody>
+                  {{#each fulfillmentInfo}}
+                  <tr>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{lineItemInfo.lineItemName}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemInfo.itemName}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                  </tr>
+                  {{/each}}
+              </tbody>
+          </table>
+
       <h5 style="font-size:16px">Approval Information:</h5>
       <table style="width: 100%;">
           <thead>
@@ -766,8 +873,7 @@ const BillActionCenter = ({
     // var retailSource = "";
     // var corporateSource = ""; 
 
-    // await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.RETAIL_APPROVAL_TEMPLATE).then((res: any) => retailSource = res?.preferenceInfo?.template)
-    // await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.CORPORATE_APPROVAL_TEMPLATE).then((res: any) => corporateSource = res?.preferenceInfo?.template)
+    
 
     var corporateSource = ` <!DOCTYPE html>
         <html>
@@ -926,6 +1032,59 @@ const BillActionCenter = ({
                 </tr>
               </tbody>
             </table>
+            <h5 style="font-size:16px">Fulfillment Details: </h5>
+            <table style="width: 100%;">
+            ${data?.objOrderPackages?.length > 0 ? `
+            <table style="width: 100%;">
+            <thead>
+                <tr>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Created Count</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">In Progress Count</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfilled Count</th>
+                    <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Cancelled Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each objOrderPackages}}
+                <tr>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemDescription}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{createdCount}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{inProgressCount}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{fulfilledCount}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{cancelledCount}}</td>
+      
+                </tr>
+      
+                {{/each}}
+            </tbody>
+        </table>
+      
+            ` : ``}
+            
+          <table style="width: 100%;">
+              <thead>
+                  <tr>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Inclusion Details</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfillment Status</th>
+                  </tr>
+              </thead>
+              <tbody>
+                  {{#each fulfillmentInfo}}
+                  <tr>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{lineItemInfo.lineItemName}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemInfo.itemName}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                  </tr>
+                  {{/each}}
+              </tbody>
+          </table>
+
             <h5 style="font-size:16px">Approval Information:</h5>
             <table style="width: 100%;">
                   <thead>
@@ -1164,6 +1323,41 @@ const BillActionCenter = ({
 
     );
 
+    const objOrderPackages = ApiData?.lineItems?.filter((objItem)=>objItem?.itemType===Sku_Type?.PACKAGE);
+
+    objOrderPackages?.map((packages : any)=>{
+      packages?.inclusions?.map((ins,idx)=>{
+        const objitemStatus= fulfillmentData?.filter((objfull)=>objfull?.itemInfo?.itemId===ins?.itemId)
+        packages?.inclusions?.splice(idx,objitemStatus?.length,...objitemStatus);
+      })
+    })
+
+    objOrderPackages?.map((packages: any) => {
+      let createdCount = 0;
+      let inProgressCount = 0;
+      let cancelledCount = 0;
+      let fulfilledCount = 0; 
+      packages?.inclusions?.map((inc: any) => {
+        if(inc?.status === Status?.CREATED ){
+          createdCount++;
+        }
+        else if(inc?.status === Status?.IN_PROGRESS){
+          inProgressCount++;
+        }
+        else if (inc?.status === Status?.FULFILLED){
+          fulfilledCount++;
+        }
+        else if (inc?.status === Status?.CANCELLED){
+          cancelledCount++;
+        }
+      })
+      packages.createdCount = createdCount;
+      packages.inProgressCount = inProgressCount;
+      packages.fulfilledCount = fulfilledCount;
+      packages.cancelledCount = cancelledCount;
+    })
+
+
     var data: any = {
       customerName: ApiData?.customerInfo?.fullName,
       // customerAge: ApiData?.customerInfo?.age,
@@ -1176,6 +1370,7 @@ const BillActionCenter = ({
       approvalHierarchyId: approvalHierarchyId,
       approvalLog: [],
       baseUrlRoute: "",
+      objOrderPackages : objOrderPackages,
 
       orderInfo: {
         // discountInfo: ApiData?.discountInfo,
@@ -1212,7 +1407,9 @@ const BillActionCenter = ({
             ? ApiData?.refundableAmount
             : refundableAmountForEmail,
       },
+      fulfillmentInfo : fulfillmentData,
     };
+    
 
     if (
       process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" ||
@@ -1262,7 +1459,11 @@ const BillActionCenter = ({
       });
     }
 
-    console.log(ApiData, ApiData?.invoiceInfo?.invoiceDisplayId, invoiceApiData?.invoiceDisplayId, "data?.orderInfo?.cancelledLineItems");
+    data?.fulfillmentInfo?.map((fulfillment: any, index: any) => 
+    fulfillment.index = Number(index) + 1
+    )
+
+    console.log(ApiData, data, fulfillmentData, "data?.orderInfo?.cancelledLineItems");
 
     if (approvalLogList.length > 0) {
       approvalLogList.map((item: any) => {
@@ -1274,6 +1475,7 @@ const BillActionCenter = ({
     // ApiData.customerToPay=ApiData?.customerToPay;
     ApiData.totalAmount = ApiData?.totalAmount;
 
+    
     ordersService.createOrdersData(ApiData).then((res) => {
       if (res?.data?.status === "Success") {
         console.log(
@@ -1307,7 +1509,7 @@ const BillActionCenter = ({
           templateId: "email_trigger",
           email: currentApprover?.email,
           subject: "Order cancellation approval requested",
-          templateData: String(finalTemplateData),
+          templateData: String(finalTemplateData), 
         },
       ],
     };
@@ -1337,12 +1539,14 @@ const BillActionCenter = ({
     if (e.title === CheckoutType?.EMI_APPROVAL) {
       setOpenEmiDialog(true);
     }
+    let checkOut=false;
     if (e.title === CheckoutType?.CHECKOUT) {
-      if (
-        await iamService.getPreferenceByPreferenceType(
-          PREFERENCE_TYPES?.MEDEX_CHECKOUT
-        )
-      ) {
+      if (getScopes?.length > 0) {
+        const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.MEDEX_CHECKOUT);
+        if(scopesFromPreference?.[0])
+           checkOut=true;
+      }
+      if (checkOut) {
         if (apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && apiSchemaData?.status === MedexOrderStatus?.OPEN) {
           apiSchemaData.lineItems = tableItemData
           console.log(apiSchemaData, 'api data on corporate save')
@@ -1383,7 +1587,7 @@ const BillActionCenter = ({
         //   return partialPayHandler();
         // } else {
         //   setAlertMessage(
-        //     "Sorry,User should not pay more then 2 lacs in cash mode"
+        //     "Sorry, User should not pay more then 2 lacs in cash mode"
         //   );
         //   setAlertMessageStatus(true);
         // }
@@ -1634,7 +1838,7 @@ const BillActionCenter = ({
 
           // var source = "";
 
-          // await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.EMI_APPROVAL_TEMPLATE).then((res:any) => source = res?.preferenceInfo?.template )
+          
 
           var data: any = {
             customerName: ApiData?.customerInfo?.fullName,
@@ -1901,10 +2105,11 @@ const BillActionCenter = ({
       let employerToPay = 0;
       let totalAmount = 0;
 
-      const tempValueTransferLineItem =
-        tempApiData?.valueTransferInfo?.lineItems;
+  
+      let tempValueTransferLineItem = tableItemData?.filter((item:any)=>item.valueTransfer!==ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED)
+      tempValueTransferLineItem=tempValueTransferLineItem.concat(tempApiData?.valueTransferInfo?.lineItems);
       for (let i = 0; i < tempValueTransferLineItem?.length; i++) {
-        employerToPay =
+        employerToPay =employerToPay+
           (tempValueTransferLineItem[i]?.netValue *
             tempValueTransferLineItem[i]?.sponsorshipInfo?.sponsorship) /
           100;
@@ -1912,19 +2117,10 @@ const BillActionCenter = ({
       }
       console.log(employerToPay, "employer to pay in value transfer");
 
-      // tempApiData.totalAmount = totalAmount;
-      // tempApiData.totalAfterDiscount = totalAmount;
-      // tempApiData.employerToPay = employerToPay;
-      // (tempApiData.openInfo.openedAt = openDate),
-      //   (tempApiData.orderType = MedexOrderType.CORPORATE_AGREEMENT);
       tempApiData.status = MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING;
       tempApiData.lineItems = tableItemData;
 
-      // tempApiData.customerToPay =
-      //   Math.round(tempApiData?.totalAmount) -
-      //   Math.round(tempApiData?.employerToPay);
-      // apiSchemaData.employerToPay = employerToPay;
-      //   setApiSchemaData(tempApiData);
+
       console.log(tempApiData, "passing data in condition 1");
       let approvalHierarchyId: any = "";
       let approvalLogList: any;
@@ -1985,7 +2181,7 @@ const BillActionCenter = ({
 
           lineItems: [],
 
-          totalAmount: ApiData?.totalAmount,
+          totalAmount: totalAmount,
           amountSponsored: employerToPay,
         },
       };
@@ -2163,14 +2359,6 @@ const BillActionCenter = ({
        
       </html>`;
 
-      // let valueTransferSource = "";
-
-      // await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.VALUE_TRANSFER_TEMPLATE).then((res) => valueTransferSource = res?.preferenceInfo?.template )
-
-      console.log(
-        process.env.NEXT_PUBLIC_AUTH0_ORIGIN,
-        "process.env.NEXT_PUBLIC_AUTH0_ORIGIN "
-      );
       if (
         process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" ||
         process.env.NEXT_PUBLIC_AUTH0_ORIGIN ===
@@ -2184,11 +2372,11 @@ const BillActionCenter = ({
         data.baseUrlRoute = "approvalEmailDemo.html";
       }
 
-      console.log(data, "data passing to value transfer");
       if (tempApiData?.lineItems?.length > 0) {
         console.log(tempApiData?.lineItems?.length, "valuetransferdata");
         tableItemData?.map((lineItemsData: any, idx: any) => {
-          lineItemsData.customerToPay =
+          if(lineItemsData.valueTransfer===ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED){
+            lineItemsData.customerToPay =
             lineItemsData?.netValue -
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo?.sponsorship) /
@@ -2199,6 +2387,7 @@ const BillActionCenter = ({
             100;
           lineItemsData.index = idx + 1;
           data?.orderInfo?.lineItems.push(lineItemsData);
+          }
         });
         tempApiData?.valueTransferInfo?.lineItems?.map((lineItemsData: any, idx: any) => {
           lineItemsData.customerToPay =
@@ -2211,7 +2400,6 @@ const BillActionCenter = ({
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo?.sponsorship) /
             100;
-          data.orderInfo.totalAmount = lineItemsData?.netValue;
           lineItemsData.sponsorshipAmount =
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo?.sponsorship) /
@@ -2220,6 +2408,8 @@ const BillActionCenter = ({
           data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
         });
       }
+      tempApiData.valueTransferInfo.employerToPay=employerToPay
+      tempApiData.valueTransferInfo.totalAmount=totalAmount
       console.log(tempApiData, data, "temp api data in value transfer");
 
       if (approvalLogList.length > 0) {
@@ -2278,29 +2468,26 @@ const BillActionCenter = ({
       //   Math.round(tempApiData?.employerToPay);
 
       let employerToPay = 0;
-      let totalAmount = 0;
+      let newOrderTotalAmount = 0;
 
-      const tempValueTransferLineItem =
-        tempApiData?.valueTransferInfo?.lineItems;
+    
+      let tempValueTransferLineItem = tableItemData?.filter((item:any)=>item.valueTransfer!==ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED)
+      console.log('tempValueTransferLineItem not matched',tempValueTransferLineItem)
+      tempValueTransferLineItem=tempValueTransferLineItem.concat(tempApiData?.valueTransferInfo?.lineItems);
+      console.log(tempValueTransferLineItem?.length,'tempValueTransferLineItem after concat',tempValueTransferLineItem)
       for (let i = 0; i < tempValueTransferLineItem?.length; i++) {
         console.log(
           tempValueTransferLineItem[i],
           "tempValueTransferLineItem[i]"
         );
-        employerToPay =
+        employerToPay =employerToPay+
           (tempValueTransferLineItem[i]?.netValue *
             tempValueTransferLineItem[i]?.sponsorshipInfo?.sponsorship) /
           100;
-        totalAmount = totalAmount + tempValueTransferLineItem[i]?.netValue;
+          newOrderTotalAmount = newOrderTotalAmount + tempValueTransferLineItem[i]?.netValue;
       }
-      console.log(employerToPay, "employer to pay in value transfer 2");
 
-      // tempApiData.totalAmount = totalAmount;
-      // tempApiData.totalAfterDiscount = totalAmount;
-      // tempApiData.employerToPay = employerToPay;
-      //setApiSchemaData(tempApiData);
-      console.log(tempApiData, "passing data in condition 2");
-      // apiSchemaData.employerToPay = employerToPay;
+
 
       let approvalHierarchyId: any = "";
       let approvalLogList: any;
@@ -2334,7 +2521,7 @@ const BillActionCenter = ({
         });
 
       await ordersService.createApprovallog(approvalLogBody).then((res) => {
-        // console.log(res,approvalLogBody, "approval log creation emi")
+
         approvalHierarchyId = res?.data?.approvalHierarchyLog;
       });
 
@@ -2364,7 +2551,7 @@ const BillActionCenter = ({
 
           lineItems: [],
 
-          totalAmount: ApiData?.totalAmount,
+          totalAmount: newOrderTotalAmount,
           afterDiscountAmount: ApiData?.totalAfterDiscount,
           amountSponsored: employerToPay,
           amountPaid: ApiData?.totalPaidAmount,
@@ -2590,13 +2777,11 @@ const BillActionCenter = ({
        
       </html>`;
 
-      console.log(data, "data passing to email in else");
-      console.log(tempApiData, "temp api data in value transfer");
-      console.log(ApiData, "api data for value transfer");
       if (tempApiData?.lineItems?.length > 0) {
         console.log(tempApiData?.lineItems?.length, "valuetransferdata");
         tableItemData?.map((lineItemsData: any, idx: any) => {
-          lineItemsData.customerToPay =
+          if(lineItemsData.valueTransfer===ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED){
+            lineItemsData.customerToPay =
             lineItemsData?.netValue -
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo?.sponsorship) /
@@ -2605,9 +2790,9 @@ const BillActionCenter = ({
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo?.sponsorship) /
             100;
-          // console.log(lineItemsData, "line items data for order item");
-          lineItemsData.index = idx + 1
+          lineItemsData.index = idx + 1;
           data?.orderInfo?.lineItems.push(lineItemsData);
+          }
         });
         tempApiData?.valueTransferInfo?.lineItems?.map((lineItemsData: any, idx: any) => {
           lineItemsData.customerToPay =
@@ -2620,15 +2805,13 @@ const BillActionCenter = ({
             (lineItemsData?.netValue *
               lineItemsData?.sponsorshipInfo?.sponsorship) /
             100;
-          data.orderInfo.totalAmount = lineItemsData?.netValue;
-          lineItemsData.sponsorshipAmount =
-            (lineItemsData?.netValue *
-              lineItemsData?.sponsorshipInfo?.sponsorship) /
-            100;
           lineItemsData.index = idx + 1
           data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
         });
       }
+      tempApiData.valueTransferInfo.employerToPay=employerToPay
+      tempApiData.valueTransferInfo.totalAmount=newOrderTotalAmount
+      tempApiData.valueTransferInfo.refundAmount=0
       console.log(tempApiData, "temp api data for value transfer");
 
       if (approvalLogList.length > 0) {
@@ -2700,7 +2883,7 @@ const BillActionCenter = ({
     }
 
     
-    const tempApiData={...apiSchemaData}
+    const tempApiData:any={...apiSchemaData}
     tempApiData.lineItems=tableItemData
     tempApiData.status=MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
     console.log(tempApiData,'api data passing to value transfer')
@@ -2998,10 +3181,12 @@ const BillActionCenter = ({
     console.log(data, "data passing to email in else");
     console.log(tempApiData, "temp api data in value transfer");
     console.log(ApiData, "api data for value transfer");
+   
     if (tempApiData?.lineItems?.length > 0) {
       console.log(tempApiData?.lineItems?.length, "valuetransferdata");
       tableItemData?.map((lineItemsData: any, idx: any) => {
-        if(lineItemsData.valueTransfer){
+
+        if(lineItemsData.valueTransfer==ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED){
           lineItemsData.customerToPay =lineItemsData?.totalAfterDiscount
   
           // console.log(lineItemsData, "line items data for order item");
@@ -3079,6 +3264,9 @@ const BillActionCenter = ({
         },
       ],
     };
+
+    tempApiData.valueTransferInfo.customerToPay=data.orderInfo.customerToPay
+    tempApiData.valueTransferInfo.refundAmount=data?.orderInfo?.refundAmount
 
     await ordersService
     .approvalEmailTriggering(emailBody.emails)

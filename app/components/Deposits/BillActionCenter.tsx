@@ -19,6 +19,7 @@ import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
 import { Sku_Type } from "../../models/MedexSku";
+import { useAppSelector } from "../../redux/hooks";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -109,6 +110,12 @@ const BillActionCenter = ({
   console.log(tableItemData, "ApidDataBillActionCenter");
 
   let refund: any;
+
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
 
   const cancelPackage = async (e: any) => {
     if (refundMode === RefundMode.BANK_TRANSFER) {
@@ -410,13 +417,6 @@ const BillActionCenter = ({
       
         </html>`;
         
-
-        // let source  = ""
-
-        // await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.DEPOSIT_APPROVAL_TEMPLATE).then((res:any)=>
-        // source = res?.preferenceInfo?.template
-        // )
-
         var data: any = {
           customerName: ApiData?.customerInfo?.fullName,
           // customerAge: ApiData?.customerInfo?.age,
@@ -549,10 +549,9 @@ const BillActionCenter = ({
   // });
 
   const callingCheckout = async () => {
+    
     if (
-      await iamService.getPreferenceByPreferenceType(
-        PREFERENCE_TYPES.MEDEX_CHECKOUT
-      )
+      getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES)?.[0]?.preferenceInfo
     ) {
       console.log(ApiData?.depositId, "deposit to order tttt");
       return createPaymentOrder();

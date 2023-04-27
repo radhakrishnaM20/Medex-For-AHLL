@@ -137,6 +137,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //   { insuranceName: "Aegon Life Insurance", id: "2342342" },
   //   { insuranceName: "Bharti Axa Life Insurance", id: "2342343" },
   // ]);
+
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+  
   const [selectedAddress, setSelectedAddress] = useState<any>({
     pincode: "",
     area: ""
@@ -326,7 +333,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   useEffect(() => {
     templateFunc()
     declaringSchema();
-  }, []);
+  }, [ getScopes?.length]);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -1205,31 +1212,59 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setDocsUrlForVipCustomerType([]);
   }
 
+
+  console.log(getScopes,"getScopes");
+
   const getSalutationsFromPreference = async () => {
-    const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.SALUTATIONS
-    );
+
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.SALUTATIONS);
+      console.log(scopesFromPreference?.[0]?.preferenceInfo?.salutations, " buttonss");
+      let objSort=scopesFromPreference?.[0]?.preferenceInfo?.salutations; //?.sort((a: any, b: any) => a?.localeCompare(b))
+      setSalutionsTitles(objSort); //
+      console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
+    }
+
+
+
+    // const getScopes = await iamService.getPreferenceByPreferenceType(
+    //   PREFERENCE_TYPES.SALUTATIONS
+    // );
     // const salutationsPreference = getScopes?.preferenceInfo.salutations;
-    setSalutionsTitles(getScopes?.preferenceInfo.salutations?.sort((a: any, b: any) => a?.localeCompare(b)))
-    console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
+    // setSalutionsTitles(getScopes?.preferenceInfo.salutations?.sort((a: any, b: any) => a?.localeCompare(b)))
+    // console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
 
   };
 
   useEffect(() => {
+   
     (async () => {
       const sponsors = await sponsorsService.getEmployers();
 
       setStoreSponsorList(sponsors?.data?.employers);
 
-      const prismPreference = await iamService.getPreferenceByPreferenceType(
-        PREFERENCE_TYPES.USER_PRISM_INTEGRATION
-      );
-      setPrsimPreference(prismPreference);
+        if (getScopes?.length > 0) {
+          const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_PRISM_INTEGRATION);
+          console.log(scopesFromPreference, " buttonss");
+          setPrsimPreference(scopesFromPreference?.[0])
+          // console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
+        }
 
-      const paymentPreference = await iamService.getPreferenceByPreferenceType(
-        PREFERENCE_TYPES.USER_REGISTRATION_FEE
-      );
-      setPayamentPreference(paymentPreference);
+        // PREFERENCE_TYPES.USER_PRISM_INTEGRATION
+        // setPrsimPreference(prismPreference);
+
+
+        if (getScopes?.length > 0) {
+          const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE);
+          console.log(scopesFromPreference, " buttonss");
+          setPayamentPreference(scopesFromPreference?.[0])
+          // console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
+        }
+
+      // const paymentPreference = await iamService.getPreferenceByPreferenceType(
+      //   PREFERENCE_TYPES.USER_REGISTRATION_FEE
+      // );
+      // setPayamentPreference(paymentPreference);
 
       getSalutationsFromPreference();
       let noneSchema = [
@@ -1260,7 +1295,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       //searchingHandler(phoneNumber);
       // getFormData();
     })();
-  }, [router, router.query?.prismUHId]);
+  }, [router, router.query?.prismUHId,getScopes?.length]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -2295,11 +2330,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const SponsorClear = () => {
     setClearSponsorDetails(true);
   }
-  const [consentTemplate, setConsentTemplate] = useState("")
+  const [consentTemplate, setConsentTemplate] = useState<string>("")
   const templateFunc = async () => {
-    const res = await iamService.getPreferenceByPreferenceType("REGISTRATION_CONCENT_FORM")
-    setConsentTemplate(res?.preferenceInfo?.template)
+
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REGISTRATION_CONCENT_FORM);
+      console.log(scopesFromPreference?.[0]?.preferenceInfo?.template, " buttonss111");
+      setConsentTemplate(scopesFromPreference?.[0]?.preferenceInfo?.template ? scopesFromPreference?.[0]?.preferenceInfo?.template : "")
+    }
   }
+
+  //   const res = await iamService.getPreferenceByPreferenceType("REGISTRATION_CONCENT_FORM")
+  //   setConsentTemplate(res?.preferenceInfo?.template)
+  // }
 
   let signatureURL = ''
 
@@ -2307,19 +2350,21 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   console.log(consentTemplate, "consentTemplate12 ")
   console.log(schemaData, "schemaData123 ")
-
+ 
   const data: any = {
     customerFirstName: schemaData?.appUserInfo?.title + " " + schemaData?.appUserInfo?.firstName + " " + schemaData?.appUserInfo?.middleName + " " + schemaData?.appUserInfo?.lastName,
     customerLastName: schemaData?.appUserInfo?.lastName,
     customerMobile: schemaData?.appUserInfo?.mobileNumber,
     // customerEmail: schemaData?.appUserInfo?.communication?.emailId
-    customerSignature: schemaData?.appUserInfo?.firstName
+    customerSignature: schemaData?.appUserInfo?.firstName,
+    date: new Date().toLocaleString(),
 
+  
   };
 
 
 
-  console.log(data, "data")
+  console.log(data, "data333")
   const template: any = Handlebars.compile(consentTemplate);
 
   let finalConsentTemplate: any = template(data);
@@ -2485,6 +2530,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     SetConsentAcceptCheck(true);
     setPatientConsentModal(false);
     acceptConsent()
+  }
+  const closing = (e:any) =>{
+    SetConsentAcceptCheck(true);
+    setPatientConsentModal(false);
   }
 
 
@@ -3005,6 +3054,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       <PatientConsentFormModal
         title="patientConsentForm"
         onClose={onClosed}
+        closing={closing}
 
         show={patientConsentModal}
         setIsConsentGiven={setIsConsentGiven}
@@ -4941,8 +4991,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 )}
                                 name="emailId"
                                 control={control}
-                                rules={{ required: false }}
+                                rules={{ required: true }}
                               />
+                              {errors.emailId &&
+                          errors.emailId.type === "required" && (
+                            <p
+                              role="alert"
+                              className="text-red-500 text-xs pt-1"
+                            >
+                              Email Address is required
+                            </p>
+                          )}
                             </div> :
                             <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                               <label
@@ -4974,8 +5033,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 )}
                                 name="emailId"
                                 control={control}
-                                rules={{ required: false }}
+                                rules={{ required: true }}
                               />
+                              {errors.emailId &&
+                          errors.emailId.type === "required" && (
+                            <p
+                              role="alert"
+                              className="text-red-500 text-xs pt-1"
+                            >
+                              Email Address is required
+                            </p>
+                          )}
                             </div>
                         }</>
                     ) : (inputDisabledEmail ?

@@ -3,7 +3,7 @@
 //@ts-nocheck
 
 import { Fragment, useEffect, useState } from "react";
-import { useRouter } from "next/router";
+import { Router, useRouter } from "next/router";
 import { Combobox, Dialog, Transition } from "@headlessui/react";
 import { SearchIcon } from "@heroicons/react/solid";
 import { ChevronRightIcon } from "@heroicons/react/solid";
@@ -148,18 +148,35 @@ export const SearchCommandPalette = ({
     (state: any) => state.loggedInUserInfo
   );
 
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+
+
   useEffect(() => {
     relationMapping();
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId,  getScopes?.length]);
 
   const relationMapping = async () => {
     if (loggedInUser?.decodedTokenInfo) {
-      const getScopes = await iamService.getPreferenceByPreferenceType(
-        PREFERENCE_TYPES.RELATIONS
-      );
+
+      if (getScopes?.length > 0) {
+        const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RELATIONS);
+        // console.log(scopesFromPreference, " buttonss");
+        setRelationship(scopesFromPreference?.[0]?.preferenceInfo?.relations);
+
+      }
+
+      // const getScopes = await iamService.getPreferenceByPreferenceType(
+      //   PREFERENCE_TYPES.RELATIONS
+      // );
 
       // const salutationsPreference = getScopes?.preferenceInfo.salutations;
-      setRelationship(getScopes?.preferenceInfo?.relations);
+      // setRelationship(getScopes?.preferenceInfo?.relations);
+
+
     }
   };
 
@@ -525,7 +542,7 @@ export const SearchCommandPalette = ({
                                         <button
                                           type="button"
                                           onClick={(e) => {
-                                            Router.push({
+                                            router.push({
                                               pathname:
                                                 "/Registrations/registrationDashboard",
                                               query: {
@@ -783,7 +800,7 @@ export const SearchCommandPalette = ({
                       className="inline-flex justify-center w-80 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
                       onClick={() => {
                         setNoUserDialog(false);
-                        Router.push({
+                        router.push({
                           pathname: "/Registrations/registrationDashboard",
                           query: { userPhoneNumber: phnNumber },
                         });

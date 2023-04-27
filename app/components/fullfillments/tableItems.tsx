@@ -290,84 +290,105 @@ const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
                     </th>
                   </tr>
                 </thead>
+                {console.log(fulfillmentData, "fulfillmentData")}
                 <tbody className="bg-white divide-y divide-gray-200">
                   {fulfillmentData
                     ? fulfillmentData.map((items: any, idx: any) =>
-                      items?.itemInfo?.itemType === "package" ? (
-                        items?.itemInfo?.inclusions.map(
-                          (res: any, idx: any) => (
-                            <tr key={idx}>
-                              <td className="p-4  py-3 whitespace-nowrap text-sm text-gray-500">
-                                {idx + 1}
-                              </td>
-                              <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {res?.itemName}
-                                {res?.itemType === "consultation" ? (
-                                  <div>
+                        items?.itemInfo?.itemType === "package" ? (
+                          items?.itemInfo?.inclusions.map(
+                            (res: any, idx: any) => (
+                              <tr key={idx}>
+                                <td className="p-4  py-3 whitespace-nowrap text-sm text-gray-500">
+                                  {idx + 1}
+                                </td>
+                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.itemName}
+                                  {res?.itemType === "consultation" ? (
+                                    <div>
+                                      <button
+                                        onClick={(e) => {
+                                          setOpenConsultation(true);
+                                          setConsultationData(res);
+                                        }}
+                                        className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2"
+                                      >
+                                        Select Doctor
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    ""
+                                  )}
+                                </td>
+                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.itemCode ? res?.itemCode : "--"}
+                                </td>
+
+                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.group?.groupId}
+                                </td>
+                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.status}
+                                </td>
+                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  <div className="flex">
                                     <button
                                       onClick={(e) => {
-                                        setOpenConsultation(true);
-                                        setConsultationData(res);
+                                        showSlider(e);
+                                        setSelectedTrackingItem(res);
+                                        openItemTrackDailog(res);
                                       }}
                                       className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2"
                                     >
-                                      Select Doctor
+                                      Track Fulfillment
                                     </button>
                                   </div>
-                                ) : (
-                                  ""
-                                )}
-                              </td>
-                              <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {res?.itemCode ? res?.itemCode : "--"}
-                              </td>
+                                </td>
+                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {/* {(items?.statuslog?.[1]?.updatedAt -items?.statuslog?.[0]?.updatedAt)} */}
+                                </td>
 
-                              <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {res?.group?.groupId}
-                              </td>
-                              <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {res?.status}
-                              </td>
-                              <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                <div className="flex">
-                                  <button
-                                    onClick={(e) => {
-                                      showSlider(e);
-                                      setSelectedTrackingItem(res);
-                                      openItemTrackDailog(res);
-                                    }}
-                                    className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2"
-                                  >
-                                    Track Fulfillment
-                                  </button>
-                                </div>
-                              </td>
-                              <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {/* {(items?.statuslog?.[1]?.updatedAt -items?.statuslog?.[0]?.updatedAt)} */}
-                              </td>
-
-                              {/* <div ref={itemInfoEndRef} /> */}
-                            </tr>
+                                {/* <div ref={itemInfoEndRef} /> */}
+                              </tr>
+                            )
                           )
-                        )
-                      ) : (
-                        <tr key={idx}>
-                          <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {idx + 1}
-                          </td>
-                          <td className="px-2 py-4  text-sm text-gray-500">
-                            {items?.itemInfo?.itemName}
-                            {((items?.itemInfo?.itemType ===
-                              Sku_Type.CONSULTATION &&
-                              items?.orderInfo?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT) ||
+                        ) : (
+                          <tr key={idx}>
+                            <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {idx + 1}
+                            </td>
+                            <td className="px-2 py-4  text-sm text-gray-500">
+                              {items?.itemInfo?.itemName}
+                              {(items?.itemInfo?.itemType ===
+                                Sku_Type.CONSULTATION &&
+                                items?.orderInfo?.orderType ===
+                                  MedexOrderType.CORPORATE_AGREEMENT) ||
                               (items?.itemInfo?.itemType ===
                                 Sku_Type.CONSULTATION &&
                                 items?.orderInfo?.orderType ===
-                                MedexOrderType.RETAIL)) &&
-                              !items?.itemInfo?.careProviderInfo ? (
-                              <div>
-                                <button
+                                  MedexOrderType.RETAIL) ? (
+                                <div>
+                                 
+                                  {items?.itemInfo?.careProviderInfo
+                                    ?.careProviderName ? (
+                                    <div>
+                                       <button
+                                    onClick={(e) => {
+                                      setOpenConsultation(true);
+                                      setConsultationData(items);
+                                    }}
+                                    className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2"
+                                  >
+                                    Update Doctor
+                                  </button>
+                                      Doctor{" "}
+                                      <span>
+                                        {
+                                          items?.itemInfo?.careProviderInfo
+                                            ?.careProviderName
+                                        }
+                                      </span>
+                                    </div>
+                                  ) :  <button
                                   onClick={(e) => {
                                     setOpenConsultation(true);
                                     setConsultationData(items);
@@ -375,91 +396,91 @@ const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
                                   className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2"
                                 >
                                   Select Doctor
-                                </button>
-                              </div>
-                            ) : (items?.itemInfo?.itemType ===
-                              Sku_Type.CONSULTATION &&
-                              items?.orderInfo?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT) ||
-                              (items?.itemInfo?.itemType ===
-                                Sku_Type.CONSULTATION &&
-                                items?.orderInfo?.orderType ===
-                                MedexOrderType.RETAIL) ? (
-                              <div>
-                                Doctor{" "}
-                                <span>
-                                  {
-                                    items?.itemInfo?.careProviderInfo
-                                      ?.careProviderName
-                                  }
-                                </span>
-                              </div>
-                            ) : (
-                              ""
-                            )}
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {items?.itemInfo?.itemCode
-                              ? items?.itemInfo?.itemCode
-                              : "--"}
-                          </td>
+                                </button>}
+                                </div>
+                              ) : (items?.itemInfo?.itemType ===
+                                  Sku_Type.CONSULTATION &&
+                                  items?.orderInfo?.orderType ===
+                                    MedexOrderType.CORPORATE_AGREEMENT) ||
+                                (items?.itemInfo?.itemType ===
+                                  Sku_Type.CONSULTATION &&
+                                  items?.orderInfo?.orderType ===
+                                    MedexOrderType.RETAIL) ? (
+                                <div>
+                                  Doctor{" "}
+                                  <span>
+                                    {
+                                      items?.itemInfo?.careProviderInfo
+                                        ?.careProviderName
+                                    }
+                                  </span>
+                                </div>
+                              ) : (
+                                ""
+                              )}
+                            </td>
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {items?.itemInfo?.itemCode
+                                ? items?.itemInfo?.itemCode
+                                : "--"}
+                            </td>
 
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {items?.itemInfo?.group?.groupName}
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <span
-                              className={
-                                items?.status ===
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {items?.itemInfo?.group?.groupName}
+                            </td>
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              <span
+                                className={
+                                  items?.status ===
                                   MedexFulfillmentStatus.CREATED
-                                  ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                                  : items?.status ===
-                                    MedexFulfillmentStatus.INPROGRESS
+                                    ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                    : items?.status ===
+                                      MedexFulfillmentStatus.INPROGRESS
                                     ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                                     : items?.status ===
                                       MedexFulfillmentStatus.FULFILLED
-                                      ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                      : items?.status ===
-                                        MedexFulfillmentStatus.CANCELLED
-                                        ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                        : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                              }
-                            >
-                              {medexFulfillmentDisplayName(items?.status)}
-                            </span>
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <div className="flex">
-                              <button
-                                onClick={(e) => {
-                                  showSlider(e);
-                                  setSelectedTrackingItem(items);
-                                  openItemTrackDailog(items);
-                                }}
-                                className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2"
+                                    ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                    : items?.status ===
+                                      MedexFulfillmentStatus.CANCELLED
+                                    ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                    : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                }
                               >
-                                Track
-                              </button>
-                            </div>
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <div className="flex">
-                              <button
-                                onClick={(e) => openDailog(items)}
-                                className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2"
-                              >
-                                Update
-                              </button>
-                            </div>
-                          </td>
-                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {/* {(items?.statuslog?.[1]?.updatedAt -items?.statuslog?.[0]?.updatedAt)} */}
-                          </td>
+                                {medexFulfillmentDisplayName(items?.status)}
+                              </span>
+                            </td>
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              <div className="flex">
+                                <button
+                                  onClick={(e) => {
+                                    showSlider(e);
+                                    setSelectedTrackingItem(items);
+                                    openItemTrackDailog(items);
+                                  }}
+                                  className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2"
+                                >
+                                  Track
+                                </button>
+                              </div>
+                            </td>
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              <div className="flex">
+                                <button
+                                  onClick={(e) => openDailog(items)}
+                                  className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2"
+                                >
+                                  Update
+                                </button>
+                              </div>
+                            </td>
+                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {/* {(items?.statuslog?.[1]?.updatedAt -items?.statuslog?.[0]?.updatedAt)} */}
+                            </td>
 
-                          {/* <div ref={itemInfoEndRef} /> */}
-                        </tr>
+                            {/* <div ref={itemInfoEndRef} /> */}
+                          </tr>
+                        )
                       )
-                    )
                     : null}
                 </tbody>
               </table>
@@ -554,27 +575,28 @@ const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
                             <>
                               <div>
                                 {fulfillment?.statusLog?.length > 0 &&
-                                  fulfillment?.statusLog[
-                                    fulfillment?.statusLog?.length - 1
-                                  ].subStatus
-                                  ? `${fulfillment?.statusLog[
-                                    fulfillment?.statusLog?.length - 1
-                                  ].subStatus
-                                  }`
+                                fulfillment?.statusLog[
+                                  fulfillment?.statusLog?.length - 1
+                                ].subStatus
+                                  ? `${
+                                      fulfillment?.statusLog[
+                                        fulfillment?.statusLog?.length - 1
+                                      ].subStatus
+                                    }`
                                   : null}
                               </div>
                               <div>
                                 {fulfillment?.statusLog?.length > 0 &&
-                                  fulfillment?.statusLog[
-                                    fulfillment?.statusLog?.length - 1
-                                  ].updatedAt
+                                fulfillment?.statusLog[
+                                  fulfillment?.statusLog?.length - 1
+                                ].updatedAt
                                   ? `${moment
-                                    .unix(
-                                      fulfillment?.statusLog[
-                                        fulfillment?.statusLog?.length - 1
-                                      ].updatedAt
-                                    )
-                                    .format("lll")}`
+                                      .unix(
+                                        fulfillment?.statusLog[
+                                          fulfillment?.statusLog?.length - 1
+                                        ].updatedAt
+                                      )
+                                      .format("lll")}`
                                   : ""}
                               </div>
                             </>
@@ -600,13 +622,13 @@ const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
                         <option value={Status.DEFAULT}>Choose Status</option>
 
                         {fulfillment?.status == Status.IN_PROGRESS ||
-                          fulfillment?.status == Status.FULFILLED ||
-                          fulfillment?.status == Status.CANCELLED ? null : (
+                        fulfillment?.status == Status.FULFILLED ||
+                        fulfillment?.status == Status.CANCELLED ? null : (
                           <option value={Status.CREATED}>Created</option>
                         )}
 
                         {fulfillment?.status == Status.FULFILLED ||
-                          fulfillment?.status == Status.CANCELLED ? null : (
+                        fulfillment?.status == Status.CANCELLED ? null : (
                           <option value={Status.IN_PROGRESS}>
                             In Progress
                           </option>
@@ -647,10 +669,10 @@ const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
                         !selectedValue || selectedValue == Status.DEFAULT
                           ? true
                           : fulfillment?.status == selectedValue
-                            ? subStatus && subStatus?.length > 0
-                              ? false
-                              : true
-                            : false
+                          ? subStatus && subStatus?.length > 0
+                            ? false
+                            : true
+                          : false
                       }
                       type="submit"
                       className="w-full disabled:opacity-50 inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm"

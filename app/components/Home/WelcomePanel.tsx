@@ -3,12 +3,20 @@
 import { useAppSelector } from "../../redux/hooks";
 import Link from "next/link";
 import { CheckCircleIcon, OfficeBuildingIcon, ShieldCheckIcon } from "@heroicons/react/outline";
+import { PREFERENCE_TYPES } from "../../constants";
 
 const WelcomePanel = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
   // console.log("logged in users", loggedInUser);
+
+  // const getScopes: any = useAppSelector(
+  //   (state: any) => state?.preferences
+  // );
+  // const getLeftMenu=getScopes?.filter((AllScopes:any)=>AllScopes?.preferenceType===PREFERENCE_TYPES?.AHLL_APP_SCOPES);
+
+  // console.log(getLeftMenu,loggedInUser,"loggedInUserPreferences");
 
   const stats = [
     { label: `@${loggedInUser?.lastName} ${loggedInUser?.firstName}` },
