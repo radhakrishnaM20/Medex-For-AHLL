@@ -26,13 +26,15 @@ import { DatePicker, Button } from "antd";
 import TrackApprovalsSlider from "../Billing/TrackApprovalsSlider";
 import ratecardService from "../../services/ratecards.service";
 import rateCardApprovalService from "../../services/rateCardApprovals.service";
-
+import AlertMesseages from "../Billing/AlertMesseages";
+import { CSVLink } from 'react-csv';
 const { RangePicker } = DatePicker;
 
 const moment = require("moment");
 
 let totalOrderscount = 0;
 function RateCardApprovalDashboard() {
+
   const router = useRouter();
   let billStatus: any;
   if (router?.route == "/billing/openBill") {
@@ -47,10 +49,10 @@ function RateCardApprovalDashboard() {
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState(10);
-  const [gettingData, setGettingData] = useState<any>([]);
+  // const [gettingData, setGettingData] = useState<any>([]);
   const [facilityID, setFacilityID] = useState("");
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
-  const [orderDate, setOrderDate] = useState("");
+  // const [orderDate, setOrderDate] = useState("");
   const [orderStatus, setOrderStatus] = useState("none");
   const [patientName, setPatientName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -62,15 +64,29 @@ function RateCardApprovalDashboard() {
   const [disableNext, setDisableNext] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
-  const [displayOrderDetails, setDisplayOrderDetails] = useState([]);
+  const [displayOrderDetails, setDisplayOrderDetails] = useState<any>();
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
     to: DEFAULT_DATE_RANGE[1].unix(),
   });
+  // const [rateCardResponseData, setRateCardResponseData] = useState<any>([]);
+  // const [rateCardSkuData, setRateCardSkuData] = useState<any>();
+  // const [approvalHierarchyId, setApprovalHierarchyId] = useState<any>();
+  const [alertMessage, setAlertMessage] = useState("");
+  const [csvLinkState, setCsvLink] = useState<any>([{
+    fileName: "",
+    headers: "",
+    data: ""
+  }]);
+  let testCSV: ay = [];
+  var itemsFormatted: any = [];
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [open, setOpen] = useState<boolean>(false)
+  let rateCardId = Router?.query;
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
-
+  // console.log(csvLink, "Dataaaa")
   const [state, setState] = useState([
     {
       startDate: new Date(),
@@ -84,11 +100,11 @@ function RateCardApprovalDashboard() {
   const [toDateFilter, setToDateFilter] = useState(
     addDays(state?.[0]?.endDate, 0).toLocaleDateString()
   );
-  const selectionRange = {
-    startDate: new Date(),
-    endDate: new Date(),
-    key: "selection",
-  };
+  // const selectionRange = {
+  //   startDate: new Date(),
+  //   endDate: new Date(),
+  //   key: "selection",
+  // };
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -111,12 +127,17 @@ function RateCardApprovalDashboard() {
       passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
       toUnix = passingToDate + 86399;
     }
-    const orderData = await rateCardApprovalService.getApprovlRateCardsList(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      dateFilters?.from,
-      dateFilters?.to
-    );
-    console.log(orderData, ' order data for rate cards')
+    const filters = {
+      // "email": loggedInUser?.decodedTokenInfo?.email,
+      "mailId": "hemichand.y@hng.co.in",
+      "status": "Pending",
+      // "from": dateFilters?.from,
+      // "to": dateFilters?.to,
+    }
+    console.log(filters, ' order data for rate cards')
+
+    const orderData = await rateCardApprovalService.getApprovlRateCardsList(filters);
+    console.log(orderData, "orderDataResponse")
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     setOrderDataByFilter(orderData?.data?.approvalList);
     setDisplayOrderDetails(orderData?.data?.approvalList);
@@ -124,6 +145,10 @@ function RateCardApprovalDashboard() {
     setGetDataFromDates(orderData?.data?.approvalList);
     setStoreAllData(orderData?.data?.approvalList);
     setAllDataFromStatus(orderData?.data?.approvalList);
+
+
+    // const rateCardModifiledData = await rateCardApprovalService?.getModifiedSkusRateCard(event?.rateCardId);
+
 
     let tempOrderData = orderData?.data?.approvalList;
 
@@ -175,27 +200,173 @@ function RateCardApprovalDashboard() {
     );
   };
 
-  const paginationOrder = (e: any) => {
-    let val = e.target.value;
-    setPostPerPage(val);
-  };
+  const approvalHandler = async (event: any) => {
+    try {
+      const params = {
+        rateCardId: event?.rateCardId
+      }
+      const approvalHierarchyIdResponse = await rateCardApprovalService?.getApprovalHierarchyIdHandler(params);
+      console.log(approvalHierarchyIdResponse, "approvalHandler")
 
-  const mapOrderDate = (orderDate: any) => {
-    let ts: any = orderDate;
+      const ApprovalParams = {
+        approvalHierarchyId: approvalHierarchyIdResponse?.data?.approvalList?.approvalHierarchyId,
+        // email: loggedInUser?.decodedTokenInfo?.email,
+        email: "hemichand.y@hng.co.in",
+        status: "Approved",
+      }
+      console.log(ApprovalParams, "paramsData")
+      await rateCardApprovalService?.rateCardApproveUpdate(ApprovalParams).then((res: any) => {
+        console.log(res, "ResponseData")
+        if (res.status === 200) {
+          setOpen(true);
+          setAlertMessageStatus(true);
+          setAlertMessage("RateCard Updated");
+        }
+        else {
+          return
+        }
+      }
+      );
+    } catch (error) {
+      console.log(error, "erorrrrr")
+      setOpen(false);
+      setAlertMessageStatus(false);
+      setAlertMessage("Failed to Updated RateCard.");
+    }
 
-    let ts_ms = ts * 1000;
+  }
 
-    let date_ob = new Date(ts_ms);
+  const rjectHandler = async (event: any) => {
+    try {
+      const params = {
+        rateCardId: event?.rateCardId
+      }
+      const approvalHierarchyIdResponse = await rateCardApprovalService?.getApprovalHierarchyIdHandler(params);
+      console.log(approvalHierarchyIdResponse, "approvalHandler")
 
-    let year = date_ob.getFullYear();
+      const ApprovalParams = {
+        approvalHierarchyId: approvalHierarchyIdResponse?.data?.approvalList?.approvalHierarchyId,
+        // email: loggedInUser?.decodedTokenInfo?.email,
+        email: "hemichand.y@hng.co.in",
+        status: "Rejected",
+      }
+      console.log(ApprovalParams, "paramsData")
+      await rateCardApprovalService?.rateCardApproveUpdate(ApprovalParams).then((res: any) => {
+        console.log(res, "ResponseData")
+        if (res.status === 200) {
+          setOpen(true);
+          setAlertMessageStatus(true);
+          setAlertMessage("RateCard Updated");
+        }
+        else {
+          return
+        }
+      }
+      );
+    } catch (error) {
+      console.log(error, "erorrrrr")
+      setOpen(false);
+      setAlertMessageStatus(false);
+      setAlertMessage("Failed to Updated RateCard.");
+    }
 
-    let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+  }
+  function convertToCSV(objArray) {
+    var array = typeof objArray != 'object' ? JSON.parse(objArray) : objArray;
+    var str = '';
+    for (var i = 0; i < array.length; i++) {
+      var line = '';
+      for (var index in array[i]) {
+        if (line != '') line += ','
 
-    let date = ("0" + date_ob.getDate()).slice(-2);
+        line += array[i][index];
+      }
+      str += line + '\r\n';
+    }
 
-    let dateg = year + "-" + month + "-" + date;
-    return dateg;
-  };
+    return str;
+  }
+  function exportCSVFile(headers, items, fileTitle) {
+    if (headers) {
+      items.unshift(headers);
+    }
+
+    // Convert Object to JSON
+    var jsonObject = JSON.stringify(items);
+    var csv = convertToCSV(jsonObject);
+    console.log(csv, "converted Items")
+
+    var exportedFilenmae = fileTitle + '.csv' || 'export.csv';
+
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    if (navigator.msSaveBlob) { // IE 10+
+      navigator.msSaveBlob(blob, exportedFilenmae);
+    } else {
+      var link = document.createElement("a");
+      if (link.download !== undefined) { // feature detection
+        // Browsers that support HTML5 download attribute
+        var url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", exportedFilenmae);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+    }
+  }
+  const downloadCsv = async (event: any) => {
+    console.log(event, "CLICK EVENT");
+    itemsFormatted = [];
+    testCSV = [];
+    const rateCardModifiledData = await rateCardApprovalService?.getModifiedSkusRateCard(event?.rateCardId);
+    rateCardModifiledData?.data?.modifiedRateCardSkus?.map((res: any) => {
+      testCSV.push(res?.modifiedRateCard?.sku);
+    });
+    var headers = {
+      skuName: 'skuName'.replace(/,/g, ''), // remove commas to avoid errors
+      skuType: "skuType",
+      skuQuantity: "skuQuantity",
+      skuPrice: "skuPrice",
+      skuCode: "skuCode",
+      skuId: "skuId"
+    };
+    testCSV.forEach((item) => {
+      itemsFormatted.push({
+        skuName: item?.skuName.replace(/,/g, ''), // remove commas to avoid errors,
+        skuType: item?.skuType,
+        skuQuantity: item?.skuQuantity,
+        skuPrice: item?.skuPrice,
+        skuCode: item?.skuCode,
+        skuId: item?.skuId
+      });
+    });
+    var fileTitle = 'MidfiedSku'; // or 'my-unique-title'
+    exportCSVFile(headers, itemsFormatted, fileTitle); // call the exportCSVFile() function to process the JSON and trigger the download
+  }
+
+
+  // const paginationOrder = (e: any) => {
+  //   let val = e.target.value;
+  //   setPostPerPage(val);
+  // };
+
+  // const mapOrderDate = (orderDate: any) => {
+  //   let ts: any = orderDate;
+
+  //   let ts_ms = ts * 1000;
+
+  //   let date_ob = new Date(ts_ms);
+
+  //   let year = date_ob.getFullYear();
+
+  //   let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+
+  //   let date = ("0" + date_ob.getDate()).slice(-2);
+
+  //   let dateg = year + "-" + month + "-" + date;
+  //   return dateg;
+  // };
 
   useEffect(() => {
     if (
@@ -238,7 +409,7 @@ function RateCardApprovalDashboard() {
 
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
-  let currentPostInPage = displayOrderDetails.slice(
+  let currentPostInPage = displayOrderDetails?.slice(
     indexOfFirstPost,
     indexOfLastPost
   );
@@ -246,15 +417,15 @@ function RateCardApprovalDashboard() {
   /*====================== Pagination Number Logic method Ends   ====================== */
 
   //==============================filtering order by date ==================================
-  const getFromDate = (item) => {
-    setState([item.selection]);
-    let fromDate = item?.selection?.startDate.toLocaleDateString();
-    let toDate = item?.selection?.endDate.toLocaleDateString();
+  // const getFromDate = (item) => {
+  //   setState([item.selection]);
+  //   let fromDate = item?.selection?.startDate.toLocaleDateString();
+  //   let toDate = item?.selection?.endDate.toLocaleDateString();
 
-    setFromDateFilter(fromDate);
-    setToDateFilter(toDate);
-    setDisplayDatePicker(false);
-  };
+  //   setFromDateFilter(fromDate);
+  //   setToDateFilter(toDate);
+  //   setDisplayDatePicker(false);
+  // };
 
   //============================filtering order by status============================
 
@@ -292,13 +463,7 @@ function RateCardApprovalDashboard() {
   };
 
   console.log(allDataFromStatus, orderDataByFilter, "allDataFromStatus");
-  const approveHandler = async (event: any) => {
-    console.log(event?.rateCardId, "SingleRate Card Data")
-    Router.push({
-      pathname: "/rateCardApprovalDashBoard/dashBoard",
-      query: `sourceId=${event?.rateCardId}`
-    });
-  }
+
   //================================filtering order by name/number/email ===============================
   const filterOrderByName = (e: any) => {
     setPatientName(e);
@@ -351,28 +516,28 @@ function RateCardApprovalDashboard() {
     setCurrentPage(1);
   };
 
-  const routeHandler = (contest) => {
+  // const routeHandler = (contest) => {
 
-    if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
-      Router.push({
-        pathname: "../billing/corporatebill",
-        query: { orderId: contest?.orderId },
-      });
-    }
+  //   if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
+  //     Router.push({
+  //       pathname: "../billing/corporatebill",
+  //       query: { orderId: contest?.orderId },
+  //     });
+  //   }
 
-    if (MedexOrderType.RETAIL === contest.orderType) {
-      Router.push({
-        pathname: "/billing/retailBill",
-        query: { orderId: contest?.orderId },
-      });
-    }
-    if (MedexOrderType.CUSTOM === contest.orderType) {
-      Router.push({
-        pathname: "../billing/viewCustomPage",
-        query: { orderId: contest?.orderId },
-      });
-    }
-  };
+  //   if (MedexOrderType.RETAIL === contest.orderType) {
+  //     Router.push({
+  //       pathname: "/billing/retailBill",
+  //       query: { orderId: contest?.orderId },
+  //     });
+  //   }
+  //   if (MedexOrderType.CUSTOM === contest.orderType) {
+  //     Router.push({
+  //       pathname: "../billing/viewCustomPage",
+  //       query: { orderId: contest?.orderId },
+  //     });
+  //   }
+  // };
 
   const onDateChange = (dates: any, dateStrings: any) => {
     setSelectedDateRanges(dates);
@@ -417,6 +582,8 @@ function RateCardApprovalDashboard() {
   //     });
   //   setShowApprovalsSlider(true);
   // };
+
+
 
   return (
     <>
@@ -557,7 +724,7 @@ function RateCardApprovalDashboard() {
         </div>
         <div className="mt-8">
           <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-            <div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+            <div className="inline-block min-w-full  sm:px-6 lg:px-8">
               <div className="overflow-y-auto shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg">
                 <table className="min-w-full divide-y divide-gray-300">
                   <thead className="bg-gray-50">
@@ -566,17 +733,17 @@ function RateCardApprovalDashboard() {
                         S.No
                       </th>
                       <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
-                        RateCard Name
+                        RateCard ID
                       </th>
-                      <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                      {/* <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                         EffectiveFrom
-                      </th>
-                      <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                      </th> */}
+                      {/* <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                         EffectiveTo
-                      </th>
-                      <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                      </th> */}
+                      {/* <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                         Active
-                      </th>
+                      </th> */}
                       <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                         Actions
                       </th>
@@ -585,20 +752,19 @@ function RateCardApprovalDashboard() {
                   <tbody className="divide-y divide-gray-200 bg-white">
                     {currentPostInPage?.length && currentPostInPage ? currentPostInPage.map((context: any, idx: number) => (
                       <tr key={idx}>
+                        {console.log(currentPostInPage, "currentPostInPagecurrentPostInPage")}
                         <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                           {idx + 1}
                         </td>
-                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.rateCardName}</td>
-                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.effectiveFrom}</td>
-                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.effectiveTo}</td>
-                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.isActive}</td>
+                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.rateCardId}</td>
+                        {/* <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.effectiveFrom}</td> */}
+                        {/* <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.effectiveTo}</td> */}
                         <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                          <div className="flex justify-content-center align-items-center">
-                            <button className="text-gray-600 mr-4  px-4  " onClick={(e) => approveHandler(context)} >
-                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" className="w-6 h-6">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                              </svg>
+                          <div className="flex">
+                            <button className="text-md mr-4 rounded-full bg-sky-500 hover:bg-sky-700  px-6 py-2 text-white h" onClick={() => approvalHandler(context)}>Approve</button>
+                            <button className="text-md mr-4 rounded-full bg-red-500 hover:bg-red-700  px-6 py-2 text-white h " onClick={() => rjectHandler(context)}>Reject</button>
+                            <button className="  mr-4 text-md text-sky-500 " onClick={() => downloadCsv(context)}>
+                              GenerateCSV
                             </button>
                           </div>
                         </td>
@@ -614,333 +780,6 @@ function RateCardApprovalDashboard() {
             </div>
           </div>
         </div>
-        {/* <div className="-my-2 pb-12">
-          <div className="py-2 align-middle">
-            <div className="border-b border-gray-200 sm:rounded-lg shadow-lg">
-              <div className="h-[24rem] overflow-x-scroll">
-                <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll">
-                  <thead className="w-full bg-gray-100">
-                    <tr className="">
-                      <th
-                        scope="col"
-                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                      >
-                        S.No
-                      </th>
-
-                      <th
-                        scope="col"
-                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                      >
-                        Visit No
-                      </th>
-                      <th
-                        scope="col"
-                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                      >
-                        Bill No
-                      </th>
-                      <th
-                        scope="col"
-                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                      >
-                        UHID
-                      </th>
-                      <th
-                        scope="col"
-                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                      >
-                        OPEN DATE
-                      </th>
-
-                      <th
-                        scope="col"
-                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                      >
-                        Customer
-                      </th>
-                      <th
-                        scope="col"
-                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                      >
-                        Mobile NO
-                      </th>
-                      <th
-                        scope="col"
-                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                      >
-                        Amount
-                      </th>
-                      <th
-                        scope="col"
-                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                      >
-                        Order Type
-                      </th>
-                      <th
-                        scope="col"
-                        className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
-                      >
-                        Status
-                      </th>
-
-                      <th
-                        colSpan={3}
-                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                      >
-                        Actions
-                      </th>
-                    </tr>
-                  </thead>
-
-
-                  {/* <tbody className="bg-onPrimary divide-y divide-gray-200">
-                    {loading && (
-                      <tr>
-                        <td>
-                          <Loader />
-                        </td>
-                      </tr>
-                    )}
-                    {currentPostInPage.length
-                      ? currentPostInPage.map((contest: any, idx: any) => (
-                          <tr key={idx}>
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {(currentPage - 1) * postPerPage + (idx + 1)}
-                            </td>
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.orderDisplayId}
-                            </td>
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.invoiceInfo?.invoiceDisplayId}
-                            </td>
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.customerInfo?.appUserDisplayId}
-                            </td>
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.openInfo?.openedAt
-                                ? // mapOrderDate(contest?.openInfo?.openedAt)
-                                  dateNew(contest?.openInfo?.openedAt)
-                                : ""}
-                            </td>
-                            <td className="text-left px-6 py-4 text-left text-sm text-gray-500">
-                              {contest?.customerInfo?.fullName}
-                            </td>
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                              {contest?.customerInfo?.phone}
-                            </td>
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                              {contest?.totalAfterDiscount
-                                ? contest?.totalAfterDiscount
-                                : contest?.totalAmount}
-                            </td>
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                              {contest?.orderType === "corporate_agreement"
-                                ? "Corporate Agreement"
-                                : contest?.orderType}
-                            </td>
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
-                              <span
-                                className={
-                                  contest?.status === MedexOrderStatus.OPEN
-                                    ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                                    : contest?.status ===
-                                      MedexOrderStatus.PENDING
-                                    ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                                    : contest?.status ===
-                                      MedexOrderStatus.CLOSED
-                                    ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                    : contest?.status ===
-                                      MedexOrderStatus.CANCELLED
-                                    ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                    : contest?.status ===
-                                      MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                                    ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                    : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                                }
-                              >
-                                {medexOrderStatusDisplayName(contest?.status)}
-                              </span>
-                            </td>
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
-                              <div className="flex">
-                                <div
-                                  className="space-x-3 space-y-3"
-                                  onClick={() => {
-                                    routeHandler(contest);
-                                  }}
-                                >
-                                  <div
-                                    className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                    data-tip="open bill"
-                                  >
-                                    <a
-                                      href="#"
-                                      className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                                      title="Open Bill"
-                                    >
-                                      <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        className="h-6 w-6 hover:fill-slate-300 "
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor"
-                                      >
-                                        <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                      </svg>
-                                    </a>
-                                  </div>
-                                </div>
-                                <div>
-                                  <div className="space-x-3 space-y-3">
-                                    <div
-                                      className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                      data-tip="Track Approval"
-                                    >
-                                      <button
-                                        className="-mt-[5px] ml-2"
-                                        onClick={(e) =>
-                                          showTrackApprovalsSlider(contest)
-                                        }
-                                      >
-                                        <img
-                                          className="h-7 w-auto mt-1"
-                                          src="/images/viewApprovals.png"
-                                          alt="AHLL"
-                                        />
-                                      </button>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </td>
-                          </tr>
-                        ))
-                      : currentPost
-                      ? currentPost.map((contest: any, idx: any) => (
-                          <tr key={idx}>
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                              {(currentPage - 1) * postPerPage + (idx + 1)}
-                            </td>
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                              {contest?.orderDisplayId}
-                            </td>
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                              {contest?.openInfo?.openedAt
-                                ? mapOrderDate(contest?.openInfo?.openedAt)
-                                : ""}
-                            </td>
-
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
-                              {contest?.customerInfo?.fullName}
-                            </td>
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
-                              {contest?.customerInfo?.phone}
-                            </td>
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
-                              {contest?.totalAmount}
-                            </td>
-                            <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-secondary-500">
-                              <p
-                                className={
-                                  contest.Staus === MedexOrderStatus.OPEN
-                                    ? "text-left flex-shrink-0 px-2 py-0.5 text-green-800 text-lg font-medium bg-green-100 rounded-full"
-                                    : ""
-                                }
-                              >
-                                {contest?.status}
-                              </p>
-                            </td>
-                            {billStatus == MedexOrderStatus.CLOSED ? (
-                              <td
-                                onClick={() => {
-                                  Router.push({
-                                    pathname: "/billing/reOpen",
-                                    query: { orderId: contest?.orderId },
-                                  });
-                                }}
-                                className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium"
-                              >
-                                <a
-                                  href="#"
-                                  className="text-primary-600 hover:text-primary-900"
-                                >
-                                  ReOpen
-                                </a>
-                              </td>
-                            ) : (
-                              <td
-                                className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium"
-                                onClick={() => {
-                                  Router.push({
-                                    pathname: "/billing/AllComponentViewPage",
-                                    query: { orderId: contest?.orderId },
-                                  });
-                                }}
-                              >
-                                <a
-                                  href="#"
-                                  className="text-primary-600 hover:text-primary-900"
-                                >
-                                  Edit
-                                </a>
-                              </td>
-                            )}
-                            {billStatus == MedexOrderStatus.CLOSED ? (
-                              <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                <div
-                                  onClick={() => {
-                                    Router.push({
-                                      pathname: "/billing/billReciept",
-                                      query: { orderId: contest?.orderId },
-                                    });
-                                  }}
-                                >
-                                  <a
-                                    href="#"
-                                    className="text-primary-600 hover:text-primary-900"
-                                  >
-                                    <svg
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      className="h-6 w-6"
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                      stroke="currentColor"
-                                      strokeWidth="2"
-                                    >
-                                      <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                                      />
-                                    </svg>
-                                  </a>
-                                </div>
-
-                                <button
-                                  className="text-left"
-                                  onClick={(e) =>
-                                    showTrackApprovalsSlider(contest)
-                                  }
-                                >
-                                  <img
-                                    className="h-6 w-auto mt-1"
-                                    src="/customerType/arrogant.png"
-                                    alt="AHLL"
-                                  />
-                                </button>
-                              </td>
-                            ) : null}
-                          </tr>
-                        ))
-                      : null}
-                  </tbody> */}
-        {/* </table> */}
-        {/* </div> */}
-        {/* </div> */}
-        {/* </div> */}
-        {/* </div> */}
-
         <TrackApprovalsSlider
           show={showApprovalsSlider}
           setShow={setShowApprovalsSlider}
@@ -948,9 +787,14 @@ function RateCardApprovalDashboard() {
           // setApprovalsList={setApprovalsList}
           approvalListOrders={approvalListOrders}
         />
+        <AlertMesseages
+          open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage}
+        />
       </div>
     </>
   );
 }
+
+
 
 export default RateCardApprovalDashboard;
