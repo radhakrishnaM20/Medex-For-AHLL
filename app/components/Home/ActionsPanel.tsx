@@ -22,6 +22,7 @@ import config from "../../config";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 
+
 const actions = [
   {
     icon: ShoppingCartIcon,
@@ -93,7 +94,7 @@ const actions = [
     href: "/Radiology/radilogyDashboard",
     iconForeground: "text-indigo-700",
     iconBackground: "bg-indigo-50",
-    value: "radiologyDashboard",
+    value: "radiology_dashboard",
   },
   {
     icon: ShoppingCartIcon,
@@ -101,15 +102,15 @@ const actions = [
     href: "/Radiology/radiologyReports",
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
-    value: "radiologyReports",
+    value: "radiology_reports",
   },
   {
-    icon:CashIcon,
+    icon: CashIcon,
     name: "Completed Reports",
     href: "/Radiology/completedReports",
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
-    value: "completedReports",
+    value: "completed_reports",
   },
   {
     icon: ReceiptRefundIcon,
@@ -117,7 +118,7 @@ const actions = [
     href: "/cardiology/cardiologyDashboard",
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
-    value: "cardiologyDashboard",
+    value: "cardiology_dashboard",
   },
   {
     icon: ShoppingCartIcon,
@@ -125,23 +126,23 @@ const actions = [
     href: "/cardiology/cardiologyReports",
     iconForeground: "text-indigo-700",
     iconBackground: "bg-indigo-50",
-    value: "cardiologyReports",
+    value: "cardiology_reports",
   },
   {
-    name:"SignOff Reports",
-    href:"/cardiology/signOffReports",
+    name: "SignOff Reports",
+    href: "/cardiology/signOffReports",
     icon: UserGroupIcon,
     iconForeground: "text-indigo-700",
     iconBackground: "bg-indigo-50",
-    value:"cardiologySignOffReports",
+    value:"cardiology_sign_off_reports",
   },
   {
-    name:"Completed Reports",
-    href:"/cardiology/completedReports",
+    name: "Completed Reports",
+    href: "/cardiology/completedReports",
     icon: CashIcon,
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
-    value:"cardiologyCompletedReports",
+    value:"cardiology_completed_reports",
   },
   {
     icon: UserGroupIcon,
@@ -219,10 +220,15 @@ const ActionsPanel = () => {
   const [show, setShow] = useState(false);
   const [open, setOpen] = useState(true);
   const router = useRouter();
-  const loggedInUser: any = useAppSelector((state) => state.preferences);
+  // const loggedInUser: any = useAppSelector((state) => state?.preferences);
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
   const [firstActionList, setFirstActionList] = useState([]);
   const [secActionList, setSecondActionList] = useState([]);
-  const exchangeToken = localStorage.getItem("exchangeToken");
+
+
+  // const exchangeToken = localStorage.getItem("exchangeToken");
 
   function SearchModalViewHandler(action: any) {
     // console.log(action, "action data");
@@ -238,18 +244,57 @@ const ActionsPanel = () => {
         break;
     }
   }
-  // console.log(loggedInUser, "loggedInUserloggedInUser");
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+  // console.log(getScopes, "loggedInUserPreferences");
+   console.log(secActionList,firstActionList, "loggedInUserPreferences-456");
+
   useEffect(() => {
-    if (exchangeToken) {
-      getScopesFromPreference();
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES);
+
+      const firstScopesToDisplay: any = [];
+      const secondaryScopesToDisplay: any = [];
+      actions.map((frstAction) => {
+        scopesFromPreference?.[0]?.preferenceInfo?.appScopes?.map((preferenceScopes: any) => {
+          if (preferenceScopes == frstAction?.value) {
+            firstScopesToDisplay.push(frstAction);
+          }
+        });
+      });
+      secondaryActions?.map((secAction) => {
+        let objexist = scopesFromPreference?.[0]?.preferenceInfo?.appScopes?.filter((preferenceScopes: any) => preferenceScopes === secAction?.value);
+        // console.log(objexist, objexist.length, "loggedInUserPreferences----");
+        if (objexist?.length > 0) {
+          secondaryScopesToDisplay.push(secAction);
+        }
+        // scopesFromPreference?.[0]?.preferenceInfo?.appScopes?.map((preferenceScopes: any) => {
+        //   console.log(preferenceScopes, secAction?.value,"loggedInUserPreferences----")
+        //   if (preferenceScopes == secAction?.value) {
+        //     secondaryScopesToDisplay.push(secAction);
+        //   }
+        // });
+      });
+      setFirstActionList(() => firstScopesToDisplay);
+      setSecondActionList(() => secondaryScopesToDisplay);
     }
-  }, [exchangeToken]);
+
+    // if (exchangeToken) {
+    //   getScopesFromPreference();
+    // }
+  }, [getScopes,  getScopes?.length]);
 
   const getScopesFromPreference = async () => {
-    const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.AHLL_APP_SCOPES
+    const getScopes: any = useAppSelector(
+      (state: any) => state?.preferences
     );
-    const scopesFromPreference = getScopes?.preferenceInfo?.appScopes;
+    const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES);
+
+    console.log(getScopes, "loggedInUserPreferences");
+    // const scopesFromPreference = getScopes?.preferenceInfo?.appScopes;
     const firstScopesToDisplay: any = [];
     const secondaryScopesToDisplay: any = [];
     actions.map((frstAction) => {
@@ -261,13 +306,14 @@ const ActionsPanel = () => {
     });
     secondaryActions.map((secAction) => {
       scopesFromPreference?.map((preferenceScopes: any) => {
+
         if (preferenceScopes == secAction?.value) {
           secondaryScopesToDisplay.push(secAction);
         }
       });
     });
     // console.log(
-      
+
     //   scopesFromPreference,actions,
     //   "action scopes to disoplay"
     // );
@@ -290,7 +336,7 @@ const ActionsPanel = () => {
           <h2 className="sr-only" id="quick-links-title">
             Quick links
           </h2>
-          {firstActionList.map((action: any, actionIdx) => (
+          {firstActionList?.map((action: any, actionIdx) => (
             <div
               onClick={() => SearchModalViewHandler(action)}
               key={action.name}
@@ -340,10 +386,11 @@ const ActionsPanel = () => {
             </div>
           ))}
         </div>
-        
-        {secActionList.map((action: any, actionIdx) => (
+
+        {secActionList?.map((action: any, actionIdx) => (
           <>
-            <div className= {actionIdx === 2 ? "rounded-lg bg-gray-50 overflow-hidden border divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px" : "rounded-lg bg-white grid-cols-2 divide-y-none overflow-hidden border-none sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px"}>
+          {/* {console.log(action,actionIdx,"actionIdx")} */}
+            <div className={actionIdx === 2 ? "rounded-lg bg-gray-50 overflow-hidden border divide-y divide-gray-200 sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px" : "rounded-lg bg-white grid-cols-2 divide-y-none overflow-hidden border-none sm:divide-y-0 sm:grid sm:grid-cols-2 sm:gap-px"}>
               <div
                 onClick={() => SearchModalViewHandler(action)}
                 key={action.name}

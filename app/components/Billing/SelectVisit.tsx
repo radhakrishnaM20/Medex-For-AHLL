@@ -6,6 +6,7 @@ import { useRouter } from "next/router";
 import { CheckCircleIcon } from "@heroicons/react/solid";
 import { PREFERENCE_TYPES } from "../../constants";
 import ratecardService from "../../services/ratecards.service";
+import { useAppSelector } from "../../redux/hooks";
 
 const SelectVisit = ({
   open,
@@ -15,7 +16,7 @@ const SelectVisit = ({
   setSelectedDoctorDetails,
 }: any) => {
   const router = useRouter();
-  const disableModule = () => {};
+  const disableModule = () => { };
   const [filterData, setFilterData] = useState([]);
   const [placeholderData, setPlaceholderData] = useState("");
   const [selectedDoctor, setSelectedDoctor] = useState("");
@@ -32,7 +33,11 @@ const SelectVisit = ({
   const [storeActiveDoctorTariffPlan, setStoreActiveDoctorTariffPlan] =
     useState([]);
   const [query, setQuery] = useState("");
+  let getScopes: any = [];
 
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
   // const getDate = (unix: any) => {
   //   return (
   //     new Date(unix).getFullYear() +
@@ -54,20 +59,22 @@ const SelectVisit = ({
   };
 
   const getConsultationRateCards = async () => {
-    const getRateCards = await iamService.getPreferenceByPreferenceType(PREFERENCE_TYPES.CONSULTATION_RATE_CARDS);
-
+    
     let passingRateCards;
-    getRateCards?.preferenceInfo?.rateCards?.map(
-      (id: any) => {
-        passingRateCards = id?.doctorRateCardId
-          ? passingRateCards?.length
-            ? passingRateCards + "," + id?.doctorRateCardId
-            : id?.doctorRateCardId
-          : passingRateCards?.length
-          ? passingRateCards + "," + id?.rateCardId
-          : id?.rateCardId;
-      }
-    );
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
+      scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map(
+        (id: any) => {
+          passingRateCards = id?.doctorRateCardId
+            ? passingRateCards?.length
+              ? passingRateCards + "," + id?.doctorRateCardId
+              : id?.doctorRateCardId
+            : passingRateCards?.length
+              ? passingRateCards + "," + id?.rateCardId
+              : id?.rateCardId;
+        }
+      );
+    }
 
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,
@@ -85,7 +92,7 @@ const SelectVisit = ({
 
   useEffect(() => {
     getConsultationRateCards();
-  }, [open]);
+  }, [open,getScopes?.length]);
 
   function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");
@@ -197,14 +204,14 @@ const SelectVisit = ({
               <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-xl sm:w-full sm:p-6">
                 <div>
                   <div>Reviews Used</div>
-    {visitData?.visitDetails?.map((visits:any)=>(
+                  {visitData?.visitDetails?.map((visits: any) => (
 
-                  <div className="flex mt-3">
-                    <CheckCircleIcon className="h-6 fill-lime-600" />
+                    <div className="flex mt-3">
+                      <CheckCircleIcon className="h-6 fill-lime-600" />
 
-                    <div className="ml-3">Review used on <span className="font-bold">{visits?.displayDate}</span></div>
-                  </div>
-    ))}
+                      <div className="ml-3">Review used on <span className="font-bold">{visits?.displayDate}</span></div>
+                    </div>
+                  ))}
                 </div>
 
                 <div className="mt-3 ">
