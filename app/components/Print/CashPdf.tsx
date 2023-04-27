@@ -323,11 +323,6 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
     }
   };
 
-  const classNameForPrint =
-    "text-center lg:text-xs print:text-[.65rem] text font-serif";
-  const classNameForDownload =
-    "text-left lg:text-xs print:text-[.65rem] text font-serif";
-
   if (cashPdfData?.payments) {
     localTotalPaidAmount = cashPdfData?.payments?.reduce(
       (accumulator: any, item: any) => {
@@ -344,14 +339,14 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   return (
     <>
       <div>
-        <div className="p-4 bg-white">
+        <div className="lg:p-4 print:p-1  bg-white">
           <div className="flex justify-between  print:-pt-[0.375rem]">
             <img
-              className=" h-20 print:h-[3rem]"
+              className=" h-20 print:h-[4rem]"
               src={headerPref?.preferenceInfo?.leftHeaderLogo}
             />
             <img
-              className="w-64 h-20 print:h-[3rem] print:w-[12rem]"
+              className="w-64 h-20 print:h-[4rem] print:w-[12rem]"
               src={headerPref?.preferenceInfo?.rightHeaderLogo}
             />
           </div>
@@ -508,7 +503,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                       </span>
                     </div>
                     <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
-                      Registered Date{" "}
+                      Reg Date{" "}
                       <span className="font-serif lg:text-xs print:text-[.5rem]">
                         :
                       </span>
@@ -692,10 +687,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               <Loader />
             </div>
           ) : null}
-          <div className=" border-t-2 border-gray-800 mt-8">
-            <div className="font-semibold text-sm text-gray-900 font-serif pt-4">
-              {" "}
-            </div>
+          <div className=" border-t-2 border-gray-800 mt-6">
+            
           </div>
         </div>
       </div>
