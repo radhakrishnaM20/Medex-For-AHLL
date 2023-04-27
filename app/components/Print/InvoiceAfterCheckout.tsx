@@ -831,7 +831,7 @@ const InvoiceAfterCheckout = ({
                             ? data?.paymentDisplayId
                             : "--"}
                         </div>
-                        <div className=" ml-2 w-20 text-xs font-serif text-left ">
+                        <div className=" ml-2 w-20 break-words text-xs font-serif text-left ">
                           {data?.paymentMethod ? data?.paymentMethod : "--"}
                         </div>
                         <div className="ml-14 pl-2 w-16 justify-end text-xs font-serif text-right">

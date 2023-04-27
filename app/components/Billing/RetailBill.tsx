@@ -248,7 +248,6 @@ const RetailBill = () => {
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
         apiSchemaFormat.openInfo.description =
           medexOrder?.openInfo?.description;
-
         apiSchemaData.invoiceInfo = medexOrder?.invoiceInfo
 
         apiSchemaFormat.closedInfo.closedAt = medexOrder?.closedInfo?.closedAt;
@@ -266,6 +265,9 @@ const RetailBill = () => {
         apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
         apiSchemaFormat.prescribedInfo.doctorId = medexOrder?.prescribedInfo?.doctorId
         apiSchemaFormat.prescribedInfo.doctorName = medexOrder?.prescribedInfo?.doctorName
+
+        apiSchemaData.sourceOfAwareness = medexOrder?.sourceOfAwareness;
+
         apiSchemaFormat.refundPatientDepositInfo = medexOrder?.refunrefundPatientDepositInfo
 
         apiSchemaFormat.payments = medexOrder?.payments;
@@ -459,6 +461,7 @@ const RetailBill = () => {
         apiSchemaFormat.cancelInfo.cancelledBy = "";
         apiSchemaFormat.cancelInfo.cancelReason = "";
         apiSchemaFormat.cancelInfo.description = "";
+        apiSchemaFormat.sourceOfAwareness=ordersSchema.sourceOfAwareness
         apiSchemaFormat.payments = [];
         apiSchemaFormat.checkoutId = null;
         apiSchemaFormat.supportedDocuments = [];
@@ -685,7 +688,10 @@ const RetailBill = () => {
         apiSchemaFormat.closedInfo.closedAt = "";
         apiSchemaFormat.closedInfo.closedBy = "";
         apiSchemaFormat.closedInfo.description = "";
-
+        apiSchemaFormat.sourceOfAwareness={
+          awarenessSourceName: "",
+          awarenessSourceId: ""
+        };
         apiSchemaFormat.cancelInfo.cancelledAt = "";
         apiSchemaFormat.cancelInfo.cancelledBy = "";
         apiSchemaFormat.cancelInfo.cancelReason = "";
@@ -2515,8 +2521,10 @@ const RetailBill = () => {
 
   const saveOrderAsDraft = () => {
 
+    let tempApiData={...apiSchemaData}
+
     if (isDiscountCleared) {
-      apiSchemaData.discountInfo = {}
+      tempApiData.discountInfo = {}
     }
     const tempTableItemData = tableItemData
     tempTableItemData?.map((lineItemsData: any, idx: any) => {
@@ -2541,14 +2549,14 @@ const RetailBill = () => {
       }
     });
     let openDate = moment(new Date()).unix();
-    apiSchemaData.openInfo.openedAt = openDate;
-    // apiSchemaData.status = MedexOrderStatus.OPEN;
-    apiSchemaData.orderType = MedexOrderType.RETAIL;
-    apiSchemaData.lineItems = tempTableItemData;
-    apiSchemaData.status = MedexOrderStatus.OPEN
+    tempApiData.openInfo.openedAt = openDate;
+    // tempApiData.status = MedexOrderStatus.OPEN;
+    tempApiData.orderType = MedexOrderType.RETAIL;
+    tempApiData.lineItems = tempTableItemData;
+    tempApiData.status = MedexOrderStatus.OPEN
 
-    if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount && (apiSchemaData.status == MedexOrderStatus.NEW || apiSchemaData.status == MedexOrderStatus.OPEN)) {
-      apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount
+    if (tempApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount && (tempApiData.status == MedexOrderStatus.NEW || tempApiData.status == MedexOrderStatus.OPEN)) {
+      tempApiData.customerToPay = tempApiData.totalAfterDiscount
     }
 
     ordersService.createOrdersData(apiSchemaData).then((res) => {
@@ -2708,7 +2716,7 @@ const RetailBill = () => {
             /> : null
           }
 
-
+          {console.log(apiSchemaData,'api data in retial')}
           <div className="flex">
             <PrescribedDoctor
 
