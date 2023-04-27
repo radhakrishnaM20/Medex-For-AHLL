@@ -20,21 +20,15 @@ function DepositsServicePanel({ medexUser }: any) {
 
   const DepositsByPhoneNumber = async () => {
     setLoading(true);
+    const filterData = {
+      "facilityId":loggedInUser.decodedTokenInfo.facility.facilityId,
+      "medexUID": medexUser?.medexUID,
+   }
     const getDepositsByPhoneNumber: any = await depositservice.getDepositList(
-      medexUser?.appUserId,
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      filterData
     );
     setDepositPanel(getDepositsByPhoneNumber?.data?.depositData);
     setLoading(false);
-
-    // alert(JSON.stringify(getDepositsByPhoneNumber?.data?.depositData));
-    // getDepositsByPhoneNumber?.data?.depositData?.map((objDepositData: any) => {
-
-    //   objDepositData?.convertedInfo?.map((objOrderData: any) => {
-    //     objOrderwiseCount = objOrderwiseCount + objOrderData?.convertedOrder?.length;
-    //   })
-    //   console.log(objOrderwiseCount, "objOrderwiseCount");
-    // })
 
     console.log(
       getDepositsByPhoneNumber?.data?.depositData,
