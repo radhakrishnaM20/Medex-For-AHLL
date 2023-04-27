@@ -1344,6 +1344,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ".00" || "0.00"}
                         </div>
                       ) : null}
+                      {/* credited amount */}
                       {creditNote?.length && !ordersData?.isComingFromValueTransfer ? (
                         <div className="text-xs text-right font-serif text-gray-600 ml-4">
                           {isFloat(totalCreditAmt)
