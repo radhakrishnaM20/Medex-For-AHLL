@@ -25,6 +25,9 @@ function ReportsInfo({
     <html>
     <head>
     <style>
+    .body{
+      position:fixed;
+    }
     .grid-container {
       display: grid;
       row-gap: 2px;
@@ -86,13 +89,12 @@ function ReportsInfo({
     <html>
     <style>
     #background{
-    padding-top:20%;
-   position:absolute;
+    padding-top:10%;
+   position:fixed;
    z-index:0;
-
    color: #0d745e;
   font-size: 100px;
-  font-weight: 500px;
+  font-weight: 400px;
   display: grid;
   justify-content: center;
   align-content: center;
@@ -107,7 +109,7 @@ function ReportsInfo({
 #bg-text
 {
    color:lightgrey;
-   font-size:120px;
+   font-size:100px;
    transform:rotate(300deg);
    -webkit-transform:rotate(300deg);
 }
