@@ -25,9 +25,6 @@ function ReportsInfo({
     <html>
     <head>
     <style>
-    .body{
-      position:fixed;
-    }
     .grid-container {
       display: grid;
       row-gap: 2px;
