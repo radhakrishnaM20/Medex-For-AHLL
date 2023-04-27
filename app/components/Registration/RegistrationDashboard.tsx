@@ -1239,8 +1239,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   useEffect(() => {
 
     (async () => {
-      // const sponsors = await sponsorsService.getEmployers();
-      let sponsors
+      const sponsors = await sponsorsService.getEmployers();
+      // let sponsors
       setStoreSponsorList(sponsors?.data?.employers);
 let scopesFromPreference
       if (getScopes?.length > 0) {
