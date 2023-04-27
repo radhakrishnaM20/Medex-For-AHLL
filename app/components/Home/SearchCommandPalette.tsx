@@ -157,27 +157,15 @@ export const SearchCommandPalette = ({
 
   useEffect(() => {
     relationMapping();
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId,  getScopes?.length]);
+  }, [])
 
   const relationMapping = async () => {
-    if (loggedInUser?.decodedTokenInfo) {
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.RELATIONS
+    );
+    // const salutationsPreference = getScopes?.preferenceInfo.salutations;
+    setRelationship(getScopes?.preferenceInfo?.relations)
 
-      if (getScopes?.length > 0) {
-        const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RELATIONS);
-        // console.log(scopesFromPreference, " buttonss");
-        setRelationship(scopesFromPreference?.[0]?.preferenceInfo?.relations);
-
-      }
-
-      // const getScopes = await iamService.getPreferenceByPreferenceType(
-      //   PREFERENCE_TYPES.RELATIONS
-      // );
-
-      // const salutationsPreference = getScopes?.preferenceInfo.salutations;
-      // setRelationship(getScopes?.preferenceInfo?.relations);
-
-
-    }
   };
 
   const getValidMobileNumber = () => { };
@@ -387,7 +375,7 @@ export const SearchCommandPalette = ({
                           onChange={(event) => searchingHandler(event)}
                         />
                       </div>
-                     
+
 
                       {(query !== "" || usersData.length > 0) && (
                         <Combobox.Options
@@ -522,7 +510,7 @@ export const SearchCommandPalette = ({
                                           onChange={setRelationshipValue}
                                           className="max-w-sm mb-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                         >
-                                         
+
                                           <option>Relation</option>
                                           {relationship
                                             ?.sort()
@@ -542,7 +530,7 @@ export const SearchCommandPalette = ({
                                         <button
                                           type="button"
                                           onClick={(e) => {
-                                            Router.push({
+                                            router.push({
                                               pathname:
                                                 "/Registrations/registrationDashboard",
                                               query: {
@@ -602,7 +590,7 @@ export const SearchCommandPalette = ({
                               ""
                             )}
                           </div>
-                         
+
                           {activeOption && (
                             <div className="hidden text-secondary-700  hover:text-black h-full w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
                               <div className="flex-none p-6 text-center">
@@ -800,7 +788,7 @@ export const SearchCommandPalette = ({
                       className="inline-flex justify-center w-80 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
                       onClick={() => {
                         setNoUserDialog(false);
-                        Router.push({
+                        router.push({
                           pathname: "/Registrations/registrationDashboard",
                           query: { userPhoneNumber: phnNumber },
                         });
