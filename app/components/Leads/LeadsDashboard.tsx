@@ -231,15 +231,15 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false)
       passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
       toUnix = passingToDate + 86399;
     }
-    console.log("leadservice---------------12333333", leadsService?.leadsList)
+  
     const leadData = await leadsService.leadsList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       dateFilters?.from,
       dateFilters?.to
     );
-    console.log("leadservice--------------------", leadData)
+    console.log("leadservice--------------------", leadData?.data?.leads)
     setLeadDataByFilter(leadData?.data?.leads);
-    setdisplayLeadDetails(leadData?.data?.leads);
+    // setdisplayLeadDetails(leadData?.data?.leads);
     totalLeadcount = leadData?.data?.leads?.length;
     setGetDataFromDates(leadData?.data?.leads);
     setStoreAllData(leadData?.data?.leads);
@@ -397,6 +397,7 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false)
 
 
   useEffect(() => {
+    list(Constants.FIRSTPAGE);
     if (
       dateFilters && loggedInUser?.facilites?.facilityId
         ? loggedInUser?.facilites?.facilityId
@@ -409,11 +410,10 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false)
       ? loggedInUser?.facilites?.facilityId
       : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     dateFilters,
+    statusFilter
   ]);
 
-  useEffect(() => {
-    list(Constants.FIRSTPAGE);
-  }, [statusFilter, , dateFilters]);
+
 
   const list = async (action: any) => {
     let filters: any = {};
@@ -481,7 +481,9 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false)
         //   }
         // }
         // console.log("elements", resultArray)
+        setdisplayLeadDetails(leadsReponse?.data?.leads)
         setLeadList(leadsReponse?.data?.leads);
+        console.log("leadsReponse?.data?.leads",)
         setLeads(leadsReponse?.data?.leads.length);
       })
       .catch((err) => {
