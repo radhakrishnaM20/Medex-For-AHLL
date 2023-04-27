@@ -61,7 +61,8 @@ class CONFIG {
         rateCardApprovals: {
           getApprovalRateCardList: "approval/pendingApprovalList",
           rateCardApprove: "approval/updateApprovalByApprovalId",
-          approvalListByApprovalId: "approval/approvalListByApprovalId"
+          approvalListByApprovalId: "approval/approvalListByApprovalId",
+          getModifiedSkusRateCard: "ratecards"
         },
         consultationRatecards: {
           searchDoctorByText: "consultation/ratecards/doctors/search",
@@ -176,7 +177,7 @@ class CONFIG {
     };
   }
 
-  
+
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
@@ -396,7 +397,7 @@ class CONFIG {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
       path: {
         loyaltyLogs: {
-          getByMobileno:"loyalty-logs/getByMobileNumber"
+          getByMobileno: "loyalty-logs/getByMobileNumber"
         },
       },
     };
