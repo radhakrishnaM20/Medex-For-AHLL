@@ -64,7 +64,7 @@ import {
   NotificationBell,
   IMessage,
 } from "@novu/notification-center";
-// import { useUserIp } from "utils/useUserIp";
+
 
 type Props = {
   ip: string;
@@ -274,9 +274,9 @@ function MedeXAppShell({
   removeAppshellHtml,
   props
 }: any) {
-  // const ip = useUserIp();
-   console.log(props?.ip,"ip");
-   alert(props?.ip);
+  if (props?.ip) {
+    alert(props?.ip);
+  }
   const DEFAULT_DATE_RANGE: any = [
     moment().startOf("day"),
     moment().endOf("day"),
@@ -302,17 +302,17 @@ function MedeXAppShell({
     setShow(true);
     setFamilyTag(true);
   }
-console.log(sideNavBarFromScopes,"sideNavBarFromScopes")
+  console.log(sideNavBarFromScopes, "sideNavBarFromScopes")
   let getScopes: any = [];
 
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
   const getAhllAppScopes = async () => {
-  
+
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES);
-     
+
       console.log(scopesFromPreference, "app scopes from preference");
       const scopesToDisplay: any = [];
       navigation.map((allScopes) => {
@@ -365,7 +365,7 @@ console.log(sideNavBarFromScopes,"sideNavBarFromScopes")
       getAhllAppScopes();
       list();
     }
-  }, [exchangeToken, leads,getScopes?.length]);
+  }, [exchangeToken, leads, getScopes?.length]);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -885,7 +885,11 @@ console.log(sideNavBarFromScopes,"sideNavBarFromScopes")
     <main className="flex-1 w-full overflow-y-scroll scrollbar-hide h-screen">{children}</main>
   );
 }
-export async function getServerSideProps(context:any) {
+
+
+export default withAuthHoc(MedeXAppShell);
+
+export async function getServerSideProps(context: any) {
   let ip;
 
   const { req } = context;
@@ -905,10 +909,6 @@ export async function getServerSideProps(context:any) {
     },
   };
 }
-
-export default withAuthHoc(MedeXAppShell);
-
-
 
 function PopoverWrapper() {
   const router = useRouter();
