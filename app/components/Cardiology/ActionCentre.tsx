@@ -44,6 +44,7 @@ function ActionCentre({
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
+  
 
   const getConsultationRateCards = async (searchText: any) => {
     console.log("searchTextsearchText", searchText);
