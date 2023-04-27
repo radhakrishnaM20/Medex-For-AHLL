@@ -300,8 +300,8 @@ const EstimatePdf = ({
             <div className="mt-6 flex justify-between">
               <div className="flex lg:gap-2 print:gap-1">
                 <div className="">
-                  <div className="font-semibold lg:lg:text-xs print:text-[.65rem] print:text-[.65rem] font-serif">Name</div>
-                  <div className="font-serif font-semibold lg:lg:text-xs print:text-[.65rem] print:text-[.65rem]">
+                  <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">Name</div>
+                  <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                     Age/Gender
                   </div>
                   <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
