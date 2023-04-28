@@ -270,7 +270,7 @@ const EstimatePdf = ({
   return (
     <>
       <div id="data">
-        <div className="lg:p-4 bg-white print:-p-[0.25rem]">
+        <div className="lg:p-4 print:p-1 bg-white">
           <div className="flex justify-between print:-pt-[0.375rem]">
             <img
               className="h-20 print:h-[3rem]"

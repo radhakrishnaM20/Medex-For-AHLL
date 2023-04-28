@@ -242,13 +242,13 @@ const navigation = [
     value: "scmTemplate",
   },
 
-  {
-    name: "RateCard Approval",
-    href: "/rateCardApprovalDashBoard/approvalDashboard",
-    icon: CollectionOutline,
-    current: false,
-    value: "deposits",
-  },
+  // {
+  //   name: "RateCard Approval",
+  //   href: "/rateCardApprovalDashBoard/approvalDashboard",
+  //   icon: CollectionOutline,
+  //   current: false,
+  //   value: "deposits",
+  // },
 ];
 const secondaryNavigation = [
   { name: "Settings", href: "/resource/profile", icon: CogIcon },
@@ -293,17 +293,17 @@ function MedeXAppShell({
     setShow(true);
     setFamilyTag(true);
   }
-console.log(sideNavBarFromScopes,"sideNavBarFromScopes")
+  console.log(sideNavBarFromScopes, "sideNavBarFromScopes")
   let getScopes: any = [];
 
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
   const getAhllAppScopes = async () => {
-  
+
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES);
-     
+
       console.log(scopesFromPreference, "app scopes from preference");
       const scopesToDisplay: any = [];
       navigation.map((allScopes) => {
@@ -323,9 +323,9 @@ console.log(sideNavBarFromScopes,"sideNavBarFromScopes")
 
   const list = async () => {
     let filters: any = {};
-    
+
     let sourceFacilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-    console.log("sourceFacilityId",loggedInUser)
+    console.log("sourceFacilityId", loggedInUser)
     filters["leadStatus"] = "CREATED";
     filters["facilityId"] = sourceFacilityId;
 
@@ -342,7 +342,7 @@ console.log(sideNavBarFromScopes,"sideNavBarFromScopes")
 
         // setLeadList(leadsReponse?.data?.leads);
         setLeads(leadsReponse?.data?.leads.length);
-    console.log("lead count---------", leadsService.leadsList());
+        console.log("lead count---------", leadsService.leadsList());
       })
       .catch((err) => {
         NProgress.done();
@@ -358,7 +358,7 @@ console.log(sideNavBarFromScopes,"sideNavBarFromScopes")
       getAhllAppScopes();
       list();
     }
-  }, [exchangeToken, leads,getScopes?.length]);
+  }, [exchangeToken, leads, getScopes?.length]);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
