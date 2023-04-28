@@ -111,7 +111,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [dLValidationMessage, setDLValidationMessage] = useState("");
   const [passportValidationMessage, setPasspostVlidationmessage] = useState("");
   const [rationCardMessage, setRationCardMessage] = useState("");
-  const [voterIdValidationMessage,setVoterIdValidationMessage] = useState("");
+  const [voterIdValidationMessage, setVoterIdValidationMessage] = useState("");
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
   const [validateIdentificationNumber, setValidateIdentificationNumber] =
@@ -145,7 +145,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
-  
+
   const [selectedAddress, setSelectedAddress] = useState<any>({
     pincode: "",
     area: ""
@@ -335,7 +335,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   useEffect(() => {
     templateFunc()
     declaringSchema();
-  }, [ getScopes?.length]);
+  }, [getScopes?.length]);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -576,7 +576,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .then((response: any) => {
         setLocationData(response?.data?.postal_locations ?? []);
       });
-      
+
   };
 
   const getAddressByArea = async (e: any) => {
@@ -690,7 +690,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
     }
 
-    
+
     if (!(e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch) || !(ageYear || ageMonth || ageDay)) {
       console.log("e.dob", e.dob, e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch);
       console.log("e.dob ageyyy", ageYear)
@@ -928,12 +928,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     setSchemaData(schemaPassing);
-    if(searchPincode?.length<6){
+    if (searchPincode?.length < 6) {
       setAlertMessage('Enter valid pin code')
       setAlertMessageStatus(true)
       return
     }
-    if(searchPermanentPincode?.length<6){
+    if (searchPermanentPincode?.length < 6) {
       setAlertMessage('Enter valid pin code')
       setAlertMessageStatus(true)
       return
@@ -1215,14 +1215,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
 
 
-  console.log(getScopes,"getScopes");
+  console.log(getScopes, "getScopes");
 
   const getSalutationsFromPreference = async () => {
 
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.SALUTATIONS);
       console.log(scopesFromPreference?.[0]?.preferenceInfo?.salutations, " buttonss");
-      let objSort=scopesFromPreference?.[0]?.preferenceInfo?.salutations; //?.sort((a: any, b: any) => a?.localeCompare(b))
+      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.salutations; //?.sort((a: any, b: any) => a?.localeCompare(b))
       setSalutionsTitles(objSort); //
       console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
     }
@@ -1239,29 +1239,31 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   useEffect(() => {
-   
+
     (async () => {
       const sponsors = await sponsorsService.getEmployers();
-
+      // let sponsors
       setStoreSponsorList(sponsors?.data?.employers);
+let scopesFromPreference
+      if (getScopes?.length > 0) {
+         scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_PRISM_INTEGRATION);
+        console.log(scopesFromPreference, " buttonss");
+        setPrsimPreference(scopesFromPreference?.[0])
+        // console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
+      }
 
-        if (getScopes?.length > 0) {
-          const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_PRISM_INTEGRATION);
-          console.log(scopesFromPreference, " buttonss");
-          setPrsimPreference(scopesFromPreference?.[0])
-          // console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
-        }
+     
 
-        // PREFERENCE_TYPES.USER_PRISM_INTEGRATION
-        // setPrsimPreference(prismPreference);
+      // PREFERENCE_TYPES.USER_PRISM_INTEGRATION
+      // setPrsimPreference(prismPreference);
 
 
-        if (getScopes?.length > 0) {
-          const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE);
-          console.log(scopesFromPreference, " buttonss");
-          setPayamentPreference(scopesFromPreference?.[0])
-          // console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
-        }
+      if (getScopes?.length > 0) {
+        const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE);
+        console.log(scopesFromPreference, " buttonss");
+        setPayamentPreference(scopesFromPreference?.[0])
+        // console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
+      }
 
       // const paymentPreference = await iamService.getPreferenceByPreferenceType(
       //   PREFERENCE_TYPES.USER_REGISTRATION_FEE
@@ -1406,7 +1408,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const uhid = `${prismPreference?.[0]?.preferenceInfo?.prefix}${nanoId}` ;
     console.log(uhid, "prismPreference?.preferenceInfo?.prefix")
     const patient = await usersService.getUserByUHID(uhid);
-
+    console.log(prismPreference?.[0]?.preferenceInfo?.prefix, `prismPreferenceprismPreference`)
     if (!patient) {
       setPrismUHID(uhid);
       return;
@@ -2364,7 +2366,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   console.log(consentTemplate, "consentTemplate12 ")
   console.log(schemaData, "schemaData123 ")
- 
+
   const data: any = {
     customerFirstName: schemaData?.appUserInfo?.title + " " + schemaData?.appUserInfo?.firstName + " " + schemaData?.appUserInfo?.middleName + " " + schemaData?.appUserInfo?.lastName,
     customerLastName: schemaData?.appUserInfo?.lastName,
@@ -2373,7 +2375,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     customerSignature: schemaData?.appUserInfo?.firstName,
     date: new Date().toLocaleString(),
 
-  
+
   };
 
 
@@ -2392,7 +2394,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     let signatureData = doc.getElementById('sig-dataUrl');
     if (signatureData?.innerHTML?.length > 0 && signatureData?.innerHTML !== "Signature Url!") {
-      validSign=true;
+      validSign = true;
     }
     return validSign;
   }
@@ -2545,7 +2547,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setPatientConsentModal(false);
     acceptConsent()
   }
-  const closing = (e:any) =>{
+  const closing = (e: any) => {
     SetConsentAcceptCheck(true);
     setPatientConsentModal(false);
   }
@@ -5005,14 +5007,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 rules={{ required: true }}
                               />
                               {errors.emailId &&
-                          errors.emailId.type === "required" && (
-                            <p
-                              role="alert"
-                              className="text-red-500 text-xs pt-1"
-                            >
-                              Email Address is required
-                            </p>
-                          )}
+                                errors.emailId.type === "required" && (
+                                  <p
+                                    role="alert"
+                                    className="text-red-500 text-xs pt-1"
+                                  >
+                                    Email Address is required
+                                  </p>
+                                )}
                             </div> :
                             <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                               <label
@@ -5047,14 +5049,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 rules={{ required: true }}
                               />
                               {errors.emailId &&
-                          errors.emailId.type === "required" && (
-                            <p
-                              role="alert"
-                              className="text-red-500 text-xs pt-1"
-                            >
-                              Email Address is required
-                            </p>
-                          )}
+                                errors.emailId.type === "required" && (
+                                  <p
+                                    role="alert"
+                                    className="text-red-500 text-xs pt-1"
+                                  >
+                                    Email Address is required
+                                  </p>
+                                )}
                             </div>
                         }</>
                     ) : (inputDisabledEmail ?
@@ -6550,7 +6552,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 </div>
                               </div>
                             ) : null}
-                                   {addressValue == "Voter ID" ? (
+                            {addressValue == "Voter ID" ? (
                               <div className="flex pt-2">
                                 <div
                                   className={
@@ -6682,7 +6684,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 </div>
                               </div>
                             ) : null}
-                              {addressValue == "Voter ID" ? (
+                            {addressValue == "Voter ID" ? (
                               <div className="flex pt-2">
                                 <div
                                   className={
@@ -7990,7 +7992,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   </h3>
                 </div>
                 {console.log(isConsentGiven, "thisConsentFormConsole.")}
-                  {/* theConsentformConsole */}
+                {/* theConsentformConsole */}
                 {submitButtonHide || isConsentGiven ?
                   <div className="flow-root">
                     <div className="float-left">

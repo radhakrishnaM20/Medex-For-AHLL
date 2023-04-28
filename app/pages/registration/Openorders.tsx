@@ -172,13 +172,24 @@ const Openorders = ({ medexUserId }: any) => {
                       </td>
                       <td className="text-center w-20 px-14 py-4 whitespace-nowrap text-sm text-gray-500">
                         <p
-                          className={
-                            OpenOrdersData.status === MedexOrderStatus.OPEN
-                              ? "flex-shrink-0 px-2 py-0.5 text-green-800 text-md font-medium bg-green-100 rounded-full"
-                              : OpenOrdersData.status ===
-                                MedexOrderStatus.CLOSED
-                                ? "flex-shrink-0 px-2 py-0.5 text-blue-800 text-md  font-medium bg-blue-100 rounded-full"
-                                : "flex-shrink-0 px-2 py-0.5 text-red-800 text-md font-medium bg-red-200 rounded-full"
+                           className={
+                            OpenOrdersData?.status === MedexOrderStatus?.OPEN
+                              ? "bg-openStatus text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                              : OpenOrdersData?.status === MedexOrderStatus?.PENDING
+                              ? "bg-pendingStatus text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                              : OpenOrdersData?.status === MedexOrderStatus?.CLOSED
+                              ? "bg-closedStatus text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                              : OpenOrdersData?.status === MedexOrderStatus?.CANCELLED 
+                              ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                              : OpenOrdersData?.status ===
+                                MedexOrderStatus?.CANCELLATION_IN_PROGRESS
+                              ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                              : OpenOrdersData?.status ===
+                                MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING
+                              ? "bg-valueTransferStatus text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                              : OpenOrdersData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER 
+                              ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                              : "bg-valueTransferStatus text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                           }
                         >
                           {medexOrderStatusDisplayName(OpenOrdersData?.status)}
