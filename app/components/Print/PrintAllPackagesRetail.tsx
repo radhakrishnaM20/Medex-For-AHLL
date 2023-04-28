@@ -155,14 +155,14 @@ const PrintAllPackagesRetail = () => {
     </button>
   </div>
     <div id="data">
-    <div className="flex flex-col p-2 pl-3 bg-onPrimary">
+    <div className="flex flex-col lg:p-4 print:-pt-[.25rem] bg-onPrimary">
       <div className="flex justify-between">
         <img
-          className="h-20"
+          className="h-20 print:h-[3rem]"
           src={headerPref?.preferenceInfo?.leftHeaderLogo}
         />
         <img
-          className="w-64 h-20"
+          className="w-64 h-20 print:h-[3rem] print:w-[12rem]"
           src={headerPref?.preferenceInfo?.rightHeaderLogo}
         />
       </div>

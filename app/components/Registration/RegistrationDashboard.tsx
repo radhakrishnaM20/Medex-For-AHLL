@@ -132,11 +132,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [isDateAuthentic, setIsDateAuthentic] = useState(false);
+  const [prefixData,setPrefixData]=useState('')
   // const [options, setOptions] = useState([
   //   { insuranceName: "Max Life Insurance", id: "234324" },
   //   { insuranceName: "Aegon Life Insurance", id: "2342342" },
   //   { insuranceName: "Bharti Axa Life Insurance", id: "2342343" },
   // ]);
+  const preferencesList = useAppSelector( (state: any) => state?.preferences);
 
   let getScopes: any = [];
 
@@ -936,10 +938,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAlertMessageStatus(true)
       return
     }
-    console.log({ schemaData })
+    console.log(schemaPassing,'data passing')
     // if(schemaData)
     //post api call
-    postApiCallForRegistration(schemaPassing);
+     postApiCallForRegistration(schemaPassing);
   }
   console.log(docsUrlForInternationalCustomerType, 'docsUrlForInternationalCustomerType')
   function addressHide(e: any) {
@@ -1279,6 +1281,11 @@ let scopesFromPreference
       setSponsorsList(sponsors?.data?.employers);
 
       console.log(sponsorsList, "qwertyuio")
+      let preferenceData=[]
+      if(preferencesList?.length){
+         preferenceData=preferencesList?.filter((pre:any)=>pre.preferenceType==="USER_PRISM_INTEGRATION")
+        setPrefixData(preferenceData?.[0]?.preferenceInfo?.prefix)
+      }
 
       // const salutaions = await iamService.getSalutations();
       // setSalutionsTitles(salutaions?.data?.salutations);
@@ -1288,7 +1295,7 @@ let scopesFromPreference
         getDetailsByUhid(router.query?.prismUHId);
         setRoute(`/customer/${medexUID}`);
       } else {
-        generateUHID(scopesFromPreference);
+        generateUHID(preferenceData);
         if (schemaData?.appUserInfo?.firstName?.length) {
           window.location.reload()
         }
@@ -1297,7 +1304,7 @@ let scopesFromPreference
       //searchingHandler(phoneNumber);
       // getFormData();
     })();
-  }, [router, router.query?.prismUHId, getScopes?.length]);
+  }, [router, router.query?.prismUHId,getScopes?.length,preferencesList]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -1398,7 +1405,8 @@ let scopesFromPreference
 
   let generateUHID: any = async (prismPreference: any) => {
     const nanoId = nanoIdFun();
-    const uhid =prismPreference?.[0]?.preferenceInfo?.prefix + nanoId;
+    const uhid = `${prismPreference?.[0]?.preferenceInfo?.prefix}${nanoId}` ;
+    console.log(uhid, "prismPreference?.preferenceInfo?.prefix")
     const patient = await usersService.getUserByUHID(uhid);
     console.log(prismPreference?.[0]?.preferenceInfo?.prefix, `prismPreferenceprismPreference`)
     if (!patient) {
@@ -1407,6 +1415,12 @@ let scopesFromPreference
     }
     return generateUHID();
   };
+  console.log(prismUHID,'prismUHID')
+
+
+
+
+
 
   let value: any
 
@@ -3126,10 +3140,7 @@ let scopesFromPreference
                     </div>
                   ) : null}
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                    {/* title */}
                     {babyField || isComingFromEditAsBaby ? (
-
-
                       <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="title"
