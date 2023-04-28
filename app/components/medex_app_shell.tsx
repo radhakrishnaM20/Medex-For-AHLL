@@ -242,13 +242,13 @@ const navigation = [
     value: "scmTemplate",
   },
 
-  // {
-  //   name: "RateCard Approval",
-  //   href: "/rateCardApprovalDashBoard/approvalDashboard",
-  //   icon: CollectionOutline,
-  //   current: false,
-  //   value: "deposits",
-  // },
+  {
+    name: "RateCard Approval",
+    href: "/rateCardApprovalDashBoard/approvalDashboard",
+    icon: CollectionOutline,
+    current: false,
+    value: "deposits",
+  },
 ];
 const secondaryNavigation = [
   { name: "Settings", href: "/resource/profile", icon: CogIcon },

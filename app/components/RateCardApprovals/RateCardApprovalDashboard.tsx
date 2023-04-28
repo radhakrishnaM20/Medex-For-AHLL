@@ -210,8 +210,8 @@ function RateCardApprovalDashboard() {
 
       const ApprovalParams = {
         approvalHierarchyId: approvalHierarchyIdResponse?.data?.approvalList?.approvalHierarchyId,
-        // email: loggedInUser?.decodedTokenInfo?.email,
-        email: "hemichand.y@hng.co.in",
+        email: loggedInUser?.decodedTokenInfo?.email,
+        // email: "hemichand.y@hng.co.in",
         status: "Approved",
       }
       console.log(ApprovalParams, "paramsData")
@@ -246,8 +246,8 @@ function RateCardApprovalDashboard() {
 
       const ApprovalParams = {
         approvalHierarchyId: approvalHierarchyIdResponse?.data?.approvalList?.approvalHierarchyId,
-        // email: loggedInUser?.decodedTokenInfo?.email,
-        email: "hemichand.y@hng.co.in",
+        email: loggedInUser?.decodedTokenInfo?.email,
+        // email: "hemichand.y@hng.co.in",
         status: "Rejected",
       }
       console.log(ApprovalParams, "paramsData")
