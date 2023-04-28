@@ -183,7 +183,7 @@ export function medexOrderTypeDisplayName(type: MedexOrderType) {
 export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
   switch (status) {
     case MedexOrderStatus.NEW:
-      return "New";
+      return "New Visit";
     case MedexOrderStatus.OPEN:
       return "Open";
     case MedexOrderStatus.CLOSED:

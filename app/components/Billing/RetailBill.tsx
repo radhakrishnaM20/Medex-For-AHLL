@@ -2521,12 +2521,10 @@ const RetailBill = () => {
 
   const saveOrderAsDraft = () => {
 
-    let tempApiData={...apiSchemaData}
-
     if (isDiscountCleared) {
-      tempApiData.discountInfo = {}
+      apiSchemaData.discountInfo = {}
     }
-    const tempTableItemData = tableItemData
+    const tempTableItemData=tableItemData
     tempTableItemData?.map((lineItemsData: any, idx: any) => {
       if (
         lineItemsData?.discountInfo?.discountType ===
@@ -2536,7 +2534,7 @@ const RetailBill = () => {
         let tempDiscountInRupees = ((lineItemsData?.price * lineItemsData?.quantity) *
           Number(lineItemsData?.discountInfo?.discount)) /
           100;
-        lineItemsData.discountInRupees = returnNumberInDecimal(Number(tempDiscountInRupees))
+        lineItemsData.discountInRupees =returnNumberInDecimal(Number(tempDiscountInRupees))
       } else if (
         lineItemsData?.discountInfo?.discountType === DiscountType.RUPEE &&
         Number(lineItemsData?.discountInfo?.discount) > 0
@@ -2549,14 +2547,14 @@ const RetailBill = () => {
       }
     });
     let openDate = moment(new Date()).unix();
-    tempApiData.openInfo.openedAt = openDate;
-    // tempApiData.status = MedexOrderStatus.OPEN;
-    tempApiData.orderType = MedexOrderType.RETAIL;
-    tempApiData.lineItems = tempTableItemData;
-    tempApiData.status = MedexOrderStatus.OPEN
+    apiSchemaData.openInfo.openedAt = openDate;
+    // apiSchemaData.status = MedexOrderStatus.OPEN;
+    apiSchemaData.orderType = MedexOrderType.RETAIL;
+    apiSchemaData.lineItems = tempTableItemData;
+    apiSchemaData.status = MedexOrderStatus.OPEN
 
-    if (tempApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount && (tempApiData.status == MedexOrderStatus.NEW || tempApiData.status == MedexOrderStatus.OPEN)) {
-      tempApiData.customerToPay = tempApiData.totalAfterDiscount
+    if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount && (apiSchemaData.status == MedexOrderStatus.NEW || apiSchemaData.status == MedexOrderStatus.OPEN)) {
+      apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount
     }
 
     ordersService.createOrdersData(apiSchemaData).then((res) => {

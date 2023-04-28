@@ -132,11 +132,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [isDateAuthentic, setIsDateAuthentic] = useState(false);
+  const [prefixData,setPrefixData]=useState('')
   // const [options, setOptions] = useState([
   //   { insuranceName: "Max Life Insurance", id: "234324" },
   //   { insuranceName: "Aegon Life Insurance", id: "2342342" },
   //   { insuranceName: "Bharti Axa Life Insurance", id: "2342343" },
   // ]);
+  const preferencesList = useAppSelector( (state: any) => state?.preferences);
 
   let getScopes: any = [];
 
@@ -354,6 +356,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
 
+    
     if (router?.query?.medexUID) {
       const patient = await usersService.getMedexUser(router?.query?.medexUID);
       let parentMedexID = patient?.medexUID;
@@ -366,66 +369,37 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         const memberExist = await iamService.getFamilyTags(patient?.medexUID);
         console.log("Member Exist", memberExist.data.familyTag);
         if (memberExist?.data?.familyTag === null) {
-          console.log(memberExist?.data?.familyTag?.family, 'memberExist.family');
-          let patientName = "";
-          if (schemaPassing?.appUserInfo?.title === "Baby") {
-            if (schemaPassing?.appUserInfo?.firstName === null || schemaPassing?.appUserInfo?.firstName === undefined) {
-              patientName = ((schemaPassing?.appUserInfo?.title === undefined || schemaPassing?.appUserInfo?.title === null) ? " " : schemaPassing?.appUserInfo?.title) + " " + ((schemaPassing?.appUserInfo?.babyOf === null || schemaPassing?.appUserInfo?.babyOf === undefined) ? " " : schemaPassing?.appUserInfo?.babyOf);
-            } else {
-              patientName = ((schemaPassing?.appUserInfo?.title === undefined || schemaPassing?.appUserInfo?.title === null) ? " " : schemaPassing?.appUserInfo?.title) + " " + ((schemaPassing?.appUserInfo?.firstName === undefined || schemaPassing?.appUserInfo?.firstName === null) ? " " : schemaPassing?.appUserInfo?.firstName) + " " + ((schemaPassing?.appUserInfo?.middleName === undefined || schemaPassing?.appUserInfo?.middleName === null) ? " " : schemaPassing?.appUserInfo?.middleName) + " " + ((schemaPassing?.appUserInfo?.lastName === undefined || schemaPassing?.appUserInfo?.lastName === null) ? " " : schemaPassing?.appUserInfo?.lastName);
-            }
-          }
-          else {
-            patientName = ((schemaPassing?.appUserInfo?.title === undefined || schemaPassing?.appUserInfo?.title === null) ? " " : schemaPassing?.appUserInfo?.title) + " " + ((schemaPassing?.appUserInfo?.firstName === undefined || schemaPassing?.appUserInfo?.firstName === null) ? " " : schemaPassing?.appUserInfo?.firstName) + " " + ((schemaPassing?.appUserInfo?.middleName === undefined || schemaPassing?.appUserInfo?.middleName === null) ? " " : schemaPassing?.appUserInfo?.middleName) + " " + ((schemaPassing?.appUserInfo?.lastName === undefined || schemaPassing?.appUserInfo?.lastName === null) ? " " : schemaPassing?.appUserInfo?.lastName);
-          }
-          //(schemaPassing?.appUserInfo?.title === undefined ? " " : schemaPassing?.appUserInfo?.title) + " " + (schemaPassing?.appUserInfo?.firstName === undefined ? " " : schemaPassing?.appUserInfo?.firstName) + " " + (schemaPassing?.appUserInfo?.middleName === undefined ? " " : schemaPassing?.appUserInfo?.middleName) + " " + (schemaPassing?.appUserInfo?.lastName === undefined ? " " : schemaPassing?.appUserInfo?.lastName),
+          console.log(memberExist?.data?.familyTag?.family, 'memberExist.family')
           const familyTag = []
           const addFamilyMember = {
             medexUID: medexUID,
             appUserDisplayId: schemaPassing?.appUserDisplayId,
-            fullName: patientName,
+            fullName: (schemaPassing?.appUserInfo?.title === undefined ? " " : schemaPassing?.appUserInfo?.title) + " " + (schemaPassing?.appUserInfo?.firstName === undefined ? " " : schemaPassing?.appUserInfo?.firstName) + " " + (schemaPassing?.appUserInfo?.middleName === undefined ? " " : schemaPassing?.appUserInfo?.middleName) + " " + (schemaPassing?.appUserInfo?.lastName === undefined ? " " : schemaPassing?.appUserInfo?.lastName),
             relation: router?.query?.relation
           }
           familyTag.push(addFamilyMember)
-
-          let familyPatientName = "";
-          if (patient?.appUserInfo?.title === "Baby") {
-            if (patient?.appUserInfo?.firstName === null || patient?.appUserInfo?.firstName === undefined) {
-              familyPatientName = ((patient?.appUserInfo?.title === undefined || patient?.appUserInfo?.title === null) ? " " : patient?.appUserInfo?.title) + " " + ((patient?.appUserInfo?.babyOf === null || patient?.appUserInfo?.babyOf === undefined) ? " " : patient?.appUserInfo?.babyOf);
-            }
-            else {
-              familyPatientName = ((schemaPassing?.appUserInfo?.title === undefined || schemaPassing?.appUserInfo?.title === null) ? " " : schemaPassing?.appUserInfo?.title) + " " + ((schemaPassing?.appUserInfo?.firstName === undefined || schemaPassing?.appUserInfo?.firstName === null) ? " " : schemaPassing?.appUserInfo?.firstName) + " " + ((schemaPassing?.appUserInfo?.middleName === undefined || schemaPassing?.appUserInfo?.middleName === null) ? " " : schemaPassing?.appUserInfo?.middleName) + " " + ((schemaPassing?.appUserInfo?.lastName === undefined || schemaPassing?.appUserInfo?.lastName === null) ? " " : schemaPassing?.appUserInfo?.lastName);
-            }
-
-          }
-          else {
-            familyPatientName = ((patient?.appUserInfo?.title === undefined || patient?.appUserInfo?.title === null) ? " " : patient?.appUserInfo?.title) + " " + ((patient?.appUserInfo?.firstName === undefined || patient?.appUserInfo?.firstName === null) ? " " : patient?.appUserInfo?.firstName) + " " + ((patient?.appUserInfo?.middleName === undefined || patient?.appUserInfo?.middleName === null) ? " " : patient?.appUserInfo?.middleName) + " " + ((patient?.appUserInfo?.lastName === undefined || patient?.appUserInfo?.lastName === null) ? " " : patient?.appUserInfo?.lastName);
-          }
-          //(patient?.appUserInfo?.title === undefined ? " " : patient?.appUserInfo?.title) + " " + (patient?.appUserInfo?.firstName === undefined ? " " : patient?.appUserInfo?.firstName) + " " + (patient?.appUserInfo?.middleName === undefined ? " " : patient?.appUserInfo?.middleName) + " " + (patient?.appUserInfo?.lastName === undefined ? " " : patient?.appUserInfo?.lastName),
           let familySchema = {
             medexUID: patient?.medexUID,
             appUserDisplayId: patient?.appUserDisplayId,
-            fullName: familyPatientName,
+            fullName: (patient?.appUserInfo?.title === undefined ? " " : patient?.appUserInfo?.title) + " " + (patient?.appUserInfo?.firstName === undefined ? " " : patient?.appUserInfo?.firstName) + " " + (patient?.appUserInfo?.middleName === undefined ? " " : patient?.appUserInfo?.middleName) + " " + (patient?.appUserInfo?.lastName === undefined ? " " : patient?.appUserInfo?.lastName),
             family: familyTag
           }
           const objfamily = await iamService.postFamilyTags({ ...familySchema });
           console.log("family tagging", objfamily)
         } else {
           console.log(memberExist?.data?.familyTag, 'memberExist.family')
-          const familyTag = [...memberExist?.data?.familyTag?.family];
-          // (schemaPassing?.appUserInfo?.title === undefined ? " " : schemaPassing?.appUserInfo?.title) + " " + (schemaPassing?.appUserInfo?.firstName === undefined ? " " : schemaPassing?.appUserInfo?.firstName) + " " + (schemaPassing?.appUserInfo?.middleName === undefined ? " " : schemaPassing?.appUserInfo?.middleName) + " " + (schemaPassing?.appUserInfo?.lastName === undefined ? " " : schemaPassing?.appUserInfo?.lastName),
+          const familyTag = [...memberExist?.data?.familyTag?.family]
           const addFamilyMember = {
             medexUID: medexUID,
             appUserDisplayId: schemaPassing?.appUserDisplayId,
-            fullName: patientName,
+            fullName: (schemaPassing?.appUserInfo?.title === undefined ? " " : schemaPassing?.appUserInfo?.title) + " " + (schemaPassing?.appUserInfo?.firstName === undefined ? " " : schemaPassing?.appUserInfo?.firstName) + " " + (schemaPassing?.appUserInfo?.middleName === undefined ? " " : schemaPassing?.appUserInfo?.middleName) + " " + (schemaPassing?.appUserInfo?.lastName === undefined ? " " : schemaPassing?.appUserInfo?.lastName),
             relation: router?.query?.relation
           }
           familyTag.push(addFamilyMember)
-          // (patient?.appUserInfo?.title === undefined ? " " : patient?.appUserInfo?.title) + " " + (patient?.appUserInfo?.firstName === undefined ? " " : patient?.appUserInfo?.firstName) + " " + (patient?.appUserInfo?.middleName === undefined ? " " : patient?.appUserInfo?.middleName) + " " + (patient?.appUserInfo?.lastName === undefined ? " " : patient?.appUserInfo?.lastName),
           let familySchema = {
             medexUID: patient?.medexUID,
             appUserDisplayId: patient?.appUserDisplayId,
-            fullName: familyPatientName,
+            fullName: (patient?.appUserInfo?.title === undefined ? " " : patient?.appUserInfo?.title) + " " + (patient?.appUserInfo?.firstName === undefined ? " " : patient?.appUserInfo?.firstName) + " " + (patient?.appUserInfo?.middleName === undefined ? " " : patient?.appUserInfo?.middleName) + " " + (patient?.appUserInfo?.lastName === undefined ? " " : patient?.appUserInfo?.lastName),
             family: familyTag
           }
           console.log("family tagging-1", familySchema)
@@ -439,6 +413,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       }
     }
+
 
     let smsPatientName = (schemaPassing?.appUserInfo?.title === "Baby" && (schemaPassing?.appUserInfo?.firstName === undefined || schemaPassing?.appUserInfo?.firstName === null)) ? (schemaPassing?.appUserInfo?.babyOf) : (schemaPassing?.appUserInfo?.middleName ?
       schemaPassing?.appUserInfo?.firstName +
@@ -936,10 +911,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAlertMessageStatus(true)
       return
     }
-    console.log({ schemaData })
+    console.log(schemaPassing,'data passing')
     // if(schemaData)
     //post api call
-    postApiCallForRegistration(schemaPassing);
+     postApiCallForRegistration(schemaPassing);
   }
   console.log(docsUrlForInternationalCustomerType, 'docsUrlForInternationalCustomerType')
   function addressHide(e: any) {
@@ -1239,8 +1214,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   useEffect(() => {
 
     (async () => {
-      // const sponsors = await sponsorsService.getEmployers();
-      let sponsors
+      const sponsors = await sponsorsService.getEmployers();
+      // let sponsors
       setStoreSponsorList(sponsors?.data?.employers);
 let scopesFromPreference
       if (getScopes?.length > 0) {
@@ -1279,6 +1254,11 @@ let scopesFromPreference
       setSponsorsList(sponsors?.data?.employers);
 
       console.log(sponsorsList, "qwertyuio")
+      let preferenceData=[]
+      if(preferencesList?.length){
+         preferenceData=preferencesList?.filter((pre:any)=>pre.preferenceType==="USER_PRISM_INTEGRATION")
+        setPrefixData(preferenceData?.[0]?.preferenceInfo?.prefix)
+      }
 
       // const salutaions = await iamService.getSalutations();
       // setSalutionsTitles(salutaions?.data?.salutations);
@@ -1288,7 +1268,7 @@ let scopesFromPreference
         getDetailsByUhid(router.query?.prismUHId);
         setRoute(`/customer/${medexUID}`);
       } else {
-        generateUHID(scopesFromPreference);
+        generateUHID(preferenceData);
         if (schemaData?.appUserInfo?.firstName?.length) {
           window.location.reload()
         }
@@ -1297,7 +1277,7 @@ let scopesFromPreference
       //searchingHandler(phoneNumber);
       // getFormData();
     })();
-  }, [router, router.query?.prismUHId, getScopes?.length]);
+  }, [router, router.query?.prismUHId,getScopes?.length,preferencesList]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -1398,7 +1378,8 @@ let scopesFromPreference
 
   let generateUHID: any = async (prismPreference: any) => {
     const nanoId = nanoIdFun();
-    const uhid =prismPreference?.[0]?.preferenceInfo?.prefix + nanoId;
+    const uhid = `${prismPreference?.[0]?.preferenceInfo?.prefix}${nanoId}` ;
+    console.log(uhid, "prismPreference?.preferenceInfo?.prefix")
     const patient = await usersService.getUserByUHID(uhid);
     console.log(prismPreference?.[0]?.preferenceInfo?.prefix, `prismPreferenceprismPreference`)
     if (!patient) {
@@ -1407,6 +1388,12 @@ let scopesFromPreference
     }
     return generateUHID();
   };
+  console.log(prismUHID,'prismUHID')
+
+
+
+
+
 
   let value: any
 
@@ -3134,10 +3121,7 @@ const consentTemplate = `
                     </div>
                   ) : null}
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                    {/* title */}
                     {babyField || isComingFromEditAsBaby ? (
-
-
                       <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="title"
