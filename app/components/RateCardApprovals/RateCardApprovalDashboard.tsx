@@ -128,7 +128,7 @@ function RateCardApprovalDashboard() {
       toUnix = passingToDate + 86399;
     }
     const filters = {
-      "email": loggedInUser?.decodedTokenInfo?.email,
+      "mailId": loggedInUser?.decodedTokenInfo?.email,
       // "mailId": "hemichand.y@hng.co.in",
       "status": "Pending",
       // "from": dateFilters?.from,
@@ -210,7 +210,7 @@ function RateCardApprovalDashboard() {
 
       const ApprovalParams = {
         approvalHierarchyId: approvalHierarchyIdResponse?.data?.approvalList?.approvalHierarchyId,
-        email: loggedInUser?.decodedTokenInfo?.email,
+        "mailId": loggedInUser?.decodedTokenInfo?.email,
         // email: "hemichand.y@hng.co.in",
         status: "Approved",
       }
@@ -246,7 +246,7 @@ function RateCardApprovalDashboard() {
 
       const ApprovalParams = {
         approvalHierarchyId: approvalHierarchyIdResponse?.data?.approvalList?.approvalHierarchyId,
-        email: loggedInUser?.decodedTokenInfo?.email,
+        "mailId": loggedInUser?.decodedTokenInfo?.email,
         // email: "hemichand.y@hng.co.in",
         status: "Rejected",
       }
