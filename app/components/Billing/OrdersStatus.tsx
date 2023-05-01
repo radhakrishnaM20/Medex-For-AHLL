@@ -167,10 +167,12 @@ const OrderStatus = () => {
   console.log(loggedInUser, "loggedInUser");
 
   const getData = async (
+    
     fromDateFilter: any,
     toDateFilter: any,
     date = new Date()
   ) => {
+    
     try {
       let fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
       let passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
@@ -247,8 +249,8 @@ const OrderStatus = () => {
               fromDate: fromDateFilter,
               toDate: toDateFilter, //toDateFilter?.e ndOf("day").unix(),
             });
-          setOrdersFilter(orderStatus);
-
+          setOrdersFilter(()=>orderStatus);
+          console.log(orderStatus?.data?.orders?.length,"orderStatus?.data?.orders");
           let params = {
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
             paymentReceivedById: loggedInUser?.resourceId,
@@ -292,6 +294,7 @@ const OrderStatus = () => {
           );
         }
 
+        paidOrdersAmount = 0;
         //=============Toatl Orders Paid Amount Starts=============//
         orderStatus?.data?.orders?.map((orders: any) => {
           orders?.payments?.map((payMode: any) => {
@@ -327,6 +330,7 @@ const OrderStatus = () => {
               0
             );
             paidOrdersAmount = Number(paidOrdersAmount) + Number(objCash);
+            // console.log(paidOrdersAmount,objCash,"paidOrdersAmount")
             setTotalOrdersAmount(paidOrdersAmount);
           }
           //=============Toatl Orders Paid Amount Ends=============//
@@ -340,10 +344,10 @@ const OrderStatus = () => {
         ordersTransationMode.razoPay = razoPayAmount;
         ordersTransationMode.pineLabs = pinelabsAmount;
         setOrdersTransationMode(ordersTransationMode);
-        console.log(
-          orderCashPerDay?.perDayOrdersAmountInCash,
-          "paidOrdersAmountpaidOrdersAmount"
-        );
+        // console.log(
+        //   orderCashPerDay?.perDayOrdersAmountInCash,paidOrdersAmount,orderStatus?.data?.orders?.length,
+        //   "paidOrdersAmountpaidOrdersAmount"
+        // );
 
         //=============Orders Payment Modes  StarEndsts=============//
 
@@ -1414,7 +1418,7 @@ const OrderStatus = () => {
     setOrdersFilter([]);
     if (dateFilters?.from === undefined || dateFilters?.to === undefined) {
     } else {
-      console.log(dateFilters, "dateFilters");
+      console.log(dateFilters,ordersFilter, "dateFilters");
       getData(dateFilters?.from, dateFilters?.to);
     }
 
