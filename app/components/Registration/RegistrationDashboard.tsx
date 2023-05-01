@@ -3127,11 +3127,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               onChangeCapture={(e) => setGenderRadioButton(e)}
                             >
                               <option hidden>Select</option>
-                              {salutionsTitles?.map((title: any, idx: any) => (
-                                <option key={idx} value={title} style={{ marginLeft: "20px" }}>
-                                  {title}
-                                </option>
-                              ))?.sort((a: any, b: any) => a?.localeCompare(b))}
+                              {salutionsTitles && salutionsTitles
+                                .filter((title: any) => title !== null && title !== undefined)
+                                .map((title: any, idx: any) => (
+                                  <option key={idx} value={title} style={{ marginLeft: "20px" }}>
+                                    {title}
+                                  </option>
+                                ))
+                                .sort((a: any, b: any) => a.toString()?.localeCompare(b.toString()))}
                             </select>
                           )}
                           name="title"
