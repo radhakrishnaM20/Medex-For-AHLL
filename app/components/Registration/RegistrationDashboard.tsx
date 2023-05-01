@@ -3128,10 +3128,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             >
                               <option hidden>Select</option>
                               {salutionsTitles?.map((title: any, idx: any) => (
-                                <option key={idx} value={title} style={{ marginLeft: "20px" }}>
-                                  {title}
-                                </option>
-                              ))?.sort((a: any, b: any) => a?.localeCompare(b))}
+                                    <option key={idx} value={title} style={{ marginLeft: "20px" }}>
+                                      {title}
+                                    </option>
+                                  ))}
                             </select>
                           )}
                           name="title"
