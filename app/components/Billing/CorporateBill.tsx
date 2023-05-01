@@ -263,7 +263,7 @@ const CorporateBill = () => {
         apiSchemaFormat.customerInfo.appUserInfo =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo;
 
-        console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-1");
+        // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-1");
         apiSchemaFormat.rateCardInfo.rateCardId = "";
         apiSchemaFormat.rateCardInfo.rateCardName = "";
 
@@ -281,7 +281,7 @@ const CorporateBill = () => {
 
           apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
-        console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-2");
+        // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-2");
         let refundInfoSchema = {
           refundMode: "",
           refundAmount: 0,
