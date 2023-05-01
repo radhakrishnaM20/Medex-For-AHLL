@@ -156,8 +156,8 @@ export default function MedexUid() {
     const medexUID = router?.query?.medexUid;
     // alert(medexUID);
     const medexUserData = await usersService.getMedexUser(medexUID);
-    setMedexUser(medexUserData);
-
+    setMedexUser(() => ({...medexUserData }));
+    // console.log(medexUserData, "medexUserData");
     if (
       medexUserData?.employerInfo?.employerId === null ||
       medexUserData?.employerInfo?.employerId === undefined ||
@@ -167,8 +167,6 @@ export default function MedexUid() {
     } else {
       SetOtype(MedexOrderType.CORPORATE_AGREEMENT);
     }
-
-
 
     SetAppUserId(medexUserData?.appUserId);
     SetAppUserDisplayId(medexUserData?.appUserDisplayId);
@@ -238,19 +236,25 @@ export default function MedexUid() {
 
   useEffect(() => {
     displayuserDetails();
+    // console.log(medexUser, "medexUserData");
     getScopesFromPreference();
     getPatientActionsFromPreference();
     getTabsFromPreference();
 
     // familyRelationData()
     // getPatientDeathButtonsFromPreference();
-  }, [router, getScopes?.length]);
+  }, [router?.query,medexUser?.appUserInfo?.mobileNumber, getScopes?.length]);
 
 
   const getLoyaltyPointsByMobileNo = async (schema: any) => {
-    const objLoyaltyPoints = await loyaltyPointsService.getLoyaltyPointsByMobileNo(schema);
-    console.log(objLoyaltyPoints, schema, medexUser, "objLoyaltyPoints");
-    setLoyaltyPoints((objloyalty) => ({ ...objloyalty, loyaltyPoints: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.AvailableCredits, tier: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.Tier }));
+    try {
+      const objLoyaltyPoints = await loyaltyPointsService.getLoyaltyPointsByMobileNo(schema);
+      console.log(objLoyaltyPoints, schema, medexUser, "objLoyaltyPoints");
+      setLoyaltyPoints((objloyalty) => ({ ...objloyalty, loyaltyPoints: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.AvailableCredits, tier: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.Tier }));
+    }
+    catch (err) {
+
+    }
   }
 
 
@@ -379,7 +383,7 @@ export default function MedexUid() {
 
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING_BUTTONS);
-      console.log(scopesFromPreference, " buttonss");
+      console.log(scopesFromPreference,getScopes, "OrderType buttonss");
       setPreferenceButtons(scopesFromPreference?.[0]?.preferenceInfo?.buttons)
 
       const oneApolloConfig = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONE_APOLLO_CONFIG);
@@ -430,7 +434,7 @@ export default function MedexUid() {
 
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CUSTOMER_DASHBOARD_TABS);
-      console.log(scopesFromPreference, " buttonss");
+      console.log(scopesFromPreference, " Tab buttonss");
 
 
       // const getScopes = await iamService.getPreferenceByPreferenceType(
@@ -508,16 +512,16 @@ export default function MedexUid() {
               <div className="border-t border-gray-200 px-4 py-5 sm:px-6">
                 <dl className="sm:divide-y sm:divide-gray-200">
                   {
-                    loyaltyPoints?.isActive==true ? (<div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
+                    loyaltyPoints?.isActive == true ? (<div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
                       <dt className="text-sm font-medium text-gray-500">
                         Loyalty Points
                       </dt>
                       <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
                         {
-                        loyaltyPoints?.loyaltyPoints?
-                        `${loyaltyPoints?.loyaltyPoints} (${loyaltyPoints?.tier})` : 0}
+                          loyaltyPoints?.loyaltyPoints ?
+                            `${loyaltyPoints?.loyaltyPoints} (${loyaltyPoints?.tier})` : 0}
                       </dd>
-                    </div>):null
+                    </div>) : null
                   }
 
                   <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
