@@ -174,36 +174,36 @@ const PrintPackage = () => {
           {/* <div className="flex justify-between">
             <div className="flex gap-1">
               <div className="">
-                <div className="font-semibold text-xs font-serif">Name</div>
+                <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">Name</div>
 
-                <div className="font-serif font-semibold text-xs">Address</div>
+                <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">Address</div>
 
-                <div className="font-serif font-semibold text-xs">plan</div>
-                <div className="font-serif font-semibold text-xs">Package</div>
+                <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">plan</div>
+                <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">Package</div>
               </div>
-              <div className="font-serif font-semibold text-xs">
+              <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
               </div>
               <div>
-                <div className="text-xs capitalize font-serif">
+                <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                   {ordersData?.customerInfo?.fullName
                     ? ordersData?.customerInfo?.fullName
                     : "--"}
                 </div>
-                <div className="text-xs break-all capitalize font-serif">
+                <div className="lg:text-xs print:text-[.65rem] break-all capitalize font-serif">
                   {ordersData?.customerInfo?.address
                     ? ordersData?.customerInfo?.address
                     : "--"}
                 </div>
-                <div className="text-xs break-all lowercase font-serif">
+                <div className="lg:text-xs print:text-[.65rem] break-all lowercase font-serif">
                   {ordersData?.agreementInfo?.agreementName
                     ? ordersData?.agreementInfo?.agreementName
                     : "--"}
                 </div>
-                <div className="text-xs break-all lowercase font-serif">
+                <div className="lg:text-xs print:text-[.65rem] break-all lowercase font-serif">
                   {ordersData?.lineItems?.[0]?.itemName
                     ? ordersData?.lineItems?.[0]?.itemName
                     : "--"}
@@ -212,18 +212,18 @@ const PrintPackage = () => {
             </div>
             <div className="flex gap-1">
               <div>
-                <div className="font-serif font-semibold text-xs">Age</div>
-                <div className="font-serif font-semibold text-xs">sex</div>
+                <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">Age</div>
+                <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">sex</div>
               </div>
-              <div className="font-serif font-semibold text-xs">
+              <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                 <div>:</div>
                 <div>:</div>
               </div>
               <div>
-                <div className="text-xs font-serif">
+                <div className="lg:text-xs print:text-[.65rem] font-serif">
                   {getAgeFromEpoch(dateNew(ordersData?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(ordersData?.customerInfo?.dobInEpoch)) : "--"}
                 </div>
-                <div className="text-xs font-serif">
+                <div className="lg:text-xs print:text-[.65rem] font-serif">
                   {ordersData?.customerInfo?.gender
                     ? ordersData?.customerInfo?.gender
                     : "--"}
@@ -233,7 +233,7 @@ const PrintPackage = () => {
             <div className=" border-r-2 border-onSecondary"></div>
             <div className=" flex gap-1">
               <div className="">
-                <div className="font-semibold text-xs font-serif">UHID</div>
+                <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">UHID</div>
                 <div className="flex-col p-0">
                   <div className="  h-16 w-16  scale-50  ">
                     <Barcode
@@ -243,35 +243,35 @@ const PrintPackage = () => {
                   </div>
                 </div>
 
-                <div className="font-serif font-semibold text-xs">OP No.</div>
+                <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">OP No.</div>
 
-                <div className="font-serif font-semibold text-xs">Bill No.</div>
-                <div className="font-serif font-semibold text-xs">Date</div>
+                <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">Bill No.</div>
+                <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">Date</div>
               </div>
-              <div className="font-serif font-semibold text-xs">
+              <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
               </div>
               <div>
-                <div className="text-xs font-serif">
+                <div className="lg:text-xs print:text-[.65rem] font-serif">
                   {ordersData?.customerInfo?.appUserDisplayId
                     ? ordersData?.customerInfo?.appUserDisplayId
                     : "--"}
                 </div>
 
-                <div className="text-xs font-serif">
+                <div className="lg:text-xs print:text-[.65rem] font-serif">
                   {ordersData?.customerInfo?.opNumer
                     ? ordersData?.customerInfo?.opNumer
                     : "--"}
                 </div>
-                <div className="text-xs font-ser if">
+                <div className="lg:text-xs print:text-[.65rem] font-ser if">
                   {invoiceData?.invoiceDisplayId
                     ? invoiceData?.invoiceDisplayId
                     : "--"}
                 </div>
-                <div className="text-xs font-serif">
+                <div className="lg:text-xs print:text-[.65rem] font-serif">
                   {ordersData?.openInfo?.openedAt ? moment.unix(ordersData?.openInfo?.openedAt).format(' MMM Do, YYYY, h:mm A') : "--"}
                 </div>
               </div>
@@ -282,46 +282,46 @@ const PrintPackage = () => {
               <div className="flex justify-between">
                 <div className="flex">
                   <div className="flex-col space-y-3">
-                    <div className="font-semibold text-xs font-serif">Name</div>
-                    <div className="font-serif font-semibold text-xs">
+                    <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">Name</div>
+                    <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                       Address
                     </div>
-                    <div className="font-serif font-semibold text-xs">Plan</div>
-                    <div className="font-serif font-semibold pt-4 text-xs">
+                    <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">Plan</div>
+                    <div className="font-serif font-semibold pt-4 lg:text-xs print:text-[.65rem]">
                       Package
                     </div>
                   </div>
                   <div className="flex-col space-y-3">
-                    <div className="font-serif text-xs pl-2">
+                    <div className="font-serif lg:text-xs print:text-[.65rem] pl-2">
                       :
                     </div>
-                    <div className="font-serif text-xs pl-2">
+                    <div className="font-serif lg:text-xs print:text-[.65rem] pl-2">
                       :
                     </div>
-                    <div className="font-serif text-xs pl-2">
+                    <div className="font-serif lg:text-xs print:text-[.65rem] pl-2">
                       :
                     </div>
-                    <div className="font-serif text-xs pt-4 pl-2">
+                    <div className="font-serif lg:text-xs print:text-[.65rem] pt-4 pl-2">
                       :
                     </div>
                   </div>
                   <div className="flex-col space-y-3">
-                    <div className="text-xs capitalize font-serif pl-2">
+                    <div className="lg:text-xs print:text-[.65rem] capitalize font-serif pl-2">
                       {ordersData?.customerInfo?.fullName
                         ? ordersData?.customerInfo?.fullName
                         : "--"}
                     </div>
-                    <div className="text-xs font-serif pl-2">
+                    <div className="lg:text-xs print:text-[.65rem] font-serif pl-2">
                       {ordersData?.customerInfo?.address
                         ? ordersData?.customerInfo?.address
                         : "--"}
                     </div>
-                    <div className="text-xs w-64  font-serif pl-2">
+                    <div className="lg:text-xs print:text-[.65rem] w-64  font-serif pl-2">
                       {ordersData?.agreementInfo?.agreementName
                         ? ordersData?.agreementInfo?.agreementName
                         : "--"}
                     </div>
-                    <div className="text-xs  font-serif pl-2">
+                    <div className="lg:text-xs print:text-[.65rem]  font-serif pl-2">
                       {ordersData?.lineItems?.[0]?.itemName
                         ? ordersData?.lineItems?.[0]?.itemName
                         : "--"}
@@ -330,9 +330,9 @@ const PrintPackage = () => {
                 </div>
                 <div>
                   <div className="flex-col lg:mr-6 space-y-3">
-                    <div className="font-serif font-semibold text-xs">
+                    <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                       Age :{" "}
-                      <span className="text-xs font-serif">
+                      <span className="lg:text-xs print:text-[.65rem] font-serif">
                         {getAgeFromEpoch(
                           dateNew(ordersData?.customerInfo?.dobInEpoch)
                         )
@@ -342,9 +342,9 @@ const PrintPackage = () => {
                           : "--"}
                       </span>
                     </div>
-                    <div className="font-serif font-semibold text-xs">
+                    <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                       sex :{" "}
-                      <span className="text-xs font-serif">
+                      <span className="lg:text-xs print:text-[.65rem] font-serif">
                         {ordersData?.customerInfo?.gender
                           ? ordersData?.customerInfo?.gender
                           : "--"}
@@ -356,36 +356,36 @@ const PrintPackage = () => {
             </div>
             <div>
               <div className="flex pl-4">
-                <div className="font-semibold text-xs font-serif">UHID :</div>
-                <div className="text-xs font-serif">
+                <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">UHID :</div>
+                <div className="lg:text-xs print:text-[.65rem] font-serif">
                   {ordersData?.customerInfo?.appUserDisplayId
                     ? ordersData?.customerInfo?.appUserDisplayId
                     : "--"}
                 </div>
               </div>
-              <div className="flex lg:h-4 lg:w-[20rem] lg:-mt-4   sm:w-24 lg:-ml-16 lg:scale-50">
+              <div className="flex lg:h-4 lg:w-[20rem] lg:-mt-4 print:-translate-y-8  sm:w-24 lg:-ml-16 lg:scale-50">
                 <Barcode value={ordersData?.customerInfo?.appUserDisplayId} />
                 <div></div>
               </div>
-              <div className="lg:mt-16 sm:mt-10 -mt-4 flex pl-4">
-                <div className="font-serif font-semibold text-xs">OP No.</div>
-                <div className="text-xs font-serif">
+              <div className="lg:mt-16 sm:mt-10 -mt-4 print:-mt-12 flex pl-4">
+                <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">OP No.</div>
+                <div className="lg:text-xs print:text-[.65rem] font-serif">
                   {ordersData?.customerInfo?.opNumer
                     ? ordersData?.customerInfo?.opNumer
                     : "--"}
                 </div>
               </div>
               <div className="flex pl-4">
-                <div className="font-serif font-semibold text-xs">Bill No.</div>
-                <div className="text-xs font-ser if">
+                <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">Bill No.</div>
+                <div className="lg:text-xs print:text-[.65rem] font-ser if">
                   {invoiceData?.invoiceDisplayId
                     ? invoiceData?.invoiceDisplayId
                     : "--"}
                 </div>
               </div>
               <div className="flex pl-4">
-                <div className="font-serif font-semibold text-xs">Date</div>
-                <div className="text-xs font-serif">
+                <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">Date</div>
+                <div className="lg:text-xs print:text-[.65rem] font-serif">
                   {ordersData?.openInfo?.openedAt
                     ? moment
                         .unix(ordersData?.openInfo?.openedAt)
@@ -399,13 +399,13 @@ const PrintPackage = () => {
             <table className="w-full">
               <thead className="p-4 border-t-2 border-b-2 border-gray-800">
                 <tr>
-                  <th className="font-semibold font-serif text-xs">
+                  <th className="font-semibold font-serif lg:text-xs print:text-[.65rem]">
                     Sno.
                   </th>
-                  <th className="font-semibold font-serif text-xs">
+                  <th className="font-semibold font-serif lg:text-xs print:text-[.65rem]">
                     Service Type/Service Name
                   </th>
-                  <th className="font-semibold font-serif text-xs">
+                  <th className="font-semibold font-serif lg:text-xs print:text-[.65rem]">
                     Department
                   </th>
                 </tr>
@@ -415,19 +415,19 @@ const PrintPackage = () => {
                   item?.itemId === localStorage?.packageItemId
                     ? item?.inclusions?.map((contest: any, idx: any) => (
                         <tr key={idx}>
-                          <td className="pt-3 text-xs font-serif text-center">
+                          <td className="pt-3 lg:text-xs print:text-[.65rem] font-serif text-center">
                             {idx + 1}
                           </td>
                           {console.log(item, "thisistheitem")}
-                          <td className="pt-3 text-xs font-serif text-center">
+                          <td className="pt-3 lg:text-xs print:text-[.65rem] font-serif text-center">
                             {contest?.itemName ? contest?.itemName : "--"}
                           </td>
-                          <td className="pt-3 text-xs font-serif text-center">
+                          <td className="pt-3 lg:text-xs print:text-[.65rem] font-serif text-center">
                             {contest?.departmentInfo?.departmentName
                               ? contest?.departmentInfo?.departmentName
                               : "--"}
                           </td>
-                          <td className="pt-3 text-xs font-serif text-center">
+                          <td className="pt-3 lg:text-xs print:text-[.65rem] font-serif text-center">
                             <input type="checkbox" />
                           </td>
                         </tr>
