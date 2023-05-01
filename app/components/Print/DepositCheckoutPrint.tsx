@@ -215,7 +215,7 @@ const RouteToCustomer = () => {
 
   return (
     <>
-      <div className="m-2 pl-3 bg-white">
+      <div className="lg:pl-4 bg-white print:-translate-y-6">
         <button onClick={() => RouteToCustomer()}>
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -234,26 +234,25 @@ const RouteToCustomer = () => {
         </button>
         <div className="flex justify-between">
           <img
-            className="h-20"
+            className="h-20 h-20 print:h-[4rem]"
             src={headerPref?.preferenceInfo?.leftHeaderLogo}
           />
           <img
-            className="w-64 h-20 "
+            className="w-64 h-20 print:h-[4rem] print:w-[12rem]"
             src={headerPref?.preferenceInfo?.rightHeaderLogo}
           />
         </div>
         <div className="border border-gray-900"></div>
         <div className="flex flex-col ">
-          <div className="flex-col p-0">
-            <div className="  h-2 w-2 scale-50 ">
+          <div className="flex-col print:w-[0.125rem] print:h-[0.125rem]">
+            <div className="  h-2 w-2  scale-50  print:-translate-x-4">
               <Barcode
-                options={"height:30px"}
                 value={depositData?.customerInfo?.appUserDisplayId}
               />
             </div>
           </div>
           <div className=" text-center ml-8">
-            <div className="font-black text-2xl pt-8 font-serif">
+            <div className="font-black lg:text-xl print:text-[0.875rem] pt-8 font-serif">
               Invoice
             </div>
           </div>
@@ -261,7 +260,7 @@ const RouteToCustomer = () => {
         <div className="mt-6">
           <div className="flex justify-between">
             <>
-              <div className="flex gap-4">
+              <div className="flex lg:gap-4 print:gap-1">
                 <div className="">
                   <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">Name</div>
                   <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
@@ -275,10 +274,10 @@ const RouteToCustomer = () => {
                   </div>
                 </div>
                 <div>
-                  <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">:</div>
-                  <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">:</div>
-                  <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">:</div>
-                  <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">:</div>
+                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
+                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
+                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
+                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
                 </div>
                 <div>
                   <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
@@ -312,7 +311,7 @@ const RouteToCustomer = () => {
                   </div>
                 </div>
               </div>
-              <div className=" flex gap-4">
+              <div className=" flex lg:gap-4 print:gap-1">
                 <div>
                   <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                     Deposit Id
@@ -326,9 +325,9 @@ const RouteToCustomer = () => {
                   </div> */}
                 </div>
                 <div>
-                  <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">:</div>
-                  <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">:</div>
-                  <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">:</div>
+                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
+                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
+                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
                 </div>
                 <div>
                   <div className="lg:text-xs print:text-[.65rem] font-serif">
@@ -521,7 +520,7 @@ const RouteToCustomer = () => {
           <div>
             {" "}
             <Markup
-              className="text-[9px]"
+              className="lg:text-[9px] print:text-[6px]"
               content={footerContentPref?.preferenceInfo?.footer}
             />
           </div>
