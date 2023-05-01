@@ -132,13 +132,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [isDateAuthentic, setIsDateAuthentic] = useState(false);
-  const [prefixData,setPrefixData]=useState('')
+  const [prefixData, setPrefixData] = useState('')
   // const [options, setOptions] = useState([
   //   { insuranceName: "Max Life Insurance", id: "234324" },
   //   { insuranceName: "Aegon Life Insurance", id: "2342342" },
   //   { insuranceName: "Bharti Axa Life Insurance", id: "2342343" },
   // ]);
-  const preferencesList = useAppSelector( (state: any) => state?.preferences);
+  const preferencesList = useAppSelector((state: any) => state?.preferences);
 
   let getScopes: any = [];
 
@@ -351,12 +351,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //   console.log(schemaPassing,`schemaPassing`)
     //   await usersService.pushPatientToPrism(schemaPassing);
     // }
+
+    if ((prismPreference?.preferenceInfo?.isRequired == true || prismPreference?.preferenceInfo?.isRequired === undefined || prismPreference?.preferenceInfo?.isRequired === null) && (prismPreference?.preferenceInfo?.prefix === undefined || prismPreference?.preferenceInfo?.prefix === null || prismPreference?.preferenceInfo?.prefix === "")) {
+      setAlertMessageStatus(true);
+      setAlertMessage('Please Configure Prism Prefix AT Facility Creation ');
+      return;
+    }
     console.log(schemaPassing, `schemaPassing`)
 
     const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
 
-    
+
     if (router?.query?.medexUID) {
       const patient = await usersService.getMedexUser(router?.query?.medexUID);
       let parentMedexID = patient?.medexUID;
@@ -911,10 +917,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAlertMessageStatus(true)
       return
     }
-    console.log(schemaPassing,'data passing')
+    console.log(schemaPassing, 'data passing')
     // if(schemaData)
     //post api call
-     postApiCallForRegistration(schemaPassing);
+    postApiCallForRegistration(schemaPassing);
   }
   console.log(docsUrlForInternationalCustomerType, 'docsUrlForInternationalCustomerType')
   function addressHide(e: any) {
@@ -1191,7 +1197,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   console.log(getScopes, "getScopes");
 
   const getSalutationsFromPreference = async () => {
-
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.SALUTATIONS);
       console.log(scopesFromPreference?.[0]?.preferenceInfo?.salutations, " buttonss");
@@ -1199,15 +1204,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setSalutionsTitles(objSort); //
       console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
     }
-
-
-
-    // const getScopes = await iamService.getPreferenceByPreferenceType(
-    //   PREFERENCE_TYPES.SALUTATIONS
-    // );
-    // const salutationsPreference = getScopes?.preferenceInfo.salutations;
-    // setSalutionsTitles(getScopes?.preferenceInfo.salutations?.sort((a: any, b: any) => a?.localeCompare(b)))
-    // console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
 
   };
 
@@ -1217,24 +1213,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       const sponsors = await sponsorsService.getEmployers();
       // let sponsors
       setStoreSponsorList(sponsors?.data?.employers);
-let scopesFromPreference
-      if (getScopes?.length > 0) {
-         scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_PRISM_INTEGRATION);
-        console.log(scopesFromPreference, " buttonss");
-        setPrsimPreference(scopesFromPreference?.[0])
-        // console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
-      }
+      let scopesFromPreference;
 
-     
-
-      // PREFERENCE_TYPES.USER_PRISM_INTEGRATION
-      // setPrsimPreference(prismPreference);
 
 
       if (getScopes?.length > 0) {
-        const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE);
-        console.log(scopesFromPreference, " buttonss");
-        setPayamentPreference(scopesFromPreference?.[0])
+        const registrationFeeScopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE);
+        console.log(registrationFeeScopesFromPreference, " buttonss");
+        setPayamentPreference(registrationFeeScopesFromPreference?.[0])
         // console.log(getScopes, PREFERENCE_TYPES.SALUTATIONS, `getScopes ? `)
       }
 
@@ -1254,21 +1240,28 @@ let scopesFromPreference
       setSponsorsList(sponsors?.data?.employers);
 
       console.log(sponsorsList, "qwertyuio")
-      let preferenceData=[]
-      if(preferencesList?.length){
-         preferenceData=preferencesList?.filter((pre:any)=>pre.preferenceType==="USER_PRISM_INTEGRATION")
-        setPrefixData(preferenceData?.[0]?.preferenceInfo?.prefix)
-      }
 
       // const salutaions = await iamService.getSalutations();
       // setSalutionsTitles(salutaions?.data?.salutations);
       // console.log(salutaions?.data?.salutations, "dhcbtewgbbdj");
+      if (getScopes?.length > 0) {
+        scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_PRISM_INTEGRATION);
+        console.log(scopesFromPreference?.[0]?.preferenceInfo?.isRequired, scopesFromPreference?.[0]?.preferenceInfo?.prefix, "USER_PRISM_INTEGRATION");
+        setPrsimPreference(scopesFromPreference?.[0]);
+        if ((prismPreference?.preferenceInfo?.isRequired == true || prismPreference?.preferenceInfo?.isRequired === undefined || prismPreference?.preferenceInfo?.isRequired === null) &&
+          (scopesFromPreference?.[0]?.preferenceInfo?.prefix === undefined ||
+            scopesFromPreference?.[0]?.preferenceInfo?.prefix === null || scopesFromPreference?.[0]?.preferenceInfo?.prefix === "")) {
+          setAlertMessageStatus(true);
+          setAlertMessage('Please Configure Prism Prefix AT Facility Creation ');
+          return;
+        }
+      }
 
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
         setRoute(`/customer/${medexUID}`);
       } else {
-        generateUHID(preferenceData);
+        generateUHID(scopesFromPreference);//preferenceData
         if (schemaData?.appUserInfo?.firstName?.length) {
           window.location.reload()
         }
@@ -1277,7 +1270,7 @@ let scopesFromPreference
       //searchingHandler(phoneNumber);
       // getFormData();
     })();
-  }, [router, router.query?.prismUHId,getScopes?.length,preferencesList]);
+  }, [router, router.query?.prismUHId, getScopes?.length, preferencesList]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -1378,7 +1371,7 @@ let scopesFromPreference
 
   let generateUHID: any = async (prismPreference: any) => {
     const nanoId = nanoIdFun();
-    const uhid = `${prismPreference?.[0]?.preferenceInfo?.prefix}${nanoId}` ;
+    const uhid = `${prismPreference?.[0]?.preferenceInfo?.prefix}${nanoId}`;
     console.log(uhid, "prismPreference?.preferenceInfo?.prefix")
     const patient = await usersService.getUserByUHID(uhid);
     console.log(prismPreference?.[0]?.preferenceInfo?.prefix, `prismPreferenceprismPreference`)
@@ -1388,7 +1381,7 @@ let scopesFromPreference
     }
     return generateUHID();
   };
-  console.log(prismUHID,'prismUHID')
+  console.log(prismUHID, 'prismUHID')
 
 
 
@@ -2337,7 +2330,7 @@ let scopesFromPreference
   // }
 
 
-const consentTemplate = `
+  const consentTemplate = `
 <!DOCTYPE html> <html> <style> .body { width: 100% } .sub-headings { font-weight: bold; } .paragraph { padding-left: 16px; } .grid-container { display: grid; grid-template-columns: auto auto auto; } .grid-item1 { padding: 8px; text-align: justify; } .grid-item2 { padding: 1px; text-align: end; } #sig-canvas { border: 2px dotted #CCCCCC; border-radius: 10px; cursor: crosshair; } .display { display: none; } .submit-buttons { padding: 2%; } .sig-text { text-align: center; width: 100%; } .finalSignImg { margin: 0; height: 5px; scale: 25%; } .overlay { height: 0%; width: 100%; position: fixed; z-index: 1; top: 0; background-color: white; background-color: white; overflow-y: hidden; } .overlay-content { position: relative; top: 4%; width: 100%; text-align: center; } .overlay a { padding: 8px; text-decoration: none; font-size: 36px; color: black; display: block; transition: 0.3s; } .overlay a:hover, .overlay a:focus { color: black; } .closebtn { position: absolute; top: 8px; right: 8px; font-size: 25px !important; } @media screen and (max-height: 450px) { .overlay { overflow-y: auto; } .overlay a { font-size: 20px } .closebtn { font-size: 40px !important; top: 10px; right: 10px; } } </style> <body> <div id='myNav' class='overlay'> <div class='overlay-content'> <div class='grid-container'> <div class='grid-item2 '> <div class='container'> <div class='row sig-text' id='sig-text'> <div> <!--//-----------------------SIGNATURE CAPTURE CODE(USE THIS IS NEEDED)------------------------> <div class='row'> <div class='col-md-12'> <canvas id='sig-canvas' width='1325' height='525'> Error </canvas> </div> </div> <div class='row submit-buttons'> <div class='col-md-12'> <button class='btn btn-primary' style=' background-color: #4CAF50' id='sig-submitBtn' onclick='closeNav()'>Submit Signature</button> <button class='btn btn-default' style=' background-color: #4CAF50' id='sig-clearBtn'>Clear Signature</button> </div> </div> <br /> <div class='row display'> <div class='col-md-12'> <textarea id='sig-dataUrl' class='form-control' rows='5'>Signature Url!</textarea> </div> </div> <br /> <span> <div class='finalSignImg'> <img id='sig-image' /> </div> </span> </div> </div> </div> </p> <br> </div> </div> </div> </div> <p style='font-size: 20px; text-align:center;  font-weight:bold;'>Patient Information Consent Form</p> <br /> <div style='padding: 8px'> <span class='sub-headings'>1. Data Collection by AHLL: </span>Apollo Clinics, a unit of Apollo Health & Lifestyle Limited (“AHLL”) shall collect and process the following information from me: <br> <p class='paragraph'> a. Contact information: Name, Address, Contact detail Email ID, Phone Number; <br> b. Demographic information: Gender, Age, Date of Birth, Marital Status, Nationality; <br> c. Other information that I provide to AHLL or is generated while availing services or interacting with AHLL employees, doctors, technicians, consultants, etc.; <br> d. Health information such as my medical records and history provided by me or generated by AHLL in the course of my availing of any services from AHLL; <br> e. Information about my insurance coverage provided by me or generated on availing any services from AHLL; <br> f. Information regarding my physical, physiological and mental health provided by me or generated on availing any services from AHLL, etc.; <br> g. Financial information (payment/billing information) that I provide for availing services from AHLL; and <br> h. Any other information relating to the above which I may have shared with AHLL prior to the date of this consent form for availing any services. <br> </p> </div> <div style='padding: 8px'> <span class='sub-headings'> 2. Purpose of Collection: </span>I understand that AHLL may use the information mentioned above to provide me with services, or use it for other purposes, some of which are below: <br> <p class='paragraph'> a. Registration to receive services, maintenance of my unified health profile/records, identification, communication, information on new services and offers, taking feedback, help and complaint resolution, other customer care related activities or issues relating to the use of my services; <br> b. Creation and maintenance of electronic health records for use by AHLL, Apollo group companies and affiliates, to provide relevant services; <br> c. Receiving personalised announcements/offers of various Apollo group companies; <br> d. Customising suggestions for appropriate medical products and services offered by AHLL and affiliates; <br> e. Research for the development and improvement of our products and services including our diagnostics and treatment protocols; <br> f. Disclosure as required to government authorities in compliance with applicable law; <br> g. Investigating, and resolving any disputes or grievances; and <br> h. Any purpose(s) required by applicable law. <br> </p> </div> <div style='padding: 8px'> <span class='sub-headings'> Disclosure and Transfer of Personal Information </span> <br> <p class=''> 3. For the above mentioned purposes, and to the extent permitted by applicable law, AHLL may share, disclose and in some cases transfer all or any information referred to above, to such entities as required to provide services to me, or for compliance with applicable laws. I understand that these entities include but are not restricted to Apollo group companies, affiliate companies, AHLL doctors, hospitals, diagnostic centres, chemists, third party service providers to AHLL, and law enforcement agencies. For these purposes, I consent to AHLL transferring my personal information to entities that may be located outside India. <br> 4. I understand that in the event of a merger, reorganisation, acquisition, joint venture, assignment, spin-off, transfer, asset sale, or sale or disposition of all or any portion of the AHLL business, including in connection with any bankruptcy or similar proceedings, AHLL may transfer any and all personal information to the relevant third party with the same rights of access and use. <br> </p> </div> <div style='padding: 8px'> <span class='sub-headings'> Retention of Personal Information </span> <br> <p class=''> 5. AHLL will keep any information collected from me for as long as necessary to provide me with services or as may be required under any law. <br> 6. AHLL may retain information related to me if needed to prevent fraud or abuse or for other legitimate purposes. AHLL may store my personal information in de-identified form for the purposes indicated in Section 2 above. <br> </p> </div> <div style='padding: 8px'> <span class='sub-headings'>My Rights </span> <br> <p class=''> 7. I understand that I have the right to access my personal information, and request updation, correction and deletion of such information, but not information processed in de-identified form, or any information which is retained by AHLL to comply with applicable law. <br> 8. I understand that I am free to not share any health, financial or other information that I deem confidential. I understand that I may withdraw consent for AHLL to use data that I have already provided to it. I understand that if I exercise these rights, AHLL can limit or deny the provision of services for which it considers such information necessary. <br> 9. I understand that I may contact cs@apollohl.com for any questions or for exercise of these rights and for any other grievances related to my personal information. <br> </p> </div> <div style='padding: 8px'> <p class=''> I hereby give my consent to AHLL to collect, use, store, share, and / or otherwise process my personal information in accordance with this consent form. <br> </p> </div> <div style='padding: 0px 0px 0px 0px'> <div class='grid-container'> <div class='grid-item1'> <h4 for='Name'>Customer Name: <span> {{customerFirstName}} </span> </h4> <br> <h4 for='Mobile'>Mobile: <span>{{customerMobile}}</span> </h4> <br> <br> </div> <div class='grid-item2 '> <div class='container'> <div class='row sig-text' id='sig-text'> <div class=''> <h4 for='date'>Date: <span>{{date}}</span></h4> <h4>Customer Signature: <span></span> <span> <div class='finalSignImg'> <img id='main-sig-image' /> </div> </span> </h4> <!--//-----------------------SIGNATURE CAPTURE CODE(USE THIS IS NEEDED)------------------------> <div class='row submit-buttons'> <div class='col-md-12'> <div class='btn btn-default' id='click-signBtn' style='font-size:20px; cursor:pointer; background-color: #e7e7e7; color: black;' onclick='openNav()'> Click here to capture signature</div> </div> </div> <br /> <br /> </div> </div> </div> </p> <br> </div> </div> <br> </p> </div> <script> (function() { window.requestAnimFrame = (function(callback) { return window.requestAnimationFrame || window.webkitRequestAnimationFrame || window.mozRequestAnimationFrame || window.oRequestAnimationFrame || window.msRequestAnimaitonFrame || function(callback) { window.setTimeout(callback, 1000 / 60); }; })(); var canvas = document.getElementById('sig-canvas'); var ctx = canvas.getContext('2d'); ctx.strokeStyle = '#222222'; ctx.lineWidth = 4; var drawing = false; var mousePos = { x: 0, y: 0 }; var lastPos = mousePos; canvas.addEventListener('mousedown', function(e) { drawing = true; lastPos = getMousePos(canvas, e); }, false); canvas.addEventListener('mouseup', function(e) { drawing = false; }, false); canvas.addEventListener('mousemove', function(e) { mousePos = getMousePos(canvas, e); }, false); canvas.addEventListener('touchstart', function(e) {}, false); canvas.addEventListener('touchmove', function(e) { var touch = e.touches[0]; var me = new MouseEvent('mousemove', { clientX: touch.clientX, clientY: touch.clientY }); canvas.dispatchEvent(me); }, false); canvas.addEventListener('touchstart', function(e) { mousePos = getTouchPos(canvas, e); var touch = e.touches[0]; var me = new MouseEvent('mousedown', { clientX: touch.clientX, clientY: touch.clientY }); canvas.dispatchEvent(me); }, false); canvas.addEventListener('touchend', function(e) { var me = new MouseEvent('mouseup', {}); canvas.dispatchEvent(me); }, false); function getMousePos(canvasDom, mouseEvent) { var rect = canvasDom.getBoundingClientRect(); return { x: mouseEvent.clientX - rect.left, y: mouseEvent.clientY - rect.top } } function getTouchPos(canvasDom, touchEvent) { var rect = canvasDom.getBoundingClientRect(); return { x: touchEvent.touches[0].clientX - rect.left, y: touchEvent.touches[0].clientY - rect.top } } function renderCanvas() { if (drawing) { ctx.moveTo(lastPos.x, lastPos.y); ctx.lineTo(mousePos.x, mousePos.y); ctx.stroke(); lastPos = mousePos; } } document.body.addEventListener('touchstart', function(e) { if (e.target == canvas) { e.preventDefault(); } }, false); document.body.addEventListener('touchend', function(e) { if (e.target == canvas) { e.preventDefault(); } }, false); document.body.addEventListener('touchmove', function(e) { if (e.target == canvas) { e.preventDefault(); } }, false); (function drawLoop() { requestAnimFrame(drawLoop); renderCanvas(); })(); function clearCanvas() { canvas.width = canvas.width; } var sigText = document.getElementById('sig-dataUrl'); var sigImage = document.getElementById('sig-image'); var mainSigImg = document.getElementById('main-sig-image'); var clearBtn = document.getElementById('sig-clearBtn'); var submitBtn = document.getElementById('sig-submitBtn'); var clickBtn = document.getElementById('click-signBtn'); const finalSignUrl = document.getElementById('sig-image'); clearBtn.addEventListener('click', function(e) { clearCanvas(); sigText.innerHTML = 'Data URL for your signature will go here!'; sigImage.setAttribute('src', ''); mainSigImg.setAttribute('src', ''); }, false); submitBtn.addEventListener('click', function(e) { var dataUrl = canvas.toDataURL(); sigText.innerHTML = dataUrl; finalSignUrl.setAttribute('src', dataUrl); sigImage.setAttribute('src', dataUrl); mainSigImg.setAttribute('src', dataUrl); document.getElementById('sig-canvas').style.display = 'none'; submitBtn.style.display = 'none'; clickBtn.style.display = 'none'; clearBtn.style.display = 'none'; bs64 = dataUrl; console.log(dataUrl, 'url of sign') }, false); })(); function openNav() { document.getElementById('myNav').style.height = '100%'; } function closeNav() { document.getElementById('myNav').style.height = '0%'; } </script> </body> </html>
 `;
 
@@ -2456,13 +2449,10 @@ const consentTemplate = `
 
 
   const calculateDOBByYear = async (e: any) => {
-
     var todayDate = new Date();
     console.log("inside dob", todayDate)
     let ageyear: any = todayDate.getFullYear() - e.target.value;
-    console.log("ageYear", ageyear, ageMonth, ageDay)
-    // setAgeYear(ageyear)
-    // alert(schemaData?.appUserInfo?.title);
+    console.log("ageYear", ageyear, ageMonth, ageDay);
     if (Number(e.target.value) >= 15 && schemaData?.appUserInfo?.title === "Baby") {
       setAgeMonth(0);
       setAgeDay(0);
@@ -2547,10 +2537,7 @@ const consentTemplate = `
         );
 
     dateValue = moment(date).format('DD-MM-YYYY');
-    console.log('date value setting here 4', dateValue)
-    // setNewDateSelected(false)
-
-
+    console.log('date value setting here 4', dateValue);
   }
 
   const CalculateDOBForBaby = (year: any, month: any, day: any) => {
@@ -3144,7 +3131,7 @@ const consentTemplate = `
                                 <option key={idx} value={title} style={{ marginLeft: "20px" }}>
                                   {title}
                                 </option>
-                              ))}
+                              ))?.sort((a: any, b: any) => a?.localeCompare(b))}
                             </select>
                           )}
                           name="title"
