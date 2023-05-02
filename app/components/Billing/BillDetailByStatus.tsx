@@ -1,4 +1,3 @@
-
 /* eslint-disable @next/next/no-img-element */
 //@ts-nocheck
 import React from "react";
@@ -56,7 +55,6 @@ function OpenBill() {
   const [allDataFromStatus, setAllDataFromStatus] = useState([]);
   const [getDataFromDates, setGetDataFromDates] = useState([]);
   const [storeAllData, setStoreAllData] = useState([]);
-  const [newSelectedFilterData, setNewSelectedFilterData] = useState([])
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
@@ -242,7 +240,6 @@ function OpenBill() {
       );
       setOrderDataByFilter(tempData);
       setAllDataFromStatus(tempData);
-      setNewSelectedFilterData(tempData)
       setStatusByName(true);
     }
     if (patientName && orderStatus) {
@@ -252,7 +249,6 @@ function OpenBill() {
       )
       setOrderDataByFilter(tempData2)
       setAllDataFromStatus(tempData2);
-      setNewSelectedFilterData(tempData2)
       setStatusByName(true);
     }
   };
@@ -294,7 +290,7 @@ function OpenBill() {
   ];
 
   const filterOrderByName = (e: any) => {
-    // console.log(e.target.value, 'searching deposits')
+    console.log(e.target.value, 'searching deposits')
     let tempOrdersArray = storeAllData
     console.log("storeAlldata", storeAllData)
     if (orderStatus.length || orderStatus === 'Select All') {
@@ -317,46 +313,78 @@ function OpenBill() {
     setOrderDataByFilter(
       result.length ? result : storeAllData.length ? storeAllData : null
     );
-    setNewSelectedFilterData(
-      result.length ? result : storeAllData.length ? storeAllData : null
-    )
   };
 
 
   useEffect(()=>{
-    
     filterByUser(user)
-    // filterOrderByName(patientName);
-  },[orderDataByFilter.length,newSelectedFilterData.length,user])
+  },[storeAllData.length])
 
   const filterByUser = (e: any) => {
-    let newFilterdata = [];
+    
+
     if (e == true) {
       // var updatedList = [...user];
       console.log("e.target.value1111", e)
       setUser(e);
       console.log("e.target.value", user)
       // console.log("e.target.value",user)
-     
+      let newFilterdata = [];
 
-      for (let i = 0; i < newSelectedFilterData.length; i++) {
-        if (newSelectedFilterData[i]?.metaInfo?.createdBy == loggedInUser?.resourceId) {
-          let tempdata = newSelectedFilterData.filter(
+      for (let i = 0; i < orderDataByFilter.length; i++) {
+        if (loggedInUser?.resourceId == orderDataByFilter[i]?.metaInfo?.createdBy) {
+          let tempdata = orderDataByFilter.filter(
             (orders: any) => orders[i]?.metaInfo?.createdBy !== loggedInUser?.resourceId
           )
-          newFilterdata.push(tempdata[i])
-          setOrderDataByFilter(newFilterdata)
-         }
-        }
-        console.log("tempdata1111", newFilterdata)
-    }
-     else{
-       setUser(false)
-      console.log("tempdata4444",newSelectedFilterData)
-      setOrderDataByFilter(newSelectedFilterData)
-        
-    }
+          console.log("tempdata1111", tempdata)
+          newFilterdata.push(orderDataByFilter[i])
+          setOrderDataByFilter(newFilterdata);
+          // setUser(false)
+        } 
+        // else {
+
+        //   let tempData = newFilterdata.filter(
+        //     (orders: any, index: any) => (orders[i]?.metaInfo?.createdBy === loggedInUser?.resourceId)
+        //   );
+        //   console.log("tempdata2222", tempData)
+
+        //   setOrderDataByFilter(tempData);
+        //   setUser(!user)
+        // }
+
+      }
+    }else if(e == true && orderStatus)
+    {
+      if (e == true) {
+        // var updatedList = [...user];
+        console.log("e.target.value1111", e)
+        setUser(e);
+        console.log("e.target.value", user)
+        // console.log("e.target.value",user)
+        let newFilterdata = [];
   
+        for (let i = 0; i < orderDataByFilter.length; i++) {
+          if (loggedInUser?.resourceId == orderDataByFilter[i]?.metaInfo?.createdBy) {
+            let tempdata = orderDataByFilter.filter(
+              (orders: any) => orders[i]?.metaInfo?.createdBy !== loggedInUser?.resourceId
+            )
+            console.log("tempdata1111", tempdata)
+            newFilterdata.push(orderDataByFilter[i])
+            setOrderDataByFilter(newFilterdata);
+            // setUser(false)
+          } 
+        }
+      } else {
+        setUser(false)
+        setOrderDataByFilter(storeAllData)
+      }
+    } 
+    else {
+      setUser(false)
+      setOrderDataByFilter(storeAllData)
+    }
+    // setUser(!user);
+
   }
 
   // cost filterByUser = (e: any) => {
@@ -1000,4 +1028,3 @@ function OpenBill() {
 }
 
 export default OpenBill;
-
