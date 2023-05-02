@@ -477,11 +477,12 @@ const BillAddItem = ({
 
       if (tempTableData?.length && checkForSameService) {
         const matchingItem = tempTableData.find((item:any) => {
-          if (skuItem.skuType !== 'package' && item.inclusions?.some((inc:any) => inc.serviceType === skuItem.serviceType)) {
-            setAlertMessage(`${skuItem.skuName} has the same service type present in an added package`);
+          console.log(skuItem,item,'items for checking condition')
+          if (skuItem.skuType !== 'package' && item.inclusions?.some((inc:any) => inc.itemId === skuItem.skuId)) {
+            setAlertMessage(`${skuItem.skuName} is already present in an added package`);
             return true;
-          } else if (skuItem.skuType === 'package' && skuItem.inclusions?.some((inc:any) => inc.serviceType === item.serviceType)) {
-            setAlertMessage(`${item.itemName} has the same service type as present in the adding package`);
+          } else if (skuItem.skuType === 'package' && skuItem.inclusions?.some((inc:any) => inc.skuId === item.itemId)) {
+            setAlertMessage(`${item.itemName} from the package is already present in the table`);
             return true;
           }
           return false;
