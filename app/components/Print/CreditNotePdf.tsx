@@ -313,9 +313,9 @@ const CreditNotePdf = ({
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
         monthAge == -1 ? 11 : monthAge
-      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
   };
@@ -344,7 +344,7 @@ const CreditNotePdf = ({
   return (
     <>
       <div id="data">
-        <div className="lg:p-4 bg-white lg:p-4 bg-white print:-p-[0.25rem]">
+        <div className="p-4 bg-white">
           <div className="flex justify-between flex justify-between print:-pt-[0.375rem]">
             <img
               className="h-20 print:h-[3rem]"
@@ -358,7 +358,7 @@ const CreditNotePdf = ({
           <div className="border border-gray-900"></div>
           <div className="flex flex-col">
             <div className="flex-col print:w-[0.125rem] print:h-[0.125rem]">
-              <div className="  h-2 w-2  scale-50  print:-translate-x-4">
+              <div className="  h-2 w-2 scale-50  print:-translate-x-8">
                 <Barcode
                   value={creditNote?.customerInfo?.appUserDisplayId}
                 />
@@ -395,14 +395,14 @@ const CreditNotePdf = ({
           </div>
           <div className="pt-6">
             <div className="flex justify-between">
-              <div className="flex gap-2">
+              <div className="flex lg:gap-2 print:gap-1">
                 <div className="">
                   <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">Name</div>
                   <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                     Age/Gender
                   </div>
                   <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
-                    Contact No.
+                    Contact No
                   </div>
                   <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                     Address
@@ -440,7 +440,7 @@ const CreditNotePdf = ({
                       ? ordersData?.customerInfo?.phone
                       : "--"}
                   </div>
-                  <div className="lg:text-xs print:text-[.65rem] font-serif">
+                  <div className="lg:text-xs print:text-[.65rem] print:lowercase font-serif">
                     {" "}
                     {ordersData?.customerInfo?.address
                       ? ordersData?.customerInfo?.address
@@ -453,7 +453,7 @@ const CreditNotePdf = ({
                   </div>
                 </div>
               </div>
-              <div className="flex gap-2">
+              <div className="flex lg:gap-2 print:gap-1">
                 <div>
                   <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                     Bill No.
