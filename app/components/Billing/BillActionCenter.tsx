@@ -2080,16 +2080,28 @@ const BillActionCenter = ({
       setAlertMessageStatus(true);
       return;
     }
-    let valueTransferRequested=0
-    let packageSelectedForValueTransfer=apiSchemaData?.valueTransferInfo?.lineItems?.length
+    let valueTransferRequested = 0
+    let packageSelectedForValueTransfer = apiSchemaData?.valueTransferInfo?.lineItems?.length
 
-    tableItemData?.map((item:any)=>{
-      if(item.valueTransfer===ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED){
-        valueTransferRequested=valueTransferRequested+1
+    let tempMetaInfo = {
+      sub: loggedInUser?.resourceId,
+      azp: loggedInUser?.clientId,
+      createdBy: loggedInUser?.resourceId,
+      updatedBy: loggedInUser?.resourceId,
+      emailId: loggedInUser?.email,
+      role: loggedInUser?.role,
+      user_metadata: loggedInUser?.user_metadata,
+      facility: loggedInUser?.facilities[0]
+    }
+
+    apiSchemaData.valueTransferInfo.metaInfo = tempMetaInfo
+    tableItemData?.map((item: any) => {
+      if (item.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
+        valueTransferRequested = valueTransferRequested + 1
       }
     })
 
-    if(valueTransferRequested!==packageSelectedForValueTransfer){
+    if (valueTransferRequested !== packageSelectedForValueTransfer) {
       setAlertMessage(`Need to select ${valueTransferRequested} packages for vale transfer`)
       setAlertMessageStatus(true)
       return
@@ -2105,11 +2117,11 @@ const BillActionCenter = ({
       let employerToPay = 0;
       let totalAmount = 0;
 
-  
-      let tempValueTransferLineItem = tableItemData?.filter((item:any)=>item.valueTransfer!==ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED)
-      tempValueTransferLineItem=tempValueTransferLineItem.concat(tempApiData?.valueTransferInfo?.lineItems);
+
+      let tempValueTransferLineItem = tableItemData?.filter((item: any) => item.valueTransfer !== ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED)
+      tempValueTransferLineItem = tempValueTransferLineItem.concat(tempApiData?.valueTransferInfo?.lineItems);
       for (let i = 0; i < tempValueTransferLineItem?.length; i++) {
-        employerToPay =employerToPay+
+        employerToPay = employerToPay +
           (tempValueTransferLineItem[i]?.netValue *
             tempValueTransferLineItem[i]?.sponsorshipInfo?.sponsorship) /
           100;
@@ -2375,18 +2387,18 @@ const BillActionCenter = ({
       if (tempApiData?.lineItems?.length > 0) {
         console.log(tempApiData?.lineItems?.length, "valuetransferdata");
         tableItemData?.map((lineItemsData: any, idx: any) => {
-          if(lineItemsData.valueTransfer===ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED){
+          if (lineItemsData.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
             lineItemsData.customerToPay =
-            lineItemsData?.netValue -
-            (lineItemsData?.netValue *
-              lineItemsData?.sponsorshipInfo?.sponsorship) /
-            100;
-          lineItemsData.sponsorshipAmount =
-            (lineItemsData?.netValue *
-              lineItemsData?.sponsorshipInfo?.sponsorship) /
-            100;
-          lineItemsData.index = idx + 1;
-          data?.orderInfo?.lineItems.push(lineItemsData);
+              lineItemsData?.netValue -
+              (lineItemsData?.netValue *
+                lineItemsData?.sponsorshipInfo?.sponsorship) /
+              100;
+            lineItemsData.sponsorshipAmount =
+              (lineItemsData?.netValue *
+                lineItemsData?.sponsorshipInfo?.sponsorship) /
+              100;
+            lineItemsData.index = idx + 1;
+            data?.orderInfo?.lineItems.push(lineItemsData);
           }
         });
         tempApiData?.valueTransferInfo?.lineItems?.map((lineItemsData: any, idx: any) => {
@@ -2408,8 +2420,8 @@ const BillActionCenter = ({
           data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
         });
       }
-      tempApiData.valueTransferInfo.employerToPay=employerToPay
-      tempApiData.valueTransferInfo.totalAmount=totalAmount
+      tempApiData.valueTransferInfo.employerToPay = employerToPay
+      tempApiData.valueTransferInfo.totalAmount = totalAmount
       console.log(tempApiData, data, "temp api data in value transfer");
 
       if (approvalLogList.length > 0) {
@@ -2470,21 +2482,21 @@ const BillActionCenter = ({
       let employerToPay = 0;
       let newOrderTotalAmount = 0;
 
-    
-      let tempValueTransferLineItem = tableItemData?.filter((item:any)=>item.valueTransfer!==ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED)
-      console.log('tempValueTransferLineItem not matched',tempValueTransferLineItem)
-      tempValueTransferLineItem=tempValueTransferLineItem.concat(tempApiData?.valueTransferInfo?.lineItems);
-      console.log(tempValueTransferLineItem?.length,'tempValueTransferLineItem after concat',tempValueTransferLineItem)
+
+      let tempValueTransferLineItem = tableItemData?.filter((item: any) => item.valueTransfer !== ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED)
+      console.log('tempValueTransferLineItem not matched', tempValueTransferLineItem)
+      tempValueTransferLineItem = tempValueTransferLineItem.concat(tempApiData?.valueTransferInfo?.lineItems);
+      console.log(tempValueTransferLineItem?.length, 'tempValueTransferLineItem after concat', tempValueTransferLineItem)
       for (let i = 0; i < tempValueTransferLineItem?.length; i++) {
         console.log(
           tempValueTransferLineItem[i],
           "tempValueTransferLineItem[i]"
         );
-        employerToPay =employerToPay+
+        employerToPay = employerToPay +
           (tempValueTransferLineItem[i]?.netValue *
             tempValueTransferLineItem[i]?.sponsorshipInfo?.sponsorship) /
           100;
-          newOrderTotalAmount = newOrderTotalAmount + tempValueTransferLineItem[i]?.netValue;
+        newOrderTotalAmount = newOrderTotalAmount + tempValueTransferLineItem[i]?.netValue;
       }
 
 
@@ -2780,18 +2792,18 @@ const BillActionCenter = ({
       if (tempApiData?.lineItems?.length > 0) {
         console.log(tempApiData?.lineItems?.length, "valuetransferdata");
         tableItemData?.map((lineItemsData: any, idx: any) => {
-          if(lineItemsData.valueTransfer===ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED){
+          if (lineItemsData.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
             lineItemsData.customerToPay =
-            lineItemsData?.netValue -
-            (lineItemsData?.netValue *
-              lineItemsData?.sponsorshipInfo?.sponsorship) /
-            100;
-          lineItemsData.sponsorshipAmount =
-            (lineItemsData?.netValue *
-              lineItemsData?.sponsorshipInfo?.sponsorship) /
-            100;
-          lineItemsData.index = idx + 1;
-          data?.orderInfo?.lineItems.push(lineItemsData);
+              lineItemsData?.netValue -
+              (lineItemsData?.netValue *
+                lineItemsData?.sponsorshipInfo?.sponsorship) /
+              100;
+            lineItemsData.sponsorshipAmount =
+              (lineItemsData?.netValue *
+                lineItemsData?.sponsorshipInfo?.sponsorship) /
+              100;
+            lineItemsData.index = idx + 1;
+            data?.orderInfo?.lineItems.push(lineItemsData);
           }
         });
         tempApiData?.valueTransferInfo?.lineItems?.map((lineItemsData: any, idx: any) => {
@@ -2809,9 +2821,9 @@ const BillActionCenter = ({
           data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
         });
       }
-      tempApiData.valueTransferInfo.employerToPay=employerToPay
-      tempApiData.valueTransferInfo.totalAmount=newOrderTotalAmount
-      tempApiData.valueTransferInfo.refundAmount=0
+      tempApiData.valueTransferInfo.employerToPay = employerToPay
+      tempApiData.valueTransferInfo.totalAmount = newOrderTotalAmount
+      tempApiData.valueTransferInfo.refundAmount = 0
       console.log(tempApiData, "temp api data for value transfer");
 
       if (approvalLogList.length > 0) {
@@ -2869,6 +2881,19 @@ const BillActionCenter = ({
     console.log(apiSchemaData,' api data to retail  value transfer')
     let valueTransferRequested=0
     let packageSelectedForValueTransfer=apiSchemaData?.valueTransferInfo?.lineItems?.length
+
+    let tempMetaInfo = {
+      sub: loggedInUser?.resourceId,
+      azp: loggedInUser?.clientId,
+      createdBy: loggedInUser?.resourceId,
+      updatedBy: loggedInUser?.resourceId,
+      emailId: loggedInUser?.email,
+      role: loggedInUser?.role,
+      user_metadata: loggedInUser?.user_metadata,
+      facility: loggedInUser?.facilities[0]
+    }
+
+    apiSchemaData.valueTransferInfo.metaInfo = tempMetaInfo
 
     tableItemData?.map((item:any)=>{
       if(item.valueTransfer===ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED){
