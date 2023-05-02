@@ -210,7 +210,7 @@ function RateCardApprovalDashboard() {
 
       const ApprovalParams = {
         approvalHierarchyId: approvalHierarchyIdResponse?.data?.approvalList?.approvalHierarchyId,
-        "mailId": loggedInUser?.decodedTokenInfo?.email,
+        "email": loggedInUser?.decodedTokenInfo?.email,
         // email: "hemichand.y@hng.co.in",
         status: "Approved",
       }
@@ -246,7 +246,7 @@ function RateCardApprovalDashboard() {
 
       const ApprovalParams = {
         approvalHierarchyId: approvalHierarchyIdResponse?.data?.approvalList?.approvalHierarchyId,
-        "mailId": loggedInUser?.decodedTokenInfo?.email,
+        "email": loggedInUser?.decodedTokenInfo?.email,
         // email: "hemichand.y@hng.co.in",
         status: "Rejected",
       }
@@ -367,7 +367,7 @@ function RateCardApprovalDashboard() {
   //   let dateg = year + "-" + month + "-" + date;
   //   return dateg;
   // };
-console.log(loggedInUser?.decodedTokenInfo?.email,'loggedInUser?.decodedTokenInfo?.email')
+  console.log(loggedInUser?.decodedTokenInfo?.email, 'loggedInUser?.decodedTokenInfo?.email')
   useEffect(() => {
     if (
       dateFilters && loggedInUser?.decodedTokenInfo?.email

@@ -247,7 +247,7 @@ const navigation = [
     href: "/rateCardApprovalDashBoard/approvalDashboard",
     icon: CollectionOutline,
     current: false,
-    value: "deposits",
+    value: "ratecard_approvals",
   },
 ];
 const secondaryNavigation = [
