@@ -270,7 +270,7 @@ const EstimatePdf = ({
   return (
     <>
       <div id="data">
-        <div className="lg:p-4 print:p-1 bg-white">
+        <div className="p-4 bg-white">
           <div className="flex justify-between print:-pt-[0.375rem]">
             <img
               className="h-20 print:h-[3rem]"
@@ -284,7 +284,7 @@ const EstimatePdf = ({
           <div className="border border-gray-900"></div>
           <div className="flex flex-col">
             <div className="flex-col print:w-[0.125rem] print:h-[0.125rem]">
-              <div className="h-2 w-2  scale-50  print:-translate-x-4">
+              <div className="h-2 w-2  scale-50  print:-translate-x-8">
                 <Barcode
                   value={estimateData?.customerInfo?.appUserDisplayId}
                 />
@@ -349,7 +349,7 @@ const EstimatePdf = ({
                   </div>
                 </div>
               </div>
-              <div className="lg:mr-8 print:mr-[0.875rem] flex lg:gap-2 print:gap-1">
+              <div className="lg:mr-8 flex lg:gap-2 print:gap-1">
                 <div>
                   <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">UHID</div>
                   <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
@@ -577,7 +577,7 @@ const EstimatePdf = ({
                     <div className="font-serif border-t-2  font-bold lg:text-xs print:text-[.65rem] border-b-2 lg:ml-3 print:ml-1 lg:pr-20 print:pr-[2.5rem] border-gray-800">
                       Payment Mode
                     </div>
-                    <div className="font-serif border-t-2  font-bold lg:text-xs print:text-[.65rem] border-b-2 lg:ml-3 print:ml-1 pr-3  border-gray-800">
+                    <div className="font-serif border-t-2  font-bold lg:text-xs print:text-[.65rem] border-b-2 lg:ml-3 print:ml-1 pr-1  border-gray-800">
                       Payment Status
                     </div>
                   </div>
@@ -603,16 +603,16 @@ const EstimatePdf = ({
                 <div className="flex lg:m-2 print:mt-4">
                   <div className="flex">
                     <div className="">
-                      <div className="lg:text-xs print:text-[.65rem] text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
+                      <div className="lg:text-xs print:text-[.65rem] text-left lg:mr-4 font-serif font-bold  text-gray-800 font-serif">
                         Total Amount
                       </div>
-                      <div className="lg:text-xs print:text-[.65rem] text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
-                        Total After Discount
+                      <div className="lg:text-xs print:text-[.65rem] text-left lg:mr-4 font-serif font-bold  text-gray-800 font-serif">
+                        Amt After Discount
                       </div>
-                      <div className="lg:text-xs print:text-[.65rem] text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
+                      <div className="lg:text-xs print:text-[.65rem] text-left lg:mr-4 font-serif font-bold  text-gray-800 font-serif">
                         Amount Paid
                       </div>
-                      <div className="lg:text-xs print:text-[.65rem] text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
+                      <div className="lg:text-xs print:text-[.65rem] text-left lg:mr-4 font-serif font-bold  text-gray-800 font-serif">
                         Amount Due
                       </div>
                     </div>

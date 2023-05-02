@@ -462,7 +462,7 @@ const InvoiceAfterCheckout = ({
                   </div>
                 </div>
               </div>
-              <div className="lg:mr-8 print:mr-4 flex gap-2">
+              <div className="lg:mr-8 print:mr-2 flex gap-2">
                 <div>
                   <div className="font-semibold lg:text-xs print:text-[.65rem]  font-serif">
                     Bill No.

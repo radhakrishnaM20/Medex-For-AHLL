@@ -272,17 +272,17 @@ window.onbeforeprint = beforePrint;
           <div className="flex justify-between">
             <div className="flex gap-4">
               <div className="">
-                <div className="font-semibold text-xs font-serif">Name</div>
-                <div className="font-serif font-semibold text-xs">
+                <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">Name</div>
+                <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                   Age/Gender
                 </div>
-                <div className="font-serif font-semibold text-xs">
+                <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                   Contact No.
                 </div>
-                <div className="font-serif font-semibold text-xs">Address</div>
-                <div className="font-serif font-semibold text-xs">UHID</div>
+                <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">Address</div>
+                <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">UHID</div>
               </div>
-              <div className="font-serif font-semibold text-xs">
+              <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
@@ -290,29 +290,29 @@ window.onbeforeprint = beforePrint;
                 <div>:</div>
               </div>
               <div>
-                <div className="text-xs capitalize font-serif">
+                <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                   {creditNoteData?.customerInfo?.fullName
                     ? creditNoteData?.customerInfo?.fullName
                     : "--"}
                 </div>
-                <div className="text-xs font-serif">
+                <div className="lg:text-xs print:text-[.65rem] font-serif">
                   {getAgeFromEpoch(dateNew(creditNoteData?.customerInfo?.dobInEpoch)) ? getAgeFromEpoch(dateNew(creditNoteData?.customerInfo?.dobInEpoch)) : "0"} /{" "}
                   {creditNoteData?.customerInfo?.gender
                     ? creditNoteData?.customerInfo?.gender
                     : "--"}{" "}
                 </div>
-                <div className="text-xs font-serif">
+                <div className="lg:text-xs print:text-[.65rem] font-serif">
                   {creditNoteData?.customerInfo?.phone
                     ? creditNoteData?.customerInfo?.phone
                     : "--"}
                 </div>
-                <div className="text-xs font-serif">
+                <div className="lg:text-xs print:text-[.65rem] font-serif">
                   {" "}
                   {creditNoteData?.customerInfo?.address
                     ? creditNoteData?.customerInfo?.address
                     : "--"}
                 </div>
-                <div className="text-xs font-serif">
+                <div className="lg:text-xs print:text-[.65rem] font-serif">
                   {creditNoteData?.customerInfo?.appUserDisplayId
                     ? creditNoteData?.customerInfo?.appUserDisplayId
                     : "--"}
@@ -321,19 +321,19 @@ window.onbeforeprint = beforePrint;
             </div>
             <div className=" flex gap-4">
               <div>
-                <div className="font-semibold text-xs font-serif">Bill No.</div>
-                <div className="font-semibold text-xs font-serif">
+                <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">Bill No.</div>
+                <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                   Created Date
                 </div>
-                <div className="font-semibold text-xs font-serif">
+                <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                   Referred by
                 </div>
-                <div className="font-semibold text-xs font-serif">Center</div>
-                <div className="font-semibold text-xs font-serif">
+                <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">Center</div>
+                <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                   Emp No/Auth Code
                 </div>
               </div>
-              <div className="font-serif font-semibold text-xs">
+              <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                 <div>:</div>
                 <div>:</div>
                 <div>:</div>
@@ -341,30 +341,30 @@ window.onbeforeprint = beforePrint;
                 <div>:</div>
               </div>
               <div>
-                <div className="text-xs font-serif">
+                <div className="lg:text-xs print:text-[.65rem] font-serif">
                   {creditNoteData?.creditNoteDisplayId
                     ? creditNoteData?.creditNoteDisplayId
                     : "--"}
                 </div>
-                <div className="text-xs font-serif">
+                <div className="lg:text-xs print:text-[.65rem] font-serif">
                   {dateNew(creditNoteData?.createdAt)
                     ? moment
                         .unix(creditNoteData?.createdAt)
                         .format(" MMM Do, YYYY, h:mm A")
                     : "--"}
                 </div>
-                <div className="text-xs font-serif">
+                <div className="lg:text-xs print:text-[.65rem] font-serif">
                   {" "}
                   {creditNoteData?.referralInfo?.referralType == "Doctor"
                     ? creditNoteData?.referralInfo?.referralName || "--"
                     : "Self"}
                 </div>
-                <div className="text-xs font-serif">
+                <div className="lg:text-xs print:text-[.65rem] font-serif">
                   {creditNoteData?.facilityInfo?.facilityName
                     ? creditNoteData?.facilityInfo?.facilityName
                     : "--"}
                 </div>
-                <div className="text-xs font-serif">
+                <div className="lg:text-xs print:text-[.65rem] font-serif">
                   {" "}
                   {ordersData?.employerInfo?.employeeId
                     ? ordersData?.employerInfo?.employeeId
@@ -377,23 +377,23 @@ window.onbeforeprint = beforePrint;
             <table className="w-full">
               <thead className=" border-t-2 border-b-2 border-gray-800">
                 <tr>
-                  <th className="font-semibold text-center  text-xs font-serif">S.NO</th>
-                  <th className="text-center font-semibold text-xs font-serif">
+                  <th className="font-semibold text-center  lg:text-xs print:text-[.65rem] font-serif">S.NO</th>
+                  <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
                     Item Details
                   </th>
-                  <th className="text-right font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
                     Unit Price
                   </th>
-                  <th className="text-right font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
                     Quantity
                   </th>
-                  <th className="text-right font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
                     Price
                   </th>
-                  <th className="text-right font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
                     Tax Amount
                   </th>
-                  <th className="text-right font-semibold text-xs font-serif">
+                  <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
                     Amount After Discount
                   </th>
                 </tr>
@@ -402,37 +402,37 @@ window.onbeforeprint = beforePrint;
                 {creditNoteData?.lineItems?.map((item: any, index: number) => (
                   <tr key={index}>
                     <td
-                      className= "text-center text-xs text font-serif"
+                      className= "text-center lg:text-xs print:text-[.65rem] text font-serif"
                     >
                       {index + 1}
                     </td>
                     <td
-                      className= "text-center break-words text-xs text font-serif"
+                      className= "text-center break-words lg:text-xs print:text-[.65rem] text font-serif"
                     >
                       {item?.itemName ? underscoreWordBreak(item?.itemName) : "--"}
                     </td>
                     <td
-                      className= "text-right text-xs text font-serif"
+                      className= "text-right lg:text-xs print:text-[.65rem] text font-serif"
                     >
                       {isFloat(item?.unitPrice) ? (item?.unitPrice).toFixed(2) : (item?.unitPrice) + ".00" || "0.00"}
                     </td>
                     <td
-                      className= "text-right text-xs text font-serif"
+                      className= "text-right lg:text-xs print:text-[.65rem] text font-serif"
                     >
                       {(item?.quantity) ? (item?.quantity) : "--"}
                     </td>
                     <td
-                      className= "text-right text-xs text font-serif"
+                      className= "text-right lg:text-xs print:text-[.65rem] text font-serif"
                     >
                       {isFloat(item?.price) ?(item?.price).toFixed(2) : (item?.price) + ".00" || "0.00"}
                     </td>
                     <td
-                      className= "text-right text-xs text font-serif"
+                      className= "text-right lg:text-xs print:text-[.65rem] text font-serif"
                     >
                       {isFloat(item?.taxAmount) ? (item?.taxAmount).toFixed(2) : item?.taxAmount + ".00" || "0.00"}
                     </td>
                     <td
-                      className= "text-right text-xs text font-serif"
+                      className= "text-right lg:text-xs print:text-[.65rem] text font-serif"
                     >
                       {isFloat(item?.totalAfterDiscount)
                         ? (item?.totalAfterDiscount).toFixed(2)
@@ -446,31 +446,31 @@ window.onbeforeprint = beforePrint;
           <div className="flex justify-between mt-6">
             <div>
               <div className="flex">
-                <div className="border-t-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-2 border-gray-800">
+                <div className="border-t-2 font-semibold font-serif lg:text-xs print:text-[.65rem] border-b-2 ml-3 pr-2 border-gray-800">
                   Client Type
                 </div>
-                <div className="border-t-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-20 border-gray-800">
+                <div className="border-t-2 font-semibold font-serif lg:text-xs print:text-[.65rem] border-b-2 ml-3 pr-20 border-gray-800">
                   Name
                 </div>
-                {/* <div className="border-t-2 font-semibold font-serif text-xs border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
+                {/* <div className="border-t-2 font-semibold font-serif lg:text-xs print:text-[.65rem] border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
                   Refund Mode
                 </div> */}
-                <div className="border-t-2 font-semibold font-serif text-xs border-b-2 ml-3 pr-6 border-gray-800">
+                <div className="border-t-2 font-semibold font-serif lg:text-xs print:text-[.65rem] border-b-2 ml-3 pr-6 border-gray-800">
                  Total Amount
                 </div>
               </div>
               <div className="flex mt-2">
-                <div className=" ml-4 pl-1 w-18 font-serif text-xs text-start">
+                <div className=" ml-4 pl-1 w-18 font-serif lg:text-xs print:text-[.65rem] text-start">
                   {creditNoteData?.creditTo?.clientType
                     ? creditNoteData?.creditTo?.clientType
                     : "--"}
                 </div>
-                <div className="pl-7 w-36 break-words font-serif text-xs text-start">
+                <div className="pl-7 w-36 break-words font-serif lg:text-xs print:text-[.65rem] text-start">
                   {creditNoteData?.creditTo?.name
                     ? creditNoteData?.creditTo?.name
                     : "--"}
                 </div>
-                <div className="pl-9 text-xs font-serif text-right">
+                <div className="pl-9 lg:text-xs print:text-[.65rem] font-serif text-right">
                   {isFloat(creditNoteData?.totalAmount)
                     ? (creditNoteData?.totalAmount).toFixed(2)
                     : creditNoteData?.totalAmount + ".00" || "0.00"}
@@ -479,24 +479,24 @@ window.onbeforeprint = beforePrint;
             </div>
             <div className="flex mt-6">
               <div className="ml-2">
-                <div className="text-xs text-left  font-serif font-bold  text-gray-800 font-serif">
+                <div className="lg:text-xs print:text-[.65rem] text-left  font-serif font-bold  text-gray-800 font-serif">
                   Total After Amount
                 </div>
-                <div className="text-xs text-left  font-serif font-bold  text-gray-800 font-serif">
+                <div className="lg:text-xs print:text-[.65rem] text-left  font-serif font-bold  text-gray-800 font-serif">
                 Refundable Amount
                 </div>
-                <div className="text-xs text-left font-serif font-bold  text-gray-800 font-serif">
+                <div className="lg:text-xs print:text-[.65rem] text-left font-serif font-bold  text-gray-800 font-serif">
                   Final Amount
                 </div>
               </div>
               <div className="ml-2">
-                <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
+                <div className="lg:text-xs print:text-[.65rem] font-serif font-bold  text-gray-800 font-serif">
                   :
                 </div>
-                <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
+                <div className="lg:text-xs print:text-[.65rem] font-serif font-bold  text-gray-800 font-serif">
                   :
                 </div>
-                <div className="text-xs font-serif font-bold  text-gray-800 font-serif">
+                <div className="lg:text-xs print:text-[.65rem] font-serif font-bold  text-gray-800 font-serif">
                   :
                 </div>
               </div>
@@ -505,18 +505,18 @@ window.onbeforeprint = beforePrint;
 
                   ? */}
               <div className="ml-2">
-                <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                   {isFloat(ordersData?.totalAfterDiscount)
                     ? (ordersData?.totalAfterDiscount).toFixed(2)
                     : (ordersData?.totalAfterDiscount) + ".00"}
                 </div>
-                <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                   {isFloat(creditNoteData?.creditAmount)
                     ? (creditNoteData?.creditAmount).toFixed(2)
                     : (creditNoteData?.creditAmount) + ".00"}
                   {/* {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"} */}
                 </div>
-                <div className="text-xs text-right font-serif text-gray-600 ml-4">
+                <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                   {isFloat(ordersData?.totalAfterDiscount - creditNoteData?.creditAmount) ? (ordersData?.totalAfterDiscount - creditNoteData?.creditAmount).toFixed(2) : (ordersData?.totalAfterDiscount - creditNoteData?.creditAmount)+ ".00"}
                 </div>
               </div>
@@ -524,18 +524,18 @@ window.onbeforeprint = beforePrint;
           </div>
           <div className="flex justify-between mt-10">
             <div>
-              <span className="font-semibold text-gray-black font-serif text-xs">
+              <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
                 Credited Amount in Rupees:
               </span>
-              <span className="pl-3 text-xs font-serif">
+              <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
                 {inWords(Math.round(creditNoteData?.creditAmount))}
               </span>
             </div>
-            <div className="text-xs font-serif">
-              <span className="font-semibold text-gray-black font-serif text-xs">
+            <div className="lg:text-xs print:text-[.65rem] font-serif">
+              <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
                 Authorized Signature
               </span>
-              <span className="pl-3 text-xs font-serif">
+              <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
                 (
                 {ordersData?.metaInfo?.user_metadata?.fullName
                   ? ordersData?.metaInfo?.user_metadata?.fullName
@@ -551,7 +551,7 @@ window.onbeforeprint = beforePrint;
           </div>
         </div>
         <div className="border-t-2 border-gray-800 mt-4 break-inside-avoid">
-          <div className="font-semibold text-xs text-gray-900 font-serif">
+          <div className="font-semibold lg:text-xs print:text-[.65rem] text-gray-900 font-serif">
             {" "}
           </div>
           <Markup
