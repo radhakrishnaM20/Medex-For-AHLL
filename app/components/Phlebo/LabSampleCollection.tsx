@@ -16,6 +16,8 @@ import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import iamService from "../../services/iam.service";
 import ordersService from "../../services/orders.service";
 import { PREFERENCE_TYPES } from "../../constants";
+import moment from "moment";
+
 // import { dateNew } from "../Billing/ReUsableFunctions";
 // import {ReactToPrint} from 'react-to-print';
 
@@ -470,7 +472,8 @@ const consentTemplate =
     testDescription: consentSample?.testDescription,
     // customerEmail: schemaData?.appUserInfo?.communication?.emailId
     customerSignature: "",
-    date: new Date().toLocaleString(),
+    // date: new Date().toLocaleString(),   
+    date: moment().format('Do MMM, YYYY')
   };
 
 
