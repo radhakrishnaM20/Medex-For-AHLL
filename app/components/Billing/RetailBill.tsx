@@ -56,6 +56,7 @@ import GenericDocUpload from "./GenericDocUpload";
 import PrescribedDoctor from "./PrescribedDoctor";
 import scmService from "../../services/scm.service";
 import { returnNumberInDecimal } from "./ReUsableFunctions";
+import { AsyncSubject } from "rxjs";
 
 const RetailBill = () => {
   const router = useRouter();
@@ -288,7 +289,7 @@ const RetailBill = () => {
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(() => apiSchemaFormat);
 
-        
+
         setGetDiscountStatus(
           (
             getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING)?.[0]
@@ -461,7 +462,7 @@ const RetailBill = () => {
         apiSchemaFormat.cancelInfo.cancelledBy = "";
         apiSchemaFormat.cancelInfo.cancelReason = "";
         apiSchemaFormat.cancelInfo.description = "";
-        apiSchemaFormat.sourceOfAwareness=ordersSchema.sourceOfAwareness
+        apiSchemaFormat.sourceOfAwareness = ordersSchema.sourceOfAwareness
         apiSchemaFormat.payments = [];
         apiSchemaFormat.checkoutId = null;
         apiSchemaFormat.supportedDocuments = [];
@@ -469,18 +470,27 @@ const RetailBill = () => {
         apiSchemaFormat.status = MedexOrderStatus.NEW; //MedexOrderStatus.OPEN;
         setApiSchemaData(() => apiSchemaFormat);
 
-
+        // console.log(getScopes, "app scopes from preference123");
+        const collectRateCardId = [];
         if (getScopes?.length > 0) {
           const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
-          console.log(scopesFromPreference, "app scopes from preference");
-          const collectRateCardId=[];
+          console.log(scopesFromPreference, "app scopes from preference-123");
+
           scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((rateCardIds: any) => {
-            collectRateCardId.push(rateCardIds.rateCardId);
+            // console.log(rateCardIds, "app scopes from preference-1");
+            if (rateCardIds?.doctorRateCardId) {
+              collectRateCardId.push(rateCardIds?.doctorRateCardId);
+            }
+            if (rateCardIds?.rateCardId) {
+              collectRateCardId.push(rateCardIds?.rateCardId);
+            }
           });
         }
+        // console.log(collectRateCardId, "app scopes from preference345");
         const skuFromRateCards = await ratecardService.allRateCardSkus(
           collectRateCardId
         );
+        // console.log(skuFromRateCards, "app scopes from preference567");
         const newSkuSchema: any = [];
         skuFromRateCards?.data?.rateCards?.map((item: any) => {
           item?.skus?.map((sku: any) => {
@@ -498,7 +508,7 @@ const RetailBill = () => {
           });
         });
 
-        newSkuSchema.filter((items: any) =>
+        newSkuSchema?.filter((items: any) =>
           getLead?.data?.lead?.lineItems.forEach((res: any) => {
             if (
               // items?.rateCardId === res?.rateCardInfo?.rateCardId &&
@@ -517,6 +527,7 @@ const RetailBill = () => {
         setEmailConfiguration(
           getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING)?.[0]
         );
+
 
       }
       if (queryId) {
@@ -688,7 +699,7 @@ const RetailBill = () => {
         apiSchemaFormat.closedInfo.closedAt = "";
         apiSchemaFormat.closedInfo.closedBy = "";
         apiSchemaFormat.closedInfo.description = "";
-        apiSchemaFormat.sourceOfAwareness={
+        apiSchemaFormat.sourceOfAwareness = {
           awarenessSourceName: "",
           awarenessSourceId: ""
         };
@@ -1688,7 +1699,14 @@ const RetailBill = () => {
 
   useEffect(() => {
     getData();
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, orderId, router?.query?.leadId, queryId,getScopes?.length]);
+    // if (router?.query?.leadId) {
+    //   (async () => {
+    //     // const getLead = await leadsService.getlead(router?.query?.leadId);
+        
+    //   })();
+    // }
+
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, orderId, router?.query?.leadId, queryId, getScopes?.length]);
 
 
   useEffect(() => {
@@ -2002,7 +2020,7 @@ const RetailBill = () => {
     items.sku = getSkuData?.data?.ratecardSku?.sku
     let itemStatus: boolean = false;
     let compareId: any;
-    
+
 
     if (items?.sku?.skuType === Sku_Type.SCM_PACKAGE) {
       let filters = {
@@ -2524,7 +2542,7 @@ const RetailBill = () => {
     if (isDiscountCleared) {
       apiSchemaData.discountInfo = {}
     }
-    const tempTableItemData=tableItemData
+    const tempTableItemData = tableItemData
     tempTableItemData?.map((lineItemsData: any, idx: any) => {
       if (
         lineItemsData?.discountInfo?.discountType ===
@@ -2534,7 +2552,7 @@ const RetailBill = () => {
         let tempDiscountInRupees = ((lineItemsData?.price * lineItemsData?.quantity) *
           Number(lineItemsData?.discountInfo?.discount)) /
           100;
-        lineItemsData.discountInRupees =returnNumberInDecimal(Number(tempDiscountInRupees))
+        lineItemsData.discountInRupees = returnNumberInDecimal(Number(tempDiscountInRupees))
       } else if (
         lineItemsData?.discountInfo?.discountType === DiscountType.RUPEE &&
         Number(lineItemsData?.discountInfo?.discount) > 0
@@ -2714,7 +2732,7 @@ const RetailBill = () => {
             /> : null
           }
 
-          {console.log(apiSchemaData,'api data in retial')}
+          {console.log(apiSchemaData, 'api data in retial')}
           <div className="flex">
             <PrescribedDoctor
 
@@ -2836,7 +2854,7 @@ const RetailBill = () => {
             getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
             discountInfo={discountInfo}
             setHideCancel={setHideCancel}
-            
+
           />
 
 
@@ -2849,7 +2867,7 @@ const RetailBill = () => {
           />
           {apiSchemaData?.status === MedexOrderStatus.NEW ||
             apiSchemaData.status === MedexOrderStatus.OPEN ||
-            (apiSchemaData?.status === MedexOrderStatus.PENDING && !apiSchemaData?.isComingFromValueTransfer)? null : (
+            (apiSchemaData?.status === MedexOrderStatus.PENDING && !apiSchemaData?.isComingFromValueTransfer) ? null : (
             <TableList
               fulfillmentData={fulfillmentData}
               orderData={orderData}

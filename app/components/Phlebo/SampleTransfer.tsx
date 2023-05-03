@@ -115,6 +115,9 @@ export const SampleTransfer = () => {
       const dateFilters = {
         from: dates[0].startOf("day").unix(),
         to: dates[1].endOf("day").unix(),
+// from: moment().subtract(3, 'days').unix(),
+// to: moment().unix(),
+        
       };
       setDateFilters(dateFilters);
     } else {
@@ -177,7 +180,7 @@ export const SampleTransfer = () => {
   };
 
   useEffect(() => {
-    labSampleCollection();
+    // labSampleCollection();
     datePicker();
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
