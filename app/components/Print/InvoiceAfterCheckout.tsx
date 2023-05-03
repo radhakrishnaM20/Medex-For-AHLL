@@ -10,7 +10,6 @@ import { Markup } from "interweave";
 import Barcode from "react-barcode";
 import { MedexOrderType, MedexOrderStatus } from "../../models/MedexOrder";
 import moment from "moment";
-import Link from "next/link";
 
 const InvoiceAfterCheckout = ({
   download,
@@ -33,6 +32,8 @@ const InvoiceAfterCheckout = ({
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const [epochAge, setEpochAge] = useState<any>();
   const [ordersData, setOrdersData] = useState<any>();
+
+  const preferencesList = useAppSelector((state: any) => state?.preferences);
 
   let localTotalPaidAmount = 0;
 
@@ -66,35 +67,30 @@ const InvoiceAfterCheckout = ({
   };
 
   const HeaderFun = async () => {
-    await iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
-      .then((headerLogoPref: any) => {
-        console.log("headerlogores", headerLogoPref);
-        setHeadePref(headerLogoPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+    if (preferencesList?.length > 0) {
+      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
+      console.log(scopesFromPreference, "scopesFromPreference")
+      console.log(scopesFromPreference?.[0]?.preferenceInfo, " buttonss");
+      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.headerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
+      setHeadePref(objSort);
+      console.log(objSort, `getScopes ? `)
+    }
   };
 
   const FooterFun = async () => {
-    await iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
-      .then((footerContentPref: any) => {
-        console.log("footerContentPref", footerContentPref);
-        setFooterContentPref(footerContentPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+    console.log(preferencesList,'preferencesList')
+    if (preferencesList?.length > 0) {
+      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
+      console.log(scopesFromPreference, "scopesFromPreference")
+      console.log(scopesFromPreference?.[0]?.preferenceInfo?.footerLogo, " buttonss");
+      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.footerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
+      setFooterContentPref(objSort);
+      console.log(objSort, `getScopes ? `)
+    }
   };
 
   const PrintFun = () => {
-    // let printContents : any= document.getElementById("data")?.innerHTML;
-    //   let originalContents = document.body.innerHTML;
-    //   document.body.innerHTML = printContents;
     window.print();
-    //document.body.innerHTML = originalContents;
   };
 
   useEffect(() => {
@@ -104,7 +100,7 @@ const InvoiceAfterCheckout = ({
     FooterFun();
 
     const myTimeout = setTimeout(PrintFun, 1500);
-  }, []);
+  }, [preferencesList]);
 
   const underscoreWordBreak = (e: any) => {
     let item = e.replaceAll("_", " ");
@@ -361,13 +357,13 @@ const InvoiceAfterCheckout = ({
           <div className="p-4 bg-white print:-p-[0.25rem]">
           <div className="flex justify-between print:-pt-[0.375rem]">
             <img
-              className="h-20 print:h-[4rem]"
-              src={headerPref?.preferenceInfo?.leftHeaderLogo}
+              //className="h-20 print:h-[4rem]"
+              src={headerPref}
             />
-            <img
+            {/* <img
               className="w-64 h-20 print:h-[4rem] print:w-[12rem]"
               src={headerPref?.preferenceInfo?.rightHeaderLogo}
-            />
+            /> */}
           </div>
           <div className="border border-gray-900"></div>
           <div className="flex flex-col">
@@ -1000,10 +996,11 @@ const InvoiceAfterCheckout = ({
             ) : null}
           </div>
           <div className=" border-t-2 border-gray-800 mt-4 break-inside-avoid">
-            <Markup
+            {/* <Markup
               className="px-2 lg:text-[9px] print:text-[6px]"
               content={footerContentPref?.preferenceInfo?.footer}
-            />
+            /> */}
+            <img src={footerContentPref}/>
           </div>
         </div>
         </div>
