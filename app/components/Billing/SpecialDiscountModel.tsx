@@ -4,7 +4,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { useRouter } from "next/router";
-import { ApprovalStatus, ApprovalType, DiscountApplyingAs, DiscountType, LineItemStatus } from "../../models/MedexOrder";
+import { ApprovalStatus, ApprovalType, DiscountApplyingAs, DiscountType, LineItemStatus, MedexOrderStatus } from "../../models/MedexOrder";
 import { DiscountStatus } from "../../models/MedexOrder";
 import AlertMesseages from "./AlertMesseages";
 import ordersService from "../../services/orders.service";
@@ -106,6 +106,7 @@ useEffect(()=>{
 
 
     let refundableAmount=0
+    tempApiSchemaData.status=MedexOrderStatus.DISCOUNT_PENDING
     tempApiSchemaData.postBillDiscount={
       discountInfo:{
           discountType:applyingDiscountInfo.discountType,
