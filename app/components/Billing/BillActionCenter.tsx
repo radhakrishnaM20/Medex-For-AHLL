@@ -1355,7 +1355,7 @@ const BillActionCenter = ({
       packages.fulfilledCount = fulfilledCount;
       packages.cancelledCount = cancelledCount;
     })
-    console.log(objOrderPackages, " objOrderPackagesobjOrderPackages1")
+   
 
 
     var data: any = {
