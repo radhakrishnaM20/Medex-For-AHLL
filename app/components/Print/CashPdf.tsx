@@ -8,7 +8,6 @@ import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
-import { Markup } from "interweave";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
 import { MedexOrderType } from "../../models/MedexOrder";
@@ -36,6 +35,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   // const [payment, setPayment] = useState<any>();
   const exchangeToken = localStorage.getItem("exchangeToken");
   console.log(router.query.authToken, "router details in prints");
+  const preferencesList = useAppSelector((state: any) => state?.preferences);
+
 
   let localTotalPaidAmount = 0;
 
@@ -141,27 +142,26 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   };
 
   const HeaderFun = async () => {
-    await iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
-      .then((headerLogoPref: any) => {
-        console.log("headerlogores", headerLogoPref);
-        setHeadePref(headerLogoPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+    if (preferencesList?.length > 0) {
+      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
+      console.log(scopesFromPreference, "scopesFromPreference")
+      console.log(scopesFromPreference?.[0]?.preferenceInfo, " buttonss");
+      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.headerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
+      setHeadePref(objSort);
+      console.log(objSort, `getScopes ? `)
+    }
   };
 
   const FooterFun = async () => {
-    await iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
-      .then((footerContentPref: any) => {
-        console.log("footerContentPref", footerContentPref);
-        setFooterContentPref(footerContentPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+    console.log(preferencesList,'preferencesList')
+    if (preferencesList?.length > 0) {
+      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
+      console.log(scopesFromPreference, "scopesFromPreference")
+      console.log(scopesFromPreference?.[0]?.preferenceInfo?.footerLogo, " buttonss");
+      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.footerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
+      setFooterContentPref(objSort);
+      console.log(objSort, `getScopes ? `)
+    }
   };
 
   const PrintFun = () => {
@@ -184,7 +184,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
         download == true ? sendWindowUrl() : null;
       }
     })();
-  }, [download, cashPdfDownload, compareWithPaymentId, open]);
+  }, [download, cashPdfDownload, compareWithPaymentId, open, preferencesList]);
 
   var a = [
     "",
@@ -342,13 +342,13 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
         <div className="p-4  bg-white">
           <div className="flex justify-between  print:-pt-[0.375rem]">
             <img
-              className=" h-20 print:h-[4rem]"
-              src={headerPref?.preferenceInfo?.leftHeaderLogo}
+              //className=" h-20 print:h-[4rem]"
+              src={headerPref}
             />
-            <img
+            {/* <img
               className="w-64 h-20 print:h-[4rem] print:w-[12rem]"
               src={headerPref?.preferenceInfo?.rightHeaderLogo}
-            />
+            /> */}
           </div>
           <div className="border border-gray-900"></div>
           <div className="flex flex-col  ">
