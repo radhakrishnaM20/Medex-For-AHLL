@@ -383,11 +383,11 @@ function LabSampleCollection() {
       .cancelSample(body, item?.sampleCollectionItemId)
       .then((response: any) => {})
       .catch((err) => {
-        const message = `Error Updating fulfillment status`;
+        const message = `Error Updating status`;
         // toast.error(message);
       });
 
-    console.log(body, "body of cancelsamples api");
+    console.log(body, "body after substatus");
     console.log(getOrders, "getOrders");
     setSelectedTests([]);
     // AllTestSamples();
