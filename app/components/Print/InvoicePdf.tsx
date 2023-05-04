@@ -33,6 +33,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   const [creditNote, setCreditNote] = useState<any>();
   const [creditNoteLineItemData, setCreditNoteLineItemData] = useState<any>();
 
+  const preferencesList = useAppSelector((state: any) => state?.preferences);
+
   let localTotalPaidAmount = 0;
 
   const InvoicePdfData = async () => {
@@ -128,27 +130,26 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   console.log(totalCreditAmt, "nfyrdhnnnsk");
 
   const HeaderFun = async () => {
-    await iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
-      .then((headerLogoPref: any) => {
-        console.log("headerlogores", headerLogoPref);
-        setHeadePref(headerLogoPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+    if (preferencesList?.length > 0) {
+      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
+      console.log(scopesFromPreference, "scopesFromPreference")
+      console.log(scopesFromPreference?.[0]?.preferenceInfo, " buttonss");
+      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.headerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
+      setHeadePref(objSort);
+      console.log(objSort, `getScopes ? `)
+    }
   };
 
   const FooterFun = async () => {
-    await iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
-      .then((footerContentPref: any) => {
-        console.log("footerContentPref", footerContentPref);
-        setFooterContentPref(footerContentPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+    console.log(preferencesList,'preferencesList')
+    if (preferencesList?.length > 0) {
+      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
+      console.log(scopesFromPreference, "scopesFromPreference")
+      console.log(scopesFromPreference?.[0]?.preferenceInfo?.footerLogo, " buttonss");
+      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.footerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
+      setFooterContentPref(objSort);
+      console.log(objSort, `getScopes ? `)
+    }
   };
 
   const PrintFun = () => {
@@ -171,7 +172,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         download === true ? sendWindowUrl() : null;
       }
     })();
-  }, [download, invoiceDownload, open]);
+  }, [download, invoiceDownload, open,preferencesList]);
 
   const sendWindowUrl = async () => {
     setLoading(true);
@@ -416,13 +417,13 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         <div className="p-4 bg-white print:-p-[0.25rem]">
           <div className="flex justify-between print:-pt-[0.375rem]">
             <img
-              className="h-20 print:h-[4rem]"
-              src={headerPref?.preferenceInfo?.leftHeaderLogo}
+             // className="h-20 print:h-[4rem]"
+              src={headerPref}
             />
-            <img
+            {/* <img
               className="w-64 h-20 print:h-[4rem] print:w-[12rem]"
               src={headerPref?.preferenceInfo?.rightHeaderLogo}
-            />
+            /> */}
           </div>
           <div className="border border-gray-900"></div>
           <div className="flex flex-col">
@@ -1395,10 +1396,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             <div className="font-semibold lg:text-xs print:text-[.65rem] text-gray-900 font-serif lg:text-xs print:text-[.65rem]">
               {" "}
             </div>
-            <Markup
+            {/* <Markup
               className="px-2 lg:text-[9px] print:text-[6px] "
               content={footerContentPref?.preferenceInfo?.footer}
-            />
+            /> */}
+            <img src={footerContentPref}/>
           </div>
         </div>
       </div>

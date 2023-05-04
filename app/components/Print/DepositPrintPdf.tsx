@@ -2,14 +2,11 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
-import ordersService from "../../services/orders.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import Barcode from "react-barcode";
-import { MedexOrderType } from "../../models/MedexOrder";
-import creditNoteService from "../../services/creditNote.service";
 import patientDepositService from "../../services/patientDeposit.service";
 
 const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNoteID }: any) => {
@@ -30,11 +27,11 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
 
+  const preferencesList = useAppSelector((state: any) => state?.preferences);
+
   const patientDepsoitHistoryId = localStorage.getItem("patientDepsoitHistoryId");
   console.log(router.query.authToken, "router details in prints");
   const patientDepsoitHistoryID = router.query.patientDepsoitHistoryId;
-  const creditNoteIdDup  = router.query.creditNoteId
-
 
   let localTotalPaidAmount = 0;
 
@@ -51,28 +48,27 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
     }
 
     const HeaderFun = async () => {
-      await iamService
-        .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
-        .then((headerLogoPref: any) => {
-          console.log("headerlogores", headerLogoPref);
-          setHeadePref(headerLogoPref);
-        })
-        .catch((err) => {
-          console.log(err);
-        });
-    }
+      if (preferencesList?.length > 0) {
+        const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
+        console.log(scopesFromPreference, "scopesFromPreference")
+        console.log(scopesFromPreference?.[0]?.preferenceInfo, " buttonss");
+        let objSort = scopesFromPreference?.[0]?.preferenceInfo?.headerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
+        setHeadePref(objSort);
+        console.log(objSort, `getScopes ? `)
+      }
+    };
   
     const FooterFun = async () => {
-      await iamService
-        .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
-        .then((footerContentPref: any) => {
-          console.log("footerContentPref", footerContentPref);
-          setFooterContentPref(footerContentPref);
-        })
-        .catch((err) => {
-          console.log(err);
-        });
-    }
+      console.log(preferencesList,'preferencesList')
+      if (preferencesList?.length > 0) {
+        const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
+        console.log(scopesFromPreference, "scopesFromPreference")
+        console.log(scopesFromPreference?.[0]?.preferenceInfo?.footerLogo, " buttonss");
+        let objSort = scopesFromPreference?.[0]?.preferenceInfo?.footerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
+        setFooterContentPref(objSort);
+        console.log(objSort, `getScopes ? `)
+      }
+    };
   
     const PrintFun = () => {
       if(router.query.patientDepsoitHistoryId){
@@ -88,7 +84,7 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
 
     const myTimeout = setTimeout(PrintFun, 1500);
     
-  }, [download, open]);
+  }, [download, open, preferencesList]);
 
 
   var a = [
@@ -225,13 +221,13 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
       <div className="lg:p-4 bg-white">
         <div className="flex justify-between print:-pt-[0.375rem]">
           <img
-            className="h-20 print:h-[4rem]"
+            // className="h-20 print:h-[4rem]"
             src={headerPref?.preferenceInfo?.leftHeaderLogo}
           />
-          <img
+          {/* <img
             className="w-64 h-20 print:h-[4rem] print:w-[12rem]"
             src={headerPref?.preferenceInfo?.rightHeaderLogo}
-          />
+          /> */}
         </div>
         <div className="border border-gray-900"></div>
         <div className="flex flex-col ">

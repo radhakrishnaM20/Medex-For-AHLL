@@ -19,6 +19,8 @@ const PrintAllPackageCorporate = () => {
   const [headerPref, setHeadePref] = useState<any>();
   const [ordersData, setOrdersData] = useState<any>();
 
+  const preferencesList = useAppSelector((state: any) => state?.preferences);
+
   const OrdersData = async () => {
     const orderdata = await ordersService
       .getOrderByOrderId(
@@ -46,15 +48,15 @@ const PrintAllPackageCorporate = () => {
   };
 
   const HeadersData = async () => {
-    const Headerdata = await iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
-      .then((headerLogoPref: any) => {
-        setHeadePref(headerLogoPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-    };
+    if (preferencesList?.length > 0) {
+      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
+      console.log(scopesFromPreference, "scopesFromPreference")
+      console.log(scopesFromPreference?.[0]?.preferenceInfo, " buttonss");
+      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.headerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
+      setHeadePref(objSort);
+      console.log(objSort, `getScopes ? `)
+    }
+  };
     const PrintFun = () => {
       window.print();
     };
@@ -151,13 +153,13 @@ const PrintAllPackageCorporate = () => {
         <div className="flex flex-col lg:p-4 bg-onPrimary">
         <div className="flex justify-between print:-pt-[0.375rem]">
             <img
-              className="h-20 print:h-[4rem]"
-              src={headerPref?.preferenceInfo?.leftHeaderLogo}
+              //className="h-20 print:h-[4rem]"
+              src={headerPref}
             />
-            <img
+            {/* <img
               className="w-64 h-20 print:h-[4rem] print:w-[12rem]"
               src={headerPref?.preferenceInfo?.rightHeaderLogo}
-            />
+            /> */}
           </div>
           <div className="border border-secondary-800"></div>
           <div className="lg:p-6 print:p-3 lg:pt-6 print:pt-3">

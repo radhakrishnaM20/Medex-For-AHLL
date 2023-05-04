@@ -8,14 +8,11 @@ import {
   dateNewc,
   getOrdersByOrderId,
 } from "../Billing/ReUsableFunctions";
-import { saveAs } from "file-saver";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import Barcode from "react-barcode";
-import blobService from "../../services/blob.service";
 import Loader from "../Billing/Loader";
-import { createContext, useContext } from "react";
 import moment from "moment";
 
 const PostBillingDiscountPdf = ({ orderID }: any) => {
@@ -23,8 +20,6 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
   const [loading, setLoading] = useState(false);
   const { orderId, authToken }: any = useRouter().query;
   const router = useRouter();
-  //   const [crNoteId, setCrNoteId] = useState(creditNoteID);
-  //const creditNoteId  = router.query?.creditNoteId;
   const exchangeToken = localStorage.getItem("exchangeToken");
   const orderIDFromLocalStorage = localStorage.getItem(
     "orderIDFromLocalStorage"
@@ -35,8 +30,9 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  //creditNoteID = router?.query?.orderId
-  // console.log(selectedCreditNoteItemId,localStorage,'creditNoteIDcreditNoteIDcreditNoteIDcreditNoteID');
+
+  const preferencesList = useAppSelector((state: any) => state?.preferences);
+
   console.log(localStorage, "thislocalstorage");
 
   console.log(orderID, "order id for post bill print");
@@ -68,24 +64,22 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
       .catch((err) => {
         console.log(err);
       });
-    iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
-      .then((headerLogoPref: any) => {
-        console.log("headerlogores", headerLogoPref);
-        setHeadePref(headerLogoPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-    iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
-      .then((footerContentPref: any) => {
-        console.log("footerContentPref", footerContentPref);
-        setFooterContentPref(footerContentPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+      if (preferencesList?.length > 0) {
+        const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
+        console.log(scopesFromPreference, "scopesFromPreference")
+        console.log(scopesFromPreference?.[0]?.preferenceInfo, " buttonss");
+        let objSort = scopesFromPreference?.[0]?.preferenceInfo?.headerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
+        setHeadePref(objSort);
+        console.log(objSort, `getScopes ? `)
+      }
+      if (preferencesList?.length > 0) {
+        const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
+        console.log(scopesFromPreference, "scopesFromPreference")
+        console.log(scopesFromPreference?.[0]?.preferenceInfo?.footerLogo, " buttonss");
+        let objSort = scopesFromPreference?.[0]?.preferenceInfo?.footerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
+        setFooterContentPref(objSort);
+        console.log(objSort, `getScopes ? `)
+      }
   };
 
   const PrintFun = () => {
@@ -99,7 +93,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
 
     const myTimeout = setTimeout(PrintFun, 1500);
 
-  }, [orderID ? orderID : orderIDFromLocalStorage]);
+  }, [orderID ? orderID : orderIDFromLocalStorage,preferencesList]);
 
   console.log(creditNoteData, "gvgfvgss");
   console.log(orderID, orderId, "thisorderid");
@@ -244,13 +238,13 @@ window.onbeforeprint = beforePrint;
       <div className="p-2 pl-3 bg-white">
         <div className="flex justify-between">
           <img
-            className="h-20 "
-            src={headerPref?.preferenceInfo?.leftHeaderLogo}
+            //className="h-20 "
+            src={headerPref}
           />
-          <img
+          {/* <img
             className="w-64 h-20 "
             src={headerPref?.preferenceInfo?.rightHeaderLogo}
-          />
+          /> */}
         </div>
         <div className="border border-gray-900"></div>
         <div className="flex flex-col">
@@ -554,10 +548,11 @@ window.onbeforeprint = beforePrint;
           <div className="font-semibold lg:text-xs print:text-[.65rem] text-gray-900 font-serif">
             {" "}
           </div>
-          <Markup
+          {/* <Markup
             className="text-[9px] px-2"
             content={footerContentPref?.preferenceInfo?.footer}
-          />
+          /> */}
+          <img src={footerContentPref}/>
         </div>
       </div>
       </div>
