@@ -29,6 +29,7 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
   const [creditNote, setCreditNote] = useState<any>();
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
+  const preferencesList = useAppSelector((state: any) => state?.preferences);
 
   const exchangeToken = localStorage.getItem("exchangeToken");
   console.log(router.query.authToken, "router details in prints");
@@ -97,17 +98,15 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
   }
 
   const HeaderFun = async () => {
-    await iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
-      .then((headerLogoPref: any) => {
-        console.log("headerlogores", headerLogoPref);
-        setHeadePref(headerLogoPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-  }
-
+    if (preferencesList?.length > 0) {
+      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
+      console.log(scopesFromPreference, "scopesFromPreference")
+      console.log(scopesFromPreference?.[0]?.preferenceInfo, " buttonss");
+      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.headerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
+      setHeadePref(objSort);
+      console.log(objSort, `getScopes ? `)
+    }
+  };
   const FooterFun = async () => {
     await iamService
       .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
@@ -136,7 +135,7 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
 
     const myTimeout = setTimeout(PrintFun, 1500);   
 
-  }, [download, open]);
+  }, [download, open,preferencesList]);
 
   console.log(creditNote, "gbsercvii")
 
@@ -275,13 +274,13 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
       <div className="lg:p-4 bg-white">
         <div className="flex justify-between print:-pt-[0.375rem]">
           <img
-            className="h-20 print:h-[4rem] "
-            src={headerPref?.preferenceInfo?.leftHeaderLogo}
+           // className="h-20 print:h-[4rem] "
+            src={headerPref}
           />
-          <img
+          {/* <img
             className="w-64 h-20 print:h-[4rem] print:w-[12rem]"
             src={headerPref?.preferenceInfo?.rightHeaderLogo}
-          />
+          /> */}
         </div>
         <div className="border border-gray-900"></div>
         <div className="flex flex-col ">

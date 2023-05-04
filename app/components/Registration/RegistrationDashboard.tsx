@@ -2305,7 +2305,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .search(`^${e.target.value}`)
       .map((search: any) => search.item);
     console.log(result, "result for corporate");
-    setSponsorsList(result.length ? result?.sort((a: any, b: any) => a?.employerName.localeCompare(b?.employerName)) : storeSponsorList?.sort((a: any, b: any) => a?.employerName.localeCompare(b?.employerName)));
+    setSponsorsList(result.length ? result?.sort((a: any, b: any) => a?.employerName?.localeCompare(b?.employerName)) : storeSponsorList?.sort((a: any, b: any) => a?.employerName?.localeCompare(b?.employerName)));
     // setStoreSponsorList(result.length ? result : sponsorsList);
   };
 
