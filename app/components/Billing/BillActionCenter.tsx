@@ -196,6 +196,15 @@ const BillActionCenter = ({
   console.log(cancellationDays, "cancellationDays card info for consultation");
 
   const cancelbillHandler = () => {
+
+    let tempTableItemData = tableItemData?.map((item: any) => {
+      if (item.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
+        delete item.valueTransfer
+      }
+      return item
+    })
+    setTableItemData(tempTableItemData)
+
     MedexOrderStatus.HIDDEN = true;
 
     const unixTimestamp = invoiceApiData?.createdAt;
