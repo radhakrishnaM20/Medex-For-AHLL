@@ -69,6 +69,9 @@ const BillTotal = ({
   const [showAlert, setShowAlert] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [refundedAmountOnOrder,setRefundedAmountOnOrder]=useState(0)
+  const [refundOnCancel,setRefundOnCancel]=useState(0)
+
 
   const openModel = () => {
     setShowModel(true);
@@ -131,6 +134,8 @@ const BillTotal = ({
   let localTotalAfterDiscount = 0;
   let locatTotalPaidAfterPostBillDiscount = 0
   let localTotalReundableToPatient = 0
+
+
 
   useEffect(() => {
     calculateRefundableToPatient()
@@ -956,6 +961,35 @@ const BillTotal = ({
 
   ]);
 
+
+  useEffect(()=>{
+    getRefundedAmountOnOrder()
+  },[refundAfterPostBill])
+
+  const getRefundedAmountOnOrder=async()=>{
+    const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(apiSchemaData.orderId)
+    const creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote
+    console.log(creditNoteArray,'creditNoteArray on cancel')
+    let refundedAmountFromCancel = creditNoteArray?.reduce((acc: any, item: any) => acc + item?.creditAmount, 0)
+    setRefundedAmountOnOrder(refundedAmountFromCancel)
+
+    let refundOnCancel = 0;
+
+    if (creditNoteArray) {
+      refundOnCancel = creditNoteArray.reduce((acc: any, item: any) => {
+        if (item.creditAmount !== refundAfterPostBill) {
+          acc += item.creditAmount;
+        }
+        return acc;
+      }, 0);
+
+      setRefundOnCancel(refundOnCancel)
+}
+
+    console.log(refundOnCancel,'refundOnCancel on cancel in')
+
+  }
+
   const totalBillData = useCallback(() => {
     setApiSchemaData(apiSchemaData);
     setTotalBillAmount(Math.round(localTotalBillAmount));
@@ -1027,6 +1061,7 @@ const BillTotal = ({
               let discountPercent: any = convertRupeesDiscountToPercentage(
                 apiSchemaData?.discountInfo?.discountInfo?.discountValue
               );
+              console.log(discountPercent,'discountPercent in one')
               result =
                 acc +
                 (item.totalAfterDiscount -
@@ -1056,6 +1091,7 @@ const BillTotal = ({
               let discountPercent: any = convertRupeesDiscountToPercentage(
                 Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue)
               );
+              console.log(discountPercent,'discountPercent in two')
               console.log(discountPercent, Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue), 'discountPercent in data')
               result = acc +
                 (item.totalAfterDiscount -
@@ -1096,28 +1132,28 @@ const BillTotal = ({
     console.log(Math.round(refundableAmount), cancelRequestedAmount, 'refundableAmount in function of function')
   }
 
-  const convertRupeesDiscountToPercentage = async (number: any) => {
+  const convertRupeesDiscountToPercentage =  (number: any) => {
     let paidAmount = apiSchemaData?.payments?.reduce((acc: any, item: any) => {
       return acc + (item?.paymentAmount / 100)
     }, 0)
-    const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(apiSchemaData.orderId)
-    const creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote
-    console.log(creditNoteArray, 'creditNoteArray in convertRupeesDiscountToPercentage')
-    let refundedAmountFromCancel = creditNoteArray?.reduce((acc: any, item: any) => acc + item?.creditAmount, 0)
+    // const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(apiSchemaData.orderId)
+    // const creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote
+    // let refundedAmountFromCancel = creditNoteArray?.reduce((acc: any, item: any) => acc + item?.creditAmount, 0)
 
-
-    if (refundedAmountFromCancel > 0) {
-      paidAmount = paidAmount - refundedAmountFromCancel
-    }
+    let refundedAmountFromCancel =refundedAmountOnOrder
+    console.log(refundedAmountOnOrder,'refundedAmountOnOrder')
+    // if (refundedAmountFromCancel > 0) {
+    //   paidAmount = paidAmount - refundedAmountFromCancel
+    // }
 
     console.log(paidAmount, 'paid amount on cancellation')
 
     let percentage = (number / paidAmount) * 100
-    console.log(refundedAmountFromCancel, 'sdfsdflksjkf')
+    console.log(percentage, 'sdfsdflksjkf')
     return percentage
 
   }
-
+console.log(refundedAmountOnOrder,'refundedAmountOnOrder')
   return (
     <>
       <div>
@@ -1303,8 +1339,8 @@ const BillTotal = ({
                     <span className="mr-2 text-sm font-medium text-gray-500">
                       INR
                     </span>
-
-                    {Math.round(totalRefundedAmount)}
+                      {console.log(refundOnCancel,'refundOnCancel in ui')}
+                    {Math.round(refundOnCancel)}
                   </div>
                 </dd>
               </div>
