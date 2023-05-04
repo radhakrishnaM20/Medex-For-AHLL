@@ -4,9 +4,7 @@ import { useAppSelector } from "../../redux/hooks";
 import ordersService from "../../services/orders.service";
 import { saveAs } from "file-saver";
 import Loader from "../Billing/Loader";
-import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
-import { Markup } from "interweave";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
@@ -32,6 +30,17 @@ const EstimatePdf = ({
   const [headerPref, setHeadePref] = useState<any>();
   const [estimateData, setEstimateData] = useState<any>("");
   const [footerContentPref, setFooterContentPref] = useState<any>();
+
+
+  const preferencesList = useAppSelector((state: any) => state?.preferences);
+  console.log(preferencesList, "useAppSelector")
+
+  let getScopes: any = [];
+
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+
 
   let date, month, year;
   let localTotalPaidAmount = 0;
@@ -65,27 +74,26 @@ const EstimatePdf = ({
   };
 
   const HeaderFun = async () => {
-    await iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
-      .then((headerLogoPref: any) => {
-        console.log("headerlogores", headerLogoPref);
-        setHeadePref(headerLogoPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+    if (preferencesList?.length > 0) {
+      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
+      console.log(scopesFromPreference, "scopesFromPreference")
+      console.log(scopesFromPreference?.[0]?.preferenceInfo, " buttonss");
+      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.headerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
+      setHeadePref(objSort);
+      console.log(objSort, `getScopes ? `)
+    }
   };
 
   const FooterFun = async () => {
-    await iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
-      .then((footerContentPref: any) => {
-        console.log("footerContentPref", footerContentPref);
-        setFooterContentPref(footerContentPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+    console.log(preferencesList,'preferencesList')
+    if (preferencesList?.length > 0) {
+      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
+      console.log(scopesFromPreference, "scopesFromPreference")
+      console.log(scopesFromPreference?.[0]?.preferenceInfo?.footerLogo, " buttonss");
+      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.footerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
+      setFooterContentPref(objSort);
+      console.log(objSort, `getScopes ? `)
+    }
   };
 
   const PrintFun = () => {
@@ -104,7 +112,7 @@ const EstimatePdf = ({
     {
       downloadEstimate === true ? sendWindowUrl() : null;
     }
-  }, [downloadEstimate, open]);
+  }, [downloadEstimate, open,preferencesList]);
 
   const sendWindowUrl = () => {
     setLoading(true);
@@ -271,14 +279,17 @@ const EstimatePdf = ({
     <>
       <div id="data">
         <div className="p-4 bg-white">
-          <div className="flex justify-between print:-pt-[0.375rem]">
-            <img
+          <div className="flex justify-between print:w-auto  print:-mt-[1rem]">
+            {/* <img
               className="h-20 print:h-[3rem]"
               src={headerPref?.preferenceInfo?.leftHeaderLogo}
             />
             <img
               className="w-64 h-20 print:h-[3rem] print:w-[12rem]"
               src={headerPref?.preferenceInfo?.rightHeaderLogo}
+            /> */}
+            <img
+            src={headerPref}
             />
           </div>
           <div className="border border-gray-900"></div>
@@ -789,10 +800,15 @@ const EstimatePdf = ({
           <div className="border-t-2 border-gray-800 mt-2 break-inside-avoid">
             <div className="font-semibold text-md text-gray-900 font-serif pt-2"></div>
             <div>
-              <Markup
+              {/* <Markup
                 className="lg:text-[9px] print:text-[6px]"
                 content={footerContentPref?.preferenceInfo?.footer}
+              /> */}
+              <div>
+              <img
+              src={footerContentPref}
               />
+              </div>
             </div>
           </div>
         </div>

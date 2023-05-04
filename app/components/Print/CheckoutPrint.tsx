@@ -2,7 +2,6 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import ordersService from "../../services/orders.service";
-import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import Barcode from "react-barcode";
@@ -27,12 +26,16 @@ const CheckoutPrint = ({}: any) => {
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const [paymentsInTenMins, setPaymentsInTenMins] = useState(0);
 
+  const preferencesList = useAppSelector((state: any) => state?.preferences);
+
+
   let date, month, year;
   let localTotalPaidAmount = 0;
   console.log(
     loggedInUser?.facilities?.[0]?.facilityId,
     "loggedInUser?.facilities?.[0]?.facilityId"
   );
+
 
   date = new Date().getDate();
   month = new Date().getMonth() + 1;
@@ -59,30 +62,27 @@ const CheckoutPrint = ({}: any) => {
   };
 
   const HeaderFun = async () => {
-    await iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
-      .then((headerLogoPref: any) => {
-        console.log("headerlogores", headerLogoPref);
-        setHeadePref(headerLogoPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-      setPrintAfterData(true);
-  }
+    if (preferencesList?.length > 0) {
+      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
+      console.log(scopesFromPreference, "scopesFromPreference")
+      console.log(scopesFromPreference?.[0]?.preferenceInfo, " buttonss");
+      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.headerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
+      setHeadePref(objSort);
+      console.log(objSort, `getScopes ? `)
+    }
+  };
 
   const FooterFun = async () => {
-    await iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
-      .then((footerContentPref: any) => {
-        console.log("footerContentPref", footerContentPref);
-        setFooterContentPref(footerContentPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-      setPrintAfterData(true);
-  }
+    console.log(preferencesList,'preferencesList')
+    if (preferencesList?.length > 0) {
+      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
+      console.log(scopesFromPreference, "scopesFromPreference")
+      console.log(scopesFromPreference?.[0]?.preferenceInfo?.footerLogo, " buttonss");
+      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.footerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
+      setFooterContentPref(objSort);
+      console.log(objSort, `getScopes ? `)
+    }
+  };
 
   const PrintFun = () => {
       window.print();
@@ -97,7 +97,7 @@ const CheckoutPrint = ({}: any) => {
     
     const myTimeout = setTimeout(PrintFun, 1500);
 
-  }, []);
+  }, [preferencesList]);
 
   var a = [
     "",
@@ -254,13 +254,13 @@ const CheckoutPrint = ({}: any) => {
         </button>
         </div>
         <div className="flex justify-between">
-          <img
+          {/* <img
             className="h-20 print:h-[3rem]"
-            src={headerPref?.preferenceInfo?.leftHeaderLogo}
-          />
+            src={headerPref}
+          /> */}
           <img
-            className="w-64 h-20 print:h-[3rem] print:w-[12rem]"
-            src={headerPref?.preferenceInfo?.rightHeaderLogo}
+            //className="w-64 h-20 print:h-[3rem] print:w-[12rem]"
+            src={headerPref}
           />
         </div>
         <div className="border border-gray-900"></div>
@@ -575,10 +575,11 @@ const CheckoutPrint = ({}: any) => {
         <div className="border-t-2 border-gray-800 mt-5 break-inside-avoid">
           <div className="font-semibold text-md text-gray-900 font-serif pt-4"></div>
           <div>
-            <Markup
+            {/* <Markup
               className="lg:text-[9px] print:text-[6px]"
-              content={footerContentPref?.preferenceInfo?.footer}
-            />
+              content={footerContentPref}
+            /> */}
+            <img src={footerContentPref}/>
           </div>
         </div>
       </div>

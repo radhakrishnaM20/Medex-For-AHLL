@@ -23,6 +23,9 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
   const depositID = localStorage.getItem("depositId");
   console.log(router.query.authToken, "router details in prints");
 
+  const preferencesList = useAppSelector((state: any) => state?.preferences);
+
+
   const depositCheckoutPrintFun = async () => {
     await depositservice
         .getDepositHistoryByUhid( depositId ? depositId : depositID)
@@ -34,30 +37,28 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
           console.log(err);
         });
   }
-
   const HeaderFun = async () => {
-    await iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
-      .then((headerLogoPref: any) => {
-        console.log("headerlogores", headerLogoPref);
-        setHeadePref(headerLogoPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-  }
+    if (preferencesList?.length > 0) {
+      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
+      console.log(scopesFromPreference, "scopesFromPreference")
+      console.log(scopesFromPreference?.[0]?.preferenceInfo, " buttonss");
+      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.headerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
+      setHeadePref(objSort);
+      console.log(objSort, `getScopes ? `)
+    }
+  };
 
   const FooterFun = async () => {
-    await iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
-      .then((footerContentPref: any) => {
-        console.log("footerContentPref", footerContentPref);
-        setFooterContentPref(footerContentPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-  }
+    console.log(preferencesList,'preferencesList')
+    if (preferencesList?.length > 0) {
+      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
+      console.log(scopesFromPreference, "scopesFromPreference")
+      console.log(scopesFromPreference?.[0]?.preferenceInfo?.footerLogo, " buttonss");
+      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.footerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
+      setFooterContentPref(objSort);
+      console.log(objSort, `getScopes ? `)
+    }
+  };
 
   const PrintFun = () => {
       window.print();
@@ -71,7 +72,7 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
 
     const myTimeout = setTimeout(PrintFun, 1500);   
 
-  }, [open]);
+  }, [open,preferencesList]);
 
   console.log(depositData,"yothisapiSchemaData")
 
@@ -234,13 +235,13 @@ const RouteToCustomer = () => {
         </button>
         <div className="flex justify-between">
           <img
-            className="h-20 h-20 print:h-[4rem]"
-            src={headerPref?.preferenceInfo?.leftHeaderLogo}
+            //className="h-20 h-20 print:h-[4rem]"
+            src={headerPref}
           />
-          <img
+          {/* <img
             className="w-64 h-20 print:h-[4rem] print:w-[12rem]"
             src={headerPref?.preferenceInfo?.rightHeaderLogo}
-          />
+          /> */}
         </div>
         <div className="border border-gray-900"></div>
         <div className="flex flex-col ">
@@ -519,10 +520,11 @@ const RouteToCustomer = () => {
           </div>
           <div>
             {" "}
-            <Markup
+            {/* <Markup
               className="lg:text-[9px] print:text-[6px]"
               content={footerContentPref?.preferenceInfo?.footer}
-            />
+            /> */}
+            <img src={footerContentPref}/>
           </div>
         </div>
       </div>

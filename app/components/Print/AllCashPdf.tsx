@@ -5,7 +5,6 @@ import moment from "moment";
 import ordersService from "../../services/orders.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
-import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import Barcode from "react-barcode";
@@ -27,6 +26,8 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const [epochAge, setEpochAge] = useState<any>();
+
+  const preferencesList = useAppSelector((state: any) => state?.preferences);
 
   // const [payment, setPayment] = useState<any>();
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -74,28 +75,26 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
   }
 
   const HeaderFun = async () => {
-    await iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.HEADER_LOGO, authToken)
-      .then((headerLogoPref: any) => {
-        console.log("headerlogores", headerLogoPref);
-        setHeadePref(headerLogoPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-  }
+    if (preferencesList?.length > 0) {
+      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
+      console.log(scopesFromPreference, "scopesFromPreference")
+      console.log(scopesFromPreference?.[0]?.preferenceInfo, " buttonss");
+      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.headerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
+      setHeadePref(objSort);
+      console.log(objSort, `getScopes ? `)
+    }
+  };
 
   const FooterFun = async () => {
-    await iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
-      .then((footerContentPref: any) => {
-        console.log("footerContentPref", footerContentPref);
-        setFooterContentPref(footerContentPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-  }
+    if (preferencesList?.length > 0) {
+      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
+      console.log(scopesFromPreference, "scopesFromPreference")
+      console.log(scopesFromPreference?.[0]?.preferenceInfo?.footerLogo, " buttonss");
+      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.footerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
+      setFooterContentPref(objSort);
+      console.log(objSort, `getScopes ? `)
+    }
+  };
 
   const PrintFun = () => {
     if(router.query.authToken){
@@ -118,7 +117,7 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
     const myTimeout = setTimeout(PrintFun, 1500);
 
     
-  }, [open]);
+  }, [open, preferencesList]);
   var a = [
     "",
     "One ",
@@ -237,10 +236,6 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
     }
   };
 
-
-  const classNameForPrint = "text-right lg:text-xs print:text-[.65rem] text font-serif";
-  const classNameForDownload = "text-right lg:text-xs print:text-[.65rem] text font-serif";
-
   if (cashPdfData?.payments) {
     localTotalPaidAmount = cashPdfData?.payments?.reduce(
       (accumulator: any, item: any) => {
@@ -261,13 +256,13 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
         <div className="lg:p-4 print:-p-4 bg-white">
         <div className="flex justify-between print:-pt-[0.375rem]">
           <img
-            className="h-20 print:h-[3rem]"
-            src={headerPref?.preferenceInfo?.leftHeaderLogo}
+           // className="lg:h-20 print:h-[3rem]"
+            src={headerPref}
           />
-          <img
+          {/* <img
             className="w-64 h-20 print:h-[3rem] print:w-[12rem]"
             src={headerPref?.preferenceInfo?.rightHeaderLogo}
-          />
+          /> */}
         </div>
         <div className="border border-gray-900"></div>
         <div className="flex flex-col ">
@@ -623,10 +618,11 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
           </div>
           <div>
             {" "}
-            <Markup
+            {/* <Markup
               className="lg:text-[9px] print:text-[6px]"
-              content={footerContentPref?.preferenceInfo?.footer}
-            />
+              content={footerContentPref}
+            /> */}
+            <img src={footerContentPref}/>
           </div>
         </div>
         </div>
