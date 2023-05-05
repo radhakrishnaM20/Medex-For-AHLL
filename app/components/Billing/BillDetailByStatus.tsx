@@ -296,7 +296,6 @@ function OpenBill() {
     console.log(orderStatus, 'orderStatus in oreder')
 
     if ((orderStatus.length || orderStatus === 'Select All') && !user) {
-      alert('coming in 1')
       let ordersWithStatus = tempOrdersArray
       tempOrdersArray = ordersWithStatus.filter(
         (order: any) => order?.metaInfo?.createdBy && order.status === orderStatus
@@ -305,7 +304,6 @@ function OpenBill() {
 
 
     if ((orderStatus.length || orderStatus === 'Select All') && user) {
-      alert('coming in 2')
       let ordersWithStatus = tempOrdersArray
       tempOrdersArray = ordersWithStatus.filter(
         (order: any) => order?.metaInfo?.createdBy === loggedInUser?.resourceId && order.status === orderStatus
@@ -316,7 +314,6 @@ function OpenBill() {
 
     else if (!user && orderStatus && e.target.value.length) {
 
-      alert('coming in 3')
       const usingFuse = new Fuse(tempOrdersArray, {
         useExtendedSearch: true,
         keys: BillingKeys,
@@ -332,7 +329,6 @@ function OpenBill() {
       );
     }
     else if (user && orderStatus && e.target.value.length) {
-      alert('coming in 4')
       const usingFuse = new Fuse(tempOrdersArray, {
         useExtendedSearch: true,
         keys: BillingKeys,
@@ -346,7 +342,6 @@ function OpenBill() {
       );
     }
     else if (user && !orderStatus && e.target.value.length) {
-      alert('coming in 5')
       let dddd = tempOrdersArray.filter(
         (order: any) => order?.metaInfo?.createdBy !== loggedInUser?.resourceId
       );
@@ -354,7 +349,6 @@ function OpenBill() {
       console.log("dddddd", dddd)
     }
     else if (!user && !orderStatus && e.target.value.length) {
-      alert('coming in 6')
       let dddd = tempOrdersArray.filter(
         (order: any) => order?.metaInfo?.createdBy
       );
@@ -362,8 +356,6 @@ function OpenBill() {
       console.log("dddddd", dddd)
     }
     else if (patientName.length && orderStatus && !user) {
-      alert('coming in 7')
-
       const usingFuse = new Fuse(tempOrdersArray, {
         useExtendedSearch: true,
         keys: BillingKeys,
@@ -417,7 +409,6 @@ function OpenBill() {
       setUser(e);
 
       if (orderStatus.length && patientName =='' ) {
-        alert("coming in 1")
         filteredData = dataFilter.filter(
           (order: any) =>
             order.metaInfo.createdBy === loggedInUser?.resourceId &&
@@ -425,7 +416,6 @@ function OpenBill() {
         );
       }
       else if (orderStatus && patientName =='' ) {
-        alert("coming in 1")
         filteredData = dataFilter.filter(
           (order: any) =>
             order.metaInfo.createdBy === loggedInUser?.resourceId &&
@@ -433,7 +423,6 @@ function OpenBill() {
         );
       }
       else if (orderStatus.length && patientName.length) {
-        alert("coming in 2")
 
         filteredData = dataFilter.filter(
           (order: any) => order.status === orderStatus
@@ -451,7 +440,6 @@ function OpenBill() {
         setOrderDataByFilter(result);
       }
       else if (patientName && !orderStatus) {
-        alert("coming in 3")
         filteredData = dataFilter.filter(
           (order: any) =>
             order.metaInfo.createdBy === loggedInUser?.resourceId &&
@@ -459,14 +447,12 @@ function OpenBill() {
         );
       }
       else if (patientName && orderStatus) {
-        alert("coming in 4")
         filteredData = dataFilter.filter(
           (order: any) => order.status === orderStatus
         );
         console.log("tempdata", filteredData)
       }
       else {
-        alert("coming in 5")
         filteredData = dataFilter.filter(
           (order: any) => order.metaInfo.createdBy === loggedInUser?.resourceId
         );
@@ -474,7 +460,6 @@ function OpenBill() {
         setUpdatedFilterDataFromStatus(filteredData)
       }
     } else {
-      alert("ekssssss")
 
       if (orderStatus.length && patientName == '') {
         filteredData = dataFilter.filter(
