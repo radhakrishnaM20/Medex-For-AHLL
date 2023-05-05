@@ -1077,6 +1077,14 @@ const BillTotal = ({
         }
       }, 0);
 
+      if (apiSchemaData?.status === MedexOrderStatus.PENDING) {
+        const tempRefundableAmount = Number(apiSchemaData?.totalAfterDiscount) - paidAmount - cancelRequestedAmount
+
+        if (tempRefundableAmount > 0) {
+          cancelRequestedAmount = 0
+        }
+      }
+
 
       if (Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) > 0) {
         let result = 0;
