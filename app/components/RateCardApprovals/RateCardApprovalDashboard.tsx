@@ -128,7 +128,7 @@ function RateCardApprovalDashboard() {
       toUnix = passingToDate + 86399;
     }
     const filters = {
-      "email": loggedInUser?.decodedTokenInfo?.email,
+      "mailId": loggedInUser?.decodedTokenInfo?.email,
       // "mailId": "hemichand.y@hng.co.in",
       "status": "Pending",
       // "from": dateFilters?.from,
@@ -210,8 +210,8 @@ function RateCardApprovalDashboard() {
 
       const ApprovalParams = {
         approvalHierarchyId: approvalHierarchyIdResponse?.data?.approvalList?.approvalHierarchyId,
-        // email: loggedInUser?.decodedTokenInfo?.email,
-        email: "hemichand.y@hng.co.in",
+        "email": loggedInUser?.decodedTokenInfo?.email,
+        // email: "hemichand.y@hng.co.in",
         status: "Approved",
       }
       console.log(ApprovalParams, "paramsData")
@@ -246,8 +246,8 @@ function RateCardApprovalDashboard() {
 
       const ApprovalParams = {
         approvalHierarchyId: approvalHierarchyIdResponse?.data?.approvalList?.approvalHierarchyId,
-        // email: loggedInUser?.decodedTokenInfo?.email,
-        email: "hemichand.y@hng.co.in",
+        "email": loggedInUser?.decodedTokenInfo?.email,
+        // email: "hemichand.y@hng.co.in",
         status: "Rejected",
       }
       console.log(ApprovalParams, "paramsData")
@@ -367,27 +367,23 @@ function RateCardApprovalDashboard() {
   //   let dateg = year + "-" + month + "-" + date;
   //   return dateg;
   // };
-
+  console.log(loggedInUser?.decodedTokenInfo?.email, 'loggedInUser?.decodedTokenInfo?.email')
   useEffect(() => {
     if (
-      dateFilters && loggedInUser?.facilites?.facilityId
-        ? loggedInUser?.facilites?.facilityId
-        : loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      dateFilters && loggedInUser?.decodedTokenInfo?.email
     ) {
       getData(dateFilters?.from, dateFilters?.to);
     }
   }, [
-    loggedInUser?.facilites?.facilityId
-      ? loggedInUser?.facilites?.facilityId
-      : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    loggedInUser?.decodedTokenInfo?.email,
     dateFilters,
   ]);
 
-  useEffect(() => {
-    if (orderStatus === "none" || !patientName.length) {
-      getData(fromDateFilter, toDateFilter);
-    }
-  }, [orderStatus, patientName]);
+  // useEffect(() => {
+  //   if (orderStatus === "none" || !patientName.length) {
+  //     getData(fromDateFilter, toDateFilter);
+  //   }
+  // }, [orderStatus, patientName]);
 
   /*====================== Pagination Number Logic method Starts   ====================== */
   // Re usable Pagination code in ServiceByStatus Component this paginateIndex Function coming from ServieByStatus Component
@@ -640,7 +636,7 @@ function RateCardApprovalDashboard() {
               />
             </div>
 
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
               <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                 Filter By Status
               </label>
@@ -681,7 +677,7 @@ function RateCardApprovalDashboard() {
                 onChange={(e) => filterOrderByName(e.target.value)}
                 type="text"
               />
-            </div>
+            </div> */}
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
               <button

@@ -38,7 +38,7 @@ class TabNames {
   static ORDERS = "Orders";
   static DEPOSITS = "Deposits";
   static Wallet = "Wallet";
-  static Appointments = "Appointments";
+  // static Appointments = "Appointments";
   static Reports = "Reports";
   // static PatientDeposit = "Patient Deposit";
 }
@@ -110,7 +110,7 @@ export default function MedexUid() {
     { name: TabNames.ORDERS, href: "#", current: false, isActive: false },
     { name: TabNames.DEPOSITS, href: "#", current: false, isActive: false },
     // { name: TabNames.Wallet, href: '#', current: false },
-    { name: TabNames.Appointments, href: "#", current: false, isActive: false },
+    // { name: TabNames.Appointments, href: "#", current: false, isActive: false },
     { name: TabNames.Reports, href: "#", current: false, isActive: false },
   ]);
   const [loyaltyPoints, setLoyaltyPoints] = useState({ loyaltyPoints: 0, tier: "", businessUnit: "", storeCode: "", isActive: false });
@@ -464,12 +464,12 @@ export default function MedexUid() {
                 break;
               }
             }
-            case "appointments": {
-              if (chkTabs?.name === TabNames?.Appointments) {
-                chkTabs.isActive = true;
-                break;
-              }
-            }
+            // case "appointments": {
+            //   if (chkTabs?.name === TabNames?.Appointments) {
+            //     chkTabs.isActive = true;
+            //     break;
+            //   }
+            // }
             case "reports": {
               if (chkTabs?.name === TabNames?.Reports) {
                 chkTabs.isActive = true;
@@ -706,8 +706,8 @@ export default function MedexUid() {
       //       patientNumber={AppUserId}
       //     />
       //   );
-      case TabNames.Appointments:
-        return <AppointmentPanel medexUser={medexUser} />;
+      // case TabNames.Appointments:
+      //   return <AppointmentPanel medexUser={medexUser} />;
       case TabNames.Reports:
         return <Reports medexUser={medexUser} />;
     }
