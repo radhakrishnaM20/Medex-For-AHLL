@@ -416,7 +416,7 @@ function OpenBill() {
       setUser(e);
 
       if (orderStatus.length && patientName =='' ) {
-        alert("com 1")
+        
         filteredData = dataFilter.filter(
           (order: any) =>
             order.metaInfo.createdBy === loggedInUser?.resourceId &&
@@ -431,7 +431,7 @@ function OpenBill() {
       //   );
       // }
       else if (orderStatus.length && patientName.length) {
-        alert("com 2")
+        
         filteredData = dataFilter.filter(
           (order: any) =>   order.status === orderStatus 
           && order.metaInfo.createdBy === loggedInUser?.resourceId 
@@ -450,7 +450,7 @@ function OpenBill() {
         setOrderDataByFilter(result);
       }
       else if (patientName && !orderStatus) {
-        alert("com 3")
+       
         filteredData = dataFilter.filter(
           (order: any) =>
             order.metaInfo.createdBy === loggedInUser?.resourceId &&
@@ -474,13 +474,13 @@ function OpenBill() {
     } else {
 
       if (orderStatus.length && patientName == '') {
-        alert("com 5")
+       
         filteredData = dataFilter.filter(
           (order: any) => order.status === orderStatus
         );
       }
       else if (orderStatus.length && patientName) {
-        alert("com 6")
+      
         filteredData = dataFilter.filter(
           (order: any) => order.status === orderStatus && order.metaInfo.createdBy
         );
