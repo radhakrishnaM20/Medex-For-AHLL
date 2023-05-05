@@ -1,5 +1,4 @@
 /* eslint-disable @next/next/no-img-element */
-//@ts-nocheck
 import React from "react";
 import Router from "next/router";
 import { useEffect, useState } from "react";
@@ -13,6 +12,7 @@ import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import Fuse from "fuse.js";
 import { dateNew } from "../Billing/ReUsableFunctions";
+import { toast } from "react-toastify";
 import {
   MedexOrderStatus,
   medexOrderStatusDisplayName,
@@ -27,12 +27,38 @@ import TrackApprovalsSlider from "../Billing/TrackApprovalsSlider";
 import ratecardService from "../../services/ratecards.service";
 import rateCardApprovalService from "../../services/rateCardApprovals.service";
 import AlertMesseages from "../Billing/AlertMesseages";
-import { CSVLink } from 'react-csv';
+// import { CSVLink } from 'react-csv';
 const { RangePicker } = DatePicker;
 
 const moment = require("moment");
 
 let totalOrderscount = 0;
+
+export const exportRenameColumnsMap = {
+  "isDeleted": "active"
+}
+
+export const ExportRateCardTemplateFields = [
+  // "clientId",
+  // "rateCardId",
+  // "rateCardName",
+  // "effectiveFrom",
+  // "effectiveTo",
+  // "facilityId",
+  // "facilityName",
+
+  "skuId",
+  "skuName",
+  "skuCode",
+  "skuType",
+  // "skuQuantity",
+  "skuEffectiveFrom",
+  "skuEffectiveTo",
+  "skuPrice",
+  "discountPercent",
+  "isDeleted"
+]
+
 function RateCardApprovalDashboard() {
 
   const router = useRouter();
@@ -78,7 +104,7 @@ function RateCardApprovalDashboard() {
     headers: "",
     data: ""
   }]);
-  let testCSV: ay = [];
+  let testCSV: any = [];
   var itemsFormatted: any = [];
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [open, setOpen] = useState<boolean>(false)
@@ -168,6 +194,7 @@ function RateCardApprovalDashboard() {
       let result = usingFuse
         .search(`^${patientName}`)
         .map((search) => search.item);
+      //@ts-ignore
       setOrderDataByFilter([...result]);
       setDisplayOrderDetails([...result]);
       tempOrderData = [...result];
@@ -271,7 +298,7 @@ function RateCardApprovalDashboard() {
     }
 
   }
-  function convertToCSV(objArray) {
+  function convertToCSV(objArray: any) {
     var array = typeof objArray != 'object' ? JSON.parse(objArray) : objArray;
     var str = '';
     for (var i = 0; i < array.length; i++) {
@@ -286,7 +313,7 @@ function RateCardApprovalDashboard() {
 
     return str;
   }
-  function exportCSVFile(headers, items, fileTitle) {
+  function exportCSVFile(headers: any, items: any, fileTitle: any) {
     if (headers) {
       items.unshift(headers);
     }
@@ -299,7 +326,9 @@ function RateCardApprovalDashboard() {
     var exportedFilenmae = fileTitle + '.csv' || 'export.csv';
 
     var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    //@ts-ignore
     if (navigator.msSaveBlob) { // IE 10+
+      //@ts-ignore
       navigator.msSaveBlob(blob, exportedFilenmae);
     } else {
       var link = document.createElement("a");
@@ -331,7 +360,7 @@ function RateCardApprovalDashboard() {
       skuCode: "skuCode",
       skuId: "skuId"
     };
-    testCSV.forEach((item) => {
+    testCSV.forEach((item: any) => {
       itemsFormatted.push({
         skuName: item?.skuName.replace(/,/g, ''), // remove commas to avoid errors,
         skuType: item?.skuType,
@@ -343,6 +372,112 @@ function RateCardApprovalDashboard() {
     });
     var fileTitle = 'MidfiedSku'; // or 'my-unique-title'
     exportCSVFile(headers, itemsFormatted, fileTitle); // call the exportCSVFile() function to process the JSON and trigger the download
+  }
+
+  const exportCSVFileNew = (csvList: any, fileTitle = null) => {
+    var exportedFilenmae = fileTitle || 'ratecard.csv';
+
+    var blob = new Blob([csvList], { type: 'text/csv;charset=utf-8;' });
+    //@ts-ignore
+
+    if (navigator.msSaveBlob) { // IE 10+
+      //@ts-ignore
+
+      navigator.msSaveBlob(blob, exportedFilenmae);
+    } else {
+      var link = document.createElement("a");
+      if (link.download !== undefined) { // feature detection
+        // Browsers that support HTML5 download attribute
+        var url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", exportedFilenmae);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+    }
+  }
+
+  const mapSku = (sku: any = {}, sku2: any = {}) => {
+    const skuKeys = [
+      'skuId',
+      'skuName',
+      'skuCode',
+      'skuType',
+      // 'skuQuantity',
+      'skuEffectiveFrom',
+      'skuEffectiveTo',
+      'skuPrice',
+      'discountPercent',
+      'isDiscountApplicable',
+      'isDeleted'
+    ]
+
+    const skuObj: any = {};
+    for (let key of skuKeys) {
+      if (key in sku) skuObj[key] = sku[key];
+      else if (key in sku2) skuObj[key] = sku2[key];
+      else 1;
+    }
+    return skuObj;
+  }
+
+  const mapModifiedRatecardSku = (modifiedRatecardSku: any) => {
+    return {
+      rateCardId: modifiedRatecardSku?.rateCardId,
+      rateCardName: modifiedRatecardSku?.modifiedRateCard?.rateCardName,
+      effectiveFrom: moment(modifiedRatecardSku?.modifiedRateCard?.effectiveFrom * 1000).format("MM/DD/YYYY"),
+      effectiveTo: moment(modifiedRatecardSku?.modifiedRateCard?.effectiveTo * 1000).format("MM/DD/YYYY"),
+      ...mapSku(modifiedRatecardSku?.modifiedRateCard?.sku, modifiedRatecardSku?.sku)
+    }
+  }
+
+  const getRenamedColumnsList = (list: string[], mappingObj: any = {}) => {
+    for (let renameKey in mappingObj) {
+      const index = list.indexOf(renameKey)
+      if (index !== -1) {
+        list.splice(index, 1, mappingObj[renameKey])
+      }
+    }
+    return list;
+  }
+
+
+
+  const exportModifiedRatecardSkus = async (event: any) => {
+
+    try {
+      const res = await rateCardApprovalService?.getModifiedSkusRateCard(event?.rateCardId);
+      console.log('modified ratecard skus', res);
+      const modifiedRateCardSkus = res?.data?.modifiedRateCardSkus || [];
+      let csvHeaderFields = [...ExportRateCardTemplateFields]
+
+      // ExportRateCardTemplateFields.concat(ExportSkuTemplateFields);
+      const mappedSkus: any = [];
+      modifiedRateCardSkus?.forEach((element: any) => {
+        mappedSkus.push(mapModifiedRatecardSku(element));
+      });
+      console.log("mappedSkus", mappedSkus, modifiedRateCardSkus);
+
+      const replacer = (key: string, value: any) => value === null ? '' : value; // specify how you want to handle null values here
+      let csv = mappedSkus?.map((row: any) => csvHeaderFields.map(fieldName => {
+        switch (fieldName) {
+          case 'isDeleted': return true;
+          case 'discountPercent': return (row['isDiscountApplicable'] ? JSON.stringify(row[fieldName], replacer) : 'NOT_APPLICABLE')
+          default: return JSON.stringify(row[fieldName], replacer)
+        }
+      }).join(','));
+      // rename column
+      csvHeaderFields = getRenamedColumnsList(ExportRateCardTemplateFields, exportRenameColumnsMap);
+      csv.unshift(csvHeaderFields.join(','));
+      let csvArray = csv.join('\r\n');
+
+      exportCSVFileNew(csvArray);
+    } catch (err) {
+      console.log('Error in export ratecard', err);
+      toast.error('Error in export ratecard')
+    }
   }
 
 
@@ -759,7 +894,7 @@ function RateCardApprovalDashboard() {
                           <div className="flex">
                             <button className="text-md mr-4 rounded-full bg-sky-500 hover:bg-sky-700  px-6 py-2 text-white h" onClick={() => approvalHandler(context)}>Approve</button>
                             <button className="text-md mr-4 rounded-full bg-red-500 hover:bg-red-700  px-6 py-2 text-white h " onClick={() => rjectHandler(context)}>Reject</button>
-                            <button className="  mr-4 text-md text-sky-500 " onClick={() => downloadCsv(context)}>
+                            <button className="  mr-4 text-md text-sky-500 " onClick={() => exportModifiedRatecardSkus(context)}>
                               GenerateCSV
                             </button>
                           </div>
