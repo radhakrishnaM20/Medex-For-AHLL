@@ -242,14 +242,14 @@ function OpenBill() {
       );
     }
 
-    if(patientName && e.target.value && user)
-    {
-      tempOrderData = storeAllData.filter(order =>
-        order.status === e.target.value &&
-        order?.metaInfo?.createdBy === loggedInUser?.resourceId
-      );
-      console.log("tempdaraaaaaa",tempOrderData)
-    }
+    // if(patientName && e.target.value && user)
+    // {
+    //   tempOrderData = storeAllData.filter(order =>
+    //     order.status === e.target.value &&
+    //     order?.metaInfo?.createdBy === loggedInUser?.resourceId
+    //   );
+    //   console.log("tempdaraaaaaa",tempOrderData)
+    // }
     
     if (patientName) {
       const usingFuse = new Fuse(tempOrderData, {
@@ -318,35 +318,35 @@ function OpenBill() {
       console.log("temporderarray",tempOrdersArray)
     } 
    
-    else if(!user && orderStatus && e.target.value.length)
-    {
+    // else if(!user && orderStatus && e.target.value.length)
+    // {
     
-      const usingFuse = new Fuse(tempOrdersArray, {
-        useExtendedSearch: true,
-        keys: BillingKeys,
-      });
+    //   const usingFuse = new Fuse(tempOrdersArray, {
+    //     useExtendedSearch: true,
+    //     keys: BillingKeys,
+    //   });
   
-      let result: any = usingFuse.search(`^${orderStatus}`).map((search) => search.item);
-      paginate(1);
-      console.log(result, '133133131result from fuse')
-      setOrderDataByFilter(
-        result.length ? result : storeAllData.length ? storeAllData : null
-      );
-    }
-    else if(user && orderStatus && e.target.value.length)
-    {
-      const usingFuse = new Fuse(tempOrdersArray, {
-        useExtendedSearch: true,
-        keys: BillingKeys,
-      });
+    //   let result: any = usingFuse.search(`^${orderStatus}`).map((search) => search.item);
+    //   paginate(1);
+    //   console.log(result, '133133131result from fuse')
+    //   setOrderDataByFilter(
+    //     result.length ? result : storeAllData.length ? storeAllData : null
+    //   );
+    // }
+    // else if(user && orderStatus && e.target.value.length)
+    // {
+    //   const usingFuse = new Fuse(tempOrdersArray, {
+    //     useExtendedSearch: true,
+    //     keys: BillingKeys,
+    //   });
   
-      let result: any = usingFuse.search(`^${orderStatus}`).map((search) => search.item);
-      paginate(1);
-      console.log(result, '133133131result from fuse')
-      setOrderDataByFilter(
-        result.length ? result : storeAllData.length ? storeAllData : null
-      );
-    }
+    //   let result: any = usingFuse.search(`^${orderStatus}`).map((search) => search.item);
+    //   paginate(1);
+    //   console.log(result, '133133131result from fuse')
+    //   setOrderDataByFilter(
+    //     result.length ? result : storeAllData.length ? storeAllData : null
+    //   );
+    // }
     else if (user && !orderStatus && e.target.value.length  ) {
 
       let dddd  = tempOrdersArray.filter(
@@ -361,24 +361,24 @@ function OpenBill() {
      );
      console.log("dddddd",dddd)
    }
-  else if (patientName && orderStatus && !user)
-{
-  const usingFuse = new Fuse(tempOrdersArray, {
-    useExtendedSearch: true,
-    keys: BillingKeys,
-  });
+//   else if (patientName && orderStatus && !user)
+// {
+//   const usingFuse = new Fuse(tempOrdersArray, {
+//     useExtendedSearch: true,
+//     keys: BillingKeys,
+//   });
 
-  let result: any = usingFuse.search(`^${orderStatus}`).map((search) => search.item);
-  paginate(1);
-  console.log(result, '133133131result from fuse')
-  setOrderDataByFilter(
-    result.length ? result : storeAllData.length ? storeAllData : null
-  );
-  }
-     else {
-      // alert('coming in 4')
-      tempOrdersArray = storeAllData
-    }
+//   let result: any = usingFuse.search(`^${orderStatus}`).map((search) => search.item);
+//   paginate(1);
+//   console.log(result, '133133131result from fuse')
+//   setOrderDataByFilter(
+//     result.length ? result : storeAllData.length ? storeAllData : null
+//   );
+//   }
+    //  else {
+    //   // alert('coming in 4')
+    //   tempOrdersArray = storeAllData
+    // }
 
     if (BillingKeys?.length) {
       filterSearchKeys = BillingKeys;
@@ -416,37 +416,41 @@ function OpenBill() {
       setUser(e);
 
       if (orderStatus.length && patientName =='' ) {
+        alert("com 1")
         filteredData = dataFilter.filter(
           (order: any) =>
             order.metaInfo.createdBy === loggedInUser?.resourceId &&
             order.status === orderStatus
         );
       }
-      else if (orderStatus && patientName =='' ) {
-        filteredData = dataFilter.filter(
-          (order: any) =>
-            order.metaInfo.createdBy === loggedInUser?.resourceId &&
-            order.status === orderStatus
-        );
-      }
-      // else if (orderStatus.length && patientName.length) {
-
+      // else if (orderStatus && patientName =='none' ) {
       //   filteredData = dataFilter.filter(
-      //     (order: any) => order.status === orderStatus
+      //     (order: any) =>
+      //       order.metaInfo.createdBy === loggedInUser?.resourceId &&
+      //       order.status === orderStatus
       //   );
-      //   console.log("filterdattaaaaa", filteredData)
-      //   const usingFuse = new Fuse(dataFilter, {
-      //     useExtendedSearch: true,
-      //     keys: BillingKeys,
-      //   });
-
-      //   const result = usingFuse.search(patientName).map((search) => search.item);
-      //   paginate(1);
-      //   filteredData = result;
-      //   setUser(e)
-      //   setOrderDataByFilter(result);
       // }
+      else if (orderStatus.length && patientName.length) {
+        alert("com 2")
+        filteredData = dataFilter.filter(
+          (order: any) =>   order.status === orderStatus 
+          && order.metaInfo.createdBy === loggedInUser?.resourceId 
+        
+        );
+        console.log("filterdattaaaaa", filteredData)
+        const usingFuse = new Fuse(filteredData, {
+          useExtendedSearch: true,
+          keys: BillingKeys,
+        });
+
+        const result = usingFuse.search(patientName).map((search) => search.item);
+        paginate(1);
+        filteredData = result;
+        setUser(e)
+        setOrderDataByFilter(result);
+      }
       else if (patientName && !orderStatus) {
+        alert("com 3")
         filteredData = dataFilter.filter(
           (order: any) =>
             order.metaInfo.createdBy === loggedInUser?.resourceId &&
@@ -459,27 +463,29 @@ function OpenBill() {
       //   );
       //   console.log("tempdata", filteredData)
       // }
-      else {
-        filteredData = dataFilter.filter(
-          (order: any) => order.metaInfo.createdBy === loggedInUser?.resourceId
-        );
-        console.log("tempdata", filteredData)
-        setUpdatedFilterDataFromStatus(filteredData)
-      }
+      // else {
+      //   alert("com 4")
+      //   filteredData = dataFilter.filter(
+      //     (order: any) => order.metaInfo.createdBy === loggedInUser?.resourceId
+      //   );
+      //   console.log("tempdata", filteredData)
+      //   setUpdatedFilterDataFromStatus(filteredData)
+      // }
     } else {
 
       if (orderStatus.length && patientName == '') {
+        alert("com 5")
         filteredData = dataFilter.filter(
           (order: any) => order.status === orderStatus
         );
       }
       else if (orderStatus.length && patientName) {
-
+        alert("com 6")
         filteredData = dataFilter.filter(
-          (order: any) => order.status === orderStatus
+          (order: any) => order.status === orderStatus && order.metaInfo.createdBy
         );
         console.log("filterdattaaaaa", filteredData)
-        const usingFuse = new Fuse(dataFilter, {
+        const usingFuse = new Fuse(filteredData, {
           useExtendedSearch: true,
           keys: BillingKeys,
         });
@@ -545,6 +551,8 @@ function OpenBill() {
   console.log(currentPost, "all data");
 
   const onDateChange = (dates: any, dateStrings: any) => {
+    setOrderStatus("")
+    setPatientName("")
     console.log("onDatechange.........");
     console.log({ dates });
     setSelectedDateRanges(dates);
