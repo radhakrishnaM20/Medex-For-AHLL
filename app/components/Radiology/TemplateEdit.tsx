@@ -36,8 +36,6 @@ export default function TemplateEdit({ templateInfo, dataTemplate, setDataTempla
     editorRef.current = {
       CKEditor: require("@ckeditor/ckeditor5-react").CKEditor, // v3+
       ClassicEditor: require("@ckeditor/ckeditor5-build-classic"),
-
-
     };
 
   }, []);

@@ -4,7 +4,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { useRouter } from "next/router";
-import { ApprovalStatus, ApprovalType, DiscountApplyingAs, DiscountType, LineItemStatus } from "../../models/MedexOrder";
+import { ApprovalStatus, ApprovalType, DiscountApplyingAs, DiscountType, LineItemStatus, MedexOrderStatus } from "../../models/MedexOrder";
 import { DiscountStatus } from "../../models/MedexOrder";
 import AlertMesseages from "./AlertMesseages";
 import ordersService from "../../services/orders.service";
@@ -26,6 +26,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
   const [openDailog,setOpenDailog]=useState(false)
   const router = useRouter();
   const { authToken }: any = useRouter().query;
+  const [discountValue,setDiscountValue]=useState(0)
   const [reundedAmount,setRefundedAmount]=useState(0)
 
 
@@ -42,6 +43,7 @@ useEffect(()=>{
   }
  
   const getDiscountType=(e:any)=>{
+    setDiscountValue(0)
     applyingDiscountInfo.discountType=e.target.value
     setApplyingDiscountInfo(applyingDiscountInfo)
   }
@@ -67,7 +69,9 @@ useEffect(()=>{
     }
     else{
        applyingDiscountInfo.discountValue=e.target.value
+       setDiscountValue(e.target.value)
        setApplyingDiscountInfo(applyingDiscountInfo)
+
     }
 
   //   if(applyingDiscountInfo.discountType===DiscountType.PERCENTAGE && e.target.value>100 || e.target.value<0 ){
@@ -91,7 +95,7 @@ useEffect(()=>{
 
     let refundedAmountFromCancel=creditNoteArray?.reduce((acc:any,item:any)=>acc+item?.creditAmount,0)
 
-    if(applyingDiscountInfo.discountValue<=0){
+    if(discountValue<=0){
       setAlertMessage('Discount cannot be zero')
       setAlertMessageStatus(true)
       return
@@ -102,6 +106,7 @@ useEffect(()=>{
 
 
     let refundableAmount=0
+    tempApiSchemaData.status=MedexOrderStatus.DISCOUNT_PENDING
     tempApiSchemaData.postBillDiscount={
       discountInfo:{
           discountType:applyingDiscountInfo.discountType,
@@ -569,6 +574,7 @@ useEffect(()=>{
                       <input
                         autoComplete="off"
                         type="number"
+                        value={discountValue}
                         onChange={(e) => getDiscountValue(e)}
                         className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                       />
