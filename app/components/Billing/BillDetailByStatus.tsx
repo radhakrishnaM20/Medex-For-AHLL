@@ -1,4 +1,3 @@
-
 /* eslint-disable @next/next/no-img-element */
 //@ts-nocheck
 import React from "react";
@@ -50,19 +49,21 @@ function OpenBill() {
   const [facilityID, setFacilityID] = useState("");
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
   const [orderDate, setOrderDate] = useState("");
-  const [orderStatus, setOrderStatus] = useState("none");
+  const [orderStatus, setOrderStatus] = useState("");
   const [patientName, setPatientName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [allDataFromStatus, setAllDataFromStatus] = useState([]);
+  const [updatedFilterByUser, setUpdatedFilterByUser] = useState([]);
   const [getDataFromDates, setGetDataFromDates] = useState([]);
   const [storeAllData, setStoreAllData] = useState([]);
-  const [newSelectedFilterData, setNewSelectedFilterData] = useState([])
   const [displayDatePicker, setDisplayDatePicker] = useState(false);
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
+  const [updatedFilterDataFromStatus, setUpdatedFilterDataFromStatus] = useState([])
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
   const [statusByNameEnable, setStatusByName] = useState(false);
+  const [filertDataByUserAndStatus, setFilterDataByUserAndStatus] = useState(false)
   const [alertMessage, setAlertMessage] = useState("");
   const [user, setUser] = useState(true);
   const [open, setOpen] = useState(false)
@@ -228,62 +229,57 @@ function OpenBill() {
     console.log(fromDate, toDate, item, "setting to date");
   };
 
-  //============================filtering order by status============================
-
   const filterOrderByStatus = (e: any) => {
     setOrderStatus(e.target.value);
 
-    if (orderStatus || patientName) {
-      if (e.target.value === "none") {
-        getData(fromDateFilter, toDateFilter);
-      }
-      let tempData = getDataFromDates.filter(
-        (orders: any) => orders?.status === e.target.value
+    let tempOrderData = storeAllData;
+
+    if (!patientName && e.target.value && !user) {
+      tempOrderData = storeAllData.filter(order =>
+        order.status === e.target.value &&
+         order.metaInfo.createdBy
       );
-      setOrderDataByFilter(tempData);
-      setAllDataFromStatus(tempData);
-      setNewSelectedFilterData(tempData)
-      setStatusByName(true);
     }
-    if (patientName && orderStatus) {
-      let tempData2 = getDataFromDates.filter(
-        (order: any) => ((order?.customerInfo?.fullName === patientName ||
-          order?.customerInfo?.phone === patientName || order?.customerInfo?.appUserDisplayId === patientName) && order?.status === e.target.value)
-      )
-      setOrderDataByFilter(tempData2)
-      setAllDataFromStatus(tempData2);
-      setNewSelectedFilterData(tempData2)
-      setStatusByName(true);
+    if (!patientName && e.target.value && user) {
+      tempOrderData = storeAllData.filter(order =>
+        order.status === e.target.value &&
+         order.metaInfo.createdBy === loggedInUser?.resourceId
+      );
     }
+    if (patientName && e.target.value && user) {
+      tempOrderData = storeAllData.filter(order =>
+        order.status === e.target.value &&
+         order.metaInfo.createdBy === loggedInUser?.resourceId
+      );
+    }
+    if (patientName && e.target.value && !user) {
+      tempOrderData = storeAllData.filter(order =>
+        order.status === e.target.value &&
+         order.metaInfo.createdBy
+      );
+    }
+    if (patientName && !e.target.value && user) {
+      tempOrderData = storeAllData.filter(order =>
+        order.status === e.target.value &&
+         order.metaInfo.createdBy === loggedInUser?.resourceId
+      );
+    }
+    if (patientName && e.target.value && user) {
+      tempOrderData = storeAllData.filter(order =>
+        order.status === e.target.value &&
+         order.metaInfo.createdBy === loggedInUser?.resourceId
+      );
+    }
+    
+    setOrderDataByFilter(tempOrderData);
   };
+
   console.log("allDataFromStatus", allDataFromStatus)
 
-  //================================filtering order by name/number/email ===============================
-  // const filterOrderByName = (e: any) => {
-  //   console.log("allDataFromStatus",allDataFromStatus)
-  //   console.log("storeAllData",storeAllData)
-  //   setPatientName(e.target.value);
 
-  //     const usingFuse = new Fuse(
-  //       allDataFromStatus.length ? allDataFromStatus : storeAllData,
-  //       {
-  //         keys: [
-  //           "customerInfo.fullName",
-  //           "customerInfo.phone",
-  //           "customerInfo.email",
-  //           "orderDisplayId"
-  //         ],
-  //         includeScore: false,
-  //       }
-  //     );
-  //   let result = usingFuse.search(e.target.value).map((search) => search.item);
-  //   console.log("resulttttttt",result)
-  //   console.log(" resulttttttt allDataFromStatus",allDataFromStatus)
-  //   console.log("resulttttttt,storeAllData",storeAllData)
-  //   setOrderDataByFilter(
-  //     result
-  //   );
-  // };
+
+
+
 
   const BillingKeys = [
     "customerInfo.fullName",
@@ -294,13 +290,89 @@ function OpenBill() {
   ];
 
   const filterOrderByName = (e: any) => {
-    // console.log(e.target.value, 'searching deposits')
-    let tempOrdersArray = storeAllData
-    console.log("storeAlldata", storeAllData)
-    if (orderStatus.length || orderStatus === 'Select All') {
-      tempOrdersArray = orderDataByFilter
-    }
     let filterSearchKeys = BillingKeys;
+
+    let tempOrdersArray = storeAllData
+    console.log(orderStatus, 'orderStatus in oreder')
+
+    if ((orderStatus.length || orderStatus === 'Select All') && !user) {
+      let ordersWithStatus = tempOrdersArray
+      tempOrdersArray = ordersWithStatus.filter(
+        (order: any) => order?.metaInfo?.createdBy && order.status === orderStatus
+      );
+    }
+
+
+    if ((orderStatus.length || orderStatus === 'Select All') && user) {
+      let ordersWithStatus = tempOrdersArray
+      tempOrdersArray = ordersWithStatus.filter(
+        (order: any) => order?.metaInfo?.createdBy === loggedInUser?.resourceId && order.status === orderStatus
+      );
+      setUpdatedFilterDataFromStatus(tempOrdersArray)
+      console.log("temporderarray", tempOrdersArray)
+    }
+
+    else if (!user && orderStatus && e.target.value.length) {
+
+      const usingFuse = new Fuse(tempOrdersArray, {
+        useExtendedSearch: true,
+        keys: BillingKeys,
+      });
+
+      let result: any = usingFuse.search(`^${orderStatus}`).map((search) => search.item);
+      paginate(1);
+      console.log(result, '133133131result from fuse')
+
+
+      setOrderDataByFilter(
+        result
+      );
+    }
+    else if (user && orderStatus && e.target.value.length) {
+      const usingFuse = new Fuse(tempOrdersArray, {
+        useExtendedSearch: true,
+        keys: BillingKeys,
+      });
+
+      let result: any = usingFuse.search(`^${orderStatus}`).map((search) => search.item);
+      paginate(1);
+      console.log(result, '133133131result from fuse')
+      setOrderDataByFilter(
+        result
+      );
+    }
+    else if (user && !orderStatus && e.target.value.length) {
+      let dddd = tempOrdersArray.filter(
+        (order: any) => order?.metaInfo?.createdBy !== loggedInUser?.resourceId
+      );
+      setOrderDataByFilter(dddd)
+      console.log("dddddd", dddd)
+    }
+    else if (!user && !orderStatus && e.target.value.length) {
+      let dddd = tempOrdersArray.filter(
+        (order: any) => order?.metaInfo?.createdBy
+      );
+        setOrderDataByFilter(dddd)
+      console.log("dddddd", dddd)
+    }
+    else if (patientName.length && orderStatus && !user) {
+      const usingFuse = new Fuse(tempOrdersArray, {
+        useExtendedSearch: true,
+        keys: BillingKeys,
+      });
+
+      let result: any = usingFuse.search(`^${orderStatus}`).map((search) => search.item);
+      paginate(1);
+      console.log(result, '133133131result from fuse')
+      setOrderDataByFilter(
+        result
+      );
+    }
+    else {
+      // alert('coming in 4')
+      tempOrdersArray = storeAllData
+    }
+
     if (BillingKeys?.length) {
       filterSearchKeys = BillingKeys;
     }
@@ -317,100 +389,109 @@ function OpenBill() {
     setOrderDataByFilter(
       result.length ? result : storeAllData.length ? storeAllData : null
     );
-    setNewSelectedFilterData(
-      result.length ? result : storeAllData.length ? storeAllData : null
-    )
   };
 
 
-  useEffect(()=>{
-    
+
+
+
+
+
+  useEffect(() => {
     filterByUser(user)
-    // filterOrderByName(patientName);
-  },[orderDataByFilter.length,newSelectedFilterData.length,user])
+  }, [storeAllData.length, allDataFromStatus.length])
 
   const filterByUser = (e: any) => {
-    
+    let dataFilter = storeAllData;
+    let filteredData = [];
 
-    if (e == true) {
-      // var updatedList = [...user];
-      console.log("e.target.value1111", e)
+    if (e) {
       setUser(e);
-      console.log("e.target.value", user)
-      // console.log("e.target.value",user)
-      let newFilterdata = [];
 
-      for (let i = 0; i < orderDataByFilter.length; i++) {
-        if (loggedInUser?.resourceId == orderDataByFilter[i]?.metaInfo?.createdBy) {
-          let tempdata = orderDataByFilter.filter(
-            (orders: any) => orders[i]?.metaInfo?.createdBy !== loggedInUser?.resourceId
-          )
-          console.log("tempdata1111", tempdata)
-          newFilterdata.push(orderDataByFilter[i])
-          setOrderDataByFilter(newFilterdata);
-          // setUser(false)
-        } 
-        // else {
-
-        //   let tempData = newFilterdata.filter(
-        //     (orders: any, index: any) => (orders[i]?.metaInfo?.createdBy === loggedInUser?.resourceId)
-        //   );
-        //   console.log("tempdata2222", tempData)
-
-        //   setOrderDataByFilter(tempData);
-        //   setUser(!user)
-        // }
-
+      if (orderStatus.length && patientName =='' ) {
+        filteredData = dataFilter.filter(
+          (order: any) =>
+            order.metaInfo.createdBy === loggedInUser?.resourceId &&
+            order.status === orderStatus
+        );
       }
-    }else if(e == true && orderStatus)
-    {
-      if (e == true) {
-        // var updatedList = [...user];
-        console.log("e.target.value1111", e)
-        setUser(e);
-        console.log("e.target.value", user)
-        // console.log("e.target.value",user)
-        let newFilterdata = [];
-  
-        for (let i = 0; i < orderDataByFilter.length; i++) {
-          if (loggedInUser?.resourceId == orderDataByFilter[i]?.metaInfo?.createdBy) {
-            let tempdata = orderDataByFilter.filter(
-              (orders: any) => orders[i]?.metaInfo?.createdBy !== loggedInUser?.resourceId
-            )
-            console.log("tempdata1111", tempdata)
-            newFilterdata.push(orderDataByFilter[i])
-            setOrderDataByFilter(newFilterdata);
-            // setUser(false)
-          } 
-        }
-      } else {
-        setUser(false)
-        setOrderDataByFilter(storeAllData)
+      else if (orderStatus && patientName =='' ) {
+        filteredData = dataFilter.filter(
+          (order: any) =>
+            order.metaInfo.createdBy === loggedInUser?.resourceId &&
+            order.status === orderStatus
+        );
       }
-    } 
-    else {
-      setUser(false)
-      setOrderDataByFilter(storeAllData)
+      else if (orderStatus.length && patientName.length) {
+
+        filteredData = dataFilter.filter(
+          (order: any) => order.status === orderStatus
+        );
+        console.log("filterdattaaaaa", filteredData)
+        const usingFuse = new Fuse(dataFilter, {
+          useExtendedSearch: true,
+          keys: BillingKeys,
+        });
+
+        const result = usingFuse.search(patientName).map((search) => search.item);
+        paginate(1);
+        filteredData = result;
+        setUser(e)
+        setOrderDataByFilter(result);
+      }
+      else if (patientName && !orderStatus) {
+        filteredData = dataFilter.filter(
+          (order: any) =>
+            order.metaInfo.createdBy === loggedInUser?.resourceId &&
+            order.patientName === patientName
+        );
+      }
+      else if (patientName && orderStatus) {
+        filteredData = dataFilter.filter(
+          (order: any) => order.status === orderStatus
+        );
+        console.log("tempdata", filteredData)
+      }
+      else {
+        filteredData = dataFilter.filter(
+          (order: any) => order.metaInfo.createdBy === loggedInUser?.resourceId
+        );
+        console.log("tempdata", filteredData)
+        setUpdatedFilterDataFromStatus(filteredData)
+      }
+    } else {
+
+      if (orderStatus.length && patientName == '') {
+        filteredData = dataFilter.filter(
+          (order: any) => order.status === orderStatus
+        );
+      }
+      else if (orderStatus.length && patientName) {
+
+        filteredData = dataFilter.filter(
+          (order: any) => order.status === orderStatus
+        );
+        console.log("filterdattaaaaa", filteredData)
+        const usingFuse = new Fuse(dataFilter, {
+          useExtendedSearch: true,
+          keys: BillingKeys,
+        });
+
+        const result = usingFuse.search(patientName).map((search) => search.item);
+        paginate(1);
+        filteredData = result;
+        setUser(e)
+        setOrderDataByFilter(result);
+      }
+      else {
+        filteredData = dataFilter;
+      }
+      setUser(false);
     }
-    // setUser(!user);
 
-  }
+    setOrderDataByFilter(filteredData);
+  };
 
-
-  // cost filterByUser = (e: any) => {
-  //   const isChecked = e.target.checked;
-
-  //   if (isChecked) {
-  //     const newFilterData = orderDataByFilter.filter(
-  //       order => order?.metaInfo?.createdBy === loggedInUser?.resourceId
-  //     );
-  //     setOrderDataByFilter(newFilterData);
-  //     setUser(true);
-  //   } else {
-  //     setOrderDataByFilter(storeAllData);
-  //     setUser(false);
-  //   }
-  // };
 
   //====================================clearing the filter ===============================
   const clearFilter = () => {
@@ -658,8 +739,8 @@ function OpenBill() {
                 <option value={"Kondapur"} defaultChecked>Kondapur</option>
                 <option value={"Ameerpeth"} >Ameerpeth</option>
               </select> */}
-              <input  className="w-6 h-6 ml-5 mt-2 rounded" type="checkbox" checked={user}
-              
+              <input className="w-6 h-6 ml-5 mt-2 rounded" type="checkbox" checked={user}
+
                 onChange={(e) => filterByUser(e.target.checked)} />
             </div>
 
@@ -1038,4 +1119,3 @@ function OpenBill() {
 }
 
 export default OpenBill;
-
