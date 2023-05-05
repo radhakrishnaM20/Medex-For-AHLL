@@ -674,7 +674,9 @@ export default function MedexUid() {
                 </div>
               </div>
             ) : null}
-            <div className="py-2 ml-2 flex">
+            {medexUser?.deactivatedInfo
+                            ?.deactivatedAt ? null : 
+                            <div className="py-2 ml-2 flex">
               <button
                 onClick={(e) => feedbackSliderHandler(e)}
                 className="underline text-blue-800 mr-2 cursor-pointer"
@@ -682,6 +684,8 @@ export default function MedexUid() {
                 Give Customer Feedback
               </button>
             </div>
+                            }
+            
           </div>
         );
       case TabNames.ORDERS:
