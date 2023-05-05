@@ -20,7 +20,7 @@ class TabNames {
   static COMPLETED="Signed Off"
 }
 
-function radilogyDashboard() {
+function cardiologyDashboard() {
   const [tabs, setTabs] = useState<any>([
     { name: TabNames.ALL_RECORDS, href: "#", current: true },
     { name: TabNames.IN_PROGRESS, href: "#", current: false },
@@ -114,5 +114,5 @@ function radilogyDashboard() {
   );
 };
 
-export default CardiologyDashboard
+export default cardiologyDashboard
 
