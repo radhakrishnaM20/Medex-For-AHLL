@@ -16,6 +16,8 @@ import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import iamService from "../../services/iam.service";
 import ordersService from "../../services/orders.service";
 import { PREFERENCE_TYPES } from "../../constants";
+import moment from "moment";
+
 // import { dateNew } from "../Billing/ReUsableFunctions";
 // import {ReactToPrint} from 'react-to-print';
 
@@ -381,11 +383,11 @@ function LabSampleCollection() {
       .cancelSample(body, item?.sampleCollectionItemId)
       .then((response: any) => {})
       .catch((err) => {
-        const message = `Error Updating fulfillment status`;
+        const message = `Error Updating status`;
         // toast.error(message);
       });
 
-    console.log(body, "body of cancelsamples api");
+    console.log(body, "body after substatus");
     console.log(getOrders, "getOrders");
     setSelectedTests([]);
     // AllTestSamples();
@@ -470,7 +472,8 @@ const consentTemplate =
     testDescription: consentSample?.testDescription,
     // customerEmail: schemaData?.appUserInfo?.communication?.emailId
     customerSignature: "",
-    date: new Date().toLocaleString(),
+    // date: new Date().toLocaleString(),   
+    date: moment().format('Do MMM, YYYY')
   };
 
 

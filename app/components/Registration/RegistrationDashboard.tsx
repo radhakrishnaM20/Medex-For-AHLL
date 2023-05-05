@@ -2339,7 +2339,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     customerMobile: schemaData?.appUserInfo?.mobileNumber,
     // customerEmail: schemaData?.appUserInfo?.communication?.emailId
     customerSignature: schemaData?.appUserInfo?.firstName,
-    date: new Date().toLocaleString(),
+    // date: new Date().toLocaleString().format("lll"),
+    date: moment().format('Do MMM, YYYY')
 
 
   };

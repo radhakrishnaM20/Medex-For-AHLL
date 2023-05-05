@@ -196,6 +196,15 @@ const BillActionCenter = ({
   console.log(cancellationDays, "cancellationDays card info for consultation");
 
   const cancelbillHandler = () => {
+
+    let tempTableItemData = tableItemData?.map((item: any) => {
+      if (item.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
+        delete item.valueTransfer
+      }
+      return item
+    })
+    setTableItemData(tempTableItemData)
+
     MedexOrderStatus.HIDDEN = true;
 
     const unixTimestamp = invoiceApiData?.createdAt;
@@ -779,8 +788,8 @@ const BillActionCenter = ({
         </tbody>
       </table>
       <h5 style="font-size:16px">Fulfillment Details: </h5>
-      ${data?.objOrderPackages?.length > 0 ? `
-      <table style="width: 100%;">
+      ${data?.objOrderPackages?.length <= 0 ? `
+      ` : `<table style="width: 100%;">
       <thead>
           <tr>
               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
@@ -805,9 +814,7 @@ const BillActionCenter = ({
 
           {{/each}}
       </tbody>
-  </table>
-
-      ` : ``}
+  </table>`}
       
           <table style="width: 100%;">
               <thead>
@@ -1034,7 +1041,7 @@ const BillActionCenter = ({
             </table>
             <h5 style="font-size:16px">Fulfillment Details: </h5>
             <table style="width: 100%;">
-            ${data?.objOrderPackages?.length > 0 ? `
+            ${data?.objOrderPackages?.length > 0 ? `` : `
             <table style="width: 100%;">
             <thead>
                 <tr>
@@ -1061,8 +1068,7 @@ const BillActionCenter = ({
                 {{/each}}
             </tbody>
         </table>
-      
-            ` : ``}
+            `}
             
           <table style="width: 100%;">
               <thead>
@@ -1323,6 +1329,8 @@ const BillActionCenter = ({
 
     );
 
+  
+
     const objOrderPackages = ApiData?.lineItems?.filter((objItem)=>objItem?.itemType===Sku_Type?.PACKAGE);
 
     objOrderPackages?.map((packages : any)=>{
@@ -1356,6 +1364,7 @@ const BillActionCenter = ({
       packages.fulfilledCount = fulfilledCount;
       packages.cancelledCount = cancelledCount;
     })
+   
 
 
     var data: any = {
@@ -1410,6 +1419,7 @@ const BillActionCenter = ({
       fulfillmentInfo : fulfillmentData,
     };
     
+    console.log("")
 
     if (
       process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" ||
@@ -1502,7 +1512,6 @@ const BillActionCenter = ({
     }
 
     let finalTemplateData: any = template(data);
-
     let emailBody = {
       emails: [
         {
