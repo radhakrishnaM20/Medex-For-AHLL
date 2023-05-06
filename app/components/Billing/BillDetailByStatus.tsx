@@ -231,48 +231,47 @@ function OpenBill() {
 
   const filterOrderByStatus = (e: any) => {
     setOrderStatus(e.target.value);
-
+  
+    const createdBy = user ? loggedInUser?.resourceId : null;
     let tempOrderData = storeAllData;
-
-    if (!patientName && e.target.value && !user) {
-      tempOrderData = storeAllData.filter(order =>
-        order.status === e.target.value &&
-         order.metaInfo.createdBy
-      );
-    }
-    if (!patientName && e.target.value && user) {
-      tempOrderData = storeAllData.filter(order =>
-        order.status === e.target.value &&
-         order.metaInfo.createdBy === loggedInUser?.resourceId
-      );
-    }
-    if (patientName && e.target.value && user) {
-      tempOrderData = storeAllData.filter(order =>
-        order.status === e.target.value &&
-         order.metaInfo.createdBy === loggedInUser?.resourceId
-      );
-    }
-    if (patientName && e.target.value && !user) {
-      tempOrderData = storeAllData.filter(order =>
-        order.status === e.target.value &&
-         order.metaInfo.createdBy
-      );
-    }
-    if (patientName && !e.target.value && user) {
-      tempOrderData = storeAllData.filter(order =>
-        order.status === e.target.value &&
-         order.metaInfo.createdBy === loggedInUser?.resourceId
-      );
-    }
-    if (patientName && e.target.value && user) {
-      tempOrderData = storeAllData.filter(order =>
-        order.status === e.target.value &&
-         order.metaInfo.createdBy === loggedInUser?.resourceId
-      );
-    }
     
+    if (!patientName && e.target.value !== 'none') {
+      tempOrderData = storeAllData.filter(order =>
+        order.status === e.target.value &&
+        (createdBy === null || order.metaInfo.createdBy === createdBy)
+      );
+    }
+
+    // if(patientName && e.target.value && user)
+    // {
+    //   tempOrderData = storeAllData.filter(order =>
+    //     order.status === e.target.value &&
+    //     order?.metaInfo?.createdBy === loggedInUser?.resourceId
+    //   );
+    //   console.log("tempdaraaaaaa",tempOrderData)
+    // }
+    
+    if (patientName) {
+      const usingFuse = new Fuse(tempOrderData, {
+        useExtendedSearch: true,
+        keys: BillingKeys,
+      });
+      let result = usingFuse.search(`^${patientName}`).map(search => search.item);
+      if (createdBy !== null) {
+        result = result.filter(order => order.metaInfo.createdBy === createdBy);
+      }
+      tempOrderData = result;
+    }
+  
+    if (e.target.value !== 'none' && tempOrderData !== storeAllData) {
+      tempOrderData = tempOrderData.filter(order => order.status === e.target.value);
+    }
+  console.log("tempdata",tempOrderData)
     setOrderDataByFilter(tempOrderData);
   };
+-
+
+
 
   console.log("allDataFromStatus", allDataFromStatus)
 
@@ -295,83 +294,91 @@ function OpenBill() {
     let tempOrdersArray = storeAllData
     console.log(orderStatus, 'orderStatus in oreder')
 
-    if ((orderStatus.length || orderStatus === 'Select All') && !user) {
-      let ordersWithStatus = tempOrdersArray
-      tempOrdersArray = ordersWithStatus.filter(
-        (order: any) => order?.metaInfo?.createdBy && order.status === orderStatus
-      );
+    if (orderStatus.length || orderStatus === 'Select All') {
+      // alert('coming in 1')
+      if (orderStatus !== 'Select All') {
+        tempOrdersArray = storeAllData?.filter((item: any) => {
+          if (item.status == orderStatus) {
+            return item
+          }
+        })
+      } else {
+        tempOrdersArray = storeAllData
+      }
+
     }
 
-
+    
     if ((orderStatus.length || orderStatus === 'Select All') && user) {
+      
       let ordersWithStatus = tempOrdersArray
       tempOrdersArray = ordersWithStatus.filter(
-        (order: any) => order?.metaInfo?.createdBy === loggedInUser?.resourceId && order.status === orderStatus
+        (order: any) => order?.metaInfo?.createdBy === loggedInUser?.resourceId
       );
-      setUpdatedFilterDataFromStatus(tempOrdersArray)
-      console.log("temporderarray", tempOrdersArray)
-    }
+      console.log("temporderarray",tempOrdersArray)
+    } 
+   
+    // else if(!user && orderStatus && e.target.value.length)
+    // {
+    
+    //   const usingFuse = new Fuse(tempOrdersArray, {
+    //     useExtendedSearch: true,
+    //     keys: BillingKeys,
+    //   });
+  
+    //   let result: any = usingFuse.search(`^${orderStatus}`).map((search) => search.item);
+    //   paginate(1);
+    //   console.log(result, '133133131result from fuse')
+    //   setOrderDataByFilter(
+    //     result.length ? result : storeAllData.length ? storeAllData : null
+    //   );
+    // }
+    // else if(user && orderStatus && e.target.value.length)
+    // {
+    //   const usingFuse = new Fuse(tempOrdersArray, {
+    //     useExtendedSearch: true,
+    //     keys: BillingKeys,
+    //   });
+  
+    //   let result: any = usingFuse.search(`^${orderStatus}`).map((search) => search.item);
+    //   paginate(1);
+    //   console.log(result, '133133131result from fuse')
+    //   setOrderDataByFilter(
+    //     result.length ? result : storeAllData.length ? storeAllData : null
+    //   );
+    // }
+    else if (user && !orderStatus && e.target.value.length  ) {
 
-    else if (!user && orderStatus && e.target.value.length) {
-
-      const usingFuse = new Fuse(tempOrdersArray, {
-        useExtendedSearch: true,
-        keys: BillingKeys,
-      });
-
-      let result: any = usingFuse.search(`^${orderStatus}`).map((search) => search.item);
-      paginate(1);
-      console.log(result, '133133131result from fuse')
-
-
-      setOrderDataByFilter(
-        result
-      );
-    }
-    else if (user && orderStatus && e.target.value.length) {
-      const usingFuse = new Fuse(tempOrdersArray, {
-        useExtendedSearch: true,
-        keys: BillingKeys,
-      });
-
-      let result: any = usingFuse.search(`^${orderStatus}`).map((search) => search.item);
-      paginate(1);
-      console.log(result, '133133131result from fuse')
-      setOrderDataByFilter(
-        result
-      );
-    }
-    else if (user && !orderStatus && e.target.value.length) {
-      let dddd = tempOrdersArray.filter(
+      let dddd  = tempOrdersArray.filter(
         (order: any) => order?.metaInfo?.createdBy !== loggedInUser?.resourceId
       );
-      setOrderDataByFilter(dddd)
-      console.log("dddddd", dddd)
+      console.log("dddddd",dddd)
     }
-    else if (!user && !orderStatus && e.target.value.length) {
-      let dddd = tempOrdersArray.filter(
-        (order: any) => order?.metaInfo?.createdBy
-      );
-        setOrderDataByFilter(dddd)
-      console.log("dddddd", dddd)
-    }
-    else if (patientName.length && orderStatus && !user) {
-      const usingFuse = new Fuse(tempOrdersArray, {
-        useExtendedSearch: true,
-        keys: BillingKeys,
-      });
+    else if (!user && !orderStatus && e.target.value.length  ) {
 
-      let result: any = usingFuse.search(`^${orderStatus}`).map((search) => search.item);
-      paginate(1);
-      console.log(result, '133133131result from fuse')
-      setOrderDataByFilter(
-        result
-      );
-    }
-    else {
-      // alert('coming in 4')
-      tempOrdersArray = storeAllData
-    }
+     let dddd  = tempOrdersArray.filter(
+       (order: any) => order?.metaInfo?.createdBy
+     );
+     console.log("dddddd",dddd)
+   }
+//   else if (patientName && orderStatus && !user)
+// {
+//   const usingFuse = new Fuse(tempOrdersArray, {
+//     useExtendedSearch: true,
+//     keys: BillingKeys,
+//   });
+
+//   let result: any = usingFuse.search(`^${orderStatus}`).map((search) => search.item);
+//   paginate(1);
+//   console.log(result, '133133131result from fuse')
+//   setOrderDataByFilter(
+//     result.length ? result : storeAllData.length ? storeAllData : null
+//   );
+//   }
+    //  else {
+    //   // alert('coming in 4')
+    //   tempOrdersArray = storeAllData
+    // }
 
     if (BillingKeys?.length) {
       filterSearchKeys = BillingKeys;
@@ -409,26 +416,29 @@ function OpenBill() {
       setUser(e);
 
       if (orderStatus.length && patientName =='' ) {
+        
         filteredData = dataFilter.filter(
           (order: any) =>
             order.metaInfo.createdBy === loggedInUser?.resourceId &&
             order.status === orderStatus
         );
       }
-      else if (orderStatus && patientName =='' ) {
-        filteredData = dataFilter.filter(
-          (order: any) =>
-            order.metaInfo.createdBy === loggedInUser?.resourceId &&
-            order.status === orderStatus
-        );
-      }
+      // else if (orderStatus && patientName =='none' ) {
+      //   filteredData = dataFilter.filter(
+      //     (order: any) =>
+      //       order.metaInfo.createdBy === loggedInUser?.resourceId &&
+      //       order.status === orderStatus
+      //   );
+      // }
       else if (orderStatus.length && patientName.length) {
-
+        
         filteredData = dataFilter.filter(
-          (order: any) => order.status === orderStatus
+          (order: any) =>   order.status === orderStatus 
+          && order.metaInfo.createdBy === loggedInUser?.resourceId 
+        
         );
         console.log("filterdattaaaaa", filteredData)
-        const usingFuse = new Fuse(dataFilter, {
+        const usingFuse = new Fuse(filteredData, {
           useExtendedSearch: true,
           keys: BillingKeys,
         });
@@ -440,18 +450,19 @@ function OpenBill() {
         setOrderDataByFilter(result);
       }
       else if (patientName && !orderStatus) {
+       
         filteredData = dataFilter.filter(
           (order: any) =>
             order.metaInfo.createdBy === loggedInUser?.resourceId &&
             order.patientName === patientName
         );
       }
-      else if (patientName && orderStatus) {
-        filteredData = dataFilter.filter(
-          (order: any) => order.status === orderStatus
-        );
-        console.log("tempdata", filteredData)
-      }
+      // else if (patientName && orderStatus) {
+      //   filteredData = dataFilter.filter(
+      //     (order: any) => order.status === orderStatus
+      //   );
+      //   console.log("tempdata", filteredData)
+      // }
       else {
         filteredData = dataFilter.filter(
           (order: any) => order.metaInfo.createdBy === loggedInUser?.resourceId
@@ -462,17 +473,18 @@ function OpenBill() {
     } else {
 
       if (orderStatus.length && patientName == '') {
+       
         filteredData = dataFilter.filter(
           (order: any) => order.status === orderStatus
         );
       }
       else if (orderStatus.length && patientName) {
-
+      
         filteredData = dataFilter.filter(
-          (order: any) => order.status === orderStatus
+          (order: any) => order.status === orderStatus && order.metaInfo.createdBy
         );
         console.log("filterdattaaaaa", filteredData)
-        const usingFuse = new Fuse(dataFilter, {
+        const usingFuse = new Fuse(filteredData, {
           useExtendedSearch: true,
           keys: BillingKeys,
         });
@@ -538,6 +550,8 @@ function OpenBill() {
   console.log(currentPost, "all data");
 
   const onDateChange = (dates: any, dateStrings: any) => {
+    setOrderStatus("")
+    setPatientName("")
     console.log("onDatechange.........");
     console.log({ dates });
     setSelectedDateRanges(dates);
