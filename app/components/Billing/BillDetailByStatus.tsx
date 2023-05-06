@@ -235,21 +235,23 @@ function OpenBill() {
     const createdBy = user ? loggedInUser?.resourceId : null;
     let tempOrderData = storeAllData;
     
-    if (!patientName && e.target.value !== 'none') {
+    if (patientName.length && e.target.value !== 'none' && user) {
+      alert("condddddd")
       tempOrderData = storeAllData.filter(order =>
         order.status === e.target.value &&
-        (createdBy === null || order.metaInfo.createdBy === createdBy)
+        order.metaInfo.createdBy === loggedInUser?.resourceId
       );
     }
 
-    // if(patientName && e.target.value && user)
-    // {
-    //   tempOrderData = storeAllData.filter(order =>
-    //     order.status === e.target.value &&
-    //     order?.metaInfo?.createdBy === loggedInUser?.resourceId
-    //   );
-    //   console.log("tempdaraaaaaa",tempOrderData)
-    // }
+    if(!patientName.length && e.target.value && !user)
+    {
+      alert("fwefwfw")
+      tempOrderData = storeAllData.filter(order =>
+        order.status === e.target.value &&
+        order?.metaInfo?.createdBy === loggedInUser?.resourceId
+      );
+      console.log("tempdaraaaaaa",tempOrderData)
+    }
     
     if (patientName) {
       const usingFuse = new Fuse(tempOrderData, {
@@ -415,7 +417,7 @@ function OpenBill() {
     if (e) {
       setUser(e);
 
-      if (orderStatus.length && patientName =='' ) {
+      if (orderStatus.length && patientName =='') {
         
         filteredData = dataFilter.filter(
           (order: any) =>
@@ -475,7 +477,7 @@ function OpenBill() {
       if (orderStatus.length && patientName == '') {
        
         filteredData = dataFilter.filter(
-          (order: any) => order.status === orderStatus
+          (order: any) => order.status === orderStatus && order.metaInfo.createdBy
         );
       }
       else if (orderStatus.length && patientName) {
