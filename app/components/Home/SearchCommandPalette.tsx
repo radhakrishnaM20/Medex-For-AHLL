@@ -76,8 +76,8 @@ export const SearchCommandPalette = ({
 
       SetDpPhoto(
         users?.data?.user?.appUserInfo?.dp ||
-          users?.data?.user?.appUserInfo?.capturePicture ||
-          "../images/df.png"
+        users?.data?.user?.appUserInfo?.capturePicture ||
+        "../images/df.png"
       );
 
       setSearchByUHID(false);
@@ -94,8 +94,8 @@ export const SearchCommandPalette = ({
 
       SetDpPhoto(
         users?.data?.user?.appUserInfo?.dp ||
-          users?.data?.user?.appUserInfo?.capturePicture ||
-          "../images/df.png"
+        users?.data?.user?.appUserInfo?.capturePicture ||
+        "../images/df.png"
       );
       setSearchByUHID(true);
     }
@@ -112,8 +112,14 @@ export const SearchCommandPalette = ({
     }
   };
 
+const setValueForRelation = (e:any)=>{
+  console.log("eeeeee",e.target.value)
+setRelation(e.target.value)
+}
+
   const setPatientJSONData = async (uhid: any) => {
     // setOpen(true);
+// setAlertForSelectRelation();
     const medexUser = await usersService.getUserByUHID(uhid);
     console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmmm", medexUser?.appUserInfo?.dob);
     if (!familyTag) {
@@ -164,7 +170,7 @@ export const SearchCommandPalette = ({
     setRelationship(getScopes?.preferenceInfo?.relations);
   };
 
-  const getValidMobileNumber = () => {};
+  const getValidMobileNumber = () => { };
   const getValidUHIDNumber = () => {
     var regex = /^[a-zA-Z0-9.]*$/;
     let isValid = regex.test(phnNumber ? phnNumber : null);
@@ -208,6 +214,7 @@ export const SearchCommandPalette = ({
 
   const goBackToDashboard = async (familyMember: any) => {
     //  setShow(false)
+   if(relation.length != 0 ){
     if (primaryUser?.medexUID !== familyMember?.medexUID) {
       const memberExist = await iamService.getFamilyTags(primaryUser?.medexUID);
       if (memberExist.data.familyTag === null) {
@@ -244,8 +251,8 @@ export const SearchCommandPalette = ({
           .postFamilyTags({ ...familySchema })
           .then(() => displayuserDetails());
         // console.log("family tagging", objfamily);
-        setAlertMessage("You Added Family Member Successfully"),
-          setAlertMessageStatus(true);
+        // setAlertMessage("You Added Family Member Successfully"),
+          // setAlertMessageStatus(true);
       } else {
         console.log(memberExist.data, "memberExist.family");
         const familyTag = [...memberExist.data.familyTag.family];
@@ -302,14 +309,20 @@ export const SearchCommandPalette = ({
             .postFamilyTags({ ...familySchema })
             .then(() => displayuserDetails());
           // console.log("family tagging", objfamily);
-          setAlertMessage("You Added Family Member Successfully"),
-            setAlertMessageStatus(true);
+          // setAlertMessage("You Added Family Member Successfully"),
+            // setAlertMessageStatus(true);
         }
       }
     } else {
       setAlertMessage("You cannot tag yourself");
       setAlertMessageStatus(true);
     }
+    setRelation("")
+   }else{
+    setAlertMessage("Please select relation");
+    setAlertMessageStatus(true)
+    return
+   }
   };
 
   // console.log(router,'router')
@@ -322,7 +335,7 @@ export const SearchCommandPalette = ({
     // }
     // alert(e);
   };
-  const dateFunc = (dob : any) => {
+  const dateFunc = (dob: any) => {
     let date = dob;
     var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
     let unixdata = new Date(dateString).setMinutes(new Date(dateString).getMinutes() + 330);
@@ -330,10 +343,6 @@ export const SearchCommandPalette = ({
     return displayDate;
   }
 
-  const setRelationFunction = (event)=>{
-    alert("Please select relation")
-      setRelation(event.target.value);    
-  }
 
   console.log(sortingData, "sortingData")
 
@@ -413,7 +422,7 @@ export const SearchCommandPalette = ({
                                         classNames(
                                           "flex cursor-default select-none items-center rounded-md p-2",
                                           active &&
-                                            "bg-secondary-200 hover:text-base hover:text-black text-secondary-700"
+                                          "bg-secondary-200 hover:text-base hover:text-black text-secondary-700"
                                         )
                                       }
                                     >
@@ -433,70 +442,70 @@ export const SearchCommandPalette = ({
                                           <span className="ml-3 flex-auto break-all">
                                             {person?.title === "Baby"
                                               ? person?.fullName ===
-                                                  "undefined undefined" ||
+                                                "undefined undefined" ||
                                                 person?.firstName === ""
                                                 ? person?.title +
-                                                  " Of " +
-                                                  person?.babyOf
+                                                " Of " +
+                                                person?.babyOf
                                                 : person?.fullName
+                                                  ? person?.title === undefined
+                                                    ? person?.fullName
+                                                    : person?.title +
+                                                    " " +
+                                                    person?.fullName
+                                                  : person?.middleName ===
+                                                    undefined
+                                                    ? person?.title === undefined
+                                                      ? person?.firstName +
+                                                      " " +
+                                                      person?.lastName
+                                                      : person?.title +
+                                                      " " +
+                                                      person?.firstName +
+                                                      " " +
+                                                      person?.lastName
+                                                    : person?.title === undefined
+                                                      ? person?.firstName +
+                                                      " " +
+                                                      person?.middleName +
+                                                      " " +
+                                                      person?.lastName
+                                                      : person?.title +
+                                                      " " +
+                                                      person?.firstName +
+                                                      " " +
+                                                      person?.middleName +
+                                                      " " +
+                                                      person?.lastName
+                                              : person?.fullName
                                                 ? person?.title === undefined
                                                   ? person?.fullName
                                                   : person?.title +
-                                                    " " +
-                                                    person?.fullName
-                                                : person?.middleName ===
-                                                  undefined
-                                                ? person?.title === undefined
-                                                  ? person?.firstName +
+                                                  " " +
+                                                  person?.fullName
+                                                : person?.middleName === undefined
+                                                  ? person?.title === undefined
+                                                    ? person?.firstName +
                                                     " " +
                                                     person?.lastName
-                                                  : person?.title +
+                                                    : person?.title +
                                                     " " +
                                                     person?.firstName +
                                                     " " +
                                                     person?.lastName
-                                                : person?.title === undefined
-                                                ? person?.firstName +
-                                                  " " +
-                                                  person?.middleName +
-                                                  " " +
-                                                  person?.lastName
-                                                : person?.title +
-                                                  " " +
-                                                  person?.firstName +
-                                                  " " +
-                                                  person?.middleName +
-                                                  " " +
-                                                  person?.lastName
-                                              : person?.fullName
-                                              ? person?.title === undefined
-                                                ? person?.fullName
-                                                : person?.title +
-                                                  " " +
-                                                  person?.fullName
-                                              : person?.middleName === undefined
-                                              ? person?.title === undefined
-                                                ? person?.firstName +
-                                                  " " +
-                                                  person?.lastName
-                                                : person?.title +
-                                                  " " +
-                                                  person?.firstName +
-                                                  " " +
-                                                  person?.lastName
-                                              : person?.title === undefined
-                                              ? person?.firstName +
-                                                " " +
-                                                person?.middleName +
-                                                " " +
-                                                person?.lastName
-                                              : person?.title +
-                                                " " +
-                                                person?.firstName +
-                                                " " +
-                                                person?.middleName +
-                                                " " +
-                                                person?.lastName}
+                                                  : person?.title === undefined
+                                                    ? person?.firstName +
+                                                    " " +
+                                                    person?.middleName +
+                                                    " " +
+                                                    person?.lastName
+                                                    : person?.title +
+                                                    " " +
+                                                    person?.firstName +
+                                                    " " +
+                                                    person?.middleName +
+                                                    " " +
+                                                    person?.lastName}
                                           </span>
                                           {active && (
                                             <ChevronRightIcon
@@ -553,8 +562,8 @@ export const SearchCommandPalette = ({
                             )}
 
                             {dataFound === false &&
-                            usersData.length == 0 &&
-                            searchedValue.length == 10 ? (
+                              usersData.length == 0 &&
+                              searchedValue.length == 10 ? (
                               <div>
                                 <div className="bg-white px-2 rounded-lg mb-5 ">
                                   <div className="text-center">
@@ -666,69 +675,69 @@ export const SearchCommandPalette = ({
                                 <h2 className="mt-3 font-semibold text-gray-900">
                                   {activeOption?.title === "Baby"
                                     ? activeOption?.fullName ===
-                                        "undefined undefined" ||
+                                      "undefined undefined" ||
                                       activeOption?.firstName === ""
                                       ? activeOption?.title +
-                                        " Of " +
-                                        activeOption?.babyOf
+                                      " Of " +
+                                      activeOption?.babyOf
                                       : activeOption?.fullName
+                                        ? activeOption?.title === undefined
+                                          ? activeOption?.fullName
+                                          : activeOption?.title +
+                                          " " +
+                                          activeOption?.fullName
+                                        : activeOption?.middleName === undefined
+                                          ? activeOption?.title === undefined
+                                            ? activeOption?.firstName +
+                                            " " +
+                                            activeOption?.lastName
+                                            : activeOption?.title +
+                                            " " +
+                                            activeOption?.firstName +
+                                            " " +
+                                            activeOption?.lastName
+                                          : activeOption?.title === undefined
+                                            ? activeOption?.firstName +
+                                            " " +
+                                            activeOption?.middleName +
+                                            " " +
+                                            activeOption?.lastName
+                                            : activeOption?.title +
+                                            " " +
+                                            activeOption?.firstName +
+                                            " " +
+                                            activeOption?.middleName +
+                                            " " +
+                                            activeOption?.lastName
+                                    : activeOption?.fullName
                                       ? activeOption?.title === undefined
                                         ? activeOption?.fullName
                                         : activeOption?.title +
-                                          " " +
-                                          activeOption?.fullName
-                                      : activeOption?.middleName === undefined
-                                      ? activeOption?.title === undefined
-                                        ? activeOption?.firstName +
+                                        " " +
+                                        activeOption?.fullName
+                                      : activeOption?.middleName
+                                        ? activeOption?.title === undefined
+                                          ? activeOption?.firstName +
                                           " " +
                                           activeOption?.lastName
-                                        : activeOption?.title +
+                                          : activeOption?.title +
                                           " " +
                                           activeOption?.firstName +
                                           " " +
                                           activeOption?.lastName
-                                      : activeOption?.title === undefined
-                                      ? activeOption?.firstName +
-                                        " " +
-                                        activeOption?.middleName +
-                                        " " +
-                                        activeOption?.lastName
-                                      : activeOption?.title +
-                                        " " +
-                                        activeOption?.firstName +
-                                        " " +
-                                        activeOption?.middleName +
-                                        " " +
-                                        activeOption?.lastName
-                                    : activeOption?.fullName
-                                    ? activeOption?.title === undefined
-                                      ? activeOption?.fullName
-                                      : activeOption?.title +
-                                        " " +
-                                        activeOption?.fullName
-                                    : activeOption?.middleName
-                                    ? activeOption?.title === undefined
-                                      ? activeOption?.firstName +
-                                        " " +
-                                        activeOption?.lastName
-                                      : activeOption?.title +
-                                        " " +
-                                        activeOption?.firstName +
-                                        " " +
-                                        activeOption?.lastName
-                                    : activeOption?.title === undefined
-                                    ? activeOption?.firstName +
-                                      " " +
-                                      activeOption?.middleName +
-                                      " " +
-                                      activeOption?.lastName
-                                    : activeOption?.title +
-                                      " " +
-                                      activeOption?.firstName +
-                                      " " +
-                                      activeOption?.middleName +
-                                      " " +
-                                      activeOption?.lastName}
+                                        : activeOption?.title === undefined
+                                          ? activeOption?.firstName +
+                                          " " +
+                                          activeOption?.middleName +
+                                          " " +
+                                          activeOption?.lastName
+                                          : activeOption?.title +
+                                          " " +
+                                          activeOption?.firstName +
+                                          " " +
+                                          activeOption?.middleName +
+                                          " " +
+                                          activeOption?.lastName}
                                 </h2>
                                 <p className="text-sm leading-6 text-gray-500">
                                   {activeOption.role}
@@ -774,12 +783,12 @@ export const SearchCommandPalette = ({
                                           // id="incomeGroup"
                                           // name="incomeGroup"
                                           // autoComplete="incomeGroup"
-                                          
-                                           value={relation}
-                                          onClick={setRelationFunction}
+
+                                          //  value={relation}
+                                          onChange={setValueForRelation}
                                           className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                         >
-                                          <option disabled >Relation</option>
+                                          <option disabled>SELECT</option>
                                           {relationship
                                             ?.sort()
                                             ?.map(
@@ -814,8 +823,7 @@ export const SearchCommandPalette = ({
                                   <button
                                     type="button"
                                     className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                    onClick={(e) =>
-                                      setPatientJSONData(activeOption?.uhid)
+                                    onClick={(e) => { setPatientJSONData(activeOption?.uhid)}
                                     }
                                   >
                                     Tag Family
