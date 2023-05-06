@@ -98,26 +98,18 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
   }
 
   const HeaderFun = async () => {
-    if (preferencesList?.length > 0) {
-      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
-      console.log(scopesFromPreference, "scopesFromPreference")
-      console.log(scopesFromPreference?.[0]?.preferenceInfo, " buttonss");
-      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.headerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
-      setHeadePref(objSort);
-      console.log(objSort, `getScopes ? `)
-    }
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.PRINT_LOGOS
+    );
+    setHeadePref(getScopes?.preferenceInfo?.headerLogo);
   };
+
   const FooterFun = async () => {
-    await iamService
-      .getPreferenceByPreferenceType(PREFERENCE_TYPES.FOOTER_CONTENT, authToken)
-      .then((footerContentPref: any) => {
-        console.log("footerContentPref", footerContentPref);
-        setFooterContentPref(footerContentPref);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-  }
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.PRINT_LOGOS
+    );
+    setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
+  };
 
   const PrintFun = () => {
     if(router.query.authToken){
@@ -135,7 +127,7 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
 
     const myTimeout = setTimeout(PrintFun, 1500);   
 
-  }, [download, open,preferencesList]);
+  }, [download, open]);
 
   console.log(creditNote, "gbsercvii")
 
