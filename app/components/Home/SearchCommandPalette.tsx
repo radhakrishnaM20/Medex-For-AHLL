@@ -799,7 +799,7 @@ setRelation(e.target.value)
                                           onChange={setValueForRelation}
                                           className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                         >
-                                          <option disabled>SELECT</option>
+                                          <option >SELECT</option>
                                           {relationship
                                             ?.sort()
                                             ?.map(
