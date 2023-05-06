@@ -98,7 +98,7 @@ const actions = [
   },
   {
     icon: ShoppingCartIcon,
-    name: "Manage Reports",
+    name: "Manage Radiology Reports",
     href: "/Radiology/radiologyReports",
     iconForeground: "text-sky-700",
     iconBackground: "bg-sky-50",
@@ -122,7 +122,7 @@ const actions = [
   },
   {
     icon: ShoppingCartIcon,
-    name: "Manage Reports",
+    name: "Manage Cardiology Reports",
     href: "/cardiology/cardiologyReports",
     iconForeground: "text-indigo-700",
     iconBackground: "bg-indigo-50",

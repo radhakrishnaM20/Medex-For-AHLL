@@ -240,7 +240,7 @@ function DoctorActionCenter({
               className="mt-2 flex ml-2"
               onClick={() => routeToReports(radiologyData?.diagnosisId)}
             >
-              <a className="text-blue-500 cursor-pointer ">Manage Reports</a>
+              <a className="text-blue-500 cursor-pointer ">Manage Cardiology Reports</a>
             </div>
 
             <p className=" mt-2 px-3">|</p>
