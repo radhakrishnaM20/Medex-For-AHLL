@@ -330,6 +330,11 @@ export const SearchCommandPalette = ({
     return displayDate;
   }
 
+  const setRelationFunction = (event)=>{
+    alert("Please select relation")
+      setRelation(event.target.value);    
+  }
+
   console.log(sortingData, "sortingData")
 
   return (
@@ -765,16 +770,16 @@ export const SearchCommandPalette = ({
                                       <dd>
                                         <select
                                           required
-                                          defaultValue=""
+                                          // defaultValue=""
                                           // id="incomeGroup"
                                           // name="incomeGroup"
                                           // autoComplete="incomeGroup"
-                                          onClick={(e) =>
-                                            setRelation(e.target.value)
-                                          }
+                                          
+                                           value={relation}
+                                          onClick={setRelationFunction}
                                           className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                         >
-                                          <option disabled hidden>Relation</option>
+                                          <option disabled >Relation</option>
                                           {relationship
                                             ?.sort()
                                             ?.map(

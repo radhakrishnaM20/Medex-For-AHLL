@@ -463,14 +463,13 @@ function OpenBill() {
       //   );
       //   console.log("tempdata", filteredData)
       // }
-      // else {
-      //   alert("com 4")
-      //   filteredData = dataFilter.filter(
-      //     (order: any) => order.metaInfo.createdBy === loggedInUser?.resourceId
-      //   );
-      //   console.log("tempdata", filteredData)
-      //   setUpdatedFilterDataFromStatus(filteredData)
-      // }
+      else {
+        filteredData = dataFilter.filter(
+          (order: any) => order.metaInfo.createdBy === loggedInUser?.resourceId
+        );
+        console.log("tempdata", filteredData)
+        setUpdatedFilterDataFromStatus(filteredData)
+      }
     } else {
 
       if (orderStatus.length && patientName == '') {
