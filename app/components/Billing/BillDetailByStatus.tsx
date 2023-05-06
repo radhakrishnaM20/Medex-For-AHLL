@@ -717,9 +717,9 @@ function OpenBill() {
                 <option value={MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING}>
                   Value Transfer In Progress
                 </option>
-                {/* <option value="Cancellation_Request_Rejected">
-                  Cancellation Rejected
-                </option> */}
+                 <option value={MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER}>
+                 Cancelled With ValueTransfer                
+                 </option> 
                 <option value={MedexOrderStatus.CANCELLED}>Cancelled</option>
                 <option value={MedexOrderStatus.CLOSED}>Closed</option>
               </select>
