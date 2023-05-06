@@ -143,7 +143,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
 
   const HeaderFun = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS
+      PREFERENCE_TYPES.PRINT_LOGOS,
+      authToken
     );
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
   };

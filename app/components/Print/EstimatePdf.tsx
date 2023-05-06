@@ -76,14 +76,16 @@ const EstimatePdf = ({
 
   const HeaderFun = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS
+      PREFERENCE_TYPES.PRINT_LOGOS,
+      authToken
     );
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
   };
 
   const FooterFun = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS
+      PREFERENCE_TYPES.PRINT_LOGOS,
+      authToken
     );
     setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
@@ -271,15 +273,7 @@ const EstimatePdf = ({
     <>
       <div id="data">
         <div className="p-4 bg-white">
-          <div className="flex justify-between inset-x-0 top-0 print:w-auto  print:-mt-[1rem]">
-            {/* <img
-              className="h-20 print:h-[3rem]"
-              src={headerPref?.preferenceInfo?.leftHeaderLogo}
-            />
-            <img
-              className="w-64 h-20 print:h-[3rem] print:w-[12rem]"
-              src={headerPref?.preferenceInfo?.rightHeaderLogo}
-            /> */}
+          <div className="flex justify-between  print:-mt-[.5rem]">
             <img
             src={headerPref}
             />
@@ -789,7 +783,7 @@ const EstimatePdf = ({
               </div>
             </div>
           </div>
-          <div className="border-t-2 border-gray-800 inset-x-0 print:sticky bottom-0 mt-2 break-inside-avoid">
+          <div className="border-t-2 border-gray-800 mt-2 break-inside-avoid">
             <div className="font-semibold text-md text-gray-900 font-serif pt-2"></div>
             <div>
               {/* <Markup

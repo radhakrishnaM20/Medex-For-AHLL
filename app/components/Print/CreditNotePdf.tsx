@@ -128,14 +128,16 @@ const CreditNotePdf = ({
 
   const HeaderFun = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS
+      PREFERENCE_TYPES.PRINT_LOGOS,
+      authToken
     );
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
   };
 
   const FooterFun = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS
+      PREFERENCE_TYPES.PRINT_LOGOS,
+      authToken
     );
     setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
