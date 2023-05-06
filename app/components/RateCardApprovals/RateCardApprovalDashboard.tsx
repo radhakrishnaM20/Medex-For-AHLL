@@ -14,6 +14,7 @@ import Fuse from "fuse.js";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import { toast } from "react-toastify";
 import {
+  MedexApprovalStatus,
   MedexOrderStatus,
   medexOrderStatusDisplayName,
   MedexOrderType,
@@ -163,13 +164,9 @@ function RateCardApprovalDashboard() {
     }
     const filters = {
       "mailId": loggedInUser?.decodedTokenInfo?.email,
-      // "mailId": "hemichand.y@hng.co.in",
       "status": "Pending",
-      // "from": dateFilters?.from,
-      // "to": dateFilters?.to,
     }
     console.log(filters, ' order data for rate cards')
-
     const orderData = await rateCardApprovalService.getApprovlRateCardsList(filters);
     console.log(orderData, "orderDataResponse")
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
@@ -555,25 +552,17 @@ function RateCardApprovalDashboard() {
   //============================filtering order by status============================
 
   const filterOrderByStatus = (e: any) => {
+    console.log(e.target.value, "Selected Value")
+    console.log(orderDataByFilter, "Selected Value FilterData")
     setOrderStatus(e.target.value);
 
-    let tempOrdersArray = [];
-    console.log(
-      patientName.length,
-      patientName,
-      "patient name in status check"
-    );
-    if (patientName.length) {
-      tempOrdersArray = orderDataByFilter;
-    } else {
-      tempOrdersArray = storeAllData;
-    }
-    console.log(
-      tempOrdersArray,
-      orderDataByFilter,
-      storeAllData,
-      "all 3 arrays"
-    );
+    let tempOrdersArray: any = [];
+
+    // if (patientName.length) {
+    //   tempOrdersArray = orderDataByFilter;
+    // } else {
+    //   tempOrdersArray = storeAllData;
+    // }
 
     if (e.target.value !== "none") {
       let tempData = tempOrdersArray.filter(
@@ -713,7 +702,7 @@ function RateCardApprovalDashboard() {
   return (
     <>
       <div className="w-full h-screen">
-        <div className="p-4 pt-8 bg-surface pb-4">
+        {/* <div className="p-4 pt-8 bg-surface pb-4">
           <div className="flex">
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
               <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -765,7 +754,7 @@ function RateCardApprovalDashboard() {
               />
             </div>
 
-            {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
               <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                 Filter By Status
               </label>
@@ -775,38 +764,12 @@ function RateCardApprovalDashboard() {
                 value={orderStatus}
               >
                 {" "}
-                <option value="none">Select All</option>
-                <option value={MedexOrderStatus.OPEN}>Open</option>
-                <option value={MedexOrderStatus.PENDING}>Pending</option>
-                <option value={MedexOrderStatus.CANCELLATION_IN_PROGRESS}>
-                  Cancellation In Progress
-                </option>
-                <option value={MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS}>EMI Approval</option>
-
-                <option value={MedexOrderStatus.DISCOUNT_PENDING}>
-                  Discount In Progress
-                </option>
-                <option value={MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING}>
-                  Value Transfer In Progress
-                </option>
-
-                <option value={MedexOrderStatus.CANCELLED}>Cancelled</option>
-                <option value={MedexOrderStatus.CLOSED}>Closed</option>
+                <option value="none">Select Status</option>
+                <option value={MedexApprovalStatus.APPROVED}>Approved</option>
+                <option value={MedexApprovalStatus.REJECTED}>Rejected</option>
+                <option value={MedexApprovalStatus.PENDING}>Pending</option>
               </select>
             </div>
-
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
-              <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                Filter By Customer
-              </label>
-              <input
-                placeholder="UHID/Bill No/Visit Id/Mobile No/Patient Name"
-                value={patientName}
-                className="max-w-sm w-80 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                onChange={(e) => filterOrderByName(e.target.value)}
-                type="text"
-              />
-            </div> */}
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
               <button
@@ -817,7 +780,7 @@ function RateCardApprovalDashboard() {
               </button>
             </div>
           </div>
-        </div>
+        </div> */}
 
         <div className="mt-3 relative">
           {displayOrderDetails?.length >= 10 ? (
