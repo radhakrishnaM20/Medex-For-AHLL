@@ -66,6 +66,17 @@ export const SearchCommandPalette = ({
       const users = await usersService.searchUserByPhoneNumber(
         event.target.value
       );
+      users.sort(function (a, b) {
+        if (a.firstName < b.firstName) {
+          return -1;
+        }
+        if (a.firstName > b.firstName) {
+          return 1;
+        }
+        return 0;
+      });
+      
+      console.log(users, "isThisTheSortedData");
       setUsersData(users);
       if (users.length >= 1) {
         setDataFound(true);
