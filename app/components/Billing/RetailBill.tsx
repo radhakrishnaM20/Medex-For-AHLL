@@ -2027,7 +2027,7 @@ const RetailBill = () => {
       }
       filters["location_id"] = loggedInUser?.decodedTokenInfo?.facility?.facilityId
       let scm_item_ids: any = []
-      items?.sku?.consumptionItems.map((scm: any) => {
+      items?.sku?.consumptionItems?.map((scm: any) => {
         scm_item_ids.push(scm.item_variant_id)
       })
       if (scm_item_ids.length > 0) filters["item_variant_id"] = scm_item_ids.toString()
