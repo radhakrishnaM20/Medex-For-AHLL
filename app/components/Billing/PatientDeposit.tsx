@@ -215,11 +215,14 @@ const PatientDeposit = ({ medexUser }: any) => {
     patientDepositHandler();
 
   }, [medexUser, open]);
-
+console.log("medexUser-deactivate",medexUser?.deactivatedInfo)
   return (
     <>
+    
       <div>
-        <div className=" flex">
+        {
+          medexUser?.deactivatedInfo ? null :
+          <div className=" flex">
           {patientDepositData?.data?.singlePatientDepositData !== null ? (
             <div className="flex w-full justify-between">
 
@@ -240,7 +243,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                     </div>
                   </div>
                 </section>
-
+                      
                 <div className="flex">
                   <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-[25rem] flex">
                     <div className="grid grid-cols-1 ">
@@ -285,6 +288,8 @@ const PatientDeposit = ({ medexUser }: any) => {
             </div>
           )}
         </div>
+        }
+      
 
 
 

@@ -13,7 +13,10 @@ import { Provider } from 'react-redux'
 import configService from "../config";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+//@ts-ignore
 import Bold from "@ckeditor/ckeditor5-basic-styles/src/bold";
+//@ts-ignore
+
 import Essentials from "@ckeditor/ckeditor5-essentials/src/essentials";
 
 
@@ -34,8 +37,8 @@ axios.interceptors.request.use(function (request) {
   const headers = JSON.parse(JSON.stringify(request.headers));
   const token = localStorage.getItem('exchangeToken');
   // unable to update authorization header in request. Hence using below solution
-  if(!('Authorization' in headers)){
-    request.headers = {...request.headers, Authorization: `Bearer ${token}`}
+  if (!('Authorization' in headers)) {
+    request.headers = { ...request.headers, Authorization: `Bearer ${token}` }
   }
   return request;
 }, function (error) {
