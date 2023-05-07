@@ -131,14 +131,16 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
 
   const HeaderFun = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS
+      PREFERENCE_TYPES.PRINT_LOGOS,
+      authToken
     );
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
   };
 
   const FooterFun = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS
+      PREFERENCE_TYPES.PRINT_LOGOS,
+      authToken
     );
     setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
@@ -407,15 +409,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     <>
       <div id="data">
         <div className="p-4 bg-white print:-p-[0.25rem]">
-          <div className="flex inset-x-0 top-0 justify-between print:-pt-[0.375rem]">
+          <div className="flex justify-between print:-pt-[0.375rem]">
             <img
-             // className="h-20 print:h-[4rem]"
               src={headerPref}
             />
-            {/* <img
-              className="w-64 h-20 print:h-[4rem] print:w-[12rem]"
-              src={headerPref?.preferenceInfo?.rightHeaderLogo}
-            /> */}
           </div>
           <div className="border border-gray-900"></div>
           <div className="flex flex-col">
@@ -1384,14 +1381,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
               </div>
             ) : null}
           </div>
-          <div className=" border-t-2 border-gray-800 mt-2 inset-x-0 bottom-0 break-inside-avoid">
+          <div className=" border-t-2 border-gray-800 mt-2 break-inside-avoid">
             <div className="font-semibold lg:text-xs print:text-[.5rem] text-gray-900 font-serif lg:text-xs print:text-[.5rem]">
               {" "}
             </div>
-            {/* <Markup
-              className="px-2 lg:text-[9px] print:text-[6px] "
-              content={footerContentPref?.preferenceInfo?.footer}
-            /> */}
             <img src={footerContentPref}/>
           </div>
         </div>
