@@ -159,7 +159,18 @@ export const SampleTransfer = () => {
   };
 
   const clearFilter = () => {
+
     setSingleSample([]);
+    setCurrentPage(1);
+    setDateFilters(
+      {
+        from: DEFAULT_DATE_RANGE[0].unix(),
+        to: DEFAULT_DATE_RANGE[1].unix(),
+      }
+    )
+    setSelectedDateRanges(
+      DEFAULT_DATE_RANGE
+    );
   };
 
   const deleteItems = (e: any) => {
@@ -279,14 +290,16 @@ export const SampleTransfer = () => {
             }}
           />
         </div>
-        <div>
-          <button
-            onClick={clearFilter}
-            className="mt-5 bg-transparent hover:bg-primary-500 text-primary-700 font-normal hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded "
-          >
-            Clear
-          </button>
-        </div>
+        <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
+              {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
+              <button
+                onClick={clearFilter}
+                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+              >
+                Reset Filters
+              </button>
+
+            </div>
         {/* <div>
             <PaginationAndFilter
                 getOrders={singleSample}

@@ -51,13 +51,10 @@ const PrintPackage = () => {
   }
 
   const HeadersData = async () => {
-    if (preferencesList?.length > 0) {
-      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
-      console.log(scopesFromPreference?.[0]?.preferenceInfo, " buttonss");
-      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.headerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
-      setHeadePref(objSort);
-      console.log(objSort, `getScopes ? `)
-    }
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.PRINT_LOGOS
+    );
+    setHeadePref(getScopes?.preferenceInfo?.headerLogo);
   };
 
   const PrintFun = () => {
@@ -74,7 +71,7 @@ const PrintPackage = () => {
     const myTimeout = setTimeout(PrintFun, 1500);
 
    
-  }, [preferencesList]);
+  }, []);
 
   const getAgeFromEpoch = (dob: any) => {
     let monthAge: any;

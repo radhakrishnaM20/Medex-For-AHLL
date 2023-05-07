@@ -9,6 +9,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { Markup } from "interweave";
 import Barcode from "react-barcode";
 import { MedexOrderType } from "../../models/MedexOrder";
+import iamService from "../../services/iam.service";
 
 const AllCashPdf = ({download, setDownload, open}: any) => {
   const loggedInUser: any = useAppSelector(
@@ -75,26 +76,19 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
   }
 
   const HeaderFun = async () => {
-    if (preferencesList?.length > 0) {
-      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
-      console.log(scopesFromPreference, "scopesFromPreference")
-      console.log(scopesFromPreference?.[0]?.preferenceInfo, " buttonss");
-      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.headerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
-      setHeadePref(objSort);
-      console.log(objSort, `getScopes ? `)
-    }
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.PRINT_LOGOS
+    );
+    setHeadePref(getScopes?.preferenceInfo?.headerLogo);
   };
 
   const FooterFun = async () => {
-    if (preferencesList?.length > 0) {
-      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
-      console.log(scopesFromPreference, "scopesFromPreference")
-      console.log(scopesFromPreference?.[0]?.preferenceInfo?.footerLogo, " buttonss");
-      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.footerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
-      setFooterContentPref(objSort);
-      console.log(objSort, `getScopes ? `)
-    }
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.PRINT_LOGOS
+    );
+    setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
+
 
   const PrintFun = () => {
     if(router.query.authToken){
@@ -117,7 +111,7 @@ const AllCashPdf = ({download, setDownload, open}: any) => {
     const myTimeout = setTimeout(PrintFun, 1500);
 
     
-  }, [open, preferencesList]);
+  }, [open]);
   var a = [
     "",
     "One ",
