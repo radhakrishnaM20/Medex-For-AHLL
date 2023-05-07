@@ -764,14 +764,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 : item?.taxAmount
                             ) + ".00" || "0.00"}
                       </td>
-                      {console.log(item?.taxGroup?.taxes[
-                        item?.taxGroup?.taxes.length -
-                          item?.taxGroup?.taxes.length
-                      ].taxPercentage, "thisItem")}
-                      {item?.taxGroup?.taxes[
-                        item?.taxGroup?.taxes.length -
-                          item?.taxGroup?.taxes.length
-                      ].taxPercentage ?  item?.taxGroup?.taxes[
+                      
+                      {item?.taxGroup?.taxes?.[
+                        item?.taxGroup?.taxes?.length -
+                          item?.taxGroup?.taxes?.length
+                      ]?.taxPercentage ?  item?.taxGroup?.taxes[
                         item?.taxGroup?.taxes.length -
                           item?.taxGroup?.taxes.length
                       ].taxPercentage ? (
@@ -791,10 +788,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                       ) : <td className="pl-1 text-right lg:text-xs print:text-[.65rem] font-serif">
                       {"0.00"}
                     </td>}
-                      {item?.taxGroup?.taxes[
-                        item?.taxGroup?.taxes.length -
-                          item?.taxGroup?.taxes.length
-                      ].taxPercentage ? item?.taxGroup?.taxes[
+                      {item?.taxGroup?.taxes?.[
+                        item?.taxGroup?.taxes?.length -
+                          item?.taxGroup?.taxes?.length
+                      ]?.taxPercentage ? item?.taxGroup?.taxes[
                         item?.taxGroup?.taxes.length -
                           item?.taxGroup?.taxes.length
                       ].taxPercentage ? (
@@ -808,11 +805,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                       ): <td className="pl-1 text-right lg:text-xs print:text-[.65rem] font-serif">
                       {"0.00"}
                     </td>}
-                      {item?.taxGroup?.taxes[
-                        item?.taxGroup?.taxes.length <= 2
-                          ? item?.taxGroup?.taxes.length - 1
-                          : item?.taxGroup?.taxes.length - 2
-                      ].taxPercentage? item?.taxGroup?.taxes[
+                      {item?.taxGroup?.taxes?.[
+                        item?.taxGroup?.taxes?.length <= 2
+                          ? item?.taxGroup?.taxes?.length - 1
+                          : item?.taxGroup?.taxes?.length - 2
+                      ]?.taxPercentage? item?.taxGroup?.taxes[
                         item?.taxGroup?.taxes.length <= 2
                           ? item?.taxGroup?.taxes.length - 1
                           : item?.taxGroup?.taxes.length - 2
@@ -836,11 +833,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                       ): <td className="pl-1 text-right lg:text-xs print:text-[.65rem] font-serif">
                       {"0.00"}
                     </td>}
-                      {item?.taxGroup?.taxes[
-                        item?.taxGroup?.taxes.length <= 2
-                          ? item?.taxGroup?.taxes.length - 1
-                          : item?.taxGroup?.taxes.length - 2
-                      ].taxPercentage ? item?.taxGroup?.taxes[
+                      {item?.taxGroup?.taxes?.[
+                        item?.taxGroup?.taxes?.length <= 2
+                          ? item?.taxGroup?.taxes?.length - 1
+                          : item?.taxGroup?.taxes?.length - 2
+                      ]?.taxPercentage ? item?.taxGroup?.taxes[
                         item?.taxGroup?.taxes.length <= 2
                           ? item?.taxGroup?.taxes.length - 1
                           : item?.taxGroup?.taxes.length - 2
