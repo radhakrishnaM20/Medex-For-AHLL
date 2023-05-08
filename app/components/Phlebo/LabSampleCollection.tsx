@@ -202,7 +202,7 @@ function LabSampleCollection() {
     let tests ;
 
     if (currentPostInPage) {
-      tests = currentPostInPage.filter((items: any) => items?.status === "sample collected");
+      tests = currentPostInPage.filter((items: any) =>( items?.status === "sample collected" || items?.status === "sample transferred"));
       // tests.push(items);
       // tests.map((items: any) => (items.checked = true));
       console.log(tests, "testsamples print button");
@@ -602,7 +602,7 @@ function LabSampleCollection() {
         </ConsentFormModel>
 
         <div className="bg-surface">
-          <div className="border-b border-gray-200 px-4 py-4">
+          <div className="border-b border-gray-200 px-4 py-4  ">
             <div className="grid grid-cols-1 gap-x-8 gap-y-8 place-items-center sm:grid-cols-3">
               <div className="sm:col-span-1">
                 <h1 className="text-lg  p-2  font-semibold text-gray-900">
@@ -698,7 +698,8 @@ function LabSampleCollection() {
           /> */}
         </div>
         {loading && <Loader />}
-        <div className="flex flex-col  max-h-[51.3rem]  overflow-y-auto">
+        {/* <div className="flex flex-col  max-h-[51.3rem]  overflow-y-auto"> */}
+          <div className="flex flex-col  overflow-y-scroll lg:h-[32rem]">
           <div>
             <div
               className="-my-2 overflow-x-auto"
