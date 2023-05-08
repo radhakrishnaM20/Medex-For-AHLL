@@ -154,7 +154,7 @@ const PatientDeath = () => {
     let getScopes: any = [];
 
     getScopes = useAppSelector(
-      (state: any) => state?.preferences
+        (state: any) => state?.preferences
     );
 
     const getPreferencesByDeathReason = async () => {
@@ -163,14 +163,14 @@ const PatientDeath = () => {
             const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.DEATH_REASON);
             console.log(scopesFromPreference, " preferenceTypes");
             setDeathReasons(scopesFromPreference?.[0]?.preferenceInfo?.reasons)
-          }
+        }
 
 
-    //     const preferenceTypes = await iamService.getPreferenceByPreferenceType(
-    //         PREFERENCE_TYPES.DEATH_REASON
-    //     );
-    //     console.log(preferenceTypes?.preferenceInfo?.reasons, "preferenceTypes");
-    //     setDeathReasons(preferenceTypes?.preferenceInfo?.reasons);
+        //     const preferenceTypes = await iamService.getPreferenceByPreferenceType(
+        //         PREFERENCE_TYPES.DEATH_REASON
+        //     );
+        //     console.log(preferenceTypes?.preferenceInfo?.reasons, "preferenceTypes");
+        //     setDeathReasons(preferenceTypes?.preferenceInfo?.reasons);
     }
 
     const getUserDetailsByMedexID = async (medexId: any) => {
@@ -200,7 +200,7 @@ const PatientDeath = () => {
         getUserDetailsByMedexID(router?.query?.medexUid);
         getHours();
         getMinutes();
-    }, [ getScopes?.length])
+    }, [getScopes?.length])
 
     function cancelEvent() {
         router.push(`/customer/${patientDeath?.medexUID}`);
@@ -347,7 +347,7 @@ const PatientDeath = () => {
                                                 <div>
                                                     <DatePicker className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                                         selected={deathDateValue}
-                                                        onChange={(e) => {handleChange(e)}}
+                                                        onChange={(e) => { handleChange(e) }}
                                                         showTimeSelect
                                                         timeFormat="HH:mm"
                                                         timeIntervals={15}
@@ -357,7 +357,7 @@ const PatientDeath = () => {
                                                     />
                                                     {/* <Datetime value={deathDateValue} onOpen={() => console.log('calender Open')} onChange={(e) => { dateHandler(e) }} />
                                                     <svg onClick={() => setDisplayDateTimePicker(true)} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+                                                        <path stroke-linecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
                                                     </svg> */}
                                                 </div>
                                                 // <input type="datetime-local" id="meeting-time"

@@ -551,12 +551,21 @@ function RateCardApprovalDashboard() {
 
   //============================filtering order by status============================
 
-  const filterOrderByStatus = (e: any) => {
+  const filterOrderByStatus = async (e: any) => {
     console.log(e.target.value, "Selected Value")
     console.log(orderDataByFilter, "Selected Value FilterData")
     setOrderStatus(e.target.value);
+    const params: any = {
+      "mailId": loggedInUser?.decodedTokenInfo?.email,
+      status: e.target.value,
+    }
+    console.log(params, "FilterParams")
+    await rateCardApprovalService?.getApprovlRateCardsList(params).then((orderData: any) => {
+      setDisplayOrderDetails(orderData?.data?.approvalList);
+      console.log(orderData?.data?.approvalList, "orderDataFilter");
 
-    let tempOrdersArray: any = [];
+    })
+    // let tempOrdersArray: any = [];
 
     // if (patientName.length) {
     //   tempOrdersArray = orderDataByFilter;
@@ -564,19 +573,19 @@ function RateCardApprovalDashboard() {
     //   tempOrdersArray = storeAllData;
     // }
 
-    if (e.target.value !== "none") {
-      let tempData = tempOrdersArray.filter(
-        (orders: any) => orders?.status === e.target.value
-      );
-      console.log(tempData, "status data from temp data");
-      // setOrderDataByFilter(tempData);
-      setDisplayOrderDetails(tempData);
-      setAllDataFromStatus(tempData);
-    }
+    // if (e.target.value !== "none") {
+    //   let tempData = tempOrdersArray.filter(
+    //     (orders: any) => orders?.status === e.target.value
+    //   );
+    //   console.log(tempData, "status data from temp data");
+    //   // setOrderDataByFilter(tempData);
+    //   setDisplayOrderDetails(tempData);
+    //   setAllDataFromStatus(tempData);
+    // }
     paginate(1);
   };
 
-  console.log(allDataFromStatus, orderDataByFilter, "allDataFromStatus");
+  console.log(displayOrderDetails, "allDataFromStatus");
 
   //================================filtering order by name/number/email ===============================
   const filterOrderByName = (e: any) => {
@@ -702,9 +711,9 @@ function RateCardApprovalDashboard() {
   return (
     <>
       <div className="w-full h-screen">
-        {/* <div className="p-4 pt-8 bg-surface pb-4">
+        <div className="p-4 pt-8 bg-surface pb-4">
           <div className="flex">
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
               <label className="block text-gray-700 text-sm font-bold mb-2">
                 Filter By Date
               </label>
@@ -752,7 +761,7 @@ function RateCardApprovalDashboard() {
                   );
                 }}
               />
-            </div>
+            </div> */}
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
               <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
@@ -780,7 +789,7 @@ function RateCardApprovalDashboard() {
               </button>
             </div>
           </div>
-        </div> */}
+        </div>
 
         <div className="mt-3 relative">
           {displayOrderDetails?.length >= 10 ? (
@@ -843,45 +852,35 @@ function RateCardApprovalDashboard() {
                   <tbody className="divide-y divide-gray-200 bg-white">
                     {currentPostInPage?.length && currentPostInPage ? currentPostInPage.map((context: any, idx: number) => (
                       <tr key={idx}>
-                        {console.log(currentPostInPage, "currentPostInPagecurrentPostInPage")}
+                        {console.log(context, "currentPostInPagecurrentPostInPage")}
                         <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                           {idx + 1}
                         </td>
                         <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{context?.rateCardName}</td>
                         <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{moment.unix(context?.effectiveFrom).format("DD-MM-YYYY")}</td>
                         <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{moment.unix(context?.effectiveTo).format("DD-MM-YYYY")}</td>
-                        <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                          <div className="flex">
-                            <button className="text-md mr-4 rounded-full bg-sky-500 hover:bg-sky-700  px-6 py-2 text-white h" onClick={() => approvalHandler(context)}>Approve</button>
-                            <button className="text-md mr-4 rounded-full bg-red-500 hover:bg-red-700  px-6 py-2 text-white h " onClick={() => rjectHandler(context)}>Reject</button>
-                            <button className="  mr-4 text-md text-sky-500 flex items-center " onClick={() => exportModifiedRatecardSkus(context, idx)}>
-                              <span>GenerateCSV </span>
-                            </button>
-                            {idx === selectedIdx && loading ?
-                              <div style={{ width: "24px", height: '24px', marginTop: "-16px" }}>
-                                <Loader open={loading} />
-                              </div>
-                              : <div style={{ width: "24px" }} />}
-                          </div>
-                        </td>
-                        {/* <td className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                          {idx === selectedIdx && loading ?
-                            <span>
-                              <Loader open={loading} />
-                            </span>
-                            : " "}
-                        </td> */}
-                        {/* {idx === selectedIdx ? <td>
-                          {loading ?
-                            <span>
-                              <Loader open={loading} />
-                            </span> : null
-                          }
-                        </td> : ""} */}
+                        {context?.isActive || context?.isDeleted ?
+                          <td>Action taken</td>
+                          :
+                          <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                            <div className="flex">
+                              <button className="text-md mr-4 rounded-full bg-sky-500 hover:bg-sky-700  px-6 py-2 text-white h" onClick={() => approvalHandler(context)}>Approve</button>
+                              <button className="text-md mr-4 rounded-full bg-red-500 hover:bg-red-700  px-6 py-2 text-white h " onClick={() => rjectHandler(context)}>Reject</button>
+                              <button className="  mr-4 text-md text-sky-500 flex items-center " onClick={() => exportModifiedRatecardSkus(context, idx)}>
+                                <span>GenerateCSV </span>
+                              </button>
+                              {idx === selectedIdx && loading ?
+                                <div style={{ width: "24px", height: '24px', marginTop: "-16px" }}>
+                                  <Loader open={loading} />
+                                </div>
+                                : <div style={{ width: "24px" }} />}
+                            </div>
+                          </td>
+                        }
                       </tr>
                     )) : <>
-                      <div className=' flex justify-content-center'>
-                        <p className='text-center'>No Data Found</p>
+                      <div className=' flex justify-center p-5'>
+                        <p className='text-center'>No Approval RateCards Found</p>
                       </div>
                     </>}
                   </tbody>

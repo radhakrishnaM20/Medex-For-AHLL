@@ -103,9 +103,8 @@ const RetailPrintPackage = () => {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${monthAge == -1 ? 11 : monthAge
+        }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
   };
@@ -144,7 +143,7 @@ const RetailPrintPackage = () => {
           >
             <path
               stroke-linecap="round"
-              stroke-linejoin="round"
+              strokeLinejoin="round"
               d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"
             />
           </svg>
@@ -231,8 +230,8 @@ const RetailPrintPackage = () => {
                               dateNew(ordersData?.customerInfo?.dobInEpoch)
                             )
                               ? getAgeFromEpoch(
-                                  dateNew(ordersData?.customerInfo?.dobInEpoch)
-                                )
+                                dateNew(ordersData?.customerInfo?.dobInEpoch)
+                              )
                               : "--"}
                           </span>
                         </div>
@@ -292,8 +291,8 @@ const RetailPrintPackage = () => {
                     <div className="lg:text-xs print:text-[.5rem] font-serif">
                       {ordersData?.openInfo?.openedAt
                         ? moment
-                            .unix(ordersData?.openInfo?.openedAt)
-                            .format(" MMM Do, YYYY, h:mm A")
+                          .unix(ordersData?.openInfo?.openedAt)
+                          .format(" MMM Do, YYYY, h:mm A")
                         : "--"}
                     </div>
                   </div>
@@ -425,24 +424,24 @@ const RetailPrintPackage = () => {
                     {ordersData?.lineItems?.map((item: any, index: number) =>
                       item?.itemId === localStorage?.retailPackageItemId
                         ? item?.inclusions?.map((contest: any, idx: any) => (
-                            <tr key={idx}>
-                              <td className="pt-3 lg:text-xs print:text-[.5rem] font-serif text-center">
-                                {idx + 1}
-                              </td>
-                              {console.log(item, "thisistheitem")}
-                              <td className="pt-3 lg:text-xs print:text-[.5rem] font-serif text-center">
-                                {contest?.itemName ? contest?.itemName : "--"}
-                              </td>
-                              <td className="pt-3 lg:text-xs print:text-[.5rem] font-serif text-center">
-                                {contest?.departmentInfo?.departmentName
-                                  ? contest?.departmentInfo?.departmentName
-                                  : "--"}
-                              </td>
-                              <td className="pt-3 lg:text-xs print:text-[.5rem] font-serif text-center">
-                                <input type="checkbox" />
-                              </td>
-                            </tr>
-                          ))
+                          <tr key={idx}>
+                            <td className="pt-3 lg:text-xs print:text-[.5rem] font-serif text-center">
+                              {idx + 1}
+                            </td>
+                            {console.log(item, "thisistheitem")}
+                            <td className="pt-3 lg:text-xs print:text-[.5rem] font-serif text-center">
+                              {contest?.itemName ? contest?.itemName : "--"}
+                            </td>
+                            <td className="pt-3 lg:text-xs print:text-[.5rem] font-serif text-center">
+                              {contest?.departmentInfo?.departmentName
+                                ? contest?.departmentInfo?.departmentName
+                                : "--"}
+                            </td>
+                            <td className="pt-3 lg:text-xs print:text-[.5rem] font-serif text-center">
+                              <input type="checkbox" />
+                            </td>
+                          </tr>
+                        ))
                         : null
                     )}
                   </tbody>

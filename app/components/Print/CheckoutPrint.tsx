@@ -10,7 +10,7 @@ import moment from "moment";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import iamService from "../../services/iam.service";
 
-const CheckoutPrint = ({}: any) => {
+const CheckoutPrint = ({ }: any) => {
   const router = useRouter();
   const { authToken }: any = useRouter().query;
 
@@ -78,16 +78,16 @@ const CheckoutPrint = ({}: any) => {
 
 
   const PrintFun = () => {
-      window.print();
+    window.print();
   }
-  
+
   console.log(printAfterData, "printAfterData")
 
   useEffect(() => {
     data();
     HeaderFun();
     FooterFun();
-    
+
     const myTimeout = setTimeout(PrintFun, 1500);
 
   }, []);
@@ -153,8 +153,8 @@ const CheckoutPrint = ({}: any) => {
     str +=
       n[5] != 0
         ? (str != "" ? "and " : "") +
-          (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "only "
+        (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
+        "only "
         : "only";
     return str;
   }
@@ -193,9 +193,8 @@ const CheckoutPrint = ({}: any) => {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
-        monthAge == -1 ? 11 : monthAge 
-      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${monthAge == -1 ? 11 : monthAge
+        }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
   };
@@ -219,32 +218,32 @@ const CheckoutPrint = ({}: any) => {
 
   console.log(moment.unix(paymentsInTenMins), "paymetns date");
 
-  function isFloat(n : any){
+  function isFloat(n: any) {
     return Number(n) === n && n % 1 !== 0;
-}
+  }
 
 
   return (
     <>
-      <div 
-      className="lg:p-4 print:-p-4 bg-white print:-translate-y-8">
+      <div
+        className="lg:p-4 print:-p-4 bg-white print:-translate-y-8">
         <div>
           <button onClick={() => routeBack()}>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-            className="w-6 h-6"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"
-            />
-          </svg>
-        </button>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              className="w-6 h-6"
+            >
+              <path
+                stroke-linecap="round"
+                strokeLinejoin="round"
+                d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"
+              />
+            </svg>
+          </button>
         </div>
         <div className="flex justify-between">
           {/* <img
@@ -271,7 +270,7 @@ const CheckoutPrint = ({}: any) => {
           </div>
         </div>
         <div className="">
-          <div className="pt-8 flex justify-between"> 
+          <div className="pt-8 flex justify-between">
             <>
               <div className="flex gap-2">
                 <div className="">
@@ -291,7 +290,7 @@ const CheckoutPrint = ({}: any) => {
                     Rate Plan
                   </div>
                   {paymentsData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
                     <div className="font-serif font-semibold lg:lg:text-xs print:text-[.65rem]">
                       Sponsor
                     </div>
@@ -306,7 +305,7 @@ const CheckoutPrint = ({}: any) => {
                   <div className="font-serif lg:lg:text-xs print:text-[.65rem]">:</div>
                   <div className="font-serif lg:lg:text-xs print:text-[.65rem]">:</div>
                   {paymentsData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
                     <div>:</div>
                   ) : null}
                 </div>
@@ -347,7 +346,7 @@ const CheckoutPrint = ({}: any) => {
                       : "--"}
                   </div>
                   {paymentsData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
                     <div className="lg:lg:text-xs print:text-[.65rem] font-serif">
                       {paymentsData?.employerInfo?.employerName
                         ? paymentsData?.employerInfo?.employerName
@@ -373,10 +372,10 @@ const CheckoutPrint = ({}: any) => {
                   <div className="font-semibold lg:lg:text-xs print:text-[.65rem] font-serif">
                     Visit ID
                   </div>
-                 
+
                   <div className="font-semibold lg:lg:text-xs print:text-[.65rem] font-serif">Center</div>
                   {paymentsData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
                     <div className="font-semibold lg:lg:text-xs print:text-[.65rem] font-serif">
                       Emp No/Auth Code
                     </div>
@@ -389,7 +388,7 @@ const CheckoutPrint = ({}: any) => {
                   <div className="font-serif lg:lg:text-xs print:text-[.65rem]">:</div>
                   <div className="font-serif lg:lg:text-xs print:text-[.65rem]">:</div>
                   {paymentsData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
                     <div>:</div>
                   ) : null}
                 </div>
@@ -415,14 +414,14 @@ const CheckoutPrint = ({}: any) => {
                       ? paymentsData?.orderDisplayId
                       : "--"}
                   </div>
-                  
+
                   <div className="lg:lg:text-xs print:text-[.65rem] font-serif">
                     {paymentsData?.facilityInfo?.facilityName
                       ? paymentsData?.facilityInfo?.facilityName
                       : "--"}
                   </div>
                   {paymentsData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
                     <div className="lg:lg:text-xs print:text-[.65rem] font-serif">
                       {" "}
                       {paymentsData?.employerInfo?.employeeId
@@ -433,7 +432,7 @@ const CheckoutPrint = ({}: any) => {
                 </div>
               </div>
             </>
-            </div>
+          </div>
           <div className="flex justify-between lg:mt-8 print:mt-[1rem]">
             <table className="table-auto">
               <thead className="flex border-t-2 border-b-2 border-gray-800">
@@ -449,7 +448,7 @@ const CheckoutPrint = ({}: any) => {
                 </tr>
                 <tr>
                   <div className="font-serif  font-bold lg:lg:text-xs print:text-[.65rem]  lg:ml-3 print:ml-1 lg:pr-20 print:pr-10 ">
-                     Mode
+                    Mode
                   </div>
                 </tr>
                 <tr>
@@ -471,7 +470,7 @@ const CheckoutPrint = ({}: any) => {
                         <td className=" justify-end text-right font-serif lg:w-24 print:w-[4rem] lg:lg:text-xs print:text-[.65rem]">
                           {isFloat(item?.paymentAmount / 100)
                             ? (item?.paymentAmount / 100)
-                            :(item?.paymentAmount / 100) + ".00" ||  "0.00"}
+                            : (item?.paymentAmount / 100) + ".00" || "0.00"}
                         </td>
                         {console.log(
                           moment.unix(paymentsInTenMins).format("mm "),
@@ -501,7 +500,7 @@ const CheckoutPrint = ({}: any) => {
                 </div>
                 <div className="lg:lg:text-xs print:text-[.65rem] text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
                   Total After Discount
-                  </div>
+                </div>
                 <div className="lg:lg:text-xs print:text-[.65rem] text-left  font-serif font-bold  text-gray-800 font-serif">
                   Amount Paid
                 </div>
@@ -528,15 +527,15 @@ const CheckoutPrint = ({}: any) => {
                   {isFloat(paymentsData?.totalAmount) ? (paymentsData?.totalAmount) : (paymentsData?.totalAmount) + ".00" || "0.00"}
                 </div>
                 <div className="lg:lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
-                    {isFloat(paymentsData?.totalAfterDiscount) ? (paymentsData?.totalAfterDiscount) : (paymentsData?.totalAfterDiscount) + ".00" || "0.00"}
-                  </div>
+                  {isFloat(paymentsData?.totalAfterDiscount) ? (paymentsData?.totalAfterDiscount) : (paymentsData?.totalAfterDiscount) + ".00" || "0.00"}
+                </div>
                 <div className="lg:lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
-                  {isFloat(localTotalPaidAmount) ? (localTotalPaidAmount) : (localTotalPaidAmount)+ ".00" || "0.00"}
+                  {isFloat(localTotalPaidAmount) ? (localTotalPaidAmount) : (localTotalPaidAmount) + ".00" || "0.00"}
                 </div>
                 <div className="lg:lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                   {isFloat(paymentsData?.totalAfterDiscount - localTotalPaidAmount)
                     ? (paymentsData?.totalAfterDiscount - localTotalPaidAmount)
-                    : (paymentsData?.totalAfterDiscount - localTotalPaidAmount) + ".00" ||  "0.00"}
+                    : (paymentsData?.totalAfterDiscount - localTotalPaidAmount) + ".00" || "0.00"}
                 </div>
               </div>
             </div>
@@ -545,7 +544,7 @@ const CheckoutPrint = ({}: any) => {
           <div className="flex justify-between mt-4">
             <div className="print:w-[16rem]">
               <span className="font-bold text-gray-800 font-serif lg:lg:text-xs print:text-[.65rem]">
-              Received With Thanks:
+                Received With Thanks:
               </span>
               <span className="pl-2 lg:lg:text-xs print:text-[.65rem] font-serif">
                 {inWords(Math.round(localTotalPaidAmount))}
@@ -572,7 +571,7 @@ const CheckoutPrint = ({}: any) => {
               className="lg:text-[9px] print:text-[6px]"
               content={footerContentPref}
             /> */}
-            <img src={footerContentPref}/>
+            <img src={footerContentPref} />
           </div>
         </div>
       </div>
