@@ -27,7 +27,7 @@ export class MedexOrderStatus {
   static DISCOUNT_PENDING = "Discount_In_Progress";
   static DEPOSITED = "deposited";
   static CONVERTED = "converted";
-  static CANCELLED_WITH_VALUE_TRANSFER="Cancelled_With_ValueTransfer"
+  static CANCELLED_WITH_VALUE_TRANSFER = "Cancelled_With_ValueTransfer"
 }
 export class MedexDiagnosisStatus {
   static PATIENT_ARRIVED = "Patient Arrived";
@@ -40,9 +40,6 @@ export class MedexDiagnosisStatus {
   static COMPLETED = "Completed";
   static IN_PROGRESS = "in_progress";
   static CANCELLED = "cancelled";
-
-
-
 }
 
 export class ApprovalType {
@@ -50,10 +47,11 @@ export class ApprovalType {
   static EMI_APPROVAL = 'emi_approval';
   static DISCOUNT_APPROVAL = 'discount_approval';
   static DEPOSIT_APPROVAL = 'deposit_approval';
-  static CUSTOM_APPROVAL = 'custom_approval'
-  static DISCRETIONARY_DISCOUNT = 'dicretionary_10_approval'
-  static VALUE_TRANSFER = 'value_transfer'
-  static POSTBILL_DISCOUNT = 'postBill_approval'
+  static CUSTOM_APPROVAL = 'custom_approval';
+  static DISCRETIONARY_DISCOUNT = 'discretionary_10_approval';
+  static VALUE_TRANSFER = 'value_transfer';
+  static POSTBILL_DISCOUNT = 'postBill_approval';
+  static RATECARD_APPROVAL = 'ratecard_approval';
 }
 
 export class ApprovalStatus {

@@ -1,5 +1,4 @@
 /* eslint-disable @next/next/no-img-element */
-//@ts-nocheck
 import React from "react";
 import Router from "next/router";
 import { useEffect, useState } from "react";
@@ -13,7 +12,10 @@ import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import Fuse from "fuse.js";
 import { dateNew } from "../Billing/ReUsableFunctions";
+import { toast } from "react-toastify";
 import {
+  ApprovalStatus,
+  ApprovalType,
   MedexOrderStatus,
   medexOrderStatusDisplayName,
   MedexOrderType,
@@ -26,13 +28,41 @@ import { DatePicker, Button } from "antd";
 import TrackApprovalsSlider from "../Billing/TrackApprovalsSlider";
 import ratecardService from "../../services/ratecards.service";
 import rateCardApprovalService from "../../services/rateCardApprovals.service";
+import masterApprovalService from "../../services/master-approvals.service";
 import AlertMesseages from "../Billing/AlertMesseages";
-import { CSVLink } from 'react-csv';
+import ApprovalDialogueBox from "../Billing/ApprovalDialoguebox";
+// import { CSVLink } from 'react-csv';
 const { RangePicker } = DatePicker;
 
 const moment = require("moment");
 
 let totalOrderscount = 0;
+
+export const exportRenameColumnsMap = {
+  "isDeleted": "active"
+}
+
+export const ExportRateCardTemplateFields = [
+  // "clientId",
+  // "rateCardId",
+  // "rateCardName",
+  // "effectiveFrom",
+  // "effectiveTo",
+  // "facilityId",
+  // "facilityName",
+
+  "skuId",
+  "skuName",
+  "skuCode",
+  "skuType",
+  // "skuQuantity",
+  "skuEffectiveFrom",
+  "skuEffectiveTo",
+  "skuPrice",
+  "discountPercent",
+  "isDeleted"
+]
+
 function RateCardApprovalDashboard() {
 
   const router = useRouter();
@@ -64,6 +94,12 @@ function RateCardApprovalDashboard() {
   const [disableNext, setDisableNext] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
+  
+  const [selectedIdx, setSelectedIdx] = useState();
+  
+  const [approvalPayload, setApprovalPayload] = useState<any>();
+  
+  
   const [displayOrderDetails, setDisplayOrderDetails] = useState<any>();
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
@@ -78,7 +114,7 @@ function RateCardApprovalDashboard() {
     headers: "",
     data: ""
   }]);
-  let testCSV: ay = [];
+  let testCSV: any = [];
   var itemsFormatted: any = [];
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [open, setOpen] = useState<boolean>(false)
@@ -109,6 +145,59 @@ function RateCardApprovalDashboard() {
     (state: any) => state.loggedInUserInfo
   );
 
+  const [approvalList, setApprovalList] = useState<any>([]);
+  const [approvalStatus, setApprovalStatus] = useState<string>('Pending');
+
+  useEffect(() => {
+    (async()=>{
+      await getApprovalList()
+      // if (
+      //   dateFilters && loggedInUser?.decodedTokenInfo?.email
+      // ) {
+      //   getData(dateFilters?.from, dateFilters?.to);
+      // }
+    })()
+  }, [
+    loggedInUser?.decodedTokenInfo?.email,
+    dateFilters,
+    approvalStatus
+  ]);
+
+
+  const getApprovalList = async() => {
+    const queryParams: any = {
+      approvalType: ApprovalType.RATECARD_APPROVAL
+    };
+    if(approvalStatus) {
+      queryParams.status = approvalStatus;
+    }
+    if(dateFilters.from && dateFilters.to) {
+      queryParams.from = dateFilters.from;
+      queryParams.to = dateFilters.to;
+    }
+    try{
+      const approvalListResponse = await masterApprovalService.getApprovalList(queryParams);
+      const approvalList = approvalListResponse?.data?.approvalList || [];
+      setApprovalList(approvalList);
+      console.log('approvalList',approvalList)
+    }catch(err) {
+      const message = 'Error while getting approval list';
+      console.log(message)
+      toast.error(message);
+    }
+  }
+
+  const applyFilters = async () => {
+    const queryParams: any = {
+      approvalType: ApprovalType.RATECARD_APPROVAL
+    };
+    if(approvalStatus) {
+      queryParams.status = approvalStatus;
+    }
+    await getApprovalList()
+    // paginate(1);
+  };
+
   //==================================converting ist to yyyy-mm-dd===========================
 
   const getData = async (fromDateFilter: any, toDateFilter: any) => {
@@ -128,14 +217,10 @@ function RateCardApprovalDashboard() {
       toUnix = passingToDate + 86399;
     }
     const filters = {
-      "email": loggedInUser?.decodedTokenInfo?.email,
-      // "mailId": "hemichand.y@hng.co.in",
+      "mailId": loggedInUser?.decodedTokenInfo?.email,
       "status": "Pending",
-      // "from": dateFilters?.from,
-      // "to": dateFilters?.to,
     }
     console.log(filters, ' order data for rate cards')
-
     const orderData = await rateCardApprovalService.getApprovlRateCardsList(filters);
     console.log(orderData, "orderDataResponse")
     setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
@@ -168,6 +253,7 @@ function RateCardApprovalDashboard() {
       let result = usingFuse
         .search(`^${patientName}`)
         .map((search) => search.item);
+      //@ts-ignore
       setOrderDataByFilter([...result]);
       setDisplayOrderDetails([...result]);
       tempOrderData = [...result];
@@ -200,78 +286,40 @@ function RateCardApprovalDashboard() {
     );
   };
 
-  const approvalHandler = async (event: any) => {
+  const approvalHandler = async (approvalLog: any) => {
     try {
-      const params = {
-        rateCardId: event?.rateCardId
+      const approvalPayload = {
+        approvalHierarchyId: approvalLog?.approvalHierarchyId,
+        status: ApprovalStatus.APPROVED,
       }
-      const approvalHierarchyIdResponse = await rateCardApprovalService?.getApprovalHierarchyIdHandler(params);
-      console.log(approvalHierarchyIdResponse, "approvalHandler")
-
-      const ApprovalParams = {
-        approvalHierarchyId: approvalHierarchyIdResponse?.data?.approvalList?.approvalHierarchyId,
-        // email: loggedInUser?.decodedTokenInfo?.email,
-        email: "hemichand.y@hng.co.in",
-        status: "Approved",
-      }
-      console.log(ApprovalParams, "paramsData")
-      await rateCardApprovalService?.rateCardApproveUpdate(ApprovalParams).then((res: any) => {
-        console.log(res, "ResponseData")
-        if (res.status === 200) {
-          setOpen(true);
-          setAlertMessageStatus(true);
-          setAlertMessage("RateCard Updated");
-        }
-        else {
-          return
-        }
-      }
-      );
+      setApprovalPayload(approvalPayload);
+      setAlertMessageStatus(true);
+      setAlertMessage("Do you Want To Approve..!");
     } catch (error) {
-      console.log(error, "erorrrrr")
       setOpen(false);
       setAlertMessageStatus(false);
       setAlertMessage("Failed to Updated RateCard.");
     }
 
   }
-
-  const rjectHandler = async (event: any) => {
+  const rejectHandler = async (approvalLog: any) => {
     try {
-      const params = {
-        rateCardId: event?.rateCardId
+      const approvalPayload = {
+        approvalHierarchyId: approvalLog?.approvalHierarchyId,
+        status: ApprovalStatus.REJECTED,
       }
-      const approvalHierarchyIdResponse = await rateCardApprovalService?.getApprovalHierarchyIdHandler(params);
-      console.log(approvalHierarchyIdResponse, "approvalHandler")
+      setApprovalPayload(approvalPayload);
+      setAlertMessageStatus(true);
+      setAlertMessage("Do you Want To Reject..!");
 
-      const ApprovalParams = {
-        approvalHierarchyId: approvalHierarchyIdResponse?.data?.approvalList?.approvalHierarchyId,
-        // email: loggedInUser?.decodedTokenInfo?.email,
-        email: "hemichand.y@hng.co.in",
-        status: "Rejected",
-      }
-      console.log(ApprovalParams, "paramsData")
-      await rateCardApprovalService?.rateCardApproveUpdate(ApprovalParams).then((res: any) => {
-        console.log(res, "ResponseData")
-        if (res.status === 200) {
-          setOpen(true);
-          setAlertMessageStatus(true);
-          setAlertMessage("RateCard Updated");
-        }
-        else {
-          return
-        }
-      }
-      );
     } catch (error) {
-      console.log(error, "erorrrrr")
       setOpen(false);
       setAlertMessageStatus(false);
       setAlertMessage("Failed to Updated RateCard.");
     }
 
   }
-  function convertToCSV(objArray) {
+  function convertToCSV(objArray: any) {
     var array = typeof objArray != 'object' ? JSON.parse(objArray) : objArray;
     var str = '';
     for (var i = 0; i < array.length; i++) {
@@ -286,7 +334,7 @@ function RateCardApprovalDashboard() {
 
     return str;
   }
-  function exportCSVFile(headers, items, fileTitle) {
+  function exportCSVFile(headers: any, items: any, fileTitle: any) {
     if (headers) {
       items.unshift(headers);
     }
@@ -299,7 +347,9 @@ function RateCardApprovalDashboard() {
     var exportedFilenmae = fileTitle + '.csv' || 'export.csv';
 
     var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    //@ts-ignore
     if (navigator.msSaveBlob) { // IE 10+
+      //@ts-ignore
       navigator.msSaveBlob(blob, exportedFilenmae);
     } else {
       var link = document.createElement("a");
@@ -331,7 +381,7 @@ function RateCardApprovalDashboard() {
       skuCode: "skuCode",
       skuId: "skuId"
     };
-    testCSV.forEach((item) => {
+    testCSV.forEach((item: any) => {
       itemsFormatted.push({
         skuName: item?.skuName.replace(/,/g, ''), // remove commas to avoid errors,
         skuType: item?.skuType,
@@ -343,6 +393,124 @@ function RateCardApprovalDashboard() {
     });
     var fileTitle = 'MidfiedSku'; // or 'my-unique-title'
     exportCSVFile(headers, itemsFormatted, fileTitle); // call the exportCSVFile() function to process the JSON and trigger the download
+  }
+  const exportCSVFileNew = (csvList: any, fileTitle = null) => {
+    var exportedFilenmae = fileTitle || 'ratecard.csv';
+
+    var blob = new Blob([csvList], { type: 'text/csv;charset=utf-8;' });
+    console.log(blob, "BlobData")
+
+    //@ts-ignore
+
+    if (navigator.msSaveBlob) { // IE 10+
+      setLoading(true);
+      //@ts-ignore
+      navigator.msSaveBlob(blob, exportedFilenmae);
+    } else {
+      var link = document.createElement("a");
+      if (link.download !== undefined) { // feature detection
+        // Browsers that support HTML5 download attribute
+        var url = URL.createObjectURL(blob);
+        console.log(url, "blobUrl")
+        link.setAttribute("href", url);
+        link.setAttribute("download", exportedFilenmae);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        let downld = true;
+        if (blob) {
+          setLoading(true);
+          setInterval(() => {
+            if (downld) {
+              link.click();
+              downld = false
+              setLoading(false)
+            }
+          }, 1000)
+
+        }
+        document.body.removeChild(link);
+      }
+    }
+  }
+  const mapSku = (sku: any = {}, sku2: any = {}) => {
+    const skuKeys = [
+      'skuId',
+      'skuName',
+      'skuCode',
+      'skuType',
+      // 'skuQuantity',
+      'skuEffectiveFrom',
+      'skuEffectiveTo',
+      'skuPrice',
+      'discountPercent',
+      'isDiscountApplicable',
+      'isDeleted'
+    ]
+
+    const skuObj: any = {};
+    for (let key of skuKeys) {
+      if (key in sku) skuObj[key] = sku[key];
+      else if (key in sku2) skuObj[key] = sku2[key];
+      else skuObj[key] = null;
+    }
+    return skuObj;
+  }
+  const mapModifiedRatecardSku = (modifiedRatecardSku: any) => {
+    return {
+      rateCardId: modifiedRatecardSku?.rateCardId,
+      rateCardName: modifiedRatecardSku?.modifiedRateCard?.rateCardName,
+      effectiveFrom: moment(modifiedRatecardSku?.modifiedRateCard?.effectiveFrom * 1000).format("MM/DD/YYYY"),
+      effectiveTo: moment(modifiedRatecardSku?.modifiedRateCard?.effectiveTo * 1000).format("MM/DD/YYYY"),
+      ...mapSku(modifiedRatecardSku?.modifiedRateCard?.sku, modifiedRatecardSku?.sku)
+    }
+  }
+  const getRenamedColumnsList = (list: string[], mappingObj: any = {}) => {
+    list = [...list];
+    for (let renameKey in mappingObj) {
+      const index = list.indexOf(renameKey)
+      if (index !== -1) {
+        list.splice(index, 1, mappingObj[renameKey])
+      }
+    }
+    return list;
+  }
+  const exportModifiedRatecardSkus = async (approvalLog: any, idx: any) => {
+    setSelectedIdx(idx)
+    try {
+      const res = await rateCardApprovalService?.getModifiedSkusRateCard(approvalLog?.sourceId);
+      console.log('modified ratecard skus', res);
+      const modifiedRateCardSkus = res?.data?.modifiedRateCardSkus || [];
+      let csvHeaderFields = [...ExportRateCardTemplateFields]
+
+      // ExportRateCardTemplateFields.concat(ExportSkuTemplateFields);
+      const mappedSkus: any = [];
+      // modifiedRateCardSkus?.forEach((element: any) => {
+      //   mappedSkus.push(mapModifiedRatecardSku(element));
+      // });
+      modifiedRateCardSkus?.forEach((element: any) => {
+        const mappedSkuObj: any = mapModifiedRatecardSku(element);
+        if (mappedSkuObj['skuEffectiveFrom']) mappedSkuObj['skuEffectiveFrom'] = moment(mappedSkuObj['skuEffectiveFrom'] * 1000).format("MM/DD/YYYY")
+        if (mappedSkuObj['skuEffectiveTo']) mappedSkuObj['skuEffectiveTo'] = moment(mappedSkuObj['skuEffectiveTo'] * 1000).format("MM/DD/YYYY")
+        mappedSkus.push(mappedSkuObj);
+      });
+      console.log("mappedSkus", mappedSkus, modifiedRateCardSkus);
+
+      const replacer = (key: string, value: any) => value === null ? '' : value; // specify how you want to handle null values here
+      let csv = mappedSkus?.map((row: any) => csvHeaderFields.map(fieldName => {
+        switch (fieldName) {
+          case 'isDeleted': return !row['isDeleted'] ? true : false;
+          case 'discountPercent': return (row['isDiscountApplicable'] ? JSON.stringify(row[fieldName], replacer) : 'NOT_APPLICABLE')
+          default: return JSON.stringify(row[fieldName], replacer)
+        }
+      }).join(','));
+      // rename column
+      csvHeaderFields = getRenamedColumnsList(ExportRateCardTemplateFields, exportRenameColumnsMap);
+      csv.unshift(csvHeaderFields.join(','));
+      let csvArray = csv.join('\r\n');
+      exportCSVFileNew(csvArray);
+    } catch (err) {
+      toast.error('Error in export ratecard')
+    }
   }
 
 
@@ -367,27 +535,14 @@ function RateCardApprovalDashboard() {
   //   let dateg = year + "-" + month + "-" + date;
   //   return dateg;
   // };
+  console.log(loggedInUser?.decodedTokenInfo?.email, 'loggedInUser?.decodedTokenInfo?.email')
 
-  useEffect(() => {
-    if (
-      dateFilters && loggedInUser?.facilites?.facilityId
-        ? loggedInUser?.facilites?.facilityId
-        : loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    ) {
-      getData(dateFilters?.from, dateFilters?.to);
-    }
-  }, [
-    loggedInUser?.facilites?.facilityId
-      ? loggedInUser?.facilites?.facilityId
-      : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    dateFilters,
-  ]);
 
-  useEffect(() => {
-    if (orderStatus === "none" || !patientName.length) {
-      getData(fromDateFilter, toDateFilter);
-    }
-  }, [orderStatus, patientName]);
+  // useEffect(() => {
+  //   if (orderStatus === "none" || !patientName.length) {
+  //     getData(fromDateFilter, toDateFilter);
+  //   }
+  // }, [orderStatus, patientName]);
 
   /*====================== Pagination Number Logic method Starts   ====================== */
   // Re usable Pagination code in ServiceByStatus Component this paginateIndex Function coming from ServieByStatus Component
@@ -429,40 +584,41 @@ function RateCardApprovalDashboard() {
 
   //============================filtering order by status============================
 
-  const filterOrderByStatus = (e: any) => {
+  const filterOrderByStatus = async (e: any) => {
+    console.log(e.target.value, "Selected Value")
+    console.log(orderDataByFilter, "Selected Value FilterData")
     setOrderStatus(e.target.value);
-
-    let tempOrdersArray = [];
-    console.log(
-      patientName.length,
-      patientName,
-      "patient name in status check"
-    );
-    if (patientName.length) {
-      tempOrdersArray = orderDataByFilter;
-    } else {
-      tempOrdersArray = storeAllData;
+    const params: any = {
+      "mailId": loggedInUser?.decodedTokenInfo?.email,
+      status: e.target.value,
     }
-    console.log(
-      tempOrdersArray,
-      orderDataByFilter,
-      storeAllData,
-      "all 3 arrays"
-    );
+    console.log(params, "FilterParams")
+    await rateCardApprovalService?.getApprovlRateCardsList(params).then((orderData: any) => {
+      setDisplayOrderDetails(orderData?.data?.approvalList);
+      console.log(orderData?.data?.approvalList, "orderDataFilter");
 
-    if (e.target.value !== "none") {
-      let tempData = tempOrdersArray.filter(
-        (orders: any) => orders?.status === e.target.value
-      );
-      console.log(tempData, "status data from temp data");
-      // setOrderDataByFilter(tempData);
-      setDisplayOrderDetails(tempData);
-      setAllDataFromStatus(tempData);
-    }
+    })
+    // let tempOrdersArray: any = [];
+
+    // if (patientName.length) {
+    //   tempOrdersArray = orderDataByFilter;
+    // } else {
+    //   tempOrdersArray = storeAllData;
+    // }
+
+    // if (e.target.value !== "none") {
+    //   let tempData = tempOrdersArray.filter(
+    //     (orders: any) => orders?.status === e.target.value
+    //   );
+    //   console.log(tempData, "status data from temp data");
+    //   // setOrderDataByFilter(tempData);
+    //   setDisplayOrderDetails(tempData);
+    //   setAllDataFromStatus(tempData);
+    // }
     paginate(1);
   };
 
-  console.log(allDataFromStatus, orderDataByFilter, "allDataFromStatus");
+  console.log(displayOrderDetails, "allDataFromStatus");
 
   //================================filtering order by name/number/email ===============================
   const filterOrderByName = (e: any) => {
@@ -590,54 +746,54 @@ function RateCardApprovalDashboard() {
       <div className="w-full h-screen">
         <div className="p-4 pt-8 bg-surface pb-4">
           <div className="flex">
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-              <label className="block text-gray-700 text-sm font-bold mb-2">
-                Filter By Date
-              </label>
-
-              <RangePicker
-                className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
-                ranges={{
-                  Today: [moment().startOf("day"), moment().endOf("day")],
-                  "Last Week": [
-                    moment().subtract(6, "d").startOf("day"),
-                    moment().endOf("day"),
-                  ],
-                  "This Month": [
-                    moment().startOf("month"),
-                    moment().endOf("month"),
-                  ],
-                }}
-                open={openCalendar}
-                onChange={onDateChange}
-                onOpenChange={(value: boolean) => {
-                  console.log({ value });
-                  value && setOpenCalendar(true);
-                }}
-                value={selectedDateRanges}
-                renderExtraFooter={() => {
-                  return (
-                    <>
-                      <Button
-                        type="primary"
-                        size={"small"}
-                        className="float-right mt-2"
-                        onClick={addDateFilter}
-                      >
-                        Ok
-                      </Button>
-                      <Button
-                        type="default"
-                        size={"small"}
-                        className="float-right mt-2 mr-2"
-                        onClick={onDaterangeCancel}
-                      >
-                        Cancel
-                      </Button>
-                    </>
-                  );
-                }}
-              />
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            <label className="block text-gray-700 text-sm font-bold mb-2">
+              Filter By Date
+            </label>
+            <RangePicker
+              className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+              ranges={{
+                Today: [moment().startOf("day"), moment().endOf("day")],
+                "Last Week": [
+                  moment().subtract(6, "d").startOf("day"),
+                  moment().endOf("day"),
+                ],
+                "This Month": [
+                  moment().startOf("month"),
+                  moment().endOf("month"),
+                ],
+              }}
+              open={openCalendar}
+              disabledDate={(current) => current.isAfter(moment())}
+              onChange={onDateChange}
+              onOpenChange={(value: boolean) => {
+                console.log({ value });
+                value && setOpenCalendar(true);
+              }}
+              value={selectedDateRanges}
+              renderExtraFooter={() => {
+                return (
+                  <>
+                    <Button
+                      type="primary"
+                      size={"small"}
+                      className="float-right mt-2"
+                      onClick={addDateFilter}
+                    >
+                      Ok
+                    </Button>
+                    <Button
+                      type="default"
+                      size={"small"}
+                      className="float-right mt-2 mr-2"
+                      onClick={onDaterangeCancel}
+                    >
+                      Cancel
+                    </Button>
+                  </>
+                );
+              }}
+            />
             </div>
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -645,42 +801,16 @@ function RateCardApprovalDashboard() {
                 Filter By Status
               </label>
               <select
-                onChange={(e) => filterOrderByStatus(e)}
+                onChange={(e) => setApprovalStatus(e.target.value)}
                 className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                value={orderStatus}
+                value={approvalStatus}
               >
                 {" "}
-                <option value="none">Select All</option>
-                <option value={MedexOrderStatus.OPEN}>Open</option>
-                <option value={MedexOrderStatus.PENDING}>Pending</option>
-                <option value={MedexOrderStatus.CANCELLATION_IN_PROGRESS}>
-                  Cancellation In Progress
-                </option>
-                <option value={MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS}>EMI Approval</option>
-
-                <option value={MedexOrderStatus.DISCOUNT_PENDING}>
-                  Discount In Progress
-                </option>
-                <option value={MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING}>
-                  Value Transfer In Progress
-                </option>
-
-                <option value={MedexOrderStatus.CANCELLED}>Cancelled</option>
-                <option value={MedexOrderStatus.CLOSED}>Closed</option>
+                {/* <option value="">Select Status</option> */}
+                <option value={ApprovalStatus.APPROVED}>Approved</option>
+                <option value={ApprovalStatus.REJECTED}>Rejected</option>
+                <option value={ApprovalStatus.PENDING}>Pending</option>
               </select>
-            </div>
-
-            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
-              <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                Filter By Customer
-              </label>
-              <input
-                placeholder="UHID/Bill No/Visit Id/Mobile No/Patient Name"
-                value={patientName}
-                className="max-w-sm w-80 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                onChange={(e) => filterOrderByName(e.target.value)}
-                type="text"
-              />
             </div>
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
@@ -729,49 +859,61 @@ function RateCardApprovalDashboard() {
                 <table className="min-w-full divide-y divide-gray-300">
                   <thead className="bg-gray-50">
                     <tr>
-                      <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+                      <th scope="col" className="py-3.5 pl-4 pr-3 text-left  text-sm font-semibold text-gray-900 sm:pl-6">
                         S.No
                       </th>
                       <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
-                        RateCard ID
+                        RateCard Name
                       </th>
-                      {/* <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                      <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                         EffectiveFrom
-                      </th> */}
-                      {/* <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                      </th>
+                      <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                         EffectiveTo
-                      </th> */}
+                      </th>
                       {/* <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                         Active
                       </th> */}
                       <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                         Actions
                       </th>
+                      {/* <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                        asd
+                      </th> */}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200 bg-white">
-                    {currentPostInPage?.length && currentPostInPage ? currentPostInPage.map((context: any, idx: number) => (
+                    {approvalList?.length ? approvalList.map((approvalLog: any, idx: number) => (
                       <tr key={idx}>
-                        {console.log(currentPostInPage, "currentPostInPagecurrentPostInPage")}
+                        {/* {console.log(approvalLog, "approvalLog")} */}
                         <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                           {idx + 1}
                         </td>
-                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.rateCardId}</td>
-                        {/* <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.effectiveFrom}</td> */}
-                        {/* <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{context?.effectiveTo}</td> */}
-                        <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                          <div className="flex">
-                            <button className="text-md mr-4 rounded-full bg-sky-500 hover:bg-sky-700  px-6 py-2 text-white h" onClick={() => approvalHandler(context)}>Approve</button>
-                            <button className="text-md mr-4 rounded-full bg-red-500 hover:bg-red-700  px-6 py-2 text-white h " onClick={() => rjectHandler(context)}>Reject</button>
-                            <button className="  mr-4 text-md text-sky-500 " onClick={() => downloadCsv(context)}>
-                              GenerateCSV
-                            </button>
-                          </div>
-                        </td>
+                        <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{approvalLog?.additionalInfo?.rateCardName}</td>
+                        <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{moment.unix(approvalLog?.additionalInfo?.effectiveFrom).format("DD-MM-YYYY")}</td>
+                        <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{moment.unix(approvalLog?.additionalInfo?.effectiveTo).format("DD-MM-YYYY")}</td>
+                        {approvalLog?.status !== ApprovalStatus.PENDING ?
+                          <td>{approvalLog?.status}</td>
+                          :
+                          <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                            <div className="flex">
+                              <button className="text-md mr-4 rounded-full bg-sky-500 hover:bg-sky-700  px-6 py-2 text-white h" onClick={() => approvalHandler(approvalLog)}>Approve</button>
+                              <button className="text-md mr-4 rounded-full bg-red-500 hover:bg-red-700  px-6 py-2 text-white h " onClick={() => rejectHandler(approvalLog)}>Reject</button>
+                              <button className="  mr-4 text-md text-sky-500 flex items-center " onClick={() => exportModifiedRatecardSkus(approvalLog, idx)}>
+                                <span>GenerateCSV </span>
+                              </button>
+                              {idx === selectedIdx && loading ?
+                                <div style={{ width: "24px", height: '24px', marginTop: "-16px" }}>
+                                  <Loader open={loading} />
+                                </div>
+                                : <div style={{ width: "24px" }} />}
+                            </div>
+                          </td>
+                        }
                       </tr>
                     )) : <>
-                      <div className=' flex justify-content-center'>
-                        <p className='text-center'>No Data Found</p>
+                      <div className=' flex justify-center p-5'>
+                        <p className='text-center'>No Approval RateCards Found</p>
                       </div>
                     </>}
                   </tbody>
@@ -787,9 +929,12 @@ function RateCardApprovalDashboard() {
           // setApprovalsList={setApprovalsList}
           approvalListOrders={approvalListOrders}
         />
-        <AlertMesseages
+        {/* <AlertMesseages
           open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage}
-        />
+        /> */}
+        <ApprovalDialogueBox open={alertMessageStatus} approvalPayload={approvalPayload} setOpen={setAlertMessageStatus} message={alertMessage} setAlertMessage={setAlertMessage} loggedInUser={loggedInUser} />
+
+
       </div>
     </>
   );

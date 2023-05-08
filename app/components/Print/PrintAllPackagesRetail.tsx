@@ -49,14 +49,10 @@ const PrintAllPackagesRetail = () => {
     }
 
     const HeadersData = async () => {
-      if (preferencesList?.length > 0) {
-        const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
-        console.log(scopesFromPreference, "scopesFromPreference")
-        console.log(scopesFromPreference?.[0]?.preferenceInfo, " buttonss");
-        let objSort = scopesFromPreference?.[0]?.preferenceInfo?.headerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
-        setHeadePref(objSort);
-        console.log(objSort, `getScopes ? `)
-      }
+      const getScopes = await iamService.getPreferenceByPreferenceType(
+        PREFERENCE_TYPES.PRINT_LOGOS
+      );
+      setHeadePref(getScopes?.preferenceInfo?.headerLogo);
     };
 
     const PrintFun = () => {
@@ -72,7 +68,7 @@ const PrintAllPackagesRetail = () => {
 
     const myTimeout = setTimeout(PrintFun, 1500);
 
-  }, [preferencesList]);
+  }, []);
 
   const getAgeFromEpoch = (dob: any) => {
     let monthAge: any;
@@ -156,18 +152,26 @@ const PrintAllPackagesRetail = () => {
   </div>
     <div id="data">
     <div className="flex flex-col lg:p-4 bg-onPrimary">
+      <div  className="print:fixed print:top-0">
       <div className="flex justify-between">
         <img
-         // className="h-20 print:h-[3rem]"
           src={headerPref}
         />
-        {/* <img
-          className="w-64 h-20 print:h-[3rem] print:w-[12rem]"
-          src={headerPref?.preferenceInfo?.rightHeaderLogo}
-        /> */}
       </div>
       <div className="border border-secondary-800"></div>
-      <div className="lg:p-6 print:p-3 pt-6">
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <td>
+            <div className="print:p-2">&nbsp;</div>
+            </td>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+            <div className="lg:p-6 print:p-3 pt-6">
         <div className="p-2 border-2 border-secondary-700">
           <div className="grid grid-cols-3 divide-x divide-gray-900">
             <div className="col-span-2">
@@ -354,6 +358,11 @@ const PrintAllPackagesRetail = () => {
           ))}
         </div>
       </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      
     </div>
     </div>
     </div>

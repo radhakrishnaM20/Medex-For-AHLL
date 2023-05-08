@@ -9,7 +9,7 @@ import { Markup } from "interweave";
 import Barcode from "react-barcode";
 import depositservice from "../../services/deposit.service";
 
-const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
+const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -28,53 +28,45 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
 
   const depositCheckoutPrintFun = async () => {
     await depositservice
-        .getDepositHistoryByUhid( depositId ? depositId : depositID)
-        .then((response: any) => {
-          console.log(response, "deposit data1");
-          setDepositData({ ...response?.data?.depositData[0] });
-        })
-        .catch((err) => {
-          console.log(err);
-        });
+      .getDepositHistoryByUhid(depositId ? depositId : depositID)
+      .then((response: any) => {
+        console.log(response, "deposit data1");
+        setDepositData({ ...response?.data?.depositData[0] });
+      })
+      .catch((err) => {
+        console.log(err);
+      });
   }
   const HeaderFun = async () => {
-    if (preferencesList?.length > 0) {
-      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
-      console.log(scopesFromPreference, "scopesFromPreference")
-      console.log(scopesFromPreference?.[0]?.preferenceInfo, " buttonss");
-      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.headerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
-      setHeadePref(objSort);
-      console.log(objSort, `getScopes ? `)
-    }
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.PRINT_LOGOS
+    );
+    setHeadePref(getScopes?.preferenceInfo?.headerLogo);
   };
 
   const FooterFun = async () => {
-    console.log(preferencesList,'preferencesList')
-    if (preferencesList?.length > 0) {
-      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
-      console.log(scopesFromPreference, "scopesFromPreference")
-      console.log(scopesFromPreference?.[0]?.preferenceInfo?.footerLogo, " buttonss");
-      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.footerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
-      setFooterContentPref(objSort);
-      console.log(objSort, `getScopes ? `)
-    }
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.PRINT_LOGOS
+    );
+    setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
 
+
   const PrintFun = () => {
-      window.print();
+    window.print();
   }
 
   useEffect(() => {
-    
+
     depositCheckoutPrintFun();
     HeaderFun();
-    FooterFun(); 
+    FooterFun();
 
-    const myTimeout = setTimeout(PrintFun, 1500);   
+    const myTimeout = setTimeout(PrintFun, 1500);
 
-  }, [open,preferencesList]);
+  }, [open]);
 
-  console.log(depositData,"yothisapiSchemaData")
+  console.log(depositData, "yothisapiSchemaData")
 
   var a = [
     "",
@@ -137,12 +129,12 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
     str +=
       n[5] != 0
         ? (str != "" ? "and " : "") +
-          (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "only "
+        (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
+        "only "
         : "only";
     return str;
   }
-  
+
 
   let localTotalPaidAmount;
 
@@ -186,9 +178,8 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
-        monthAge == -1 ? 11 : monthAge 
-      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${monthAge == -1 ? 11 : monthAge
+        }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
   };
@@ -206,13 +197,13 @@ const DepositCheckoutPrint = ({apiSchemaData, open}: any) => {
     );
   }
 
-  function isFloat(n : any){
+  function isFloat(n: any) {
     return Number(n) === n && n % 1 !== 0;
-}
+  }
 
-const RouteToCustomer = () => {
+  const RouteToCustomer = () => {
     router.push(`../Deposits/createDeposit?depositId=${depositId ? depositId : depositID}`)
-}
+  }
 
   return (
     <>
@@ -228,7 +219,7 @@ const RouteToCustomer = () => {
           >
             <path
               stroke-linecap="round"
-              stroke-linejoin="round"
+              strokeLinejoin="round"
               d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"
             />
           </svg>
@@ -291,8 +282,8 @@ const RouteToCustomer = () => {
                       dateNew(depositData?.customerInfo?.dobInEpoch)
                     )
                       ? getAgeFromEpoch(
-                          dateNew(depositData?.customerInfo?.dobInEpoch)
-                        )
+                        dateNew(depositData?.customerInfo?.dobInEpoch)
+                      )
                       : "--"}{" "}
                     /{" "}
                     {depositData?.customerInfo?.gender
@@ -398,8 +389,8 @@ const RouteToCustomer = () => {
                     >
                       {dateNew(data?.paymentDate)
                         ? moment
-                            .unix(data?.paymentDate)
-                            .format(" MMM Do, YYYY, h:mm A")
+                          .unix(data?.paymentDate)
+                          .format(" MMM Do, YYYY, h:mm A")
                         : "--"}
                     </td>
 
@@ -524,7 +515,7 @@ const RouteToCustomer = () => {
               className="lg:text-[9px] print:text-[6px]"
               content={footerContentPref?.preferenceInfo?.footer}
             /> */}
-            <img src={footerContentPref}/>
+            <img src={footerContentPref} />
           </div>
         </div>
       </div>
