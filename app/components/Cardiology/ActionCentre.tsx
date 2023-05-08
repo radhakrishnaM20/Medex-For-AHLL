@@ -161,7 +161,7 @@ function ActionCentre({
     </div>
     
     <div class="center ; p1">
-  ${radiologyData?.status !== "Complete" ? `<h2>Provisional Report</h2>` : "" }
+  ${radiologyData?.status !== "Completed" ? `<h2>Provisional Report</h2>` : "Report" }
    
 
     <hr>
@@ -325,7 +325,7 @@ function ActionCentre({
                 {console.log("Apidddd", apiBody)}
                
                 <Combobox
-                disabled={radiologyData?.status === "cancelled"}
+                disabled={radiologyData?.status === "cancelled" || radiologyData?.status === "Completed"}
                   className=" w-80 "
                   as="div"
                   defaultValue={apiBody?.conductedInfo?.conductedByName}
@@ -415,23 +415,34 @@ function ActionCentre({
          
 
         <div className="flex justify-between mt-2">
+
           <div className="flex mb-4 ">
-            <div className="px-4">
-              <button
-                onClick={postDiagnosisData}
-                disabled={radiologyData?.status === "cancelled"}
-                className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-              >
-                Save
-              </button>
-              <button className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold 
-              hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-              onClick={saveAndPrintHandler}
-              disabled={radiologyData?.status === "cancelled"}
-              >
-                Save & Print
-              </button>
-            </div>
+            {radiologyData?.status == "Completed" ? null :
+
+<div className="px-4">
+<button
+  onClick={postDiagnosisData}
+  disabled={radiologyData?.status === "cancelled"}
+  className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+>
+  Save
+</button>
+{radiologyData?.templateInfo?.templateId ? 
+
+<button className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold 
+hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+onClick={saveAndPrintHandler}
+disabled={radiologyData?.status === "cancelled"}
+>
+Save & Print
+</button> 
+
+: null
+}
+
+</div>
+            }
+           
             {/* <p className="mt-2">|</p> */}
 
             <div
@@ -452,35 +463,38 @@ function ActionCentre({
               </a>
             </div>
           </div>
-          <div>
-            <div>
-              <input
-              disabled={radiologyData?.status === "cancelled"}
-                type="checkbox"
-                className="mr-1"
-                value={MedexDiagnosisStatus.COMPLETE}
-                defaultChecked={isComplete}
-                checked={isComplete}
-                onClick={(e: any) => reportStatusHandler(e)}
-              />
-              <label> Complete</label>
-            </div>
-            <div>
-              <input
-              disabled={radiologyData?.status === "cancelled"}
-                type="checkbox"
-                className="mr-1"
-                value={MedexDiagnosisStatus.Validate}
-                disabled={isComplete}
-                defaultChecked={isValidated}
-                checked={isValidated}
-                onClick={(e: any) => reportStatusHandler(e)}
-              />
-              <label> Validate</label>
-            </div>
-          </div>
+          {radiologyData?.status == "Completed" ? null :
+           <div>
+           <div>
+             <input
+             disabled={radiologyData?.status === "cancelled"}
+               type="checkbox"
+               className="mr-1"
+               value={MedexDiagnosisStatus.COMPLETE}
+               defaultChecked={isComplete}
+               checked={isComplete}
+               onClick={(e: any) => reportStatusHandler(e)}
+             />
+             <label> Complete</label>
+           </div>
+           <div>
+             <input
+             disabled={radiologyData?.status === "cancelled"}
+               type="checkbox"
+               className="mr-1"
+               value={MedexDiagnosisStatus.Validate}
+               disabled={isComplete}
+               defaultChecked={isValidated}
+               checked={isValidated}
+               onClick={(e: any) => reportStatusHandler(e)}
+             />
+             <label> Validate</label>
+           </div>
+         </div>
+          }
+         
           <div className="mr-6 mb-4">
-            <select
+            {/* <select
               name=""
               id=""
               className="z-10 cursor-pointer  bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
@@ -491,9 +505,11 @@ function ActionCentre({
               <option value="">1</option>
               <option value="">2</option>
               <option value="">3</option>
-            </select>
+            </select> */}
           </div>
+
         </div>
+
       </div>
     </div>
   );

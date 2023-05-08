@@ -415,7 +415,7 @@ function TestInfo({
                       <select
                         name=""
                         id=""
-                        disabled={radiologyData?.status === "cancelled"}
+                        disabled={radiologyData?.status === "Completed" || radiologyData?.status === "cancelled"}
                         className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
                         defaultValue={apiBody?.status}
                         value={apiBody?.status}
@@ -559,6 +559,7 @@ function TestInfo({
                       onClick={editPreview}
                       disabled={radiologyData?.status === "cancelled"}
                     >
+                      Template -
                       <a className="text-blue-500 underline cursor-pointer">
                         {apiBody?.templateInfo?.templateName}
                       </a>

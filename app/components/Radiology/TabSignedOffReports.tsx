@@ -239,7 +239,7 @@ function TabSignedOffReports() {
 
   const routeToRadiology = (diagnosisId: any) => {
     router.query.diagnosisId = diagnosisId;
-    router.push(`./radiology?diagnosisId=${diagnosisId}`);
+    router.push(`./reports?diagnosisId=${diagnosisId}`);
   };
 
   return (

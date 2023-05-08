@@ -68,8 +68,8 @@ function ReportsInfo({
     </div>
     
     <div class="center ; p1">
-  ${radiologyData?.status !== "Complete" ? `<h2>Provisional Report</h2>` : ""}
-   
+  
+  ${radiologyData?.status !== "Completed" ? `<h2>Provisional Report</h2>` : `<h2>Report</h2>`}
 
     <hr>
     <h3>DEPARTMENT OF RADIOLOGY</h3>
@@ -116,7 +116,8 @@ function ReportsInfo({
     </style>
     <body> 
     <div id="background">
-  <p id="bg-text">Provisional Report</p>
+    ${radiologyData?.status !== "Completed" ? `<p id="bg-text">Provisional Report</p>` : ""}
+   
   <br>
  
 	</div>
@@ -163,13 +164,13 @@ function ReportsInfo({
     <p class="left">Printed On: {{printedOn}} </p>
     <p class="center"> ---End Of The Report--- </p>
     </div>
-    <div class="p1">  <p class="right"> Dr. VIJAYA KUMAR M </p></div>
+    <div class="p1">  <p class="right">{{consultDoctor}}</p></div>
     </footer>
     </body>
     </html>
     `;
 
-    console.log("apireportsdata", apiBody, radiologyData);
+    console.log("apireportsdata1111", radiologyData);
     let data: any = {
       patientName: radiologyData?.customerInfo?.fullName,
       age: dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch)),
@@ -177,9 +178,7 @@ function ReportsInfo({
       visitId: radiologyData?.orderInfo?.orderDisplayId,
       reportedOn: "",
       printedOn: moment(new Date()).unix(),
-      consultDoctor: radiologyData?.conductedInfo?.conductedByName
-        ? radiologyData?.conductedInfo?.conductedByName
-        : "--",
+      consultDoctor: radiologyData?.conductedInfo?.conductedByName,
       refDoctor: "",
       testName: radiologyData?.testName,
     };
