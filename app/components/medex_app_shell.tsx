@@ -690,7 +690,7 @@ function MedeXAppShell({
         {/* Static sidebar for desktop */}
         <div className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r">
           {/* Sidebar component, swap this element with another sidebar if you like */}
-          <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">
+          <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-hidden divide-y divide-primary-800">
             <div className="flex items-center flex-shrink-0 p-4 bg-primary-800 border-b-white">
               <img
                 onClick={() => (window.location.href = "/")}
