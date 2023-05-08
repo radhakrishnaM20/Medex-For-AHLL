@@ -202,11 +202,36 @@ function LabSampleCollection() {
     let tests ;
 
     if (currentPostInPage) {
-      tests = currentPostInPage.filter((items: any) =>( items?.status === "sample collected" || items?.status === "sample transferred"));
+      tests = currentPostInPage.filter((items: any) =>( 
+        items?.status === "sample collected" 
+        // || 
+      // items?.status === "sample transferred"
+      ));
       // tests.push(items);
       // tests.map((items: any) => (items.checked = true));
       console.log(tests, "testsamples print button");
       if (tests.length > 0) {
+        setHidePrintAll(true);
+      }
+    }
+   
+
+    // setSelectedTests(testSamples);
+  };
+  const hidingPrintBarcodeButtons = () => {
+    let testsTransf ;
+
+  
+    if (currentPostInPage) {
+      testsTransf = currentPostInPage.filter((items: any) =>( 
+        // items?.status === "sample collected" 
+        // || 
+      items?.status === "sample transferred"
+      ));
+      // tests.push(items);
+      // tests.map((items: any) => (items.checked = true));
+      console.log(testsTransf, "testsamples print button");
+      if (testsTransf.length > 0) {
         setHidePrintAll(true);
       }
     }
@@ -564,7 +589,8 @@ function LabSampleCollection() {
     AllTestSamples();
 
     setPrintAllBarcodesArray(printAllBarcodesArray);
-    hidingPrintBarcodeButton();
+    // hidingPrintBarcodeButton();
+    // hidingPrintBarcodeButtons();
     // ordersByOrderId();
   }, [
     orderDisplayId,
@@ -573,6 +599,10 @@ function LabSampleCollection() {
 
     // getScopes?.length   Uncomment when consent form comes from IAM
   ]);
+  useEffect(()=>{
+    hidingPrintBarcodeButton();
+    hidingPrintBarcodeButtons();
+  },[currentPostInPage])
 
   return (
     <>
@@ -918,6 +948,11 @@ function LabSampleCollection() {
                                   {contest?.status == "sample collected" ? (
                                     <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                       Completed
+                                    </td>
+                                  ) : null}
+                                  {contest?.status == "sample transferred" ? (
+                                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                      Transferred
                                     </td>
                                   ) : null}
                                 </div>
