@@ -71,6 +71,7 @@ const BillTotal = ({
   const [loading, setLoading] = useState(false);
   const [refundedAmountOnOrder,setRefundedAmountOnOrder]=useState(0)
   const [refundOnCancel,setRefundOnCancel]=useState(0)
+  const [refundOnPostBill,setRefundOnPostBill]=useState(0)
 
 
   const openModel = () => {
@@ -974,6 +975,7 @@ const BillTotal = ({
     setRefundedAmountOnOrder(refundedAmountFromCancel)
 
     let refundOnCancel = 0;
+    let refundOnPostBill = 0;
 
     if (creditNoteArray) {
       refundOnCancel = creditNoteArray.reduce((acc: any, item: any) => {
@@ -983,7 +985,15 @@ const BillTotal = ({
         return acc;
       }, 0);
 
+      refundOnPostBill = creditNoteArray.reduce((acc: any, item: any) => {
+        if (item.creditAmount == refundAfterPostBill) {
+          acc += item.creditAmount;
+        }
+        return acc;
+      }, 0);
+
       setRefundOnCancel(refundOnCancel)
+      setRefundOnPostBill(refundOnPostBill)
 }
 
     console.log(refundOnCancel,'refundOnCancel on cancel in')
@@ -1279,7 +1289,7 @@ console.log(refundedAmountOnOrder,'refundedAmountOnOrder')
                   </div>
                 ) : null}
                 {console.log(apiSchemaData, "qwertyuiopdgg")}
-                {totalRefundForPostBillDiscount > 0 ? (
+                {refundOnPostBill > 0 ? (
                   <div
                     onClick={() => PostBillingRefundNoteFun()}
                     className="underline cursor-pointer inline-flex items-baseline  rounded-full text-sm font-medium md:mt-2 lg:mt-0"
@@ -1337,7 +1347,7 @@ console.log(refundedAmountOnOrder,'refundedAmountOnOrder')
             }
 
 
-            {totalRefundedAmount > 0 ? (
+            {refundOnCancel > 0 ? (
               <div className="px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
                   Refunded Amount
