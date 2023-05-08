@@ -1274,7 +1274,7 @@ const BillTotal = ({
                   </div>
                 ) : null}
                 {console.log(apiSchemaData, "qwertyuiopdgg")}
-                {totalRefundForPostBillDiscount > 0 ? (
+                {refundOnPostBill > 0 ? (
                   <div
                     onClick={() => PostBillingRefundNoteFun()}
                     className="underline cursor-pointer inline-flex items-baseline  rounded-full text-sm font-medium md:mt-2 lg:mt-0"
