@@ -164,7 +164,7 @@ const navigation = [
     value: "radiology_dashboard",
   },
   {
-    name: "Manage Reports",
+    name: "Manage Radiology Reports",
     href: "/Radiology/radiologyReports",
     icon: ShoppingCartIcon,
     current: false,
@@ -178,7 +178,7 @@ const navigation = [
     value: "cardiology_dashboard",
   },
   {
-    name: "Manage Reports",
+    name: "Manage Cardiology Reports",
     href: "/cardiology/cardiologyReports",
     icon: ShoppingCartIcon,
     current: false,

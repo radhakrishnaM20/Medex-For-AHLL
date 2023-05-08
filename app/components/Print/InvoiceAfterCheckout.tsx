@@ -67,27 +67,19 @@ const InvoiceAfterCheckout = ({
   };
 
   const HeaderFun = async () => {
-    if (preferencesList?.length > 0) {
-      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
-      console.log(scopesFromPreference, "scopesFromPreference")
-      console.log(scopesFromPreference?.[0]?.preferenceInfo, " buttonss");
-      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.headerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
-      setHeadePref(objSort);
-      console.log(objSort, `getScopes ? `)
-    }
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.PRINT_LOGOS
+    );
+    setHeadePref(getScopes?.preferenceInfo?.headerLogo);
   };
 
   const FooterFun = async () => {
-    console.log(preferencesList,'preferencesList')
-    if (preferencesList?.length > 0) {
-      const scopesFromPreference = preferencesList?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS);
-      console.log(scopesFromPreference, "scopesFromPreference")
-      console.log(scopesFromPreference?.[0]?.preferenceInfo?.footerLogo, " buttonss");
-      let objSort = scopesFromPreference?.[0]?.preferenceInfo?.footerLogo; //?.sort((a: any, b: any) => a?.localeCompare(b))
-      setFooterContentPref(objSort);
-      console.log(objSort, `getScopes ? `)
-    }
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.PRINT_LOGOS
+    );
+    setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
+
 
   const PrintFun = () => {
     window.print();
@@ -100,7 +92,7 @@ const InvoiceAfterCheckout = ({
     FooterFun();
 
     const myTimeout = setTimeout(PrintFun, 1500);
-  }, [preferencesList]);
+  }, []);
 
   const underscoreWordBreak = (e: any) => {
     let item = e.replaceAll("_", " ");
@@ -683,10 +675,10 @@ const InvoiceAfterCheckout = ({
                                 : item?.taxAmount
                             ) + ".00" || "0.00"}
                       </td>
-                      {item?.taxGroup?.taxes[
-                        item?.taxGroup?.taxes.length -
-                          item?.taxGroup?.taxes.length
-                      ].taxPercentage ? item?.taxGroup?.taxes[
+                      {item?.taxGroup?.taxes?.[
+                        item?.taxGroup?.taxes?.length -
+                          item?.taxGroup?.taxes?.length
+                      ]?.taxPercentage ? item?.taxGroup?.taxes[
                         item?.taxGroup?.taxes.length -
                           item?.taxGroup?.taxes.length
                       ].taxPercentage ? (
@@ -706,10 +698,10 @@ const InvoiceAfterCheckout = ({
                       ) :<td className="text-right pl-1 lg:text-xs print:text-[.65rem]  font-serif">
                       {"0.00"}
                     </td>}
-                      {item?.taxGroup?.taxes[
-                        item?.taxGroup?.taxes.length -
-                          item?.taxGroup?.taxes.length
-                      ].taxPercentage ? item?.taxGroup?.taxes[
+                      {item?.taxGroup?.taxes?.[
+                        item?.taxGroup?.taxes?.length -
+                          item?.taxGroup?.taxes?.length
+                      ]?.taxPercentage ? item?.taxGroup?.taxes[
                         item?.taxGroup?.taxes.length -
                           item?.taxGroup?.taxes.length
                       ].taxPercentage ? (
@@ -723,11 +715,11 @@ const InvoiceAfterCheckout = ({
                       ):  <td className="text-right pl-1 lg:text-xs print:text-[.65rem]  font-serif">
                       {"0.00"}
                     </td>}
-                      {item?.taxGroup?.taxes[
-                        item?.taxGroup?.taxes.length <= 2
-                          ? item?.taxGroup?.taxes.length - 1
-                          : item?.taxGroup?.taxes.length - 2
-                      ].taxPercentage ? item?.taxGroup?.taxes[
+                      {item?.taxGroup?.taxes?.[
+                        item?.taxGroup?.taxes?.length <= 2
+                          ? item?.taxGroup?.taxes?.length - 1
+                          : item?.taxGroup?.taxes?.length - 2
+                      ]?.taxPercentage ? item?.taxGroup?.taxes[
                         item?.taxGroup?.taxes.length <= 2
                           ? item?.taxGroup?.taxes.length - 1
                           : item?.taxGroup?.taxes.length - 2
@@ -752,11 +744,11 @@ const InvoiceAfterCheckout = ({
                       {" "}
                       {"0.00"}
                     </td>}
-                      {item?.taxGroup?.taxes[
-                        item?.taxGroup?.taxes.length <= 2
-                          ? item?.taxGroup?.taxes.length - 1
-                          : item?.taxGroup?.taxes.length - 2
-                      ].taxPercentage ? item?.taxGroup?.taxes[
+                      {item?.taxGroup?.taxes?.[
+                        item?.taxGroup?.taxes?.length <= 2
+                          ? item?.taxGroup?.taxes?.length - 1
+                          : item?.taxGroup?.taxes?.length - 2
+                      ]?.taxPercentage ? item?.taxGroup?.taxes[
                         item?.taxGroup?.taxes.length <= 2
                           ? item?.taxGroup?.taxes.length - 1
                           : item?.taxGroup?.taxes.length - 2
