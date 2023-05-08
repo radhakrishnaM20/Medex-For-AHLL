@@ -238,7 +238,7 @@ function TabSignedOffReports() {
 
   const routeToCardiology = (diagnosisId: any) => {
     router.query.diagnosisId = diagnosisId;
-    router.push(`./cardiology?diagnosisId=${diagnosisId}`);
+    router.push(`./reports?diagnosisId=${diagnosisId}`);
   };
 
   return (

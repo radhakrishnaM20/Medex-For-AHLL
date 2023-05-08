@@ -197,7 +197,9 @@ function DoctorActionCenter({
           <div className="flex mb-4 ">
             <div className=" flex px-4">
               {radiologyData?.status == "Completed" ?
-              null :
+              null 
+              :
+
               <div>
               <button
                 onClick={postDiagnosisData}
@@ -206,13 +208,18 @@ function DoctorActionCenter({
               >
                 Save
               </button>
+              {radiologyData?.templateInfo?.templateId ? 
               <button 
               disabled={radiologyData?.status === "cancelled"}
               className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded">
                 Save & Print
               </button>
+               : null
+              }
               </div>
+              
             }
+            
             
             
 
@@ -258,8 +265,8 @@ function DoctorActionCenter({
             </div>
           </div>
 
-          {/* <div className="mr-6 mb-4">
-            <select
+          <div className="mr-6 mb-4">
+            {/* <select
               name=""
               id=""
               className="z-10 cursor-pointer  bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
@@ -270,8 +277,8 @@ function DoctorActionCenter({
               <option value="">1</option>
               <option value="">2</option>
               <option value="">3</option>
-            </select>
-          </div> */}
+            </select> */}
+          </div>
         </div>
       </div>
     </div>

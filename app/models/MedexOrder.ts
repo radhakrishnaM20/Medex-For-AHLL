@@ -41,20 +41,17 @@ export class MedexDiagnosisStatus {
   static IN_PROGRESS = "in_progress";
   static CANCELLED = "cancelled";
 }
-export class MedexApprovalStatus {
-  static APPROVED = 'Approved'
-  static REJECTED = 'Rejected'
-  static PENDING = 'Pending'
-}
+
 export class ApprovalType {
   static ORDERS_APPROVAL = 'orders_approval';
   static EMI_APPROVAL = 'emi_approval';
   static DISCOUNT_APPROVAL = 'discount_approval';
   static DEPOSIT_APPROVAL = 'deposit_approval';
-  static CUSTOM_APPROVAL = 'custom_approval'
-  static DISCRETIONARY_DISCOUNT = 'discretionary_10_approval'
-  static VALUE_TRANSFER = 'value_transfer'
-  static POSTBILL_DISCOUNT = 'postBill_approval'
+  static CUSTOM_APPROVAL = 'custom_approval';
+  static DISCRETIONARY_DISCOUNT = 'discretionary_10_approval';
+  static VALUE_TRANSFER = 'value_transfer';
+  static POSTBILL_DISCOUNT = 'postBill_approval';
+  static RATECARD_APPROVAL = 'ratecard_approval';
 }
 
 export class ApprovalStatus {
