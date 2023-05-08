@@ -1,3 +1,4 @@
+
 /* eslint-disable @next/next/no-img-element */
 //@ts-nocheck
 import React from "react";
@@ -235,23 +236,21 @@ function OpenBill() {
     const createdBy = user ? loggedInUser?.resourceId : null;
     let tempOrderData = storeAllData;
     
-    if (patientName.length && e.target.value !== 'none' && user) {
-      alert("condddddd")
+    if (!patientName && e.target.value !== 'none') {
       tempOrderData = storeAllData.filter(order =>
         order.status === e.target.value &&
-        order.metaInfo.createdBy === loggedInUser?.resourceId
+        (createdBy === null || order.metaInfo.createdBy === createdBy)
       );
     }
 
-    if(!patientName.length && e.target.value && !user)
-    {
-      alert("fwefwfw")
-      tempOrderData = storeAllData.filter(order =>
-        order.status === e.target.value &&
-        order?.metaInfo?.createdBy === loggedInUser?.resourceId
-      );
-      console.log("tempdaraaaaaa",tempOrderData)
-    }
+    // if(patientName && e.target.value && user)
+    // {
+    //   tempOrderData = storeAllData.filter(order =>
+    //     order.status === e.target.value &&
+    //     order?.metaInfo?.createdBy === loggedInUser?.resourceId
+    //   );
+    //   console.log("tempdaraaaaaa",tempOrderData)
+    // }
     
     if (patientName) {
       const usingFuse = new Fuse(tempOrderData, {
@@ -417,8 +416,8 @@ function OpenBill() {
     if (e) {
       setUser(e);
 
-      if (orderStatus.length && patientName =='') {
-        
+      if (orderStatus.length && patientName =='' ) {
+      
         filteredData = dataFilter.filter(
           (order: any) =>
             order.metaInfo.createdBy === loggedInUser?.resourceId &&
@@ -433,7 +432,7 @@ function OpenBill() {
       //   );
       // }
       else if (orderStatus.length && patientName.length) {
-        
+   
         filteredData = dataFilter.filter(
           (order: any) =>   order.status === orderStatus 
           && order.metaInfo.createdBy === loggedInUser?.resourceId 
@@ -452,7 +451,7 @@ function OpenBill() {
         setOrderDataByFilter(result);
       }
       else if (patientName && !orderStatus) {
-       
+   
         filteredData = dataFilter.filter(
           (order: any) =>
             order.metaInfo.createdBy === loggedInUser?.resourceId &&
@@ -466,6 +465,7 @@ function OpenBill() {
       //   console.log("tempdata", filteredData)
       // }
       else {
+       
         filteredData = dataFilter.filter(
           (order: any) => order.metaInfo.createdBy === loggedInUser?.resourceId
         );
@@ -475,13 +475,13 @@ function OpenBill() {
     } else {
 
       if (orderStatus.length && patientName == '') {
-       
+        
         filteredData = dataFilter.filter(
-          (order: any) => order.status === orderStatus && order.metaInfo.createdBy
+          (order: any) => order.status === orderStatus
         );
       }
       else if (orderStatus.length && patientName) {
-      
+       
         filteredData = dataFilter.filter(
           (order: any) => order.status === orderStatus && order.metaInfo.createdBy
         );
@@ -710,18 +710,18 @@ function OpenBill() {
                   Cancellation In Progress
                 </option>
                 <option value={MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS}>EMI Approval</option>
-                {/* <option value="Cancellation_Request_Rejected">
-                  Cancellation Rejected
-                </option> */}
+                <option value={MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER}>
+                 Cancelled With ValueTransfer                
+                 </option> 
                 <option value={MedexOrderStatus.DISCOUNT_PENDING}>
                   Discount In Progress
                 </option>
                 <option value={MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING}>
                   Value Transfer In Progress
                 </option>
-                 <option value={MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER}>
-                 Cancelled With ValueTransfer                
-                 </option> 
+                {/* <option value="Cancellation_Request_Rejected">
+                  Cancellation Rejected
+                </option> */}
                 <option value={MedexOrderStatus.CANCELLED}>Cancelled</option>
                 <option value={MedexOrderStatus.CLOSED}>Closed</option>
               </select>
@@ -1135,3 +1135,4 @@ function OpenBill() {
 }
 
 export default OpenBill;
+

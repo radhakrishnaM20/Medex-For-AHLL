@@ -366,7 +366,7 @@ const InvoiceAfterCheckout = ({
                     <div>
                       <div className="flex flex-col">
                         <div className="flex-col ">
-                          <div className="print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[12rem] print:h-[12rem] scale-50 ">
+                          <div className="print:flex  print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[12rem] print:h-[12rem] scale-50 ">
                             <Barcode
                               value={
                                 invoiceData?.customerInfo?.appUserDisplayId

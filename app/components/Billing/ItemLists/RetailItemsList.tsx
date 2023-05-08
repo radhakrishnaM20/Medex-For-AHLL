@@ -531,18 +531,20 @@ const RetailItemsList = ({
     console.log(tempTableItemData, "data in getValueTransferredPackage");
   };
 
-  useEffect(() => {
-    console.log("clling in use Effect");
-    console.log(tableItemData, "table item data for check");
-    const cancelledItems = tableItemData?.filter(
-      (item: any) =>
-        (item.status === LineItemStatus.CANCELLED ||
-          item.status === LineItemStatus.CANCEL_REQUESTED) &&
-        ApiData?.status !== MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER
-    );
-    console.log(cancelledItems, "cancelledItems for value transfer");
-    setHideValueTransfer(cancelledItems.length > 0);
-  }, [tableItemData, cancelledItems]);
+  // useEffect(() => {
+  //   console.log("clling in use Effect");
+  //   console.log(tableItemData, "table item data for check");
+  //   const cancelledItems = tableItemData?.filter(
+  //     (item: any) =>
+  //       (item.status === LineItemStatus.CANCELLED ||
+  //         item.status === LineItemStatus.CANCEL_REQUESTED) &&
+  //       ApiData?.status !== MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER
+  //   );
+  //   console.log(cancelledItems, "cancelledItems for value transfer");
+  //   setHideValueTransfer(cancelledItems.length > 0);
+  // }, [tableItemData, cancelledItems]);
+
+
 
   console.log(hideValueTransfer, "hideValueTransfer");
 
@@ -1213,7 +1215,7 @@ const RetailItemsList = ({
                           !hideValueTransfer &&
                           !ApiData?.postBillDiscount?.discountInfo
                             ?.discountValue &&
-                          contest?.itemType == "package" ? (
+                          contest?.itemType == "package" && contest?.status==LineItemStatus.CREATED ? (
                             <td className="w-8 text-center ">
                               <input
                                 type="checkbox"
