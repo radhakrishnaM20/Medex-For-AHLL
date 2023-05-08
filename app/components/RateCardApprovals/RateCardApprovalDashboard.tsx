@@ -14,7 +14,8 @@ import Fuse from "fuse.js";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import { toast } from "react-toastify";
 import {
-  MedexApprovalStatus,
+  ApprovalStatus,
+  ApprovalType,
   MedexOrderStatus,
   medexOrderStatusDisplayName,
   MedexOrderType,
@@ -27,6 +28,7 @@ import { DatePicker, Button } from "antd";
 import TrackApprovalsSlider from "../Billing/TrackApprovalsSlider";
 import ratecardService from "../../services/ratecards.service";
 import rateCardApprovalService from "../../services/rateCardApprovals.service";
+import masterApprovalService from "../../services/master-approvals.service";
 import AlertMesseages from "../Billing/AlertMesseages";
 import ApprovalDialogueBox from "../Billing/ApprovalDialoguebox";
 // import { CSVLink } from 'react-csv';
@@ -92,13 +94,12 @@ function RateCardApprovalDashboard() {
   const [disableNext, setDisableNext] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
-
+  
   const [selectedIdx, setSelectedIdx] = useState();
-
-  const [approvalStatus, setApprovalStatus] = useState<boolean>(false);
-  const [approvalState, setApprovalState] = useState<any>();
-
-
+  
+  const [approvalPayload, setApprovalPayload] = useState<any>();
+  
+  
   const [displayOrderDetails, setDisplayOrderDetails] = useState<any>();
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
@@ -143,6 +144,59 @@ function RateCardApprovalDashboard() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
+  const [approvalList, setApprovalList] = useState<any>([]);
+  const [approvalStatus, setApprovalStatus] = useState<string>('Pending');
+
+  useEffect(() => {
+    (async()=>{
+      await getApprovalList()
+      // if (
+      //   dateFilters && loggedInUser?.decodedTokenInfo?.email
+      // ) {
+      //   getData(dateFilters?.from, dateFilters?.to);
+      // }
+    })()
+  }, [
+    loggedInUser?.decodedTokenInfo?.email,
+    dateFilters,
+    approvalStatus
+  ]);
+
+
+  const getApprovalList = async() => {
+    const queryParams: any = {
+      approvalType: ApprovalType.RATECARD_APPROVAL
+    };
+    if(approvalStatus) {
+      queryParams.status = approvalStatus;
+    }
+    if(dateFilters.from && dateFilters.to) {
+      queryParams.from = dateFilters.from;
+      queryParams.to = dateFilters.to;
+    }
+    try{
+      const approvalListResponse = await masterApprovalService.getApprovalList(queryParams);
+      const approvalList = approvalListResponse?.data?.approvalList || [];
+      setApprovalList(approvalList);
+      console.log('approvalList',approvalList)
+    }catch(err) {
+      const message = 'Error while getting approval list';
+      console.log(message)
+      toast.error(message);
+    }
+  }
+
+  const applyFilters = async () => {
+    const queryParams: any = {
+      approvalType: ApprovalType.RATECARD_APPROVAL
+    };
+    if(approvalStatus) {
+      queryParams.status = approvalStatus;
+    }
+    await getApprovalList()
+    // paginate(1);
+  };
 
   //==================================converting ist to yyyy-mm-dd===========================
 
@@ -232,19 +286,13 @@ function RateCardApprovalDashboard() {
     );
   };
 
-  const approvalHandler = async (event: any) => {
+  const approvalHandler = async (approvalLog: any) => {
     try {
-      const params = {
-        rateCardId: event?.rateCardId
+      const approvalPayload = {
+        approvalHierarchyId: approvalLog?.approvalHierarchyId,
+        status: ApprovalStatus.APPROVED,
       }
-      const approvalHierarchyIdResponse = await rateCardApprovalService?.getApprovalHierarchyIdHandler(params);
-      setApprovalState(approvalHierarchyIdResponse);
-      const ApprovalParams = {
-        approvalHierarchyId: approvalHierarchyIdResponse?.data?.approvalList?.approvalHierarchyId,
-        "email": loggedInUser?.decodedTokenInfo?.email,
-        status: "Approved",
-      }
-      setApprovalState(ApprovalParams);
+      setApprovalPayload(approvalPayload);
       setAlertMessageStatus(true);
       setAlertMessage("Do you Want To Approve..!");
     } catch (error) {
@@ -254,19 +302,13 @@ function RateCardApprovalDashboard() {
     }
 
   }
-  const rjectHandler = async (event: any) => {
+  const rejectHandler = async (approvalLog: any) => {
     try {
-      const params = {
-        rateCardId: event?.rateCardId
+      const approvalPayload = {
+        approvalHierarchyId: approvalLog?.approvalHierarchyId,
+        status: ApprovalStatus.REJECTED,
       }
-      const approvalHierarchyIdResponse = await rateCardApprovalService?.getApprovalHierarchyIdHandler(params);
-      setApprovalState(approvalHierarchyIdResponse);
-      const ApprovalParams = {
-        approvalHierarchyId: approvalHierarchyIdResponse?.data?.approvalList?.approvalHierarchyId,
-        "email": loggedInUser?.decodedTokenInfo?.email,
-        status: "Rejected",
-      }
-      setApprovalState(ApprovalParams);
+      setApprovalPayload(approvalPayload);
       setAlertMessageStatus(true);
       setAlertMessage("Do you Want To Reject..!");
 
@@ -432,10 +474,10 @@ function RateCardApprovalDashboard() {
     }
     return list;
   }
-  const exportModifiedRatecardSkus = async (event: any, idx: any) => {
+  const exportModifiedRatecardSkus = async (approvalLog: any, idx: any) => {
     setSelectedIdx(idx)
     try {
-      const res = await rateCardApprovalService?.getModifiedSkusRateCard(event?.rateCardId);
+      const res = await rateCardApprovalService?.getModifiedSkusRateCard(approvalLog?.sourceId);
       console.log('modified ratecard skus', res);
       const modifiedRateCardSkus = res?.data?.modifiedRateCardSkus || [];
       let csvHeaderFields = [...ExportRateCardTemplateFields]
@@ -494,16 +536,7 @@ function RateCardApprovalDashboard() {
   //   return dateg;
   // };
   console.log(loggedInUser?.decodedTokenInfo?.email, 'loggedInUser?.decodedTokenInfo?.email')
-  useEffect(() => {
-    if (
-      dateFilters && loggedInUser?.decodedTokenInfo?.email
-    ) {
-      getData(dateFilters?.from, dateFilters?.to);
-    }
-  }, [
-    loggedInUser?.decodedTokenInfo?.email,
-    dateFilters,
-  ]);
+
 
   // useEffect(() => {
   //   if (orderStatus === "none" || !patientName.length) {
@@ -713,70 +746,70 @@ function RateCardApprovalDashboard() {
       <div className="w-full h-screen">
         <div className="p-4 pt-8 bg-surface pb-4">
           <div className="flex">
-            {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-              <label className="block text-gray-700 text-sm font-bold mb-2">
-                Filter By Date
-              </label>
-
-              <RangePicker
-                className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
-                ranges={{
-                  Today: [moment().startOf("day"), moment().endOf("day")],
-                  "Last Week": [
-                    moment().subtract(6, "d").startOf("day"),
-                    moment().endOf("day"),
-                  ],
-                  "This Month": [
-                    moment().startOf("month"),
-                    moment().endOf("month"),
-                  ],
-                }}
-                open={openCalendar}
-                onChange={onDateChange}
-                onOpenChange={(value: boolean) => {
-                  console.log({ value });
-                  value && setOpenCalendar(true);
-                }}
-                value={selectedDateRanges}
-                renderExtraFooter={() => {
-                  return (
-                    <>
-                      <Button
-                        type="primary"
-                        size={"small"}
-                        className="float-right mt-2"
-                        onClick={addDateFilter}
-                      >
-                        Ok
-                      </Button>
-                      <Button
-                        type="default"
-                        size={"small"}
-                        className="float-right mt-2 mr-2"
-                        onClick={onDaterangeCancel}
-                      >
-                        Cancel
-                      </Button>
-                    </>
-                  );
-                }}
-              />
-            </div> */}
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            <label className="block text-gray-700 text-sm font-bold mb-2">
+              Filter By Date
+            </label>
+            <RangePicker
+              className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+              ranges={{
+                Today: [moment().startOf("day"), moment().endOf("day")],
+                "Last Week": [
+                  moment().subtract(6, "d").startOf("day"),
+                  moment().endOf("day"),
+                ],
+                "This Month": [
+                  moment().startOf("month"),
+                  moment().endOf("month"),
+                ],
+              }}
+              open={openCalendar}
+              disabledDate={(current) => current.isAfter(moment())}
+              onChange={onDateChange}
+              onOpenChange={(value: boolean) => {
+                console.log({ value });
+                value && setOpenCalendar(true);
+              }}
+              value={selectedDateRanges}
+              renderExtraFooter={() => {
+                return (
+                  <>
+                    <Button
+                      type="primary"
+                      size={"small"}
+                      className="float-right mt-2"
+                      onClick={addDateFilter}
+                    >
+                      Ok
+                    </Button>
+                    <Button
+                      type="default"
+                      size={"small"}
+                      className="float-right mt-2 mr-2"
+                      onClick={onDaterangeCancel}
+                    >
+                      Cancel
+                    </Button>
+                  </>
+                );
+              }}
+            />
+            </div>
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
               <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                 Filter By Status
               </label>
               <select
-                onChange={(e) => filterOrderByStatus(e)}
+                onChange={(e) => setApprovalStatus(e.target.value)}
                 className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                value={orderStatus}
+                value={approvalStatus}
               >
                 {" "}
-                <option value="none">Select Status</option>
-                <option value={MedexApprovalStatus.APPROVED}>Approved</option>
-                <option value={MedexApprovalStatus.REJECTED}>Rejected</option>
-                <option value={MedexApprovalStatus.PENDING}>Pending</option>
+                {/* <option value="">Select Status</option> */}
+                <option value={ApprovalStatus.APPROVED}>Approved</option>
+                <option value={ApprovalStatus.REJECTED}>Rejected</option>
+                <option value={ApprovalStatus.PENDING}>Pending</option>
               </select>
             </div>
 
@@ -850,23 +883,23 @@ function RateCardApprovalDashboard() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200 bg-white">
-                    {currentPostInPage?.length && currentPostInPage ? currentPostInPage.map((context: any, idx: number) => (
+                    {approvalList?.length ? approvalList.map((approvalLog: any, idx: number) => (
                       <tr key={idx}>
-                        {console.log(context, "currentPostInPagecurrentPostInPage")}
+                        {/* {console.log(approvalLog, "approvalLog")} */}
                         <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                           {idx + 1}
                         </td>
-                        <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{context?.rateCardName}</td>
-                        <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{moment.unix(context?.effectiveFrom).format("DD-MM-YYYY")}</td>
-                        <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{moment.unix(context?.effectiveTo).format("DD-MM-YYYY")}</td>
-                        {context?.isActive || context?.isDeleted ?
-                          <td>Action taken</td>
+                        <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{approvalLog?.additionalInfo?.rateCardName}</td>
+                        <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{moment.unix(approvalLog?.additionalInfo?.effectiveFrom).format("DD-MM-YYYY")}</td>
+                        <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{moment.unix(approvalLog?.additionalInfo?.effectiveTo).format("DD-MM-YYYY")}</td>
+                        {approvalLog?.status !== ApprovalStatus.PENDING ?
+                          <td>{approvalLog?.status}</td>
                           :
                           <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                             <div className="flex">
-                              <button className="text-md mr-4 rounded-full bg-sky-500 hover:bg-sky-700  px-6 py-2 text-white h" onClick={() => approvalHandler(context)}>Approve</button>
-                              <button className="text-md mr-4 rounded-full bg-red-500 hover:bg-red-700  px-6 py-2 text-white h " onClick={() => rjectHandler(context)}>Reject</button>
-                              <button className="  mr-4 text-md text-sky-500 flex items-center " onClick={() => exportModifiedRatecardSkus(context, idx)}>
+                              <button className="text-md mr-4 rounded-full bg-sky-500 hover:bg-sky-700  px-6 py-2 text-white h" onClick={() => approvalHandler(approvalLog)}>Approve</button>
+                              <button className="text-md mr-4 rounded-full bg-red-500 hover:bg-red-700  px-6 py-2 text-white h " onClick={() => rejectHandler(approvalLog)}>Reject</button>
+                              <button className="  mr-4 text-md text-sky-500 flex items-center " onClick={() => exportModifiedRatecardSkus(approvalLog, idx)}>
                                 <span>GenerateCSV </span>
                               </button>
                               {idx === selectedIdx && loading ?
@@ -899,7 +932,7 @@ function RateCardApprovalDashboard() {
         {/* <AlertMesseages
           open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage}
         /> */}
-        <ApprovalDialogueBox open={alertMessageStatus} approvalState={approvalState} setOpen={setAlertMessageStatus} message={alertMessage} setAlertMessage={setAlertMessage} loggedInUser={loggedInUser} />
+        <ApprovalDialogueBox open={alertMessageStatus} approvalPayload={approvalPayload} setOpen={setAlertMessageStatus} message={alertMessage} setAlertMessage={setAlertMessage} loggedInUser={loggedInUser} />
 
 
       </div>
