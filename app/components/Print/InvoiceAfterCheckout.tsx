@@ -734,10 +734,10 @@ const InvoiceAfterCheckout = ({
                                               : item?.taxAmount
                                           ) + ".00" || "0.00"}
                                     </td>
-                                    {item?.taxGroup?.taxes[
+                                    {item?.taxGroup?.taxes?.[
                                       item?.taxGroup?.taxes.length -
                                         item?.taxGroup?.taxes.length
-                                    ].taxPercentage ? (
+                                    ]?.taxPercentage ? (
                                       item?.taxGroup?.taxes[
                                         item?.taxGroup?.taxes.length -
                                           item?.taxGroup?.taxes.length
@@ -761,10 +761,10 @@ const InvoiceAfterCheckout = ({
                                         {"0.00"}
                                       </td>
                                     )}
-                                    {item?.taxGroup?.taxes[
+                                    {item?.taxGroup?.taxes?.[
                                       item?.taxGroup?.taxes.length -
                                         item?.taxGroup?.taxes.length
-                                    ].taxPercentage ? (
+                                    ]?.taxPercentage ? (
                                       item?.taxGroup?.taxes[
                                         item?.taxGroup?.taxes.length -
                                           item?.taxGroup?.taxes.length
@@ -782,11 +782,11 @@ const InvoiceAfterCheckout = ({
                                         {"0.00"}
                                       </td>
                                     )}
-                                    {item?.taxGroup?.taxes[
+                                    {item?.taxGroup?.taxes?.[
                                       item?.taxGroup?.taxes.length <= 2
                                         ? item?.taxGroup?.taxes.length - 1
                                         : item?.taxGroup?.taxes.length - 2
-                                    ].taxPercentage ? (
+                                    ]?.taxPercentage ? (
                                       item?.taxGroup?.taxes[
                                         item?.taxGroup?.taxes.length <= 2
                                           ? item?.taxGroup?.taxes.length - 1
@@ -817,11 +817,11 @@ const InvoiceAfterCheckout = ({
                                         {"0.00"}
                                       </td>
                                     )}
-                                    {item?.taxGroup?.taxes[
+                                    {item?.taxGroup?.taxes?.[
                                       item?.taxGroup?.taxes.length <= 2
                                         ? item?.taxGroup?.taxes.length - 1
                                         : item?.taxGroup?.taxes.length - 2
-                                    ].taxPercentage ? (
+                                    ]?.taxPercentage ? (
                                       item?.taxGroup?.taxes[
                                         item?.taxGroup?.taxes.length <= 2
                                           ? item?.taxGroup?.taxes.length - 1
