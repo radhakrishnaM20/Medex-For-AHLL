@@ -69,6 +69,8 @@ const BillTotal = ({
   const [showAlert, setShowAlert] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [refundOnCancel,setRefundOnCancel]=useState(0)
+  const [refundOnPostBill,setRefundOnPostBill]=useState(0)
 
   const openModel = () => {
     setShowModel(true);
@@ -956,6 +958,43 @@ const BillTotal = ({
 
   ]);
 
+  useEffect(()=>{
+    getRefundedAmountOnOrder()
+  },[refundAfterPostBill])
+
+  const getRefundedAmountOnOrder=async()=>{
+    const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(apiSchemaData.orderId)
+    const creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote
+    console.log(creditNoteArray,'creditNoteArray on cancel')
+    let refundedAmountFromCancel = creditNoteArray?.reduce((acc: any, item: any) => acc + item?.creditAmount, 0)
+
+    let refundOnCancel = 0;
+    let refundOnPostBill = 0;
+
+    if (creditNoteArray) {
+      refundOnCancel = creditNoteArray.reduce((acc: any, item: any) => {
+        if (item.creditAmount !== refundAfterPostBill) {
+          acc += item.creditAmount;
+        }
+        return acc;
+      }, 0);
+
+      refundOnPostBill = creditNoteArray.reduce((acc: any, item: any) => {
+        if (item.creditAmount == refundAfterPostBill) {
+          acc += item.creditAmount;
+        }
+        return acc;
+      }, 0);
+
+      setRefundOnCancel(refundOnCancel)
+      setRefundOnPostBill(refundOnPostBill)
+}
+
+    console.log(refundOnCancel,'refundOnCancel on cancel in')
+
+  }
+
+
   const totalBillData = useCallback(() => {
     setApiSchemaData(apiSchemaData);
     setTotalBillAmount(Math.round(localTotalBillAmount));
@@ -1235,7 +1274,7 @@ const BillTotal = ({
                   </div>
                 ) : null}
                 {console.log(apiSchemaData, "qwertyuiopdgg")}
-                {totalRefundForPostBillDiscount > 0 ? (
+                {refundOnPostBill > 0 ? (
                   <div
                     onClick={() => PostBillingRefundNoteFun()}
                     className="underline cursor-pointer inline-flex items-baseline  rounded-full text-sm font-medium md:mt-2 lg:mt-0"
@@ -1293,7 +1332,7 @@ const BillTotal = ({
             }
 
 
-            {totalRefundedAmount > 0 ? (
+            {refundOnCancel > 0 ? (
               <div className="px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
                   Refunded Amount
@@ -1304,7 +1343,7 @@ const BillTotal = ({
                       INR
                     </span>
 
-                    {Math.round(totalRefundedAmount)}
+                    {Math.round(refundOnCancel)}
                   </div>
                 </dd>
               </div>

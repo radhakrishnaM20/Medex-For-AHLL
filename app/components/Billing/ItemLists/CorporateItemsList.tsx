@@ -1094,8 +1094,9 @@ const CorporateItemsList = ({
                                     }
                                   />
                                 </td>
-                              ) : (
-                                <td className="ml-2  w-8">
+                              ) :  (
+                                contest?.status===LineItemStatus.CREATED ? 
+                             (   <td className="ml-2  w-8">
                                   <input
                                     type="checkbox"
                                     checked={
@@ -1108,7 +1109,7 @@ const CorporateItemsList = ({
                                       checkBoxHandler(e, contest, idx)
                                     }
                                   />
-                                </td>
+                                </td>) : null
                               )
                             ) : (
                               <div className=" bg-gray-100"></div>
