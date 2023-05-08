@@ -36,20 +36,22 @@ function DoctorActionCenter({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser,"loggedInUser")
+  console.log(loggedInUser, "loggedInUser");
 
   let getScopes: any = [];
 
-  getScopes = useAppSelector(
-    (state: any) => state?.preferences
-  );
+  getScopes = useAppSelector((state: any) => state?.preferences);
 
   const getConsultationRateCards = async (searchText: any) => {
     console.log("searchTextsearchText", searchText);
     let passingRateCards: any;
     if (getScopes?.length > 0) {
-      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
-     
+      const scopesFromPreference = getScopes?.filter(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType ===
+          PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS
+      );
+
       console.log(scopesFromPreference, "app scopes from preference");
 
       scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((id: any) => {
@@ -86,8 +88,7 @@ function DoctorActionCenter({
     apiBody.conductedInfo.conductedByName = radiologyData?.doctorName;
     apiBody.conductedInfo.conductedById = radiologyData?.doctorId;
     apiBody.conductedInfo.conductedAt = moment().unix();
-  
-    
+
     const postData = await radiologyService
       .updateDiagnosisItems(apiBody)
       .then((response: any) => {
@@ -116,14 +117,13 @@ function DoctorActionCenter({
       diagnosisId: radiologyData?.diagnosisId,
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       status: "Completed",
-     
-      verifiedInfo:{
-        verifiedBy:loggedInUser?.email,
-        verifiedId:loggedInUser?.resourceId,
-        verifiedAt:moment().unix()
-      },
-      templateInfo:radiologyData?.templateInfo,
 
+      verifiedInfo: {
+        verifiedBy: loggedInUser?.email,
+        verifiedId: loggedInUser?.resourceId,
+        verifiedAt: moment().unix(),
+      },
+      templateInfo: radiologyData?.templateInfo,
     };
 
     console.log(body, "bodyyy");
@@ -186,53 +186,50 @@ function DoctorActionCenter({
         <div className="flex justify-between">
           <div className="flex mb-4 ">
             <div className=" flex px-4">
-              {radiologyData?.status == "Completed" ?
-              null :
-              <div>
-              <button
-              disabled={radiologyData?.status === "cancelled"}
-                onClick={postDiagnosisData}
-                className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-              >
-                Save
-              </button>
-              <button 
-              disabled={radiologyData?.status === "cancelled"}
-              className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded">
-                Save & Print
-              </button>
-              </div>
-            }
-            
-            
+              {radiologyData?.status == "Completed" ? null : (
+                <div>
+                  <button
+                    disabled={radiologyData?.status === "cancelled"}
+                    onClick={postDiagnosisData}
+                    className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                  >
+                    Save
+                  </button>
 
-             
-           {radiologyData?.status == "Completed" ? 
-           <div>
-             <button
-             disabled={radiologyData?.status === "cancelled"}
-             className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-             onClick={() => revertSignOffUpdate()}
-           >
-             Revert Sign Off
-           </button> 
-           </div>
-           : null
-           }
-              
-              {radiologyData?.status == "Complete" ? 
-              <div>
-                
-              <button
-              disabled={radiologyData?.status === "cancelled"}
-              className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-              onClick={() => signOffUpdate()}
-            >
-              Sign Off
-            </button>
-            </div>
-             : null
-            }
+                  {radiologyData?.templateInfo?.templateId ? (
+                    <button
+                      disabled={radiologyData?.status === "cancelled"}
+                      className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                    >
+                      Save & Print
+                    </button>
+                  ) : null}
+                </div>
+              )}
+
+              {radiologyData?.status == "Completed" ? (
+                <div>
+                  <button
+                    disabled={radiologyData?.status === "cancelled"}
+                    className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                    onClick={() => revertSignOffUpdate()}
+                  >
+                    Revert Sign Off
+                  </button>
+                </div>
+              ) : null}
+
+              {radiologyData?.status == "Complete" ? (
+                <div>
+                  <button
+                    disabled={radiologyData?.status === "cancelled"}
+                    className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                    onClick={() => signOffUpdate()}
+                  >
+                    Sign Off
+                  </button>
+                </div>
+              ) : null}
             </div>
             {/* <p className="mt-2">|</p> */}
 
@@ -253,8 +250,8 @@ function DoctorActionCenter({
             </div>
           </div>
 
-          {/* <div className="mr-6 mb-4">
-            <select
+          <div className="mr-6 mb-4">
+            {/* <select
               name=""
               id=""
               className="z-10 cursor-pointer  bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
@@ -265,8 +262,8 @@ function DoctorActionCenter({
               <option value="">1</option>
               <option value="">2</option>
               <option value="">3</option>
-            </select>
-          </div> */}
+            </select> */}
+          </div>
         </div>
       </div>
     </div>
