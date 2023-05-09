@@ -1,37 +1,27 @@
 /* eslint-disable @next/next/no-img-element */
 import React from "react";
-import Router from "next/router";
 import { useEffect, useState } from "react";
 import Pagination from "../Billing/Pagination";
 import { useAppSelector } from "../../redux/hooks";
 import { paginateIndex } from "../Billing/ReUsableFunctions";
 import { useRouter } from "next/router";
 import { addDays, setDate } from "date-fns";
-import { DateRangePicker } from "react-date-range";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import Fuse from "fuse.js";
-import { dateNew } from "../Billing/ReUsableFunctions";
 import { toast } from "react-toastify";
 import {
   ApprovalStatus,
   ApprovalType,
   MedexOrderStatus,
-  medexOrderStatusDisplayName,
-  MedexOrderType,
-  medexOrderTypeDisplayName,
 } from "../../models/MedexOrder";
 import Loader from "../Billing/Loader";
-import ordersService from "../../services/orders.service";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 import TrackApprovalsSlider from "../Billing/TrackApprovalsSlider";
-import ratecardService from "../../services/ratecards.service";
 import rateCardApprovalService from "../../services/rateCardApprovals.service";
 import masterApprovalService from "../../services/master-approvals.service";
-import AlertMesseages from "../Billing/AlertMesseages";
 import ApprovalDialogueBox from "../Billing/ApprovalDialoguebox";
-// import { CSVLink } from 'react-csv';
 const { RangePicker } = DatePicker;
 
 const moment = require("moment");
@@ -43,14 +33,6 @@ export const exportRenameColumnsMap = {
 }
 
 export const ExportRateCardTemplateFields = [
-  // "clientId",
-  // "rateCardId",
-  // "rateCardName",
-  // "effectiveFrom",
-  // "effectiveTo",
-  // "facilityId",
-  // "facilityName",
-
   "skuId",
   "skuName",
   "skuCode",
@@ -79,10 +61,8 @@ function RateCardApprovalDashboard() {
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState(10);
-  // const [gettingData, setGettingData] = useState<any>([]);
   const [facilityID, setFacilityID] = useState("");
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
-  // const [orderDate, setOrderDate] = useState("");
   const [orderStatus, setOrderStatus] = useState("none");
   const [patientName, setPatientName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -105,9 +85,6 @@ function RateCardApprovalDashboard() {
     from: DEFAULT_DATE_RANGE[0].unix(),
     to: DEFAULT_DATE_RANGE[1].unix(),
   });
-  // const [rateCardResponseData, setRateCardResponseData] = useState<any>([]);
-  // const [rateCardSkuData, setRateCardSkuData] = useState<any>();
-  // const [approvalHierarchyId, setApprovalHierarchyId] = useState<any>();
   const [alertMessage, setAlertMessage] = useState("");
   let testCSV: any = [];
   var itemsFormatted: any = [];
@@ -116,13 +93,13 @@ function RateCardApprovalDashboard() {
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
-  const [state, setState] = useState([
-    {
-      startDate: new Date(),
-      endDate: addDays(new Date(), 0),
-      key: "selection",
-    },
-  ]);
+  // const [state, setState] = useState([
+  //   {
+  //     startDate: new Date(),
+  //     endDate: addDays(new Date(), 0),
+  //     key: "selection",
+  //   },
+  // ]);
   // const [fromDateFilter, setFromDateFilter] = useState(
   //   state?.[0]?.startDate.toLocaleDateString()
   // );
@@ -144,11 +121,6 @@ function RateCardApprovalDashboard() {
   useEffect(() => {
     (async () => {
       await getApprovalList()
-      // if (
-      //   dateFilters && loggedInUser?.decodedTokenInfo?.email
-      // ) {
-      //   getData(dateFilters?.from, dateFilters?.to);
-      // }
     })()
   }, [
     loggedInUser?.decodedTokenInfo?.email,
@@ -183,92 +155,167 @@ function RateCardApprovalDashboard() {
     }
   }
 
-  const applyFilters = async () => {
-    const queryParams: any = {
-      approvalType: ApprovalType.RATECARD_APPROVAL
-    };
-    if (approvalStatus) {
-      queryParams.status = approvalStatus;
-    }
-    await getApprovalList()
-    paginate(1);
-  };
+  // const applyFilters = async () => {
+  //   const queryParams: any = {
+  //     approvalType: ApprovalType.RATECARD_APPROVAL
+  //   };
+  //   if (approvalStatus) {
+  //     queryParams.status = approvalStatus;
+  //   }
+  //   await getApprovalList()
+  //   paginate(1);
+  // };
 
   //==================================converting ist to yyyy-mm-dd===========================
 
-  const getData = async (fromDateFilter: any, toDateFilter: any) => {
-    setLoading(true);
-    setOrderDataByFilter([]);
-    setDisplayOrderDetails([]);
-    let fromUnix;
-    let passingToDate;
-    let toUnix;
-    fromUnix = moment(fromDateFilter).unix();
-    if (!fromUnix) {
-      passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
-      toUnix = passingToDate + 86399;
-      fromUnix = moment(fromDateFilter).unix();
-    } else {
-      passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
-      toUnix = passingToDate + 86399;
-    }
-    const filters = {
-      "mailId": loggedInUser?.decodedTokenInfo?.email,
-      "status": "Pending",
-    }
-    const orderData = await rateCardApprovalService.getApprovlRateCardsList(filters);
-    setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
-    setOrderDataByFilter(orderData?.data?.approvalList);
-    setDisplayOrderDetails(orderData?.data?.approvalList);
-    totalOrderscount = orderData?.data?.approvalList?.length;
-    setGetDataFromDates(orderData?.data?.approvalList);
-    setStoreAllData(orderData?.data?.approvalList);
-    setAllDataFromStatus(orderData?.data?.approvalList);
+  // const getData = async (fromDateFilter: any, toDateFilter: any) => {
+  //   setLoading(true);
+  //   setOrderDataByFilter([]);
+  //   setDisplayOrderDetails([]);
+  //   let fromUnix;
+  //   let passingToDate;
+  //   let toUnix;
+  //   fromUnix = moment(fromDateFilter).unix();
+  //   if (!fromUnix) {
+  //     passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
+  //     toUnix = passingToDate + 86399;
+  //     fromUnix = moment(fromDateFilter).unix();
+  //   } else {
+  //     passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
+  //     toUnix = passingToDate + 86399;
+  //   }
+  //   const filters = {
+  //     "mailId": loggedInUser?.decodedTokenInfo?.email,
+  //     "status": "Pending",
+  //   }
+  //   const orderData = await rateCardApprovalService.getApprovlRateCardsList(filters);
+  //   setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+  //   setOrderDataByFilter(orderData?.data?.approvalList);
+  //   setDisplayOrderDetails(orderData?.data?.approvalList);
+  //   totalOrderscount = orderData?.data?.approvalList?.length;
+  //   setGetDataFromDates(orderData?.data?.approvalList);
+  //   setStoreAllData(orderData?.data?.approvalList);
+  //   setAllDataFromStatus(orderData?.data?.approvalList);
 
 
-    // const rateCardModifiledData = await rateCardApprovalService?.getModifiedSkusRateCard(event?.rateCardId);
+  //   // const rateCardModifiledData = await rateCardApprovalService?.getModifiedSkusRateCard(event?.rateCardId);
 
 
-    let tempOrderData = orderData?.data?.approvalList;
+  //   let tempOrderData = orderData?.data?.approvalList;
 
-    if (patientName.length) {
-      const usingFuse = new Fuse(orderData?.data?.approvalList, {
-        useExtendedSearch: true,
-        keys: [
-          "customerInfo.fullName",
-          "customerInfo.phone",
-          "customerInfo.email",
-          "orderDisplayId",
-          "invoiceInfo.invoiceDisplayId",
-          "customerInfo.appUserDisplayId",
-        ],
-      });
+  //   if (patientName.length) {
+  //     const usingFuse = new Fuse(orderData?.data?.approvalList, {
+  //       useExtendedSearch: true,
+  //       keys: [
+  //         "customerInfo.fullName",
+  //         "customerInfo.phone",
+  //         "customerInfo.email",
+  //         "orderDisplayId",
+  //         "invoiceInfo.invoiceDisplayId",
+  //         "customerInfo.appUserDisplayId",
+  //       ],
+  //     });
 
-      let result = usingFuse
-        .search(`^${patientName}`)
-        .map((search) => search.item);
-      //@ts-ignore
-      setOrderDataByFilter([...result]);
-      setDisplayOrderDetails([...result]);
-      tempOrderData = [...result];
-    }
-    if (orderStatus.length) {
-      if (orderStatus !== "none") {
-        let tempData = tempOrderData.filter(
-          (orders: any) => orders?.status === orderStatus
-        );
-        setDisplayOrderDetails(tempData);
-        setAllDataFromStatus(tempData);
-      }
-    }
+  //     let result = usingFuse
+  //       .search(`^${patientName}`)
+  //       .map((search) => search.item);
+  //     //@ts-ignore
+  //     setOrderDataByFilter([...result]);
+  //     setDisplayOrderDetails([...result]);
+  //     tempOrderData = [...result];
+  //   }
+  //   if (orderStatus.length) {
+  //     if (orderStatus !== "none") {
+  //       let tempData = tempOrderData.filter(
+  //         (orders: any) => orders?.status === orderStatus
+  //       );
+  //       setDisplayOrderDetails(tempData);
+  //       setAllDataFromStatus(tempData);
+  //     }
+  //   }
 
-    try {
-      setLoading(true);
-      setLoading(false);
-    } catch (error: any) {
-    }
-    setLoading(false);
-  };
+  //   try {
+  //     setLoading(true);
+  //     setLoading(false);
+  //   } catch (error: any) {
+  //   }
+  //   setLoading(false);
+  // };
+
+
+  // function convertToCSV(objArray: any) {
+  //   var array = typeof objArray != 'object' ? JSON.parse(objArray) : objArray;
+  //   var str = '';
+  //   for (var i = 0; i < array.length; i++) {
+  //     var line = '';
+  //     for (var index in array[i]) {
+  //       if (line != '') line += ','
+
+  //       line += array[i][index];
+  //     }
+  //     str += line + '\r\n';
+  //   }
+
+  //   return str;
+  // }
+  // function exportCSVFile(headers: any, items: any, fileTitle: any) {
+  //   if (headers) {
+  //     items.unshift(headers);
+  //   }
+
+  //   // Convert Object to JSON
+  //   var jsonObject = JSON.stringify(items);
+  //   var csv = convertToCSV(jsonObject);
+
+  //   var exportedFilenmae = fileTitle + '.csv' || 'export.csv';
+
+  //   var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  //   //@ts-ignore
+  //   if (navigator.msSaveBlob) { // IE 10+
+  //     //@ts-ignore
+  //     navigator.msSaveBlob(blob, exportedFilenmae);
+  //   } else {
+  //     var link = document.createElement("a");
+  //     if (link.download !== undefined) { // feature detection
+  //       // Browsers that support HTML5 download attribute
+  //       var url = URL.createObjectURL(blob);
+  //       link.setAttribute("href", url);
+  //       link.setAttribute("download", exportedFilenmae);
+  //       link.style.visibility = 'hidden';
+  //       document.body.appendChild(link);
+  //       link.click();
+  //       document.body.removeChild(link);
+  //     }
+  //   }
+  // }
+  // const downloadCsv = async (event: any) => {
+  //   itemsFormatted = [];
+  //   testCSV = [];
+  //   const rateCardModifiledData = await rateCardApprovalService?.getModifiedSkusRateCard(event?.rateCardId);
+  //   rateCardModifiledData?.data?.modifiedRateCardSkus?.map((res: any) => {
+  //     testCSV.push(res?.modifiedRateCard?.sku);
+  //   });
+  //   var headers = {
+  //     skuName: 'skuName'.replace(/,/g, ''), // remove commas to avoid errors
+  //     skuType: "skuType",
+  //     skuQuantity: "skuQuantity",
+  //     skuPrice: "skuPrice",
+  //     skuCode: "skuCode",
+  //     skuId: "skuId"
+  //   };
+  //   testCSV.forEach((item: any) => {
+  //     itemsFormatted.push({
+  //       skuName: item?.skuName.replace(/,/g, ''), // remove commas to avoid errors,
+  //       skuType: item?.skuType,
+  //       skuQuantity: item?.skuQuantity,
+  //       skuPrice: item?.skuPrice,
+  //       skuCode: item?.skuCode,
+  //       skuId: item?.skuId
+  //     });
+  //   });
+  //   var fileTitle = 'MidfiedSku'; // or 'my-unique-title'
+  //   exportCSVFile(headers, itemsFormatted, fileTitle); // call the exportCSVFile() function to process the JSON and trigger the download
+  // }
 
   const approvalHandler = async (approvalLog: any) => {
     try {
@@ -304,79 +351,6 @@ function RateCardApprovalDashboard() {
       setAlertMessage("Failed to Updated RateCard.");
     }
 
-  }
-  function convertToCSV(objArray: any) {
-    var array = typeof objArray != 'object' ? JSON.parse(objArray) : objArray;
-    var str = '';
-    for (var i = 0; i < array.length; i++) {
-      var line = '';
-      for (var index in array[i]) {
-        if (line != '') line += ','
-
-        line += array[i][index];
-      }
-      str += line + '\r\n';
-    }
-
-    return str;
-  }
-  function exportCSVFile(headers: any, items: any, fileTitle: any) {
-    if (headers) {
-      items.unshift(headers);
-    }
-
-    // Convert Object to JSON
-    var jsonObject = JSON.stringify(items);
-    var csv = convertToCSV(jsonObject);
-
-    var exportedFilenmae = fileTitle + '.csv' || 'export.csv';
-
-    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    //@ts-ignore
-    if (navigator.msSaveBlob) { // IE 10+
-      //@ts-ignore
-      navigator.msSaveBlob(blob, exportedFilenmae);
-    } else {
-      var link = document.createElement("a");
-      if (link.download !== undefined) { // feature detection
-        // Browsers that support HTML5 download attribute
-        var url = URL.createObjectURL(blob);
-        link.setAttribute("href", url);
-        link.setAttribute("download", exportedFilenmae);
-        link.style.visibility = 'hidden';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      }
-    }
-  }
-  const downloadCsv = async (event: any) => {
-    itemsFormatted = [];
-    testCSV = [];
-    const rateCardModifiledData = await rateCardApprovalService?.getModifiedSkusRateCard(event?.rateCardId);
-    rateCardModifiledData?.data?.modifiedRateCardSkus?.map((res: any) => {
-      testCSV.push(res?.modifiedRateCard?.sku);
-    });
-    var headers = {
-      skuName: 'skuName'.replace(/,/g, ''), // remove commas to avoid errors
-      skuType: "skuType",
-      skuQuantity: "skuQuantity",
-      skuPrice: "skuPrice",
-      skuCode: "skuCode",
-      skuId: "skuId"
-    };
-    testCSV.forEach((item: any) => {
-      itemsFormatted.push({
-        skuName: item?.skuName.replace(/,/g, ''), // remove commas to avoid errors,
-        skuType: item?.skuType,
-        skuQuantity: item?.skuQuantity,
-        skuPrice: item?.skuPrice,
-        skuCode: item?.skuCode,
-        skuId: item?.skuId
-      });
-    });
-    var fileTitle = 'MidfiedSku'; // or 'my-unique-title'
-    exportCSVFile(headers, itemsFormatted, fileTitle); // call the exportCSVFile() function to process the JSON and trigger the download
   }
   const exportCSVFileNew = (csvList: any, fileTitle = null) => {
     var exportedFilenmae = fileTitle || 'ratecard.csv';
@@ -494,10 +468,10 @@ function RateCardApprovalDashboard() {
   }
 
 
-  const paginationOrder = (e: any) => {
-    let val = e.target.value;
-    setPostPerPage(val);
-  };
+  // const paginationOrder = (e: any) => {
+  //   let val = e.target.value;
+  //   setPostPerPage(val);
+  // };
 
   // const mapOrderDate = (orderDate: any) => {
   //   let ts: any = orderDate;
@@ -525,11 +499,11 @@ function RateCardApprovalDashboard() {
 
   /*====================== Pagination Number Logic method Starts   ====================== */
   // Re usable Pagination code in ServiceByStatus Component this paginateIndex Function coming from ServieByStatus Component
-  const currentPost = paginateIndex(
-    currentPage,
-    postPerPage,
-    displayOrderDetails
-  );
+  // const currentPost = paginateIndex(
+  //   currentPage,
+  //   postPerPage,
+  //   displayOrderDetails
+  // );
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber),
       setDisablePrevious(false),
@@ -567,76 +541,76 @@ function RateCardApprovalDashboard() {
 
   //============================filtering order by status============================
 
-  const filterOrderByStatus = async (e: any) => {
+  // const filterOrderByStatus = async (e: any) => {
 
-    setOrderStatus(e.target.value);
-    const params: any = {
-      "mailId": loggedInUser?.decodedTokenInfo?.email,
-      status: e.target.value,
-    }
-    await rateCardApprovalService?.getApprovlRateCardsList(params).then((orderData: any) => {
-      setDisplayOrderDetails(orderData?.data?.approvalList);
+  //   setOrderStatus(e.target.value);
+  //   const params: any = {
+  //     "mailId": loggedInUser?.decodedTokenInfo?.email,
+  //     status: e.target.value,
+  //   }
+  //   await rateCardApprovalService?.getApprovlRateCardsList(params).then((orderData: any) => {
+  //     setDisplayOrderDetails(orderData?.data?.approvalList);
 
-    })
-    // let tempOrdersArray: any = [];
+  //   })
+  //   // let tempOrdersArray: any = [];
 
-    // if (patientName.length) {
-    //   tempOrdersArray = orderDataByFilter;
-    // } else {
-    //   tempOrdersArray = storeAllData;
-    // }
+  //   // if (patientName.length) {
+  //   //   tempOrdersArray = orderDataByFilter;
+  //   // } else {
+  //   //   tempOrdersArray = storeAllData;
+  //   // }
 
-    // if (e.target.value !== "none") {
-    //   let tempData = tempOrdersArray.filter(
-    //     (orders: any) => orders?.status === e.target.value
-    //   );
-    //   // setOrderDataByFilter(tempData);
-    //   setDisplayOrderDetails(tempData);
-    //   setAllDataFromStatus(tempData);
-    // }
-    paginate(1);
-  };
+  //   // if (e.target.value !== "none") {
+  //   //   let tempData = tempOrdersArray.filter(
+  //   //     (orders: any) => orders?.status === e.target.value
+  //   //   );
+  //   //   // setOrderDataByFilter(tempData);
+  //   //   setDisplayOrderDetails(tempData);
+  //   //   setAllDataFromStatus(tempData);
+  //   // }
+  //   paginate(1);
+  // };
 
 
   //================================filtering order by name/number/email ===============================
-  const filterOrderByName = (e: any) => {
-    setPatientName(e);
-    if (e.length > 0) {
-      const usingFuse = new Fuse(allDataFromStatus, {
-        useExtendedSearch: true,
-        keys: [
-          "customerInfo.fullName",
-          "customerInfo.phone",
-          "customerInfo.email",
-          "visitDisplayId",
-          "orderDisplayId",
-          "invoiceInfo.invoiceDisplayId",
-          "customerInfo.appUserDisplayId",
-        ],
-      });
+  // const filterOrderByName = (e: any) => {
+  //   setPatientName(e);
+  //   if (e.length > 0) {
+  //     const usingFuse = new Fuse(allDataFromStatus, {
+  //       useExtendedSearch: true,
+  //       keys: [
+  //         "customerInfo.fullName",
+  //         "customerInfo.phone",
+  //         "customerInfo.email",
+  //         "visitDisplayId",
+  //         "orderDisplayId",
+  //         "invoiceInfo.invoiceDisplayId",
+  //         "customerInfo.appUserDisplayId",
+  //       ],
+  //     });
 
-      let result = usingFuse.search(`^${e}`).map((search) => search.item);
+  //     let result = usingFuse.search(`^${e}`).map((search) => search.item);
 
-      setOrderDataByFilter([...result]);
-      setDisplayOrderDetails([...result]);
-    } else {
-      setOrderDataByFilter(
-        allDataFromStatus.length ? allDataFromStatus : storeAllData
-      );
-      setDisplayOrderDetails(
-        allDataFromStatus.length ? allDataFromStatus : storeAllData
-      );
-    }
-    paginate(1);
-  };
+  //     setOrderDataByFilter([...result]);
+  //     setDisplayOrderDetails([...result]);
+  //   } else {
+  //     setOrderDataByFilter(
+  //       allDataFromStatus.length ? allDataFromStatus : storeAllData
+  //     );
+  //     setDisplayOrderDetails(
+  //       allDataFromStatus.length ? allDataFromStatus : storeAllData
+  //     );
+  //   }
+  //   paginate(1);
+  // };
   //====================================clearing the filter ===============================
   const clearFilter = () => {
-    // setApprovalStatus(ApprovalStatus?.PENDING);
-    setOrderDataByFilter([]);
-    setDisplayOrderDetails([]);
-    setOrderStatus("none");
-    setPatientName("");
-    setPhoneNumber("");
+    setApprovalStatus(ApprovalStatus?.PENDING);
+    // setOrderDataByFilter([]);
+    // setDisplayOrderDetails([]);
+    // setOrderStatus("none");
+    // setPatientName("");
+    // setPhoneNumber("");
     setDateFilters({
       from: DEFAULT_DATE_RANGE[0].unix(),
       to: DEFAULT_DATE_RANGE[1].unix(),
