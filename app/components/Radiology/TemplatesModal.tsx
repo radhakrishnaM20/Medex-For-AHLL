@@ -10,7 +10,7 @@ const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody,loadi
   const [dataTemplate, setDataTemplate] = useState(templateInfo?.templateContent ? templateInfo?.templateContent : apiBody?.templateInfo?.templateContent) 
 
   const AddTemplateInfo = () => {
-  console.log(dataTemplate,`dataTemplatereeeee`,templateInfo)
+
 
     apiBody.templateInfo.templateId = templateInfo?.templateId ? templateInfo?.templateId : apiBody?.templateInfo?.templateId
     apiBody.templateInfo.templateContent = dataTemplate ? dataTemplate : templateInfo
