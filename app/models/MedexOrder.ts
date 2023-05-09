@@ -252,6 +252,11 @@ export class OrderType {
   static RETAIL = 'retail'; // Items and Price Based on Rate Card
   static CORPORATE_AGREEMENT = 'corporate_agreement'; // Items and Price Based on Agreement with Coorporate
 }
+
+export class CreditedTo {
+  static CUSTOMER = 'customer';
+  static EMPLOYER='employer'
+}
 export function patientActionButtonTitles(type: patientActionButtonTypes) {
   switch (type) {
     case "edit":
