@@ -575,6 +575,7 @@ function LabSampleCollection() {
   );
   sampleObj?.map((samples) => {
     printAllBarcodesArray.push(samples);
+    console.log(samples,"samples11111")
   });
 
   console.log(
@@ -583,7 +584,7 @@ function LabSampleCollection() {
     databyOrderId,
     "printAllBarcodesArray"
   );
-
+console.log(printAllBarcodesArray,"printAllBarcodesArray in print")
   useEffect(() => {
     // templateFunc();    Uncomment when consent form comes from IAM
     AllTestSamples();
