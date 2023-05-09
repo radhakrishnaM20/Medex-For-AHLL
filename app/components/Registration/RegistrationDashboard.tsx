@@ -452,7 +452,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   
     
   <div style="float: right; margin-right:10px; margin-top:20px">
-  <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//emailVerification/emailVerification.html?medexUID={{medexUID}}&token={{authToken}}" style="background-color: #4caf50;
+  <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//emailVerification/emailVerification.html?medexUID={{medexUID}}&token={{authToken}}&url=${process.env.NEXT_PUBLIC_MEDEX_IAM}" style="background-color: #4caf50;
   border: none;
    color: white;
    padding: 10px 25px;
