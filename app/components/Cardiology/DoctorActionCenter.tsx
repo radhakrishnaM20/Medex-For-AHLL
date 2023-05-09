@@ -35,7 +35,7 @@ function DoctorActionCenter({
   uploadedDocuments,
   uploadedImage,
 }: any) {
-  console.log(radiologyData, "datin test info");
+
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
