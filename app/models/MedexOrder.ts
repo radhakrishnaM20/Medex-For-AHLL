@@ -41,20 +41,17 @@ export class MedexDiagnosisStatus {
   static IN_PROGRESS = "in_progress";
   static CANCELLED = "cancelled";
 }
-export class MedexApprovalStatus {
-  static APPROVED = 'Approved'
-  static REJECTED = 'Rejected'
-  static PENDING = 'Pending'
-}
+
 export class ApprovalType {
   static ORDERS_APPROVAL = 'orders_approval';
   static EMI_APPROVAL = 'emi_approval';
   static DISCOUNT_APPROVAL = 'discount_approval';
   static DEPOSIT_APPROVAL = 'deposit_approval';
-  static CUSTOM_APPROVAL = 'custom_approval'
-  static DISCRETIONARY_DISCOUNT = 'discretionary_10_approval'
-  static VALUE_TRANSFER = 'value_transfer'
-  static POSTBILL_DISCOUNT = 'postBill_approval'
+  static CUSTOM_APPROVAL = 'custom_approval';
+  static DISCRETIONARY_DISCOUNT = 'discretionary_10_approval';
+  static VALUE_TRANSFER = 'value_transfer';
+  static POSTBILL_DISCOUNT = 'postBill_approval';
+  static RATECARD_APPROVAL = 'ratecard_approval';
 }
 
 export class ApprovalStatus {
@@ -247,12 +244,18 @@ export class patientActionButtonTypes {
   static deactivate = "deactivate";
   static add_member = "add_member";
   static tag_family = "tag_family";
+  static customer_feedback = "customer_feedback";
 }
 
 export class OrderType {
   static CUSTOM = 'custom'; // Items and Price defined by the user at the time of billing
   static RETAIL = 'retail'; // Items and Price Based on Rate Card
   static CORPORATE_AGREEMENT = 'corporate_agreement'; // Items and Price Based on Agreement with Coorporate
+}
+
+export class CreditedTo {
+  static CUSTOMER = 'customer';
+  static EMPLOYER='employer'
 }
 export function patientActionButtonTitles(type: patientActionButtonTypes) {
   switch (type) {

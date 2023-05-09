@@ -58,6 +58,9 @@ class CONFIG {
           getSkuServiceGroupFilter: "sku/groups",
           getSkuServiceSubGroupFilter: "sku/subGroups",
         },
+        approvals: {
+          getApprovalList: "approval/list",
+        },
         rateCardApprovals: {
           getApprovalRateCardList: "approval/pendingApprovalList",
           rateCardApprove: "approval/updateApprovalByApprovalId",

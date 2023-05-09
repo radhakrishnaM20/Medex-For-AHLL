@@ -4,6 +4,7 @@ import React from "react";
 import TransactionHistory from "./TransactionHistory";
 import {
   ApprovalType,
+  CreditedTo,
   DiscountApplyingAs,
   DiscountStatus,
   DiscountType,
@@ -975,7 +976,7 @@ const BillTotal = ({
     console.log(refundAfterPostBill,'refundAfterPostBill')
     if (creditNoteArray) {
       refundOnCancel = creditNoteArray.reduce((acc: any, item: any) => {
-        if (item.creditAmount !== Math.round(refundAfterPostBill)) {
+        if (item.creditAmount !== Math.round(refundAfterPostBill) && item.creditTo.clientType===CreditedTo.CUSTOMER) {
           acc += item.creditAmount;
         }
         return acc;

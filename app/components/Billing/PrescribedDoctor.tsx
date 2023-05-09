@@ -8,6 +8,7 @@ import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import referralService from "../../services/referrals.service";
 import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 
 function classNames(...classes: any) {
@@ -22,6 +23,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     awarenessSourceId:"",
     awarenessSourceName:""
   });
+  const [sourceOfAwarenessList, setSourceOfAwarenessList] = useState();
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo)
@@ -33,9 +35,16 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
      setFilteredData(getDoctorlist?.data?.resources)
   }
 
+  const sourceOfAwarenessFun = async () => {
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.SOURCE_OF_AWARENESS
+    );
+    setSourceOfAwarenessList(getScopes?.preferenceInfo?.awarenessList);
+  };
+
   useEffect(() => {
     getDoctors();
-    awarenessFun ();
+    sourceOfAwarenessFun()
 
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
@@ -66,11 +75,6 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     setFilteredData([]);
   };
 
-  const awarenessFun = () => {
-    let arrData = ['Newspaper', 'Internet/Emails', 'Social Media', 'None of these'];
-     setAwarenessOptionsData(arrData);
-  }
-
   const sourceOfAwareness = (e: any) => {
     const optionsData = optionHandler(e);
     console.log(optionsData, "source of awareness");
@@ -79,18 +83,20 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
       awarenessSourceId:optionsData[1],
       awarenessSourceName:optionsData[0]
     }
-
+    console.log(optionsData[1], "optionsData")
     awarenessDataValue.awarenessSourceId = optionsData[1];
     awarenessDataValue.awarenessSourceName = optionsData[0];
 
     let tempApiData = {...ApiData};
-    console.log(tempApiData, "sourceOfAwareness")
+    console.log(awarenessDataValue, "awarenessDataValue")
 
-    tempApiData.sourceOfAwareness=awarenessDataValue
+    tempApiData.sourceOfAwareness=tempAwarenessDetails;
     setApiSchemaData(tempApiData);
+    console.log(tempApiData, "sourceofThisAwareness")
+
     setAwarenessDataValue(awarenessDataValue);
   };  
-        console.log(ApiData.sourceOfAwareness, "thisdata" ,awarenessDataValue,)
+        console.log(ApiData, "thisdata")
   console.log(awarenessDataValue, "awarenessSource")
   console.log(awarenessOptionsData, "awarenessOptionsData")
   console.log(ApiData,`context232`)
@@ -202,7 +208,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
             className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
             >
               <option hidden>{( awarenessDataValue?.awarenessSourceName || ApiData?.sourceOfAwareness?.awarenessSourceName)||'Select'}</option>
-              {awarenessOptionsData.map(awarenessOptionsData => (
+              {sourceOfAwarenessList?.map(awarenessOptionsData => (
                 <option className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">{awarenessOptionsData}</option>
               ))}
             </select>

@@ -227,7 +227,7 @@ const CheckoutPrint = ({}: any) => {
   return (
     <>
       <div 
-      className="lg:p-4 print:-p-4 bg-white print:-translate-y-8">
+      className="p-4 bg-white print:-translate-y-10">
         <div>
           <button onClick={() => routeBack()}>
           <svg
@@ -247,12 +247,7 @@ const CheckoutPrint = ({}: any) => {
         </button>
         </div>
         <div className="flex justify-between">
-          {/* <img
-            className="h-20 print:h-[3rem]"
-            src={headerPref}
-          /> */}
           <img
-            //className="w-64 h-20 print:h-[3rem] print:w-[12rem]"
             src={headerPref}
           />
         </div>
