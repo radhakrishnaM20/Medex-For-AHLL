@@ -10,6 +10,7 @@ import {
   LineItemStatus,
   MedexOrderStatus,
   MedexOrderType,
+  OrderType,
 } from "../../models/MedexOrder";
 import { useRouter } from "next/router";
 import SpecialDiscount from "./SpecialDiscount";
@@ -50,7 +51,8 @@ const BillTotal = ({
   setTotalAmountForEmail,
   getApprovalAuthorityForDiscount,
   discountInfo,
-  setHideCancel
+  setHideCancel,
+  setRefundAfterValueTransfer
 }: any) => {
   const [showModel, setShowModel] = useState(false);
   const [totalBillAmount, setTotalBillAmount] = useState(0);
@@ -144,7 +146,7 @@ const BillTotal = ({
       }
     })
     setTotalBillAmount((totalBillAmount) => 0)
-    setTotalDueAmount((totalDueAmount) => 0)
+    // setTotalDueAmount((totalDueAmount) => 0)
     setTotalPaidAmount((totalPaidAmount) => 0)
     setSponsorshipTotalAmount((sponsorshipTotalAmount) => 0)
     // if(router.pathname=='/billing/corporatebill'||router.pathname=='/billing/retailBill'){
@@ -872,7 +874,7 @@ const BillTotal = ({
     setTotalBillAmount(() => Math.round(localTotalBillAmount));
     setTotalPaidAmount(() => localTotalPaidAmount);
     setSponsorshipTotalAmount(() => localSponshipAmount);
-    setTotalDueAmount(() => localTotalDueAmount);
+    // setTotalDueAmount(() => localTotalDueAmount);
     // setTotalDueAmount((val:any)=>(Number(val)+Number(localTotalDueAmount)));
     setTotalRefundableAmount(() => localTotalRefundableAmount);
     setTotalRefundForSponsor(localRefundToSponsor)
@@ -892,7 +894,7 @@ const BillTotal = ({
 
         localTotalAfterDiscount = Math.round(localTotalAfterDiscretionary)
         localTotalDueAmount = Math.round(localTotalAfterDiscretionary)
-        setTotalDueAmount(Math.round(localTotalAfterDiscretionary))
+        // setTotalDueAmount(Math.round(localTotalAfterDiscretionary))
         setTotalAfterDiscountForEmail(Math.round(localTotalAfterDiscretionary))
         setTotalAfterDiscount(Math.round(localTotalAfterDiscretionary))
 
@@ -907,7 +909,7 @@ const BillTotal = ({
         localTotalAfterDiscretionary = localTotalAfterDiscount - apiSchemaData?.discountInfo?.discountInfo?.discountValue
         localTotalAfterDiscount = Math.round(localTotalAfterDiscretionary)
         localTotalDueAmount = Math.round(localTotalAfterDiscretionary)
-        setTotalDueAmount(Math.round(localTotalAfterDiscretionary))
+        // setTotalDueAmount(Math.round(localTotalAfterDiscretionary))
         setTotalAfterDiscountForEmail(Math.round(localTotalAfterDiscretionary))
 
         setTotalAfterDiscount(Math.round(localTotalAfterDiscretionary))
@@ -987,6 +989,9 @@ const BillTotal = ({
       }, 0);
 
       setRefundOnCancel(refundOnCancel)
+      if(setRefundAfterValueTransfer){
+        setRefundAfterValueTransfer(refundOnCancel)
+      }
       setRefundOnPostBill(refundOnPostBill)
 }
 
@@ -995,17 +1000,17 @@ const BillTotal = ({
   }
 
 
-  const totalBillData = useCallback(() => {
-    setApiSchemaData(apiSchemaData);
-    setTotalBillAmount(Math.round(localTotalBillAmount));
-    setTotalPaidAmount(localTotalPaidAmount);
-    setSponsorshipTotalAmount(localSponshipAmount);
-    setTotalDueAmount(localTotalDueAmount);
-    // setTotalDueAmount((val:any)=>(Number(val)+Number(localTotalDueAmount)));
-    setTotalRefundableAmount(()=>localTotalRefundableAmount);
-    setTotalRefundedAmount(localTotalRefundedAmount);
-    setTotalAfterDiscount(localTotalAfterDiscount);
-  }, [tableItemData, cancelledItems, mappedItems]);
+  // const totalBillData = useCallback(() => {
+  //   setApiSchemaData(apiSchemaData);
+  //   setTotalBillAmount(Math.round(localTotalBillAmount));
+  //   setTotalPaidAmount(localTotalPaidAmount);
+  //   setSponsorshipTotalAmount(localSponshipAmount);
+  //   setTotalDueAmount(localTotalDueAmount);
+  //   // setTotalDueAmount((val:any)=>(Number(val)+Number(localTotalDueAmount)));
+  //   setTotalRefundableAmount(()=>localTotalRefundableAmount);
+  //   setTotalRefundedAmount(localTotalRefundedAmount);
+  //   setTotalAfterDiscount(localTotalAfterDiscount);
+  // }, [tableItemData, cancelledItems, mappedItems]);
 
   if (totalDueAmount > 0) {
     setCheckoutHide(true);
@@ -1156,6 +1161,47 @@ const BillTotal = ({
     return percentage
 
   }
+  const calculatAmountDue=()=>{
+    let tempDueAmount=0
+    let totalPaidAmount=apiSchemaData?.payments?.length ? apiSchemaData?.payments?.reduce((acc:any,item:any) => acc+ (item?.paymentAmount/100),0):0
+    const cancellingItems = tableItemData?.reduce((acc:any, item:any) => {
+      if (item?.status === LineItemStatus.CANCELLED || item?.status === LineItemStatus.CANCEL_REQUESTED) {
+        acc += item.totalAfterDiscount;
+      }
+      return acc;
+    }, 0);
+    const cancelRequestedAmount=tableItemData?.reduce((acc:any, item:any) => {
+      if ( item?.status === LineItemStatus.CANCEL_REQUESTED) {
+        acc += item.totalAfterDiscount;
+      }
+      return acc;
+    }, 0);
+    
+    console.log(cancelRequestedAmount,totalPaidAmount,'cancellingItems')
+    console.log(apiSchemaData?.totalAfterDiscount,totalPaidAmount,refundOnCancel,'all values to check')
+  
+    if(apiSchemaData?.orderType==OrderType.RETAIL){
+      if (apiSchemaData?.isComingFromValueTransfer && refundOnCancel > 0) {
+        tempDueAmount = Number(apiSchemaData?.totalAfterDiscount - cancelRequestedAmount) - totalPaidAmount
+      }
+      else {
+        tempDueAmount = Number(apiSchemaData?.totalAfterDiscount - cancellingItems) - totalPaidAmount
+      }
+    }
+
+    if(tempDueAmount<0){
+      tempDueAmount=0
+    }
+
+    setTotalDueAmount(tempDueAmount)
+    console.log(tempDueAmount,'tempDueAmount')
+  }
+
+  useEffect(()=>{
+    calculatAmountDue()
+  },[refundOnCancel,apiSchemaData?.totalAfterDiscount,apiSchemaData?.payments,cancelledItems])
+
+  console.log(totalDueAmount,'totalDueAmount after func')
 
   return (
     <>
