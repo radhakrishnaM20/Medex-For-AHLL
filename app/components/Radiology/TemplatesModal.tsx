@@ -10,16 +10,19 @@ const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody,loadi
   const [dataTemplate, setDataTemplate] = useState(templateInfo?.templateContent ? templateInfo?.templateContent : apiBody?.templateInfo?.templateContent) 
 
   const AddTemplateInfo = () => {
+
+
     apiBody.templateInfo.templateId = templateInfo?.templateId ? templateInfo?.templateId : apiBody?.templateInfo?.templateId
-    apiBody.templateInfo.templateContent = dataTemplate
+    apiBody.templateInfo.templateContent = dataTemplate ? dataTemplate : templateInfo
     apiBody.templateInfo.templateName = templateInfo?.templateName ? templateInfo?.templateName : apiBody?.templateInfo?.templateName
     setApiBody(apiBody)
-    console.log(apiBody, `apiBodyapiBody`)
+
     setOpen(false)
 
   }
-  console.log(dataTemplate,templateInfo?.templateContent,`dataTemplate`)
   return (
+
+
     <Transition.Root show={open} as={Fragment}>
       <Dialog
         as="div"
