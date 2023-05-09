@@ -16,11 +16,13 @@ const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody,loadi
     apiBody.templateInfo.templateContent = dataTemplate ? dataTemplate : templateInfo
     apiBody.templateInfo.templateName = templateInfo?.templateName ? templateInfo?.templateName : apiBody?.templateInfo?.templateName
     setApiBody(apiBody)
-    console.log(apiBody, `apiBodyapiBody`)
+
     setOpen(false)
 
   }
   return (
+
+
     <Transition.Root show={open} as={Fragment}>
       <Dialog
         as="div"
