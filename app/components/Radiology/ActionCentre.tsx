@@ -281,8 +281,8 @@ function ActionCentre({
     // document.body.innerHTML = originalContents;
 
     document.body.innerHTML = finalTemplate;
-    window.print();
-    location.reload();
+    // window.print();
+    // location.reload();
   };
 
   const saveAndPrintHandler = () => {
