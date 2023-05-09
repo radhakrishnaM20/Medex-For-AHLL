@@ -128,12 +128,13 @@ function RateCardApprovalDashboard() {
     approvalStatus
   ]);
 
-
+  console.log(loggedInUser, "loggedInUser")
   const getApprovalList = async () => {
     setDisplayOrderDetails([]);
 
     const queryParams: any = {
-      approvalType: ApprovalType.RATECARD_APPROVAL
+      approvalType: ApprovalType.RATECARD_APPROVAL,
+      email: loggedInUser?.decodedTokenInfo?.email
     };
     if (approvalStatus) {
       queryParams.status = approvalStatus;
