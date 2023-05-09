@@ -771,7 +771,7 @@ const ItemsList = ({
         </div>
         {
           tableItemData?.length > 0 ? <>
-            <div className="overflow-x-auto sm:-mx-6 lg:-mx-8 overflow-y-scroll scrollbar-hide h-[15rem]">
+            <div className="overflow-x-scroll sm:-mx-6 lg:-mx-8 overflow-y-hidden">
               <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
                 <span className="pl-4">Available Service(s) : </span>
                 <div className="shadow overflow-hidden border-b border-gray-200">
