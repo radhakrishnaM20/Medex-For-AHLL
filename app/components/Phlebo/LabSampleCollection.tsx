@@ -568,6 +568,7 @@ function LabSampleCollection() {
   //   // return printSamplesArray;
   // });
   // // };
+  
 
   const sampleObj = orderDataByFilter?.filter(
     (items) =>
@@ -577,6 +578,8 @@ function LabSampleCollection() {
     printAllBarcodesArray.push(samples);
     console.log(samples,"samples11111")
   });
+
+
 
   console.log(
     printAllBarcodesArray,
