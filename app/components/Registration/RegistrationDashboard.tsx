@@ -92,6 +92,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [inputDisabledGender, setInputDisabledGender] = useState(false);
   const [inputDisabledEmail, setInputDisabledEmail] = useState(true);
   const [dobValidation, setDobValidation] = useState(false);
+  const [pincodeValidation, setPincodeValidation] = useState(false);
+  const [parmanentPinCodeValidation, setParmanentPincodeValidation] = useState(false);
   const [disabled, setDisabled] = useState(
     router?.query?.prismUHId ? true : false
   );
@@ -450,7 +452,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   
     
   <div style="float: right; margin-right:10px; margin-top:20px">
-  <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//emailVerification/emailVerification.html?medexUID={{medexUID}}&token={{authToken}}" style="background-color: #4caf50;
+  <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//emailVerification/emailVerification.html?medexUID={{medexUID}}&token={{authToken}}&url=${process.env.NEXT_PUBLIC_MEDEX_IAM}" style="background-color: #4caf50;
   border: none;
    color: white;
    padding: 10px 25px;
@@ -658,8 +660,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       console.log("e.dob agem", ageMonth)
 
       setDobValidation(true);
-       setAlertMessage("Please select the date of birth");
-       setAlertMessageStatus(true);
+      //  setAlertMessage("Please select the date of birth");
+      //  setAlertMessageStatus(true);
       return;
     }
 
@@ -912,6 +914,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (searchPermanentPincode?.length < 6) {
       setAlertMessage('Enter valid pin code')
       setAlertMessageStatus(true)
+      return
+    }
+
+    if(schemaPassing?.appUserInfo?.temporaryAddress?.pincode === "" || schemaPassing?.appUserInfo?.temporaryAddress?.pincode === null || schemaPassing?.appUserInfo?.temporaryAddress?.pincode === undefined){
+      setPincodeValidation(true);
+      return
+    }
+
+    if(schemaPassing?.appUserInfo?.permanentAddress?.pincode === "" || schemaPassing?.appUserInfo?.permanentAddress?.pincode === null || schemaPassing?.appUserInfo?.permanentAddress?.pincode === undefined){
+      setParmanentPincodeValidation(true);
       return
     }
     console.log(schemaPassing, 'data passing')
@@ -5076,7 +5088,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           id="pincode"
                           name="pincode"
                           maxlength="6"
-                          required
+                          // required
                           type="text"
                           placeholder="pincode"
                           onChange={(e: any) => getAddressByPincode(e)}
@@ -5217,9 +5229,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             </Combobox.Option>
                           ))}
                         </Combobox.Options>
-                        
                       </Combobox>
-                      
+                      {pincodeValidation ? <div className="text-red-500 text-xs text">Pin code is required</div> : ""}
+
                     </div>
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
@@ -5576,7 +5588,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             id="pincode"
                             name="pincode"
                             type="text"
-                            required
+                            // required
                             maxLength={6}
                             placeholder="pincode"
                             onChange={(e: any) =>
@@ -5719,6 +5731,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             ))}
                           </Combobox.Options>
                         </Combobox>
+                        {parmanentPinCodeValidation ? <div className="text-red-500 text-xs text">Pin code is required</div> : ""}
                       </div> : <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="pincode"
@@ -5736,7 +5749,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <Combobox.Input
                             id="pincode"
                             name="pincode"
-                            required
+                            // required
                             type="text"
                             maxLength={6}
                             placeholder="pincode"
@@ -5882,6 +5895,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             ))}
                           </Combobox.Options>
                         </Combobox>
+                        {parmanentPinCodeValidation ? <div className="text-red-500 text-xs text">Pin code is required</div> : ""}
                       </div>}
                       <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
