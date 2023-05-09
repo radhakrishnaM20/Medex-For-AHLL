@@ -72,7 +72,8 @@ function ReportsInfo({
   ${radiologyData?.status !== "Completed" ? `<h2>Provisional Report</h2>` : `<h2>Report</h2>`}
 
     <hr>
-    <h3>DEPARTMENT OF RADIOLOGY</h3>
+    ${radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION" ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>` : `<h3>DEPARTMENT OF RADIOLOGY</h3>`}
+   
     <hr>
     <h4>{{testName}}</h4>
     </div>
