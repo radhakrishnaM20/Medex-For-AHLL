@@ -675,7 +675,7 @@ export default function MedexUid() {
               </div>
             ) : null}
             {medexUser?.deactivatedInfo
-                            ?.deactivatedAt ? null : 
+                            ?.deactivatedAt || !patientActionButtons || !patientActionButtons?.find((button: any) => button === patientActionButtonTypes?.customer_feedback) ? null : 
                             <div className="py-2 ml-2 flex">
               <button
                 onClick={(e) => feedbackSliderHandler(e)}

@@ -824,7 +824,7 @@ function MedeXAppShell({
             <div className="w-full mx-auto sm:px-6 lg:px-8 border-b overflow-hidden -mt-2.5">
               <div className="relative flex justify-between xl:grid xl:grid-cols-12 lg:gap-8">
                 <div
-                  className="min-w-0 flex-1 md:px-8 lg:px-0 xl:col-span-8"
+                  className="min-w-0 flex-1 md:px-8 lg:px-0 xl:col-span-10"
                   onClick={() => SearchModalViewHandler()}
                 >
                   <div className="flex-1 flex cursor-pointer">
@@ -842,7 +842,7 @@ function MedeXAppShell({
                         </div>
                         <button
                           id="search-field"
-                          className="block w-full h-full lg:pl-6 lg:pr-3 py-2 border-transparent text-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-0 focus:border-transparent sm:text-sm"
+                          className="sticky top-0 block w-full h-full lg:pl-6 lg:pr-3 py-2 border-transparent text-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-0 focus:border-transparent sm:text-sm"
                           // placeholder="Search for Customer by Mobile Number or UHID"
                           // type="search"
                           name="search"
