@@ -275,6 +275,7 @@ function RateCardApprovalDashboard() {
       const approvalPayload = {
         approvalHierarchyId: approvalLog?.approvalHierarchyId,
         status: ApprovalStatus.APPROVED,
+        email: loggedInUser?.email
       }
       setApprovalPayload(approvalPayload);
       setAlertMessageStatus(true);
@@ -291,6 +292,7 @@ function RateCardApprovalDashboard() {
       const approvalPayload = {
         approvalHierarchyId: approvalLog?.approvalHierarchyId,
         status: ApprovalStatus.REJECTED,
+        email: loggedInUser?.email
       }
       setApprovalPayload(approvalPayload);
       setAlertMessageStatus(true);
