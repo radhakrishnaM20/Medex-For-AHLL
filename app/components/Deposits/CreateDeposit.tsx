@@ -561,6 +561,7 @@ export default function CreateDeposit() {
       <div>
         <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
       </div>
+      <div className="overflow-y-scroll w-full h-screen">
       <BillActionCenter
         ApiData={apiSchemaData}
         setApiSchemaData={setApiSchemaData}
@@ -609,6 +610,8 @@ export default function CreateDeposit() {
         </>) : null
       }
 
+      </div>
+      
     </>
 
   );

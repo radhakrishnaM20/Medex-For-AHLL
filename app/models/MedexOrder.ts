@@ -244,6 +244,7 @@ export class patientActionButtonTypes {
   static deactivate = "deactivate";
   static add_member = "add_member";
   static tag_family = "tag_family";
+  static customer_feedback = "customer_feedback";
 }
 
 export class OrderType {

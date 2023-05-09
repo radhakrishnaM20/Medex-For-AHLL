@@ -14,7 +14,7 @@ export default function Slider({
   const close = () => {
     setShow(false);
   };
-  const [sortingData, setSortingData] = useState(retailRateCard);
+  const [sortingData, setSortingData] = useState(retailRateCard); 
   console.log(inclusions, title, "sortBlogPostsByDate");
   const onChangeSortingDataHandler = async (e: any) => {
     if (e.target.value === "A") {
@@ -29,7 +29,7 @@ export default function Slider({
     if (e.target.value === "Z" || e.target.value === "") {
       const sortDataByDescendingOrder = retailRateCard.sort(function (
         a: any,
-        b: any
+        b: any 
       ) {
         return b.itemInfo.skuName.localeCompare(a.itemInfo.skuName); //using String.prototype.localCompare()
       });
@@ -131,12 +131,12 @@ export default function Slider({
 
 
        <div className="w-52">
-          <table className="w-full divide-y  divide-gray-200">
+          <table className="w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
                 <th
                   scope="col"
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider flex"
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                 >
                   Item Code
                 </th>
@@ -158,6 +158,12 @@ export default function Slider({
                 >
                   sub Group
                 </th>
+                <th
+                  scope="col"
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                >
+                  Quantity
+                </th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y  divide-gray-200">
@@ -165,7 +171,7 @@ export default function Slider({
                 ? inclusions.map((res: any, idx: any) => {
                     return (
                       <tr key={idx}>
-                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        <td className="px-6 py-4 w-12 text-left text-sm text-gray-500">
                           {res?.skuCode}
                         </td>
                         <td className="px-6 py-4 w-12 text-left text-sm text-gray-500">
@@ -176,6 +182,9 @@ export default function Slider({
                         </td>
                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                           {res?.skuSubGroup?.skuSubGroupName}
+                        </td>
+                        <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          {res?.skuQuantity}
                         </td>
                       </tr>
                     );
