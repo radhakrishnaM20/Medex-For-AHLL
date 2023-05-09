@@ -11,10 +11,14 @@ import radiologyService from "../../services/radiology.service";
 import { useAppSelector } from "../../redux/hooks";
 import router from "next/router";
 import { toast } from "react-toastify";
+import * as Handlebars from "handlebars";
+
 import {
   MedexDiagnosisStatus,
   medexDiagnosisStatusDisplayName,
 } from "../../models/MedexOrder";
+import { dobInEpochToAge } from "../../utilities/commons";
+import { dateNew } from "../Billing/ReUsableFunctions";
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
@@ -71,7 +75,7 @@ function DoctorActionCenter({
     //   PREFERENCE_TYPES.CONSULTATION_RATE_CARDS
     // );
 
-   
+
 
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,
@@ -94,17 +98,17 @@ function DoctorActionCenter({
     console.log(apiBody, `apiBodypost`);
     apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     apiBody.status = radiologyData?.status;
-    apiBody.conductedInfo.conductedByName = radiologyData?.doctorName;
-    apiBody.conductedInfo.conductedById = radiologyData?.doctorId;
-    apiBody.conductedInfo.conductedAt = moment().unix();
-  
-    
+    apiBody.conductedInfo.conductedByName = radiologyData?.conductedInfo?.conductedByName;
+    apiBody.conductedInfo.conductedById = radiologyData?.conductedInfo?.conductedById;
+    apiBody.conductedInfo.conductedAt = radiologyData?.conductedInfo?.conductedAt ? radiologyData?.conductedInfo?.conductedAt : moment().unix();
+
+
     const postData = await radiologyService
       .updateDiagnosisItems(apiBody)
       .then((response: any) => {
         console.log("next response", response);
         toast.success(response?.data?.message);
-        location.reload();
+        // location.reload();
       })
       .catch((err) => {
         const message = `Error Updating`;
@@ -113,6 +117,178 @@ function DoctorActionCenter({
       });
 
     console.log(postData, `postDatapostData`);
+  };
+  const saveAndPrintHandler = () => {
+    postDiagnosisData();
+    printAll();
+  };
+  const printAll = () => {
+    // printArray();
+    let header = `<!DOCTYPE html>
+    <html>
+    <head>
+    <style>
+    .grid-container {
+      display: grid;
+      row-gap: 2px;
+      grid-template-columns: auto auto auto auto;
+      padding: 2px;
+    }
+
+    .p1 {
+      font-family: "Times New Roman", Times, serif;
+    }
+    
+    
+    .grid-item {
+      padding: 2px;
+      text-align: left;
+    }
+    .center {
+      text-align: center;
+    }
+    </style>
+    </head>
+    <body>
+    
+    <div class="grid-container ; p1">
+      <div class="grid-item">Patient Name</div>
+      <div class="grid-item">:{{patientName}}</div>
+      <div class="grid-item">Age</div>  
+      <div class="grid-item">:{{age}}</div>
+      <div class="grid-item">UHID</div>
+      <div class="grid-item">:{{uhid}}</div>  
+      <div class="grid-item">OP Visit No.</div>
+      <div class="grid-item">: {{visitId}}</div>
+      <div class="grid-item">Reported On</div>
+      <div class="grid-item">:{{reportedOn}}</div>
+       <div class="grid-item">Printed On</div>
+      <div class="grid-item">: {{printedOn}}</div>
+      <div class="grid-item">Adm/Consult Doctor</div>
+      <div class="grid-item">:{{consultDoctor}}</div>
+      <div class="grid-item">Ref Doctor</div>
+      <div class="grid-item">:{{refDoctor}}</div>
+    </div>
+    
+    <div class="center ; p1">
+  ${radiologyData?.status !== "Completed" ? `<h2>Provisional Report</h2>` : ""}
+   
+
+    <hr>
+    <h3>DEPARTMENT OF RADIOLOGY</h3>
+    <hr>
+    <h4>{{testName}}</h4>
+    </div>
+    
+    
+    </body>
+    </html>
+    `;
+
+    let footer = `<!DOCTYPE html>
+    <html>
+    <style>
+        .grid-container {
+          display: grid;
+          row-gap: 2px;
+          grid-template-columns: auto auto auto auto;
+          padding: 2px;
+        }
+    
+        .p1 {
+          font-family: "Times New Roman", Times, serif;
+        }
+        
+        
+        .grid-item {
+          padding: 2px;
+          text-align: left;
+        }
+        .center {
+          text-align: center;
+        }
+        .left{
+        text-align: left
+        }
+        .right{
+        text-align: right;
+        font-weight: 900;
+        }
+        </style>
+    <body class="p1">
+    <footer>
+    <div class="grid-container ; p1"> 
+    <p class="left">Printed On: {{printedOn}} </p>
+    <p class="center"> ---End Of The Report--- </p>
+    </div>
+    <div class="p1">  <p class="right"> Dr. VIJAYA KUMAR M </p></div>
+    </footer>
+    </body>
+    </html>
+    `;
+    let body = `
+    <html>
+    <style>
+    .p1 {
+      font-family: "Times New Roman", Times, serif;
+    }
+    </style>
+    <body> 
+    <div class="p1">
+    ${apiBody?.templateInfo?.templateContent}
+    </div>
+    </body>
+    </html>
+    `;
+
+    console.log("apireportsdata", apiBody, radiologyData);
+    let data: any = {
+      patientName: radiologyData?.customerInfo?.fullName,
+      age: dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch)),
+      uhid: radiologyData?.customerInfo?.appUserDisplayId,
+      visitId: radiologyData?.orderInfo?.orderDisplayId,
+      reportedOn: "",
+      printedOn: moment(new Date()).unix(),
+      consultDoctor: radiologyData?.conductedInfo?.conductedByName
+        ? radiologyData?.conductedInfo?.conductedByName
+        : "--",
+      refDoctor: "",
+      testName: radiologyData?.testName,
+    };
+    radiologyData?.changelog?.filter((res) => {
+      data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
+        new Date(res?.updatedAt * 1000)
+      )
+        .utc(true)
+        .format("hh:mm:ss A")} `;
+    });
+    data.printedOn = `${dateNew(data?.printedOn)} ${moment(
+      new Date(data?.printedOn * 1000)
+    )
+      .utc(true)
+      .format("hh:mm:ss A")}`;
+
+    console.log(data, "fefeeeeee");
+
+    var reportHeader = Handlebars.compile(header);
+    var reportFooter = Handlebars.compile(footer);
+
+    var finalHeader = reportHeader(data);
+    var finalFooter = reportFooter(data);
+
+    let finalTemplate = finalHeader + body + finalFooter;
+
+    console.log(finalTemplate, finalFooter, "report template11111");
+
+    // const printContents = document.getElementById("report").innerHTML;
+    // alert(JSON.stringify(printContents));
+    // console.log(printContents, "printContents");
+    // const originalContents = document.body.innerHTML;
+    // document.body.innerHTML = originalContents;
+
+    document.body.innerHTML = finalTemplate;
+    window.print();
+    location.reload();
   };
 
   const selectingDoctor = (e: any) => {
@@ -133,7 +309,7 @@ function DoctorActionCenter({
         verifiedId: loggedInUser?.resourceId,
         verifiedAt: moment().unix()
       },
-      templateInfo:radiologyData?.templateInfo,
+      templateInfo: radiologyData?.templateInfo,
     };
 
     console.log(body, "bodyyy");
@@ -197,31 +373,33 @@ function DoctorActionCenter({
           <div className="flex mb-4 ">
             <div className=" flex px-4">
               {radiologyData?.status == "Completed" ?
-              null 
-              :
+                null
+                :
 
-              <div>
-              <button
-                onClick={postDiagnosisData}
-                disabled={radiologyData?.status === "cancelled"}
-                className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-              >
-                Save
-              </button>
-              {radiologyData?.templateInfo?.templateId ? 
-              <button 
-              disabled={radiologyData?.status === "cancelled"}
-              className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded">
-                Save & Print
-              </button>
-               : null
+                <div>
+                  <button
+                    onClick={postDiagnosisData}
+                    disabled={radiologyData?.status === "cancelled"}
+                    className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                  >
+                    Save
+                  </button>
+                  {radiologyData?.templateInfo?.templateId ?
+                    <button
+                      disabled={radiologyData?.status === "cancelled"}
+                      onClick={saveAndPrintHandler}
+
+                      className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded">
+                      Save & Print
+                    </button>
+                    : null
+                  }
+                </div>
+
               }
-              </div>
-              
-            }
-            
-            
-            
+
+
+
 
 
               {radiologyData?.status == "Completed" ?

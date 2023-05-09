@@ -53,7 +53,7 @@ function Reports() {
         apiBody.status = res?.status
         apiBody.reportDocuments = res?.reportDocuments
         apiBody.conductedInfo.conductedByName = res?.conductedInfo?.conductedByName ? res?.conductedInfo?.conductedByName : ""
-        apiBody.conductedInfo.conductedById = res?.conductedInfo?.doctorId ? res?.conductedInfo?.doctorId : ""
+        apiBody.conductedInfo.conductedById = res?.conductedInfo?.conductedById ? res?.conductedInfo?.conductedById : ""
         apiBody.conductedInfo.conductedAt = res?.conductedInfo?.conductedAt ? res?.conductedInfo?.conductedAt : ""
         apiBody.reportImages = res?.reportImages
         

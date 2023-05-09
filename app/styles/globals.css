@@ -160,6 +160,6 @@
 @media print{
     @page{
         margin: 0;
-        /* // size:148mm 210mm */
+        size: A5 landscape
     }
 }
