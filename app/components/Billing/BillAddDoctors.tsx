@@ -69,7 +69,7 @@ const BillAddDoctors = ({
   const [specialityName, setSpecialityName] = useState("");
   const [activeDoctorTariffPlan, setActiveDoctorTariffPlan] = useState([]);
   const [visitData, setVisitData] = useState({});
-  const [openSelectDoctorPopUp,setOpenSelectDoctorPopUp]=useState(false)
+  const [openSelectDoctorPopUp, setOpenSelectDoctorPopUp] = useState(false)
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [openVisit, setOpenVisit] = useState(false);
@@ -89,7 +89,7 @@ const BillAddDoctors = ({
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
       console.log(scopesFromPreference, "app scopes from preference");
-       console.log(
+      console.log(
         scopesFromPreference?.[0]?.preferenceInfo?.rateCards,
         "rate card info for consultation"
       );
@@ -99,11 +99,11 @@ const BillAddDoctors = ({
             ? passingRateCards + "," + id?.doctorRateCardId
             : id?.doctorRateCardId
           : passingRateCards?.length
-          ? passingRateCards + "," + id?.rateCardId
-          : id?.rateCardId;
+            ? passingRateCards + "," + id?.rateCardId
+            : id?.rateCardId;
       });
     }
-   
+
 
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,
@@ -112,7 +112,7 @@ const BillAddDoctors = ({
         ? consultationData?.sku?.serviceType
         : consultationData?.itemInfo?.serviceType
     );
-    setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a:any,b:any)=>a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
+    setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
     // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
     setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
 
@@ -129,39 +129,39 @@ const BillAddDoctors = ({
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       rateCardIdsForDoctors,
       e.target.value
-    );  
-    
-    setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a:any,b:any)=>a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
+    );
+
+    setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
     // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
   };
-  console.log(getDocsFromSearch,"doctorFromIam");
-  const addDoctorDetails = (item: any,getDocsFromSearch:any) => {
+  console.log(getDocsFromSearch, "doctorFromIam");
+  const addDoctorDetails = (item: any, getDocsFromSearch: any) => {
 
-    let bookingAppointmentTwice=false
-    
-    tableItemData?.map((tableItem:any)=>{
-      console.log(tableItem.itemId,item?.doctorId ,tableItem?.rateCardInfo?.rateCardId,item?.rateCardId        ,'checking values of doc')
-      if(tableItem.itemId===item?.doctorId && tableItem?.careProviderInfo?.specialityInfo?.specialityId===item?.specialityInfo?.specialityId){
-        bookingAppointmentTwice=true
+    let bookingAppointmentTwice = false
+
+    tableItemData?.map((tableItem: any) => {
+      console.log(tableItem.itemId, item?.doctorId, tableItem?.rateCardInfo?.rateCardId, item?.rateCardId, 'checking values of doc')
+      if (tableItem.itemId === item?.doctorId && tableItem?.careProviderInfo?.specialityInfo?.specialityId === item?.specialityInfo?.specialityId) {
+        bookingAppointmentTwice = true
       }
     })
 
-    if(bookingAppointmentTwice){
+    if (bookingAppointmentTwice) {
       setQuery('')
       setAlertMessage('cannot book same appointment twice with same doctor')
       setAlertMessageStatus(true)
       return;
     }
 
-    item.rateCardId=getDocsFromSearch?.[0]?.doctorRateCardId;
-    item.rateCardName=getDocsFromSearch?.[0]?.doctorRateCardName;
-    
+    item.rateCardId = getDocsFromSearch?.[0]?.doctorRateCardId;
+    item.rateCardName = getDocsFromSearch?.[0]?.doctorRateCardName;
+
     allDocsFromConsultation?.map((doc: any) => {
       doc?.doctorTariffs?.map((docId: any) => {
         if (docId?.doctorId === item?.doctorId) {
           item.rateCardId = getDocsFromSearch?.doctorRateCardId;
           item.rateCardName = getDocsFromSearch?.doctorRateCardName;
-          item.serviceType=doc?.serviceType;
+          item.serviceType = doc?.serviceType;
           item.skuType = docId?.speciality
             ? docId?.speciality
             : docId?.specialityInfo?.specialityName;
@@ -180,8 +180,8 @@ const BillAddDoctors = ({
     setOpenSelectDoctorPopUp(true)
   };
 
-  console.log(selectedDoctorDetails,"setSelectedDoctorDetailssetSelectedDoctorDetails");
-  
+  console.log(selectedDoctorDetails, "setSelectedDoctorDetailssetSelectedDoctorDetails");
+
 
   const checkVisitType = async (selectedDoc: any) => {
     console.log(selectedDoc, "selected doc");
@@ -247,7 +247,7 @@ const BillAddDoctors = ({
                   >
                     <path
                       stroke-linecap="round"
-                      stroke-linejoin="round"
+                      strokeLinejoin="round"
                       stroke-width="2"
                       d="M19 9l-7 7-7-7"
                     ></path>
@@ -260,70 +260,70 @@ const BillAddDoctors = ({
                   )}
                   {getDocsFromSearch?.length > 0
                     ? getDocsFromSearch && (
-                        <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                          {getDocsFromSearch?.map((items: any, idx) =>
-                            items?.doctorTariffs?.sort((a:any,b:any)=>a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => (
-                              <Combobox.Option
-                                key={idx}
-                                value={item}
-                                className={({ active }) =>
-                                  classNames(
-                                    "relative  cursor-default select-none py-2 pl-3 pr-9",
-                                    active
-                                      ? "bg-indigo-600 text-white"
-                                      : "text-gray-900"
-                                  )
-                                }
-                              >
-                                {({ active, selected }) => (
-                                  <>
-                                    <li>
-                                      <div className="flex  overflow-y-auto ">
-                                        <span
-                                          className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
-                                          )}
-                                        >
-                                          {console.log(
-                                            item,
-                                            "doc info in dropdown"
-                                          )}
-                                          <div className="text-sm">
-                                            {item?.doctorName} -{" "}
-                                            {item?.speciality
-                                              ? item?.speciality
-                                              : item?.specialityInfo
-                                                  ?.specialityName}
-                                            {/* <p className="text-xs">
-                                  {item?.skuCode}
-                                </p> */}
-                                          </div>
-                                        </span>
-                                      </div>
-                                    </li>
-                                    {selected && (
+                      <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                        {getDocsFromSearch?.map((items: any, idx) =>
+                          items?.doctorTariffs?.sort((a: any, b: any) => a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => (
+                            <Combobox.Option
+                              key={idx}
+                              value={item}
+                              className={({ active }) =>
+                                classNames(
+                                  "relative  cursor-default select-none py-2 pl-3 pr-9",
+                                  active
+                                    ? "bg-indigo-600 text-white"
+                                    : "text-gray-900"
+                                )
+                              }
+                            >
+                              {({ active, selected }) => (
+                                <>
+                                  <li>
+                                    <div className="flex  overflow-y-auto ">
                                       <span
                                         className={classNames(
-                                          "absolute inset-y-0 right-0 flex items-center pr-4",
-                                          active
-                                            ? "text-white"
-                                            : "text-indigo-600"
+                                          "truncate",
+                                          selected && "font-semibold"
                                         )}
                                       >
-                                        <CheckIcon
-                                          className="h-5 w-5"
-                                          aria-hidden="true"
-                                        />
+                                        {console.log(
+                                          item,
+                                          "doc info in dropdown"
+                                        )}
+                                        <div className="text-sm">
+                                          {item?.doctorName} -{" "}
+                                          {item?.speciality
+                                            ? item?.speciality
+                                            : item?.specialityInfo
+                                              ?.specialityName}
+                                          {/* <p className="text-xs">
+                                  {item?.skuCode}
+                                </p> */}
+                                        </div>
                                       </span>
-                                    )}
-                                  </>
-                                )}
-                              </Combobox.Option>
-                            ))
-                          )}
-                        </Combobox.Options>
-                      )
+                                    </div>
+                                  </li>
+                                  {selected && (
+                                    <span
+                                      className={classNames(
+                                        "absolute inset-y-0 right-0 flex items-center pr-4",
+                                        active
+                                          ? "text-white"
+                                          : "text-indigo-600"
+                                      )}
+                                    >
+                                      <CheckIcon
+                                        className="h-5 w-5"
+                                        aria-hidden="true"
+                                      />
+                                    </span>
+                                  )}
+                                </>
+                              )}
+                            </Combobox.Option>
+                          ))
+                        )}
+                      </Combobox.Options>
+                    )
                     : null}
                 </ul>
               </div>
@@ -335,7 +335,7 @@ const BillAddDoctors = ({
           setShow={setShow}
           retailRateCard={viewAllItems} //{itemsOfAllRateCards}
           searchItemFrom={searchItemFrom}
-          // rateCardName={selectedRateCard?.rateCardName}
+        // rateCardName={selectedRateCard?.rateCardName}
         />
         {selectedDoctorDetails?.doctorId ? (
           <SelectedDoctotVisitDetailPopUp
@@ -349,7 +349,7 @@ const BillAddDoctors = ({
           />
         ) : null}
       </div>
-      <AlertMesseages 
+      <AlertMesseages
         open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage}
       />
     </>

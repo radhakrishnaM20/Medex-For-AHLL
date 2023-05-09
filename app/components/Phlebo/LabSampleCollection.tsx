@@ -35,7 +35,8 @@ function LabSampleCollection() {
   const [blobUrl, setBlobUrl] = useState({});
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
   const [printAllBarcodesArray, setPrintAllBarcodesArray] = useState([]);
-  const [databyOrderId, setDataByOrderId] = useState({orderData:null});
+  const [databyOrderId, setDataByOrderId] = useState({ orderData: null });
+  const [hidePrintAll, setHidePrintAll] = useState(false);
   // const [allNotChecked,setAllNotChecked] = useState(false)
 
   // console.log(allNotChecked,"allNotChecked");
@@ -111,7 +112,7 @@ function LabSampleCollection() {
       facilityId
       // authToken
     );
-    setDataByOrderId({...databyOrderId,orderData:res?.data?.order});
+    setDataByOrderId({ ...databyOrderId, orderData: res?.data?.order });
     console.log(res?.data?.order, printAllBarcodesArray, "databyOrderId");
   };
 
@@ -197,7 +198,47 @@ function LabSampleCollection() {
 
     console.log(selectedTests, "selectedTests1");
   };
+  const hidingPrintBarcodeButton = () => {
+    let tests ;
 
+    if (currentPostInPage) {
+      tests = currentPostInPage.filter((items: any) =>( 
+        items?.status === "sample collected" 
+        // || 
+      // items?.status === "sample transferred"
+      ));
+      // tests.push(items);
+      // tests.map((items: any) => (items.checked = true));
+      console.log(tests, "testsamples print button");
+      if (tests.length > 0) {
+        setHidePrintAll(true);
+      }
+    }
+   
+
+    // setSelectedTests(testSamples);
+  };
+  const hidingPrintBarcodeButtons = () => {
+    let testsTransf ;
+
+  
+    if (currentPostInPage) {
+      testsTransf = currentPostInPage.filter((items: any) =>( 
+        // items?.status === "sample collected" 
+        // || 
+      items?.status === "sample transferred"
+      ));
+      // tests.push(items);
+      // tests.map((items: any) => (items.checked = true));
+      console.log(testsTransf, "testsamples print button");
+      if (testsTransf.length > 0) {
+        setHidePrintAll(true);
+      }
+    }
+
+    // setSelectedTests(testSamples);
+  };
+  console.log(hidePrintAll, "hidePrintAll");
   const barcodeId = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
 
   const settingBarcodeId = () => {
@@ -267,6 +308,7 @@ function LabSampleCollection() {
     setGetOrders([...selectedTests]);
 
     collectSamples();
+    setHidePrintAll(true);
   };
 
   const collectSamples = async () => {
@@ -370,7 +412,6 @@ function LabSampleCollection() {
     AllTestSamples();
   };
 
-
   const updatingSubStatus = (e: any, item: any) => {
     let body: any = {};
     console.log(e.target.value, item, "substatus");
@@ -417,17 +458,11 @@ function LabSampleCollection() {
   //  document.body.innerHTML = originalContents;
 
   // }
-  
-  
-  let signatureURL=''
 
+  let signatureURL = "";
 
-
-
-
-
-  //Uncomment from here when consent form comes from IAM 
-//  let signatureURL=''
+  //Uncomment from here when consent form comes from IAM
+  //  let signatureURL=''
   // let getScopes: any = [];
 
   // getScopes = useAppSelector(
@@ -453,13 +488,10 @@ function LabSampleCollection() {
 
   // console.log(schemaData?.appUserInfo,signatureURL, "schema data ")
 
-
-const consentTemplate = 
-`
+  const consentTemplate = `
 <!DOCTYPE html> <html> <style> .body { width: 100% } .sub-headings { font-weight: bold; } .paragraph { padding-left: 16px; } .grid-container { display: grid; grid-template-columns: auto auto auto; } .grid-item1 { padding: 16px; text-align: justify; } .grid-item2 { padding: 1px; text-align: end; } .parent { display: grid; grid-template-columns: 1fr 1fr; text-align: center; border-top: 2px solid gray; border-bottom: 2px solid gray; } .child1 { padding: 6px; text-align: center; } .child2 { padding: 6px; text-align: center; } #sig-canvas { border: 2px dotted #CCCCCC; border-radius: 10px; cursor: crosshair; } .display { display: none; } .submit-buttons { padding: 2%; } .sig-text { text-align: center; width: 100%; } .finalSignImg { margin: 0; height: 5px; scale: 25%; } .overlay { height: 0%; width: 100%; position: fixed; z-index: 1; top: 0; background-color: white; background-color: white; overflow-y: hidden; } .overlay-content { position: relative; top: 4%; width: 100%; text-align: center; } .overlay a { padding: 8px; text-decoration: none; font-size: 36px; color: black; display: block; transition: 0.3s; } .overlay a:hover, .overlay a:focus { color: black; } .closebtn { position: absolute; top: 8px; right: 8px; font-size: 25px !important; } @media screen and (max-height: 450px) { .overlay { overflow-y: auto; } .overlay a { font-size: 20px } .closebtn { font-size: 40px !important; top: 10px; right: 10px; } } </style> <body> <div id='myNav' class='overlay'> <div class='overlay-content'> <div class='grid-container'> <div class='grid-item2 '> <div class='container'> <div class='row sig-text' id='sig-text'> <div> <!--//-----------------------SIGNATURE CAPTURE CODE(USE THIS IS NEEDED)------------------------> <div class='row'> <div class='col-md-12'> <canvas id='sig-canvas' width='1325' height='525'> Error </canvas> </div> </div> <div class='row submit-buttons'> <div class='col-md-12'> <button class='btn btn-primary' style=' background-color: #4CAF50' id='sig-submitBtn' onclick='closeNav()'>Submit Signature</button> <button class='btn btn-default' style=' background-color: #4CAF50' id='sig-clearBtn'>Clear Signature</button> </div> </div> <br /> <div class='row display'> <div class='col-md-12'> <textarea id='sig-dataUrl' class='form-control' rows='5'>Signature Url!</textarea> </div> </div> <br /> <span> <div class='finalSignImg'> <img id='sig-image' /> </div> </span> </div> </div> </div> </p> <br> </div> </div> </div> </div> <p style='font-size: 20px; text-align:center;  font-weight:bold;'>INFORMED CONSENT FOR {{testName}} TEST</p> <p style='font-size: 18px; text-align:center;  font-weight:bold;'>Department - {{departmentName}}</p> <div style='padding: 8px'></div> <div class='parent'> <div class='child1'> Patient Name :{{customerName}} </div> <div class='child2'> UHID :{{UHID}} </div> <div class='child1'> Gender :{{gender}} </div> <div class='child2'> DoB :{{DOB}} </div> </div> <div style='padding:20px'> <p style='font-size: 18px; text-align:center;  font-weight:bold;'>{{testName}} (Sample Type: {{sampleType}} )</p> <span class='sub-headings'> {{testDescription}} </span> <br> <p class=''> <span class='sub-headings'> If your test is positive you may be prescribed additional tests which may include tests to: </span> </br> <br> 1. confirm the result <br> 2. help your physician decide the best treatment for you <br> </p> </div> <div style='padding: 20px'> <span class='sub-headings'> “In case of clients sent by companies for Pre-employment/ Annual/ Pre-Insurance/Other - I agree that the results of my tests will be sent to the company directly” </span> <br> <p class=''> I have read this form and I agree to being tested for the diagnosis of above mentioned infections. <br> <br> </p> </div> <div style='padding: 0px 0px 0px 0px'> <div class='grid-container'> <div class='grid-item1'> <h4 for='Name'>Customer Name: <span> {{customerName}} </span> </h4> <br> <h4 for='date'>Date: <span> {{date}} </span> </h4> <br> </div> <div class='grid-item2 '> <div class='container'> <div class='row sig-text' id='sig-text'> <div class=''> <h4>Customer Signature: <span></span> <span> <div class='finalSignImg'> <img id='main-sig-image' /> </div> </span> </h4> <!--//-----------------------SIGNATURE CAPTURE CODE(USE THIS IS NEEDED)------------------------> <div class='row submit-buttons'> <div class='col-md-12'> <div class='btn btn-default' id='click-signBtn' style='font-size:20px; cursor:pointer; background-color: #e7e7e7; color: black;' onclick='openNav()'> Click here to capture signature</div> </div> </div> <br /> <br /> </div> </div> </div> </p> <br> </div> </div> <br> </p> </div> <script> (function() { window.requestAnimFrame = (function(callback) { return window.requestAnimationFrame || window.webkitRequestAnimationFrame || window.mozRequestAnimationFrame || window.oRequestAnimationFrame || window.msRequestAnimaitonFrame || function(callback) { window.setTimeout(callback, 1000 / 60); }; })(); var canvas = document.getElementById('sig-canvas'); var ctx = canvas.getContext('2d'); ctx.strokeStyle = '#222222'; ctx.lineWidth = 4; var drawing = false; var mousePos = { x: 0, y: 0 }; var lastPos = mousePos; canvas.addEventListener('mousedown', function(e) { drawing = true; lastPos = getMousePos(canvas, e); }, false); canvas.addEventListener('mouseup', function(e) { drawing = false; }, false); canvas.addEventListener('mousemove', function(e) { mousePos = getMousePos(canvas, e); }, false); canvas.addEventListener('touchstart', function(e) {}, false); canvas.addEventListener('touchmove', function(e) { var touch = e.touches[0]; var me = new MouseEvent('mousemove', { clientX: touch.clientX, clientY: touch.clientY }); canvas.dispatchEvent(me); }, false); canvas.addEventListener('touchstart', function(e) { mousePos = getTouchPos(canvas, e); var touch = e.touches[0]; var me = new MouseEvent('mousedown', { clientX: touch.clientX, clientY: touch.clientY }); canvas.dispatchEvent(me); }, false); canvas.addEventListener('touchend', function(e) { var me = new MouseEvent('mouseup', {}); canvas.dispatchEvent(me); }, false); function getMousePos(canvasDom, mouseEvent) { var rect = canvasDom.getBoundingClientRect(); return { x: mouseEvent.clientX - rect.left, y: mouseEvent.clientY - rect.top } } function getTouchPos(canvasDom, touchEvent) { var rect = canvasDom.getBoundingClientRect(); return { x: touchEvent.touches[0].clientX - rect.left, y: touchEvent.touches[0].clientY - rect.top } } function renderCanvas() { if (drawing) { ctx.moveTo(lastPos.x, lastPos.y); ctx.lineTo(mousePos.x, mousePos.y); ctx.stroke(); lastPos = mousePos; } } document.body.addEventListener('touchstart', function(e) { if (e.target == canvas) { e.preventDefault(); } }, false); document.body.addEventListener('touchend', function(e) { if (e.target == canvas) { e.preventDefault(); } }, false); document.body.addEventListener('touchmove', function(e) { if (e.target == canvas) { e.preventDefault(); } }, false); (function drawLoop() { requestAnimFrame(drawLoop); renderCanvas(); })(); function clearCanvas() { canvas.width = canvas.width; } var sigText = document.getElementById('sig-dataUrl'); var sigImage = document.getElementById('sig-image'); var mainSigImg = document.getElementById('main-sig-image'); var clearBtn = document.getElementById('sig-clearBtn'); var submitBtn = document.getElementById('sig-submitBtn'); var clickBtn = document.getElementById('click-signBtn'); const finalSignUrl = document.getElementById('sig-image'); clearBtn.addEventListener('click', function(e) { clearCanvas(); sigText.innerHTML = 'Data URL for your signature will go here!'; sigImage.setAttribute('src', ''); mainSigImg.setAttribute('src', ''); }, false); submitBtn.addEventListener('click', function(e) { var dataUrl = canvas.toDataURL(); sigText.innerHTML = dataUrl; finalSignUrl.setAttribute('src', dataUrl); sigImage.setAttribute('src', dataUrl); mainSigImg.setAttribute('src', dataUrl); document.getElementById('sig-canvas').style.display = 'none'; submitBtn.style.display = 'none'; clickBtn.style.display = 'none'; clearBtn.style.display = 'none'; bs64 = dataUrl; console.log(dataUrl, 'url of sign') }, false); })(); function openNav() { document.getElementById('myNav').style.height = '100%'; } function closeNav() { document.getElementById('myNav').style.height = '0%'; } </script> </body> </html>
 
 `;
-  
 
   const data: any = {
     customerName: consentSample?.customerInfo?.fullName,
@@ -472,16 +504,14 @@ const consentTemplate =
     testDescription: consentSample?.testDescription,
     // customerEmail: schemaData?.appUserInfo?.communication?.emailId
     customerSignature: "",
-    // date: new Date().toLocaleString(),   
-    date: moment().format('Do MMM, YYYY')
+    // date: new Date().toLocaleString(),
+    date: moment().format("Do MMM, YYYY"),
   };
-
 
   console.log(data, "data22");
 
-  
   const template: any = Handlebars.compile(consentTemplate);
-console.log(template,"templateee")
+  console.log(template, "templateee");
   let finalConsentTemplate: any = template(data);
   console.log(finalConsentTemplate, "consentTemplate");
 
@@ -546,10 +576,11 @@ console.log(template,"templateee")
   sampleObj?.map((samples) => {
     printAllBarcodesArray.push(samples);
   });
- 
+
   console.log(
     printAllBarcodesArray,
-    orderDataByFilter,databyOrderId,
+    orderDataByFilter,
+    databyOrderId,
     "printAllBarcodesArray"
   );
 
@@ -558,11 +589,20 @@ console.log(template,"templateee")
     AllTestSamples();
 
     setPrintAllBarcodesArray(printAllBarcodesArray);
+    // hidingPrintBarcodeButton();
+    // hidingPrintBarcodeButtons();
     // ordersByOrderId();
-  }, [orderDisplayId, loggedInUser,printAllBarcodesArray,  
+  }, [
+    orderDisplayId,
+    loggedInUser,
+    printAllBarcodesArray,
+
     // getScopes?.length   Uncomment when consent form comes from IAM
-  
   ]);
+  useEffect(()=>{
+    hidingPrintBarcodeButton();
+    hidingPrintBarcodeButtons();
+  },[currentPostInPage])
 
   return (
     <>
@@ -592,7 +632,7 @@ console.log(template,"templateee")
         </ConsentFormModel>
 
         <div className="bg-surface">
-          <div className="border-b border-gray-200 px-4 py-4">
+          <div className="border-b border-gray-200 px-4 py-4  ">
             <div className="grid grid-cols-1 gap-x-8 gap-y-8 place-items-center sm:grid-cols-3">
               <div className="sm:col-span-1">
                 <h1 className="text-lg  p-2  font-semibold text-gray-900">
@@ -621,15 +661,17 @@ console.log(template,"templateee")
                     <div className=" sm:col-span-1">
                       {/* <ReactToPrint
                   trigger = {()=> */}
+                      {hidePrintAll ?  (
+                        <button
+                          type="button"
+                          // onClick={createOrder}
+                          onClick={printAll}
+                          className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        >
+                          Print Barcodes
+                        </button>
+                      ) : null}
 
-                      <button
-                        type="button"
-                        // onClick={createOrder}
-                        onClick={printAll}
-                        className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                      >
-                        Print Barcodes
-                      </button>
                       {/* }
                   content = {()=>componentRef}
                   documentTitle='new doc'
@@ -649,7 +691,7 @@ console.log(template,"templateee")
                       </button>
                     </div>
                   ) : null}
-                   {selectedTests.length > 0 ? (
+                  {selectedTests.length > 0 ? (
                     <div className="sm:col-span-1">
                       <button
                         onClick={() => changeToPending()}
@@ -686,7 +728,8 @@ console.log(template,"templateee")
           /> */}
         </div>
         {loading && <Loader />}
-        <div className="flex flex-col  max-h-[51.3rem]  overflow-y-auto">
+        {/* <div className="flex flex-col  max-h-[51.3rem]  overflow-y-auto"> */}
+          <div className="flex flex-col  overflow-y-scroll lg:h-[32rem]">
           <div>
             <div
               className="-my-2 overflow-x-auto"
@@ -907,6 +950,11 @@ console.log(template,"templateee")
                                       Completed
                                     </td>
                                   ) : null}
+                                  {contest?.status == "sample transferred" ? (
+                                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                      Transferred
+                                    </td>
+                                  ) : null}
                                 </div>
                               )}
                               {contest?.sampleId ? (
@@ -999,57 +1047,61 @@ console.log(template,"templateee")
       </div>
 
       <div id="printAllBarcodes" className="hidden">
-        {databyOrderId?.orderData && printAllBarcodesArray?.map((contest: any) =>
-          contest?.sampleId !== null ? (
-            <div class="mb-32 ">
-              <div id={contest?.sampleId} class="h-2 m-2"  >
-              <div className="">
-                <Barcode
-                  height= '40'
-                  width={1.25}
-                  fontSize='8'
-                  marginLeft='4'
-                  marginTop='8'
-                  textAlign= "center"
-                  font= "monospace"
-                  text={databyOrderId?.orderData?.visitDisplayId
-                    ?.concat("|")
-                    ?.concat(contest?.sampleId)
-                    ?.concat("|")
-                    ?.concat(databyOrderId?.orderData?.invoiceInfo?.invoiceDisplayId)}
-                  // ("#barcode", "Hello", {
-                  //   text: "Hi!"
-                  // });
-                  id={contest?.sampleId} class="h-2 scale-15 "
-                  value={contest?.sampleId}
-                />
+        {databyOrderId?.orderData &&
+          printAllBarcodesArray?.map((contest: any) =>
+            contest?.sampleId !== null ? (
+              <div class="mb-32 ">
+                <div id={contest?.sampleId} class="h-2 m-2">
+                  <div className="">
+                    <Barcode
+                      height="40"
+                      width={1.25}
+                      fontSize="8"
+                      marginLeft="4"
+                      marginTop="8"
+                      textAlign="center"
+                      font="monospace"
+                      text={databyOrderId?.orderData?.visitDisplayId
+                        ?.concat("|")
+                        ?.concat(contest?.sampleId)
+                        ?.concat("|")
+                        ?.concat(
+                          databyOrderId?.orderData?.invoiceInfo
+                            ?.invoiceDisplayId
+                        )}
+                      // ("#barcode", "Hello", {
+                      //   text: "Hi!"
+                      // });
+                      id={contest?.sampleId}
+                      class="h-2 scale-15 "
+                      value={contest?.sampleId}
+                    />
+                  </div>
+                  <div class="basis-1 justify-center">
+                    <div class="basis-1/2">
+                      <div class="text-[8px]">
+                        {contest?.customerInfo?.appUserDisplayId}
+                      </div>
+                    </div>
+                    <div class="basis-1/2">
+                      <div class="text-[8px]">
+                        {contest?.sampleType} -
+                        {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
+                        {contest?.department}
+                      </div>
+                    </div>
+                    <div class="basis-1/2">
+                      <div class="text-[8px]">
+                        {contest?.customerInfo?.fullName} -
+                        {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
+                        {contest?.customerInfo?.gender}
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div class="basis-1 justify-center">
-                  <div class="basis-1/2">
-                    <div class="text-[8px]">
-                      {contest?.customerInfo?.appUserDisplayId}
-                    </div>
-                  </div>
-                  <div class="basis-1/2">
-                    <div class="text-[8px]">
-                      {contest?.sampleType} -
-                      {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
-                      {contest?.department}
-                    </div>
-                  </div>
-                  <div class="basis-1/2">
-                    <div class="text-[8px]">
-                      {contest?.customerInfo?.fullName} -
-                      {/* &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; */}
-                      {contest?.customerInfo?.gender}
-                    </div>
-                  </div>
-                </div>   
               </div>
-            </div>
-          ) : 
-          null
-        )}
+            ) : null
+          )}
       </div>
     </>
   );

@@ -54,18 +54,18 @@ const PrintAllPackageCorporate = () => {
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
   };
 
-    const PrintFun = () => {
-      window.print();
-    };
+  const PrintFun = () => {
+    window.print();
+  };
 
-    useEffect(() => {
-      OrdersData();
-      InvoiceData();
-      HeadersData();
+  useEffect(() => {
+    OrdersData();
+    InvoiceData();
+    HeadersData();
 
-      const myTimeout = setTimeout(PrintFun, 1500);
+    const myTimeout = setTimeout(PrintFun, 1500);
 
-    }, []);
+  }, []);
 
 
   const getAgeFromEpoch = (dob: any) => {
@@ -127,28 +127,28 @@ const PrintAllPackageCorporate = () => {
 
   return (
     <div>
-         <div  className="bg-white-400 cursor-pointer w-6 h-6">
-    {(window.onclick = routeBack)}
-    <button>
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke-width="1.5"
-        stroke="currentColor"
-        className="w-6 h-6"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"
-        />
-      </svg>
-    </button>
-  </div>
+      <div className="bg-white-400 cursor-pointer w-6 h-6">
+        {(window.onclick = routeBack)}
+        <button>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+            className="w-6 h-6"
+          >
+            <path
+              stroke-linecap="round"
+              strokeLinejoin="round"
+              d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"
+            />
+          </svg>
+        </button>
+      </div>
       <div id="data">
         <div className="flex flex-col lg:p-4 bg-onPrimary">
-        <div className="flex justify-between print:-pt-[0.375rem]">
+          <div className="flex justify-between print:-pt-[0.375rem]">
             <img
               //className="h-20 print:h-[4rem]"
               src={headerPref}
@@ -215,8 +215,8 @@ const PrintAllPackageCorporate = () => {
                               dateNew(ordersData?.customerInfo?.dobInEpoch)
                             )
                               ? getAgeFromEpoch(
-                                  dateNew(ordersData?.customerInfo?.dobInEpoch)
-                                )
+                                dateNew(ordersData?.customerInfo?.dobInEpoch)
+                              )
                               : "--"}
                           </span>
                         </div>
@@ -274,8 +274,8 @@ const PrintAllPackageCorporate = () => {
                     <div className="lg:text-xs print:text-[.5rem] font-serif">
                       {ordersData?.openInfo?.openedAt
                         ? moment
-                            .unix(ordersData?.openInfo?.openedAt)
-                            .format(" MMM Do, YYYY, h:mm A")
+                          .unix(ordersData?.openInfo?.openedAt)
+                          .format(" MMM Do, YYYY, h:mm A")
                         : "--"}
                     </div>
                   </div>

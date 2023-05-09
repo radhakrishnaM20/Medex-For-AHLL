@@ -91,11 +91,11 @@ const ConsultationForm = ({
       setRateCardIds(passingRateCards);
     }
   };
- 
+
   useEffect(() => {
     setSelectedDoctorDetails("")
     getConsultationRateCards();
-  }, [open,getScopes?.length]);
+  }, [open, getScopes?.length]);
 
   function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");
@@ -248,7 +248,7 @@ const ConsultationForm = ({
                             >
                               <path
                                 stroke-linecap="round"
-                                stroke-linejoin="round"
+                                strokeLinejoin="round"
                                 stroke-width="2"
                                 d="M19 9l-7 7-7-7"
                               ></path>
