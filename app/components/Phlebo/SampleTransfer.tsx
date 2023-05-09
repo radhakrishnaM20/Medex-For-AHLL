@@ -96,8 +96,8 @@ export const SampleTransfer = () => {
   };
 
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log("onDatechange.........");
-    console.log({ dates });
+
+    console.log({ dates },"onDatechange.........");
     setSelectedDateRanges(dates);
     // remove filter and close calendar if there were no dates selected
     if (!dates) {
@@ -119,13 +119,15 @@ export const SampleTransfer = () => {
 // to: moment().unix(),
         
       };
+      console.log(dateFilters,`dateFilters`)
       setDateFilters(dateFilters);
+    datePicker();
+
     } else {
       console.log("Daterange filter removed");
       setDateFilters({});
     }
     setOpenCalendar(false);
-    datePicker();
   };
 
   const onDaterangeCancel = () => {

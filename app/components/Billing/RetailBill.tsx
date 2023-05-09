@@ -139,6 +139,7 @@ const RetailBill = () => {
     (state: any) => state?.preferences
   );
 
+console.log(getScopes,`getScopes1231`)
   const getData = async () => {
     setTableItemData([])
     setMappedItems([])
@@ -470,7 +471,7 @@ const RetailBill = () => {
         apiSchemaFormat.status = MedexOrderStatus.NEW; //MedexOrderStatus.OPEN;
         setApiSchemaData(() => apiSchemaFormat);
 
-        // console.log(getScopes, "app scopes from preference123");
+        console.log(getScopes, "app scopes from preference123");
         const collectRateCardId = [];
         if (getScopes?.length > 0) {
           const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
@@ -486,11 +487,11 @@ const RetailBill = () => {
             }
           });
         }
-        // console.log(collectRateCardId, "app scopes from preference345");
+        console.log(collectRateCardId, "app scopes from preference345");
         const skuFromRateCards = await ratecardService.allRateCardSkus(
           collectRateCardId
         );
-        // console.log(skuFromRateCards, "app scopes from preference567");
+        console.log(skuFromRateCards, "app scopes from preference567");
         const newSkuSchema: any = [];
         skuFromRateCards?.data?.rateCards?.map((item: any) => {
           item?.skus?.map((sku: any) => {
@@ -507,13 +508,14 @@ const RetailBill = () => {
             newSkuSchema.push(skuSchema);
           });
         });
-
+        console.log(skuFromRateCards,`items2q1`)
         newSkuSchema?.filter((items: any) =>
           getLead?.data?.lead?.lineItems.forEach((res: any) => {
             if (
               // items?.rateCardId === res?.rateCardInfo?.rateCardId &&
               items?.sku?.skuId === res?.skuId || items?.sku?.skuId === res?.itemId
             ) {
+            
               onItemSelected(items);
             }
           })
