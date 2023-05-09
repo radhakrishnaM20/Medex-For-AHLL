@@ -4,11 +4,12 @@
     let params = (new URL(document.location)).searchParams;
     let medexUID = params.get("medexUID");
     let token = params.get("token")
+    let url = params.get("url")
+
     // const params = new URLSearchParams(document.location.search);
     console.log(medexUID, token, `params`)
     //   const orderId = params.get("orderId");
     // const medexUID = params.get("medexUID");
-
 
 </script>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
@@ -21,7 +22,7 @@
             isEmailVerified: true
         }
         $.ajax({
-            url: `https://iam.play.medeintegra.dev/users/email/verify/${medexUID}`,
+            url: `${url}/users/email/verify/${medexUID}`,
             type: "PUT",
             headers: {
                 "Content-type": "application/json",
