@@ -129,6 +129,7 @@ const RetailBill = () => {
   const [actionDisabled, setActionDisabled] = useState(false)
   const [isDiscountCleared, setIsDiscountCleared] = useState(false)
   const [itemSelectedForValueTrnasfer, setItemSelectedForValueTransfer] = useState(false)
+  const [refundAfterValueTransfer,setRefundAfterValueTransfer]=useState(0)
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus; 
@@ -1486,7 +1487,7 @@ const RetailBill = () => {
       let checkoutAmount = Math.round(apiSchemaData?.customerToPay * 100)
 
       if (apiSchemaData.valueTransferOrderId) {
-        checkoutAmount = (Math.round(apiSchemaData?.customerToPay) - apiSchemaData?.previousOrderPaidAmount) * 100
+        checkoutAmount = (Math.round(apiSchemaData?.customerToPay) - (apiSchemaData?.previousOrderPaidAmount - refundAfterValueTransfer)) * 100
       }
       paymentOrderCreate.checkoutAmount = checkoutAmount
       console.log(checkoutAmount, paymentOrderCreate, apiSchemaData?.checkoutId, ' checkout amount in func')
@@ -2854,6 +2855,7 @@ const RetailBill = () => {
             getApprovalAuthorityForDiscount={getApprovalAuthorityForDiscount}
             discountInfo={discountInfo}
             setHideCancel={setHideCancel}
+            setRefundAfterValueTransfer={setRefundAfterValueTransfer}
 
           />
 
