@@ -5,6 +5,7 @@ import moment from "moment";
 import ordersService from "../../services/orders.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
+import styles from '../../styles/DownloadPopup.module.css';
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import Barcode from "react-barcode";
@@ -263,6 +264,7 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
 
   return (
     <>
+    <div className={styles.media}>
       <div className="p-4 bg-white">
         <div className="flex justify-between">
           <img
@@ -549,6 +551,7 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
             {" "}
           </div>
         </div>
+      </div>
       </div>
     </>
   );

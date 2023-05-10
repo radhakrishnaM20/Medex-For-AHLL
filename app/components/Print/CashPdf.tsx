@@ -8,6 +8,7 @@ import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
+import styles from '../../styles/DownloadPopup.module.css';
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
 import { MedexOrderType } from "../../models/MedexOrder";
@@ -331,7 +332,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
 
   return (
     <>
-      <div>
+      <div className={styles.media}>
         <div className="p-4  bg-white">
           <div className="flex justify-between  print:-pt-[0.375rem]">
             <img

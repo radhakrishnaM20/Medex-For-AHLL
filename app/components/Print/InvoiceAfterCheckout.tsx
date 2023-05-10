@@ -6,7 +6,7 @@ import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
-import { Markup } from "interweave";
+import styles from '../../styles/DownloadPopup.module.css';
 import Barcode from "react-barcode";
 import { MedexOrderType, MedexOrderStatus } from "../../models/MedexOrder";
 import moment from "moment";
@@ -312,6 +312,7 @@ const InvoiceAfterCheckout = ({
     router.push(`../billing/retailBill?orderId=${orderId}`);
     let timOut = setTimeout(ReloadFun);
   };
+
   const beforePrint = () => {
     let printContents: any = document.getElementById("data")?.innerHTML;
     let originalContent = document.body.innerHTML;
@@ -324,8 +325,8 @@ const InvoiceAfterCheckout = ({
 
   return (
     <>
-      <div>
-        <div className="bg-white-400 cursor-pointer w-6 h-6">
+      <div className={styles.media}>
+        <div  className="bg-white-400 cursor-pointer w-6 h-6">
           {(window.onclick = routeBack)}
           <button>
             <svg

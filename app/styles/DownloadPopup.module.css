@@ -1,0 +1,19 @@
+
+
+@media print{
+    @page{ 
+        margin: 0;
+        size: A5 landscape
+    }
+}
+
+/* #data
+    {
+        overflow: visible !important; 
+        float:none !important;
+        position: fixed;
+        left: 0px;
+        top: 0px;
+        display:block !important;
+        /*height:auto !important;*/
+    /* } */ 

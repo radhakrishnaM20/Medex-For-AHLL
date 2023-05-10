@@ -1,6 +1,7 @@
 import Router, { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
+import styles from '../../styles/DownloadPopup.module.css';
 import creditNoteService from "../../services/creditNote.service";
 import {
   dateNew,
@@ -336,7 +337,7 @@ const CreditNotePdf = ({
 
   return (
     <>
-      <div id="data">
+      <div id="data" className={styles.media}>
         <div className="p-4 bg-white">
           <div className=" print:fixed print:top-0">
             <div className=" flex justify-between">

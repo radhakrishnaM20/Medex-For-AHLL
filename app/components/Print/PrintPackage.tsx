@@ -6,6 +6,7 @@ import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import Barcode from "react-barcode";
+import styles from '../../styles/PackagePrints.module.css';
 import moment from "moment";
 
 const PrintPackage = () => {
@@ -129,7 +130,7 @@ const PrintPackage = () => {
   window.onbeforeprint = beforePrint;
 
   return (
-    <div>
+    <div className={styles.media}>
       <div className="bg-white-400 cursor-pointer w-6 h-6">
         {(window.onclick = routeBack)}
         <button>
