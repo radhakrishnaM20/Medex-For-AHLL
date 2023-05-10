@@ -973,17 +973,17 @@ const BillTotal = ({
 
     let refundOnCancel = 0;
     let refundOnPostBill = 0;
-
+    console.log(refundAfterPostBill,'refundAfterPostBill')
     if (creditNoteArray) {
       refundOnCancel = creditNoteArray.reduce((acc: any, item: any) => {
-        if (item.creditAmount !== refundAfterPostBill && item.creditTo.clientType===CreditedTo.CUSTOMER) {
+        if (item.creditAmount !== Math.round(refundAfterPostBill) && item.creditTo.clientType===CreditedTo.CUSTOMER) {
           acc += item.creditAmount;
         }
         return acc;
       }, 0);
 
       refundOnPostBill = creditNoteArray.reduce((acc: any, item: any) => {
-        if (item.creditAmount == refundAfterPostBill) {
+        if (item.creditAmount == Math.round(refundAfterPostBill)) {
           acc += item.creditAmount;
         }
         return acc;
@@ -1320,7 +1320,7 @@ const BillTotal = ({
                     />
                   </div>
                 ) : null}
-                {console.log(apiSchemaData, "qwertyuiopdgg")}
+                {console.log(refundOnPostBill, "qwertyuiopdgg")}
                 {refundOnPostBill > 0 ? (
                   <div
                     onClick={() => PostBillingRefundNoteFun()}
