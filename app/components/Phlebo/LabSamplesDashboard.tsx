@@ -2,15 +2,17 @@ import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import Router from "next/router";
 import Loader from "../Billing/Loader";
-import PaginationAndFilter from "../Billing/PaginationAndFilter";
+import PaginationAndFilter from "./PaginationAndFilter";
 import phleboservice from "../../services/phlebo.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import moment from "moment";
 
-export const LabSamplesDashboard = () => {
+
+  export const LabSamplesDashboard = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  
 
   console.log("logged in user info", loggedInUser);
   const [getOrders, setGetOrders] = useState<any>([]);
@@ -19,13 +21,12 @@ export const LabSamplesDashboard = () => {
   const [samplesDataByFilter, setSamplesDataByFilter] = useState<any>([]);
   const [loading, setLoading] = useState<any>(false);
   const [getSamples, setGetSamples] = useState<any>([]);
+  const [filterStatus, setFilterStatus] = useState<any>("pending")
 
-  const labSampleCollection = async () => {
-    let filter: any = {}
-    console.log(filter, `filter`)
-    filter['status'] = "pending"
-    filter['from'] = moment().subtract(3, 'days').unix()
-    filter['to'] = moment().unix()
+  let filter: any = {}
+
+  const labSampleCollection = async (filter: any) => {
+    console.log("filterscheck", filter)
     setGetSamples([])
     setLoading(true);
     const labSampleCollection: any = await phleboservice.labSampleCollection(
@@ -76,8 +77,14 @@ export const LabSamplesDashboard = () => {
     });
   };
 
+
   useEffect(() => {
-    labSampleCollection();
+
+    console.log(filter, `filter`)
+    // filter['status'] = "pending"
+    // filter['from'] = moment().subtract(3, 'days').unix()
+    // filter['to'] = moment().unix()
+    // labSampleCollection(filter);
     currentPostInPage;
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
@@ -106,11 +113,14 @@ export const LabSamplesDashboard = () => {
           setCurrentPage={setCurrentPage}
           postPerPage={postPerPage}
           searchKeys={searchKeys}
+          labSampleCollection = {labSampleCollection}
+          filterStatus = {filterStatus}
         />
       </div>
 
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
+        
           <div className=" overflow-hidden border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
@@ -236,4 +246,5 @@ export const LabSamplesDashboard = () => {
       </div>
     </div>
   );
+
 };

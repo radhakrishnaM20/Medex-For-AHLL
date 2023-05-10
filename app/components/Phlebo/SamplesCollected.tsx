@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import Router from "next/router";
 import Loader from "../Billing/Loader";
-import PaginationAndFilter from "../Billing/PaginationAndFilter";
+import PaginationAndFilter from "./PaginationAndFilter";
 import phleboservice from "../../services/phlebo.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import moment from "moment";
@@ -19,13 +19,15 @@ export const SamplesCollected = () => {
   const [samplesDataByFilter, setSamplesDataByFilter] = useState<any>([]);
   const [loading, setLoading] = useState<any>(false);
   const [getSamples, setGetSamples] = useState<any>([]);
+  const [filterStatus, setFilterStatus] = useState<any>("sample collected")
 
-  const labSampleCollection = async () => {
-    let filter: any = {};
-    filter["status"] = "sample collected";
-    filter['from'] = moment().subtract(3, 'days').unix()
-    filter['to'] = moment().unix()
-    console.log(filter, `filter`);
+
+  const labSampleCollection = async (filter : any) => {
+    // let filter: any = {};
+    // filter["status"] = "sample collected";
+    // filter['from'] = moment().subtract(3, 'days').unix()
+    // filter['to'] = moment().unix()
+    console.log(filter, `filter666`);
     setGetSamples([]);
     setLoading(true);
     const labSampleCollection: any = await phleboservice.labSampleCollection(
@@ -80,7 +82,7 @@ export const SamplesCollected = () => {
   };
 
   useEffect(() => {
-    labSampleCollection();
+    // labSampleCollection();
     currentPostInPage;
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
@@ -103,6 +105,8 @@ export const SamplesCollected = () => {
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
           postPerPage={postPerPage}
+          labSampleCollection = {labSampleCollection}
+          filterStatus = {filterStatus}
         />
       </div>
 

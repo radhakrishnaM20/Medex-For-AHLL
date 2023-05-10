@@ -115,8 +115,8 @@ export const SampleTransfer = () => {
       const dateFilters = {
         from: dates[0].startOf("day").unix(),
         to: dates[1].endOf("day").unix(),
-// from: moment().subtract(3, 'days').unix(),
-// to: moment().unix(),
+      // from: moment().subtract(3, 'days').unix(),
+      // to: moment().unix(),
         
       };
       setDateFilters(dateFilters);
@@ -296,10 +296,16 @@ export const SampleTransfer = () => {
                 onClick={clearFilter}
                 className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
               >
+                Clear
+              </button>
+              <button
+                // onClick={clearFilter}
+                className="bg-transparent pl-2 hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+              >
                 Reset Filters
               </button>
-
             </div>
+            
         {/* <div>
             <PaginationAndFilter
                 getOrders={singleSample}
