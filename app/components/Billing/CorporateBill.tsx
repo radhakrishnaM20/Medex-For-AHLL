@@ -332,6 +332,10 @@ const CorporateBill = () => {
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status = "New Visit"; //MedexOrderStatus.OPEN;
         apiSchemaData.checkoutId = null;
+        apiSchemaData.previousOrderRefundedAmount=0
+        apiSchemaFormat.previousOrderPaidAmount=0
+        apiSchemaFormat.isComingFromValueTransfer=false
+         delete apiSchemaData.valueTransferOrderId
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
         setTableItemData(() => []);
         //apiSchemaData.push(apiSchemaFormat)
@@ -700,7 +704,7 @@ const CorporateBill = () => {
             console.log(err);
           });
       } else {
-        alert(Hi);
+
         let razorpayLink = checkoutService.connectRazorpaygateway(
           apiSchemaData?.checkoutId,
           apiSchemaData?.customerInfo?.phone,
