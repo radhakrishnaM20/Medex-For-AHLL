@@ -878,7 +878,7 @@ const BillTotal = ({
     setSponsorshipTotalAmount(() => localSponshipAmount);
     // setTotalDueAmount(() => localTotalDueAmount);
     // setTotalDueAmount((val:any)=>(Number(val)+Number(localTotalDueAmount)));
-    setTotalRefundableAmount(() => localTotalRefundableAmount);
+    // setTotalRefundableAmount(() => localTotalRefundableAmount);
     setTotalRefundForSponsor(localRefundToSponsor)
     setTotalRefundedAmount(() => localTotalRefundedAmount);
     setTotalAfterDiscount(() => localTotalAfterDiscount);
@@ -927,7 +927,7 @@ const BillTotal = ({
     if (router.pathname == '/billing/corporatebill' || router.pathname == '/billing/retailBill') {
       setTotalAfterDiscountForEmail(localTotalAfterDiscount)
       console.log(Math.round(localTotalRefundableAmount), 'localTotalRefundableAmount passsing to backend')
-      setRefundableAmountForEmail(Math.round(localTotalRefundableAmount))
+      // setRefundableAmountForEmail(Math.round(localTotalRefundableAmount))
       setDueAmountForEmail(localTotalDueAmount)
       setAmountPaidForEmail(localTotalPaidAmount)
       setTotalAmountForEmail(Math.round(localTotalBillAmount))
@@ -1141,7 +1141,7 @@ const BillTotal = ({
       }
     }
     localTotalRefundableAmount = cancelRequestedAmount;//refundableAmount
-    setTotalRefundableAmount(()=>cancelRequestedAmount)//refundableAmount
+    // setTotalRefundableAmount(()=>cancelRequestedAmount)//refundableAmount
     console.log(Math.round(refundableAmount), cancelRequestedAmount, 'refundableAmount in function of function')
   }
 
@@ -1171,17 +1171,11 @@ const BillTotal = ({
 
     const cancelRequestedAmount=tableItemData?.reduce((acc:any, item:any) => {
       if ( item?.status === LineItemStatus.CANCEL_REQUESTED) {
-        acc += item.totalAfterDiscount;
+        acc += Number(item.totalAfterDiscount);
       }
       return acc;
     }, 0);
 
-    const cancelRequestedOnTotalAmount=tableItemData?.reduce((acc:any, item:any) => {
-      if ( item?.status === LineItemStatus.CANCEL_REQUESTED) {
-        acc += (item.totalAmount || item.netValue);
-      }
-      return acc;
-    }, 0);
 
     let totalPaidAmount=apiSchemaData?.payments?.length ? apiSchemaData?.payments?.reduce((acc:any,item:any) => acc+ (item?.paymentAmount/100),0):0
 
@@ -1198,6 +1192,7 @@ const BillTotal = ({
 
     let calculationForDueAmount=totalAmount-discountAmount-postBillDiscount-sponsorshipAmount-totalPaidAmount-(cancelledItems - previousOrderCancelAmount)-cancelRequestedAmount 
     let amountDue=0
+    console.log(cancelRequestedAmount,'cancelRequestedAmount')
     console.log(calculationForDueAmount ,'calculationForDueAmount data remaingin')
     if(calculationForDueAmount<0){
       amountDue=0
@@ -1205,6 +1200,20 @@ const BillTotal = ({
       amountDue=calculationForDueAmount
     }
     setTotalDueAmount(amountDue)
+
+
+    let calculationForRefundableAmount=-(totalAmount-discountAmount-postBillDiscount-sponsorshipAmount-totalPaidAmount-(cancelledItems - previousOrderCancelAmount) - cancelRequestedAmount)
+    if(calculationForRefundableAmount>0){
+      setTotalRefundableAmount(calculationForRefundableAmount)
+      setRefundableAmountForEmail(calculationForRefundableAmount)
+    }else if(calculationForRefundableAmount<=0){
+      setTotalRefundableAmount(0)
+      setRefundableAmountForEmail(0)
+    }
+    console.log(calculationForRefundableAmount,'calculationForRefundableAmount');
+
+
+
 
   }
 

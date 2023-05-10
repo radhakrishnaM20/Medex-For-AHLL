@@ -500,8 +500,8 @@ const BillActionCenter = ({
   }
 
   const cancelPackage = async (e: any) => {
-    console.log(refundableAmountForEmail, invoiceApiData, 'refundableAmountForEmail in cancel package')
-    if (refundableAmountForEmail <= 0 && apiSchemaData?.orderType == MedexOrderType?.RETAIL && apiSchemaData?.status == MedexOrderStatus?.PENDING) {
+    console.log(refundableAmountForEmail, 'refundableAmountForEmail in cancel package')
+    if (refundableAmountForEmail <= 0 && apiSchemaData?.orderType == MedexOrderType?.RETAIL && apiSchemaData?.status == MedexOrderStatus?.PENDING) {     
       cancelOrderWithoutApproval()
       return
     }
@@ -543,61 +543,7 @@ const BillActionCenter = ({
       }
     });
 
-    const creditNoteShema = {
-      invoiceId: "",
-      orderId: ApiData?.orderId,
-      clientId: ApiData?.clientId,
-      status: "initiated",
-      customerInfo: {
-        medexUID: ApiData?.customerInfo?.medexUID,
-        appUserId: ApiData?.customerInfo?.appUserId,
-        appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
-        fullName: ApiData?.customerInfo?.fullName,
-        dobInEpoch: ApiData?.customerInfo?.dobInEpoch
-          ? ApiData?.customerInfo?.dobInEpoch
-          : "",
-        gender: ApiData?.customerInfo?.gender
-          ? ApiData?.customerInfo?.gender
-          : "",
-        email: ApiData?.customerInfo?.email,
-        phone: ApiData?.customerInfo?.phone,
-        address: ApiData?.customerInfo?.address,
-        uhid: "",
-      },
-      employerInfo: {
-        employerId: ApiData?.employerInfo?.employerId
-          ? ApiData?.employerInfo?.employerId
-          : "",
-        employerName: ApiData?.employerInfo?.employerName
-          ? ApiData?.employerInfo?.employerName
-          : "",
-        employeeIdentityDocuments: ["", ""],
-      },
-      facilityInfo: {
-        facilityId: ApiData?.facilityInfo?.facilityId,
-        facilityName: ApiData?.facilityInfo?.facilityName,
-        facilityType: "",
-      },
-      lineItems: ApiData?.lineItems.filter(
-        (items: any) => items.status === LineItemStatus?.CANCEL_REQUESTED
-      ),
-      rateCardInfo: ApiData?.rateCardInfo,
-      creditAmount: refund,
-      creditTo: {
-        name: ApiData?.customerInfo?.fullName,
-        address: ApiData?.customerInfo?.address,
-        clientType: "",
-        refundMode: "",
-        bankDetails: {
-          accountName: "", //creditAt?.accountName,
-          accountNo: "", //creditAt?.accountNo,
-          ifsc: "", //creditAt?.ifsc
-        },
-      },
-      templateInfo: { templateId: "", templateName: "" },
-      notes: ApiData?.cancelInfo?.cancelReason,
-      metaInfo: ApiData?.metaInfo,
-    };
+
 
     let cancelInfo = {
       cancelledAt: moment(new Date()).unix(),
@@ -610,10 +556,7 @@ const BillActionCenter = ({
 
     console.log("api data status change cancellation", ApiData);
 
-    const orderSchema = {
-      ApiData,
-      //   creditNote: creditNoteShema,
-    };
+
 
     let approvalLogList: any;
 
