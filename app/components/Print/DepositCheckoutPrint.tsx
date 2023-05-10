@@ -25,7 +25,6 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
 
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
-
   const depositCheckoutPrintFun = async () => {
     await depositservice
       .getDepositHistoryByUhid(depositId ? depositId : depositID)
@@ -36,7 +35,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
       .catch((err) => {
         console.log(err);
       });
-  }
+  };
   const HeaderFun = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.PRINT_LOGOS
@@ -51,22 +50,19 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
     setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
 
-
   const PrintFun = () => {
     window.print();
-  }
+  };
 
   useEffect(() => {
-
     depositCheckoutPrintFun();
     HeaderFun();
     FooterFun();
 
     const myTimeout = setTimeout(PrintFun, 1500);
-
   }, [open]);
 
-  console.log(depositData, "yothisapiSchemaData")
+  console.log(depositData, "yothisapiSchemaData");
 
   var a = [
     "",
@@ -129,12 +125,11 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
     str +=
       n[5] != 0
         ? (str != "" ? "and " : "") +
-        (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-        "only "
+          (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
+          "only "
         : "only";
     return str;
   }
-
 
   let localTotalPaidAmount;
 
@@ -143,7 +138,6 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
   date = new Date().getDate();
   month = new Date().getMonth() + 1;
   year = new Date().getFullYear();
-
 
   const getAgeFromEpoch = (dob: any) => {
     let monthAge: any;
@@ -178,15 +172,17 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${monthAge == -1 ? 11 : monthAge
-        }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
+        monthAge == -1 ? 11 : monthAge
+      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
   };
 
-
-  const classNameForPrint = "text-right lg:text-xs print:text-[.65rem] text font-serif";
-  const classNameForDownload = "text-right lg:text-xs print:text-[.65rem] text font-serif";
+  const classNameForPrint =
+    "text-right lg:text-xs print:text-[.65rem] text font-serif";
+  const classNameForDownload =
+    "text-right lg:text-xs print:text-[.65rem] text font-serif";
 
   if (depositData?.payments) {
     localTotalPaidAmount = depositData?.payments?.reduce(
@@ -202,12 +198,14 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
   }
 
   const RouteToCustomer = () => {
-    router.push(`../Deposits/createDeposit?depositId=${depositId ? depositId : depositID}`)
-  }
+    router.push(
+      `../Deposits/createDeposit?depositId=${depositId ? depositId : depositID}`
+    );
+  };
 
   return (
     <>
-      <div className="lg:pl-4 bg-white print:-translate-y-6">
+      <div className="p-4 bg-white ">
         <button onClick={() => RouteToCustomer()}>
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -224,297 +222,331 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
             />
           </svg>
         </button>
-        <div className="flex justify-between">
-          <img
-            //className="h-20 h-20 print:h-[4rem]"
-            src={headerPref}
-          />
-          {/* <img
-            className="w-64 h-20 print:h-[4rem] print:w-[12rem]"
-            src={headerPref?.preferenceInfo?.rightHeaderLogo}
-          /> */}
-        </div>
-        <div className="border border-gray-900"></div>
-        <div className="flex flex-col ">
-          <div className="flex-col print:w-[0.125rem] print:h-[0.125rem]">
-            <div className="  h-2 w-2  scale-50  print:-translate-x-4">
-              <Barcode
-                value={depositData?.customerInfo?.appUserDisplayId}
-              />
-            </div>
-          </div>
-          <div className=" text-center ml-8">
-            <div className="font-black lg:text-xl print:text-[0.875rem] pt-8 font-serif">
-              Invoice
-            </div>
-          </div>
-        </div>
-        <div className="mt-6">
+        <div className="print:top-0 print:fixed">
           <div className="flex justify-between">
-            <>
-              <div className="flex lg:gap-4 print:gap-1">
-                <div className="">
-                  <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">Name</div>
-                  <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
-                    Age/Gender
-                  </div>
-                  <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
-                    Contact No.
-                  </div>
-                  <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
-                    Address
-                  </div>
-                </div>
+            <img src={headerPref} />
+          </div>
+          <div className="border border-gray-900"></div>
+        </div>
+        <table className="w-full">
+          <thead>
+            <tr>
+              <td>
+                <div className="print:h-[80px]">&nbsp;</div>
+              </td>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
                 <div>
-                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
-                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
-                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
-                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
-                </div>
-                <div>
-                  <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
-                    {depositData?.customerInfo?.fullName
-                      ? depositData?.customerInfo?.fullName
-                      : "--"}
+                  <div className="flex flex-col ">
+                    <div className="flex-col">
+                      <div className="   print:flex	print:-mt-[8rem] print:-mb-[18rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
+                        <Barcode
+                          value={depositData?.customerInfo?.appUserDisplayId}
+                        />
+                      </div>
+                    </div>
+                    <div className=" text-center ml-8">
+                      <div className="font-black lg:text-xl print:text-sm lg:pt-8 font-serif">
+                        Invoice
+                      </div>
+                    </div>
                   </div>
-                  <div className="lg:text-xs print:text-[.65rem] font-serif">
-                    {getAgeFromEpoch(
-                      dateNew(depositData?.customerInfo?.dobInEpoch)
-                    )
-                      ? getAgeFromEpoch(
-                        dateNew(depositData?.customerInfo?.dobInEpoch)
-                      )
-                      : "--"}{" "}
-                    /{" "}
-                    {depositData?.customerInfo?.gender
-                      ? depositData?.customerInfo?.gender
-                      : "--"}{" "}
-                  </div>
-                  <div className="lg:text-xs print:text-[.65rem] font-serif">
-                    {depositData?.customerInfo?.phone
-                      ? depositData?.customerInfo?.phone
-                      : "--"}
-                  </div>
-                  <div className="lg:text-xs print:text-[.65rem] font-serif">
-                    {" "}
-                    {depositData?.customerInfo?.address
-                      ? depositData?.customerInfo?.address
-                      : "--"}
-                  </div>
-                </div>
-              </div>
-              <div className=" flex lg:gap-4 print:gap-1">
-                <div>
-                  <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
-                    Deposit Id
-                  </div>
-                  <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
-                    Registered Date
-                  </div>
-                  <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">UHID</div>
-                  {/* <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                  <div className="mt-6">
+                    <div className="flex justify-between">
+                      <>
+                        <div className="flex lg:gap-4 print:gap-2">
+                          <div className="">
+                            <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              Name
+                            </div>
+                            <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                              Age/Gender
+                            </div>
+                            <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                              Contact No.
+                            </div>
+                            <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                              Address
+                            </div>
+                          </div>
+                          <div>
+                            <div className="font-serif lg:text-xs print:text-[.65rem]">
+                              :
+                            </div>
+                            <div className="font-serif lg:text-xs print:text-[.65rem]">
+                              :
+                            </div>
+                            <div className="font-serif lg:text-xs print:text-[.65rem]">
+                              :
+                            </div>
+                            <div className="font-serif lg:text-xs print:text-[.65rem]">
+                              :
+                            </div>
+                          </div>
+                          <div>
+                            <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
+                              {depositData?.customerInfo?.fullName
+                                ? depositData?.customerInfo?.fullName
+                                : "--"}
+                            </div>
+                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                              {getAgeFromEpoch(
+                                dateNew(depositData?.customerInfo?.dobInEpoch)
+                              )
+                                ? getAgeFromEpoch(
+                                    dateNew(
+                                      depositData?.customerInfo?.dobInEpoch
+                                    )
+                                  )
+                                : "--"}{" "}
+                              /{" "}
+                              {depositData?.customerInfo?.gender
+                                ? depositData?.customerInfo?.gender
+                                : "--"}{" "}
+                            </div>
+                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                              {depositData?.customerInfo?.phone
+                                ? depositData?.customerInfo?.phone
+                                : "--"}
+                            </div>
+                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                              {" "}
+                              {depositData?.customerInfo?.address
+                                ? depositData?.customerInfo?.address
+                                : "--"}
+                            </div>
+                          </div>
+                        </div>
+                        <div className=" flex pr-4 lg:gap-4 print:gap-2">
+                          <div>
+                            <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              Deposit Id
+                            </div>
+                            <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              Registered Date
+                            </div>
+                            <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                              UHID
+                            </div>
+                            {/* <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                     Receipt Date
                   </div> */}
-                </div>
-                <div>
-                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
-                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
-                  <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
-                </div>
-                <div>
-                  <div className="lg:text-xs print:text-[.65rem] font-serif">
-                    {depositData?.depositId ? depositData?.depositId : "--"}
+                          </div>
+                          <div>
+                            <div className="font-serif lg:text-xs print:text-[.65rem]">
+                              :
+                            </div>
+                            <div className="font-serif lg:text-xs print:text-[.65rem]">
+                              :
+                            </div>
+                            <div className="font-serif lg:text-xs print:text-[.65rem]">
+                              :
+                            </div>
+                          </div>
+                          <div>
+                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                              {depositData?.depositId
+                                ? depositData?.depositId
+                                : "--"}
+                            </div>
+                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                              {dateNew(depositData?.createdAt)
+                                ? dateNew(depositData?.createdAt)
+                                : "--"}
+                            </div>
+                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                              {depositData?.customerInfo?.appUserDisplayId
+                                ? depositData?.customerInfo?.appUserDisplayId
+                                : "--"}
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    </div>
+                    <div>
+                      <table className="w-full  lg:mt-4">
+                        <thead className="border-t-2 border-b-2 border-gray-800">
+                          <tr>
+                            <th className="font-serif text-right font-semibold lg:text-xs print:text-[.65rem]">
+                              #
+                            </th>
+                            <th className="font-semibold text-right lg:text-xs print:text-[.65rem] font-serif">
+                              Payment Date
+                            </th>
+                            <th className="font-semibold text-right lg:text-xs print:text-[.65rem] font-serif">
+                              Receipt No.
+                            </th>
+                            <th className="font-semibold text-right lg:text-xs print:text-[.65rem] font-serif">
+                              Payment Mode
+                            </th>
+                            <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              Paid Amount
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {depositData?.payments?.map((data: any, idx: any) => (
+                            <tr key={idx}>
+                              <td
+                                className={
+                                  router.query.authToken
+                                    ? classNameForPrint
+                                    : classNameForDownload
+                                }
+                              >
+                                {idx + 1}
+                              </td>
+
+                              <td
+                                className={
+                                  router.query.authToken
+                                    ? classNameForPrint
+                                    : classNameForDownload
+                                }
+                              >
+                                {dateNew(data?.paymentDate)
+                                  ? moment
+                                      .unix(data?.paymentDate)
+                                      .format(" MMM Do, YYYY, h:mm A")
+                                  : "--"}
+                              </td>
+
+                              <td
+                                className={
+                                  router.query.authToken
+                                    ? classNameForPrint
+                                    : classNameForDownload
+                                }
+                              >
+                                {data?.paymentDisplayId
+                                  ? data?.paymentDisplayId
+                                  : "--"}
+                              </td>
+
+                              <td
+                                className={
+                                  router.query.authToken
+                                    ? classNameForPrint
+                                    : classNameForDownload
+                                }
+                              >
+                                {data?.paymentMethod
+                                  ? data?.paymentMethod
+                                  : "--"}
+                              </td>
+
+                              <td
+                                className={
+                                  router.query.authToken
+                                    ? classNameForPrint
+                                    : classNameForDownload
+                                }
+                              >
+                                {isFloat(data?.paymentAmount / 100)
+                                  ? Math.floor(data?.paymentAmount / 100)
+                                  : data?.paymentAmount / 100 + ".00" || "0.00"}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div className="flex justify-end">
+                      <div className="flex"></div>
+                      <div className="flex m-4">
+                        <div className=" ml-4">
+                          <div className="lg:text-xs print:text-[.65rem] text-left font-serif font-bold  text-gray-800 font-serif">
+                            Total Deposit Amount
+                          </div>
+                          <div className="lg:text-xs print:text-[.65rem] text-left font-serif font-bold  text-gray-800 font-serif">
+                            Total Amount Paid
+                          </div>
+                        </div>
+                        <div className="ml-2">
+                          <div className="lg:text-xs print:text-[.65rem] font-serif font-bold  text-gray-800 font-serif">
+                            :
+                          </div>
+                          <div className="lg:text-xs print:text-[.65rem] font-serif font-bold  text-gray-800 font-serif">
+                            :
+                          </div>
+                        </div>
+                        <div className="">
+                          <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
+                            {isFloat(depositData?.depositBalanceAfter)
+                              ? depositData?.depositBalanceAfter
+                              : depositData?.depositBalanceAfter + ".00" ||
+                                "0.00"}
+                          </div>
+                          <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
+                            {isFloat(localTotalPaidAmount)
+                              ? Math.floor(localTotalPaidAmount)
+                              : localTotalPaidAmount + ".00" || "0.00"}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex justify-end">
+                      <div className="ml-4">
+                        <div className="lg:text-xs print:text-[.65rem] text-right font-serif font-bold  text-gray-800 font-serif">
+                          Towards
+                        </div>
+                      </div>
+                      <div className="ml-2">
+                        <div className="lg:text-xs print:text-[.65rem] font-serif font-bold  text-gray-800 font-serif">
+                          :
+                        </div>
+                      </div>
+                      <div className="">
+                        <div className="lg:text-xs print:text-[.65rem] font-serif text-gray-600 ml-4">
+                          Settlement
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex justify-between mt-4">
+                      <div>
+                        <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
+                          Received With Thanks:
+                        </span>
+                        <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
+                          {inWords(localTotalPaidAmount)}
+                        </span>
+                      </div>
+                      <div className="">
+                        <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
+                          Authorized Signature
+                        </span>
+                        <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
+                          (
+                          {depositData?.metaInfo?.user_metadata?.fullName
+                            ? depositData?.metaInfo?.user_metadata?.fullName
+                            : "--"}
+                          )
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="lg:text-xs print:text-[.65rem] font-serif">
-                    {dateNew(depositData?.createdAt)
-                      ? dateNew(depositData?.createdAt)
-                      : "--"}
-                  </div>
-                  <div className="lg:text-xs print:text-[.65rem] font-serif">
-                    {depositData?.customerInfo?.appUserDisplayId
-                      ? depositData?.customerInfo?.appUserDisplayId
-                      : "--"}
-                  </div>
-                  {/* <div className="lg:text-xs print:text-[.65rem] font-serif">
-                    {dateNew(cashPdfData?.paymentDate)
-                      ? moment
-                          .unix(cashPdfData?.paymentDate)
-                          .format(" MMM Do, YYYY, h:mm A")
-                      : "--"}
-                  </div> */}
                 </div>
-              </div>
-            </>
-          </div>
-          <div>
-            <table className="w-full  lg:mt-4">
-              <thead className="border-t-2 border-b-2 border-gray-800">
-                <tr>
-                  <th className="font-serif text-right font-semibold lg:text-xs print:text-[.65rem]">
-                    #
-                  </th>
-                  <th className="font-semibold text-right lg:text-xs print:text-[.65rem] font-serif">
-                    Payment Date
-                  </th>
-                  <th className="font-semibold text-right lg:text-xs print:text-[.65rem] font-serif">
-                    Receipt No.
-                  </th>
-                  <th className="font-semibold text-right lg:text-xs print:text-[.65rem] font-serif">
-                    Payment Mode
-                  </th>
-                  <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
-                    Paid Amount
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {depositData?.payments?.map((data: any, idx: any) => (
-                  <tr key={idx}>
-                    <td
-                      className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
-                    >
-                      {idx + 1}
-                    </td>
-
-                    <td
-                      className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
-                    >
-                      {dateNew(data?.paymentDate)
-                        ? moment
-                          .unix(data?.paymentDate)
-                          .format(" MMM Do, YYYY, h:mm A")
-                        : "--"}
-                    </td>
-
-                    <td
-                      className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
-                    >
-                      {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
-                    </td>
-
-                    <td
-                      className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
-                    >
-                      {data?.paymentMethod ? data?.paymentMethod : "--"}
-                    </td>
-
-                    <td
-                      className={
-                        router.query.authToken
-                          ? classNameForPrint
-                          : classNameForDownload
-                      }
-                    >
-                      {isFloat(data?.paymentAmount / 100)
-                        ? Math.floor(data?.paymentAmount / 100)
-                        : data?.paymentAmount / 100 + ".00" || "0.00"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="flex justify-end">
-            <div className="flex"></div>
-            <div className="flex m-4">
-              <div className=" ml-4">
-                <div className="lg:text-xs print:text-[.65rem] text-left font-serif font-bold  text-gray-800 font-serif">
-                  Total Deposit Amount
-                </div>
-                <div className="lg:text-xs print:text-[.65rem] text-left font-serif font-bold  text-gray-800 font-serif">
-                  Total Amount Paid
-                </div>
-              </div>
-              <div className="ml-2">
-                <div className="lg:text-xs print:text-[.65rem] font-serif font-bold  text-gray-800 font-serif">
-                  :
-                </div>
-                <div className="lg:text-xs print:text-[.65rem] font-serif font-bold  text-gray-800 font-serif">
-                  :
-                </div>
-              </div>
-              <div className="">
-                <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
-                  {isFloat(depositData?.depositBalanceAfter)
-                    ? depositData?.depositBalanceAfter
-                    : depositData?.depositBalanceAfter + ".00" || "0.00"}
-                </div>
-                <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
-                  {isFloat(localTotalPaidAmount)
-                    ? Math.floor(localTotalPaidAmount)
-                    : localTotalPaidAmount + ".00" || "0.00"}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex justify-end">
-            <div className="ml-4">
-              <div className="lg:text-xs print:text-[.65rem] text-right font-serif font-bold  text-gray-800 font-serif">
-                Towards
-              </div>
-            </div>
-            <div className="ml-2">
-              <div className="lg:text-xs print:text-[.65rem] font-serif font-bold  text-gray-800 font-serif">
-                :
-              </div>
-            </div>
-            <div className="">
-              <div className="lg:text-xs print:text-[.65rem] font-serif text-gray-600 ml-4">
-                Settlement
-              </div>
-            </div>
-          </div>
-          <div className="flex justify-between mt-4">
-            <div>
-              <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
-                Received With Thanks:
-              </span>
-              <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
-                {inWords(localTotalPaidAmount)}
-              </span>
-            </div>
-            <div className="">
-              <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
-                Authorized Signature
-              </span>
-              <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
-                (
-                {depositData?.metaInfo?.user_metadata?.fullName
-                  ? depositData?.metaInfo?.user_metadata?.fullName
-                  : "--"}
-                )
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className=" border-t-2 border-gray-800 mt-6 break-inside-avoid">
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>
+                <div className="print:h-[80px]">&nbsp;</div>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+        <div className=" border-t-2 print:fixed print:bottom-0 border-gray-800 mt-6 break-inside-avoid">
           <div className="font-semibold text-sm text-gray-900 font-serif pt-4">
             {" "}
           </div>
           <div>
             {" "}
-            {/* <Markup
-              className="lg:text-[9px] print:text-[6px]"
-              content={footerContentPref?.preferenceInfo?.footer}
-            /> */}
             <img src={footerContentPref} />
           </div>
         </div>

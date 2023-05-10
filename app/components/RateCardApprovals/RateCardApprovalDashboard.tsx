@@ -142,6 +142,7 @@ function RateCardApprovalDashboard() {
       queryParams.from = dateFilters.from;
       queryParams.to = dateFilters.to;
     }
+    console.log(queryParams, "queryParams")
     try {
       const approvalListResponse = await masterApprovalService.getApprovalList(queryParams);
       const approvalList = approvalListResponse?.data?.approvalList || [];
@@ -804,7 +805,7 @@ function RateCardApprovalDashboard() {
         <div className="mt-8">
           <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
             <div className="inline-block min-w-full  sm:px-6 lg:px-8">
-              <div className="mb-14 overflow-y-auto shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg">
+              <div className="mb-14 overflow-y-auto shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg overflow-y-scroll max-h-[23rem]">
                 <table className="min-w-full divide-y divide-gray-300">
                   <thead className="bg-gray-50">
                     <tr>

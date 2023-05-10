@@ -210,21 +210,16 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
 
   return (
     <>
-      <div className="lg:p-4 bg-white">
+      <div className="p-4 bg-white">
         <div className="flex justify-between print:-pt-[0.375rem]">
           <img
-            // className="h-20 print:h-[4rem]"
-            src={headerPref?.preferenceInfo?.leftHeaderLogo}
+            src={headerPref}
           />
-          {/* <img
-            className="w-64 h-20 print:h-[4rem] print:w-[12rem]"
-            src={headerPref?.preferenceInfo?.rightHeaderLogo}
-          /> */}
         </div>
         <div className="border border-gray-900"></div>
         <div className="flex flex-col ">
-          <div className="flex-col print:w-[0.125rem] print:h-[0.125rem]">
-            <div className="  h-2 w-2  scale-50 print:-translate-x-4">
+          <div className="flex-col">
+            <div className="  print:flex	print:-mt-[4rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
               <Barcode
                 value={patientDepositData?.customerInfo?.appUserDisplayId}
               />
@@ -239,7 +234,7 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
         <div className="mt-6">
           <div className="flex justify-between">
             <>
-              <div className="flex lg:gap-2 print:gap-1">
+              <div className="flex gap-2">
                 <div className="">
                   <div className="font-semibold lg:text-xs print:text-[.65rem]  font-serif">Name :</div>
                   <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
@@ -298,7 +293,7 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
                   </div>
                 </div>
               </div>
-              <div className=" flex lg:gap-2 print:gap-1">
+              <div className="pr-6 flex gap-2">
                 <div>
                   <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
                     Receipt No<span className="font-serif lg:text-xs print:text-[.5rem]">

@@ -20,8 +20,8 @@ const PrintAllPackagesRetail = () => {
   const [ordersData, setOrdersData] = useState<any>();
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
-    const OrdersData = async () => {
-      const orderdata = await ordersService
+  const OrdersData = async () => {
+    const orderdata = await ordersService
       .getOrderByOrderId(
         orderId,
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -34,10 +34,10 @@ const PrintAllPackagesRetail = () => {
       .catch((err) => {
         console.log(err);
       });
-    }
+  };
 
-    const InvoiceData = async () => {
-      const Invoicedata = await ordersService
+  const InvoiceData = async () => {
+    const Invoicedata = await ordersService
       .getInvoiceByOrderIdwithToken(orderId, authToken)
       .then((response: any) => {
         console.log(response?.data?.invoice, "invoice data1");
@@ -46,28 +46,25 @@ const PrintAllPackagesRetail = () => {
       .catch((err) => {
         console.log(err);
       });
-    }
+  };
 
-    const HeadersData = async () => {
-      const getScopes = await iamService.getPreferenceByPreferenceType(
-        PREFERENCE_TYPES.PRINT_LOGOS
-      );
-      setHeadePref(getScopes?.preferenceInfo?.headerLogo);
-    };
+  const HeadersData = async () => {
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.PRINT_LOGOS
+    );
+    setHeadePref(getScopes?.preferenceInfo?.headerLogo);
+  };
 
-    const PrintFun = () => {
-        window.print();
-    };
-  
+  const PrintFun = () => {
+    window.print();
+  };
 
   useEffect(() => {
-
     OrdersData();
     InvoiceData();
     HeadersData();
 
     const myTimeout = setTimeout(PrintFun, 1500);
-
   }, []);
 
   const getAgeFromEpoch = (dob: any) => {
@@ -131,240 +128,272 @@ const PrintAllPackagesRetail = () => {
 
   return (
     <div>
-    <div  className="bg-white-400 cursor-pointer w-6 h-6">
-    {(window.onclick = routeBack)}
-    <button>
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke-width="1.5"
-        stroke="currentColor"
-        className="w-6 h-6"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"
-        />
-      </svg>
-    </button>
-  </div>
-    <div id="data">
-    <div className="flex flex-col lg:p-4 bg-onPrimary">
-      <div  className="print:fixed print:top-0">
-      <div className="flex justify-between">
-        <img
-          src={headerPref}
-        />
+      <div className="bg-white-400 cursor-pointer w-6 h-6">
+        {(window.onclick = routeBack)}
+        <button>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+            className="w-6 h-6"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"
+            />
+          </svg>
+        </button>
       </div>
-      <div className="border border-secondary-800"></div>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <td>
-            <div className="print:p-2">&nbsp;</div>
-            </td>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-            <div className="lg:p-6 print:p-3 pt-6">
-        <div className="p-2 border-2 border-secondary-700">
-          <div className="grid grid-cols-3 divide-x divide-gray-900">
-            <div className="col-span-2">
-              <div className="flex justify-between">
-                <div className="flex">
-                  <div className="flex-col space-y-3">
-                    <div className="font-semibold lg:text-xs print:text-[.5rem] font-serif">Name</div>
-                    <div className="font-serif font-semibold lg:text-xs print:text-[.5rem]">
-                      Address
-                    </div>
-                    <div className="font-serif font-semibold lg:text-xs print:text-[.5rem]">Plan</div>
-                  </div>
-                  <div className="flex-col space-y-3">
-                    <div className="font-serif lg:text-xs print:text-[.5rem] pl-2">
-                      :
-                    </div>
-                    <div className="font-serif lg:text-xs print:text-[.5rem] pl-2">
-                      :
-                    </div>
-                    <div className="font-serif lg:text-xs print:text-[.5rem] pl-2">
-                      :
-                    </div>
-                  </div>
-                  <div className="flex-col space-y-3">
-                    <div className="lg:text-xs print:text-[.5rem] capitalize font-serif pl-2">
-                      {ordersData?.customerInfo?.fullName
-                        ? ordersData?.customerInfo?.fullName
-                        : "--"}
-                    </div>
-                    <div className="lg:text-xs print:text-[.5rem] font-serif pl-2">
-                      {ordersData?.customerInfo?.address
-                        ? ordersData?.customerInfo?.address
-                        : "--"}
-                    </div>
-                    <div className="lg:text-xs print:text-[.5rem] font-serif pl-2">
-                      {ordersData?.agreementInfo?.agreementName
-                        ? ordersData?.agreementInfo?.agreementName
-                        : "--"}
-                    </div>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex-col lg:mr-6 space-y-3">
-                    <div className="font-serif font-semibold lg:text-xs print:text-[.5rem]">
-                      Age :{" "}
-                      <span className="lg:text-xs print:text-[.5rem] font-serif">
-                        {" "}
-                        {getAgeFromEpoch(
-                          dateNew(ordersData?.customerInfo?.dobInEpoch)
-                        )
-                          ? getAgeFromEpoch(
-                              dateNew(ordersData?.customerInfo?.dobInEpoch)
-                            )
-                          : "--"}
-                      </span>
-                    </div>
-                    <div className="font-serif font-semibold lg:text-xs print:text-[.5rem]">
-                      sex :{" "}
-                      <span className="lg:text-xs print:text-[.5rem] font-serif">
-                        {ordersData?.customerInfo?.gender
-                          ? ordersData?.customerInfo?.gender
-                          : "--"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="flex justify-between mt-10">
-                <div>
-                  {ordersData?.lineItems?.map((item: any, index: number) => (
-                    <>
-                    {item?.inclusions?.length ? <div className="flex">
-                        <div className="font-serif font-semibold lg:text-xs print:text-[.5rem]">
-                          Package:
-                        </div>
-                        <div className="lg:text-xs print:text-[.5rem] font-serif">
-                          {item?.itemName ? item?.itemName : ""}
-                        </div>
-                      </div> : ""}
-                    </>
-                  ))}
-                </div>
-                {/* <div>
+      <div id="data">
+        <div className="flex flex-col p-4 bg-onPrimary">
+          <div className="print:fixed print:top-0">
+            <div className="flex justify-between">
+              <img src={headerPref} />
+            </div>
+            <div className="border border-secondary-800"></div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <td>
+                  <div className="print:h-[80px]">&nbsp;</div>
+                </td>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div className="lg:p-6 print:p-3 pt-6">
+                    <div className="p-2 border-2 border-secondary-700">
+                      <div className="grid grid-cols-3 divide-x divide-gray-900">
+                        <div className="col-span-2">
+                          <div className="flex justify-between">
+                            <div className="flex">
+                              <div className="flex-col space-y-3">
+                                <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                                  Name
+                                </div>
+                                <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                                  Address
+                                </div>
+                                <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                                  Plan
+                                </div>
+                              </div>
+                              <div className="flex-col space-y-3">
+                                <div className="font-serif lg:text-xs print:text-[.65rem] pl-2">
+                                  :
+                                </div>
+                                <div className="font-serif lg:text-xs print:text-[.65rem] pl-2">
+                                  :
+                                </div>
+                                <div className="font-serif lg:text-xs print:text-[.65rem] pl-2">
+                                  :
+                                </div>
+                              </div>
+                              <div className="flex-col space-y-3">
+                                <div className="lg:text-xs print:text-[.65rem] capitalize font-serif pl-2">
+                                  {ordersData?.customerInfo?.fullName
+                                    ? ordersData?.customerInfo?.fullName
+                                    : "--"}
+                                </div>
+                                <div className="lg:text-xs print:text-[.65rem] font-serif pl-2">
+                                  {ordersData?.customerInfo?.address
+                                    ? ordersData?.customerInfo?.address
+                                    : "--"}
+                                </div>
+                                <div className="lg:text-xs print:text-[.65rem] font-serif pl-2">
+                                  {ordersData?.agreementInfo?.agreementName
+                                    ? ordersData?.agreementInfo?.agreementName
+                                    : "--"}
+                                </div>
+                              </div>
+                            </div>
+                            <div>
+                              <div className="flex-col lg:mr-6 space-y-3">
+                                <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                                  Age :{" "}
+                                  <span className="lg:text-xs print:text-[.65rem] font-serif">
+                                    {" "}
+                                    {getAgeFromEpoch(
+                                      dateNew(
+                                        ordersData?.customerInfo?.dobInEpoch
+                                      )
+                                    )
+                                      ? getAgeFromEpoch(
+                                          dateNew(
+                                            ordersData?.customerInfo?.dobInEpoch
+                                          )
+                                        )
+                                      : "--"}
+                                  </span>
+                                </div>
+                                <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                                  sex :{" "}
+                                  <span className="lg:text-xs print:text-[.65rem] font-serif">
+                                    {ordersData?.customerInfo?.gender
+                                      ? ordersData?.customerInfo?.gender
+                                      : "--"}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex justify-between mt-10">
+                            <div>
+                              {ordersData?.lineItems?.map(
+                                (item: any, index: number) => (
+                                  <>
+                                    {item?.inclusions?.length ? (
+                                      <div className="flex">
+                                        <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                                          Package:
+                                        </div>
+                                        <div className="lg:text-xs print:text-[.65rem] font-serif">
+                                          {item?.itemName ? item?.itemName : ""}
+                                        </div>
+                                      </div>
+                                    ) : (
+                                      ""
+                                    )}
+                                  </>
+                                )
+                              )}
+                            </div>
+                            {/* <div>
                   {ordersData?.lineItems?.map((item: any, index: number) => (
                     <div key={index}>
                       {item?.inclusions?.length == 0
-                        ? <div className="lg:text-xs print:text-[.5rem] font-serif lg:mr-6">No Inclusions Available</div>
+                        ? <div className="lg:text-xs print:text-[.65rem] font-serif lg:mr-6">No Inclusions Available</div>
                         : ""}
                     </div>
                   ))}
                 </div> */}
-              </div>
-            </div>
-            <div>
-              <div className="flex pl-4">
-                <div className="font-semibold lg:text-xs print:text-[.5rem] font-serif">UHID :</div>
-                <div className="lg:text-xs print:text-[.5rem] font-serif">
-                  {ordersData?.customerInfo?.appUserDisplayId
-                    ? ordersData?.customerInfo?.appUserDisplayId
-                    : "--"}
-                </div>
-              </div>
-              <div className="flex lg:h-4 lg:w-[20rem] lg:-ml-16 print:-translate-y-7 lg:scale-50">
-                <Barcode value={ordersData?.customerInfo?.appUserDisplayId} />
-                <div></div>
-              </div>
-              <div className="lg:mt-14 print:-mt-12">
-                <div className="flex pl-4">
-                  <div className="font-serif font-semibold lg:text-xs print:text-[.5rem]">
-                    OP No:
+                          </div>
+                        </div>
+                        <div>
+                          <div className="flex pl-4">
+                            <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              UHID :
+                            </div>
+                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                              {ordersData?.customerInfo?.appUserDisplayId
+                                ? ordersData?.customerInfo?.appUserDisplayId
+                                : "--"}
+                            </div>
+                          </div>
+                          <div className="print:flex print:-mt-[4rem] print:-mb-[7rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
+                            <Barcode
+                              value={ordersData?.customerInfo?.appUserDisplayId}
+                            />
+                            <div></div>
+                          </div>
+                          <div className="lg:mt-16 print:-mt-12">
+                            <div className="flex pl-4">
+                              <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                                OP No:
+                              </div>
+                              <div className="lg:text-xs print:text-[.65rem] font-serif">
+                                {ordersData?.customerInfo?.opNumer
+                                  ? ordersData?.customerInfo?.opNumer
+                                  : "--"}
+                              </div>
+                            </div>
+                            <div className="flex pl-4">
+                              <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                                Bill No:
+                              </div>
+                              <div className="lg:text-xs print:text-[.65rem] font-ser if">
+                                {invoiceData?.invoiceDisplayId
+                                  ? invoiceData?.invoiceDisplayId
+                                  : "--"}
+                              </div>
+                            </div>
+                            <div className="flex pl-4">
+                              <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                                Date:
+                              </div>
+                              <div className="lg:text-xs print:text-[.65rem] font-serif">
+                                {ordersData?.openInfo?.openedAt
+                                  ? moment
+                                      .unix(ordersData?.openInfo?.openedAt)
+                                      .format(" MMM Do, YYYY, h:mm A")
+                                  : "--"}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      {ordersData?.lineItems?.map(
+                        (item: any, index: number) => (
+                          <div key={index}>
+                            {item?.inclusions?.length ? (
+                              <table className="w-full">
+                                <thead className="p-4 border-t-2 border-b-2 border-gray-800">
+                                  <tr>
+                                    <th className="font-semibold font-serif lg:text-xs print:text-[.65rem]">
+                                      Sno.
+                                    </th>
+                                    <th className="font-semibold font-serif lg:text-xs print:text-[.65rem]">
+                                      Service Type/Service Name
+                                    </th>
+                                    <th className="font-semibold font-serif lg:text-xs print:text-[.65rem]">
+                                      Department
+                                    </th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-onSecondary bg-white">
+                                  {item?.inclusions?.map(
+                                    (context: any, idx: any) => (
+                                      <tr key={idx}>
+                                        <td className="pt-3 lg:text-xs print:text-[.65rem] font-serif text-center">
+                                          {idx + 1}
+                                        </td>
+                                        {console.log(item, "thisistheitem")}
+                                        <td className="pt-3 lg:text-xs print:text-[.65rem] font-serif text-center">
+                                          {context?.itemName
+                                            ? context?.itemName
+                                            : "--"}
+                                        </td>
+                                        <td className="pt-3 lg:text-xs print:text-[.65rem] font-serif text-center">
+                                          {context?.departmentInfo
+                                            ?.departmentName
+                                            ? context?.departmentInfo
+                                                ?.departmentName
+                                            : "--"}
+                                        </td>
+                                        <td className="pt-3 lg:text-xs print:text-[.65rem] font-serif text-center">
+                                          <input type="checkbox" />
+                                        </td>
+                                      </tr>
+                                    )
+                                  )}
+                                </tbody>
+                                <tfoot>
+                                  <tr>
+                                    <td>
+                                    <div >&nbsp;</div>
+                                    </td>
+                                  </tr>
+                                </tfoot>
+                              </table>
+                            ) : (
+                              ""
+                            )}
+                          </div>
+                        )
+                      )}
+                    </div>
                   </div>
-                  <div className="lg:text-xs print:text-[.5rem] font-serif">
-                    {ordersData?.customerInfo?.opNumer
-                      ? ordersData?.customerInfo?.opNumer
-                      : "--"}
-                  </div>
-                </div>
-                <div className="flex pl-4">
-                  <div className="font-serif font-semibold lg:text-xs print:text-[.5rem]">
-                    Bill No:
-                  </div>
-                  <div className="lg:text-xs print:text-[.5rem] font-ser if">
-                    {invoiceData?.invoiceDisplayId
-                      ? invoiceData?.invoiceDisplayId
-                      : "--"}
-                  </div>
-                </div>
-                <div className="flex pl-4">
-                  <div className="font-serif font-semibold lg:text-xs print:text-[.5rem]">Date:</div>
-                  <div className="lg:text-xs print:text-[.5rem] font-serif">
-                    {ordersData?.openInfo?.openedAt
-                      ? moment
-                          .unix(ordersData?.openInfo?.openedAt)
-                          .format(" MMM Do, YYYY, h:mm A")
-                      : "--"}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          {ordersData?.lineItems?.map((item: any, index: number) => (
-            <div key={index}>
-              {item?.inclusions?.length ? (
-                <table className="w-full">
-                  <thead className="p-4 border-t-2 border-b-2 border-gray-800">
-                    <tr>
-                      <th className="font-semibold font-serif lg:text-xs print:text-[.5rem]">
-                        Sno.
-                      </th>
-                      <th className="font-semibold font-serif lg:text-xs print:text-[.5rem]">
-                        Service Type/Service Name
-                      </th>
-                      <th className="font-semibold font-serif lg:text-xs print:text-[.5rem]">
-                        Department
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-onSecondary bg-white">
-                    {item?.inclusions?.map((context: any, idx: any) => (
-                      <tr key={idx}>
-                        <td className="pt-3 lg:text-xs print:text-[.5rem] font-serif text-center">
-                          {idx + 1}
-                        </td>
-                        {console.log(item, "thisistheitem")}
-                        <td className="pt-3 lg:text-xs print:text-[.5rem] font-serif text-center">
-                          {context?.itemName ? context?.itemName : "--"}
-                        </td>
-                        <td className="pt-3 lg:text-xs print:text-[.5rem] font-serif text-center">
-                          {context?.departmentInfo?.departmentName
-                            ? context?.departmentInfo?.departmentName
-                            : "--"}
-                        </td>
-                        <td className="pt-3 lg:text-xs print:text-[.5rem] font-serif text-center">
-                          <input type="checkbox" />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                ""
-              )}
-            </div>
-          ))}
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      
-    </div>
-    </div>
     </div>
   );
 };
