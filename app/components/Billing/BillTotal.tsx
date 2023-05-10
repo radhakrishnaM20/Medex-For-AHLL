@@ -53,7 +53,8 @@ const BillTotal = ({
   getApprovalAuthorityForDiscount,
   discountInfo,
   setHideCancel,
-  setRefundAfterValueTransfer
+  setRefundAfterValueTransfer,
+  setRefundOfCancelledItems
 }: any) => {
   const [showModel, setShowModel] = useState(false);
   const [totalBillAmount, setTotalBillAmount] = useState(0);
@@ -993,6 +994,9 @@ const BillTotal = ({
       if(setRefundAfterValueTransfer){
         setRefundAfterValueTransfer(refundOnCancel)
       }
+      if(setRefundOfCancelledItems){
+        setRefundOfCancelledItems(refundOnCancel)
+      }
       setRefundOnPostBill(refundOnPostBill)
 }
 
@@ -1163,8 +1167,7 @@ const BillTotal = ({
 
   }
   const calculatAmountDue=()=>{
-    let tempDueAmount=0
-    let totalPaidAmount=apiSchemaData?.payments?.length ? apiSchemaData?.payments?.reduce((acc:any,item:any) => acc+ (item?.paymentAmount/100),0):0
+
     const cancellingItems = tableItemData?.reduce((acc:any, item:any) => {
       if (item?.status === LineItemStatus.CANCELLED || item?.status === LineItemStatus.CANCEL_REQUESTED) {
         acc += item.totalAfterDiscount;
@@ -1177,25 +1180,36 @@ const BillTotal = ({
       }
       return acc;
     }, 0);
-    
-    console.log(cancelRequestedAmount,totalPaidAmount,'cancellingItems')
-    console.log(apiSchemaData?.totalAfterDiscount,totalPaidAmount,refundOnCancel,'all values to check')
-  
-    if(apiSchemaData?.orderType==OrderType.RETAIL){
-      if (apiSchemaData?.isComingFromValueTransfer && refundOnCancel > 0) {
-        tempDueAmount = Number(apiSchemaData?.totalAfterDiscount - cancelRequestedAmount) - totalPaidAmount
-      }
-      else {
-        tempDueAmount = Number(apiSchemaData?.totalAfterDiscount - cancellingItems) - totalPaidAmount
-      }
+
+
+    //new calculation started from herer
+    let totalPaidAmount=apiSchemaData?.payments?.length ? apiSchemaData?.payments?.reduce((acc:any,item:any) => acc+ (item?.paymentAmount/100),0):0
+
+    let totalAmount=apiSchemaData?.totalAmount
+    let sponsorshipAmount=apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay:0
+    let discountAmount=apiSchemaData?.totalAmount-apiSchemaData?.totalAfterDiscount
+    let postBillDiscount=refundOnPostBill
+    let cancelledItems=refundOnCancel
+    let previousOrderCancelAmount=0
+
+    if(apiSchemaData?.previousOrderRefundedAmount>0){
+      previousOrderCancelAmount=apiSchemaData?.previousOrderRefundedAmount
     }
 
-    if(tempDueAmount<0){
-      tempDueAmount=0
+    let calculation=totalAmount-discountAmount-postBillDiscount-sponsorshipAmount-totalPaidAmount-(cancelledItems - previousOrderCancelAmount)-cancelRequestedAmount 
+    let amountDue=0
+    console.log(calculation,cancelledItems - 11020,'calculation data remaingin')
+    if(calculation<0){
+      amountDue=0
+    }else{
+      amountDue=calculation
     }
 
-    setTotalDueAmount(tempDueAmount)
-    console.log(tempDueAmount,'tempDueAmount')
+    setTotalDueAmount(amountDue)
+
+    console.log(amountDue,totalAmount,sponsorshipAmount,discountAmount,'amount due in data')
+    console.log(amountDue,'amountDueamountDueamountDue')
+
   }
 
   useEffect(()=>{

@@ -123,6 +123,7 @@ const BillActionCenter = ({
   saveOrderAsDraft,
   setApiData,
   fulfillmentData,
+  refundOfCancelledItems
 }: any) => {
   console.log(actionDisabled, `actionDisabled`);
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
@@ -3301,6 +3302,9 @@ const BillActionCenter = ({
 
     tempApiData.valueTransferInfo.customerToPay=data.orderInfo.customerToPay
     tempApiData.valueTransferInfo.refundAmount=data?.orderInfo?.refundAmount
+    if(refundOfCancelledItems){
+      tempApiData.valueTransferInfo.refundedAmount=refundOfCancelledItems
+    }
 
     await ordersService
     .approvalEmailTriggering(emailBody.emails)
@@ -3885,7 +3889,7 @@ const BillActionCenter = ({
                 ApiData?.postBillDiscount?.discountStatus !==
                   DiscountStatus?.pending &&
                 !hidecancel &&
-                !hideBillActions && !apiSchemaData?.isComingFromValueTransfer? (
+                !hideBillActions? (
                   <button
                     onClick={cancelbillHandler}
                     type="submit"

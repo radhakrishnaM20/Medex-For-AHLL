@@ -130,6 +130,7 @@ const RetailBill = () => {
   const [isDiscountCleared, setIsDiscountCleared] = useState(false)
   const [itemSelectedForValueTrnasfer, setItemSelectedForValueTransfer] = useState(false)
   const [refundAfterValueTransfer,setRefundAfterValueTransfer]=useState(0)
+  const [refundOfCancelledItems,setRefundOfCancelledItems]=useState(0)
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus; 
@@ -284,6 +285,7 @@ const RetailBill = () => {
         if (medexOrder?.valueTransferOrderId) {
           apiSchemaData.valueTransferOrderId = medexOrder?.valueTransferOrderId
           apiSchemaData.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
+          apiSchemaData.previousOrderRefundedAmount = medexOrder?.previousOrderRefundedAmount
         }
 
         setTableItemData(() => medexOrder?.lineItems);
@@ -2705,6 +2707,7 @@ const RetailBill = () => {
             saveOrderAsDraft={saveOrderAsDraft}
             itemSelectedForValueTrnasfer={itemSelectedForValueTrnasfer}
             fulfillmentData={fulfillmentData}
+            refundOfCancelledItems={refundOfCancelledItems}
           />
 
           {loading ? <Loader /> : null}
@@ -2856,7 +2859,7 @@ const RetailBill = () => {
             discountInfo={discountInfo}
             setHideCancel={setHideCancel}
             setRefundAfterValueTransfer={setRefundAfterValueTransfer}
-
+            setRefundOfCancelledItems={setRefundOfCancelledItems}
           />
 
 

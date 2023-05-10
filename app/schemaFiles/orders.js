@@ -147,5 +147,7 @@ export const ordersSchema = {
       rejectedReason: "",
       description: "",
     },   
-  }
+  },
+  previousOrderPaidAmount:0,
+  previousOrderRefundedAmount:0
 };
