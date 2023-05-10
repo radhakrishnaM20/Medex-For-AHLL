@@ -1168,12 +1168,7 @@ const BillTotal = ({
   }
   const calculatAmountDue=()=>{
 
-    const cancellingItems = tableItemData?.reduce((acc:any, item:any) => {
-      if (item?.status === LineItemStatus.CANCELLED || item?.status === LineItemStatus.CANCEL_REQUESTED) {
-        acc += item.totalAfterDiscount;
-      }
-      return acc;
-    }, 0);
+
     const cancelRequestedAmount=tableItemData?.reduce((acc:any, item:any) => {
       if ( item?.status === LineItemStatus.CANCEL_REQUESTED) {
         acc += item.totalAfterDiscount;
@@ -1181,8 +1176,13 @@ const BillTotal = ({
       return acc;
     }, 0);
 
+    const cancelRequestedOnTotalAmount=tableItemData?.reduce((acc:any, item:any) => {
+      if ( item?.status === LineItemStatus.CANCEL_REQUESTED) {
+        acc += (item.totalAmount || item.netValue);
+      }
+      return acc;
+    }, 0);
 
-    //new calculation started from herer
     let totalPaidAmount=apiSchemaData?.payments?.length ? apiSchemaData?.payments?.reduce((acc:any,item:any) => acc+ (item?.paymentAmount/100),0):0
 
     let totalAmount=apiSchemaData?.totalAmount
@@ -1196,19 +1196,15 @@ const BillTotal = ({
       previousOrderCancelAmount=apiSchemaData?.previousOrderRefundedAmount
     }
 
-    let calculation=totalAmount-discountAmount-postBillDiscount-sponsorshipAmount-totalPaidAmount-(cancelledItems - previousOrderCancelAmount)-cancelRequestedAmount 
+    let calculationForDueAmount=totalAmount-discountAmount-postBillDiscount-sponsorshipAmount-totalPaidAmount-(cancelledItems - previousOrderCancelAmount)-cancelRequestedAmount 
     let amountDue=0
-    console.log(calculation,cancelledItems - 11020,'calculation data remaingin')
-    if(calculation<0){
+    console.log(calculationForDueAmount ,'calculationForDueAmount data remaingin')
+    if(calculationForDueAmount<0){
       amountDue=0
     }else{
-      amountDue=calculation
+      amountDue=calculationForDueAmount
     }
-
     setTotalDueAmount(amountDue)
-
-    console.log(amountDue,totalAmount,sponsorshipAmount,discountAmount,'amount due in data')
-    console.log(amountDue,'amountDueamountDueamountDue')
 
   }
 
