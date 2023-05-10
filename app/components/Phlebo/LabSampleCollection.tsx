@@ -600,10 +600,6 @@ function LabSampleCollection() {
     }
   });
 
-
-
-  
-
   console.log(
     orderDataByFilter,
     printAllBarcodesArray,

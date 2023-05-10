@@ -221,7 +221,7 @@ function DoctorActionCenter({
     <p class="left">Printed On: {{printedOn}} </p>
     <p class="center"> ---End Of The Report--- </p>
     </div>
-    <div class="p1">  <p class="right"> Dr. VIJAYA KUMAR M </p></div>
+    <div class="p1">  <p class="right">{{consultDoctor}} </p></div>
     </footer>
     </body>
     </html>
