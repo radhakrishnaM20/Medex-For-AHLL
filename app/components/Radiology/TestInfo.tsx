@@ -206,7 +206,7 @@ function TestInfo({
     if (
       file[0]?.type === "application/pdf" ||
       file[0]?.type ===
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     ) {
       const formData = new FormData();
       formData.append("file", file[0]);
@@ -415,7 +415,7 @@ function TestInfo({
                       <select
                         name=""
                         id=""
-                        disabled={radiologyData?.status === "cancelled"}
+                        disabled={radiologyData?.status === "Completed" || radiologyData?.status === "cancelled"}
                         className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
                         defaultValue={apiBody?.status}
                         value={apiBody?.status}
@@ -441,112 +441,112 @@ function TestInfo({
             {/* <div className="relative p-4 right-0 border-b border-gray-200"> */}
             <div className="flex justify-between p-4 border-b border-gray-200">
 
-              {console.log(radiologyData,"radddddd")}
+              {console.log(radiologyData, "radddddd")}
               {radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION" ? null :
-               <div className="bg-white m-2">
-               <div className="flex justify-between mx-auto items-center gap-x-8 gap-y-10 sm:max-w-xl sm:grid-cols-6 sm:gap-x-10 lg:mx-0 lg:max-w-none lg:grid-cols-5">
-                 <div className="relative">
-                   <h5>
-                     Films Required :{" "}
-                     {radiologyData?.requiredFilms
-                       ? radiologyData?.requiredFilms
-                       : "NA"}
-                   </h5>
-                 </div>
-                 <div className="flex relative pr-4">
-                   <select
-                     disabled={radiologyData?.status === "cancelled"}
-                     name=""
-                     id=""
-                     className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
-                     onChange={(e) => selectingFilmType(e)}
-                   >
-                     {radiologyData?.consumableFilms ? (
-                       <option
-                         disabled={
-                           radiologyData?.consumableFilms?.filmsType?.item_Name
-                         }
-                         hidden
-                       >
-                         {radiologyData?.consumableFilms?.filmsType?.item_Name}
-                       </option>
-                     ) : (
-                       <option value="Select Template" hidden>
-                         Select Film Type
-                       </option>
-                     )}
+                <div className="bg-white m-2">
+                  <div className="flex justify-between mx-auto items-center gap-x-8 gap-y-10 sm:max-w-xl sm:grid-cols-6 sm:gap-x-10 lg:mx-0 lg:max-w-none lg:grid-cols-5">
+                    <div className="relative">
+                      <h5>
+                        Films Required :{" "}
+                        {radiologyData?.requiredFilms
+                          ? radiologyData?.requiredFilms
+                          : "NA"}
+                      </h5>
+                    </div>
+                    <div className="flex relative pr-4">
+                      <select
+                        disabled={radiologyData?.status === "cancelled"}
+                        name=""
+                        id=""
+                        className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
+                        onChange={(e) => selectingFilmType(e)}
+                      >
+                        {radiologyData?.consumableFilms ? (
+                          <option
+                            disabled={
+                              radiologyData?.consumableFilms?.filmsType?.item_Name
+                            }
+                            hidden
+                          >
+                            {radiologyData?.consumableFilms?.filmsType?.item_Name}
+                          </option>
+                        ) : (
+                          <option value="Select Template" hidden>
+                            Select Film Type
+                          </option>
+                        )}
 
-                     {/* <option>Select Template </option> */}
+                        {/* <option>Select Template </option> */}
 
-                     {radiologyData?.suggestedScmItems?.map((list: any) => (
-                       <option
-                         disabled={
-                           radiologyData?.status === "cancelled" ||
-                           radiologyData?.consumableFilms
-                         }
-                         value={list?.id}
-                       >
-                         {list?.item_name}
-                       </option>
-                     ))}
-                   </select>
-                 </div>
-                 {availableQuantity || radiologyData?.consumableFilms ? (
-                   <div className="relative">
-                     <label
-                       htmlFor="filmsUsed"
-                       className="absolute -top-2 left-2 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                     >
-                       Films Used
-                     </label>
-                     {radiologyData?.consumableFilms ? (
-                       <input
-                         disabled={
-                           radiologyData?.status === "cancelled" ||
-                           radiologyData?.consumableFilms
-                         }
-                         type="number"
-                         name="filmsUsed"
-                         id="filmsUsed"
-                         className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                         placeholder={
-                           radiologyData?.consumableFilms?.noOfFilmsUsed
-                         }
-                         // onChange={(e) => filmsUsed(e)}
-                       />
-                     ) : (
-                       <input
-                         disabled={radiologyData?.status === "cancelled"}
-                         type="number"
-                         name="filmsUsed"
-                         id="filmsUsed"
-                         className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                         placeholder="Films Used"
-                         onChange={(e) => filmsUsed(e)}
-                       />
-                     )}
-                   </div>
-                 ) : null}
+                        {radiologyData?.suggestedScmItems?.map((list: any) => (
+                          <option
+                            disabled={
+                              radiologyData?.status === "cancelled" ||
+                              radiologyData?.consumableFilms
+                            }
+                            value={list?.id}
+                          >
+                            {list?.item_name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    {availableQuantity || radiologyData?.consumableFilms ? (
+                      <div className="relative">
+                        <label
+                          htmlFor="filmsUsed"
+                          className="absolute -top-2 left-2 inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Films Used
+                        </label>
+                        {radiologyData?.consumableFilms ? (
+                          <input
+                            disabled={
+                              radiologyData?.status === "cancelled" ||
+                              radiologyData?.consumableFilms
+                            }
+                            type="number"
+                            name="filmsUsed"
+                            id="filmsUsed"
+                            className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                            placeholder={
+                              radiologyData?.consumableFilms?.noOfFilmsUsed
+                            }
+                          // onChange={(e) => filmsUsed(e)}
+                          />
+                        ) : (
+                          <input
+                            disabled={radiologyData?.status === "cancelled"}
+                            type="number"
+                            name="filmsUsed"
+                            id="filmsUsed"
+                            className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+                            placeholder="Films Used"
+                            onChange={(e) => filmsUsed(e)}
+                          />
+                        )}
+                      </div>
+                    ) : null}
 
-                 {buttonHide && quantityButtonHide ? (
-                   <div className="relative">
-                     <button
-                       disabled={
-                         radiologyData?.status === "cancelled" ||
-                         radiologyData?.consumableFilms
-                       }
-                       type="button"
-                       onClick={updateFilmsUsed}
-                       className="float inline-flex m-4  p-4 items-center  py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                     >
-                       Save Data
-                     </button>
-                   </div>
-                 ) : null}
-               </div>
-             </div>
+                    {buttonHide && quantityButtonHide ? (
+                      <div className="relative">
+                        <button
+                          disabled={
+                            radiologyData?.status === "cancelled" ||
+                            radiologyData?.consumableFilms
+                          }
+                          type="button"
+                          onClick={updateFilmsUsed}
+                          className="float inline-flex m-4  p-4 items-center  py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        >
+                          Save Data
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
               }
-             
+
 
               <div className="flex justify-end  ">
                 {console.log(
@@ -559,6 +559,7 @@ function TestInfo({
                       onClick={editPreview}
                       disabled={radiologyData?.status === "cancelled"}
                     >
+                      Template -
                       <a className="text-blue-500 underline cursor-pointer">
                         {apiBody?.templateInfo?.templateName}
                       </a>
@@ -625,47 +626,47 @@ function TestInfo({
 
                 <div className="sm:col-span-2 py-4">
                   {uploadedDocuments?.length > 0 ||
-                  apiBody?.reportDocuments?.length > 0
+                    apiBody?.reportDocuments?.length > 0
                     ? uploadedDocuments?.map((docs: any) => (
-                        <div>
-                          <div className="flex">
-                            <div className="flex py-2">
-                              <PaperClipIcon
-                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                                aria-hidden="true"
-                              />
-                              <a
-                                href={docs?.urselectl}
-                                className="underline text-blue-800"
-                                target="_blank"
-                              >
-                                {docs?.documentName}
-                              </a>
-                            </div>
-                            <button
-                              disabled={radiologyData?.status === "cancelled"}
-                              onClick={(e) => deleteDocs(docs)}
-                              style={{
-                                pointerEvents: "initial",
-                              }}
+                      <div>
+                        <div className="flex">
+                          <div className="flex py-2">
+                            <PaperClipIcon
+                              className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                              aria-hidden="true"
+                            />
+                            <a
+                              href={docs?.urselectl}
+                              className="underline text-blue-800"
+                              target="_blank"
                             >
-                              <a href="#">
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-6 w-6 fill-error"
-                                  viewBox="0 0 20 20"
-                                >
-                                  <path
-                                    fillRule="evenodd"
-                                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                    clipRule="evenodd"
-                                  />
-                                </svg>
-                              </a>
-                            </button>
+                              {docs?.documentName}
+                            </a>
                           </div>
+                          <button
+                            disabled={radiologyData?.status === "cancelled"}
+                            onClick={(e) => deleteDocs(docs)}
+                            style={{
+                              pointerEvents: "initial",
+                            }}
+                          >
+                            <a href="#">
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-6 w-6 fill-error"
+                                viewBox="0 0 20 20"
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                  clipRule="evenodd"
+                                />
+                              </svg>
+                            </a>
+                          </button>
                         </div>
-                      ))
+                      </div>
+                    ))
                     : null}
                 </div>
               </div>
@@ -687,7 +688,7 @@ function TestInfo({
                   >
                     <path
                       stroke-linecap="round"
-                      stroke-linejoin="round"
+                      strokeLinejoin="round"
                       stroke-width="2"
                       d="M6 18L18 6M6 6l12 12"
                     />
@@ -730,42 +731,42 @@ function TestInfo({
 
                 <div className="sm:col-span-2 py-4">
                   {uploadedImage?.length > 0 ||
-                  apiBody?.reportImages?.length > 0
+                    apiBody?.reportImages?.length > 0
                     ? uploadedImage?.map((docs: any) => (
-                        <div className="flex py-2">
-                          <PaperClipIcon
-                            className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                            aria-hidden="true"
-                          />
-                          <a
-                            href={docs?.url}
-                            className="underline text-blue-800"
-                            target="_blank"
-                          >
-                            {docs?.documentName}
+                      <div className="flex py-2">
+                        <PaperClipIcon
+                          className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                          aria-hidden="true"
+                        />
+                        <a
+                          href={docs?.url}
+                          className="underline text-blue-800"
+                          target="_blank"
+                        >
+                          {docs?.documentName}
+                        </a>
+                        <button
+                          onClick={(e) => deleteImgs(docs)}
+                          style={{
+                            pointerEvents: "initial",
+                          }}
+                        >
+                          <a href="#">
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-6 w-6 fill-error"
+                              viewBox="0 0 20 20"
+                            >
+                              <path
+                                fillRule="evenodd"
+                                d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                clipRule="evenodd"
+                              />
+                            </svg>
                           </a>
-                          <button
-                            onClick={(e) => deleteImgs(docs)}
-                            style={{
-                              pointerEvents: "initial",
-                            }}
-                          >
-                            <a href="#">
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-6 w-6 fill-error"
-                                viewBox="0 0 20 20"
-                              >
-                                <path
-                                  fillRule="evenodd"
-                                  d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                  clipRule="evenodd"
-                                />
-                              </svg>
-                            </a>
-                          </button>
-                        </div>
-                      ))
+                        </button>
+                      </div>
+                    ))
                     : null}
                 </div>
               </div>
@@ -787,7 +788,7 @@ function TestInfo({
                   >
                     <path
                       stroke-linecap="round"
-                      stroke-linejoin="round"
+                      strokeLinejoin="round"
                       stroke-width="2"
                       d="M6 18L18 6M6 6l12 12"
                     />

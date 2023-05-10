@@ -88,13 +88,13 @@ function ApplyDiscount({
     (state: any) => state?.preferences
   );
   const callDiscountPlans = async () => {
-    let discountPlans:any =[];
+    let discountPlans: any = [];
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.DISCOUNT_PLANS);
       console.log(scopesFromPreference, "app scopes from preference");
-       discountPlans = scopesFromPreference?.[0]?.preferenceInfo?.plans ?? [];
+      discountPlans = scopesFromPreference?.[0]?.preferenceInfo?.plans ?? [];
     }
-    
+
     console.log(discountPlans, "discount plans");
     setGetAllDiscountPlans(discountPlans);
     setFilterDiscountPlans(discountPlans);
@@ -445,7 +445,7 @@ function ApplyDiscount({
                       >
                         <path
                           stroke-linecap="round"
-                          stroke-linejoin="round"
+                          strokeLinejoin="round"
                           stroke-width="2"
                           d="M19 9l-7 7-7-7"
                         ></path>
