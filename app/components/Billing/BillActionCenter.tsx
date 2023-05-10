@@ -3885,7 +3885,7 @@ const BillActionCenter = ({
                 ApiData?.postBillDiscount?.discountStatus !==
                   DiscountStatus?.pending &&
                 !hidecancel &&
-                !hideBillActions ? (
+                !hideBillActions && !apiSchemaData?.isComingFromValueTransfer? (
                   <button
                     onClick={cancelbillHandler}
                     type="submit"
