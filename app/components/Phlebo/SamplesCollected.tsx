@@ -3,7 +3,6 @@ import { useAppSelector } from "../../redux/hooks";
 import Router from "next/router";
 import Loader from "../Billing/Loader";
 import PaginationAndFilter from "./PaginationAndFilter";
-import phleboservice from "../../services/phlebo.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import moment from "moment";
 
@@ -20,40 +19,6 @@ export const SamplesCollected = () => {
   const [getSamples, setGetSamples] = useState<any>([]);
   const [filterStatus, setFilterStatus] = useState<any>("sample collected");
 
-  const labSampleCollection = async (filter: any) => {
-    setGetSamples(() => []);
-    const objSampleObject: any = [];
-    setLoading(true);
-    const labSampleCollection: any = await phleboservice.labSampleCollection(
-      filter
-    );
-    labSampleCollection?.data?.sampleCollectionItems?.map((items: any) => {
-      if (
-        objSampleObject?.filter(
-          (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
-        )?.length > 0
-      ) {
-        let testCount = objSampleObject?.filter(
-          (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
-        );
-        testCount[0].noOfTests = testCount[0].noOfTests + 1;
-      } else {
-        let orderSchema = {
-          orderId: items?.orderInfo?.orderId,
-          orderDisplayId: items?.orderInfo?.orderDisplayId,
-          customerName: items?.customerInfo?.fullName,
-          mobileNo: items?.customerInfo?.phone,
-          noOfTests: 1,
-          createdAt: items?.orderInfo?.orderClosedAt,
-        };
-        objSampleObject.push({ ...orderSchema });
-      }
-    });
-    console.log(objSampleObject, "getSamplesgetSamples");
-    setGetSamples(objSampleObject);
-    setLoading(false);
-  };
-
   const routeHandler = (contest: any) => {
     Router.push({
       pathname: "./labSampleCollection",
@@ -67,22 +32,31 @@ export const SamplesCollected = () => {
 
   const indexOfLastPost = currentPage * postPerPage;
   const indexOfFirstPost = indexOfLastPost - postPerPage;
-  const currentPostInPage = getSamples?.slice(
+  const currentPostInPage = samplesDataByFilter?.slice(
     indexOfFirstPost,
     indexOfLastPost
   );
+  const searchKeys = [
+    "customerInfo.fullName",
+    "customerInfo.phone",
+    "customerInfo.email",
+    "customerInfo.appUserDisplayId",
+    "orderDisplayId",
+  ];
 
   return (
     <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
       <div className="">
         <PaginationAndFilter
           getOrders={getSamples}
+          setGetOrders = {setGetSamples}
           orderDataByFilter={samplesDataByFilter}
           setOrderDataByFilter={setSamplesDataByFilter}
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
           postPerPage={postPerPage}
-          labSampleCollection={labSampleCollection}
+          searchKeys={searchKeys}
+          setLoading={setLoading}
           filterStatus={filterStatus}
         />
       </div>

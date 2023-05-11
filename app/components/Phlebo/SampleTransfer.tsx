@@ -84,11 +84,9 @@ export const SampleTransfer = () => {
       await phleboservice
         .transferSample({ sampleCollectionItemIds })
         .then((response: any) => {
-          console.log("next response", response);
         })
         .catch((err) => {
           const message = `Error Updating fulfillment status`;
-          console.log(message, err);
           // toast.error(message);
         });
       setSingleSample([]);
@@ -96,32 +94,22 @@ export const SampleTransfer = () => {
   };
 
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log("onDatechange.........");
-    console.log({ dates });
     setSelectedDateRanges(dates);
     // remove filter and close calendar if there were no dates selected
     if (!dates) {
-      console.log("Daterange filter removed");
       setOpenCalendar(false);
       setDateFilters({});
     }
   };
-
-  // dates -> [Moment, Moment],  dateStrings: [string, string]
   const addDateFilter = () => {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
-      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
       const dateFilters = {
         from: dates[0].startOf("day").unix(),
         to: dates[1].endOf("day").unix(),
-      // from: moment().subtract(3, 'days').unix(),
-      // to: moment().unix(),
-        
       };
       setDateFilters(dateFilters);
     } else {
-      console.log("Daterange filter removed");
       setDateFilters({});
     }
     setOpenCalendar(false);
@@ -129,7 +117,6 @@ export const SampleTransfer = () => {
   };
 
   const onDaterangeCancel = () => {
-    console.log("Api last used date ranges:", dateFilters);
     setOpenCalendar(false);
     // setting api last used date ranges in calendar UI accordingly
     if (!dateFilters.from || !dateFilters.to) {
@@ -147,15 +134,9 @@ export const SampleTransfer = () => {
     filter["from"] = dateFilters.from;
     filter["to"] = dateFilters.to;
     filter["status"] = "sample collected";
-
-    console.log(filter, `filterfilter`);
     const labSampleCollectionDate: any =
       await phleboservice.labSampleCollection(filter);
-    console.log(
-      labSampleCollectionDate?.data?.sampleCollectionItems,
-      `labSampleCollection`
-    );
-    setSingleSample(labSampleCollectionDate?.data?.sampleCollectionItems);
+   setSingleSample(labSampleCollectionDate?.data?.sampleCollectionItems);
   };
 
   const clearFilter = () => {
@@ -262,7 +243,6 @@ export const SampleTransfer = () => {
             open={openCalendar}
             onChange={onDateChange}
             onOpenChange={(value: boolean) => {
-              console.log({ value });
               value && setOpenCalendar(true);
             }}
             value={selectedDateRanges}

@@ -11,8 +11,6 @@ export const SamplesCancelled = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-
-  console.log("logged in user info", loggedInUser);
   const [getOrders, setGetOrders] = useState<any>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const postPerPage = 10;
@@ -20,46 +18,6 @@ export const SamplesCancelled = () => {
   const [loading, setLoading] = useState<any>(false);
   const [getSamples, setGetSamples] = useState<any>([]);
   const [filterStatus, setFilterStatus] = useState<any>("cancelled")
-
-
-  const labSampleCollection = async (filter: any) => {
-    console.log("filterscheck", filter);
-    setGetSamples(() => []);
-    const objSampleObject: any = [];
-    setLoading(true);
-    const labSampleCollection: any = await phleboservice.labSampleCollection(
-      filter
-    );
-    console.log(labSampleCollection, "labSampleCollectionAPI");
-    labSampleCollection?.data?.sampleCollectionItems?.map((items: any) => {
-      if (
-        objSampleObject?.filter(
-          (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
-        )?.length > 0
-      ) {
-        let testCount = objSampleObject?.filter(
-          (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
-        );
-        testCount[0].noOfTests = testCount[0].noOfTests + 1;
-      } else {
-        let orderSchema = {
-          orderId: items?.orderInfo?.orderId,
-          orderDisplayId: items?.orderInfo?.orderDisplayId,
-          customerName: items?.customerInfo?.fullName,
-          mobileNo: items?.customerInfo?.phone,
-          noOfTests: 1,
-          createdAt: items?.orderInfo?.orderClosedAt,
-        };
-        objSampleObject.push({ ...orderSchema });
-      }
-    });
-    console.log(objSampleObject, "getSamplesgetSamples");
-    setGetSamples(objSampleObject);
-
-    setLoading(false);
-  };
-
-  console.log("get orders", getSamples);
 
   const routeHandler = (contest: any) => {
     Router.push({
@@ -75,30 +33,31 @@ export const SamplesCancelled = () => {
 
   const indexOfLastPost = currentPage * postPerPage;
   const indexOfFirstPost = indexOfLastPost - postPerPage;
-  const currentPostInPage = getSamples?.slice(
+  const currentPostInPage = samplesDataByFilter?.slice(
     indexOfFirstPost,
     indexOfLastPost
   );
-  const searchKeys=[
+  const searchKeys = [
     "customerInfo.fullName",
     "customerInfo.phone",
     "customerInfo.email",
-]
-
-  console.log("hhhhhhhh", currentPostInPage?.[0]);
+    "customerInfo.appUserDisplayId",
+    "orderDisplayId",
+  ];
 
   return (
     <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
       <div className="">
         <PaginationAndFilter
           getOrders={getSamples}
+          setGetOrders = {setGetSamples}
           orderDataByFilter={samplesDataByFilter}
           setOrderDataByFilter={setSamplesDataByFilter}
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
           postPerPage={postPerPage}
           searchKeys={searchKeys}
-          labSampleCollection = {labSampleCollection}
+          setLoading={setLoading}
           filterStatus = {filterStatus}
         />
       </div>
@@ -168,7 +127,6 @@ export const SamplesCancelled = () => {
                 {currentPostInPage?.length ? (
                   currentPostInPage?.map((contest: any, idx: any) => (
                     <tr key={idx}>
-                      {console.log("aaaa", currentPostInPage)}
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>

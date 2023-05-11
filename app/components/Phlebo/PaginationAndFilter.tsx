@@ -7,18 +7,21 @@ import { DatePicker, Button } from "antd";
 import moment from "moment";
 import { useEffect } from "react";
 import { filter } from "rxjs";
+import phleboservice from "../../services/phlebo.service";
 
 const { RangePicker } = DatePicker;
 
 function PaginationAndFilter({
   getOrders,
+  setGetOrders,
   orderDataByFilter,
+  setLoading,
   setOrderDataByFilter,
   currentPage,
   setCurrentPage,
   postPerPage,
   searchKeys,
-  labSampleCollection,
+//   labSampleCollection,
   filterStatus,
 }: any) {
   const DEFAULT_DATE_RANGE: any = [
@@ -46,8 +49,42 @@ function PaginationAndFilter({
     "customerInfo.email",
   ];
 
+  const labSampleCollection = async (filter: any) => {
+    setGetOrders(() => []);
+    setOrderDataByFilter(() => []);
+    const objSampleObject: any = [];
+    setLoading(true);
+    const labSampleCollection: any = await phleboservice.labSampleCollection(
+      filter
+    );
+    labSampleCollection?.data?.sampleCollectionItems?.map((items: any) => {
+      if (
+        objSampleObject?.filter(
+          (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
+        )?.length > 0
+      ) {
+        let testCount = objSampleObject?.filter(
+          (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
+        );
+        testCount[0].noOfTests = testCount[0].noOfTests + 1;
+      } else {
+        let orderSchema = {
+          orderId: items?.orderInfo?.orderId,
+          orderDisplayId: items?.orderInfo?.orderDisplayId,
+          customerName: items?.customerInfo?.fullName,
+          mobileNo: items?.customerInfo?.phone,
+          noOfTests: 1,
+          createdAt: items?.orderInfo?.orderClosedAt,
+        };
+        objSampleObject.push({ ...orderSchema });
+      }
+    });
+    setGetOrders(objSampleObject);
+    setOrderDataByFilter(objSampleObject)
+    setLoading(false);
+  };
+
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log({ dates });
     setSelectedDateRanges(dates);
     if (!dates) {
       setOpenCalendar(false);
@@ -71,21 +108,19 @@ function PaginationAndFilter({
   const addDateFilter = () => {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
-      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
       const dateFilters = {
         from: dates[0].startOf("day").unix(),
         to: dates[1].endOf("day").unix(),
       };
       setDateFilters(dateFilters);
     } else {
-      console.log("Daterange filter removed");
       setDateFilters({});
     }
     setOpenCalendar(false);
   };
 
   const filterOrderByName = (e: any) => {
-    let filterSearchKeys = keys;
+    let filterSearchKeys = searchKeys;
     if (searchKeys?.length) {
       filterSearchKeys = searchKeys;
     }
@@ -100,20 +135,24 @@ function PaginationAndFilter({
     setOrderDataByFilter(
       result.length ? result : getOrders.length ? getOrders : null
     );
+    // setGetOrders(result.length ? result : getOrders.length ? getOrders : null)
   };
 
   const clearFilter = () => {
-    console.log(getOrders, "getOrdersgetOrders33")
+    setDateFilters({
+        from: DEFAULT_DATE_RANGE[0].unix(),
+        to: DEFAULT_DATE_RANGE[1].unix(),
+      })
+    setSelectedDateRanges(DEFAULT_DATE_RANGE)
     setOrderDataByFilter(getOrders);
     setPatientName("");
-    // setCurrentPage(1);
+    setCurrentPage(1);
   };
 
   useEffect(() => {
     filter["from"] = dateFilters?.from;
     filter["to"] = dateFilters?.to;
     filter["status"] = filterStatus;
-
     labSampleCollection(filter);
   }, [dateFilters]);
 
@@ -121,7 +160,7 @@ function PaginationAndFilter({
     setCurrentPage(pageNumber),
       setDisablePrevious(false),
       setDisableNext(false),
-      pageNumber * postPerPage >= getOrders.length
+      pageNumber * postPerPage >= orderDataByFilter.length
         ? setDisableNext(true)
         : setDisableNext(false),
       pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
@@ -153,7 +192,6 @@ function PaginationAndFilter({
             }
             onChange={onDateChange}
             onOpenChange={(value: boolean) => {
-              console.log({ value });
               value && setOpenCalendar(true);
             }}
             value={selectedDateRanges}
@@ -187,7 +225,7 @@ function PaginationAndFilter({
             Filter By 
           </label>
             <input
-              placeholder="Name/PhoneNo/Email"
+              placeholder="Name/PhoneNo/OrderID"
               value={patientName}
               className="w-48 ml-3 focus:ring-indigo-500 cursor-pointer h-10 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               onChange={(e) => filterOrderByName(e)}
@@ -207,7 +245,7 @@ function PaginationAndFilter({
         <div className="mt-8">
           <Pagination
             postPerPage={postPerPage}
-            totalPosts={getOrders.length}
+            totalPosts={orderDataByFilter.length}
             paginate={paginate}
             currentPage={currentPage}
             setCurrentPage={setCurrentPage}
