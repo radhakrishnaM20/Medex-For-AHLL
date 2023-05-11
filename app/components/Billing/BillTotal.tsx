@@ -451,15 +451,15 @@ const BillTotal = ({
 
       console.log(localTotalRefundableAmount, 'localTotalRefundableAmount for patient')
 
-      if (apiSchemaData?.employerToPay) {
-        localRefundToSponsor =
-          tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.status === LineItemStatus.CANCEL_REQUESTED || (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
-              ? Number(accumulator) + (Number(item?.sponsorshipAmount))
-              : Number(accumulator) + Number(0);
-          }, 0)
+      // if (apiSchemaData?.employerToPay) {
+      //   localRefundToSponsor =
+      //     tableItemData?.reduce(function (accumulator: any, item: any) {
+      //       return item?.status === LineItemStatus.CANCEL_REQUESTED || (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
+      //         ? Number(accumulator) + (Number(item?.sponsorshipAmount))
+      //         : Number(accumulator) + Number(0);
+      //     }, 0)
 
-      }
+      // }
 
       console.log(localRefundToSponsor, 'localRefundToSponsor')
 
@@ -879,7 +879,7 @@ const BillTotal = ({
     // setTotalDueAmount(() => localTotalDueAmount);
     // setTotalDueAmount((val:any)=>(Number(val)+Number(localTotalDueAmount)));
     // setTotalRefundableAmount(() => localTotalRefundableAmount);
-    setTotalRefundForSponsor(localRefundToSponsor)
+    // setTotalRefundForSponsor(localRefundToSponsor)
     setTotalRefundedAmount(() => localTotalRefundedAmount);
     setTotalAfterDiscount(() => localTotalAfterDiscount);
 
@@ -1120,6 +1120,8 @@ const BillTotal = ({
 
 
     } else if (apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
+
+      
       cancelRequestedAmount = tableItemData?.reduce((acc: any, item: any) => {
         if (item.status === LineItemStatus.CANCEL_REQUESTED) {
           return acc + item?.netValue - item?.sponsorshipAmount
@@ -1127,6 +1129,8 @@ const BillTotal = ({
           return acc
         }
       }, 0)
+
+   
       console.log(cancelRequestedAmount, 'cancelRequestedAmount')
     }
 
@@ -1189,10 +1193,11 @@ const BillTotal = ({
     let postBillDiscount=refundOnPostBill
     let cancelledItems=tableItemData?.reduce((acc:any,item:any)=>{
       if(item?.status===LineItemStatus.CANCELLED){
-        acc +=acc+item.netValue - (item.sponsorshipAmount?item.sponsorshipAmount:0)
+        acc +=item.netValue - (item.sponsorshipAmount?item.sponsorshipAmount:0)
       }
       return acc
     },0)
+    console.log(cancelledItems,'cancelledItemscancelledItems')
     let previousOrderCancelAmount=0
 
     if(apiSchemaData?.previousOrderRefundedAmount>0){
@@ -1213,17 +1218,40 @@ const BillTotal = ({
     console.log(`totalAmount ${totalAmount},discountAmount ${discountAmount},postBillDiscount ${postBillDiscount},sponsorshipAmount ${sponsorshipAmount},totalPaidAmount ${totalPaidAmount},cancelledItems ${cancelledItems},previousOrderCancelAmount ${previousOrderCancelAmount},cancelRequestedAmount ${cancelRequestedAmount},'all calculation values`)
     
     let calculationForRefundableAmount=-(totalAmount-discountAmount-postBillDiscount-sponsorshipAmount-totalPaidAmount-(cancelledItems - previousOrderCancelAmount) - cancelRequestedAmount)
-  
-    if(calculationForRefundableAmount>0){
+    let calculationForCorporateRefundable=-(totalAmount-sponsorshipAmount-totalPaidAmount-cancelRequestedAmount - amountDue)
+    
+    console.log(calculationForCorporateRefundable,'calculationForCorporateRefundable')
+   
+    if(calculationForRefundableAmount>0 && apiSchemaData?.orderType===MedexOrderType.RETAIL){
       setTotalRefundableAmount(calculationForRefundableAmount)
       setRefundableAmountForEmail(calculationForRefundableAmount)
-    }else if(calculationForRefundableAmount<=0){
+    }else if(calculationForRefundableAmount<=0 && apiSchemaData?.orderType===MedexOrderType.RETAIL){
       setTotalRefundableAmount(0)
       setRefundableAmountForEmail(0)
     }
+    
+    if(calculationForCorporateRefundable>0 && apiSchemaData?.orderType===MedexOrderType.CORPORATE_AGREEMENT){
+      setTotalRefundableAmount(calculationForCorporateRefundable)
+      setRefundableAmountForEmail(calculationForCorporateRefundable)
+    }else if(calculationForCorporateRefundable<=0 && apiSchemaData?.orderType===MedexOrderType.CORPORATE_AGREEMENT){
+      setTotalRefundableAmount(0)
+      setRefundableAmountForEmail(0)
+    }
+  
+
     console.log(calculationForRefundableAmount,'calculationForRefundableAmount');
 
+      if(apiSchemaData?.orderType===MedexOrderType.CORPORATE_AGREEMENT){
+        const refundableToSponsor=tableItemData?.reduce((acc:any,item:any)=>{
+          if(item.status===LineItemStatus.CANCEL_REQUESTED){
+            acc +=item?.sponsorshipAmount
+          }
+          return acc
+        },0)
+        setTotalRefundForSponsor(refundableToSponsor)
+      }
 
+   
 
 
   }
