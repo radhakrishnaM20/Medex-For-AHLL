@@ -258,10 +258,10 @@ const CheckoutPrint = ({}: any) => {
           <tbody>
             <tr>
               <td>
-                <div>
+                <div className="print:-mt-[2rem]">
                   <div className="flex flex-col">
                     <div className="flex-col">
-                      <div className="print:flex	print:-mt-[8rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
+                      <div className="print:flex	print:-mt-[7rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
                         <Barcode
                           value={paymentsData?.customerInfo?.appUserDisplayId}
                         />
@@ -275,7 +275,7 @@ const CheckoutPrint = ({}: any) => {
                     </div>
                   </div>
                   <div className="">
-                    <div className="lg:mt-4 flex justify-between">
+                    <div className="lg:mt-4 print:mt-2 flex justify-between">
                       <>
                         <div className="flex gap-2">
                           <div className="">

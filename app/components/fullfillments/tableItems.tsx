@@ -293,9 +293,9 @@ const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
                 {console.log(fulfillmentData, "fulfillmentData")}
                 <tbody className="bg-white divide-y divide-gray-200">
                   {fulfillmentData
-                    ? fulfillmentData.map((items: any, idx: any) =>
+                    ? fulfillmentData?.map((items: any, idx: any) =>
                         items?.itemInfo?.itemType === "package" ? (
-                          items?.itemInfo?.inclusions.map(
+                          items?.itemInfo?.inclusions?.map(
                             (res: any, idx: any) => (
                               <tr key={idx}>
                                 <td className="p-4  py-3 whitespace-nowrap text-sm text-gray-500">
