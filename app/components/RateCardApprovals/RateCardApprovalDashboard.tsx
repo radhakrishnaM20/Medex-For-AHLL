@@ -23,7 +23,6 @@ import rateCardApprovalService from "../../services/rateCardApprovals.service";
 import masterApprovalService from "../../services/master-approvals.service";
 import ApprovalDialogueBox from "../Billing/ApprovalDialoguebox";
 import { ExportRateCardTemplateFields } from "../../models/MedexOrder";
-import { mapSku } from "../../models/MedexOrder";
 
 const { RangePicker } = DatePicker;
 
@@ -345,6 +344,31 @@ function RateCardApprovalDashboard() {
     }
 
   }
+
+  const mapSku = (sku: any = {}, sku2: any = {}) => {
+    const skuKeys = [
+      'skuId',
+      'skuName',
+      'skuCode',
+      'skuType',
+      // 'skuQuantity',
+      'skuEffectiveFrom',
+      'skuEffectiveTo',
+      'skuPrice',
+      'discountPercent',
+      'isDiscountApplicable',
+      'isDeleted'
+    ]
+
+    const skuObj: any = {};
+    for (let key of skuKeys) {
+      if (key in sku) skuObj[key] = sku[key];
+      else if (key in sku2) skuObj[key] = sku2[key];
+      else skuObj[key] = null;
+    }
+    return skuObj;
+  }
+
   const exportCSVFileNew = (csvList: any, fileTitle = null) => {
     var exportedFilenmae = fileTitle || 'ratecard.csv';
 
