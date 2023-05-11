@@ -129,7 +129,7 @@ const RetailBill = () => {
   const [actionDisabled, setActionDisabled] = useState(false)
   const [isDiscountCleared, setIsDiscountCleared] = useState(false)
   const [itemSelectedForValueTrnasfer, setItemSelectedForValueTransfer] = useState(false)
-  const [refundAfterValueTransfer,setRefundAfterValueTransfer]=useState(0)
+  const [refundAfterValueTransfer, setRefundAfterValueTransfer] = useState(0)
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus; 
@@ -1703,7 +1703,7 @@ const RetailBill = () => {
     // if (router?.query?.leadId) {
     //   (async () => {
     //     // const getLead = await leadsService.getlead(router?.query?.leadId);
-        
+
     //   })();
     // }
 
@@ -2751,6 +2751,7 @@ const RetailBill = () => {
               DiscountStatus.approved ? (
               <BillAddItem
                 searchItemFrom={SearchItemFrom.RATE_CARD}
+                apiSchemaData={apiSchemaData?.customerInfo}
                 rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
                 onItemSelected={onItemSelected}
                 orderType={apiSchemaData?.orderType}
