@@ -7,7 +7,7 @@ import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
-import { Markup } from "interweave";
+import styles from '../../styles/DownloadPopup.module.css';
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
 import { MedexOrderType, MedexOrderStatus } from "../../models/MedexOrder";
@@ -409,8 +409,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
 
   return (
     <>
-      <div id="data">
-        <div className="p-5 bg-white">
+      <div id="data" className={styles.media}>
+        <div className="p-4 bg-white " >
           <div className="print:fixed print:top-0">
             <div className="flex justify-between">
               <img src={headerPref} />
@@ -421,7 +421,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             <thead>
               <tr>
                 <td>
-                  <div className="print:p-2">&nbsp;</div>
+                  <div className="print:h-[80px]">&nbsp;</div>
                 </td>
               </tr>
             </thead>
@@ -431,14 +431,14 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                   <div>
                     <div className="flex flex-col">
                       <div className="flex-col">
-                        <div className=" print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50  ">
+                        <div className=" print:flex	print:-mt-[6rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50  ">
                           <Barcode
                             value={invoiceData?.customerInfo?.appUserDisplayId}
                           />
                         </div>
                       </div>
                       <div className="flex-col text-center ml-8">
-                        <div className="font-black lg:text-xl  print:text-[0.875rem] lg:pt-8 print:pt-5 font-serif">
+                        <div className="font-black lg:text-xl  print:text-[0.875rem] lg:pt-8 print:pt-4 font-serif">
                           {headingName}
                         </div>
                       </div>
@@ -990,11 +990,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.65rem] font-serif">
                                   Tax
                                 </th>
-                                {/* {invoiceData?.lineItems?.taxGroup?.taxes?.map((taxItem: any, index: number) => (
-                      <th className="pl-3 font-semibold text-s font-serif">
-                      {taxItem.taxType}
-                    </th>
-                    ))} */}
                                 <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.65rem] font-serif">
                                   CGST Rate
                                 </th>
@@ -1310,17 +1305,17 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         ? dateNew(data?.paymentDate)
                                         : "-"}
                                     </div>
-                                    <div className="lg:pl-4 print:pl-6 lg:w-40 print:w-32 lg:text-xs print:text-[.65rem] font-serif text-left">
+                                    <div className="lg:pl-4 print:pl-6 lg:w-40 print:w-36 lg:text-xs print:text-[.65rem] font-serif text-left">
                                       {data?.paymentDisplayId
                                         ? data?.paymentDisplayId
                                         : "--"}
                                     </div>
-                                    <div className="lg:w-20 print:w-12 lg:text-xs print:text-[.65rem] break-words font-serif text-left">
+                                    <div className="lg:w-20 print:w-16 lg:text-xs print:text-[.65rem] break-words font-serif text-left">
                                       {data?.paymentMethod
                                         ? data?.paymentMethod
                                         : "--"}
                                     </div>
-                                    <div className=" pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-right">
+                                    <div className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-right">
                                       {isFloat(data?.paymentAmount / 100)
                                         ? (data?.paymentAmount / 100).toFixed(2)
                                         : data?.paymentAmount / 100 + ".00" ||
@@ -1534,7 +1529,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             <tfoot>
               <tr>
                 <td>
-                  <div className="print:p-4">&nbsp;</div>
+                  <div className="print:h-[80px]">&nbsp;</div>
                 </td>
               </tr>
             </tfoot>

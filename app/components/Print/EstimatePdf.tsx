@@ -4,6 +4,7 @@ import { useAppSelector } from "../../redux/hooks";
 import ordersService from "../../services/orders.service";
 import iamService from "../../services/iam.service";
 import { saveAs } from "file-saver";
+import styles from '../../styles/DownloadPopup.module.css';
 import Loader from "../Billing/Loader";
 import { PREFERENCE_TYPES } from "../../constants";
 import { dateNew } from "../Billing/ReUsableFunctions";
@@ -267,7 +268,7 @@ const EstimatePdf = ({
 
   return (
     <>
-      <div id="data">
+      <div id="data" className={styles.media}>
         <div className="p-5 bg-white ">
           <div className="print:fixed print:top-0">
             <div className="flex justify-between">
@@ -276,10 +277,10 @@ const EstimatePdf = ({
             <div className="border border-gray-900"></div>
           </div>
           <table className="w-full">
-            <thead>
+            <thead className="">
               <tr>
                 <td>
-                  <div className="p-2">&nbsp;</div>
+                <div className="print:h-[80px]">&nbsp;</div>
                 </td>
               </tr>
             </thead>
@@ -859,17 +860,16 @@ const EstimatePdf = ({
             <tfoot>
               <tr>
                 <td>
-                  <div className="print:p-4">&nbsp;</div>
+                <div className="print:h-[80px]">&nbsp;</div>
                 </td>
               </tr>
             </tfoot>
           </table>
-          <div className=" border-t-2 border-gray-800  print:fixed print:bottom-0 mt-2 break-inside-avoid">
-            <div className="font-semibold lg:text-xs print:text-[.65rem] text-gray-900 font-serif">
-              {" "}
+          <div>
+              <div className=" border-t-2 border-gray-800 print:fixed print:bottom-0  mt-4 break-inside-avoid">
+                <img src={footerContentPref} />
+              </div>
             </div>
-            <img src={footerContentPref} />
-          </div>
         </div>
       </div>
     </>

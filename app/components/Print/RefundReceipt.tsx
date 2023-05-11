@@ -5,6 +5,7 @@ import moment from "moment";
 import ordersService from "../../services/orders.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
+import styles from '../../styles/DownloadPopup.module.css';
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import Barcode from "react-barcode";
@@ -263,23 +264,18 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
 
   return (
     <>
-      <div className="lg:p-4 bg-white">
-        <div className="flex justify-between print:-pt-[0.375rem]">
+    <div className={styles.media}>
+      <div className="p-4 bg-white">
+        <div className="flex justify-between">
           <img
-           // className="h-20 print:h-[4rem] "
             src={headerPref}
           />
-          {/* <img
-            className="w-64 h-20 print:h-[4rem] print:w-[12rem]"
-            src={headerPref?.preferenceInfo?.rightHeaderLogo}
-          /> */}
         </div>
         <div className="border border-gray-900"></div>
         <div className="flex flex-col ">
-          <div className="flex-col print:w-[0.125rem] print:h-[0.125rem]">
-            <div className="  h-2 w-2  scale-50 print:-translate-x-4">
+          <div className="flex-col">
+            <div className="  print:flex	print:-mt-[4rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
               <Barcode
-                options={"height:30px"}
                 value={cashPdfData?.customerInfo?.appUserDisplayId}
               />
             </div> 
@@ -293,7 +289,7 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
         <div className="mt-6">
           <div className="flex justify-between">
             <>
-              <div className="flex lg:gap-2">
+              <div className="flex lg:gap-2 print:gap-1">
                 <div className="">
                   <div className="font-semibold lg:text-xs print:text-[.65rem]  font-serif">Name<span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
                         :
@@ -372,9 +368,6 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
                   
                   <div className="lg:text-xs print:text-[.65rem]  font-serif">
                     {"GENERAL"}
-                    {/* {invoiceData?.lineItems?.departmentInfo?.departmentName
-                      ? invoiceData?.lineItems?.departmentInfo?.departmentName
-                      : "--"} */}
                   </div>
                   <div className="lg:text-xs print:text-[.65rem]  font-serif">
                     {cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName
@@ -389,7 +382,7 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
                     </div>
                 </div>
               </div>
-              <div className=" flex lg:gap-2">
+              <div className=" flex pr-6 lg:gap-2 print:gap-1">
                 <div>
                   <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
                     Receipt No<span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
@@ -558,6 +551,7 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
             {" "}
           </div>
         </div>
+      </div>
       </div>
     </>
   );
