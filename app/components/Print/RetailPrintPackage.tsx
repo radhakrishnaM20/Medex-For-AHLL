@@ -5,7 +5,7 @@ import ordersService from "../../services/orders.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
-import styles from '../../styles/PackagePrints.module.css';
+import styles from "../../styles/PackagePrints.module.css";
 import Barcode from "react-barcode";
 import moment from "moment";
 
@@ -18,6 +18,7 @@ const RetailPrintPackage = () => {
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [invoiceData, setInvoiceData] = useState<any>();
   const [headerPref, setHeadePref] = useState<any>();
+  const [footerContentPref, setFooterContentPref] = useState<any>();
   const [ordersData, setOrdersData] = useState<any>();
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
@@ -56,6 +57,12 @@ const RetailPrintPackage = () => {
     );
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
   };
+  const FooterFun = async () => {
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.PRINT_LOGOS
+    );
+    setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
+  };
 
   const PrintFun = () => {
     window.print();
@@ -65,6 +72,7 @@ const RetailPrintPackage = () => {
     OrdersData();
     InvoiceData();
     HeadersData();
+    FooterFun();
 
     const myTimeout = setTimeout(PrintFun, 1500);
   }, []);
@@ -358,13 +366,6 @@ const RetailPrintPackage = () => {
                                   : null
                             )}
                           </tbody>
-                          <tfoot>
-                            <tr>
-                              <td>
-                              <div>&nbsp;</div>
-                              </td>
-                            </tr>
-                          </tfoot>
                         </table>
                       </div>
                     </div>
@@ -372,7 +373,19 @@ const RetailPrintPackage = () => {
                 </td>
               </tr>
             </tbody>
+            <tfoot>
+              <tr>
+                <td>
+                  <div className="print:h-[80px]">&nbsp;</div>
+                </td>
+              </tr>
+            </tfoot>
           </table>
+          <div>
+            <div className=" border-t-2 border-gray-800 print:fixed print:bottom-0  mt-4 break-inside-avoid">
+              <img src={footerContentPref} />
+            </div>
+          </div>
         </div>
       </div>
     </div>
