@@ -31,7 +31,7 @@ function RetailPackageSlider({
     );
 
     let tempInclusions: any = [...inclusions.inclusions];
-    tempInclusions.map((tempItems: any) => {
+    tempInclusions?.map((tempItems: any) => {
       if (tempItems?.itemId === item?.itemId) {
         if (e) {
           tempItems.collectSampleFromHome = true;

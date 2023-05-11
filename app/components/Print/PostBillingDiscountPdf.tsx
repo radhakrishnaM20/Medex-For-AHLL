@@ -248,10 +248,10 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
             <tbody>
               <tr>
                 <td>
-                  <div>
+                  <div className="print:-mt-[2rem]">
                     <div className="flex flex-col">
                       <div className="flex-col">
-                        <div className="  print:flex	print:-mt-[6rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
+                        <div className="  print:flex	print:-mt-[5rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
                           <Barcode
                             value={
                               creditNoteData?.customerInfo?.appUserDisplayId
@@ -267,7 +267,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                     </div>
                     <div className="lg:pt-6 print:pt-4">
                       <div className="flex justify-between">
-                        <div className="flex gap-4">
+                        <div className="flex lg:gap-4 print:gap-2">
                           <div className="">
                             <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                               Name
@@ -333,7 +333,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                             </div>
                           </div>
                         </div>
-                        <div className=" flex gap-4">
+                        <div className="pr-4 flex lg:gap-4 print:gap-2">
                           <div>
                             <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                               Bill No.
