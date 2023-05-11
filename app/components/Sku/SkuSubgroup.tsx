@@ -17,10 +17,43 @@ function SkuSubgroup({ selectedSubGroupId, selectedSubGroupName, seletcedSubGrou
     const [seletcedSubGroup, setSelectedSubgroup] = useState<any>();
     const [alertMessage, setAlertMessage] = useState("");
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+    const [instructionValue, setInstructionValue] = useState<any>({})
+    const [skuSubgroupData, setSkuSubgroupData] = useState<any>()
+    const [schemaData, setSchemaData] = useState<any>({});
     // const [selectedSubGroupName, setSelectedSubGroupName] = useState("")
     // const [selectedSubGroupId, setSelectedSubGroupId] = useState("");
     const [skuSubgroupDetails, setSkuSubgroupDetails] = useState<any>([]);
     const [selectedSkuSubgroupName, setSelectedSkuSubgroupName] = useState<any>([]);
+console.log("selectedSkuSubgroupName",selectedSkuSubgroupName)
+    let schemaSkuSubgroup: any
+    let tempSchemaData: any;
+    let skuSubGroup: any;
+    let instruction: any;
+    let ArrayListOfSkus: any = []
+    schemaSkuSubgroup = {
+        skuSubGroup: {
+            "skuSubGroupId": "",
+            "skuSubGroupName": ""
+        },
+        "instruction": ""
+    }
+
+    const declaringSchema = () => {
+        skuSubGroup = {
+            skuSubGroupId: "",
+            skuSubGroupName: ""
+        },
+            instruction = " "
+
+
+        tempSchemaData = {
+            skuSubGroup: skuSubGroup,
+            instruction: instruction
+
+        }
+
+        setSchemaData(tempSchemaData)
+    }
 
     const SkuSubGroup = async () => {
         const res = await skuservice.getSkuSeriveSubGroupdata();
@@ -29,48 +62,62 @@ function SkuSubgroup({ selectedSubGroupId, selectedSubGroupName, seletcedSubGrou
     }
 
     const filterOrderByName = (e: any) => {
-       
-    
         if (e.target.value.length > 0) {
-          console.log(skuSubGroupList, "radiooooooo");
-          const usingFuse = new Fuse(skuSubGroupList, {
-            useExtendedSearch: true,
-            keys: [
-                "skuSubGroupName"
-            ],
-          });
-    
-          let result = usingFuse
-            .search(`^${e.target.value}`)
-            .map((search) => search.item);
-    
-          setSkuSubgroupDetails(result);
-        } 
+            console.log(skuSubGroupList, "radiooooooo");
+            const usingFuse = new Fuse(skuSubGroupList, {
+                useExtendedSearch: true,
+                keys: [
+                    "skuSubGroupName"
+                ],
+            });
+
+            let result = usingFuse
+                .search(`^${e.target.value}`)
+                .map((search) => search.item);
+
+            setSkuSubgroupDetails(result);
+        }
         // paginate(1);
-      };
+    };
+
+
+    const getInstruction = (e: any, item: any, idx: any) => {
+        let tempData=[...skuSubgroupDetails];
+        tempData[idx].instructions=e.target.value;
+        setSkuSubgroupDetails(()=>tempData);
+    }
+    
+
+
+
+
+    // ArrayListOfSkus.push(arrayList)
+    console.log("fudgfuafgasiuyfgaiufa",skuSubgroupDetails)
 
     const handleSkuSubGroupName = (selectedSkuGroup: any) => {
 
         console.log(selectedSkuGroup, "selectedAgreement");
-        
-        const item = skuSubgroupDetails.find(
-            (res: any) => res?.skuSubGroupName == selectedSkuGroup?.skuSubGroupName
-            
-          );
-          console.log("item",item)
-          if (item) {
+
+        const item = skuSubgroupDetails.filter(
+            (res: any) => res?.skuSubGroupId === selectedSkuGroup?.skuSubGroupId
+
+        );
+        console.log("item", item)
+        if (item?.length>0) {
             setAlertMessage("Item Already Exist..!");
             setAlertMessageStatus(true);
             return;
-          }
-            setSkuSubgroupDetails((prev: any) => [selectedSkuGroup,...prev])
-    
-
-
-
+        }
+        selectedSkuGroup['instructions']=selectedSkuGroup?.instruction;
+        setSkuSubgroupDetails((prev: any) => [selectedSkuGroup, ...prev])
     };
     useEffect(() => {
-        SkuSubGroup();
+        SkuSubGroup()
+    }, [])
+    useEffect(() => {
+        // SkuSubGroup();
+        declaringSchema();
+        // skuSubgroupSelected()
     }, [skuSubgroupDetails])
 
 
@@ -101,7 +148,7 @@ function SkuSubgroup({ selectedSubGroupId, selectedSubGroupName, seletcedSubGrou
                                     name="skuSubGroup"
                                     placeholder="Select Sku Subgroup "
                                     className="md:w-1/2 "
-                                    
+
                                 />
                             )}
                             name="skuSubgroup"
@@ -116,22 +163,22 @@ function SkuSubgroup({ selectedSubGroupId, selectedSubGroupName, seletcedSubGrou
                             )}
                     </div>
                     <hr></hr>
-        
+
                     {
-                        skuSubgroupDetails.length ?  <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
-                        <label className="ml-1 mt-5 block text-secondary-700 text-sm font-bold mb-2">
-                            Filter By Customer
-                        </label>
-                        <input
-                            placeholder="Search SKU Subgroup"
-                            // value={patientName}
-                            className="max-w-sm w-52 mb-10 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                             onChange={(e) => filterOrderByName(e)}
-                            type="text"
-                        />
-                    </div>:''
+                        skuSubgroupDetails.length ? <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+                            <label className="ml-1 mt-5 block text-secondary-700 text-sm font-bold mb-2">
+                                Filter By Customer
+                            </label>
+                            <input
+                                placeholder="Search SKU Subgroup"
+                                // value={patientName}
+                                className="max-w-sm w-52 mb-10 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                onChange={(e) => filterOrderByName(e)}
+                                type="text"
+                            />
+                        </div> : ''
                     }
-                       
+
 
                     <div className="ml-20">
                         {
@@ -143,18 +190,17 @@ function SkuSubgroup({ selectedSubGroupId, selectedSubGroupName, seletcedSubGrou
                                         </label>
                                         <Controller
                                             render={({ field }) => (
-                                                <input
-                                                    {...field}
-                                                    className="appearance-none block w-full bg-gray-200 text-gray-700 rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white"
-                                                    id="skusubgroup"
-                                                    name="skusubgroup"
-                                                    type="text"
-                                                    placeholder="SKU Subgroup Name"
-
-                                                    // onChangeCapture={setSelectedSkuSubgroupName(seletcedSubGroup?.skuSubGroupName)}
-                                                    value={item?.skuSubGroupName}
-                                                />
-                                            )}
+                                        <input
+                                            // {...field}
+                                            className="appearance-none block w-full bg-gray-200 text-gray-700 rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white"
+                                            id="skusubgroup"
+                                            name="skusubgroup"
+                                            type="text"
+                                            placeholder="SKU Subgroup Name"
+                                             onChange={() => setSelectedSkuSubgroupName(item)}
+                                            value={item?.skuSubGroupName}
+                                        />
+                                     )}
                                             name="skusubgroup"
                                             control={control}
                                             rules={{ required: true }}
@@ -163,58 +209,47 @@ function SkuSubgroup({ selectedSubGroupId, selectedSubGroupName, seletcedSubGrou
                                             <p role="alert" className="text-red-500 text-xs italic">
                                                 SKU Subgroup Name is required
                                             </p>
-                                        )}
+                                        )} 
                                     </div>
 
                                     <div className="w-full md:w-1/3 px-3">
-                                        <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
-                                            Instruction
-                                        </label>
-                                        <Controller
-                                            render={({ field }) => (
-                                                <input
-                                                    {...field}
-                                                    className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                                                    id="instruction"
-                                                    name="instruction"
-                                                    type="text"
-                                                    placeholder="Instruction"
-                                                />
-                                            )}
-                                            name="instruction"
-                                            control={control}
-                                            rules={{ required: false }}
-                                        />
-                                        {errors.instruction &&
-                                            errors.instruction.type === "required" && (
-                                                <p role="alert" className="text-red-500 text-xs italic">
-                                                    Instruction is required
-                                                </p>
-                                            )}
-                                    </div>
-                                    <div className="w-full md:w-1/3 px-3">
-                                        <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2 ml-10">
-                                            Action
-                                        </label>
+                                        <div key={skuSubgroupDetails?.skuSubGroup?.skuSubGroupId}>
+                                            <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+                                                Instruction
+                                            </label>
 
-                                        <button
-                                            type="button"
-                                            className="text-blue-700 ml-3  hover:text-white border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center mr-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800"
-                                        >
-                                            Save Changes
-                                        </button>
+                                            <input className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                                                onChange={(e) => getInstruction(e, item, idx)}
+                                                name="instruction"
+                                            >
+
+                                            </input>
+                                        </div>
                                     </div>
+
                                 </div>))
                         }
+                        {
+                            skuSubgroupDetails.length ?
+                                <div  className="flex justify-end mt-2 mr-2">
+                                    <button
+                                        className="mt-10  text-blue-700 ml-3  mr-15 hover:text-white border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center mr-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800"
+                                    //   onClick={() => router.push("./createCamp")}
+                                    >
+                                        Save
+                                    </button>
+                                </div> : ''
+                        }
+
                     </div>
                 </div>
 
             </div>
             <AlertMesseages
-          open={alertMessageStatus}
-          setOpen={setAlertMessageStatus}
-          message={alertMessage}
-        />
+                open={alertMessageStatus}
+                setOpen={setAlertMessageStatus}
+                message={alertMessage}
+            />
         </div>
     );
 }

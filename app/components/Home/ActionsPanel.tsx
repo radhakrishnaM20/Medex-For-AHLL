@@ -129,10 +129,11 @@ const actions = [
     value: "cardiology_reports",
   },
   {
+    icon: ReceiptRefundIcon,
     name: "Sub Group Configration",
     href: "/sku/skuSubgroup",
-    icon: ReceiptRefundIcon,
-    current: false,
+    iconForeground: "text-indigo-700",
+    iconBackground: "bg-indigo-50",
     value: "sub_group_config",
   },
   {
