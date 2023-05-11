@@ -133,8 +133,7 @@ function RateCardApprovalDashboard() {
     setDisplayOrderDetails([]);
 
     const queryParams: any = {
-      approvalType: ApprovalType.RATECARD_APPROVAL,
-      email: loggedInUser?.decodedTokenInfo?.email
+      approvalType: ApprovalType.RATECARD_APPROVAL
     };
     if (approvalStatus) {
       queryParams.status = approvalStatus;
@@ -143,6 +142,7 @@ function RateCardApprovalDashboard() {
       queryParams.from = dateFilters.from;
       queryParams.to = dateFilters.to;
     }
+    console.log(queryParams, "queryParams")
     try {
       const approvalListResponse = await masterApprovalService.getApprovalList(queryParams);
       const approvalList = approvalListResponse?.data?.approvalList || [];
@@ -322,8 +322,7 @@ function RateCardApprovalDashboard() {
     try {
       const approvalPayload = {
         approvalHierarchyId: approvalLog?.approvalHierarchyId,
-        status: ApprovalStatus.APPROVED,
-        email: loggedInUser?.email
+        status: ApprovalStatus.APPROVED
       }
       setApprovalPayload(approvalPayload);
       setAlertMessageStatus(true);
@@ -339,8 +338,7 @@ function RateCardApprovalDashboard() {
     try {
       const approvalPayload = {
         approvalHierarchyId: approvalLog?.approvalHierarchyId,
-        status: ApprovalStatus.REJECTED,
-        email: loggedInUser?.email
+        status: ApprovalStatus.REJECTED
       }
       setApprovalPayload(approvalPayload);
       setAlertMessageStatus(true);
@@ -807,7 +805,7 @@ function RateCardApprovalDashboard() {
         <div className="mt-8">
           <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
             <div className="inline-block min-w-full  sm:px-6 lg:px-8">
-              <div className="mb-14 overflow-y-auto shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg">
+              <div className="mb-14 overflow-y-auto shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg overflow-y-scroll max-h-[23rem]">
                 <table className="min-w-full divide-y divide-gray-300">
                   <thead className="bg-gray-50">
                     <tr>
@@ -823,9 +821,12 @@ function RateCardApprovalDashboard() {
                       <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                         EffectiveTo
                       </th>
-                      {/* <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                      <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                         Active
-                      </th> */}
+                      </th>
+                      <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                        Request
+                      </th>
                       <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                         Actions
                       </th>
@@ -843,6 +844,8 @@ function RateCardApprovalDashboard() {
                         <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{approvalLog?.additionalInfo?.rateCardName}</td>
                         <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{moment.unix(approvalLog?.additionalInfo?.effectiveFrom).format("DD-MM-YYYY")}</td>
                         <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{moment.unix(approvalLog?.additionalInfo?.effectiveTo).format("DD-MM-YYYY")}</td>
+                        <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{approvalLog?.additionalInfo?.isRateCardActive ? 'True' : 'False'}</td>
+                        <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{approvalLog?.additionalInfo?.action}</td>
                         {approvalLog?.status !== ApprovalStatus.PENDING ?
                           <td>{approvalLog?.status}</td>
                           :
