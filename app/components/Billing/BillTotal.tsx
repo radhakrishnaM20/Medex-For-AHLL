@@ -1171,7 +1171,11 @@ const BillTotal = ({
 
     const cancelRequestedAmount=tableItemData?.reduce((acc:any, item:any) => {
       if ( item?.status === LineItemStatus.CANCEL_REQUESTED) {
-        acc += Number(item.totalAfterDiscount);
+        if(apiSchemaData?.orderType===MedexOrderType.RETAIL){
+          acc += Number(item.totalAfterDiscount);
+        }else if(apiSchemaData?.orderType===MedexOrderType.CORPORATE_AGREEMENT){
+          acc += Number(item?.totalAfterDiscount)- Number(item?.sponsorshipAmount)
+        }
       }
       return acc;
     }, 0);
@@ -1183,7 +1187,12 @@ const BillTotal = ({
     let sponsorshipAmount=apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay:0
     let discountAmount=apiSchemaData?.totalAmount-apiSchemaData?.totalAfterDiscount
     let postBillDiscount=refundOnPostBill
-    let cancelledItems=refundOnCancel
+    let cancelledItems=tableItemData?.reduce((acc:any,item:any)=>{
+      if(item?.status===LineItemStatus.CANCELLED){
+        acc +=acc+item.netValue - (item.sponsorshipAmount?item.sponsorshipAmount:0)
+      }
+      return acc
+    },0)
     let previousOrderCancelAmount=0
 
     if(apiSchemaData?.previousOrderRefundedAmount>0){
@@ -1201,8 +1210,10 @@ const BillTotal = ({
     }
     setTotalDueAmount(amountDue)
 
-
+    console.log(`totalAmount ${totalAmount},discountAmount ${discountAmount},postBillDiscount ${postBillDiscount},sponsorshipAmount ${sponsorshipAmount},totalPaidAmount ${totalPaidAmount},cancelledItems ${cancelledItems},previousOrderCancelAmount ${previousOrderCancelAmount},cancelRequestedAmount ${cancelRequestedAmount},'all calculation values`)
+    
     let calculationForRefundableAmount=-(totalAmount-discountAmount-postBillDiscount-sponsorshipAmount-totalPaidAmount-(cancelledItems - previousOrderCancelAmount) - cancelRequestedAmount)
+  
     if(calculationForRefundableAmount>0){
       setTotalRefundableAmount(calculationForRefundableAmount)
       setRefundableAmountForEmail(calculationForRefundableAmount)
