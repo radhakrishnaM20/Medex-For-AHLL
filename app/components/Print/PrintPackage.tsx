@@ -18,6 +18,7 @@ const PrintPackage = () => {
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [invoiceData, setInvoiceData] = useState<any>();
   const [headerPref, setHeadePref] = useState<any>();
+  const [footerContentPref, setFooterContentPref] = useState<any>();
   const [ordersData, setOrdersData] = useState<any>();
 
   const preferencesList = useAppSelector((state: any) => state?.preferences);
@@ -57,6 +58,12 @@ const PrintPackage = () => {
     );
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
   };
+  const FooterFun = async () => {
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.PRINT_LOGOS
+    );
+    setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
+  };
 
   const PrintFun = () => {
     window.print();
@@ -66,6 +73,7 @@ const PrintPackage = () => {
     OrdersData();
     InvoiceData();
     HeadersData();
+    FooterFun();
 
     const myTimeout = setTimeout(PrintFun, 1500);
   }, []);
@@ -169,7 +177,7 @@ const PrintPackage = () => {
             <tbody>
               <tr>
                 <td>
-                  <div className="lg:p-6 print:p-3 lg:pt-6 print:pt-3">
+                  <div className="lg:p-6 print:p-3 -mt-[2rem] ">
                     <div className="p-2 border-2 border-secondary-700">
                       <div className="grid grid-cols-3 divide-x divide-gray-900">
                         <div className="col-span-2">
@@ -267,7 +275,7 @@ const PrintPackage = () => {
                                 : "--"}
                             </div>
                           </div>
-                          <div className="flex lg:h-4 lg:w-[20rem] lg:-mt-4 print:-translate-y-8  sm:w-24 lg:-ml-16 lg:scale-50">
+                          <div className="print:flex print:-mt-[4rem] print:-mb-[7rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
                             <Barcode
                               value={ordersData?.customerInfo?.appUserDisplayId}
                             />
@@ -364,11 +372,16 @@ const PrintPackage = () => {
             <tfoot>
               <tr>
                 <td>
-                  <div>&nbsp;</div>
+                  <div className="print:h-[100px]">&nbsp;</div>
                 </td>
               </tr>
             </tfoot>
           </table>
+          <div>
+            <div className=" border-t-2 border-gray-800 print:fixed print:bottom-0  mt-4 break-inside-avoid">
+              <img src={footerContentPref} />
+            </div>
+          </div>
         </div>
       </div>
     </div>

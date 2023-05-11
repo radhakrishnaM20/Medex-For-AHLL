@@ -240,16 +240,16 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
           <tbody>
             <tr>
               <td>
-                <div>
+                <div className="print:-mt-[2.5rem]">
                   <div className="flex flex-col ">
                     <div className="flex-col">
-                      <div className="   print:flex	print:-mt-[8rem] print:-mb-[18rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
+                      <div className="   print:flex	print:-mt-[6rem] print:-mb-[18rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
                         <Barcode
                           value={depositData?.customerInfo?.appUserDisplayId}
                         />
                       </div>
                     </div>
-                    <div className=" text-center ml-8">
+                    <div className=" text-center ml-6">
                       <div className="font-black lg:text-xl print:text-sm lg:pt-8 font-serif">
                         Invoice
                       </div>
@@ -368,7 +368,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                       </>
                     </div>
                     <div>
-                      <table className="w-full  lg:mt-4">
+                      <table className="w-full  mt-4">
                         <thead className="border-t-2 border-b-2 border-gray-800">
                           <tr>
                             <th className="font-serif text-right font-semibold lg:text-xs print:text-[.65rem]">
@@ -543,11 +543,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
           </tfoot>
         </table>
         <div className=" border-t-2 print:fixed print:bottom-0 border-gray-800 mt-6 break-inside-avoid">
-          <div className="font-semibold text-sm text-gray-900 font-serif pt-4">
-            {" "}
-          </div>
           <div>
-            {" "}
             <img src={footerContentPref} />
           </div>
         </div>

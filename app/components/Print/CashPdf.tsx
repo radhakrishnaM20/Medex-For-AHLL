@@ -660,9 +660,11 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               <Loader />
             </div>
           ) : null}
-          <div className=" border-t-2 border-gray-800 mt-6">
-            
-          </div>
+          <div> 
+              <div className=" border-t-2 border-gray-800 print:fixed print:bottom-0  mt-4 break-inside-avoid">
+                <img src={footerContentPref} />
+              </div>
+            </div>
         </div>
       </div>
     </>

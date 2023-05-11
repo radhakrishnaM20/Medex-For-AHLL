@@ -410,11 +410,11 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
             <Loader />
           </div>
         ) : null}
-        <div className=" border-t-2 border-gray-800 mt-8">
-          <div className="font-semibold text-sm text-gray-900 font-serif pt-4">
-            {" "}
-          </div>
-        </div>
+         <div> 
+              <div className=" border-t-2 border-gray-800 print:fixed print:bottom-0  mt-4 break-inside-avoid">
+                <img src={footerContentPref} />
+              </div>
+            </div>
       </div>
       </div>
     </>
