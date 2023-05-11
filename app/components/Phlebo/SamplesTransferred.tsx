@@ -12,7 +12,6 @@ export const SamplesTransferred = () => {
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log("logged in user info", loggedInUser);
   const [getOrders, setGetOrders] = useState<any>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const postPerPage = 10;
@@ -23,25 +22,19 @@ export const SamplesTransferred = () => {
 
 
   const labSampleCollection = async (filter: any) => {
-    // let filter: any = {};
-    // filter["status"] = "sample transferred";
-    // filter['from'] = moment().subtract(3, 'days').unix()
-    // filter['to'] = moment().unix()
-    console.log(filter, `filter`);
-    setGetSamples([]);
+    setGetSamples(() => []);
+    const objSampleObject: any = [];
     setLoading(true);
     const labSampleCollection: any = await phleboservice.labSampleCollection(
       filter
     );
-    console.log(labSampleCollection, "labSampleCollectionAPI");
     labSampleCollection?.data?.sampleCollectionItems?.map((items: any) => {
-      console.log(items, "collected samples items");
       if (
-        getSamples?.filter(
+        objSampleObject?.filter(
           (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
         )?.length > 0
       ) {
-        let testCount = getSamples?.filter(
+        let testCount = objSampleObject?.filter(
           (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
         );
         testCount[0].noOfTests = testCount[0].noOfTests + 1;
@@ -53,26 +46,13 @@ export const SamplesTransferred = () => {
           mobileNo: items?.customerInfo?.phone,
           noOfTests: 1,
           createdAt: items?.orderInfo?.orderClosedAt,
-          status: items?.status,
         };
-        getSamples.push(orderSchema);
-        setGetSamples([...getSamples]);
-        orderSchema = {
-          orderId: "",
-          customerName: "",
-          orderDisplayId: "",
-          mobileNo: "",
-          noOfTests: 0,
-          createdAt: "",
-          status: "",
-        };
+        objSampleObject.push({ ...orderSchema });
       }
     });
-
+    setGetSamples(objSampleObject);
     setLoading(false);
   };
-
-  console.log("get orders", getSamples);
 
   const routeHandler = (contest: any) => {
     Router.push({
@@ -82,7 +62,6 @@ export const SamplesTransferred = () => {
   };
 
   useEffect(() => {
-    // labSampleCollection();
     currentPostInPage;
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
@@ -97,8 +76,6 @@ export const SamplesTransferred = () => {
     "customerInfo.phone",
     "customerInfo.email",
 ]
-
-  console.log("hhhhhhhh", currentPostInPage?.[0]);
 
   return (
     <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
@@ -181,7 +158,6 @@ export const SamplesTransferred = () => {
                 {currentPostInPage?.length ? (
                   currentPostInPage?.map((contest: any, idx: any) => (
                     <tr key={idx}>
-                      {console.log("aaaa", currentPostInPage)}
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>

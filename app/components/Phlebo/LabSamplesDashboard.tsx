@@ -7,39 +7,35 @@ import phleboservice from "../../services/phlebo.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import moment from "moment";
 
-
-  export const LabSamplesDashboard = () => {
+export const LabSamplesDashboard = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  
 
-  console.log("logged in user info", loggedInUser);
   const [getOrders, setGetOrders] = useState<any>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const postPerPage = 10;
   const [samplesDataByFilter, setSamplesDataByFilter] = useState<any>([]);
   const [loading, setLoading] = useState<any>(false);
   const [getSamples, setGetSamples] = useState<any>([]);
-  const [filterStatus, setFilterStatus] = useState<any>("pending")
+  const [filterStatus, setFilterStatus] = useState<any>("pending");
 
-  let filter: any = {}
+  let filter: any = {};
 
   const labSampleCollection = async (filter: any) => {
-    console.log("filterscheck", filter)
-    setGetSamples([])
+    setGetSamples(() => []);
+    const objSampleObject: any = [];
     setLoading(true);
     const labSampleCollection: any = await phleboservice.labSampleCollection(
       filter
     );
-    console.log(labSampleCollection, "labSampleCollectionAPI");
     labSampleCollection?.data?.sampleCollectionItems?.map((items: any) => {
       if (
-        getSamples?.filter(
+        objSampleObject?.filter(
           (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
         )?.length > 0
       ) {
-        let testCount = getSamples?.filter(
+        let testCount = objSampleObject?.filter(
           (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
         );
         testCount[0].noOfTests = testCount[0].noOfTests + 1;
@@ -52,23 +48,14 @@ import moment from "moment";
           noOfTests: 1,
           createdAt: items?.orderInfo?.orderClosedAt,
         };
-        getSamples.push(orderSchema);
-        setGetSamples([...getSamples]);
-        orderSchema = {
-          orderId: '',
-          customerName: '',
-          orderDisplayId: '',
-          mobileNo: '',
-          noOfTests: 0,
-          createdAt: "",
-        };
+        objSampleObject.push({ ...orderSchema });
       }
     });
 
+    setGetSamples(objSampleObject);
+
     setLoading(false);
   };
-
-  console.log("get orders", getSamples);
 
   const routeHandler = (contest: any) => {
     Router.push({
@@ -77,14 +64,7 @@ import moment from "moment";
     });
   };
 
-
   useEffect(() => {
-
-    console.log(filter, `filter`)
-    // filter['status'] = "pending"
-    // filter['from'] = moment().subtract(3, 'days').unix()
-    // filter['to'] = moment().unix()
-    // labSampleCollection(filter);
     currentPostInPage;
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
@@ -94,13 +74,11 @@ import moment from "moment";
     indexOfFirstPost,
     indexOfLastPost
   );
-  const searchKeys=[
+  const searchKeys = [
     "customerInfo.fullName",
     "customerInfo.phone",
     "customerInfo.email",
-]
-
-  console.log("hhhhhhhh", currentPostInPage?.[0]);
+  ];
 
   return (
     <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
@@ -113,14 +91,13 @@ import moment from "moment";
           setCurrentPage={setCurrentPage}
           postPerPage={postPerPage}
           searchKeys={searchKeys}
-          labSampleCollection = {labSampleCollection}
-          filterStatus = {filterStatus}
+          labSampleCollection={labSampleCollection}
+          filterStatus={filterStatus}
         />
       </div>
 
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
-        
           <div className=" overflow-hidden border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
@@ -177,16 +154,11 @@ import moment from "moment";
                     <Loader />
                   </td>
                 </tr>
-              ) :
-
+              ) : (
                 <tbody className="bg-white divide-y divide-gray-200">
-
-
                   {currentPostInPage?.length ? (
                     currentPostInPage?.map((contest: any, idx: any) => (
-
                       <tr key={idx}>
-                        {console.log("aaaa", currentPostInPage)}
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {(currentPage - 1) * postPerPage + (idx + 1)}
                         </td>
@@ -237,14 +209,11 @@ import moment from "moment";
                     </div>
                   )}
                 </tbody>
-
-              }
-
+              )}
             </table>
           </div>
         </div>
       </div>
     </div>
   );
-
 };

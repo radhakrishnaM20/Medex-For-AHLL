@@ -23,25 +23,21 @@ export const SamplesCancelled = () => {
 
 
   const labSampleCollection = async (filter: any) => {
-    // let filter: any = {};
-    // filter["status"] = "cancelled";
-    // filter['from'] = moment().subtract(3, 'days').unix()
-    // filter['to'] = moment().unix()
-    console.log(filter, `filter`);
-    setGetSamples([]);
+    console.log("filterscheck", filter);
+    setGetSamples(() => []);
+    const objSampleObject: any = [];
     setLoading(true);
     const labSampleCollection: any = await phleboservice.labSampleCollection(
       filter
     );
     console.log(labSampleCollection, "labSampleCollectionAPI");
     labSampleCollection?.data?.sampleCollectionItems?.map((items: any) => {
-      console.log(items, "collected samples items");
       if (
-        getSamples?.filter(
+        objSampleObject?.filter(
           (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
         )?.length > 0
       ) {
-        let testCount = getSamples?.filter(
+        let testCount = objSampleObject?.filter(
           (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
         );
         testCount[0].noOfTests = testCount[0].noOfTests + 1;
@@ -53,21 +49,12 @@ export const SamplesCancelled = () => {
           mobileNo: items?.customerInfo?.phone,
           noOfTests: 1,
           createdAt: items?.orderInfo?.orderClosedAt,
-          status: items?.status,
         };
-        getSamples.push(orderSchema);
-        setGetSamples([...getSamples]);
-        orderSchema = {
-          orderId: "",
-          customerName: "",
-          orderDisplayId: "",
-          mobileNo: "",
-          noOfTests: 0,
-          createdAt: "",
-          status: "",
-        };
+        objSampleObject.push({ ...orderSchema });
       }
     });
+    console.log(objSampleObject, "getSamplesgetSamples");
+    setGetSamples(objSampleObject);
 
     setLoading(false);
   };
