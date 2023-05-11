@@ -4815,7 +4815,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 htmlFor="email-address"
                                 className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Email address
+                                Email address<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (
@@ -4858,7 +4858,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 htmlFor="email-address"
                                 className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                Email address
+                                Email address<span className="text-red-700">*</span>
                               </label>
                               <Controller
                                 render={({ field }) => (

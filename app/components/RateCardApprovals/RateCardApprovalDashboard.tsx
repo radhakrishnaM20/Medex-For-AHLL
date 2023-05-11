@@ -124,8 +124,7 @@ function RateCardApprovalDashboard() {
     setDisplayOrderDetails([]);
 
     const queryParams: any = {
-      approvalType: ApprovalType.RATECARD_APPROVAL,
-      email: loggedInUser?.decodedTokenInfo?.email
+      approvalType: ApprovalType.RATECARD_APPROVAL
     };
     if (approvalStatus) {
       queryParams.status = approvalStatus;
@@ -317,8 +316,7 @@ function RateCardApprovalDashboard() {
     try {
       const approvalPayload = {
         approvalHierarchyId: approvalLog?.approvalHierarchyId,
-        status: ApprovalStatus.APPROVED,
-        email: loggedInUser?.email
+        status: ApprovalStatus.APPROVED
       }
       setApprovalPayload(approvalPayload);
       setAlertMessageStatus(true);
@@ -334,8 +332,7 @@ function RateCardApprovalDashboard() {
     try {
       const approvalPayload = {
         approvalHierarchyId: approvalLog?.approvalHierarchyId,
-        status: ApprovalStatus.REJECTED,
-        email: loggedInUser?.email
+        status: ApprovalStatus.REJECTED
       }
       setApprovalPayload(approvalPayload);
       setAlertMessageStatus(true);
@@ -796,9 +793,12 @@ function RateCardApprovalDashboard() {
                       <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                         EffectiveTo
                       </th>
-                      {/* <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                      <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                         Active
-                      </th> */}
+                      </th>
+                      <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                        Request
+                      </th>
                       <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                         Actions
                       </th>
