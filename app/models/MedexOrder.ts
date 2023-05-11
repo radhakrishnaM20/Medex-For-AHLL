@@ -10,6 +10,25 @@ export class MedexUserAccess {
   static DEATH_UPDATE = "death_update"
 }
 
+export class MedexGenderType {
+  static MALE = 'male';
+  static FEMALE = 'female';
+  static ALL = 'all'
+}
+
+export const ExportRateCardTemplateFields = [
+  "skuId",
+  "skuName",
+  "skuCode",
+  "skuType",
+  // "skuQuantity",
+  "skuEffectiveFrom",
+  "skuEffectiveTo",
+  "skuPrice",
+  "discountPercent",
+  "isDeleted"
+]
+
 export class MedexOrderStatus {
   static NEW = "New Visit";
   static OPEN = "open";
@@ -255,7 +274,7 @@ export class OrderType {
 
 export class CreditedTo {
   static CUSTOMER = 'customer';
-  static EMPLOYER='employer'
+  static EMPLOYER = 'employer'
 }
 export function patientActionButtonTitles(type: patientActionButtonTypes) {
   switch (type) {

@@ -4,6 +4,7 @@ import { useAppSelector } from "../../redux/hooks";
 import ordersService from "../../services/orders.service";
 import iamService from "../../services/iam.service";
 import { saveAs } from "file-saver";
+import styles from '../../styles/DownloadPopup.module.css';
 import Loader from "../Billing/Loader";
 import { PREFERENCE_TYPES } from "../../constants";
 import { dateNew } from "../Billing/ReUsableFunctions";
@@ -267,7 +268,7 @@ const EstimatePdf = ({
 
   return (
     <>
-      <div id="data">
+      <div id="data" className={styles.media}>
         <div className="p-5 bg-white ">
           <div className="print:fixed print:top-0">
             <div className="flex justify-between">
@@ -286,7 +287,7 @@ const EstimatePdf = ({
             <tbody>
               <tr>
                 <td>
-                  <div className="">
+                  <div className="print:-mt-[3rem]">
                     <div className="flex flex-col">
                       <div className="flex-col ">
                         <div className="print:flex	print:-mt-[4rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">

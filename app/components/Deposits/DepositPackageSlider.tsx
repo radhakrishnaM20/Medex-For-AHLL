@@ -168,7 +168,7 @@ export default function Slider({
             </thead>
             <tbody className="bg-white divide-y  divide-gray-200">
               {inclusions
-                ? inclusions.map((res: any, idx: any) => {
+                ? inclusions?.map((res: any, idx: any) => {
                     return (
                       <tr key={idx}>
                         <td className="px-6 py-4 w-12 text-left text-sm text-gray-500">

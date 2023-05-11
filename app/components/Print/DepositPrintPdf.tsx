@@ -4,6 +4,7 @@ import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
+import styles from '../../styles/DownloadPopup.module.css';
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import Barcode from "react-barcode";
@@ -210,6 +211,7 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
 
   return (
     <>
+    <div className={styles.media}>
       <div className="p-4 bg-white">
         <div className="flex justify-between print:-pt-[0.375rem]">
           <img
@@ -408,11 +410,12 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
             <Loader />
           </div>
         ) : null}
-        <div className=" border-t-2 border-gray-800 mt-8">
-          <div className="font-semibold text-sm text-gray-900 font-serif pt-4">
-            {" "}
-          </div>
-        </div>
+         <div> 
+              <div className=" border-t-2 border-gray-800 print:fixed print:bottom-0  mt-4 break-inside-avoid">
+                <img src={footerContentPref} />
+              </div>
+            </div>
+      </div>
       </div>
     </>
   );
