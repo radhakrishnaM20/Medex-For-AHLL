@@ -225,9 +225,9 @@ function PaginationAndFilter({
             Filter By 
           </label>
             <input
-              placeholder="Name/PhoneNo/OrderID"
+              placeholder="OrderID/PhoneNo/Name"
               value={patientName}
-              className="w-48 ml-3 focus:ring-indigo-500 cursor-pointer h-10 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              className="w-48 ml-3 focus:ring-indigo-500 cursor-pointer h-10 focus:border-indigo-500  shadow-sm sm:max-w-xs sm:text-xs border-gray-300 rounded-md"
               onChange={(e) => filterOrderByName(e)}
               type="text"
             />
