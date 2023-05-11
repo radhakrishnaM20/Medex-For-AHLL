@@ -199,14 +199,14 @@ function LabSampleCollection() {
     console.log(selectedTests, "selectedTests1");
   };
   const hidingPrintBarcodeButton = () => {
-    let tests ;
+    let tests;
 
     if (currentPostInPage) {
-      tests = currentPostInPage.filter((items: any) =>( 
-        items?.status === "sample collected" 
-        // || 
-      // items?.status === "sample transferred"
-      ));
+      tests = currentPostInPage.filter(
+        (items: any) => items?.status === "sample collected"
+        // ||
+        // items?.status === "sample transferred"
+      );
       // tests.push(items);
       // tests.map((items: any) => (items.checked = true));
       console.log(tests, "testsamples print button");
@@ -214,20 +214,19 @@ function LabSampleCollection() {
         setHidePrintAll(true);
       }
     }
-   
 
     // setSelectedTests(testSamples);
   };
   const hidingPrintBarcodeButtons = () => {
-    let testsTransf ;
+    let testsTransf;
 
-  
     if (currentPostInPage) {
-      testsTransf = currentPostInPage.filter((items: any) =>( 
-        // items?.status === "sample collected" 
-        // || 
-      items?.status === "sample transferred"
-      ));
+      testsTransf = currentPostInPage.filter(
+        (items: any) =>
+          // items?.status === "sample collected"
+          // ||
+          items?.status === "sample transferred"
+      );
       // tests.push(items);
       // tests.map((items: any) => (items.checked = true));
       console.log(testsTransf, "testsamples print button");
@@ -569,13 +568,43 @@ function LabSampleCollection() {
   // });
   // // };
 
-  const sampleObj = orderDataByFilter?.filter(
-    (items) =>
-      !printAllBarcodesArray?.some((bar) => bar.sampleId === items.sampleId)
-  );
-  sampleObj?.map((samples) => {
-    printAllBarcodesArray.push(samples);
+  // const sampleObj = orderDataByFilter?.filter(
+  //   (items) =>
+  //     !printAllBarcodesArray?.some((bar) => bar?.sampleId === items?.sampleId)
+  // );
+  // sampleObj?.map((samples) => {
+  //   printAllBarcodesArray.push(samples);
+  //   console.log(samples,"samples11111")
+  // });
+
+  orderDataByFilter?.map((items) => {
+    if (
+      printAllBarcodesArray?.filter(
+        (print) => print?.sampleId === items?.sampleId
+      )?.length === 0
+    ) {
+      // console.log(items?.sampleId,"samples11111")
+      const sampleObj = orderDataByFilter?.filter(
+        (print) => print.sampleId === items?.sampleId
+      );
+      sampleObj?.map((samples) => {
+        if (
+          printAllBarcodesArray?.filter(
+            (print) => print?.sampleId === samples?.sampleId
+          )?.length === 0
+        ) {
+          printAllBarcodesArray.push(samples);
+          console.log(samples, "samples11111");
+        }
+      });
+    }
   });
+
+  console.log(
+    orderDataByFilter,
+    printAllBarcodesArray,
+    "printAllBarcodesArray-123"
+  );
 
   console.log(
     printAllBarcodesArray,
@@ -583,7 +612,7 @@ function LabSampleCollection() {
     databyOrderId,
     "printAllBarcodesArray"
   );
-
+  console.log(printAllBarcodesArray, "printAllBarcodesArray in print");
   useEffect(() => {
     // templateFunc();    Uncomment when consent form comes from IAM
     AllTestSamples();
@@ -599,10 +628,10 @@ function LabSampleCollection() {
 
     // getScopes?.length   Uncomment when consent form comes from IAM
   ]);
-  useEffect(()=>{
+  useEffect(() => {
     hidingPrintBarcodeButton();
     hidingPrintBarcodeButtons();
-  },[currentPostInPage])
+  }, [currentPostInPage]);
 
   return (
     <>
@@ -661,7 +690,7 @@ function LabSampleCollection() {
                     <div className=" sm:col-span-1">
                       {/* <ReactToPrint
                   trigger = {()=> */}
-                      {hidePrintAll ?  (
+                      {hidePrintAll ? (
                         <button
                           type="button"
                           // onClick={createOrder}
@@ -729,7 +758,7 @@ function LabSampleCollection() {
         </div>
         {loading && <Loader />}
         {/* <div className="flex flex-col  max-h-[51.3rem]  overflow-y-auto"> */}
-          <div className="flex flex-col  overflow-y-scroll lg:h-[32rem]">
+        <div className="flex flex-col  overflow-y-scroll lg:h-[32rem]">
           <div>
             <div
               className="-my-2 overflow-x-auto"

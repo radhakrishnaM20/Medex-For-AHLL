@@ -122,6 +122,7 @@ function ActionCentre({
     <html>
     <head>
     <style>
+
     .grid-container {
       display: grid;
       row-gap: 2px;
@@ -144,6 +145,7 @@ function ActionCentre({
     </style>
     </head>
     <body>
+   
     
     <div class="grid-container ; p1">
       <div class="grid-item">Patient Name</div>
@@ -169,7 +171,7 @@ function ActionCentre({
    
 
     <hr>
-    <h3>DEPARTMENT OF RADIOLOGY</h3>
+    ${radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION" ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>` : `<h3>DEPARTMENT OF RADIOLOGY</h3>`}
     <hr>
     <h4>{{testName}}</h4>
     </div>
@@ -178,7 +180,6 @@ function ActionCentre({
     </body>
     </html>
     `;
-
     let footer = `<!DOCTYPE html>
     <html>
     <style>
@@ -215,7 +216,7 @@ function ActionCentre({
     <p class="left">Printed On: {{printedOn}} </p>
     <p class="center"> ---End Of The Report--- </p>
     </div>
-    <div class="p1">  <p class="right"> Dr. VIJAYA KUMAR M </p></div>
+    <div class="p1">  <p class="right"> {{consultDoctor}} </p></div>
     </footer>
     </body>
     </html>
@@ -223,11 +224,42 @@ function ActionCentre({
     let body = `
     <html>
     <style>
+    #background{
+      padding-top:10%;
+     position:fixed;
+     z-index:0;
+     color: #0d745e;
+    font-size: 100px;
+    font-weight: 400px;
+    display: grid;
+    justify-content: center;
+    align-content: center;
+    opacity: 0.2;
+  }
+  
+  // #content{
+  //    position:absolute;
+  //    z-index:1;
+  // }
+  
+  #bg-text
+  {
+     color:lightgrey;
+     font-size:100px;
+     transform:rotate(300deg);
+     -webkit-transform:rotate(300deg);
+  }
     .p1 {
       font-family: "Times New Roman", Times, serif;
     }
     </style>
     <body> 
+    <div id="background">
+    ${radiologyData?.status !== "Completed" ? `<p id="bg-text">Provisional Report</p>` : ""}
+   
+  <br>
+ 
+	</div>
     <div class="p1">
     ${apiBody?.templateInfo?.templateContent}
     </div>

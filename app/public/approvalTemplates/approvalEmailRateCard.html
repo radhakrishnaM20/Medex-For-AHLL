@@ -9,6 +9,7 @@
   const emailid = params.get("mailId");
   const URl =  params.get("apiurl");
   const approvalHierarchyId = params.get("approvalHierarchyId");
+  const authToken =  params.get("authToken");
 
 </script>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
@@ -22,16 +23,19 @@
       "#spinner").style.visibility = "visible";
   
     $.ajax({
-
-      url: `${URl}/approval/updateApprovalByApprovalId?approvalHierarchyId=${approvalHierarchyId}&status=${status}&email=${emailid}`,
+      url: `${URl}/approval/updateApprovalByApprovalId`,
       type: "PATCH",
+      headers: {
+        "Authorization": `Bearer ${authToken}`
+      },
+      data: {status},
       success: function (data) {
         if (data?.message === "ok") {
-          document.querySelector(".success").innerHTML = ` ${data.approvalLog}`;
+          document.querySelector(".success").innerHTML = ` ${data.message}`;
           console.log(JSON.stringify(data), "Success");
         }
         else {
-          document.querySelector(".success").innerHTML = data?.approvalLog;
+          document.querySelector(".success").innerHTML = data?.message;
           console.log(JSON.stringify(data), "Success");
         }
       },

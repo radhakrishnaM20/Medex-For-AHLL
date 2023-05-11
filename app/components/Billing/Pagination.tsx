@@ -11,7 +11,9 @@ function Pagination({
   setDisablePrevious,
   disableNext,
   setDisableNext,
+  currentPostInPage
 }: any) {
+
   const pageNumbers: any = [];
   const [getPaginationNumber, setGetPaginationNumber] = useState(0);
   for (let i = 1; i <= Math.ceil(totalPosts / postPerPage); i++) {
@@ -65,7 +67,6 @@ function Pagination({
       }
     });
   };
-  // console.log(getPaginationNumber, "getting pagintai0n number");
   function classNames(...classes: any) {
     return classes.filter(Boolean).join(" ");
   }
@@ -94,7 +95,8 @@ function Pagination({
               Showing {"  "}
               <span className="font-bold text-primary-800">{((currentPage - 1) * postPerPage) + 1}</span>
               {"  "} to {"  "}
-              <span className="font-bold text-primary-800">{currentPage * postPerPage}</span>
+              {/* <span className="font-bold text-primary-800">{currentPage * postPerPage}</span> */}
+              <span className="font-bold text-primary-800">{currentPostInPage?.length < postPerPage ? totalPosts : currentPostInPage?.length}</span>
               {"  "} of {"  "}
               <span className="font-bold text-primary-800">{totalPosts}</span>
               {"  "} results{"  "}
@@ -138,7 +140,6 @@ function Pagination({
                         : "bg-white border-gray-300 text-gray-500 hover:bg-gray-50 hidden md:inline-flex relative items-center px-4 py-2 border text-sm font-medium"
                     }
                   >
-                    {/* {console.log(number, getPaginationNumber, "details")} */}
                     {number + getPaginationNumber}
                   </a>
                 ) : null

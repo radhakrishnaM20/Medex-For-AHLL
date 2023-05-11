@@ -10,6 +10,7 @@ import ValueTransferApprovalDashboard from "../../components/Billing/ValueTransf
 import PendingPostBillDiscount from '../../components/Billing/PendingPostBillDiscount'
 
 import React, { useEffect, useState } from "react";
+import RateCardApprovalDashboard from "../../components/RateCardApprovals/RateCardApprovalDashboard";
 
 class TabNames {
   static ORDERS = "Orders";
@@ -17,8 +18,9 @@ class TabNames {
   static CUSTOMORDERS = "Custom Orders";
   static EMI = "EMI";
   static PENDINGDISCOUNTORDERS = "Pending Discount Orders";
-  static PENDINGPOSTBILLDISOCUNT="Pending PostBill Discount orders"
+  static PENDINGPOSTBILLDISOCUNT = "Pending PostBill Discount orders"
   static VALUETRANSFER = "Value Transfer"
+  static RATECARD_APPROVAL = "RateCard Approvals"
 }
 
 const cancellationDashboard = () => {
@@ -30,6 +32,7 @@ const cancellationDashboard = () => {
     { name: TabNames.PENDINGDISCOUNTORDERS, href: "#", current: false },
     { name: TabNames.PENDINGPOSTBILLDISOCUNT, href: "#", current: false },
     { name: TabNames.VALUETRANSFER, href: "#", current: false },
+    { name: TabNames.RATECARD_APPROVAL, href: "#", current: false }
   ]);
 
   function onTabSelected(tab: any) {
@@ -45,6 +48,7 @@ const cancellationDashboard = () => {
   }
   const renderSelectedTab = () => {
     const selectedTab = tabs.find((t: any) => t.current);
+    console.log(selectedTab, "selectedTab")
     switch (selectedTab.name) {
       case TabNames.ORDERS:
         return <CancellationOrdersDashboard />;
@@ -60,7 +64,9 @@ const cancellationDashboard = () => {
         return <PendingPostBillDiscount />
       case TabNames.VALUETRANSFER:
         return <ValueTransferApprovalDashboard />;
-        
+      case TabNames.RATECARD_APPROVAL:
+        return <RateCardApprovalDashboard />;
+
     }
   };
 
@@ -77,6 +83,7 @@ const cancellationDashboard = () => {
                 defaultValue={tabs.find((tab: any) => tab.current).name}
               >
                 {tabs.map((tab: any) => (
+
                   <option key={tab.name}>{tab.name}</option>
                 ))}
               </select>

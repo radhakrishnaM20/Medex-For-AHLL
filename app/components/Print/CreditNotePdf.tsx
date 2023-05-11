@@ -1,6 +1,7 @@
 import Router, { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
+import styles from '../../styles/DownloadPopup.module.css';
 import creditNoteService from "../../services/creditNote.service";
 import {
   dateNew,
@@ -336,10 +337,10 @@ const CreditNotePdf = ({
 
   return (
     <>
-      <div id="data">
+      <div id="data" className={styles.media}>
         <div className="p-4 bg-white">
           <div className=" print:fixed print:top-0">
-            <div className="flex justify-between flex justify-between print:-pt-[0.375rem]">
+            <div className=" flex justify-between">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -348,7 +349,7 @@ const CreditNotePdf = ({
             <thead>
               <tr>
                 <td>
-                  <div className="print:p-2">&nbsp;</div>
+                  <div className="print:h-[80px]">&nbsp;</div>
                 </td>
               </tr>
             </thead>
@@ -358,7 +359,7 @@ const CreditNotePdf = ({
                   <div>
                     <div className="flex flex-col">
                       <div className="flex-col">
-                        <div className="  print:flex	print:-mt-[5rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[12rem] print:h-[12rem] scale-50">
+                        <div className="  print:flex	print:-mt-[6rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
                           <Barcode
                             value={creditNote?.customerInfo?.appUserDisplayId}
                           />
@@ -368,13 +369,13 @@ const CreditNotePdf = ({
                         ordersData?.orderType ===
                         MedexOrderType.CORPORATE_AGREEMENT ? (
                           <div className="text-center ml-8">
-                            <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 font-serif">
+                            <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-6 font-serif">
                               Credit Note from Value Transfer
                             </div>
                           </div>
                         ) : (
                           <div className="text-center ml-8">
-                            <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 font-serif">
+                            <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-6 font-serif">
                               Refund Note From Value Transfer
                             </div>
                           </div>
@@ -382,19 +383,19 @@ const CreditNotePdf = ({
                       ) : ordersData?.orderType ===
                         MedexOrderType.CORPORATE_AGREEMENT ? (
                         <div className="text-center ml-8">
-                          <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 font-serif">
+                          <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-6 font-serif">
                             Credit Note
                           </div>
                         </div>
                       ) : (
                         <div className="text-center ml-8">
-                          <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 font-serif">
+                          <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-6 font-serif">
                             Refund Note
                           </div>
                         </div>
                       )}
                     </div>
-                    <div className="pt-6">
+                    <div className="lg:pt-6 print:pt-3">
                       <div className="flex justify-between">
                         <div className="flex lg:gap-2 print:gap-1">
                           <div className="">
@@ -518,11 +519,6 @@ const CreditNotePdf = ({
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {/* {dateNew(creditNote?.createdAt)
-                    ? moment
-                        .unix(creditNote?.createdAt)
-                        .format(" MMM Do, YYYY, h:mm A")
-                    : "--"} */}
                               {moment(creditNote?.createdAt).format("lll")}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
@@ -902,7 +898,7 @@ const CreditNotePdf = ({
             <tfoot>
               <tr>
                 <th>
-                  <div className="print:p-4">&nbsp;</div>
+                  <div className="print:h-[100px]">&nbsp;</div>
                 </th>
               </tr>
             </tfoot>
