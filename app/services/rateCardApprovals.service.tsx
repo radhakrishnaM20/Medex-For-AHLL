@@ -16,10 +16,11 @@ class ApprovalRateCard {
             url: `${this.ordersConfig.url}/${this.ordersConfig.path.rateCardApprovals.getApprovalRateCardList}`, params
         });
     }
-    rateCardApproveUpdate(params = {}) {
+    rateCardApproveUpdate(data = {}) {
         return axios({
             method: HTTP_METHODS.PATCH,
-            url: `${this.ordersConfig.url}/${this.ordersConfig.path.rateCardApprovals.rateCardApprove}`, params
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.rateCardApprovals.rateCardApprove}`,
+            data
         })
     }
     getApprovalHierarchyIdHandler(params = {}) {

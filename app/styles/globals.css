@@ -157,4 +157,9 @@
     }
 }
 
-
+@media print{
+    @page{
+        margin: 0;
+        size: A5 landscape
+    }
+}
