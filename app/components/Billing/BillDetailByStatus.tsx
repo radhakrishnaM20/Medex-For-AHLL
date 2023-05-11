@@ -277,7 +277,7 @@ function OpenBill() {
   console.log("allDataFromStatus", allDataFromStatus)
 
 
-
+ 
 
 
 
@@ -308,7 +308,6 @@ function OpenBill() {
       }
 
     }
-
     
     if ((orderStatus.length || orderStatus === 'Select All') && user) {
       
