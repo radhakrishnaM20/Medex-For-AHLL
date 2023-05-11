@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import ordersService from "../../services/orders.service";
 import { PREFERENCE_TYPES } from "../../constants";
-import { Markup } from "interweave";
+import styles from '../../styles/DownloadPopup.module.css';
 import Barcode from "react-barcode";
 import { MedexOrderType } from "../../models/MedexOrder";
 import moment from "moment";
@@ -220,6 +220,7 @@ const CheckoutPrint = ({}: any) => {
 
   return (
     <>
+    <div className={styles.media}>
       <div className="p-4 bg-white">
         <div>
           <button onClick={() => routeBack()}>
@@ -650,6 +651,7 @@ const CheckoutPrint = ({}: any) => {
           </div>
           <img src={footerContentPref} />
         </div>
+      </div>
       </div>
     </>
   );

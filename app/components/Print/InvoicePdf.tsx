@@ -7,7 +7,7 @@ import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
-import { Markup } from "interweave";
+import styles from '../../styles/DownloadPopup.module.css';
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
 import { MedexOrderType, MedexOrderStatus } from "../../models/MedexOrder";
@@ -409,8 +409,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
 
   return (
     <>
-      <div id="data">
-        <div className="p-5 bg-white">
+      <div id="data" className={styles.media}>
+        <div className="p-4 bg-white " >
           <div className="print:fixed print:top-0">
             <div className="flex justify-between">
               <img src={headerPref} />

@@ -6,7 +6,7 @@ import ordersService from "../../services/orders.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import { PREFERENCE_TYPES } from "../../constants";
-import { Markup } from "interweave";
+import styles from '../../styles/DownloadPopup.module.css';
 import Barcode from "react-barcode";
 import { MedexOrderType } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
@@ -241,7 +241,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
 
   return (
     <>
-      <div id="data">
+      <div id="data" className={styles.media}>
         <div className="p-4 bg-white">
           <div className="print:top-0 print:fixed">
             <div className="flex justify-between ">

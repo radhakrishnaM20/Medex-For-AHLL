@@ -5,7 +5,7 @@ import moment from "moment";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
-import { Markup } from "interweave";
+import styles from '../../styles/DownloadPopup.module.css';
 import Barcode from "react-barcode";
 import depositservice from "../../services/deposit.service";
 
@@ -205,6 +205,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
 
   return (
     <>
+    <div className={styles.media}>
       <div className="p-4 bg-white ">
         <button onClick={() => RouteToCustomer()}>
           <svg
@@ -550,6 +551,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
             <img src={footerContentPref} />
           </div>
         </div>
+      </div>
       </div>
     </>
   );
