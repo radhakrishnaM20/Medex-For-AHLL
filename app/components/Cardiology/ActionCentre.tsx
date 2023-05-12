@@ -450,7 +450,7 @@ function ActionCentre({
         <div className="flex justify-between mt-2">
 
           <div className="flex mb-4 ">
-            {radiologyData?.status == "Completed" ? null :
+            {/* {radiologyData?.status == "Completed" ? null : */}
 
 <div className="px-4">
 <button
@@ -474,7 +474,7 @@ Save & Print
 }
 
 </div>
-            }
+            {/* } */}
            
             {/* <p className="mt-2">|</p> */}
 

@@ -418,9 +418,10 @@ console.log(rejectReason,"rejected reasonnn")
         <div className="flex justify-between">
           <div className="flex mb-4 ">
             <div className=" flex px-4">
-              {radiologyData?.status == "Completed" ?
+              
+              {/* {radiologyData?.status == "Completed" ?
                 null
-                :
+                : */}
 
                 <div>
                   <button
@@ -442,7 +443,7 @@ console.log(rejectReason,"rejected reasonnn")
                   }
                 </div>
 
-              }
+              {/*  } */}
 
 
 
