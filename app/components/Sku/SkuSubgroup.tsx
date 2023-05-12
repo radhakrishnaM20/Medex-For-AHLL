@@ -5,7 +5,7 @@ import Select from "react-select";
 import Fuse from 'fuse.js';
 import AlertMesseages from "../Billing/AlertMesseages";
 
-function SkuSubgroup({ selectedSubGroupId, selectedSubGroupName, seletcedSubGroupsetSelectedSubGroupName, setSelectedSubGroupId }: any) {
+function SkuSubgroup() {
     const {
         handleSubmit,
         control,
@@ -52,7 +52,7 @@ console.log("selectedSkuSubgroupName",selectedSkuSubgroupName)
 
         }
 
-        setSchemaData(tempSchemaData)
+        // setSchemaData(tempSchemaData)
     }
 
     const SkuSubGroup = async () => {
@@ -61,7 +61,7 @@ console.log("selectedSkuSubgroupName",selectedSkuSubgroupName)
         setSkuSubGroupList(res?.data?.skuSubGroups);
     }
 
-    const filterOrderByName = (e: any) => {
+    const filterSKUSubgroupName = (e: any) => {
         if (e.target.value.length > 0) {
             console.log(skuSubGroupList, "radiooooooo");
             const usingFuse = new Fuse(skuSubGroupList, {
@@ -167,13 +167,13 @@ console.log("selectedSkuSubgroupName",selectedSkuSubgroupName)
                     {
                         skuSubgroupDetails.length ? <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
                             <label className="ml-1 mt-5 block text-secondary-700 text-sm font-bold mb-2">
-                                Filter By Customer
+                                Filter By SKU Subgroup Name
                             </label>
                             <input
                                 placeholder="Search SKU Subgroup"
                                 // value={patientName}
                                 className="max-w-sm w-52 mb-10 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                onChange={(e) => filterOrderByName(e)}
+                                onChange={(e) => filterSKUSubgroupName(e)}
                                 type="text"
                             />
                         </div> : ''

@@ -107,6 +107,7 @@ class CONFIG {
         },
         users: {
           addUser: "users/add",
+          getUsers : "users/getUsers",
           getUserByMedexUID: "users/get",
           getUserByAppUserId: "users/get/appuser",
           searchUserByPhoneNumber: "prism/users/search",
