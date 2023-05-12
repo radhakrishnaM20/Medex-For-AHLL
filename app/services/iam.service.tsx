@@ -113,7 +113,7 @@ class IAM {
       url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.salutations.salutation_titles}`
     })
   }
-  async getApprovalAuthorityList(facilityId: string, approvalType: string, discountPercentage: number) {
+  async getApprovalAuthorityList(facilityId: string, approvalType: string, discountPercentage?: number) {
     return await axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.approvingAuthorities.approvingAuthorityList}`,

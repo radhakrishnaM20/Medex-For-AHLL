@@ -368,7 +368,7 @@ console.log(discountApprover,'discountApprover')
      const getApproverList = await iamService.getApprovalAuthorityList(
        apiSchemaData?.facilityInfo?.facilityId,
        ApprovalType.DISCRETIONARY_DISCOUNT,
-       11
+       discretionaryPercentage
      );
      console.log(getApproverList, 'getApproverList')
      let tempApproverListWithCount =
