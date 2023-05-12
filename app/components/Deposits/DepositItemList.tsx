@@ -299,7 +299,7 @@ const ItemsList = ({
           ) {
             let totalPackageTaxAmount = 0,
               totalPackageNetAmount = 0;
-            data.inclusions.map((inc: any) => {
+            data?.inclusions?.map((inc: any) => {
               const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
                 data,
                 taxGroups
@@ -360,7 +360,7 @@ const ItemsList = ({
           }
         });
 
-        tableItemData?.[0]?.inclusions.map((test: any) => {
+        tableItemData?.[0]?.inclusions?.map((test: any) => {
           for (let i = 0; i < test?.skuQuantity; i++) {
             test.serviceStatus = "";
             orderItems.push(test);

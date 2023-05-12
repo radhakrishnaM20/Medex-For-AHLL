@@ -144,7 +144,7 @@ const ItemsList = ({
         //   let totalPackageTaxAmount = 0,
         //     totalPackageNetAmount = 0;
 
-        //   data.inclusions.map((inc: any) => {
+        //   data?.inclusions?.map((inc: any) => {
         //     console.log(inc, "inc data for inclusion");
         //     const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
         //     console.log({ taxAmount, taxGroup }, `getTaxAmount`);
@@ -185,7 +185,7 @@ const ItemsList = ({
           let totalPackageTaxAmount = 0,
             totalPackageNetAmount = 0;
 
-          data.inclusions.map((inc: any) => {
+          data?.inclusions?.map((inc: any) => {
             console.log(inc, "inc data for inclusion");
             const { taxAmount, taxGroup } = getTaxAmount(inc, taxGroups);
             console.log({ taxAmount, taxGroup }, `getTaxAmount`);

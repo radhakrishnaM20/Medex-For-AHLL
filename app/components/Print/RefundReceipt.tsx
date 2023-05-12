@@ -5,13 +5,20 @@ import moment from "moment";
 import ordersService from "../../services/orders.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
+import styles from "../../styles/DownloadPopup.module.css";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import Barcode from "react-barcode";
 import { MedexOrderType } from "../../models/MedexOrder";
 import creditNoteService from "../../services/creditNote.service";
 
-const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID }: any) => {
+const RefundReceipt = ({
+  download,
+  creditNoteData,
+  open,
+  paymentId,
+  creditNoteID,
+}: any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -33,41 +40,41 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
 
   const exchangeToken = localStorage.getItem("exchangeToken");
   console.log(router.query.authToken, "router details in prints");
-  const creditNoteIdDup  = router.query.creditNoteId
+  const creditNoteIdDup = router.query.creditNoteId;
 
   let localTotalPaidAmount = 0;
 
-  console.log(creditNoteData,"creditNoteData")
+  console.log(creditNoteData, "creditNoteData");
 
   const InvoicePdfData = async () => {
     await ordersService
-    .getInvoiceByOrderIdwithToken(orderId, authToken)
-    .then((response: any) => {
-      console.log(response, "invoice data1");
+      .getInvoiceByOrderIdwithToken(orderId, authToken)
+      .then((response: any) => {
+        console.log(response, "invoice data1");
 
-      //console.log(paymentlist, response, "response");
-      setInvoiceData({ ...response?.data?.invoice });
-    })
-    .catch((err) => {
-      console.log(err);
-    });
-  }
+        //console.log(paymentlist, response, "response");
+        setInvoiceData({ ...response?.data?.invoice });
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  };
 
   const RefundReceiptPdfData = () => {
     const refundReceiptData = creditNoteService
-    .getCreditNoteByCreditNoteId(
-      creditNoteID ? creditNoteID : creditNoteIdDup,
-      authToken
-    )
-    .then((response) => {
-      console.log(response, creditNoteID, "response for credit not id asdf");
-      setCreditNote(response?.data?.CreditNote);
-    })
+      .getCreditNoteByCreditNoteId(
+        creditNoteID ? creditNoteID : creditNoteIdDup,
+        authToken
+      )
+      .then((response) => {
+        console.log(response, creditNoteID, "response for credit not id asdf");
+        setCreditNote(response?.data?.CreditNote);
+      })
 
-    .catch((err) => {
-      console.log(err);
-    });
-  }
+      .catch((err) => {
+        console.log(err);
+      });
+  };
 
   const OrdersPdfData = () => {
     const data = ordersService
@@ -95,7 +102,7 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
       .catch((err) => {
         console.log(err);
       });
-  }
+  };
 
   const HeaderFun = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
@@ -112,24 +119,22 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
   };
 
   const PrintFun = () => {
-    if(router.query.authToken){
+    if (router.query.authToken) {
       window.print();
     }
-  }
+  };
 
   useEffect(() => {
-    
     InvoicePdfData();
     OrdersPdfData();
     RefundReceiptPdfData();
     HeaderFun();
-    FooterFun(); 
+    FooterFun();
 
-    const myTimeout = setTimeout(PrintFun, 1500);   
-
+    const myTimeout = setTimeout(PrintFun, 1500);
   }, [download, open]);
 
-  console.log(creditNote, "gbsercvii")
+  console.log(creditNote, "gbsercvii");
 
   var a = [
     "",
@@ -255,298 +260,322 @@ const RefundReceipt = ({ download, creditNoteData,  open, paymentId,creditNoteID
     );
   }
 
-  console.log(localTotalPaidAmount, "localTotalPaidAmount")
+  console.log(localTotalPaidAmount, "localTotalPaidAmount");
 
-  function isFloat(n : any){
+  function isFloat(n: any) {
     return Number(n) === n && n % 1 !== 0;
-}
+  }
 
   return (
     <>
-      <div className="p-4 bg-white">
-        <div className="flex justify-between">
-          <img
-            src={headerPref}
-          />
-        </div>
-        <div className="border border-gray-900"></div>
-        <div className="flex flex-col ">
-          <div className="flex-col">
-            <div className="  print:flex	print:-mt-[4rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
-              <Barcode
-                value={cashPdfData?.customerInfo?.appUserDisplayId}
-              />
-            </div> 
-            </div>         
-          <div className=" text-center ml-8">
-            <div className="font-black lg:text-xl print:text-[0.875rem] pt-8 underline underline-offset-8 decoration-4  font-serif">
-             Refund 
+      <div className={styles.media}>
+        <div className="p-4 bg-white">
+          <div className="flex justify-between">
+            <img src={headerPref} />
+          </div>
+          <div className="border border-gray-900"></div>
+          <div className="flex flex-col ">
+            <div className="flex-col">
+              <div className="  print:flex	print:-mt-[4rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
+                <Barcode value={cashPdfData?.customerInfo?.appUserDisplayId} />
+              </div>
+            </div>
+            <div className=" text-center ml-8">
+              <div className="font-black lg:text-xl print:text-[0.875rem] pt-8 underline underline-offset-8 decoration-4  font-serif">
+                Refund
+              </div>
             </div>
           </div>
-        </div>
-        <div className="mt-6">
-          <div className="flex justify-between">
-            <>
-              <div className="flex lg:gap-2 print:gap-1">
-                <div className="">
-                  <div className="font-semibold lg:text-xs print:text-[.65rem]  font-serif">Name<span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
-                        :
-                      </span></div>
-                  <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
-                    Age/Gender<span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+          <div className="mt-6">
+            <div className="flex justify-between">
+              <>
+                <div className="flex lg:gap-2 print:gap-1">
+                  <div className="">
+                    <div className="font-semibold lg:text-xs print:text-[.65rem]  font-serif">
+                      Name
+                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
                         :
                       </span>
-                  </div>
-                  <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
-                    Contact No<span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
-                        :
-                      </span>
-                  </div>
-                  <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">Address<span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
-                        :
-                      </span></div>
-                  <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
-                    Referred by<span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
-                        :
-                      </span>
-                  </div>
-                  <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
-                    Department<span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
-                        :
-                      </span>
-                  </div>
-                  <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
-                    Rate Plan<span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
-                        :
-                      </span> 
-                  </div>
-                    <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
-                      Sponsor<span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
-                        :
-                      </span> 
                     </div>
-                </div>
-               
-                <div className="lg:ml-6">
-                  <div className="lg:text-xs print:text-[.65rem] capitalize break-all font-serif">
-                    {cashPdfData?.customerInfo?.fullName
-                      ? cashPdfData?.customerInfo?.fullName
-                      : "--"}
+                    <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                      Age/Gender
+                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                        :
+                      </span>
+                    </div>
+                    <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                      Contact No
+                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                        :
+                      </span>
+                    </div>
+                    <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                      Address
+                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                        :
+                      </span>
+                    </div>
+                    <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                      Referred by
+                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                        :
+                      </span>
+                    </div>
+                    <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                      Department
+                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                        :
+                      </span>
+                    </div>
+                    <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                      Rate Plan
+                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                        :
+                      </span>
+                    </div>
+                    <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                      Sponsor
+                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                        :
+                      </span>
+                    </div>
                   </div>
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                    {getAgeFromEpoch(
-                      dateNew(cashPdfData?.customerInfo?.dobInEpoch)
-                    )
-                      ? getAgeFromEpoch(
-                          dateNew(cashPdfData?.customerInfo?.dobInEpoch)
-                        )
-                      : "--"}{" "}
-                    /{" "}
-                    {cashPdfData?.customerInfo?.gender
-                      ? cashPdfData?.customerInfo?.gender
-                      : "--"}{" "}
-                  </div>
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                    {cashPdfData?.customerInfo?.phone
-                      ? cashPdfData?.customerInfo?.phone
-                      : "--"}
-                  </div>
-                  <div className="lg:text-xs print:text-[.65rem] lowercase font-serif">
-                    {" "}
-                    {cashPdfData?.customerInfo?.address
-                      ? cashPdfData?.customerInfo?.address
-                      : "--"}
-                  </div>
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                    {" "}
-                    {invoiceData?.referralInfo?.referralType == "Doctor"
-                      ? invoiceData?.referralInfo?.referralName || "--"
-                      : "Self"}
-                  </div>
-                  
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                    {"GENERAL"}
-                  </div>
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                    {cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName
-                      ? cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName
-                      : cashPdfData?.lineItems?.[1]?.rateCardInfo?.rateCardName || "--"
-                      }
-                  </div>
+
+                  <div className="lg:ml-6">
+                    <div className="lg:text-xs print:text-[.65rem] capitalize break-all font-serif">
+                      {cashPdfData?.customerInfo?.fullName
+                        ? cashPdfData?.customerInfo?.fullName
+                        : "--"}
+                    </div>
+                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                      {getAgeFromEpoch(
+                        dateNew(cashPdfData?.customerInfo?.dobInEpoch)
+                      )
+                        ? getAgeFromEpoch(
+                            dateNew(cashPdfData?.customerInfo?.dobInEpoch)
+                          )
+                        : "--"}{" "}
+                      /{" "}
+                      {cashPdfData?.customerInfo?.gender
+                        ? cashPdfData?.customerInfo?.gender
+                        : "--"}{" "}
+                    </div>
+                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                      {cashPdfData?.customerInfo?.phone
+                        ? cashPdfData?.customerInfo?.phone
+                        : "--"}
+                    </div>
+                    <div className="lg:text-xs print:text-[.65rem] lowercase font-serif">
+                      {" "}
+                      {cashPdfData?.customerInfo?.address
+                        ? cashPdfData?.customerInfo?.address
+                        : "--"}
+                    </div>
+                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                      {" "}
+                      {invoiceData?.referralInfo?.referralType == "Doctor"
+                        ? invoiceData?.referralInfo?.referralName || "--"
+                        : "Self"}
+                    </div>
+
+                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                      {"GENERAL"}
+                    </div>
+                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                      {cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName
+                        ? cashPdfData?.lineItems?.[0]?.rateCardInfo
+                            ?.rateCardName
+                        : cashPdfData?.lineItems?.[1]?.rateCardInfo
+                            ?.rateCardName || "--"}
+                    </div>
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {cashPdfData?.employerInfo?.employerName
                         ? cashPdfData?.employerInfo?.employerName
                         : "--"}
                     </div>
+                  </div>
                 </div>
-              </div>
-              <div className=" flex pr-6 lg:gap-2 print:gap-1">
-                <div>
-                  <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
-                    Receipt No<span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
-                        :
-                      </span>
-                  </div>
-                  <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
-                    Receipt Date<span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
-                        :
-                      </span>
-                  </div>
-                  
-                  <div className="font-serif  font-semibold lg:text-xs print:text-[.65rem]">UHID<span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
-                        :
-                      </span></div>
-                  <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
-                    Visit ID<span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
-                        :
-                      </span>
-                  </div>
-                  <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
-                    Reg Date<span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
-                        :
-                      </span>
-                  </div>
-                  <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">Center<span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
-                        :
-                      </span></div>
-                  {cashPdfData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                <div className=" flex pr-6 lg:gap-2 print:gap-1">
+                  <div>
                     <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
-                      Emp No/Auth Code<span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                      Receipt No
+                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
                         :
                       </span>
                     </div>
-                  ) : null}
-                </div>
-                
-                <div className="lg:ml-6">
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                    {creditNote?.creditNoteDisplayId
-                      ? creditNote?.creditNoteDisplayId
-                      : "--"}
+                    <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                      Receipt Date
+                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                        :
+                      </span>
+                    </div>
+
+                    <div className="font-serif  font-semibold lg:text-xs print:text-[.65rem]">
+                      UHID
+                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                        :
+                      </span>
+                    </div>
+                    <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                      Visit ID
+                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                        :
+                      </span>
+                    </div>
+                    <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                      Reg Date
+                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                        :
+                      </span>
+                    </div>
+                    <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                      Center
+                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                        :
+                      </span>
+                    </div>
+                    {cashPdfData?.orderType ===
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                      <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                        Emp No/Auth Code
+                        <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                          :
+                        </span>
+                      </div>
+                    ) : null}
                   </div>
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                    {/* {dateNew(payment?.paymentlist?.paymentDate)
+
+                  <div className="lg:ml-6">
+                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                      {creditNote?.creditNoteDisplayId
+                        ? creditNote?.creditNoteDisplayId
+                        : "--"}
+                    </div>
+                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                      {/* {dateNew(payment?.paymentlist?.paymentDate)
                       ? moment
                           .unix(payment?.paymentlist?.paymentDate)
                           .format(" MMM Do, YYYY, h:mm A")
                       : "--"} */}
                       {dateNew(creditNote?.createdAt)
-                    ? moment
-                        .unix(creditNote?.createdAt)
-                        .format(" MMM Do, YYYY, h:mm A")
-                    : "--"}
-                  </div>
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                    {cashPdfData?.customerInfo?.appUserDisplayId
-                      ? cashPdfData?.customerInfo?.appUserDisplayId
-                      : "--"}
-                  </div>
-                  
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                    {cashPdfData?.orderDisplayId
-                      ? cashPdfData?.orderDisplayId
-                      : "--"}
-                  </div>
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                    {dateNew(cashPdfData?.openInfo?.openedAt)
-                      ? dateNew(cashPdfData?.openInfo?.openedAt)
-                      : "--"}
-                  </div>
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                    {invoiceData?.facilityInfo?.facilityName
-                      ? invoiceData?.facilityInfo?.facilityName
-                      : "--"}
-                  </div>
-                  {cashPdfData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? (
-                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                      {" "}
-                      {cashPdfData?.employerInfo?.employeeId
-                        ? cashPdfData?.employerInfo?.employeeId
+                        ? moment
+                            .unix(creditNote?.createdAt)
+                            .format(" MMM Do, YYYY, h:mm A")
                         : "--"}
                     </div>
-                  ) : null}
+                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                      {cashPdfData?.customerInfo?.appUserDisplayId
+                        ? cashPdfData?.customerInfo?.appUserDisplayId
+                        : "--"}
+                    </div>
+
+                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                      {cashPdfData?.orderDisplayId
+                        ? cashPdfData?.orderDisplayId
+                        : "--"}
+                    </div>
+                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                      {dateNew(cashPdfData?.openInfo?.openedAt)
+                        ? dateNew(cashPdfData?.openInfo?.openedAt)
+                        : "--"}
+                    </div>
+                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                      {invoiceData?.facilityInfo?.facilityName
+                        ? invoiceData?.facilityInfo?.facilityName
+                        : "--"}
+                    </div>
+                    {cashPdfData?.orderType ===
+                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                      <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                        {" "}
+                        {cashPdfData?.employerInfo?.employeeId
+                          ? cashPdfData?.employerInfo?.employeeId
+                          : "--"}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              </>
+              {/* ))} */}
+            </div>
+            <div className="flex justify-between  mt-8">
+              <div className="">
+                <div className="flex">
+                  <div className="lg:text-xs print:text-[.65rem] text-left font-serif text-gray-800 font-serif">
+                    Refunded Amount :
+                  </div>
+                  {console.log(
+                    creditNote?.creditAmount,
+                    "creditNote?.creditAmount"
+                  )}
+                  <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
+                    Rs.{" "}
+                    {isFloat(creditNote?.creditAmount)
+                      ? (creditNote?.creditAmount).toFixed(2)
+                      : creditNote?.creditAmount + ".00" || "0.00"}
+                  </div>
+                </div>
+                <div className="flex">
+                  <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
+                    Against Bill No. :
+                  </div>
+                  <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
+                    {invoiceData?.invoiceDisplayId}
+                  </div>
+                </div>
+                <div className="flex">
+                  <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
+                    Payment Mode :
+                  </div>
+                  <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
+                    {"--"}
+                  </div>
+                </div>
+                <div className="flex">
+                  <div className="lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
+                    Net Amount received against this bill :
+                  </div>
+                  <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
+                    {isFloat(cashPdfData?.totalAfterDiscount)
+                      ? "Rs." + (cashPdfData?.totalAfterDiscount).toFixed(2)
+                      : cashPdfData?.totalAfterDiscount + ".00" || "0.00"}
+                  </div>
                 </div>
               </div>
-            </>
-            {/* ))} */}
-          </div>
-          <div className="flex justify-between  mt-8">
-            <div className="">
-            <div className="flex">
-              <div className="lg:text-xs print:text-[.65rem] text-left font-serif text-gray-800 font-serif">
-                Refunded Amount : 
-              </div> 
-              {console.log(creditNote?.creditAmount, "creditNote?.creditAmount")}
-              <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                Rs. {isFloat(creditNote?.creditAmount) ? (creditNote?.creditAmount).toFixed(2) : (creditNote?.creditAmount) + ".00" || "0.00"}
-              </div>
-              </div>
-              <div className="flex">
-              <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
-                Against Bill No. :
-              </div>
-              <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
-                {invoiceData?.invoiceDisplayId}
-              </div>
-              </div>
-              <div className="flex">
-              <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
-                Payment Mode :
-              </div>
-              <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
-              {"--"}
-              </div>
-              </div>
-              <div className="flex">
-              <div className="lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
-                Net Amount received against this bill :
-              </div>
-              <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                {isFloat(cashPdfData?.totalAfterDiscount)
-                  ? "Rs." + (cashPdfData?.totalAfterDiscount).toFixed(2)
-                  : (cashPdfData?.totalAfterDiscount) + ".00" || "0.00"}
-              </div>
-              </div>
-                        
-              
             </div>
-            
-            
-          </div>
-          
-          <div className="flex justify-between">
-            <div className="print:w-[16rem]">
-              <span className=" text-gray-black font-serif lg:text-xs print:text-[.65rem]">
-                Received with thanks:
-              </span>
-              <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
-                {inWords(Math.round(creditNote?.creditAmount))}
-              </span>
-            </div>
-            <div className="">
-              <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
-                 Signature
-              </span>
-              <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
-                (
-                {cashPdfData?.metaInfo?.user_metadata?.fullName
-                  ? cashPdfData?.metaInfo?.user_metadata?.fullName
-                  : "--"}
-                )
-              </span>
+
+            <div className="flex justify-between">
+              <div className="print:w-[16rem]">
+                <span className=" text-gray-black font-serif lg:text-xs print:text-[.65rem]">
+                  Received with thanks:
+                </span>
+                <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
+                  {inWords(Math.round(creditNote?.creditAmount))}
+                </span>
+              </div>
+              <div className="">
+                <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
+                  Signature
+                </span>
+                <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
+                  (
+                  {cashPdfData?.metaInfo?.user_metadata?.fullName
+                    ? cashPdfData?.metaInfo?.user_metadata?.fullName
+                    : "--"}
+                  )
+                </span>
+              </div>
             </div>
           </div>
-        </div>
-        {loading ? (
-          <div className="mb-8 ml-4">
-            <Loader />
-          </div>
-        ) : null}
-        <div className=" border-t-2 border-gray-800 mt-4">
-          <div className="font-semibold text-sm text-gray-900 font-serif pt-4">
-            {" "}
+          {loading ? (
+            <div className="mb-8 ml-4">
+              <Loader />
+            </div>
+          ) : null}
+          <div>
+            <div className=" border-t-2 border-gray-800 print:fixed print:bottom-0  mt-4 break-inside-avoid">
+              <img src={footerContentPref} />
+            </div>
           </div>
         </div>
       </div>

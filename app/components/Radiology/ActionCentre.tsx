@@ -180,7 +180,6 @@ function ActionCentre({
     </body>
     </html>
     `;
-
     let footer = `<!DOCTYPE html>
     <html>
     <style>
@@ -314,8 +313,8 @@ function ActionCentre({
     // document.body.innerHTML = originalContents;
 
     document.body.innerHTML = finalTemplate;
-    // window.print();
-    // location.reload();
+    window.print();
+    location.reload();
   };
 
   const saveAndPrintHandler = () => {
@@ -459,7 +458,7 @@ function ActionCentre({
 
         <div className="flex justify-between mt-2">
           <div className="flex mb-4 ">
-             {radiologyData?.status == "Completed" ? null :
+             {/* {radiologyData?.status == "Completed" ? null : */}
               <div className="px-4">
               <button
                 onClick={postDiagnosisData}
@@ -479,7 +478,7 @@ function ActionCentre({
                 </button>
               ) : null}
             </div>
-             }
+             {/* } */}
            
             {/* <p className="mt-2">|</p> */}
 

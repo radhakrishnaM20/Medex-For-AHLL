@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import ordersService from "../../services/orders.service";
 import { PREFERENCE_TYPES } from "../../constants";
-import { Markup } from "interweave";
+import styles from '../../styles/DownloadPopup.module.css';
 import Barcode from "react-barcode";
 import { MedexOrderType } from "../../models/MedexOrder";
 import moment from "moment";
@@ -220,6 +220,7 @@ const CheckoutPrint = ({}: any) => {
 
   return (
     <>
+    <div className={styles.media}>
       <div className="p-4 bg-white">
         <div>
           <button onClick={() => routeBack()}>
@@ -257,10 +258,10 @@ const CheckoutPrint = ({}: any) => {
           <tbody>
             <tr>
               <td>
-                <div>
+                <div className="print:-mt-[2rem]">
                   <div className="flex flex-col">
                     <div className="flex-col">
-                      <div className="print:flex	print:-mt-[8rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
+                      <div className="print:flex	print:-mt-[7rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
                         <Barcode
                           value={paymentsData?.customerInfo?.appUserDisplayId}
                         />
@@ -274,7 +275,7 @@ const CheckoutPrint = ({}: any) => {
                     </div>
                   </div>
                   <div className="">
-                    <div className="lg:mt-4 flex justify-between">
+                    <div className="lg:mt-4 print:mt-2 flex justify-between">
                       <>
                         <div className="flex gap-2">
                           <div className="">
@@ -650,6 +651,7 @@ const CheckoutPrint = ({}: any) => {
           </div>
           <img src={footerContentPref} />
         </div>
+      </div>
       </div>
     </>
   );
