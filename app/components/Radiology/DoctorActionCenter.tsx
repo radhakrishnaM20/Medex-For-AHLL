@@ -12,7 +12,7 @@ import { useAppSelector } from "../../redux/hooks";
 import router from "next/router";
 import { toast } from "react-toastify";
 import * as Handlebars from "handlebars";
-import RevertRemarksModel from "./revertRemarksModel";
+
 
 
 import {
@@ -21,6 +21,9 @@ import {
 } from "../../models/MedexOrder";
 import { dobInEpochToAge } from "../../utilities/commons";
 import { dateNew } from "../Billing/ReUsableFunctions";
+import RemarksModel from "./RemarksModel";
+// import RemarksModel from "./revertRemarksModel";
+
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
@@ -418,7 +421,7 @@ console.log(rejectReason,"rejected reasonnn")
         <div className="flex justify-between">
           <div className="flex mb-4 ">
             <div className=" flex px-4">
-              
+
               {/* {radiologyData?.status == "Completed" ?
                 null
                 : */}
@@ -509,7 +512,7 @@ console.log(rejectReason,"rejected reasonnn")
       </div>
     </div>
     <div>
-    <RevertRemarksModel
+    <RemarksModel
       open={openCommentBox}
       setOpen={setOpenCommentBox}
       setRejectReason={setRejectReason}

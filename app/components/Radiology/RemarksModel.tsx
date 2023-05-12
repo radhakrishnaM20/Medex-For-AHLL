@@ -1,7 +1,7 @@
 import { Dialog, Transition } from "@headlessui/react";
 import { Fragment, useEffect, useState } from "react";
 
-const RevertRemarksModel = ({
+const RemarksModel = ({
   open,
   setOpen,
   setRejectReason,
@@ -61,4 +61,4 @@ const RevertRemarksModel = ({
     </Transition.Root>
   );
 };
-export default RevertRemarksModel;
+export default RemarksModel;
