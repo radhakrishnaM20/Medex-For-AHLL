@@ -453,8 +453,8 @@ function ApplyDiscount({
                 DiscountStatus.approved &&
                 !disable ?
                 <div className=" flex justify-center items-center">
-                  <input onChange={onChangePercentageHandler} value={discretionaryPercentage} type="text" placeholder="Enter value" className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize" />
-                  <button onClick={discretionaryPercentageHandler} class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full">
+                  <input onChange={onChangePercentageHandler} value={discretionaryPercentage} type="text" placeholder="Enter value" className="w-full mr-4 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize" />
+                  <button onClick={discretionaryPercentageHandler} className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md">
                     Button
                   </button>
                 </div> : null
