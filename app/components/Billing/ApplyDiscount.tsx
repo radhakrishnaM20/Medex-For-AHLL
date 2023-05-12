@@ -1,6 +1,6 @@
 //@ts-noCheck
 import React from "react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   ApprovalType,
   DiscountApplyingAs,
@@ -57,13 +57,14 @@ function ApplyDiscount({
   const [discountApprover, setDiscountApprover] = useState();
   const [totalDiscretionaryDiscountGivenThisMonth, setTotalDiscretionaryDiscountGivenThisMonth] = useState(0)
   const [twoPercentOfRevenueForThisMonth, setTwoPercentOfRevenueForThisMonth] = useState(100000)
-
+  const [discretionaryPercentage, setDiscretionaryPercentage] = useState<any>();
   // const discretionaryDiscountApprovers=
   // [{name:'Nitesh',email:"niteshtagadghar3@gmail.com"},
   //  {name:'Ravi',email:"ravi@gmail.com"},
   //  {name:'RK',email:"radhaKrishna@gmail.com"}
   // ]
 
+  const discretionaryPercentageRef = useRef(null)
 
   useEffect(() => {
     if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
@@ -94,11 +95,39 @@ function ApplyDiscount({
       console.log(scopesFromPreference, "app scopes from preference");
       discountPlans = scopesFromPreference?.[0]?.preferenceInfo?.plans ?? [];
     }
-
     console.log(discountPlans, "discount plans");
     setGetAllDiscountPlans(discountPlans);
     setFilterDiscountPlans(discountPlans);
   };
+
+
+
+
+  const discretionaryPercentageHandler = (value) => {
+    console.log(discretionaryPercentage, "discretionaryPercentagediscretionaryPercentage")
+
+
+  }
+  const onChangePercentageHandler = (event: any) => {
+    const MAX_PERCENTAGE_VALUE = 100
+    const MAX_PERCENTAGE_LENGTH = 3
+    let { value } = event.target;
+    if (Number(value) <= MAX_PERCENTAGE_VALUE) {
+      if (Number(value) == MAX_PERCENTAGE_VALUE) { setDiscretionaryPercentage(MAX_PERCENTAGE_VALUE); return }
+      var decimals = value.split('.')[1];
+
+      if (decimals === '' || Number(decimals) >= 0) {
+        if (Number(decimals) < MAX_PERCENTAGE_VALUE && decimals.length < MAX_PERCENTAGE_LENGTH) {
+          setDiscretionaryPercentage(value)
+        }
+      } else {
+        setDiscretionaryPercentage(Number(value))
+      }
+    } else {
+
+    }
+  }
+
 
   const filterDiscount = (e: any) => {
     const usingFuse = new Fuse(getAllDiscountPlans, {
@@ -272,9 +301,8 @@ function ApplyDiscount({
   };
 
   const getDiscountPlan = async (item: any) => {
-
+    console.log(tableItemData, "selected Disc")
     setIsDiscountCleared(false)
-
     let itemsInTable = false
 
     tableItemData?.map((item: any) => {
@@ -282,7 +310,6 @@ function ApplyDiscount({
         itemsInTable = true
       }
     })
-
 
     if (!itemsInTable) {
       document.getElementsByName("randomComboBoxUnique")[0].value = "";
@@ -292,6 +319,7 @@ function ApplyDiscount({
     }
 
     tableItemData?.map((items) => {
+      console.log(items, "is It true111111")
       if (items?.discountInfo?.isDiscountApplicable) {
         setIsSelectedDiscretionaryDiscount(false);
       }
@@ -354,7 +382,6 @@ function ApplyDiscount({
 
   const getApproversForDiscretionaryDiscount = async () => {
     setIsSelectedDiscretionaryDiscount(true);
-
     const getApproverList = await iamService.getApprovalAuthorityList(
       apiSchemaData?.facilityInfo?.facilityId,
       ApprovalType.DISCRETIONARY_DISCOUNT
@@ -413,8 +440,25 @@ function ApplyDiscount({
                 nameKey="planName"
                 onSelect={getDiscountPlan}
               />
-            ) : null}
 
+            ) : null}
+            {
+
+            }
+            {
+              (apiSchemaData?.status === MedexOrderStatus.OPEN ||
+                apiSchemaData?.status === MedexOrderStatus.NEW) &&
+                isSelectedDiscretionaryDiscount &&
+                apiSchemaData?.discountInfo?.discountStatus !==
+                DiscountStatus.approved &&
+                !disable ?
+                <div className=" flex justify-center items-center">
+                  <input onChange={onChangePercentageHandler} value={discretionaryPercentage} type="text" placeholder="Enter value" className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize" />
+                  <button onClick={discretionaryPercentageHandler} class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full">
+                    Button
+                  </button>
+                </div> : null
+            }
             <div className="mt-1">
               {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
                 apiSchemaData?.status === MedexOrderStatus.NEW) &&
@@ -560,13 +604,11 @@ function ApplyDiscount({
               </div>
             ) : null}
           </div>
-
-
           {console.log(
             discretionaryDiscountApprovers,
             "discretionaryDiscountApprovers"
           )}
-
+          {/* 
           {discountInfo?.planName ? (
             <div className="py-4 col-start-2 col-span-3 mr-4">
               <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
@@ -674,7 +716,7 @@ function ApplyDiscount({
                 </div>
               ) : null}
             </div>
-          ) : null}
+          ) : null} */}
 
           {apiSchemaData?.discountInfo?.documentsForDiscount ? (
             <div className="py-4 col-start-2 col-span-3 mr-4">

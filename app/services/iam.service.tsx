@@ -2,7 +2,7 @@ import axios from "axios";
 import { config } from "process";
 import configService from "../config";
 import { HTTP_METHODS } from "../constants";
-class IAM { 
+class IAM {
   iamConfig = configService.iam();
   iamMasterConfig = configService.iamMaster();
   // consultationData = configService.GetConsultationData();
@@ -45,18 +45,18 @@ class IAM {
   }
   async getFacilities() {
     return await axios({
-      method: HTTP_METHODS.GET, 
+      method: HTTP_METHODS.GET,
       url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilities}`,
     });
   }
-  async postFamilyTags(data:any){
+  async postFamilyTags(data: any) {
     return await axios({
       method: HTTP_METHODS.POST,
       url: `${this.iamConfig.url}/${this.iamConfig.path.users.family}`,
       data
     })
   }
-  async getFamilyTags(medexUID:string){
+  async getFamilyTags(medexUID: string) {
     return await axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamConfig.url}/${this.iamConfig.path.users.getFamilyMember}/${medexUID}`
@@ -72,7 +72,7 @@ class IAM {
   }
 
 
- 
+
 
   async getTaxGroups() {
     return await axios({
@@ -80,7 +80,7 @@ class IAM {
       url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.taxGroups.listTaxGroups}`,
     });
   }
-  
+
 
   getDiscountPlanInfo(planId: any) {
     return axios({
@@ -89,15 +89,15 @@ class IAM {
     });
   }
 
-  async getSkuDetailsFromSkuIdAndRateCardId(rateCardId: string,skuId:string)  {
+  async getSkuDetailsFromSkuIdAndRateCardId(rateCardId: string, skuId: string) {
     return await axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamMasterConfig.url}/ratecards/${rateCardId}/sku/${skuId}`,
     })
-     
+
   }
 
-  async getPostalLocations(text: string)  {
+  async getPostalLocations(text: string) {
     return await axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.addresses.postal_locations}`,
@@ -105,38 +105,38 @@ class IAM {
         text
       }
     })
-     
+
   }
-  async getSalutations(){
+  async getSalutations() {
     return await axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.salutations.salutation_titles}`
     })
   }
-  async getApprovalAuthorityList(facilityId: string, approvalType: string){
+  async getApprovalAuthorityList(facilityId: string, approvalType: string, discountPercentage: number) {
     return await axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.approvingAuthorities.approvingAuthorityList}`,
       params: {
-        facilityId, approvalType
+        facilityId, approvalType, discountPercentage
       }
     })
 
   }
- 
-  async getDoctorsList(facilityId:string){
+
+  async getDoctorsList(facilityId: string) {
     return await axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamConfig.url}/${this.iamConfig.path.doctors.getDoctors}/${facilityId}?role=doctor`
     })
   }
-  async getSpecialityBySpecialityId(specialityId:string){
+  async getSpecialityBySpecialityId(specialityId: string) {
     return await axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.specialities.specialities}/${specialityId}`
     })
   }
-  async getEmployerByEmployerId(employerId:string){
+  async getEmployerByEmployerId(employerId: string) {
     return await axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.employers.employers}/${employerId}`
