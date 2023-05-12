@@ -303,6 +303,20 @@ const RetailItemsList = ({
               100;
           context.refundAmount = Math.round(tempRefundAmount);
         }
+
+
+        // if(ApiData?.status===MedexOrderStatus.PENDING){
+        //   let discountAmount=ApiData?.totalAmount-ApiData?.totalAfterDiscount
+        //   let totalPaidAmount=ApiData?.payments?.length ? ApiData?.payments?.reduce((acc:any,item:any) => acc+ (item?.paymentAmount/100),0):0
+        //   let previousOrderCancelAmount=0
+        //   if(ApiData?.previousOrderRefundedAmount>0){
+        //     previousOrderCancelAmount=ApiData?.previousOrderRefundedAmount
+        //   }
+        //   let totalAmount=ApiData?.totalAmount
+        //   let calculationForRefundableAmount=-(totalAmount-discountAmount-totalPaidAmount-( previousOrderCancelAmount) - context?.netValue)
+        //   context.refundAmount=calculationForRefundableAmount
+        // }
+
         cancelledItems?.push(context);
         // setCancelledItems(cancelledItems);
         console.log(context, "contex for  cancel items 4");

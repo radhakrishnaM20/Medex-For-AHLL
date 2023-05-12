@@ -1217,7 +1217,7 @@ const BillTotal = ({
 
     console.log(`totalAmount ${totalAmount},discountAmount ${discountAmount},postBillDiscount ${postBillDiscount},sponsorshipAmount ${sponsorshipAmount},totalPaidAmount ${totalPaidAmount},cancelledItems ${cancelledItems},previousOrderCancelAmount ${previousOrderCancelAmount},cancelRequestedAmount ${cancelRequestedAmount},'all calculation values`)
     
-    let calculationForRefundableAmount=-(totalAmount-discountAmount-postBillDiscount-sponsorshipAmount-totalPaidAmount-(cancelledItems - previousOrderCancelAmount) - cancelRequestedAmount)
+    let calculationForRefundableAmount=-(totalAmount-discountAmount-postBillDiscount-sponsorshipAmount-totalPaidAmount-( previousOrderCancelAmount) - cancelRequestedAmount)
     let calculationForCorporateRefundable=-(totalAmount-sponsorshipAmount-totalPaidAmount-cancelRequestedAmount - amountDue)
     
     console.log(calculationForCorporateRefundable,'calculationForCorporateRefundable')
