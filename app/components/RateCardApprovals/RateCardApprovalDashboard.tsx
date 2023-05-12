@@ -838,10 +838,10 @@ function RateCardApprovalDashboard() {
                           {(currentPage - 1) * postPerPage + (idx + 1)}
                         </td>
                         <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{approvalLog?.additionalInfo?.rateCardName}</td>
-                        <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{moment.unix(approvalLog?.additionalInfo?.effectiveFrom).format("DD-MM-YYYY")}</td>
-                        <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{moment.unix(approvalLog?.additionalInfo?.effectiveTo).format("DD-MM-YYYY")}</td>
-                        <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{approvalLog?.additionalInfo?.isRateCardActive ? 'True' : 'False'}</td>
-                        <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{approvalLog?.additionalInfo?.action}</td>
+                        <td className="whitespace-nowrap px-2 py-4 text-sm text-gray-500">{moment.unix(approvalLog?.additionalInfo?.effectiveFrom).format("DD-MM-YYYY")}</td>
+                        <td className="whitespace-nowrap px-2 py-4 text-sm text-gray-500">{moment.unix(approvalLog?.additionalInfo?.effectiveTo).format("DD-MM-YYYY")}</td>
+                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{approvalLog?.additionalInfo?.isRateCardActive ? 'True' : 'False'}</td>
+                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{approvalLog?.additionalInfo?.action}</td>
                         {getLoggedInUserApproverInfo(approvalLog) ?
                           <td>{getLoggedInUserApproverInfo(approvalLog)?.status}</td>
                           :
