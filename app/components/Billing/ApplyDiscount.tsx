@@ -23,6 +23,7 @@ import ordersService from "../../services/orders.service";
 import discretionaryDiscountService from '../../services/discretionaryDiscount.service'
 import { Sku_Type } from "../../models/MedexSku";
 import { useAppSelector } from "../../redux/hooks";
+import { ordersSchema } from "../../schemaFiles/orders";
 
 function ApplyDiscount({
   discountInfo,
@@ -57,7 +58,7 @@ function ApplyDiscount({
   const [discountApprover, setDiscountApprover] = useState();
   const [totalDiscretionaryDiscountGivenThisMonth, setTotalDiscretionaryDiscountGivenThisMonth] = useState(0)
   const [twoPercentOfRevenueForThisMonth, setTwoPercentOfRevenueForThisMonth] = useState(100000)
-  const [discretionaryPercentage, setDiscretionaryPercentage] = useState<any>();
+  const [discretionaryPercentage, setDiscretionaryPercentage] = useState<any>(0);
   const [discountDetails,setDiscountDetails]=useState({})
   // const discretionaryDiscountApprovers=
   // [{name:'Nitesh',email:"niteshtagadghar3@gmail.com"},
@@ -114,6 +115,7 @@ function ApplyDiscount({
   const onChangePercentageHandler = (event: any) => {
     setAuthorityApproverForDiscretionary('')
     setDiscountApprover('');
+    setDiscretionaryDiscountApprovers([])
     const MAX_PERCENTAGE_VALUE = 100
     const MAX_PERCENTAGE_LENGTH = 3
     let { value } = event.target;
@@ -130,6 +132,9 @@ function ApplyDiscount({
       }
     } else {
 
+    }
+    if( apiSchemaData?.discountInfo?.discountInfo?.discountValue>=0){
+      apiSchemaData.discountInfo.discountInfo.discountValue=Number(value) || 0
     }
   }
 console.log(discountApprover,'discountApprover')
@@ -192,6 +197,7 @@ console.log(discountApprover,'discountApprover')
     setIsDiscountCleared(true)
     setIsSelectedDiscretionaryDiscount(false);
     apiSchemaData.discountInfo = {};
+    setDiscretionaryPercentage(0)
     setDiscountInfo({})
     let tempTableItemData = [...tableItemData];
     let tempMappedItemData = [...mappedItems];
@@ -350,10 +356,30 @@ console.log(discountApprover,'discountApprover')
   };
 
   const getApprovers=async()=>{
+
+    if(discretionaryPercentage <=  0){
+      setAlertMessage('Discount should be greater than zero')
+      setOpen(true)
+      return
+    }
      //getting total discretionary discount applied in this month
 
      console.log(discountDetails,'discountDetails')
-     discountDetails.discountInfo.discountValue=discretionaryPercentage
+
+     let tempDisocuntInfo=discountDetails
+
+     let discountObj={
+      discountType:DiscountType?.PERCENTAGE,
+      discountValue:discretionaryPercentage
+     }
+
+     tempDisocuntInfo.discountInfo=discountObj
+
+    //  tempDisocuntInfo.discountInfo.discountType=DiscountType?.PERCENTAGE
+    //  tempDisocuntInfo.discountInfo.discountValue=discretionaryPercentage
+
+     setDiscountDetails(tempDisocuntInfo)
+
      const discountGivenThisMonth = await discretionaryDiscountService.getDiscountGivenForThisMonth()
      const totalDiscount = discountGivenThisMonth?.data?.getDiscretionaryDiscountRecordOfThisMonth?.[0]?.discount
      console.log(totalDiscount, twoPercentOfRevenueForThisMonth, 'compare discount')
@@ -375,7 +401,7 @@ console.log(discountApprover,'discountApprover')
        getApproverList?.data?.list?.hierarchyList;
 
      if (!tempApproverListWithCount?.length) {
-       setAlertMessage('No approver for selected discount, please select another discount')
+       setAlertMessage('No approver for added discount, please add another discount')
        setOpen(true)
        // clearDiscount()
        return
@@ -466,9 +492,17 @@ console.log(discountApprover,'discountApprover')
                 !disable ?
                 <div className=" flex justify-center items-center">
                   <input onChange={onChangePercentageHandler} value={discretionaryPercentage} type="text" placeholder="Enter value" className="w-full mr-4 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize" />
+                  <div
+              className="relative before:z-10 before:absolute before:left-4/5 before:-top-3 before:w-max before:max-w-xs before:-translate-x-4/5 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/4 after:-top-3 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+              data-tip="Approvers"
+            >
                   <button onClick={getApprovers} className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md">
-                    Button
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" className="w-6 h-5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.766z" />
+                    </svg>
+
                   </button>
+              </div>
                 </div> : null
             }
             <div className="mt-1">
