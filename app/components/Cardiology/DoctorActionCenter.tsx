@@ -558,7 +558,7 @@ function DoctorActionCenter({
         <div className="flex justify-between">
           <div className="flex mb-4 ">
             <div className=" flex px-4">
-              {radiologyData?.status == "Completed" ? null : (
+              {/* {radiologyData?.status == "Completed" ? null : ( */}
                 <div>
                   <button
                     disabled={radiologyData?.status === "cancelled"}
@@ -578,7 +578,7 @@ function DoctorActionCenter({
                     </button>
                   ) : null}
                 </div>
-              )}
+              {/* )} */}
 
               {radiologyData?.status == "Completed" ? (
                 <div>
