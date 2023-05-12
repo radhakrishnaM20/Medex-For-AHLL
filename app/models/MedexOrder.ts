@@ -67,7 +67,7 @@ export class ApprovalType {
   static DISCOUNT_APPROVAL = 'discount_approval';
   static DEPOSIT_APPROVAL = 'deposit_approval';
   static CUSTOM_APPROVAL = 'custom_approval';
-  static DISCRETIONARY_DISCOUNT = 'discretionary_10_approval';
+  static DISCRETIONARY_DISCOUNT = 'discretionary_approval';
   static VALUE_TRANSFER = 'value_transfer';
   static POSTBILL_DISCOUNT = 'postBill_approval';
   static RATECARD_APPROVAL = 'ratecard_approval';

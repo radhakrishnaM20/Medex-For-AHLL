@@ -1,6 +1,6 @@
 //@ts-noCheck
 import React from "react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   ApprovalType,
   DiscountApplyingAs,
@@ -23,6 +23,7 @@ import ordersService from "../../services/orders.service";
 import discretionaryDiscountService from '../../services/discretionaryDiscount.service'
 import { Sku_Type } from "../../models/MedexSku";
 import { useAppSelector } from "../../redux/hooks";
+import { ordersSchema } from "../../schemaFiles/orders";
 
 function ApplyDiscount({
   discountInfo,
@@ -57,18 +58,20 @@ function ApplyDiscount({
   const [discountApprover, setDiscountApprover] = useState();
   const [totalDiscretionaryDiscountGivenThisMonth, setTotalDiscretionaryDiscountGivenThisMonth] = useState(0)
   const [twoPercentOfRevenueForThisMonth, setTwoPercentOfRevenueForThisMonth] = useState(100000)
-
+  const [discretionaryPercentage, setDiscretionaryPercentage] = useState<any>(0);
+  const [discountDetails,setDiscountDetails]=useState({})
   // const discretionaryDiscountApprovers=
   // [{name:'Nitesh',email:"niteshtagadghar3@gmail.com"},
   //  {name:'Ravi',email:"ravi@gmail.com"},
   //  {name:'RK',email:"radhaKrishna@gmail.com"}
   // ]
 
+  const discretionaryPercentageRef = useRef(null)
 
   useEffect(() => {
     if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
       setIsSelectedDiscretionaryDiscount(true)
-      getApproversForDiscretionaryDiscount()
+      // getApproversForDiscretionaryDiscount()
     }
   }, [apiSchemaData])
 
@@ -77,6 +80,8 @@ function ApplyDiscount({
     setDiscountApprover(item);
     console.log(item.email, 'selected discretionary discount approver')
   }
+
+
 
   function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");
@@ -94,11 +99,46 @@ function ApplyDiscount({
       console.log(scopesFromPreference, "app scopes from preference");
       discountPlans = scopesFromPreference?.[0]?.preferenceInfo?.plans ?? [];
     }
-
     console.log(discountPlans, "discount plans");
     setGetAllDiscountPlans(discountPlans);
     setFilterDiscountPlans(discountPlans);
   };
+
+
+
+
+  const discretionaryPercentageHandler = (value) => {
+    console.log(discretionaryPercentage, "discretionaryPercentagediscretionaryPercentage")
+
+
+  }
+  const onChangePercentageHandler = (event: any) => {
+    setAuthorityApproverForDiscretionary('')
+    setDiscountApprover('');
+    setDiscretionaryDiscountApprovers([])
+    const MAX_PERCENTAGE_VALUE = 100
+    const MAX_PERCENTAGE_LENGTH = 3
+    let { value } = event.target;
+    if (Number(value) <= MAX_PERCENTAGE_VALUE) {
+      if (Number(value) == MAX_PERCENTAGE_VALUE) { setDiscretionaryPercentage(MAX_PERCENTAGE_VALUE); return }
+      var decimals = value.split('.')[1];
+
+      if (decimals === '' || Number(decimals) >= 0) {
+        if (Number(decimals) < MAX_PERCENTAGE_VALUE && decimals.length < MAX_PERCENTAGE_LENGTH) {
+          setDiscretionaryPercentage(value)
+        }
+      } else {
+        setDiscretionaryPercentage(Number(value))
+      }
+    } else {
+
+    }
+    if( apiSchemaData?.discountInfo?.discountInfo?.discountValue>=0){
+      apiSchemaData.discountInfo.discountInfo.discountValue=Number(value) || 0
+    }
+  }
+console.log(discountApprover,'discountApprover')
+
 
   const filterDiscount = (e: any) => {
     const usingFuse = new Fuse(getAllDiscountPlans, {
@@ -157,6 +197,7 @@ function ApplyDiscount({
     setIsDiscountCleared(true)
     setIsSelectedDiscretionaryDiscount(false);
     apiSchemaData.discountInfo = {};
+    setDiscretionaryPercentage(0)
     setDiscountInfo({})
     let tempTableItemData = [...tableItemData];
     let tempMappedItemData = [...mappedItems];
@@ -272,9 +313,8 @@ function ApplyDiscount({
   };
 
   const getDiscountPlan = async (item: any) => {
-
+    console.log(tableItemData, "selected Disc")
     setIsDiscountCleared(false)
-
     let itemsInTable = false
 
     tableItemData?.map((item: any) => {
@@ -282,7 +322,6 @@ function ApplyDiscount({
         itemsInTable = true
       }
     })
-
 
     if (!itemsInTable) {
       document.getElementsByName("randomComboBoxUnique")[0].value = "";
@@ -292,6 +331,7 @@ function ApplyDiscount({
     }
 
     tableItemData?.map((items) => {
+      console.log(items, "is It true111111")
       if (items?.discountInfo?.isDiscountApplicable) {
         setIsSelectedDiscretionaryDiscount(false);
       }
@@ -307,54 +347,82 @@ function ApplyDiscount({
       getPlan?.data?.discountPlan?.planCategory ==
       DiscountApplyingAs.DiscretionaryDiscount
     ) {
-
-
-      //getting total discretionary discount applied in this month
-      const discountGivenThisMonth = await discretionaryDiscountService.getDiscountGivenForThisMonth()
-      const totalDiscount = discountGivenThisMonth?.data?.getDiscretionaryDiscountRecordOfThisMonth?.[0]?.discount
-      console.log(totalDiscount, twoPercentOfRevenueForThisMonth, 'compare discount')
-      setTotalDiscretionaryDiscountGivenThisMonth(totalDiscount)
-
-      // if(twoPercentOfRevenueForThisMonth<=totalDiscount){
-      //   setAlertMessage('Limit exceeded for discretionary discount')
-      //   setOpen(true)
-      //   return
-      // }
-
-      const getApproverList = await iamService.getApprovalAuthorityList(
-        apiSchemaData?.facilityInfo?.facilityId,
-        ApprovalType.DISCRETIONARY_DISCOUNT
-      );
-      console.log(getApproverList, 'getApproverList')
-      let tempApproverListWithCount =
-        getApproverList?.data?.list?.hierarchyList;
-
-      if (!tempApproverListWithCount?.length) {
-        setAlertMessage('No approver for selected discount, please select another discount')
-        setOpen(true)
-        // clearDiscount()
-        return
-      }
-
-      console.log(tempApproverListWithCount?.[0], "tempApproverListWithCount");
-
-      for (let i = 0; i < tempApproverListWithCount?.length; i++) {
-        const getCount = await ordersService.isApproverAllowedToApprove(tempApproverListWithCount[i]?.email, tempApproverListWithCount[i]?.count)
-        tempApproverListWithCount[i].countsUsed = getCount?.data?.result?.countUsed
-        tempApproverListWithCount[i].countsRemaining = getCount?.data?.result?.countRemaining
-        tempApproverListWithCount[i].isCapableToApprove = getCount?.data?.result?.isCapableToApprove
-        console.log(getCount, 'count for approver')
-      }
-
-      setDiscretionaryDiscountApprovers(tempApproverListWithCount);
-
+      setIsSelectedDiscretionaryDiscount(true)
+      setDiscountDetails(getPlan?.data?.discountPlan)
+      
+      return
     }
     applyDiscount(getPlan?.data?.discountPlan);
   };
 
+  const getApprovers=async()=>{
+
+    if(discretionaryPercentage <=  0){
+      setAlertMessage('Discount should be greater than zero')
+      setOpen(true)
+      return
+    }
+     //getting total discretionary discount applied in this month
+
+     console.log(discountDetails,'discountDetails')
+
+     let tempDisocuntInfo=discountDetails
+
+     let discountObj={
+      discountType:DiscountType?.PERCENTAGE,
+      discountValue:discretionaryPercentage
+     }
+
+     tempDisocuntInfo.discountInfo=discountObj
+
+    //  tempDisocuntInfo.discountInfo.discountType=DiscountType?.PERCENTAGE
+    //  tempDisocuntInfo.discountInfo.discountValue=discretionaryPercentage
+
+     setDiscountDetails(tempDisocuntInfo)
+
+     const discountGivenThisMonth = await discretionaryDiscountService.getDiscountGivenForThisMonth()
+     const totalDiscount = discountGivenThisMonth?.data?.getDiscretionaryDiscountRecordOfThisMonth?.[0]?.discount
+     console.log(totalDiscount, twoPercentOfRevenueForThisMonth, 'compare discount')
+     setTotalDiscretionaryDiscountGivenThisMonth(totalDiscount)
+
+     // if(twoPercentOfRevenueForThisMonth<=totalDiscount){
+     //   setAlertMessage('Limit exceeded for discretionary discount')
+     //   setOpen(true)
+     //   return
+     // }
+
+     const getApproverList = await iamService.getApprovalAuthorityList(
+       apiSchemaData?.facilityInfo?.facilityId,
+       ApprovalType.DISCRETIONARY_DISCOUNT,
+       discretionaryPercentage
+     );
+     console.log(getApproverList, 'getApproverList')
+     let tempApproverListWithCount =
+       getApproverList?.data?.list?.hierarchyList;
+
+     if (!tempApproverListWithCount?.length) {
+       setAlertMessage('No approver for added discount, please add another discount')
+       setOpen(true)
+       // clearDiscount()
+       return
+     }
+
+     console.log(tempApproverListWithCount?.[0], "tempApproverListWithCount");
+
+     for (let i = 0; i < tempApproverListWithCount?.length; i++) {
+       const getCount = await ordersService.isApproverAllowedToApprove(tempApproverListWithCount[i]?.email, tempApproverListWithCount[i]?.count)
+       tempApproverListWithCount[i].countsUsed = getCount?.data?.result?.countUsed
+       tempApproverListWithCount[i].countsRemaining = getCount?.data?.result?.countRemaining
+       tempApproverListWithCount[i].isCapableToApprove = getCount?.data?.result?.isCapableToApprove
+       console.log(getCount, 'count for approver')
+     }
+
+     setDiscretionaryDiscountApprovers(tempApproverListWithCount);
+     applyDiscount(discountDetails)
+  }
+
   const getApproversForDiscretionaryDiscount = async () => {
     setIsSelectedDiscretionaryDiscount(true);
-
     const getApproverList = await iamService.getApprovalAuthorityList(
       apiSchemaData?.facilityInfo?.facilityId,
       ApprovalType.DISCRETIONARY_DISCOUNT
@@ -395,7 +463,7 @@ function ApplyDiscount({
           DiscountStatus.approved ? (
           <div className="col-span-1 flex justify-between">
             <h3 className="text-lg leading-6 font-medium text-gray-900">
-              Add discount
+              Add Discount
             </h3>
           </div>
         ) : null}
@@ -413,14 +481,36 @@ function ApplyDiscount({
                 nameKey="planName"
                 onSelect={getDiscountPlan}
               />
-            ) : null}
 
+            ) : null}
+            {
+              (apiSchemaData?.status === MedexOrderStatus.OPEN ||
+                apiSchemaData?.status === MedexOrderStatus.NEW) &&
+                isSelectedDiscretionaryDiscount &&
+                apiSchemaData?.discountInfo?.discountStatus !==
+                DiscountStatus.approved &&
+                !disable ?
+                <div className=" flex justify-center items-center">
+                  <input onChange={onChangePercentageHandler} value={discretionaryPercentage} type="text" placeholder="Enter value" className="w-full mr-4 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize" />
+                  <div
+              className="relative before:z-10 before:absolute before:left-4/5 before:-top-3 before:w-max before:max-w-xs before:-translate-x-4/5 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/4 after:-top-3 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+              data-tip="Approvers"
+            >
+                  <button onClick={getApprovers} className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" className="w-6 h-5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.766z" />
+                    </svg>
+
+                  </button>
+              </div>
+                </div> : null
+            }
             <div className="mt-1">
               {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
                 apiSchemaData?.status === MedexOrderStatus.NEW) &&
                 isSelectedDiscretionaryDiscount &&
                 apiSchemaData?.discountInfo?.discountStatus !==
-                DiscountStatus.approved &&
+                DiscountStatus.approved && discretionaryDiscountApprovers?.length &&
                 !disable ? (
                 <div className="w-auto relative rounded-md h-10  border col-span-6 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                   <Combobox
@@ -560,13 +650,11 @@ function ApplyDiscount({
               </div>
             ) : null}
           </div>
-
-
           {console.log(
             discretionaryDiscountApprovers,
             "discretionaryDiscountApprovers"
           )}
-
+          
           {discountInfo?.planName ? (
             <div className="py-4 col-start-2 col-span-3 mr-4">
               <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
