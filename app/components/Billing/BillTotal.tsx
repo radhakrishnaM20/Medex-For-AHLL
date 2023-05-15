@@ -1195,6 +1195,7 @@ const BillTotal = ({
     }
 
     setTotalDueAmount(tempDueAmount)
+    apiSchemaData.dueAmount=tempDueAmount
     console.log(tempDueAmount,'tempDueAmount')
   }
 
