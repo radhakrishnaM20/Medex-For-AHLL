@@ -434,7 +434,7 @@ const BillAddItem = ({
           });
         });
 
-        console.log(newSkuSchema, 'schema after group and subgroup')
+        // console.log(newSkuSchema, 'schema after group and subgroup')
         const usingFuse = new Fuse(newSkuSchema, {
           keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
           includeScore: true,
@@ -544,7 +544,7 @@ const BillAddItem = ({
         return
       }
       // const getSkuData=await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId,items?.sku?.skuId,)
-      console.log(skuSchema, getSkuData, "sku data from new service")
+      // console.log(skuSchema, getSkuData, "sku data from new service")
       onItemSelected(skuSchema);
     } else {
       onItemSelected(items)

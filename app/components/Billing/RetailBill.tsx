@@ -491,7 +491,7 @@ const RetailBill = () => {
         const skuFromRateCards = await ratecardService.allRateCardSkus(
           collectRateCardId
         );
-        console.log(skuFromRateCards, "app scopes from preference567 skuFromRateCards");
+        // console.log(skuFromRateCards, "app scopes from preference567 skuFromRateCards");
         const newSkuSchema: any = [];
         skuFromRateCards?.data?.rateCards?.map((item: any) => {
           item?.skus?.map((sku: any) => {
@@ -1481,8 +1481,8 @@ const RetailBill = () => {
 
     }
     else {
-      console.log('coming in order create for checkout')
-      console.log(partialAmount, paymentOrderCreate, 'payment for checkout details')
+      // console.log('coming in order create for checkout')
+      // console.log(partialAmount, paymentOrderCreate, 'payment for checkout details')
       apiSchemaData.lineItems = tableItemData;
 
       let checkoutAmount = Math.round(apiSchemaData?.customerToPay * 100)
@@ -2111,7 +2111,7 @@ const RetailBill = () => {
 
       if (!apiSchemaData?.discountInfo?.planId) {
       }
-      console.log(items?.targetFacilityInfo?.facilityId,items?.targetFacilityInfo,'items?.targetFacilityInfo')
+      // console.log(items?.targetFacilityInfo?.facilityId,items?.targetFacilityInfo,'items?.targetFacilityInfo')
       const targetFacilityInfo =  items?.targetFacilityInfo?.facilityId ? items?.targetFacilityInfo: {
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
@@ -2498,7 +2498,7 @@ const RetailBill = () => {
   const getApprovalAuthorityForDiscount = async (orderId: any) => {
     if (apiSchemaData?.discountInfo?.planCategory == DiscountApplyingAs.DiscretionaryDiscount) {
       const tempAuthorityApprover = { email: authorityApproverForDiscretionary }
-      await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.DISCRETIONARY_DISCOUNT)
+      await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.DISCRETIONARY_DISCOUNT,apiSchemaData?.discountInfo?.discountInfo?.discountValue)
         .then((res) => {
           res.data.list.hierarchyList[0].status = ApprovalStatus.PENDING
           createApprovalLog(orderId, res?.data?.list, authorityApproverForDiscretionary)
@@ -2601,7 +2601,7 @@ const RetailBill = () => {
   }
 
   console.log(apiSchemaData, "api data in retial")
-  console.log(tableItemData[0]?.targetFacilityInfo,loggedInUser?.facilities?.[0],'comparet target faciltiy id')
+  // console.log(loggedInUser?.facilities?.[0],'comparet target faciltiy id')
 
 
   return (
