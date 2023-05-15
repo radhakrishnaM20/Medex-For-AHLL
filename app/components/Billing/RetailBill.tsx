@@ -1705,7 +1705,7 @@ const RetailBill = () => {
     // if (router?.query?.leadId) {
     //   (async () => {
     //     // const getLead = await leadsService.getlead(router?.query?.leadId);
-        
+
     //   })();
     // }
 
@@ -2754,6 +2754,7 @@ const RetailBill = () => {
               DiscountStatus.approved ? (
               <BillAddItem
                 searchItemFrom={SearchItemFrom.RATE_CARD}
+                apiSchemaData={apiSchemaData?.customerInfo}
                 rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
                 onItemSelected={onItemSelected}
                 orderType={apiSchemaData?.orderType}

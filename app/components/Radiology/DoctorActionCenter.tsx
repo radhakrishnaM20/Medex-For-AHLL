@@ -13,12 +13,17 @@ import router from "next/router";
 import { toast } from "react-toastify";
 import * as Handlebars from "handlebars";
 
+
+
 import {
   MedexDiagnosisStatus,
   medexDiagnosisStatusDisplayName,
 } from "../../models/MedexOrder";
 import { dobInEpochToAge } from "../../utilities/commons";
 import { dateNew } from "../Billing/ReUsableFunctions";
+import RemarksModel from "./RemarksModel";
+// import RemarksModel from "./revertRemarksModel";
+
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
@@ -37,11 +42,14 @@ function DoctorActionCenter({
 }: any) {
   console.log(radiologyData, "datin test info");
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
+  const [openCommentBox, setOpenCommentBox] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
+  const [open, setOpen] = useState(false);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
   console.log(loggedInUser, "loggedInUser")
-
+console.log(rejectReason,"rejected reasonnn")
   let getScopes: any = [];
 
   getScopes = useAppSelector(
@@ -354,7 +362,10 @@ function DoctorActionCenter({
     location.reload();
   };
 
+
+
   const revertSignOffUpdate = async () => {
+  
     console.log("hello");
     let body: any = {};
 
@@ -362,15 +373,19 @@ function DoctorActionCenter({
       diagnosisId: radiologyData?.diagnosisId,
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       status: "in_progress",
+      templateInfo: radiologyData?.templateInfo,
+      conductedInfo: radiologyData?.conductedInfo
+      // revertReason: rejectReason
     };
 
-    console.log(body, "bodyyy");
+    console.log(body, "bodyy while reverting");
     const updateStatus = await radiologyService.updateDiagnosisItems(body);
     console.log(updateStatus, `postDatapostData`);
 
     console.log(body, "body of api");
-
+    setOpenCommentBox(false);
     location.reload();
+   
   };
 
   const routeToReports = (diagnosisId: any) => {
@@ -400,14 +415,16 @@ function DoctorActionCenter({
   };
 
   return (
+    <>
     <div>
       <div>
         <div className="flex justify-between">
           <div className="flex mb-4 ">
             <div className=" flex px-4">
-              {radiologyData?.status == "Completed" ?
+
+              {/* {radiologyData?.status == "Completed" ?
                 null
-                :
+                : */}
 
                 <div>
                   <button
@@ -429,7 +446,7 @@ function DoctorActionCenter({
                   }
                 </div>
 
-              }
+              {/*  } */}
 
 
 
@@ -438,7 +455,8 @@ function DoctorActionCenter({
               {radiologyData?.status == "Completed" ?
                 <button
                   className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-                  onClick={() => revertSignOffUpdate()}
+                  // onClick={() => revertSignOffUpdate()}
+                  onClick={()=> setOpenCommentBox(true)} 
                   disabled={radiologyData?.status === "cancelled"}
                 >
                   Revert Sign Off
@@ -493,6 +511,16 @@ function DoctorActionCenter({
         </div>
       </div>
     </div>
+    <div>
+    <RemarksModel
+      open={openCommentBox}
+      setOpen={setOpenCommentBox}
+      setRejectReason={setRejectReason}
+      revertSignOffUpdate={revertSignOffUpdate}
+      // rejectDiscount={rejectDiscount}
+    />
+  </div>
+ </>
   );
 }
 
