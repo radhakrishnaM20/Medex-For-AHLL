@@ -1195,6 +1195,9 @@ const BillTotal = ({
     }
 
     setTotalDueAmount(tempDueAmount)
+    if(apiSchemaData?.status===MedexOrderStatus.NEW || apiSchemaData?.status===MedexOrderStatus.OPEN){
+      apiSchemaData.dueAmount=tempDueAmount
+    }
     console.log(tempDueAmount,'tempDueAmount')
   }
 
