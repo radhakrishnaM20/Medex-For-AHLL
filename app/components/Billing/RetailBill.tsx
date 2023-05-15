@@ -240,6 +240,7 @@ const RetailBill = () => {
         apiSchemaData.discountInfo = medexOrder?.discountInfo;
         apiSchemaData.postBillDiscount = medexOrder?.postBillDiscount
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
+        apiSchemaFormat.dueAmount=medexOrder?.dueAmount;
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
         apiSchemaFormat.customerToPay = medexOrder?.customerToPay;
         apiSchemaFormat.amountPaid = amountPaid;
@@ -452,6 +453,7 @@ const RetailBill = () => {
         apiSchemaFormat.customerToPay = 0;
         apiSchemaFormat.amountPaid = 0;
         apiSchemaFormat.totalAfterDiscount = 0;
+        apiSchemaFormat.dueAmount=medexOrder?.dueAmount;
         apiSchemaFormat.totalPaidAmount = 0;
         apiSchemaFormat.openInfo.openedAt = "";
         apiSchemaFormat.openInfo.openedBy = "";
@@ -693,6 +695,7 @@ const RetailBill = () => {
         apiSchemaFormat.amountPaid = 0;
         apiSchemaFormat.totalAfterDiscount = 0;
         apiSchemaFormat.totalPaidAmount = 0;
+        apiSchemaFormat.dueAmount=0;
 
         apiSchemaFormat.openInfo.openedAt = "";
         apiSchemaFormat.openInfo.openedBy = "";
