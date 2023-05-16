@@ -16,7 +16,6 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
   );
   const router = useRouter();
   const { orderId, authToken, paymentIdDup }: any = useRouter().query;
-
   const compareWithPaymentId = paymentId || paymentIdDup;
 
   console.log(compareWithPaymentId, "compareWithPaymentId");
@@ -194,8 +193,8 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
     }
   };
 
-  if (patientDepositData?.payments) {
-    localTotalPaidAmount = cashPdfData?.payments?.reduce(
+  if (patientDepositData?.paymentInfo) {
+    localTotalPaidAmount = patientDepositData?.paymentInfo?.reduce(
       (accumulator: any, item: any) => {
         return Number(accumulator) + Number(item?.paymentAmount / 100);
       },
@@ -229,7 +228,7 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
             </div>          
           <div className=" text-center ml-8">
             <div className="font-black lg:text-xl print:text-[0.875rem] pt-8 underline underline-offset-8 decoration-4  font-serif">
-             Invoice 
+             Deposit Receipt 
             </div>
           </div>
         </div>
@@ -343,11 +342,16 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
             <div className="">
             <div className="flex">
               <div className="lg:text-xs print:text-[.65rem] text-left font-serif text-gray-800 font-serif">
-                Deposit Amount : 
-              </div> 
-              <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                Rs. {isFloat(patientDepositData?.paymentInfo?.[0]?.paymentAmount) ? ((patientDepositData?.paymentInfo?.[0]?.paymentAmount)/100).toFixed(2) : (patientDepositData?.paymentInfo?.[0]?.paymentAmount)/100 + ".00" || "0.00"}
+               {patientDepositData?.transactionType == "debit" ? "Debit Amount :" : "Deposit Amount :"}  
               </div>
+              {patientDepositData?.transactionType == "debit" ?
+              <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
+              Rs. {isFloat(patientDepositData?.transactionAmount/100) ? (patientDepositData?.transactionAmount/100).toFixed(2) : patientDepositData?.transactionAmount/100 + ".00" || "0.00"}
+              </div> :
+              <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
+              Rs. {isFloat(localTotalPaidAmount) ? (localTotalPaidAmount).toFixed(2) : localTotalPaidAmount + ".00" || "0.00"}
+            </div>
+              } 
               </div>
               <div className="flex">
               <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
@@ -362,7 +366,7 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
                 Payment Mode :
               </div>
               <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
-              {patientDepositData?.paymentInfo?.[0]?.paymentMethod ? patientDepositData?.paymentInfo?.[0]?.paymentMethod : "--"}
+              {patientDepositData?.paymentInfo?.map((paymentmethod : any) => paymentmethod?.paymentMethod + " ")}
               </div>
               </div>
               <div className="flex">
@@ -372,14 +376,30 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
               <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                 {isFloat(patientDepositData?.patientDepsoitBalanceBefore + patientDepositData?.transactionAmount)
                   ? "Rs." + ((patientDepositData?.patientDepsoitBalanceBefore + patientDepositData?.transactionAmount)/100).toFixed(2)
-                  : ((patientDepositData?.patientDepsoitBalanceBefore + patientDepositData?.transactionAmount)/100) + ".00" || "0.00"}
+                  : "Rs. " + ((patientDepositData?.patientDepsoitBalanceBefore + patientDepositData?.transactionAmount)/100) + ".00" || "0.00"}
               </div>
               </div>
                         
               
             </div>
             
-            
+            <div className="flex">
+                  <div className="">
+                    <div className="lg:text-xs  print:text-[.65rem] text-right font-serif  text-gray-800 font-serif">
+                      Towards
+                    </div>
+                  </div>
+                  <div className="">
+                    <div className="lg:text-xs  print:text-[.65rem] font-serif  text-gray-800 font-serif">
+                      :
+                    </div>
+                  </div>
+                  <div className="">
+                    <div className="lg:text-xs  print:text-[.65rem] font-serif text-gray-600 ml-2">
+                      Deposit
+                    </div>
+                  </div>
+                </div>
           </div>
           
           <div className="flex justify-between">
@@ -388,7 +408,7 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
                 Received with thanks:
               </span>
               <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
-                {inWords(Math.round((patientDepositData?.paymentInfo?.[0]?.paymentAmount)/100))}
+                {inWords(Math.round((localTotalPaidAmount > 0 ? localTotalPaidAmount : patientDepositData?.transactionAmount/100)))}
               </span>
             </div>
             <div className="">
@@ -397,8 +417,8 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
               </span>
               <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
                 (
-                {cashPdfData?.metaInfo?.user_metadata?.fullName
-                  ? cashPdfData?.metaInfo?.user_metadata?.fullName
+                {patientDepositData?.metaInfo?.user_metadata?.fullName
+                  ? patientDepositData?.metaInfo?.user_metadata?.fullName
                   : "--"}
                 )
               </span>

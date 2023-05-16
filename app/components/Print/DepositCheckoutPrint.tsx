@@ -251,7 +251,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                     </div>
                     <div className=" text-center ml-6">
                       <div className="font-black lg:text-xl print:text-sm lg:pt-8 font-serif">
-                        Invoice
+                        Deposit Receipt
                       </div>
                     </div>
                   </div>
@@ -503,7 +503,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                       </div>
                       <div className="">
                         <div className="lg:text-xs print:text-[.65rem] font-serif text-gray-600 ml-4">
-                          Settlement
+                          Deposit
                         </div>
                       </div>
                     </div>
