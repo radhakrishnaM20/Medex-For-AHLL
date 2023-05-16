@@ -192,7 +192,7 @@ function DoctorActionCenter({
       </body>
       </html>
       `
-
+      console.log("radddddd", radiologyData)
       console.log("apireportsdata", apiBody, radiologyData)
       let data: any = {
         patientName: radiologyData?.customerInfo?.fullName,
@@ -501,6 +501,7 @@ function DoctorActionCenter({
         verifiedAt: moment().unix(),
       },
       templateInfo: radiologyData?.templateInfo,
+      conductedInfo: radiologyData?.conductedInfo
     };
 
     console.log(body, "bodyyy");
