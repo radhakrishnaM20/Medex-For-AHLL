@@ -1106,7 +1106,7 @@ const CorporateBill = () => {
                   fulfillmentData={fulfillmentData}
                   orderData={orderData}
                   orderId={router?.query?.orderId}
-
+                  showUpdate = {true}
                 />
               )}
             </div>

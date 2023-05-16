@@ -2881,6 +2881,7 @@ const RetailBill = () => {
               fulfillmentData={fulfillmentData}
               orderData={orderData}
               orderId={objOrderId}
+              showUpdate = {true}
             />
           )}
         </div>

@@ -44,6 +44,7 @@ import RetailValueTransferModal from "./RetialVallueTransferModal";
 import RetailValueTransferBillInfo from "./RetailValueTransferBillInfo";
 import { Sku_Type } from "../../models/MedexSku";
 import { Status } from "../../constants/orders.constants";
+import phleboservice from "../../services/phlebo.service";
 class CheckoutType {
   static CHECKOUT = "Checkout";
   static PARTIAL_CHECKOUT = "Partial Checkout";
@@ -1326,12 +1327,9 @@ const BillActionCenter = ({
       "before data in retail",
       ApiData,
       invoiceApiData,
-
     );
 
-  
-
-    const objOrderPackages = ApiData?.lineItems?.filter((objItem)=>objItem?.itemType===Sku_Type?.PACKAGE);
+    const objOrderPackages = ApiData?.lineItems?.filter((objItem) => objItem?.itemType===Sku_Type?.PACKAGE);
 
     objOrderPackages?.map((packages : any)=>{
       packages?.inclusions?.map((ins,idx)=>{
@@ -1339,6 +1337,7 @@ const BillActionCenter = ({
         packages?.inclusions?.splice(idx,objitemStatus?.length,...objitemStatus);
       })
     })
+    console.log("fulfillmentdatawhilecancelling", fulfillmentData)
 
     objOrderPackages?.map((packages: any) => {
       let createdCount = 0;
@@ -1364,8 +1363,13 @@ const BillActionCenter = ({
       packages.fulfilledCount = fulfilledCount;
       packages.cancelledCount = cancelledCount;
     })
-   
 
+    let phlebodata: any[]; 
+    let filter: any = {};
+    filter["orderDisplayId"] = ApiData?.orderDisplayId;
+
+    await phleboservice.labSampleCollection(filter).then((res) => 
+    {console.log(res,ApiData?.orderDisplayId, "phleboservicewhilecancelling")})
 
     var data: any = {
       customerName: ApiData?.customerInfo?.fullName,
