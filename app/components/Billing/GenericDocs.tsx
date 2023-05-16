@@ -32,7 +32,8 @@ const GenericDocs = ({ medexUserId }: any) => {
 
 
     //Filtering Empty , Null , undefined and array of array Orders 
-    let orderDocuments: any = Orderslist?.filter((docs: any) => docs?.genericDocumentsUpload && docs.genericDocumentsUpload.length > 0).flatMap((doc: any) => doc.genericDocumentsUpload.map((d: any) => { return { id: doc?.orderDisplayId, ...d } })).filter((obj: any) => obj.url)
+    let orderDocuments: any = Orderslist?.filter((docs: any) => docs?.genericDocumentsUpload && docs.genericDocumentsUpload.length > 0).flatMap((doc: any) => doc.genericDocumentsUpload.map((d: any) => { return { orderDisplayId: doc?.orderDisplayId, orderType: doc?.orderType, ...d } })).filter((obj: any) => obj.url)
+
 
 
     return (
@@ -61,6 +62,12 @@ const GenericDocs = ({ medexUserId }: any) => {
                                         scope="col"
                                         className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
                                     >
+                                        Order Type
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                    >
                                         Actions
                                     </th>
                                 </tr>
@@ -73,7 +80,10 @@ const GenericDocs = ({ medexUserId }: any) => {
                                                 {idx + 1}
                                             </td>
                                             <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
-                                                {orderDoc?.id}
+                                                {orderDoc?.orderDisplayId}
+                                            </td>
+                                            <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
+                                                {orderDoc?.orderType}
                                             </td>
                                             <td className="text-left px-6 py-4 text-sm font-medium text-cyan-500">
                                                 <div className="space-x-3 space-y-3 ">
