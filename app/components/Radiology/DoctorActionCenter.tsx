@@ -41,6 +41,7 @@ function DoctorActionCenter({
   uploadedImage,
 }: any) {
   console.log(radiologyData, "datin test info");
+  const [revertDetails,setRevertDetails]= useState([]);
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const [openCommentBox, setOpenCommentBox] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
@@ -109,7 +110,8 @@ console.log(rejectReason,"rejected reasonnn")
     apiBody.conductedInfo.conductedByName = radiologyData?.conductedInfo?.conductedByName;
     apiBody.conductedInfo.conductedById = radiologyData?.conductedInfo?.conductedById;
     apiBody.conductedInfo.conductedAt = radiologyData?.conductedInfo?.conductedAt ? radiologyData?.conductedInfo?.conductedAt : moment().unix();
-
+    apiBody.revertLog = radiologyData?.revertLog 
+   
 
     const postData = await radiologyService
       .updateDiagnosisItems(apiBody)
@@ -351,6 +353,7 @@ console.log(rejectReason,"rejected reasonnn")
         verifiedAt: moment().unix()
       },
       templateInfo: radiologyData?.templateInfo,
+      revertLog: radiologyData?.revertLog
     };
 
     console.log(body, "bodyyy");
@@ -365,8 +368,19 @@ console.log(rejectReason,"rejected reasonnn")
 
 
   const revertSignOffUpdate = async () => {
-  
-    console.log("hello");
+    console.log(radiologyData ,`1234567`)
+  let revertInfo = radiologyData?.revertLog ? radiologyData?.revertLog : [];
+  console.log("hello",revertInfo);
+
+  const revertLogSchema = {
+    revertedBy: loggedInUser?.resourceId,
+  revertedAt: moment().unix(),
+  revertRemarks: rejectReason,
+  conductedInfo: radiologyData?.conductedInfo,
+  templateInfo: radiologyData?.templateInfo
+  }
+  revertInfo?.push(revertLogSchema);
+
     let body: any = {};
 
     body = {
@@ -374,8 +388,8 @@ console.log(rejectReason,"rejected reasonnn")
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       status: "in_progress",
       templateInfo: radiologyData?.templateInfo,
-      conductedInfo: radiologyData?.conductedInfo
-      // revertReason: rejectReason
+      conductedInfo: radiologyData?.conductedInfo,
+      revertLog: revertInfo
     };
 
     console.log(body, "bodyy while reverting");

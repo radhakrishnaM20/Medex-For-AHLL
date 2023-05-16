@@ -256,6 +256,7 @@ function DoctorActionCenter({
     apiBody.conductedInfo.conductedByName = radiologyData?.conductedInfo.conductedByName;
     apiBody.conductedInfo.conductedById = radiologyData?.conductedInfo.conductedById;
     apiBody.conductedInfo.conductedAt = radiologyData?.conductedInfo.conductedAt ? radiologyData?.conductedInfo.conductedAt : moment().unix();
+    apiBody.revertLog = radiologyData?.revertLog; 
     const postData = await radiologyService
       .updateDiagnosisItems(apiBody)
       .then((response: any) => {
@@ -501,7 +502,8 @@ function DoctorActionCenter({
         verifiedAt: moment().unix(),
       },
       templateInfo: radiologyData?.templateInfo,
-      conductedInfo: radiologyData?.conductedInfo
+      conductedInfo: radiologyData?.conductedInfo,
+      revertLog: radiologyData?.revertLog
     };
 
     console.log(body, "bodyyy");
@@ -515,6 +517,18 @@ function DoctorActionCenter({
 
   const revertSignOffUpdate = async () => {
     console.log("hello");
+    let revertInfo = radiologyData?.revertLog ? radiologyData?.revertLog : [];
+  console.log("hello",revertInfo);
+
+  const revertLogSchema = {
+    revertedBy: loggedInUser?.resourceId,
+  revertedAt: moment().unix(),
+  revertRemarks: rejectReason,
+  conductedInfo: radiologyData?.conductedInfo,
+  templateInfo: radiologyData?.templateInfo
+  }
+  revertInfo?.push(revertLogSchema);
+
     let body: any = {};
 
     body = {
@@ -522,7 +536,8 @@ function DoctorActionCenter({
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       status: "in_progress",
       templateInfo: radiologyData?.templateInfo,
-      conductedInfo: radiologyData?.conductedInfo
+      conductedInfo: radiologyData?.conductedInfo,
+      revertLog: revertInfo
     };
 
     console.log(body, "bodyyy");
