@@ -12,6 +12,7 @@ import { useAppSelector } from "../../redux/hooks";
 import router from "next/router";
 import { toast } from "react-toastify";
 import * as Handlebars from "handlebars";
+import RemarksModel from "../Radiology/RemarksModel";
 
 import {
   MedexDiagnosisStatus,
@@ -37,10 +38,14 @@ function DoctorActionCenter({
 }: any) {
 
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
+  const [openCommentBox, setOpenCommentBox] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
+  const [open, setOpen] = useState(false);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
   console.log(loggedInUser, "loggedInUser");
+  console.log(rejectReason,"rejected reasonnn")
 
   let getScopes: any = [];
 
@@ -515,6 +520,8 @@ function DoctorActionCenter({
       diagnosisId: radiologyData?.diagnosisId,
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       status: "in_progress",
+      templateInfo: radiologyData?.templateInfo,
+      conductedInfo: radiologyData?.conductedInfo
     };
 
     console.log(body, "bodyyy");
@@ -522,9 +529,12 @@ function DoctorActionCenter({
     console.log(updateStatus, `postDatapostData`);
 
     console.log(body, "body of api");
-
+    setOpenCommentBox(false);
     location.reload();
   };
+
+  
+
 
   const routeToReports = (diagnosisId: any) => {
     router.query.diagnosisId = diagnosisId;
@@ -553,6 +563,7 @@ function DoctorActionCenter({
   };
 
   return (
+    <>
     <div>
       <div>
         <div className="flex justify-between">
@@ -585,7 +596,7 @@ function DoctorActionCenter({
                   <button
                     disabled={radiologyData?.status === "cancelled"}
                     className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-                    onClick={() => revertSignOffUpdate()}
+                    onClick={()=> setOpenCommentBox(true)} 
                   >
                     Revert Sign Off
                   </button>
@@ -640,6 +651,14 @@ function DoctorActionCenter({
         </div>
       </div>
     </div>
+      <RemarksModel
+      open={openCommentBox}
+      setOpen={setOpenCommentBox}
+      setRejectReason={setRejectReason}
+      revertSignOffUpdate={revertSignOffUpdate}
+      // rejectDiscount={rejectDiscount}
+    />
+    </>
   );
 }
 
