@@ -219,6 +219,7 @@ const BillAddItem = ({
         if (sku?.applicableFor === transFormedGender || sku?.applicableFor === MedexGenderType?.ALL) {
           console.log(sku, "transFormedGender")
           const skuSchema = {
+            targetFacilityInfo:item?.fulfillFacilityInfo,
             clientId: item?.clientId,
             clientName: item?.clientName,
             effectiveFrom: item?.effectiveFrom,
@@ -420,6 +421,7 @@ const BillAddItem = ({
           item?.skus?.map((sku: any) => {
             const skuSchema = {
               clientId: item?.clientId,
+              targetFacilityInfo:item?.fulfillFacilityInfo,
               clientName: item?.clientName,
               effectiveFrom: item?.effectiveFrom,
               effectiveTo: item?.effectiveTo,
@@ -432,7 +434,7 @@ const BillAddItem = ({
           });
         });
 
-        console.log(newSkuSchema, 'schema after group and subgroup')
+        // console.log(newSkuSchema, 'schema after group and subgroup')
         const usingFuse = new Fuse(newSkuSchema, {
           keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
           includeScore: true,
@@ -488,6 +490,7 @@ const BillAddItem = ({
     if (orderType === MedexOrderType?.RETAIL) {
       const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId, items?.sku?.skuId); //await axios.get(`${process.env.NEXT_PUBLIC_MEDEX_IAM}/${items.rateCardId}/sku/${items?.sku?.skuId}`)
       const skuSchema = {
+        targetFacilityInfo:getSkuData?.data?.ratecardSku?.fulfillFacilityInfo,
         clientId: getSkuData?.data?.ratecardSku?.clientId,
         clientName: getSkuData?.data?.ratecardSku?.clientName,
         effectiveFrom: getSkuData?.data?.ratecardSku?.effectiveFrom,
@@ -541,7 +544,7 @@ const BillAddItem = ({
         return
       }
       // const getSkuData=await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId,items?.sku?.skuId,)
-      console.log(skuSchema, getSkuData, "sku data from new service")
+      // console.log(skuSchema, getSkuData, "sku data from new service")
       onItemSelected(skuSchema);
     } else {
       onItemSelected(items)
