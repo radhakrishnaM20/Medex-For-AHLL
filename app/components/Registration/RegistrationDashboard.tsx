@@ -8026,8 +8026,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           </div>
 
 
-
-
           <div className="pb-4 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex mb-8">
             <button
               type="button"
