@@ -100,7 +100,8 @@ class CONFIG {
         exchangeToken: "ahll/token/exchange",
         preferences: {
           getPreferences: "preferences",
-          getPreferenceByPreferenceType: "preferences/preferenceType"
+          getPreferenceByPreferenceType: "preferences/preferenceType",
+          addPreferences:'preferences/add'
         },
         facilities: {
           getFacilities: "facilities"

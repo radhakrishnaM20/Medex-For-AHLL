@@ -19,6 +19,7 @@ const Registrations = () => {
         moment().endOf("day"),
     ];
     const [orderDataByFilter, setOrderDataByFilter] = useState<any>()
+    const [beforeFilterData, setBeforeFilterData] = useState<any>()
     const [openCalendar, setOpenCalendar] = useState<boolean>(false);
     const [statusFilter, setStatusFilter] = useState<any>(null);
     const [currentPage, setCurrentPage] = useState(1);
@@ -55,6 +56,7 @@ const Registrations = () => {
         )
         console.log(userList, `userListuserList`);
         setOrderDataByFilter(userList);
+        setBeforeFilterData(userList);
 
         // setLoading(false);
     };
@@ -150,18 +152,18 @@ const Registrations = () => {
 
 
 
-useEffect(()=>{
-    orderDataByFilter
-},[orderDataByFilter])
+    useEffect(() => {
+        orderDataByFilter
+    }, [orderDataByFilter])
 
     console.log("orderDataByFilter", orderDataByFilter)
     const filterOrderByName = (e: any) => {
-        
+        const getSerach = e.target.value;
         console.log(e, 'searching deposits')
 
         let tempOrdersArray: any = orderDataByFilter
-        
-        setPatientName(e.target.value)
+
+        setPatientName(getSerach)
         console.log("tempOrdersArray", tempOrdersArray)
         if (e.target.value.length > 0) {
             const usingFuse = new Fuse(tempOrdersArray, {
@@ -179,10 +181,13 @@ useEffect(()=>{
             setOrderDataByFilter(
                 result
             );
-        } 
+        }
+        else {
+            setOrderDataByFilter(beforeFilterData)
+        }
 
     };
- 
+
 
     return (
         <div>
@@ -264,7 +269,7 @@ useEffect(()=>{
                     </div>
                 </div>
                 <div className="mt-3 relative">
-                    {orderDataByFilter?.length ? (
+                    {orderDataByFilter?.length  <= 10? (
                         <div className="items-end ">
                             <Pagination
                                 postPerPage={postPerPage}

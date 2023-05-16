@@ -191,6 +191,13 @@ const navigation = [
     current: false,
     value: "sub_group_config",
   },
+  {
+    name: "Registered User Dashboard",
+    href: "/dashboard/dashboard",
+    icon: ReceiptRefundIcon,
+    current: false,
+    value: "registered_users",
+  },
 
   {
     name: "SignOff Reports",
