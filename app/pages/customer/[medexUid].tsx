@@ -30,6 +30,7 @@ import { darkButtonStyle } from "@novu/shared";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import Wallet from "../../components/wallet/wallet";
 import loyaltyPointsService from '../../services/loyaltyPoints.service';
+import GenericDocs from "../../components/Billing/GenericDocs";
 
 // import PatientDeposit from "../../components/Billing/PatientDeposit";
 // import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
@@ -40,6 +41,7 @@ class TabNames {
   static Wallet = "Wallet";
   // static Appointments = "Appointments";
   static Reports = "Reports";
+  static GenericDocuments = "GenericDocuments";
   // static PatientDeposit = "Patient Deposit";
 }
 
@@ -112,6 +114,7 @@ export default function MedexUid() {
     // { name: TabNames.Wallet, href: '#', current: false },
     // { name: TabNames.Appointments, href: "#", current: false, isActive: false },
     { name: TabNames.Reports, href: "#", current: false, isActive: false },
+    { name: TabNames.GenericDocuments, href: "#", current: false, isActive: false },
   ]);
   const [loyaltyPoints, setLoyaltyPoints] = useState({ loyaltyPoints: 0, tier: "", businessUnit: "", storeCode: "", isActive: false });
   const [medexUser, setMedexUser] = useState<any>();
@@ -156,7 +159,7 @@ export default function MedexUid() {
     const medexUID = router?.query?.medexUid;
     // alert(medexUID);
     const medexUserData = await usersService.getMedexUser(medexUID);
-    setMedexUser(() => ({...medexUserData }));
+    setMedexUser(() => ({ ...medexUserData }));
     // console.log(medexUserData, "medexUserData");
     if (
       medexUserData?.employerInfo?.employerId === null ||
@@ -243,7 +246,7 @@ export default function MedexUid() {
 
     // familyRelationData()
     // getPatientDeathButtonsFromPreference();
-  }, [router?.query,medexUser?.appUserInfo?.mobileNumber, getScopes?.length]);
+  }, [router?.query, medexUser?.appUserInfo?.mobileNumber, getScopes?.length]);
 
 
   const getLoyaltyPointsByMobileNo = async (schema: any) => {
@@ -261,9 +264,8 @@ export default function MedexUid() {
   const familyRelationData = async (primaryUser: any) => {
     const memberExist = await iamService.getFamilyTags(primaryUser?.medexUID);
     let arr: any = [];
-
     memberExist?.data?.familyTag?.family?.map((ele: any) => {
-      let name = { name: ele.fullName };
+      let name = { name: ele.fullName, relation: ele?.relation };
       arr.push(name);
     });
     setFamilyRelationlist(arr);
@@ -383,7 +385,7 @@ export default function MedexUid() {
 
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING_BUTTONS);
-      console.log(scopesFromPreference,getScopes, "OrderType buttonss");
+      console.log(scopesFromPreference, getScopes, "OrderType buttonss");
       setPreferenceButtons(scopesFromPreference?.[0]?.preferenceInfo?.buttons)
 
       const oneApolloConfig = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONE_APOLLO_CONFIG);
@@ -472,6 +474,12 @@ export default function MedexUid() {
             // }
             case "reports": {
               if (chkTabs?.name === TabNames?.Reports) {
+                chkTabs.isActive = true;
+                break;
+              }
+            }
+            case "GenericDocuments": {
+              if (chkTabs?.name === TabNames?.GenericDocuments) {
                 chkTabs.isActive = true;
                 break;
               }
@@ -583,7 +591,7 @@ export default function MedexUid() {
                           className="block w-full rounded-md border-gray-300 focus:border-primary-500 focus:ring-primary-500"
                         >
                           {relationshipList?.map((ele: any, idx: any) => (
-                            <option key={idx}> {ele.name}</option>
+                            <option key={idx}> {ele?.name} - {ele?.relation}</option>
                           ))}
                         </select>
                       }
@@ -675,17 +683,17 @@ export default function MedexUid() {
               </div>
             ) : null}
             {medexUser?.deactivatedInfo
-                            ?.deactivatedAt || !patientActionButtons || !patientActionButtons?.find((button: any) => button === patientActionButtonTypes?.customer_feedback) ? null : 
-                            <div className="py-2 ml-2 flex">
-              <button
-                onClick={(e) => feedbackSliderHandler(e)}
-                className="underline text-blue-800 mr-2 cursor-pointer"
-              >
-                Give Customer Feedback
-              </button>
-            </div>
-                            }
-            
+              ?.deactivatedAt || !patientActionButtons || !patientActionButtons?.find((button: any) => button === patientActionButtonTypes?.customer_feedback) ? null :
+              <div className="py-2 ml-2 flex">
+                <button
+                  onClick={(e) => feedbackSliderHandler(e)}
+                  className="underline text-blue-800 mr-2 cursor-pointer"
+                >
+                  Give Customer Feedback
+                </button>
+              </div>
+            }
+
           </div>
         );
       case TabNames.ORDERS:
@@ -714,6 +722,9 @@ export default function MedexUid() {
       //   return <AppointmentPanel medexUser={medexUser} />;
       case TabNames.Reports:
         return <Reports medexUser={medexUser} />;
+
+      case TabNames?.GenericDocuments:
+        return <GenericDocs medexUserId={medexUser?.appUserId ? medexUser?.appUserId : ""} />
     }
   };
 
