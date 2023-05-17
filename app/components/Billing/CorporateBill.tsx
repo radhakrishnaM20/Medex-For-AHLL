@@ -700,7 +700,6 @@ const CorporateBill = () => {
             console.log(err);
           });
       } else {
-        alert(Hi);
         let razorpayLink = checkoutService.connectRazorpaygateway(
           apiSchemaData?.checkoutId,
           apiSchemaData?.customerInfo?.phone,
