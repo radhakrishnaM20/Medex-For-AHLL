@@ -28,17 +28,18 @@ function SkuSubgroup() {
     const [seletcedSubGroup, setSelectedSubgroup] = useState<any>();
     const [alertMessage, setAlertMessage] = useState("");
     const [getPreferencesList, setPreferanceList] = useState<any>([])
+    const [selectedFilterElement,setSelectedFilterElement] = useState("");
     let [filterSkuSubGroupList, setFilterSkuSubGroupList] = useState([]);
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
     const [alreadyPresentElement, setAlreadyPresentElement] = useState([]);
     const [alreadyExistMapping, setAreadyExistMapping] = useState<any>([]);
     const [skuSubgroupDetails, setSkuSubgroupDetails] = useState<any>([]);
-    const [instruction,setInstruction]=useState("");
+    const [instruction, setInstruction] = useState("");
     const [selectedSkuSubgroupName, setSelectedSkuSubgroupName] = useState<any>([]);
     let schemaSkuSubgroup: any
-    const [autoPopulatedData,setAutoPopulatedData]=useState({
-        skuSubGroupName:selectedSkuSubgroupName,
-        instruction:instruction
+    const [autoPopulatedData, setAutoPopulatedData] = useState({
+        skuSubGroupName: selectedSkuSubgroupName,
+        instruction: instruction
     })
     schemaSkuSubgroup = {
         skuSubGroup: {
@@ -77,25 +78,23 @@ function SkuSubgroup() {
 
     useEffect(() => {
         SkuSubGroup()
+        //  filterSKUSubgroupName(selectedFilterElement)
     }, [alreadyPresentElement.length, getPreferencesList.length])
 
 
     const filterSKUSubgroupName = (e: any) => {
+        setSelectedFilterElement(e.target.value)
         const searchTerm = e.target.value;
         if (searchTerm.length > 0) {
-            const filteredData = getPreferencesList[0]?.preferenceInfo?.mappings?.filter(
+            const filteredData = filterSkuSubGroupList[0]?.preferenceInfo?.mappings?.filter(
                 (item: any) =>
                     item?.skuSubGroup?.skuSubGroupName?.includes(searchTerm)
+
             );
-        
-            if (filteredData.length > 0) {
-                getPreferencesList[0]?.preferenceInfo?.mappings?.push(...filteredData);
-                console.log("filteredData", getPreferencesList[0]?.preferenceInfo?.mappings?.push(...filteredData));
-            }
-            
-            setFilterSkuSubGroupList(filteredData);
+            setPreferanceList(() => filterSkuSubGroupList[0].preferenceInfo.mappings = filteredData)
+
         } else {
-            setFilterSkuSubGroupList(() => getPreferencesList)
+            setPreferanceList(() => filterSkuSubGroupList)
         }
     };
 
@@ -204,9 +203,9 @@ function SkuSubgroup() {
             preferenceId: getPreferencesList[0]?.preferenceId
         };
         const apiRes = await iamService.addPreferencesForSkuSubGroup(skuSubgroupConFigSchema);
-        console.log("apiRes",apiRes)
+        console.log("apiRes", apiRes)
         if (apiRes?.data?.code === 1) {
-             setAlreadyPresentElement(()=> apiRes?.data?.preference?.preferenceInfo?.mappings)
+            setAlreadyPresentElement(() => apiRes?.data?.preference?.preferenceInfo?.mappings)
             setAlertMessage("SKU Subgroup Deleted Successfully");
             setAlertMessageStatus(true);
             // window.location.reload();
@@ -217,13 +216,16 @@ function SkuSubgroup() {
 
     }
 
-    const deleteItemRow =async (idx:any) => {
+    const deleteItemRow = async (idx: any) => {
         // skuSubgroupDetails.filter((v:any, i:any) => i !== idx);
-       skuSubgroupDetails.pop()
-       setSkuSubGroupList([...skuSubGroupList])
+        skuSubgroupDetails.pop()
+        setSkuSubGroupList([...skuSubGroupList])
     }
 
-    const handleAutoPopulateData =async (e:any) => {
+    const clearData = ()=>{
+        setSelectedFilterElement("")
+    }
+    const handleAutoPopulateData = async (e: any) => {
         setInstruction(e.target.value)
     }
     return (
@@ -276,13 +278,19 @@ function SkuSubgroup() {
                         </label>
                         <input
                             placeholder="Search SKU Subgroup"
-                            // value={patientName}
+                             value={selectedFilterElement}
                             className="max-w-sm w-52 mb-10 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                             onChange={(e) => filterSKUSubgroupName(e)}
                             type="text"
                         />
+                        <button
+                            className="mb-10 mr-50  text-blue-700 ml-3  hover:text-white border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center mr-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800"
+                            onClick={() => clearData()}
+                        >
+                            Clear
+                        </button>
                     </div>
-                    {console.log(filterSkuSubGroupList,"filterSkuSubGroupList")}
+                    {console.log(filterSkuSubGroupList, "filterSkuSubGroupList")}
                     <div className="ml-20">
                         {
                             filterSkuSubGroupList?.map((items: any) =>
@@ -323,7 +331,7 @@ function SkuSubgroup() {
                                                                 </label>
 
                                                                 <input className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                                                                    onChange={(e)=>{handleAutoPopulateData(idx)}}
+                                                                    onChange={(e) => { handleAutoPopulateData(idx) }}
                                                                     // value={  maps?.instruction || instruction }
                                                                     defaultValue={maps?.instruction ? maps?.instruction : instruction}
                                                                     name="instruction"
@@ -409,7 +417,7 @@ function SkuSubgroup() {
                                         </div>
                                     </div>
                                     <div className="w-full md:w-1/3 px-3">
-                                    <div key={skuSubgroupDetails?.skuSubGroup?.skuSubGroupId}>
+                                        <div key={skuSubgroupDetails?.skuSubGroup?.skuSubGroupId}>
                                             <label className="ml-8 block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
                                                 Action
                                             </label>
@@ -427,7 +435,7 @@ function SkuSubgroup() {
                                 </div>))
                         }
                         {
-                            getPreferencesList.length > 0 ?
+                            filterSkuSubGroupList.length > 0 ?
                                 <div className="flex justify-center ml-80 mt-2  mb-10">
                                     <hr></hr>
                                     <button
