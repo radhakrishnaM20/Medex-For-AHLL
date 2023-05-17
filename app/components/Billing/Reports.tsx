@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import ahllCustomerReports from "../../services/reports.service";
 import { dateNewr } from "./ReUsableFunctions";
+import { useAppSelector } from "../../redux/hooks";
 
 const Reports = ({ medexUser }: any) => {
   console.log(medexUser, "medexUser");
   const [reportsData, setReportsData] = useState<any>();
 
-  const downloadReport = async (event: any) => {
-    console.log(event, "report Data");
-  };
-
+  const loggedInUser: any = useAppSelector(
+    (state) => state.loggedInUserInfo
+  );
   const getReportsHandler = async () => {
     const medexUid = {
       medexUid: medexUser?.medexUID,
@@ -18,11 +18,9 @@ const Reports = ({ medexUser }: any) => {
     setReportsData((reports?.data?.reports).reverse());
   };
 
-  console.log(dateNewr(reportsData?.[0]?.createdAt), "Dateeee");
-
   useEffect(() => {
     getReportsHandler();
-  }, []);
+  }, [loggedInUser]);
   return (
     <>
       <div className="overflow-hidden">
@@ -44,6 +42,12 @@ const Reports = ({ medexUser }: any) => {
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Report Id
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Visit Id
                       </th>
                       <th
                         scope="col"
@@ -77,9 +81,13 @@ const Reports = ({ medexUser }: any) => {
                       reportsData?.map((contest: any, idx: any) => {
                         return (
                           <tr key={contest?.reportId}>
+                            {console.log(contest, "ReportsDashBoardcontest")}
                             <td className="text-left py-4 px-3">{idx + 1}</td>
                             <td className="text-left py-4 px-3">
                               {contest?.reportRefId}
+                            </td>
+                            <td className="text-left py-4 px-3">
+                              {contest?.additionalParams?.visitDisplayId}
                             </td>
                             <td className="text-left py-4 px-3">
                               {contest.reportType}
@@ -100,7 +108,6 @@ const Reports = ({ medexUser }: any) => {
                                   href={contest?.reportUrl}
                                   target="_blank"
                                   className="cursor-pointer"
-                                  onClick={(e) => downloadReport(contest)}
                                 >
                                   <svg
                                     xmlns="http://www.w3.org/2000/svg"
