@@ -111,10 +111,10 @@ const ValueTransferBillInfo = ({
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
     };
-    const hunderPercentSponsoredPackages = getPackages?.data?.agreement?.filter(
-      (item: any) => item?.sponsorshipPercent == 100
-    );
-    setAgreementPackages(hunderPercentSponsoredPackages);
+    // const hunderPercentSponsoredPackages = getPackages?.data?.agreement?.filter(
+    //   (item: any) => item?.sponsorshipPercent == 100
+    // );
+    setAgreementPackages(getPackages?.data?.agreement);
     setLoaderForPackage(false);
   };
   console.log(billInstructions, `documentsRequired`);
@@ -296,7 +296,7 @@ const ValueTransferBillInfo = ({
       itemType: skuInclusion?.package?.skuType,
       serviceType: skuInclusion?.package?.serviceType,
       sponsorshipInfo: {
-        sponsorship: skuInclusion?.sponsorshipPercent,
+        sponsorship: agreementData?.sponsershipPercentage,
       },
       inclusions: inclusions,
       status: LineItemStatus.CREATED,
@@ -319,14 +319,13 @@ const ValueTransferBillInfo = ({
         skuInclusion?.package?.skuPrice *
         (skuInclusion?.package?.quantity ? skuInclusion?.package?.quantity : 1),
       sponsorshipAmount:
-        skuInclusion?.sponsorshipPercent == 100
+      agreementData?.sponsershipPercentage == 100
           ? skuInclusion?.package?.skuPrice
-          : skuInclusion?.package?.skuPrice -
-            (skuInclusion?.package?.skuPrice *
-              skuInclusion?.sponsorshipPercent) /
+          : (skuInclusion?.package?.skuPrice *
+              agreementData?.sponsershipPercentage) /
               100,
       totalAfterDiscount:
-        skuInclusion?.sponsorshipPercent == 100
+      agreementData?.sponsershipPercentage == 100
           ? skuInclusion?.package?.skuPrice *
             (skuInclusion?.package?.quantity
               ? skuInclusion?.package?.quantity

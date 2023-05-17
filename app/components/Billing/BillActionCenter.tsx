@@ -2089,6 +2089,27 @@ const BillActionCenter = ({
       setAlertMessageStatus(true);
       return;
     }
+
+    let isApproverAvailable=true
+    await iamService
+    .getApprovalAuthorityList(
+      ApiData?.facilityInfo?.facilityId,
+      ApprovalType?.VALUE_TRANSFER
+    )
+    .then((approvalRes) => {
+      console.log(approvalRes,'checking approval response for value transfer')
+      if(!approvalRes?.data?.list?.hierarchyList){
+        isApproverAvailable=false
+      }
+    });
+
+    if(!isApproverAvailable){
+      setAlertMessage('Cant Value Transfer, No Approver Selected In Master')
+      setAlertMessageStatus(true)
+      return
+    }
+
+
     let valueTransferRequested = 0
     let packageSelectedForValueTransfer = apiSchemaData?.valueTransferInfo?.lineItems?.length
 
@@ -2916,21 +2937,7 @@ const BillActionCenter = ({
       return
     }
 
-    
-    const tempApiData:any={...apiSchemaData}
-    tempApiData.lineItems=tableItemData
-    tempApiData.status=MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
-    console.log(tempApiData,'api data passing to value transfer')
-    setApiData(tempApiData)
-    setApiSchemaData(tempApiData)
-    setRetialValueTransferModal(false)
-
-
-    let approvalHierarchyId: any = "";
-    let approvalLogList: any;
-    let approvalLogBody = {};
-    let approverEmailId = "";
-
+    let isApproverSelected=true
 
     await iamService
     .getApprovalAuthorityList(
@@ -2938,6 +2945,10 @@ const BillActionCenter = ({
       ApprovalType?.VALUE_TRANSFER
     )
     .then((approvalRes) => {
+      if(!approvalRes.data.list.hierarchyList){
+        isApproverSelected=false
+        return
+      }
       approvalRes.data.list.hierarchyList.map((authorityInfo: any) => {
         authorityInfo.status = ApprovalStatus?.PENDING;
         if (authorityInfo.level == 1) {
@@ -2957,6 +2968,30 @@ const BillActionCenter = ({
       });
       setApprovalsList(approvalRes.data.list);
     });
+
+    if(!isApproverSelected){
+      setAlertMessage('Cant Value Transfer, No Approver Selected In Master')
+      setAlertMessageStatus(true)
+      return
+    }
+
+    
+    const tempApiData:any={...apiSchemaData}
+    tempApiData.lineItems=tableItemData
+    tempApiData.status=MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING
+    console.log(tempApiData,'api data passing to value transfer')
+    setApiData(tempApiData)
+    setApiSchemaData(tempApiData)
+    setRetialValueTransferModal(false)
+
+
+    let approvalHierarchyId: any = "";
+    let approvalLogList: any;
+    let approvalLogBody = {};
+    let approverEmailId = "";
+
+
+   
 
     await ordersService.createApprovallog(approvalLogBody).then((res) => {
       // console.log(res,approvalLogBody, "approval log creation emi")
@@ -3977,7 +4012,6 @@ const BillActionCenter = ({
           {ApiData?.status === MedexOrderStatus.CLOSED &&
           itemSelectedForValueTrnasfer &&
           ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
-          ApiData?.totalPaidAmount == "0" &&
           !hidecancel ? (
             <button
               onClick={() => setValueTransferModal(true)}
