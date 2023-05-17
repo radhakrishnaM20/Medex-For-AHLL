@@ -19,7 +19,7 @@ import checkoutService from "../../services/checkout.service";
 import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 import { ordersSchema } from "../../schemaFiles/orders";
 import OrderStatus from "../Billing/OrdersStatus";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType, TransactionSource } from "../../models/MedexOrder";
 import * as moment from "moment";
 import DepositCheckoutPrint from "../Print/DepositCheckoutPrint";
 
@@ -250,6 +250,7 @@ export default function CreateDeposit() {
   const paymentOrderCreate = {
     clientId: apiSchemaData?.clientId,
     facilityInfo: apiSchemaData?.facilityInfo,
+    transactionSource:TransactionSource?.DEPOSIT,
     orderRefId: apiSchemaData?.depositId ? apiSchemaData?.depositId : "",
     lineItems: tableItemData,
     successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${apiSchemaData?.depositId}`,

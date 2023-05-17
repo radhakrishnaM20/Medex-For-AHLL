@@ -11,6 +11,7 @@ import AlertMesseages from "./AlertMesseages";
 import PatientDepositHistory from "./PatientDepositHistory";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
+import { TransactionSource } from "../../models/MedexOrder";
 
 const PatientDeposit = ({ medexUser }: any) => {
   //   console.log("ooooooooo", medexUser);
@@ -152,6 +153,7 @@ const PatientDeposit = ({ medexUser }: any) => {
   const paymentOrderCreate = {
     clientId: medexUser?.appUserId,
     facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
+    transactionSource:TransactionSource?.PATIENT_DEPOSIT,
     orderRefId:
       patientDepositData?.data?.singlePatientDepositData?.patientDepositId,
     lineItems: PatientDepositDetails,

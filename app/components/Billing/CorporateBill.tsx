@@ -15,6 +15,7 @@ import {
   MedexOrderStatus,
   MedexOrderType,
   LineItemStatus,
+  TransactionSource,
 } from "../../models/MedexOrder";
 import BillActionCenter from "./BillActionCenter";
 import BillCustomerInfo from "./BillCustomerInfo";
@@ -494,6 +495,7 @@ const CorporateBill = () => {
   const paymentOrderCreate = {
     clientId: apiSchemaData?.clientId,
     facilityInfo: apiSchemaData?.facilityInfo,
+    transactionSource:TransactionSource?.ORDERS,
     orderRefId: apiSchemaData?.orderId ? apiSchemaData?.orderId : "",
     lineItems: tableItemData,
     successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`,
