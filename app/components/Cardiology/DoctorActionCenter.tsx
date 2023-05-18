@@ -515,7 +515,7 @@ function DoctorActionCenter({
     location.reload();
   };
 
-  const revertSignOffUpdate = async () => {
+  const amendment = async () => {
     console.log("hello");
     let revertInfo = radiologyData?.revertLog ? radiologyData?.revertLog : [];
   console.log("hello",revertInfo);
@@ -525,7 +525,42 @@ function DoctorActionCenter({
   revertedAt: moment().unix(),
   revertRemarks: rejectReason,
   conductedInfo: radiologyData?.conductedInfo,
-  templateInfo: radiologyData?.templateInfo
+  templateInfo: radiologyData?.templateInfo,
+  revertType:"Amendment"
+  }
+  revertInfo?.push(revertLogSchema);
+
+    let body: any = {};
+
+    body = {
+      diagnosisId: radiologyData?.diagnosisId,
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      status: "in_progress",
+      templateInfo: radiologyData?.templateInfo,
+      conductedInfo: radiologyData?.conductedInfo,
+      revertLog: revertInfo
+    };
+
+    console.log(body, "bodyyy");
+    const updateStatus = await radiologyService.updateDiagnosisItems(body);
+    console.log(updateStatus, `postDatapostData`);
+
+    console.log(body, "body of api");
+    setOpenCommentBox(false);
+    location.reload();
+  };
+  const addendum = async () => {
+    console.log("hello");
+    let revertInfo = radiologyData?.revertLog ? radiologyData?.revertLog : [];
+  console.log("hello",revertInfo);
+
+  const revertLogSchema = {
+    revertedBy: loggedInUser?.resourceId,
+  revertedAt: moment().unix(),
+  revertRemarks: rejectReason,
+  conductedInfo: radiologyData?.conductedInfo,
+  templateInfo: radiologyData?.templateInfo,
+  revertType:"Addendum"
   }
   revertInfo?.push(revertLogSchema);
 
@@ -671,7 +706,9 @@ function DoctorActionCenter({
       open={openCommentBox}
       setOpen={setOpenCommentBox}
       setRejectReason={setRejectReason}
-      revertSignOffUpdate={revertSignOffUpdate}
+      // revertSignOffUpdate={revertSignOffUpdate}
+      amendment={amendment}
+      addendum={addendum}
       // rejectDiscount={rejectDiscount}
     />
     </>

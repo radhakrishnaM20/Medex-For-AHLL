@@ -7,6 +7,7 @@ import ordersService from "../../services/orders.service";
 import CustomerInfo from "../Radiology/CustomerInfo";
 import ReportsInfo from "../Radiology/ReportsInfo";
 import DoctorActionCenter from "./DoctorActionCenter";
+import RevertLog from "../Radiology/RevertLog";
 
 function Reports() {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
@@ -56,17 +57,25 @@ function Reports() {
   return (
     <div>
       <CustomerInfo radiologyData={radiologyData} />
+      <div className='overflow-y-scroll lg:h-[32rem] mb-8 pb-4'>
       <ReportsInfo
         radiologyData={radiologyData}
         templatesList={templatesList}
         apiBody={apiBody}
         setApiBody={setApiBody}
       />
+      <RevertLog
+      radiologyData={radiologyData}
+      templatesList={templatesList}
+      apiBody={apiBody}
+      setApiBody={setApiBody}
+      />
       <DoctorActionCenter
         radiologyData={radiologyData}
         apiBody={apiBody}
         setApiBody={setApiBody}
       />
+          </div>
     </div>
   );
 }

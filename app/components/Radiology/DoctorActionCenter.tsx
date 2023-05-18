@@ -367,7 +367,7 @@ console.log(rejectReason,"rejected reasonnn")
 
 
 
-  const revertSignOffUpdate = async () => {
+  const amendment = async () => {
     console.log(radiologyData ,`1234567`)
   let revertInfo = radiologyData?.revertLog ? radiologyData?.revertLog : [];
   console.log("hello",revertInfo);
@@ -377,7 +377,43 @@ console.log(rejectReason,"rejected reasonnn")
   revertedAt: moment().unix(),
   revertRemarks: rejectReason,
   conductedInfo: radiologyData?.conductedInfo,
-  templateInfo: radiologyData?.templateInfo
+  templateInfo: radiologyData?.templateInfo,
+  revertType:"Amendment"
+  }
+  revertInfo?.push(revertLogSchema);
+
+    let body: any = {};
+
+    body = {
+      diagnosisId: radiologyData?.diagnosisId,
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      status: "in_progress",
+      templateInfo: radiologyData?.templateInfo,
+      conductedInfo: radiologyData?.conductedInfo,
+      revertLog: revertInfo
+    };
+
+    console.log(body, "bodyy while reverting");
+    const updateStatus = await radiologyService.updateDiagnosisItems(body);
+    console.log(updateStatus, `postDatapostData`);
+
+    console.log(body, "body of api");
+    setOpenCommentBox(false);
+    location.reload();
+   
+  };
+  const addendum = async () => {
+    console.log(radiologyData ,`1234567`)
+  let revertInfo = radiologyData?.revertLog ? radiologyData?.revertLog : [];
+  console.log("hello",revertInfo);
+
+  const revertLogSchema = {
+    revertedBy: loggedInUser?.resourceId,
+  revertedAt: moment().unix(),
+  revertRemarks: rejectReason,
+  conductedInfo: radiologyData?.conductedInfo,
+  templateInfo: radiologyData?.templateInfo,
+  revertType:"Addendum"
   }
   revertInfo?.push(revertLogSchema);
 
@@ -468,8 +504,8 @@ console.log(rejectReason,"rejected reasonnn")
 
               {radiologyData?.status == "Completed" ?
                 <button
-                  className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-                  // onClick={() => revertSignOffUpdate()}
+                className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                // onClick={() => revertSignOffUpdate()}
                   onClick={()=> setOpenCommentBox(true)} 
                   disabled={radiologyData?.status === "cancelled"}
                 >
@@ -480,8 +516,8 @@ console.log(rejectReason,"rejected reasonnn")
 
               {radiologyData?.status == "Complete" ?
                 <button
-                  className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-                  onClick={() => signOffUpdate()}
+                className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                onClick={() => signOffUpdate()}
                   disabled={radiologyData?.status === "cancelled"}
                 >
                   Sign Off
@@ -530,7 +566,8 @@ console.log(rejectReason,"rejected reasonnn")
       open={openCommentBox}
       setOpen={setOpenCommentBox}
       setRejectReason={setRejectReason}
-      revertSignOffUpdate={revertSignOffUpdate}
+      amendment={amendment}
+      addendum={addendum}
       // rejectDiscount={rejectDiscount}
     />
   </div>
