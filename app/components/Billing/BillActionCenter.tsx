@@ -1364,13 +1364,6 @@ const BillActionCenter = ({
       packages.cancelledCount = cancelledCount;
     })
 
-    let phlebodata: any[]; 
-    let filter: any = {};
-    filter["orderDisplayId"] = ApiData?.orderDisplayId;
-
-    await phleboservice.labSampleCollection(filter).then((res) => 
-    {console.log(res,ApiData?.orderDisplayId, "phleboservicewhilecancelling")})
-
     var data: any = {
       customerName: ApiData?.customerInfo?.fullName,
       // customerAge: ApiData?.customerInfo?.age,
@@ -1422,8 +1415,27 @@ const BillActionCenter = ({
       },
       fulfillmentInfo : fulfillmentData,
     };
-    
-    console.log("")
+
+    let phlebodata: any[]; 
+    let filter: any = {};
+    filter["orderDisplayId"] = ApiData?.orderDisplayId;
+
+    await phleboservice.labSampleCollection(filter).then((res) => 
+    {
+    phlebodata = res?.data?.sampleCollectionItems
+    })
+    console.log(phlebodata, data?.fulfillmentInfo, "phleboservicewhilecancelling")
+
+    data?.fulfillmentInfo?.map((fulfillment: any) => {
+      phlebodata?.map((item: any) => {
+        if (fulfillment?.fulfillmentId === item?.fulfillmentId ){
+          fulfillment.subStatus = item?.status
+        }
+      })
+    })
+
+    console.log(data?.fulfillmentInfo, "fulfillmentInfo while cancelling")
+
 
     if (
       process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" ||
