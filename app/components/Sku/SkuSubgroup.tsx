@@ -33,7 +33,7 @@ function SkuSubgroup() {
 
     const [isEditable, setIsEditable] = useState(true);
     const [editStatus, setEditStatus] = useState(false);
-    let [filterSkuSubGroupList, setFilterSkuSubGroupList] = useState([]);
+    let [filterSkuSubGroupList, setFilterSkuSubGroupList] = useState<any>([]);
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
     const [alreadyPresentElement, setAlreadyPresentElement] = useState([]);
     const [alreadyExistMapping, setAreadyExistMapping] = useState<any>([]);
