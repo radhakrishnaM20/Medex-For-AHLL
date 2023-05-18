@@ -1,28 +1,35 @@
 import React, { useState } from 'react'
 import { DiscountType } from '../../models/MedexOrder';
 import TaxModal from "../Billing/TaxModal";
+import RetailPackageSlider from './RetailPackageSlider';
 
 
-function RetialValueTransferTable({itemData,setItemData,apiData,setApiData}:any) {
-    const [open, setopen] = useState(false);
-    const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
-    const openTaxModal = () => {
-        setopen(true);
-      };
-      const deleteItem=(contest:any)=>{
-        let tempItemData= itemData?.filter((item:any)=>{
-            if(contest?.itemId!==item?.itemId){
-                return item
-            }
-        })
-
-        setItemData(tempItemData)
-        const objValueTransfer={
-            lineItems:tempItemData
-        }
-        apiData.valueTransferInfo=objValueTransfer;
-        setApiData(apiData)
+function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData }: any) {
+  const [open, setopen] = useState(false);
+  const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
+  const [retailPackageSlider, setRetailPackageSlider] = useState(false);
+  const [retailPackageInclusion, setRetailPackageInclusion] = useState([]);
+  const openTaxModal = () => {
+    setopen(true);
+  };
+  const deleteItem = (contest: any) => {
+    let tempItemData = itemData?.filter((item: any) => {
+      if (contest?.itemId !== item?.itemId) {
+        return item
       }
+    })
+
+    setItemData(tempItemData)
+    const objValueTransfer = {
+      lineItems: tempItemData
+    }
+    apiData.valueTransferInfo = objValueTransfer;
+    setApiData(apiData)
+  }
+  const showRetailPackageSlider = (contest: any) => {
+    setRetailPackageSlider(true);
+    setRetailPackageInclusion(contest);
+  };
   return (
     <div>
       <div className="overflow-x-auto sm:-mx-6 lg:-mx-8 mt-4 ">
@@ -121,7 +128,15 @@ function RetialValueTransferTable({itemData,setItemData,apiData,setApiData}:any)
                       {contest?.rateCardInfo?.rateCardName}
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                      {contest?.itemName}
+                      <a
+                        onClick={(e) => {
+                          showRetailPackageSlider(contest)
+                        }}
+                        className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
+                      >
+                        {contest?.itemName}
+                      </a>
+
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       {contest?.status}
@@ -133,14 +148,14 @@ function RetialValueTransferTable({itemData,setItemData,apiData,setApiData}:any)
                       {contest?.quantity}
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                    {contest?.discountInfo?.isDiscountApplicable ||
-                      (contest?.discountInfo?.discount > 0 &&
-                        contest?.discountInfo?.discountType) ? (
+                      {contest?.discountInfo?.isDiscountApplicable ||
+                        (contest?.discountInfo?.discount > 0 &&
+                          contest?.discountInfo?.discountType) ? (
                         <div className="flex">
                           <p>
                             {contest?.discountInfo?.discount}
                             {contest?.discountInfo?.discountType ==
-                            DiscountType.PERCENTAGE
+                              DiscountType.PERCENTAGE
                               ? "%"
                               : "₹"}
                           </p>
@@ -156,13 +171,13 @@ function RetialValueTransferTable({itemData,setItemData,apiData,setApiData}:any)
                       {contest?.priceAfterDiscount}
                     </td>
                     <td className=" px-6 py-4 flex whitespace-nowrap text-sm text-secondary-500">
-                    {contest?.taxAfterDiscount
+                      {contest?.taxAfterDiscount
                         ? Math.round(contest?.taxAfterDiscount)
                         : contest?.taxAmount
-                        ? Math.round(contest?.taxAmount)
-                        : "--"}
-                        {contest?.taxAfterDiscount || contest?.taxAmount ?  
-                          <div
+                          ? Math.round(contest?.taxAmount)
+                          : "--"}
+                      {contest?.taxAfterDiscount || contest?.taxAmount ?
+                        <div
                           className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                           data-tip="Open Tax"
                         >
@@ -184,8 +199,8 @@ function RetialValueTransferTable({itemData,setItemData,apiData,setApiData}:any)
                               d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                             />
                           </svg>
-                        </div>:null}
-                    
+                        </div> : null}
+
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       {contest?.netValue}
@@ -194,7 +209,7 @@ function RetialValueTransferTable({itemData,setItemData,apiData,setApiData}:any)
                       {contest?.totalAfterDiscount}
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                    <button onClick={()=>deleteItem(contest)}>
+                      <button onClick={() => deleteItem(contest)}>
                         <a href="#">
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -208,9 +223,9 @@ function RetialValueTransferTable({itemData,setItemData,apiData,setApiData}:any)
                             />
                           </svg>
                         </a>
-                        </button>
+                      </button>
                     </td>
-                    
+
                   </tr>
                 ))}
               </tbody>
@@ -219,6 +234,14 @@ function RetialValueTransferTable({itemData,setItemData,apiData,setApiData}:any)
         </div>
       </div>
       <TaxModal open={open} setOpen={setopen} taxGroup={selectedTaxGroup} />
+      <RetailPackageSlider
+        show={retailPackageSlider}
+        setShow={setRetailPackageSlider}
+        inclusions={retailPackageInclusion}
+        tableItemData={itemData}
+        setTableItemData={setItemData}
+        ApiData={apiData}
+      />
     </div>
   );
 }
