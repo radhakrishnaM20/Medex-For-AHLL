@@ -87,6 +87,8 @@ const CorporateBill = () => {
   const [refundableAmountForEmail, setRefundableAmountForEmail] = useState(0)
   const [amountPaidForEmail, setAmountPaidForEmail] = useState(0)
   const [totalAmountForEmail, setTotalAmountForEmail] = useState(0)
+  const [refundAfterValueTransfer, setRefundAfterValueTransfer] = useState(0)
+
 
   let estimateRoutingStatus = false;
 
@@ -481,14 +483,7 @@ const CorporateBill = () => {
     };
     objPackageList.push(packageschema);
   });
-  console.log(
-    sponshipAmount,
-    dueAmount,
-    Number(paidAmount),
-    partialAmount,
-    apiSchemaData.customerToPay,
-    "sponshipAmount-partialAmount"
-  );
+
   //console.log(apiSchemaData, `apiSchemaDataapiSchemaData`)
 
   const paymentOrderCreate = {
@@ -605,13 +600,8 @@ const CorporateBill = () => {
         paymentOrderCreate.orderRefId = orderId;
         paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
         paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
-        (paymentOrderCreate.checkoutAmount = apiSchemaData?.customerToPay * 100),
-          console.log(
-            paymentOrderCreate?.checkoutAmount,
-            dueAmount,
-            partialAmount,
-            `paymentOrderCreate11`
-          );
+        (paymentOrderCreate.checkoutAmount = apiSchemaData?.customerToPay * 100)
+  
 
         if (!apiSchemaData?.checkoutId) {
           console.log(paymentOrderCreate, "paymentOrderCreate1");
@@ -647,6 +637,9 @@ const CorporateBill = () => {
     } else {
       if (!apiSchemaData?.checkoutId) {
         paymentOrderCreate.checkoutAmount = apiSchemaData?.customerToPay * 100;
+        if (apiSchemaData.valueTransferOrderId) {
+          paymentOrderCreate.checkoutAmount = (Math.round(apiSchemaData?.customerToPay) - (apiSchemaData?.previousOrderPaidAmount - refundAfterValueTransfer)) * 100
+        }
         checkoutService
           .paymentCheckoutCreate(paymentOrderCreate)
           .then((res) => {
@@ -700,14 +693,25 @@ const CorporateBill = () => {
             console.log(err);
           });
       } else {
-        let razorpayLink = checkoutService.connectRazorpaygateway(
-          apiSchemaData?.checkoutId,
-          apiSchemaData?.customerInfo?.phone,
-          apiSchemaData?.customerInfo?.email,
-          apiSchemaData?.customerInfo?.appUserId,
-          apiSchemaData?.customerInfo?.appUserId
-        );
-        router.push(razorpayLink);
+        checkoutService
+          .updateCheckOutByCheckoutId(paymentOrderCreate)
+          .then((res) => {
+            if (res?.data?.status === "Success") {
+              //apiSchemaData.checkoutId = res?.data?.checkoutId;
+              let razorpayLink = checkoutService.connectRazorpaygateway(
+                apiSchemaData?.checkoutId,
+                apiSchemaData?.customerInfo?.phone,
+                apiSchemaData?.customerInfo?.email,
+                apiSchemaData?.customerInfo?.appUserId,
+                apiSchemaData?.customerInfo?.appUserId
+              );
+              router.push(razorpayLink);
+            }
+          })
+          .catch((err) => {
+            console.log(err);
+          });
+  
       }
     }
   };
@@ -1095,6 +1099,7 @@ const CorporateBill = () => {
                   setAmountPaidForEmail={setAmountPaidForEmail}
                   setTotalAmountForEmail={setTotalAmountForEmail}
                   setHideCancel={setHideCancel}
+                  setRefundAfterValueTransfer={setRefundAfterValueTransfer}
 
                 />
               </div>
