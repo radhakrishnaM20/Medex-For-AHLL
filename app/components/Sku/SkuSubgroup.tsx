@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState,useRef } from "react";
 import { useForm, Controller } from "react-hook-form";
 import skuservice from "../../services/sku.service";
 import Select from "react-select";
@@ -12,6 +12,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 
 
 function SkuSubgroup() {
+    const instructionData = React.createRef();
     const {
         handleSubmit,
         control,
@@ -70,12 +71,12 @@ function SkuSubgroup() {
         objData.filter((item: any) => {
             setAlreadyPresentElement(item?.preferenceInfo?.mappings)
         })
-        console.log("objdata",objData)
+        console.log("objdata", objData)
         setPreferanceList(() => objData)
         setFilterSkuSubGroupList(() => objData)
 
     }
-
+    console.log(getPreferencesList, "getPreferencesList");
     useEffect(() => {
         SkuSubGroup()
     }, [alreadyPresentElement.length, getPreferencesList.length])
@@ -85,17 +86,19 @@ function SkuSubgroup() {
         setSelectedFilterElement(e.target.value);
         const searchTerm = e.target.value;
         if (searchTerm.length > 0) {
-            const filteredData = getPreferencesList[0]?.preferenceInfo?.mappings?.filter(
+            const filteredData = filterSkuSubGroupList?.[0]?.preferenceInfo?.mappings?.filter(
                 (item: any) =>
                     item?.skuSubGroup?.skuSubGroupName?.includes(searchTerm)
             );
-                filterSkuSubGroupList[0].preferenceInfo.mappings = filteredData;
-            
+            filterSkuSubGroupList[0].preferenceInfo.mappings = filteredData;
+
             setPreferanceList(filterSkuSubGroupList);
         } else {
             setPreferanceList(filterSkuSubGroupList);
         }
     };
+
+
 
 
     const getInstruction = (e: any, item: any, idx: any) => {
@@ -135,7 +138,7 @@ function SkuSubgroup() {
     const saveOrUpdateMapping = async () => {
         let mappingElement: any = [];
 
-        let alreadyExistListOfItems = getPreferencesList;
+        let alreadyExistListOfItems = filterSkuSubGroupList;
         seletcedSubGroup?.map((item: any) => {
             let tempSKUSubgroupSelected = {
                 skuSubGroup: {
@@ -170,7 +173,7 @@ function SkuSubgroup() {
                 preferenceInfo: {
                     mappings: concatArray
                 },
-                preferenceId: alreadyExistListOfItems[0]?.preferenceId
+                preferenceId: alreadyExistListOfItems?.[0]?.preferenceId
             };
         }
         const apiRes = await iamService.addPreferencesForSkuSubGroup(skuSubgroupConFigSchema);
@@ -199,7 +202,7 @@ function SkuSubgroup() {
             preferenceInfo: {
                 mappings: updatedElementList
             },
-            preferenceId: getPreferencesList[0]?.preferenceId
+            preferenceId: filterSkuSubGroupList?.[0]?.preferenceId
         };
         const apiRes = await iamService.addPreferencesForSkuSubGroup(skuSubgroupConFigSchema);
         console.log("apiRes", apiRes)
@@ -224,16 +227,56 @@ function SkuSubgroup() {
     const clearData = () => {
         setSelectedFilterElement("")
     }
+    console.log(filterSkuSubGroupList, 'data on on cahges')
 
-
-    const handleInputChange = (e:any,idx:any,item:any) => {
+    const handleInputChange = async (e: any, idx: any, items: any) => {
         // setInstruction(e.target.value);
-        let newElement = item
-        newElement[idx] = e.target.value;
-        setInstruction(newElement)
-        // filterSkuSubGroupList?.preferanceItem?.mappings[idx]?.intsruction = newElement
+        let tempArray: any = [];
+        setInstruction(e.target.value)
+        tempArray = filterSkuSubGroupList?.[0]?.preferenceInfo?.mappings
+        // console.log(  tempArray,'data on on cahges')
+
+        filterSkuSubGroupList[0].preferenceInfo.mappings[idx].instruction = e.target.value;
+
+        setFilterSkuSubGroupList(() => filterSkuSubGroupList);
+        //     // const tempArray=items
+        //     console.log("tempArrrra",tempArray)
+        //   tempArray?.map((data:any,idx:any)=>{
+        //     // console.log("datattaa",data[idx])
+        //          if(data?.skuSubGroup?.skuSubGroupId===items.skuSubGroup?.skuSubGroupId){
+        //             data.instruction=e.target.value
+        //             // setInstruction(e.target.value)
+
+        //         }
+        //     })
+        //     console.log("index,instruction",tempArray,)
+        //     // let concatArray = alreadyPresentElement.concat(tempArray);
+        //     console.log("concatArrra",tempArray)
+        //     let skuSubgroupConFigSchema = {
+        //         preferenceType: "SUB_GROUP_CONFIG",
+        //         sourceType: "facility",
+        //         sourceId: loggedInUser?.facilities?.[0]?.facilityId,
+        //         preferenceInfo: {
+        //             mappings:tempArray
+        //         },
+        //         preferenceId: getPreferencesList[0]?.preferenceId
+        //     };
+        //     console.log("skuSubgroupConFigSchema111111",skuSubgroupConFigSchema)
+        //     // const apiRes = await iamService.addPreferencesForSkuSubGroup(skuSubgroupConFigSchema);
+        //     // if (apiRes?.data?.code === 1) {
+        //     //     // setAlreadyPresentElement(() => apiRes?.data?.preference?.preferenceInfo?.mappings)
+        //     //     setAlertMessage("SKU Subgroup Updated Successfully");
+        //     //     setAlertMessageStatus(true);
+        //     //     // window.location.reload();
+        //     // } else {
+        //     //     setAlertMessage("Unable to Update SKU Subgroup ");
+        //     //     setAlertMessageStatus(true);
+        //     // }
+        //     // setSelectedSubgroup(tempData);
+
+        //     // filterSkuSubGroupList?.preferanceItem?.mappings[idx]?.intsruction = newElement
     };
-    
+
 
     return (
         <div className="-mt-16 h-screen">
@@ -300,90 +343,77 @@ function SkuSubgroup() {
                     {console.log(filterSkuSubGroupList, "filterSkuSubGroupList")}
                     <div className="ml-20">
                         {
-                            filterSkuSubGroupList?.map((items: any) =>
-                            (
-
-                                items?.preferenceInfo?.mappings?.map((maps: any, idx: any) => {
-                                    return (
-                                        <div key={idx}>
-                                            <div>
-                                                {
-                                                    // maps?.instruction
-                                                    <div className="flex flex-wrap -mx-3 mb-6">
-                                                        <div className="w-full md:w-1/3 px-3 mb-6 md:mb-0">
+                            filterSkuSubGroupList[0]?.preferenceInfo?.mappings?.map((items: any, idx: any) => {
+                                return (
+                                    <div key={idx}>
+                                        <div>
+                                            {
+                                                // maps?.instruction
+                                                <div className="flex flex-wrap -mx-3 mb-6">
+                                                    <div className="w-full md:w-1/3 px-3 mb-6 md:mb-0">
+                                                        <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+                                                            SKU Subgroup Name
+                                                        </label>
+                                                        <Controller
+                                                            render={({ field }) => (
+                                                                <input
+                                                                    // {...field}
+                                                                    className="appearance-none block w-full bg-gray-200 text-gray-700 rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white"
+                                                                    id="skusubgroup"
+                                                                    name="skusubgroup"
+                                                                    type="text"
+                                                                    placeholder="SKU Subgroup Name"
+                                                                    value={items?.skuSubGroup?.skuSubGroupName}
+                                                                />
+                                                            )}
+                                                            name="skusubgroup"
+                                                            control={control}
+                                                            rules={{ required: true }}
+                                                        />
+                                                    </div>
+                                                    <div className="w-full md:w-1/3 px-3">
+                                                        <div key={items?.skuSubGroup?.skuSubGroupId}>
                                                             <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
-                                                                SKU Subgroup Name
+                                                                Instruction
                                                             </label>
-                                                            <Controller
-                                                                render={({ field }) => (
-                                                                    <input
-                                                                        // {...field}
-                                                                        className="appearance-none block w-full bg-gray-200 text-gray-700 rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white"
-                                                                        id="skusubgroup"
-                                                                        name="skusubgroup"
-                                                                        type="text"
-                                                                        placeholder="SKU Subgroup Name"
-                                                                        value={maps?.skuSubGroup?.skuSubGroupName}
-                                                                    />
-                                                                )}
-                                                                name="skusubgroup"
-                                                                control={control}
-                                                                rules={{ required: true }}
-                                                            />
+
+                                                            <input className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                                                                 value={ items?.instruction || instruction}
+                                                                  defaultValue={items?.intsruction || instruction}
+                                                                  
+                                                                onChange={(e) => {handleInputChange(e, idx, items),setInstruction(e.target.value)}}
+                                                                name="instruction"
+                                                                required
+                                                            >
+
+                                                            </input>
+
                                                         </div>
-                                                        <div className="w-full md:w-1/3 px-3">
-                                                            <div key={maps?.skuSubGroup?.skuSubGroupId}>
-                                                                <label className="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
-                                                                    Instruction
-                                                                </label>
+                                                    </div>
+                                                    <div className="w-full md:w-1/3 px-3">
+                                                        <div key={items?.skuSubGroup?.skuSubGroupId}>
+                                                            <label className="ml-8 block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
+                                                                Action
+                                                            </label>
+                                                            <button
+                                                                className="mb-10 mr-50  text-red-700 ml-3  hover:text-white border border-red-700 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center mr-2 mb-2 dark:border-red-500 dark:text-red-500 dark:hover:text-white dark:hover:bg-red-600 dark:focus:ring-red-800"
+                                                                onClick={() => deleteItem(idx)}
 
-                                                               {
-                                                                    maps?.instruction ? 
-                                                                    <input className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                                                                    defaultValue={maps?.instruction}
-                                                                    name="instruction"
-                                                                    required
-                                                                >
+                                                            >
+                                                                Delete
+                                                            </button>
 
-                                                                </input>:
-                                                                 <input className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                                                                 value={instruction}
-                                                            
-                                                                 onChange={(e)=>handleInputChange(e,idx,maps?.instruction)}
-                                                                 name="instruction"
-                                                                 required
-                                                             >
-
-                                                             </input>
-                                                               }
-                                                            </div>
                                                         </div>
-                                                        <div className="w-full md:w-1/3 px-3">
-                                                            <div key={maps?.skuSubGroup?.skuSubGroupId}>
-                                                                <label className="ml-8 block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2">
-                                                                    Action
-                                                                </label>
-                                                                <button
-                                                                    className="mb-10 mr-50  text-red-700 ml-3  hover:text-white border border-red-700 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center mr-2 mb-2 dark:border-red-500 dark:text-red-500 dark:hover:text-white dark:hover:bg-red-600 dark:focus:ring-red-800"
-                                                                    onClick={() => deleteItem(idx)}
-
-                                                                >
-                                                                    Delete
-                                                                </button>
-
-                                                            </div>
-                                                        </div>
-
                                                     </div>
 
-                                                }
-                                            </div>
-                                        </div>
+                                                </div>
 
-                                    )
-                                })
-                            )
-                            )
+                                            }
+                                        </div>
+                                    </div>
+
+                                )
+                            })
                         }
                     </div>
 
