@@ -28,7 +28,11 @@ function SkuSubgroup() {
     const [seletcedSubGroup, setSelectedSubgroup] = useState<any>();
     const [alertMessage, setAlertMessage] = useState("");
     const [getPreferencesList, setPreferanceList] = useState<any>([])
-    const [selectedFilterElement,setSelectedFilterElement] = useState("");
+    const [selectedFilterElement, setSelectedFilterElement] = useState("");
+    const [isAutopopulated, setIsAutopopulated] = useState(false);
+
+    const [isEditable, setIsEditable] = useState(true);
+    const [editStatus, setEditStatus] = useState(false);
     let [filterSkuSubGroupList, setFilterSkuSubGroupList] = useState([]);
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
     const [alreadyPresentElement, setAlreadyPresentElement] = useState([]);
@@ -49,28 +53,24 @@ function SkuSubgroup() {
         "instruction": ""
     }
 
-
+    // reset({
+    //     instruction : editStatus ? filterSkuSubGroupList?.preferenceInfo?.mappings?.instruction : instruction
+    // })
 
 
 
     const SkuSubGroup = async () => {
         const res = await skuservice.getSkuSeriveSubGroupdata();
-        console.log(res?.data?.skuSubGroups, `getSkuSeriveGroupdata`);
         setSkuSubGroupList(res?.data?.skuSubGroups);
 
         let preferanceExist = await iamService.getPreferences()
-        console.log("preferanceExist", preferanceExist?.data?.preferences)
         const objData = preferanceExist?.data?.preferences?.filter((subitem: any) =>
             subitem?.preferenceType === PREFERENCE_TYPES?.SUB_GROUP_CONFIG
         )
-        console.log(objData, "objData");
-
         objData.filter((item: any) => {
-
-            // setAreadyExistMapping(item?.preferenceInfo?.mappings);
             setAlreadyPresentElement(item?.preferenceInfo?.mappings)
         })
-
+        console.log("objdata",objData)
         setPreferanceList(() => objData)
         setFilterSkuSubGroupList(() => objData)
 
@@ -78,31 +78,30 @@ function SkuSubgroup() {
 
     useEffect(() => {
         SkuSubGroup()
-        //  filterSKUSubgroupName(selectedFilterElement)
     }, [alreadyPresentElement.length, getPreferencesList.length])
 
 
     const filterSKUSubgroupName = (e: any) => {
-        setSelectedFilterElement(e.target.value)
+        setSelectedFilterElement(e.target.value);
         const searchTerm = e.target.value;
         if (searchTerm.length > 0) {
-            const filteredData = filterSkuSubGroupList[0]?.preferenceInfo?.mappings?.filter(
+            const filteredData = getPreferencesList[0]?.preferenceInfo?.mappings?.filter(
                 (item: any) =>
                     item?.skuSubGroup?.skuSubGroupName?.includes(searchTerm)
-
             );
-            setPreferanceList(() => filterSkuSubGroupList[0].preferenceInfo.mappings = filteredData)
-
+                filterSkuSubGroupList[0].preferenceInfo.mappings = filteredData;
+            
+            setPreferanceList(filterSkuSubGroupList);
         } else {
-            setPreferanceList(() => filterSkuSubGroupList)
+            setPreferanceList(filterSkuSubGroupList);
         }
     };
+
 
     const getInstruction = (e: any, item: any, idx: any) => {
         let tempData = [...skuSubgroupDetails];
         tempData[idx].instructions = e.target.value;
         setSkuSubgroupDetails(() => tempData);
-        console.log("tempddddddd", tempData)
         setSelectedSubgroup(tempData);
 
     }
@@ -123,8 +122,6 @@ function SkuSubgroup() {
             (res: any) => res?.skuSubGroup?.skuSubGroupId === selectedSkuGroup?.skuSubGroupId
         );
 
-        console.log("itemExists", itemExists);
-
         if (itemExists) {
             setAlertMessage("Item Already Exists..!");
             setAlertMessageStatus(true);
@@ -139,7 +136,7 @@ function SkuSubgroup() {
         let mappingElement: any = [];
 
         let alreadyExistListOfItems = getPreferencesList;
-        seletcedSubGroup.map((item: any) => {
+        seletcedSubGroup?.map((item: any) => {
             let tempSKUSubgroupSelected = {
                 skuSubGroup: {
                     skuSubGroupId: item?.skuSubGroupId,
@@ -164,6 +161,8 @@ function SkuSubgroup() {
 
         } else {
             let concatArray = alreadyPresentElement.concat(mappingElement);
+            // skuSubgroupConFigSchema.preferenceInfo.mappings = concatArray;
+
             skuSubgroupConFigSchema = {
                 preferenceType: "SUB_GROUP_CONFIG",
                 sourceType: "facility",
@@ -222,12 +221,20 @@ function SkuSubgroup() {
         setSkuSubGroupList([...skuSubGroupList])
     }
 
-    const clearData = ()=>{
+    const clearData = () => {
         setSelectedFilterElement("")
     }
-    const handleAutoPopulateData = async (e: any) => {
-        setInstruction(e.target.value)
-    }
+
+
+    const handleInputChange = (e:any,idx:any,item:any) => {
+        // setInstruction(e.target.value);
+        let newElement = item
+        newElement[idx] = e.target.value;
+        setInstruction(newElement)
+        // filterSkuSubGroupList?.preferanceItem?.mappings[idx]?.intsruction = newElement
+    };
+    
+
     return (
         <div className="-mt-16 h-screen">
             <div className="flex flex-wrap -mx-3 mb-6">
@@ -278,7 +285,7 @@ function SkuSubgroup() {
                         </label>
                         <input
                             placeholder="Search SKU Subgroup"
-                             value={selectedFilterElement}
+                            value={selectedFilterElement}
                             className="max-w-sm w-52 mb-10 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                             onChange={(e) => filterSKUSubgroupName(e)}
                             type="text"
@@ -330,15 +337,25 @@ function SkuSubgroup() {
                                                                     Instruction
                                                                 </label>
 
-                                                                <input className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                                                                    onChange={(e) => { handleAutoPopulateData(idx) }}
-                                                                    // value={  maps?.instruction || instruction }
-                                                                    defaultValue={maps?.instruction ? maps?.instruction : instruction}
+                                                               {
+                                                                    maps?.instruction ? 
+                                                                    <input className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                                                                    defaultValue={maps?.instruction}
                                                                     name="instruction"
                                                                     required
                                                                 >
 
-                                                                </input>
+                                                                </input>:
+                                                                 <input className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+                                                                 value={instruction}
+                                                            
+                                                                 onChange={(e)=>handleInputChange(e,idx,maps?.instruction)}
+                                                                 name="instruction"
+                                                                 required
+                                                             >
+
+                                                             </input>
+                                                               }
                                                             </div>
                                                         </div>
                                                         <div className="w-full md:w-1/3 px-3">
