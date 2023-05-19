@@ -18,12 +18,18 @@ function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData }
         return item
       }
     })
-
+    
     setItemData(tempItemData)
     const objValueTransfer = {
       lineItems: tempItemData
     }
+
+
+
+   const input= (document.getElementsByName("randomComboBoxUnique")[0] as HTMLInputElement).value = "";
+
     // document.getElementsByName("randomComboBoxUnique")[0].value = "";
+
     apiData.valueTransferInfo = objValueTransfer;
     setApiData(apiData)
   }
