@@ -10,6 +10,8 @@ import AlertMesseages from "./AlertMesseages";
 import Loader from "./Loader";
 
 
+
+
 function RetailValueTransferBillInfo({
   tableItemData,
   setTableItemData,
@@ -102,6 +104,7 @@ function RetailValueTransferBillInfo({
             skuId: sku.skuId,
             skuName: sku.skuName,
             skuType: sku.skuType,
+            uniqueId:`${sku.skuId}${item?.rateCardId}`
           }))
     );
 
@@ -387,7 +390,7 @@ function RetailValueTransferBillInfo({
   return (
     <div>
       <div className="w-full py-12 h-full">
-        <div className="border-t p-4 flex  justify-center px-8 ">
+        <div className="border-t p-4 flex  justify-center px-8 mb-20 ">
              <div className="col-span-3 ml-10 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center ">
               <label
                 htmlFor="country"
@@ -399,7 +402,7 @@ function RetailValueTransferBillInfo({
               <MedexCombobox
                 array={allSku}
                 nameKey="skuName"
-                idKey="skuId"
+                idKey="uniqueId"
                 onSelect={addValueTransferPackage}
               />
               </div>

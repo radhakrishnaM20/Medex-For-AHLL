@@ -23,6 +23,7 @@ function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData }
     const objValueTransfer = {
       lineItems: tempItemData
     }
+    // document.getElementsByName("randomComboBoxUnique")[0].value = "";
     apiData.valueTransferInfo = objValueTransfer;
     setApiData(apiData)
   }
@@ -120,7 +121,7 @@ function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData }
               </thead>
               <tbody className="bg-onPrimary divide-y divide-gray-200">
                 {itemData?.map((contest: any, idx: any) => (
-                  <tr>
+                  <tr key={idx}>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       {idx + 1}
                     </td>
