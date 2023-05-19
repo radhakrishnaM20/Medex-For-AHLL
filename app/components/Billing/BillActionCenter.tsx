@@ -171,7 +171,7 @@ const BillActionCenter = ({
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
-
+  console.log(ApiData,"visitDisplayIdvisitDisplayId");
   useEffect(() => {
     data();
     creditNoteData();
@@ -3558,18 +3558,20 @@ const BillActionCenter = ({
               </div>
             </dd>
           </div>
-          {ApiData?.orderDisplayId ? (
+          
+          {ApiData?.visitDisplayId ? (
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-gray-500"> Visit Id</dt>
               <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
                 <a>
-                  {ApiData?.orderDisplayId ? ApiData?.orderDisplayId : null}
+                  {ApiData?.visitDisplayId ? ApiData?.visitDisplayId : null}
                 </a>
               </dd>
             </div>
           ) : null}
 
-          {ApiData?.status === MedexOrderStatus?.CLOSED && ApiData?.payments ? (
+          { ApiData?.payments ? (
+            //ApiData?.status === MedexOrderStatus?.CLOSED &&
             <div>
               {showPrintInvoice ? (
                 <div className="sm:col-span-1">
@@ -3579,8 +3581,8 @@ const BillActionCenter = ({
                   </dt>
                   <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
                     <a>
-                      {invoiceApiData?.invoiceDisplayId
-                        ? invoiceApiData?.invoiceDisplayId
+                      {ApiData?.invoiceInfo?.invoiceDisplayId
+                        ? ApiData?.invoiceInfo?.invoiceDisplayId
                         : "--"}
                     </a>
                   </dd>

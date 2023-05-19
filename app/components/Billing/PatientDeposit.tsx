@@ -235,7 +235,7 @@ console.log("medexUser-deactivate",medexUser?.deactivatedInfo)
                     <div className="flex  ">
                       <div className="flex mx-1">
                         <p className="mr-2 self-center">
-                          Patient Deposit Balance :
+                          Deposit Balance :
                         </p>
                         <p className="self-center font-bold">
                           {patientDepositData?.data?.singlePatientDepositData
