@@ -260,8 +260,7 @@ function SkuSubgroup() {
     const clearData = () => {
         setSelectedFilterElement("")
         console.log("clear",filterSkuSubGroupList[0]?.preferenceInfo?.mappings  )
-        // setFilterSkuSubGroupList(getPreferencesList[0]?.preferenceInfo?.mappings)
-        // setPreferanceList(filterSkuSubGroupList[0]?.preferenceInfo?.mappings)
+        
         setFilterSkuSubGroupList([])
     }
     console.log(filterSkuSubGroupList, 'data on on cahges')
