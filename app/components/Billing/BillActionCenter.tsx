@@ -824,6 +824,7 @@ const BillActionCenter = ({
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Inclusion Details</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfillment Status</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfillment Sub Status</th>
                   </tr>
               </thead>
               <tbody>
@@ -833,6 +834,7 @@ const BillActionCenter = ({
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{lineItemInfo.lineItemName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemInfo.itemName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{subStatus}}</td>
                   </tr>
                   {{/each}}
               </tbody>
@@ -1078,6 +1080,7 @@ const BillActionCenter = ({
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Inclusion Details</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfillment Status</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfillment Sub Status</th>
                   </tr>
               </thead>
               <tbody>
@@ -1087,6 +1090,7 @@ const BillActionCenter = ({
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{lineItemInfo.lineItemName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemInfo.itemName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{subStatus}}</td>
                   </tr>
                   {{/each}}
               </tbody>
@@ -1364,13 +1368,6 @@ const BillActionCenter = ({
       packages.cancelledCount = cancelledCount;
     })
 
-    let phlebodata: any[]; 
-    let filter: any = {};
-    filter["orderDisplayId"] = ApiData?.orderDisplayId;
-
-    await phleboservice.labSampleCollection(filter).then((res) => 
-    {console.log(res,ApiData?.orderDisplayId, "phleboservicewhilecancelling")})
-
     var data: any = {
       customerName: ApiData?.customerInfo?.fullName,
       // customerAge: ApiData?.customerInfo?.age,
@@ -1422,8 +1419,27 @@ const BillActionCenter = ({
       },
       fulfillmentInfo : fulfillmentData,
     };
-    
-    console.log("")
+
+    let phlebodata: any[]; 
+    let filter: any = {};
+    filter["orderDisplayId"] = ApiData?.orderDisplayId;
+
+    await phleboservice.labSampleCollection(filter).then((res) => 
+    {
+    phlebodata = res?.data?.sampleCollectionItems
+    })
+    console.log(phlebodata, data?.fulfillmentInfo, "phleboservicewhilecancelling")
+
+    data?.fulfillmentInfo?.map((fulfillment: any) => {
+      phlebodata?.map((item: any) => {
+        if (fulfillment?.fulfillmentId === item?.fulfillmentId ){
+          fulfillment.subStatus = item?.status
+        }
+      })
+    })
+
+    console.log(data?.fulfillmentInfo, "fulfillmentInfo while cancelling")
+
 
     if (
       process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" ||
