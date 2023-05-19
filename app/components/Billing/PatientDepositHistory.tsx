@@ -122,6 +122,12 @@ const PatientDepositHistory = ({ appUserId }: any) => {
                         scope="col"
                         className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
                       >
+                        Refund Reason
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                      >
                         Transaction Type
                       </th>
                       <th
@@ -152,6 +158,9 @@ const PatientDepositHistory = ({ appUserId }: any) => {
                           </td>
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                             {dateNew(history?.createdAt)}
+                          </td>
+                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                            {history?.refundReason ? history?.refundReason : "--"}
                           </td>
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                             <p
