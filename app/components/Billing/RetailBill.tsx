@@ -1709,16 +1709,21 @@ const RetailBill = () => {
 
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, orderId, router?.query?.leadId, queryId, getScopes?.length]);
 
-
   useEffect(() => {
-    if (router?.query?.print == 'yes' && apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
-      router.push(`/print/invoiceAfterCheckout?orderId=${objOrderId}&authToken=${exchangeToken}`),
-        localStorage.setItem("orderIdForPayments", objOrderId)
-    }
-    else if (router?.query?.print == 'yes' && apiSchemaData?.status == MedexOrderStatus?.PENDING) {
-      router.push(`/print/checkoutPrint?orderId=${objOrderId}`),
-        localStorage.setItem("orderIdForPayments", objOrderId)
-    }
+      if (router?.query?.print === 'yes' && apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
+        window.open(`/print/invoicePdf?orderId=${objOrderId}&authToken=${exchangeToken}`),
+          localStorage.setItem("orderIdForPayments", objOrderId),
+          router.replace({
+            query: `orderId=${objOrderId}` ,
+         });
+      }
+      else if (router?.query?.print === 'yes' && apiSchemaData?.status == MedexOrderStatus?.PENDING) {
+        window.open(`/print/checkoutPrint?orderId=${objOrderId}`),
+          localStorage.setItem("orderIdForPayments", objOrderId),
+          router.replace({
+            query: `orderId=${objOrderId}` ,
+         });
+      }
   }, [apiSchemaData?.status])
 
 

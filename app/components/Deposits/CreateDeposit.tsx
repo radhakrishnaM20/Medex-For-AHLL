@@ -401,9 +401,12 @@ export default function CreateDeposit() {
   console.log(depositId, `depositIddepositId`);
 
   useEffect(() => {
-    if (router?.query?.print == 'yes') {
-      router.push(`/print/depositCheckoutPrint?depositId=${depositId}&authToken=${exchangeToken}`)
-      localStorage.setItem("depositId", depositId)
+    if (router?.query?.print === 'yes') {
+      window.open(`/print/depositCheckoutPrint?depositId=${depositId}&authToken=${exchangeToken}`)
+      localStorage.setItem("depositId", depositId),
+      router.replace({
+        query: `depositId=${depositId}` ,
+     });
     }
   }, [])
 
