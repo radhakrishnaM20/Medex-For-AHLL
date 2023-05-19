@@ -79,15 +79,15 @@ function SkuSubgroup() {
     console.log(getPreferencesList, "getPreferencesList");
     useEffect(() => {
         SkuSubGroup()
-    }, [alreadyPresentElement.length, getPreferencesList.length,filterSkuSubGroupList.length])
+    }, [alreadyPresentElement.length,  filterSkuSubGroupList.length,getPreferencesList.length])
 
 
     // const filterSKUSubgroupName = (e: any) => {
-        
+
     //     const searchTerm = e.target.value;
-    
+
     //     if (searchTerm.length > 0) {
-    //         const filteredData = filterSkuSubGroupList?.[0]?.preferenceInfo?.mappings?.filter(
+    //         const filteredData = filterSkuSubGroupList[0]?.preferenceInfo?.mappings?.filter(
     //             (item: any) =>
     //                 item?.skuSubGroup?.skuSubGroupName?.includes(searchTerm)
     //         );
@@ -95,22 +95,22 @@ function SkuSubgroup() {
     //         setSelectedFilterElement(searchTerm);
 
     //         setFilterSkuSubGroupList(() => filterSkuSubGroupList);
-            
+
     //     } else {
     //         setFilterSkuSubGroupList(getPreferencesList);
     //     }
     // };
 
     const filterSKUSubgroupName = (e: any) => {
-        const getSerach = e.target.value;
+       
         console.log(e, 'searching deposits')
 
         let tempOrdersArray: any = filterSkuSubGroupList?.[0]?.preferenceInfo?.mappings
 
-        setSelectedFilterElement(getSerach)
+        setSelectedFilterElement(() => e.target.value)
         console.log("tempOrdersArray", tempOrdersArray)
-      
-        if (getSerach.length > 0) {
+
+        if (e.target.value.length > 0) {
             const usingFuse = new Fuse(tempOrdersArray, {
                 useExtendedSearch: true,
                 keys: [
@@ -118,18 +118,19 @@ function SkuSubgroup() {
                 ]
             });
             let result: any = usingFuse
-                .search(`^${getSerach}`)
+                .search(`^${e.target.value}`)
                 .map((search) => search.item);
-                console.log("serrrrr",result)
-                filterSkuSubGroupList[0].preferenceInfo.mappings = result
+            console.log("serrrrr", result)
+            filterSkuSubGroupList[0].preferenceInfo.mappings = result
             setFilterSkuSubGroupList(
-              filterSkuSubGroupList
-            );
-        }else{
-            setFilterSkuSubGroupList(()=>filterSkuSubGroupList[0].preferenceInfo.mappings)
+                filterSkuSubGroupList
+            );  
+        } else {
+            console.log(getPreferencesList[0]?.preferenceInfo?.mappings,"filter3242242");
+            setPreferanceList(() => getPreferencesList[0]?.preferenceInfo?.mappings)
         }
     };
-  
+
 
 
 
@@ -258,8 +259,8 @@ function SkuSubgroup() {
 
     const clearData = () => {
         setSelectedFilterElement("")
-        setFilterSkuSubGroupList(()=>getPreferencesList)
-        setPreferanceList(()=>getPreferencesList)
+        setFilterSkuSubGroupList(() => getPreferencesList)
+        setPreferanceList(() => getPreferencesList)
     }
     console.log(filterSkuSubGroupList, 'data on on cahges')
 
