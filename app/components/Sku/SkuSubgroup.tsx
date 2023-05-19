@@ -1,4 +1,4 @@
-import React, { useEffect, useState,useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useForm, Controller } from "react-hook-form";
 import skuservice from "../../services/sku.service";
 import Select from "react-select";
@@ -79,25 +79,57 @@ function SkuSubgroup() {
     console.log(getPreferencesList, "getPreferencesList");
     useEffect(() => {
         SkuSubGroup()
-    }, [alreadyPresentElement.length, getPreferencesList.length])
+    }, [alreadyPresentElement.length, getPreferencesList.length,filterSkuSubGroupList.length])
 
+
+    // const filterSKUSubgroupName = (e: any) => {
+        
+    //     const searchTerm = e.target.value;
+    
+    //     if (searchTerm.length > 0) {
+    //         const filteredData = filterSkuSubGroupList?.[0]?.preferenceInfo?.mappings?.filter(
+    //             (item: any) =>
+    //                 item?.skuSubGroup?.skuSubGroupName?.includes(searchTerm)
+    //         );
+    //         filterSkuSubGroupList[0].preferenceInfo.mappings = filteredData;
+    //         setSelectedFilterElement(searchTerm);
+
+    //         setFilterSkuSubGroupList(() => filterSkuSubGroupList);
+            
+    //     } else {
+    //         setFilterSkuSubGroupList(getPreferencesList);
+    //     }
+    // };
 
     const filterSKUSubgroupName = (e: any) => {
-        setSelectedFilterElement(e.target.value);
-        const searchTerm = e.target.value;
-        if (searchTerm.length > 0) {
-            const filteredData = filterSkuSubGroupList?.[0]?.preferenceInfo?.mappings?.filter(
-                (item: any) =>
-                    item?.skuSubGroup?.skuSubGroupName?.includes(searchTerm)
-            );
-            filterSkuSubGroupList[0].preferenceInfo.mappings = filteredData;
+        const getSerach = e.target.value;
+        console.log(e, 'searching deposits')
 
-            setPreferanceList(filterSkuSubGroupList);
-        } else {
-            setPreferanceList(filterSkuSubGroupList);
+        let tempOrdersArray: any = filterSkuSubGroupList?.[0]?.preferenceInfo?.mappings
+
+        setSelectedFilterElement(getSerach)
+        console.log("tempOrdersArray", tempOrdersArray)
+      
+        if (getSerach.length > 0) {
+            const usingFuse = new Fuse(tempOrdersArray, {
+                useExtendedSearch: true,
+                keys: [
+                    "skuSubGroup.skuSubGroupName"
+                ]
+            });
+            let result: any = usingFuse
+                .search(`^${getSerach}`)
+                .map((search) => search.item);
+                console.log("serrrrr",result)
+                filterSkuSubGroupList[0].preferenceInfo.mappings = result
+            setFilterSkuSubGroupList(
+              filterSkuSubGroupList
+            );
+        }else{
+            setFilterSkuSubGroupList(()=>filterSkuSubGroupList[0].preferenceInfo.mappings)
         }
     };
-
+  
 
 
 
@@ -226,55 +258,17 @@ function SkuSubgroup() {
 
     const clearData = () => {
         setSelectedFilterElement("")
+        setFilterSkuSubGroupList(()=>getPreferencesList)
+        setPreferanceList(()=>getPreferencesList)
     }
     console.log(filterSkuSubGroupList, 'data on on cahges')
 
     const handleInputChange = async (e: any, idx: any, items: any) => {
-        // setInstruction(e.target.value);
         let tempArray: any = [];
         setInstruction(e.target.value)
         tempArray = filterSkuSubGroupList?.[0]?.preferenceInfo?.mappings
-        // console.log(  tempArray,'data on on cahges')
-
         filterSkuSubGroupList[0].preferenceInfo.mappings[idx].instruction = e.target.value;
-
         setFilterSkuSubGroupList(() => filterSkuSubGroupList);
-        //     // const tempArray=items
-        //     console.log("tempArrrra",tempArray)
-        //   tempArray?.map((data:any,idx:any)=>{
-        //     // console.log("datattaa",data[idx])
-        //          if(data?.skuSubGroup?.skuSubGroupId===items.skuSubGroup?.skuSubGroupId){
-        //             data.instruction=e.target.value
-        //             // setInstruction(e.target.value)
-
-        //         }
-        //     })
-        //     console.log("index,instruction",tempArray,)
-        //     // let concatArray = alreadyPresentElement.concat(tempArray);
-        //     console.log("concatArrra",tempArray)
-        //     let skuSubgroupConFigSchema = {
-        //         preferenceType: "SUB_GROUP_CONFIG",
-        //         sourceType: "facility",
-        //         sourceId: loggedInUser?.facilities?.[0]?.facilityId,
-        //         preferenceInfo: {
-        //             mappings:tempArray
-        //         },
-        //         preferenceId: getPreferencesList[0]?.preferenceId
-        //     };
-        //     console.log("skuSubgroupConFigSchema111111",skuSubgroupConFigSchema)
-        //     // const apiRes = await iamService.addPreferencesForSkuSubGroup(skuSubgroupConFigSchema);
-        //     // if (apiRes?.data?.code === 1) {
-        //     //     // setAlreadyPresentElement(() => apiRes?.data?.preference?.preferenceInfo?.mappings)
-        //     //     setAlertMessage("SKU Subgroup Updated Successfully");
-        //     //     setAlertMessageStatus(true);
-        //     //     // window.location.reload();
-        //     // } else {
-        //     //     setAlertMessage("Unable to Update SKU Subgroup ");
-        //     //     setAlertMessageStatus(true);
-        //     // }
-        //     // setSelectedSubgroup(tempData);
-
-        //     // filterSkuSubGroupList?.preferanceItem?.mappings[idx]?.intsruction = newElement
     };
 
 
@@ -378,10 +372,10 @@ function SkuSubgroup() {
                                                             </label>
 
                                                             <input className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                                                                 value={ items?.instruction || instruction}
-                                                                  defaultValue={items?.intsruction || instruction}
-                                                                  
-                                                                onChange={(e) => {handleInputChange(e, idx, items),setInstruction(e.target.value)}}
+                                                                value={items?.instruction || instruction}
+                                                                defaultValue={items?.intsruction || instruction}
+
+                                                                onChange={(e) => { handleInputChange(e, idx, items), setInstruction(e.target.value) }}
                                                                 name="instruction"
                                                                 required
                                                             >

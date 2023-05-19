@@ -193,7 +193,7 @@ const navigation = [
   },
   {
     name: "Registered User Dashboard",
-    href: "/dashboard/dashboard",
+    href: "/dashboard/registeredUserDashboard",
     icon: ReceiptRefundIcon,
     current: false,
     value: "registered_users",

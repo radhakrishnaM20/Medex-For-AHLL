@@ -139,7 +139,7 @@ const actions = [
   {
     icon: ReceiptRefundIcon,
     name: "Registered User Dashboard",
-    href: "/dashboard/dashboard",
+    href: "/dashboard/registeredUserDashboard",
     iconForeground: "text-indigo-700",
     iconBackground: "bg-indigo-50",
     value: "registered_users",
