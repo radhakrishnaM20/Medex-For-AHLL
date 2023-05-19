@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import Router from "next/router";
 import Loader from "../Billing/Loader";
-import PaginationAndFilter from "../Billing/PaginationAndFilter";
-import phleboservice from "../../services/phlebo.service";
+import PaginationAndFilter from "./PaginationAndFilter";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import moment from "moment";
 
@@ -11,63 +10,12 @@ export const LabSamplesDashboard = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-
-  console.log("logged in user info", loggedInUser);
-  const [getOrders, setGetOrders] = useState<any>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const postPerPage = 10;
   const [samplesDataByFilter, setSamplesDataByFilter] = useState<any>([]);
   const [loading, setLoading] = useState<any>(false);
   const [getSamples, setGetSamples] = useState<any>([]);
-
-  const labSampleCollection = async () => {
-    let filter: any = {}
-    console.log(filter, `filter`)
-    filter['status'] = "pending"
-    filter['from'] = moment().subtract(3, 'days').unix()
-    filter['to'] = moment().unix()
-    setGetSamples([])
-    setLoading(true);
-    const labSampleCollection: any = await phleboservice.labSampleCollection(
-      filter
-    );
-    console.log(labSampleCollection, "labSampleCollectionAPI");
-    labSampleCollection?.data?.sampleCollectionItems?.map((items: any) => {
-      if (
-        getSamples?.filter(
-          (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
-        )?.length > 0
-      ) {
-        let testCount = getSamples?.filter(
-          (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
-        );
-        testCount[0].noOfTests = testCount[0].noOfTests + 1;
-      } else {
-        let orderSchema = {
-          orderId: items?.orderInfo?.orderId,
-          orderDisplayId: items?.orderInfo?.orderDisplayId,
-          customerName: items?.customerInfo?.fullName,
-          mobileNo: items?.customerInfo?.phone,
-          noOfTests: 1,
-          createdAt: items?.orderInfo?.orderClosedAt,
-        };
-        getSamples.push(orderSchema);
-        setGetSamples([...getSamples]);
-        orderSchema = {
-          orderId: '',
-          customerName: '',
-          orderDisplayId: '',
-          mobileNo: '',
-          noOfTests: 0,
-          createdAt: "",
-        };
-      }
-    });
-
-    setLoading(false);
-  };
-
-  console.log("get orders", getSamples);
+  const [filterStatus, setFilterStatus] = useState<any>("pending");
 
   const routeHandler = (contest: any) => {
     Router.push({
@@ -77,35 +25,40 @@ export const LabSamplesDashboard = () => {
   };
 
   useEffect(() => {
-    labSampleCollection();
     currentPostInPage;
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   const indexOfLastPost = currentPage * postPerPage;
   const indexOfFirstPost = indexOfLastPost - postPerPage;
-  const currentPostInPage = getSamples?.slice(
+  const currentPostInPage = samplesDataByFilter?.slice(
     indexOfFirstPost,
     indexOfLastPost
   );
-  const searchKeys=[
+  
+  const searchKeys = [
     "customerInfo.fullName",
     "customerInfo.phone",
     "customerInfo.email",
-]
+    "customerInfo.appUserDisplayId",
+    "orderDisplayId",
+  ];
 
-  console.log("hhhhhhhh", currentPostInPage?.[0]);
+  console.log("sampledatabyfilter", samplesDataByFilter)
 
   return (
     <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
       <div className="">
         <PaginationAndFilter
           getOrders={getSamples}
+          setGetOrders = {setGetSamples}
           orderDataByFilter={samplesDataByFilter}
           setOrderDataByFilter={setSamplesDataByFilter}
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
           postPerPage={postPerPage}
           searchKeys={searchKeys}
+          setLoading={setLoading}
+          filterStatus={filterStatus}
         />
       </div>
 
@@ -167,16 +120,11 @@ export const LabSamplesDashboard = () => {
                     <Loader />
                   </td>
                 </tr>
-              ) :
-
+              ) : (
                 <tbody className="bg-white divide-y divide-gray-200">
-
-
                   {currentPostInPage?.length ? (
                     currentPostInPage?.map((contest: any, idx: any) => (
-
                       <tr key={idx}>
-                        {console.log("aaaa", currentPostInPage)}
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {(currentPage - 1) * postPerPage + (idx + 1)}
                         </td>
@@ -227,9 +175,7 @@ export const LabSamplesDashboard = () => {
                     </div>
                   )}
                 </tbody>
-
-              }
-
+              )}
             </table>
           </div>
         </div>

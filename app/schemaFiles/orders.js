@@ -70,6 +70,7 @@ export const ordersSchema = {
   lineItems: [],
 
   totalAmount: 0,
+  dueAmount:0,
 
   employerToPay: 0,
   customerToPay: 0,

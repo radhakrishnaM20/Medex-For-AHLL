@@ -1189,12 +1189,18 @@ const BillTotal = ({
         tempDueAmount = Number(apiSchemaData?.totalAfterDiscount - cancellingItems) - totalPaidAmount
       }
     }
+    if(apiSchemaData?.orderType==OrderType.CORPORATE_AGREEMENT){
+      tempDueAmount=(Number(apiSchemaData?.customerToPay) ?Number(apiSchemaData?.customerToPay):Number(apiSchemaData?.totalAmount)-Number(apiSchemaData?.employerToPay))-totalPaidAmount;
+    }
 
     if(tempDueAmount<0){
       tempDueAmount=0
     }
 
     setTotalDueAmount(tempDueAmount)
+    if(apiSchemaData?.status===MedexOrderStatus.NEW || apiSchemaData?.status===MedexOrderStatus.OPEN){
+      apiSchemaData.dueAmount=tempDueAmount
+    }
     console.log(tempDueAmount,'tempDueAmount')
   }
 

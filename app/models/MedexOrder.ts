@@ -10,6 +10,25 @@ export class MedexUserAccess {
   static DEATH_UPDATE = "death_update"
 }
 
+export class MedexGenderType {
+  static MALE = 'male';
+  static FEMALE = 'female';
+  static ALL = 'all'
+}
+
+export const ExportRateCardTemplateFields = [
+  "skuId",
+  "skuName",
+  "skuCode",
+  "skuType",
+  // "skuQuantity",
+  "skuEffectiveFrom",
+  "skuEffectiveTo",
+  "skuPrice",
+  "discountPercent",
+  "isDeleted"
+]
+
 export class MedexOrderStatus {
   static NEW = "New Visit";
   static OPEN = "open";
@@ -48,7 +67,7 @@ export class ApprovalType {
   static DISCOUNT_APPROVAL = 'discount_approval';
   static DEPOSIT_APPROVAL = 'deposit_approval';
   static CUSTOM_APPROVAL = 'custom_approval';
-  static DISCRETIONARY_DISCOUNT = 'discretionary_10_approval';
+  static DISCRETIONARY_DISCOUNT = 'discretionary_approval';
   static VALUE_TRANSFER = 'value_transfer';
   static POSTBILL_DISCOUNT = 'postBill_approval';
   static RATECARD_APPROVAL = 'ratecard_approval';
@@ -255,7 +274,7 @@ export class OrderType {
 
 export class CreditedTo {
   static CUSTOMER = 'customer';
-  static EMPLOYER='employer'
+  static EMPLOYER = 'employer'
 }
 export function patientActionButtonTitles(type: patientActionButtonTypes) {
   switch (type) {

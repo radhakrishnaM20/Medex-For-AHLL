@@ -237,7 +237,7 @@ const BillInfo = ({
       inclusions.push(objInclusionsSchema);
     }
 
-
+    
     let lineItemsSchema = {
       agreementInfo: agreementInfo,
       itemId: skuInclusion?.package?.skuId,
@@ -247,7 +247,7 @@ const BillInfo = ({
       itemType: skuInclusion?.package?.skuType,
       serviceType: skuInclusion?.package?.serviceType,
       sponsorshipInfo: {
-        sponsorship: skuInclusion?.sponsorshipPercent,
+        sponsorship: agreementData?.sponsershipPercentage,
       },
       departmentInfo: skuInclusion?.package?.departmentInfo,
       inclusions: inclusions,

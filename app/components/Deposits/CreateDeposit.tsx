@@ -412,7 +412,8 @@ export default function CreateDeposit() {
 
   const updateDepositToOrder = async (idx: any) => {
     let convertDepositToOrder = null;
-    if (convertToOrder?.length === 0 && tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE) {
+    
+    if ((convertToOrder?.length === 0 && tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE)|| (convertToOrder?.length === 0 && tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE)) {
       setAlertMessage("Please Select Atleast One Item");
       setOpen(true);
       return;
