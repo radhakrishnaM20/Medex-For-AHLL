@@ -7,6 +7,7 @@ import MedexCombobox from "../../utilities/combobox";
 import { useAppSelector } from "../../redux/hooks";
 import RetialValueTransferTable from "./RetialValueTransferTable";
 import AlertMesseages from "./AlertMesseages";
+import Loader from "./Loader";
 
 
 function RetailValueTransferBillInfo({
@@ -21,6 +22,7 @@ function RetailValueTransferBillInfo({
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [modifiedTableItemData, setModifiedTableItemData] = useState([]);
+  const [loaderForPackage, setLoaderForPackage] = useState(true);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -104,8 +106,11 @@ function RetailValueTransferBillInfo({
     );
 
     setAllSku(newSkuSchema);
+    setLoaderForPackage(false)
     console.log(newSkuSchema, "getSku getSku getSku");
   };
+
+  console.log(loaderForPackage,'loaderForPackage in value transfer')
 
   const addValueTransferPackage = async (item: any) => {
     console.log(item, "sku inclustion for value transfer");
@@ -356,14 +361,15 @@ function RetailValueTransferBillInfo({
     console.log(lineItemsSchema, "line item schema for value transfer");
     valueTransferTableData.push(lineItemsSchema);
     setModifiedTableItemData(valueTransferTableData);
+   
 
     const objValueTransfer = {
       lineItems: valueTransferTableData,
     };
     tempApiData.valueTransferInfo = objValueTransfer;
     setApiData(tempApiData);
-
     return;
+
   };
 
   console.log(apiData, " api data in value");
@@ -381,18 +387,27 @@ function RetailValueTransferBillInfo({
   return (
     <div>
       <div className="w-full py-12 h-full">
-        <div className="border-t p-4 flex justify-center px-8 ">
-          <div className="text-lg  mt-2 ">Add Package</div>
-          <div className="px-8 w-96 ">
-            {
+        <div className="border-t p-4 flex  justify-center px-8 ">
+             <div className="col-span-3 ml-10 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center ">
+              <label
+                htmlFor="country"
+                className="col-span-1 block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2 -ml-4"
+              >
+                Add Package
+              </label>
+              <div className="sm:col-span-3 items-center  text-sm text-gray-900 ml-7 w-full">
               <MedexCombobox
                 array={allSku}
                 nameKey="skuName"
                 idKey="skuId"
                 onSelect={addValueTransferPackage}
               />
-            }
-          </div>
+              </div>
+              <div className="sm:col-span-1 mr-16 mb-6 items-center text-sm text-gray-900  w-full">
+                {loaderForPackage ? <Loader /> : null}
+              </div>
+            </div>
+          
         </div>
         {console.log(
           apiData?.valueTransferInfo?.lineItems?.length,

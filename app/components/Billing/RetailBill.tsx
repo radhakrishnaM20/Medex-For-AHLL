@@ -287,8 +287,7 @@ const RetailBill = () => {
           apiSchemaData.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
         }
           if(!medexOrder?.valueTransferInfo && apiSchemaData.valueTransferInfo ){
-
-              delete apiSchemaData.valueTransferInfo
+               apiSchemaData.valueTransferInfo={}
           }
 
 
