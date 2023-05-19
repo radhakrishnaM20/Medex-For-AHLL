@@ -28,25 +28,6 @@ const PatientDepositHistory = ({ appUserId }: any) => {
     console.log("patientDepositHistoryData", patientDepositHistoryData);
   };
 
-  // const filterHandler = (e: any) => {
-  //     const usingFuse = new Fuse(
-  //         patientDepositHistory,
-  //         {
-  //             keys: [
-  //                 "customerInfo.fullName",
-  //                 "customerInfo.phone",
-  //                 "customerInfo.email"
-  //             ],
-  //             includeScore: false,
-  //         }
-  //     );
-  //     const results: any = usingFuse.search(e.target.value).map((items: any) => items?.item);
-  //     setPatientDepositHistory(results);
-  //     if (!results.length) {
-  //         setPatientDepositHistory(filterData)
-  //     }
-  // };
-
   const transationCheckHandler = (e: any) => {
     setPatientDepositHistory([]);
     const dataByStatus = transationTypeFilter?.filter(

@@ -9,18 +9,12 @@ import patientDepositService from "../../services/patientDeposit.service";
 import Router from "next/router";
 import AlertMesseages from "./AlertMesseages";
 import PatientDepositHistory from "./PatientDepositHistory";
-import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { TransactionSource } from "../../models/MedexOrder";
 import PatientDepositDialog from "./patientDepositDialog";
 
 const PatientDeposit = ({ medexUser }: any) => {
-  //   console.log("ooooooooo", medexUser);
-  //===============State Declaration Starts ==================//
-
-  const [patientDepositTransferAmount, setPatientDepositTransferAmount] =
-    useState<any>();
-  // const [flag, setFalg] = useState(false);
+  const [patientDepositTransferAmount, setPatientDepositTransferAmount] = useState<any>();
   const [flagForAmount, setFalgForAmount] = useState(false);
   const [patientDepositData, setPatientDepositData] = useState<any>();
   const [open, setOpen] = useState(false);
@@ -33,7 +27,6 @@ const PatientDeposit = ({ medexUser }: any) => {
   const [openDialogBox, setOpenDialogBox] = useState(false);
   const [reason, setReason] = useState("");
   const [refundAmount, setRefundAmount] = useState(0)
-  //===============State Declaration Ends ==================//
 
   const router = useRouter();
 
@@ -44,7 +37,6 @@ const PatientDeposit = ({ medexUser }: any) => {
   let getScopes: any = [];
 
   getScopes = useAppSelector((state: any) => state?.preferences);
-  console.log(loggedInUser, "loggedInUserloggedInUser11111");
 
   const amountValidationHandler = async (e: any) => {
     var regex = /^[0-9]*$/;
@@ -67,7 +59,6 @@ const PatientDeposit = ({ medexUser }: any) => {
         setPatientDepositTransferAmount(e.target.value);
       }
     }
-    // alert(`${e.target.value}-${e.max}`);
   };
   const refundAmountHandler = (e: any) => {
     var regex = /^[0-9]*$/;
@@ -75,7 +66,6 @@ const PatientDeposit = ({ medexUser }: any) => {
     if (isValid) {
         if (e.target.value != "") {
           if (Number(e.target.value <= patientDepositData?.data?.singlePatientDepositData?.totalBalance)){
-            console.log("amount deppp", e.target.value)
             setRefundAmount(e.target.value)
           }
           else{
@@ -88,7 +78,6 @@ const PatientDeposit = ({ medexUser }: any) => {
         }
     }
   }
-  //===============getting patient deposit data and patient Data  Handler Fucntion Starts {Running in UseEffect} ==================//
   const patientDepositHandler = async () => {
     if (medexUser?.appUserId) {
       const patientDeposit: any =
@@ -107,9 +96,6 @@ const PatientDeposit = ({ medexUser }: any) => {
       setDepositLimit(() => scopesFromPreference?.[0]?.preferenceInfo?.limit);
     }
   };
-  //===============getting patient deposit data and patient Data  Handler Fucntion Ends ==================//
-
-  //===============Creating new patient deposit  Handler Fucntion Starts ==================//
   const createPatientDepositHandler = async () => {
     const patientDepositFilter: any = await patientDepositService
       .getPatientDepositByAppUserId(medexUser?.appUserId)
@@ -159,8 +145,6 @@ const PatientDeposit = ({ medexUser }: any) => {
       }
     }
   };
-  //===============Creating new patient deposit Handler Fucntion Ends ==================//
-  //===============RazoPay Payment integration  Hanlder   Starts ==================//
 
   const PatientDepositDetails = [
     {
@@ -204,8 +188,6 @@ const PatientDeposit = ({ medexUser }: any) => {
 
   const createPaymentOrder = async () => {
     setLoading(true);
-    //checkout will get created
-    console.log(paymentOrderCreate, "paymentOrdercreateobject");
     checkoutService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
       if (res?.data?.checkoutId) {
         if (res?.data?.checkoutId) {
@@ -222,8 +204,7 @@ const PatientDeposit = ({ medexUser }: any) => {
     });
     setLoading(false);
   };
-  //===============RazoPay Payment integration  Hanlder   Ends ==================//
-  //===============patient deposit Add Money Handler Fucntion Starts ==================//
+
   const patientDepositRechargehandler = async () => {
     if (patientDepositTransferAmount > 0) {
       createPaymentOrder();
@@ -252,7 +233,6 @@ const PatientDeposit = ({ medexUser }: any) => {
       patientDepositData.data.singlePatientDepositData.refundReason = reason
       setPatientDepositData(() => patientDepositData)
       await patientDepositService?.createPatientDeposit(patientDepositData?.data?.singlePatientDepositData)
-      console.log("while refund deposit", reason,refundAmount, patientDepositData.data.singlePatientDepositData);
       setOpenDialogBox(false)
       patientDepositHandler()
     }
@@ -410,7 +390,10 @@ const PatientDeposit = ({ medexUser }: any) => {
           </Dialog>
         </Transition.Root>
 
-        <PatientDepositHistory appUserId={medexUser?.appUserId} />
+        <PatientDepositHistory 
+        appUserId={medexUser?.appUserId} 
+        
+        />
 
         <AlertMesseages
           open={showAlert}
