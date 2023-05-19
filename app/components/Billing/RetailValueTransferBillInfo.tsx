@@ -390,32 +390,30 @@ function RetailValueTransferBillInfo({
   return (
     <div>
       <div className="w-full py-4 pb-10 h-full">
-        <div className="border-t p-4 flex  justify-center px-8 mb-24 ">
-             <div className="col-span-3 ml-10 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center ">
+      <div className="border-t p-4 grid grid-cols-4 mb-24 ">
+            <div className="col-span-4 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center  ">
+              <div className="col-span-1">
+
+              </div>
               <label
                 htmlFor="country"
-                className="col-span-1 block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2 -ml-4"
+                className="col-span-1  block text-md font-medium text-gray-700 sm:mt-px sm:pt-2 -ml-4 "
               >
                 Add Package
               </label>
-              <div className="sm:col-span-3 items-center  text-sm text-gray-900 ml-7 w-full">
-              <MedexCombobox
-                array={allSku}
-                nameKey="skuName"
-                idKey="uniqueId"
-                onSelect={addValueTransferPackage}
-              />
+              <div className="sm:col-span-2 items-center text-sm text-gray-900 ml-7 w-full">
+                <MedexCombobox
+                  array={allSku}
+                  idKey="uniqueId"
+                  nameKey="skuName"
+                  onSelect={addValueTransferPackage}
+                />
               </div>
               <div className="sm:col-span-1 mr-16 mb-6 items-center text-sm text-gray-900  w-full">
                 {loaderForPackage ? <Loader /> : null}
               </div>
             </div>
-          
-        </div>
-        {console.log(
-          apiData?.valueTransferInfo?.lineItems?.length,
-          "apiData?.valueTransferInfo?.lineItems?.length"
-        )}
+          </div>
         {apiData?.valueTransferInfo?.lineItems?.length ? (
           <RetialValueTransferTable
             itemData={modifiedTableItemData}
