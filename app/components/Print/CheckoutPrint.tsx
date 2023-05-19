@@ -56,7 +56,7 @@ const CheckoutPrint = ({}: any) => {
       loggedInUser?.facilities?.[0]?.facilityId,
       authToken
     );
-    setPaymentsData(res?.data?.order);
+    setPaymentsData(()=>res?.data?.order);
     setPrintAfterData(true);
   };
 
@@ -439,8 +439,8 @@ const CheckoutPrint = ({}: any) => {
                           </div>
                           <div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {paymentsData?.invoiceDisplayId
-                                ? paymentsData?.invoiceDisplayId
+                              {paymentsData?.invoiceInfo?.invoiceDisplayId
+                                ? paymentsData?.invoiceInfo?.invoiceDisplayId
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
