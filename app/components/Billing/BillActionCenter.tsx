@@ -3534,7 +3534,7 @@ const BillActionCenter = ({
       >
         <div className="bg-background shadow overflow-scroll overflow-x-hidden sm:rounded-lg">
           <div className="px-4 py-4">
-            <h2 className="text-md leading-6 font-large  text-gray-900">
+            <h2 className="text-md leading-6 font-large font-bold text-gray-900">
               Select Package For Value Transfer
             </h2>
           </div>

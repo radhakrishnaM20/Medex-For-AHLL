@@ -389,7 +389,7 @@ function RetailValueTransferBillInfo({
   console.log(tableItemData, 'table item data')
   return (
     <div>
-      <div className="w-full py-12 h-full">
+      <div className="w-full py-4 pb-10 h-full">
         <div className="border-t p-4 flex  justify-center px-8 mb-20 ">
              <div className="col-span-3 ml-10 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center ">
               <label
