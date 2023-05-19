@@ -392,6 +392,7 @@ const PatientDeposit = ({ medexUser }: any) => {
 
         <PatientDepositHistory 
         appUserId={medexUser?.appUserId} 
+        patientDepositData = {patientDepositData}
         
         />
 

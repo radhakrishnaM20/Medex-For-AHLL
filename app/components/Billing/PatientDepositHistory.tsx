@@ -4,7 +4,7 @@ import { useRouter } from "next/router";
 import { dateNew } from "./ReUsableFunctions";
 import { Printer } from "heroicons-react";
 
-const PatientDepositHistory = ({ appUserId }: any) => {
+const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
   const [patientDepositHistory, setPatientDepositHistory] = useState([]);
   const [filterData, setFilterData] = useState([]);
   const [patientDepsoitHistoryID, setPatientDepsoitHistoryID] = useState<any>();
@@ -40,7 +40,7 @@ const PatientDepositHistory = ({ appUserId }: any) => {
   };
   useEffect(() => {
     getHistory();
-  }, []);
+  }, [patientDepositData]);
 
   const DepositPrintFun = () => {
     window.open(`/print/depositPrintPdf?patientDepsoitHistoryId=${patientDepsoitHistoryId}`)
@@ -99,12 +99,12 @@ const PatientDepositHistory = ({ appUserId }: any) => {
                       >
                         Open Balance
                       </th>
-                      <th
+                      {/* <th
                         scope="col"
                         className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
                       >
                         Refund Reason
-                      </th>
+                      </th> */}
                       <th
                         scope="col"
                         className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
@@ -148,9 +148,9 @@ const PatientDepositHistory = ({ appUserId }: any) => {
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                             {dateNew(history?.createdAt)}
                           </td>
-                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                          {/* <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                             {history?.refundReason ? history?.refundReason : "--"}
-                          </td>
+                          </td> */}
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                             <p
                               className={`${history?.transactionType === "credit" ||
@@ -180,19 +180,13 @@ const PatientDepositHistory = ({ appUserId }: any) => {
                             {history?.transactionType === "debit" ? (isFloat(history?.transactionAmount / 100)
                               ? history?.transactionAmount / 100 / 100
                               : history?.transactionAmount / 100 + '.00') : '0.00'}
-                            {/* {history?.transactionType === "credit" ||
-                            history?.transactionType === "wallet"
-                              ? history?.patientDepsoitBalanceBefore / 100 +
-                                history?.transactionAmount / 100
-                              : history?.patientDepsoitBalanceBefore / 100 -
-                                history?.transactionAmount / 100} */}
                           </td>
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                             {history?.transactionType === "debit" ? 
                                ((history?.patientDepsoitBalanceBefore / 100)-(history?.transactionAmount / 100) + '.00') : (((history?.patientDepsoitBalanceBefore / 100) + (history?.transactionAmount / 100)) + '.00')}
                           </td>
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-
+                          {history?.refundReason ? history?.refundReason : "--"}
                           </td>
                           <td className="whitespace-nowrap cursor-pointer hover:text-black relative before:z-10 before:absolute before:left-4/5 before:-top-2 before:w-max before:max-w-xs before:-translate-x-4/5 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/4 after:-top-3 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible px-3 py-4 text-sm text-gray-500"
                             data-tip="Receipt"
