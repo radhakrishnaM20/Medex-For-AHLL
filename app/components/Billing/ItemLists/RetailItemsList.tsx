@@ -1230,7 +1230,7 @@ const RetailItemsList = ({
                                     ? "bg-slate-300 border-none"
                                     : ""
                                 }
-                                defaultChecked={contest.valueTransfer}
+                                defaultChecked={contest.valueTransfer===ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED}
                                 disabled={
                                   ApiData?.status ===
                                     MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
