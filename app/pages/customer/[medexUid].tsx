@@ -380,7 +380,6 @@ export default function MedexUid() {
   }
 
 
-
   const getScopesFromPreference = async () => {
 
     if (getScopes?.length > 0) {
