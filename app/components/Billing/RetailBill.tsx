@@ -477,6 +477,8 @@ const RetailBill = () => {
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = MedexOrderType.RETAIL;
         apiSchemaFormat.status = MedexOrderStatus.NEW; //MedexOrderStatus.OPEN;
+        apiSchemaFormat.visitDisplayId = "";
+        apiSchemaFormat.invoiceInfo = "";
         setApiSchemaData(() => apiSchemaFormat);
 
         // console.log(getScopes, "app scopes from preference123");
@@ -732,6 +734,8 @@ const RetailBill = () => {
             description: "",
           },
         }
+        apiSchemaFormat.visitDisplayId = "";
+        apiSchemaFormat.invoiceInfo = "";
         setApiSchemaData(() => apiSchemaFormat);
 
         setGetDiscountStatus(
