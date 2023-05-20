@@ -100,13 +100,15 @@ class CONFIG {
         exchangeToken: "ahll/token/exchange",
         preferences: {
           getPreferences: "preferences",
-          getPreferenceByPreferenceType: "preferences/preferenceType"
+          getPreferenceByPreferenceType: "preferences/preferenceType",
+          addPreferences:'preferences/add'
         },
         facilities: {
           getFacilities: "facilities"
         },
         users: {
           addUser: "users/add",
+          getUsers : "users/getUsers",
           getUserByMedexUID: "users/get",
           getUserByAppUserId: "users/get/appuser",
           searchUserByPhoneNumber: "prism/users/search",
@@ -284,7 +286,7 @@ class CONFIG {
         },
 
         patientDeposit: {
-          createPatientDeposit: "patientDeposit/create",
+          createPatientDeposit: "patientDeposit/create", 
           getPatientDepositByAppUserId: "patientDeposit/getPatientDepositByAppUserId",
           depositHistoryData: "patientDeposit/depositHistoryData",
           getAllPatientDeposits: "patientDeposit/allPatientDeposits",

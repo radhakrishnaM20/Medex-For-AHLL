@@ -901,7 +901,12 @@ const ItemsList = ({
                                 {contest?.cancelledQuantity ? contest?.cancelledQuantity : 0}
                               </td>
                               <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                                {contest?.consumedQuantity ? Number(contest?.quantity) - Number(contest?.consumedQuantity) : Number(contest?.quantity)}
+                                {
+                                  tableItemData?.[0].packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE ? (
+                                    contest?.consumedQuantity ? Number(contest?.quantity) - Number(contest?.consumedQuantity) + (contest?.cancelledQuantity ? contest?.cancelledQuantity : 0) : Number(contest?.quantity)
+                                  ) : (
+                                    contest?.consumedQuantity ? Number(contest?.quantity) - Number(contest?.consumedQuantity) : Number(contest?.quantity)
+                                  )}
                               </td>
 
                               <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">

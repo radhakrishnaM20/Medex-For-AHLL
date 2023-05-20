@@ -504,10 +504,10 @@ const RetailItemsList = ({
   };
 
   const PrintAllPackages = () => {
-    router.push({
-      pathname: "/print/printAllPackagesRetail",
-      query: { orderId: ApiData?.orderId },
-    });
+      window.open(`/print/printAllPackagesRetail?orderId=${ApiData?.orderId}`),
+            router.replace({
+              query: `orderId=${ApiData?.orderId}` ,
+           });
   };
 
   const getValueTransferredPackage = (e: any, contest: any) => {

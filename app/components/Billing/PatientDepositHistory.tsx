@@ -4,7 +4,7 @@ import { useRouter } from "next/router";
 import { dateNew } from "./ReUsableFunctions";
 import { Printer } from "heroicons-react";
 
-const PatientDepositHistory = ({ appUserId }: any) => {
+const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
   const [patientDepositHistory, setPatientDepositHistory] = useState([]);
   const [filterData, setFilterData] = useState([]);
   const [patientDepsoitHistoryID, setPatientDepsoitHistoryID] = useState<any>();
@@ -14,8 +14,9 @@ const PatientDepositHistory = ({ appUserId }: any) => {
   const router = useRouter();
 
   console.log(router?.query?.appUserId, "hfdghj");
-  const patientDepsoitHistoryId = localStorage.getItem("patientDepsoitHistoryId");
-
+  const patientDepsoitHistoryId = localStorage.getItem(
+    "patientDepsoitHistoryId"
+  );
 
   const getHistory = async () => {
     const patientDepositHistoryData =
@@ -27,25 +28,6 @@ const PatientDepositHistory = ({ appUserId }: any) => {
     setFilterData(patientDepositHistoryData?.data?.getHistory);
     console.log("patientDepositHistoryData", patientDepositHistoryData);
   };
-
-  // const filterHandler = (e: any) => {
-  //     const usingFuse = new Fuse(
-  //         patientDepositHistory,
-  //         {
-  //             keys: [
-  //                 "customerInfo.fullName",
-  //                 "customerInfo.phone",
-  //                 "customerInfo.email"
-  //             ],
-  //             includeScore: false,
-  //         }
-  //     );
-  //     const results: any = usingFuse.search(e.target.value).map((items: any) => items?.item);
-  //     setPatientDepositHistory(results);
-  //     if (!results.length) {
-  //         setPatientDepositHistory(filterData)
-  //     }
-  // };
 
   const transationCheckHandler = (e: any) => {
     setPatientDepositHistory([]);
@@ -59,11 +41,13 @@ const PatientDepositHistory = ({ appUserId }: any) => {
   };
   useEffect(() => {
     getHistory();
-  }, []);
+  }, [patientDepositData]);
 
   const DepositPrintFun = () => {
-    window.open(`/print/depositPrintPdf?patientDepsoitHistoryId=${patientDepsoitHistoryId}`)
-  }
+    window.open(
+      `/print/depositPrintPdf?patientDepsoitHistoryId=${patientDepsoitHistoryId}`
+    );
+  };
 
   return (
     <>
@@ -98,32 +82,57 @@ const PatientDepositHistory = ({ appUserId }: any) => {
                         scope="col"
                         className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
                       >
-                        Before Balance
+                        Bill/Deposit No.
                       </th>
                       <th
                         scope="col"
                         className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
                       >
-                        Transferred Amount
+                        Date
                       </th>
                       <th
                         scope="col"
                         className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
                       >
-                        Total Balance
+                        Payment Mode
                       </th>
                       <th
                         scope="col"
                         className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
                       >
-                        Created At
+                        Open Balance
                       </th>
+                      {/* <th
+                        scope="col"
+                        className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                      >
+                        Refund Reason
+                      </th> */}
                       <th
                         scope="col"
                         className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
                       >
                         Transaction Type
                       </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                      >
+                        Debit
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                      >
+                        Balance
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                      >
+                        Deposit Type
+                      </th>
+
                       <th
                         scope="col"
                         className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
@@ -137,47 +146,66 @@ const PatientDepositHistory = ({ appUserId }: any) => {
                       patientDepositHistory.map((history: any, idx: any) => (
                         <tr key={idx}>
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                            {history?.patientDepsoitBalanceBefore / 100}
-                          </td>
-                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 ">
-                            {history?.transactionAmount / 100}
-                          </td>
-                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                            {history?.transactionType === "credit" ||
-                            history?.transactionType === "wallet"
-                              ? history?.patientDepsoitBalanceBefore / 100 +
-                                history?.transactionAmount / 100
-                              : history?.patientDepsoitBalanceBefore / 100 -
-                                history?.transactionAmount / 100}
+                            {history?.transactionTypeReceiptNo ? history?.transactionTypeReceiptNo : (
+                              history?.transactionType === "credit" ?
+                                history?.paymentInfo?.map((pays: any, idx: any) => {
+                                  return (idx === 0 ? pays?.paymentDisplayId  : " , "+ pays?.paymentDisplayId)
+                                }) : null
+                            )}
                           </td>
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                             {dateNew(history?.createdAt)}
                           </td>
+                          {/* <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                            {history?.refundReason ? history?.refundReason : "--"}
+                          </td> */}
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                             <p
-                              className={`${
-                                history?.transactionType === "credit" ||
+                              className={`${history?.transactionType === "credit" ||
                                 history?.transactionType === "patientDeposit"
-                                  ? "text-center flex-shrink-0 px-2 py-0.5 text-green-800 text-sm font-medium bg-green-100 rounded-full"
-                                  : "text-center flex-shrink-0 px-2 py-0.5 text-red-800 text-sm font-medium bg-red-100 rounded-full"
-                              }`}
+                                ? "text-center flex-shrink-0 px-2 py-0.5 text-green-800 text-sm font-medium bg-green-100 rounded-full"
+                                : "text-center flex-shrink-0 px-2 py-0.5 text-red-800 text-sm font-medium bg-red-100 rounded-full"
+                                }`}
                             >
                               {history?.transactionType === "credit" ||
-                              history?.transactionType === "patientDeposit"
+                                history?.transactionType === "patientDeposit"
                                 ? "Credited"
                                 : "Debited"}
                             </p>
                           </td>
+                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                            {(isFloat(history?.patientDepsoitBalanceBefore / 100)
+                              ? history?.patientDepsoitBalanceBefore / 100 / 100
+                              : history?.patientDepsoitBalanceBefore / 100 + '.00')}
+                          </td>
+                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 ">
+                            {(history?.transactionType === "credit" ||
+                              history?.transactionType === "patientDeposit") ? (isFloat(history?.transactionAmount / 100)
+                                ? history?.transactionAmount / 100 / 100
+                                : history?.transactionAmount / 100 + '.00') : '0.00'}
+                          </td>
+                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                            {history?.transactionType === "debit" ? (isFloat(history?.transactionAmount / 100)
+                              ? history?.transactionAmount / 100 / 100
+                              : history?.transactionAmount / 100 + '.00') : '0.00'}
+                          </td>
+                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                            {history?.transactionType === "debit" ?
+                              ((history?.patientDepsoitBalanceBefore / 100) - (history?.transactionAmount / 100) + '.00') : (((history?.patientDepsoitBalanceBefore / 100) + (history?.transactionAmount / 100)) + '.00')}
+                          </td>
+                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                          {history?.refundReason ? history?.refundReason : "--"}
+                          </td>
                           <td className="whitespace-nowrap cursor-pointer hover:text-black relative before:z-10 before:absolute before:left-4/5 before:-top-2 before:w-max before:max-w-xs before:-translate-x-4/5 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/4 after:-top-3 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible px-3 py-4 text-sm text-gray-500"
-                          data-tip="Receipt"
+                            data-tip="Receipt"
                           >
                             <Printer type="submit"
                               onClick={() => {
                                 DepositPrintFun(),
-                                 localStorage.setItem(
-                               "patientDepsoitHistoryId",
-                               history?.patientDepsoitHistoryId
-                                );
+                                  localStorage.setItem(
+                                    "patientDepsoitHistoryId",
+                                    history?.patientDepsoitHistoryId
+                                  );
                               }}
                             ></Printer>
                           </td>
@@ -199,3 +227,6 @@ const PatientDepositHistory = ({ appUserId }: any) => {
   );
 };
 export default PatientDepositHistory;
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}

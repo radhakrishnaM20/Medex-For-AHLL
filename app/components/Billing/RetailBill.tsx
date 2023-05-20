@@ -19,7 +19,7 @@ import {
   LineItemStatus,
   ApprovalType,
   ApprovalStatus,
-  DiscountApplyingAs,
+  DiscountApplyingAs,TransactionSource
 } from "../../models/MedexOrder";
 import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 import BillActionCenter from "./BillActionCenter";
@@ -291,6 +291,8 @@ const RetailBill = () => {
           }
 
 
+        apiSchemaData.visitDisplayId = medexOrder?.visitDisplayId;
+        apiSchemaData.invoiceInfo = medexOrder?.invoiceInfo;
         setTableItemData(() => medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(() => apiSchemaFormat);
@@ -1131,6 +1133,7 @@ const RetailBill = () => {
   const paymentOrderCreate = {
     clientId: apiSchemaData?.clientId,
     facilityInfo: apiSchemaData?.facilityInfo,
+    transactionSource:TransactionSource?.ORDERS,
     orderRefId: apiSchemaData?.orderId ? apiSchemaData?.orderId : "",
     lineItems: tableItemData,
     successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${apiSchemaData?.orderId}`,
@@ -1717,16 +1720,21 @@ const RetailBill = () => {
 
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, orderId, router?.query?.leadId, queryId, getScopes?.length]);
 
-
   useEffect(() => {
-    if (router?.query?.print == 'yes' && apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
-      router.push(`/print/invoiceAfterCheckout?orderId=${objOrderId}&authToken=${exchangeToken}`),
-        localStorage.setItem("orderIdForPayments", objOrderId)
-    }
-    else if (router?.query?.print == 'yes' && apiSchemaData?.status == MedexOrderStatus?.PENDING) {
-      router.push(`/print/checkoutPrint?orderId=${objOrderId}`),
-        localStorage.setItem("orderIdForPayments", objOrderId)
-    }
+      if (router?.query?.print === 'yes' && apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
+        window.open(`/print/invoicePdf?orderId=${objOrderId}&authToken=${exchangeToken}`),
+          localStorage.setItem("orderIdForPayments", objOrderId),
+          router.replace({
+            query: `orderId=${objOrderId}` ,
+         });
+      }
+      else if (router?.query?.print === 'yes' && apiSchemaData?.status == MedexOrderStatus?.PENDING) {
+        window.open(`/print/checkoutPrint?orderId=${objOrderId}`),
+          localStorage.setItem("orderIdForPayments", objOrderId),
+          router.replace({
+            query: `orderId=${objOrderId}` ,
+         });
+      }
   }, [apiSchemaData?.status])
 
 
@@ -2885,6 +2893,7 @@ const RetailBill = () => {
               fulfillmentData={fulfillmentData}
               orderData={orderData}
               orderId={objOrderId}
+              showUpdate = {true}
             />
           )}
         </div>

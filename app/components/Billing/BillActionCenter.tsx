@@ -44,6 +44,7 @@ import RetailValueTransferModal from "./RetialVallueTransferModal";
 import RetailValueTransferBillInfo from "./RetailValueTransferBillInfo";
 import { Sku_Type } from "../../models/MedexSku";
 import { Status } from "../../constants/orders.constants";
+import phleboservice from "../../services/phlebo.service";
 class CheckoutType {
   static CHECKOUT = "Checkout";
   static PARTIAL_CHECKOUT = "Partial Checkout";
@@ -170,7 +171,7 @@ const BillActionCenter = ({
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
-
+  console.log(ApiData,"visitDisplayIdvisitDisplayId");
   useEffect(() => {
     data();
     creditNoteData();
@@ -260,8 +261,7 @@ const BillActionCenter = ({
         ApprovalType?.ORDERS_APPROVAL
       )
       .then((res) => {
-
-        res.data.list.hierarchyList.map((authorityInfo: any) => {
+        res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
           authorityInfo.status = "Pending";
           if (authorityInfo.level == 1) {
             setCurrentApprover(authorityInfo);
@@ -823,6 +823,7 @@ const BillActionCenter = ({
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Inclusion Details</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfillment Status</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfillment Sub Status</th>
                   </tr>
               </thead>
               <tbody>
@@ -832,6 +833,7 @@ const BillActionCenter = ({
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{lineItemInfo.lineItemName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemInfo.itemName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{subStatus}}</td>
                   </tr>
                   {{/each}}
               </tbody>
@@ -1077,6 +1079,7 @@ const BillActionCenter = ({
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Inclusion Details</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfillment Status</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfillment Sub Status</th>
                   </tr>
               </thead>
               <tbody>
@@ -1086,6 +1089,7 @@ const BillActionCenter = ({
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{lineItemInfo.lineItemName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemInfo.itemName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{subStatus}}</td>
                   </tr>
                   {{/each}}
               </tbody>
@@ -1326,12 +1330,9 @@ const BillActionCenter = ({
       "before data in retail",
       ApiData,
       invoiceApiData,
-
     );
 
-  
-
-    const objOrderPackages = ApiData?.lineItems?.filter((objItem)=>objItem?.itemType===Sku_Type?.PACKAGE);
+    const objOrderPackages = ApiData?.lineItems?.filter((objItem) => objItem?.itemType===Sku_Type?.PACKAGE);
 
     objOrderPackages?.map((packages : any)=>{
       packages?.inclusions?.map((ins,idx)=>{
@@ -1339,6 +1340,7 @@ const BillActionCenter = ({
         packages?.inclusions?.splice(idx,objitemStatus?.length,...objitemStatus);
       })
     })
+    console.log("fulfillmentdatawhilecancelling", fulfillmentData)
 
     objOrderPackages?.map((packages: any) => {
       let createdCount = 0;
@@ -1364,8 +1366,6 @@ const BillActionCenter = ({
       packages.fulfilledCount = fulfilledCount;
       packages.cancelledCount = cancelledCount;
     })
-   
-
 
     var data: any = {
       customerName: ApiData?.customerInfo?.fullName,
@@ -1418,8 +1418,27 @@ const BillActionCenter = ({
       },
       fulfillmentInfo : fulfillmentData,
     };
-    
-    console.log("")
+
+    let phlebodata: any[]; 
+    let filter: any = {};
+    filter["orderDisplayId"] = ApiData?.orderDisplayId;
+
+    await phleboservice.labSampleCollection(filter).then((res) => 
+    {
+    phlebodata = res?.data?.sampleCollectionItems
+    })
+    console.log(phlebodata, data?.fulfillmentInfo, "phleboservicewhilecancelling")
+
+    data?.fulfillmentInfo?.map((fulfillment: any) => {
+      phlebodata?.map((item: any) => {
+        if (fulfillment?.fulfillmentId === item?.fulfillmentId ){
+          fulfillment.subStatus = item?.status
+        }
+      })
+    })
+
+    console.log(data?.fulfillmentInfo, "fulfillmentInfo while cancelling")
+
 
     if (
       process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" ||
@@ -3680,18 +3699,20 @@ const BillActionCenter = ({
               </div>
             </dd>
           </div>
-          {ApiData?.orderDisplayId ? (
+          
+          {ApiData?.visitDisplayId ? (
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-gray-500"> Visit Id</dt>
               <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
                 <a>
-                  {ApiData?.orderDisplayId ? ApiData?.orderDisplayId : null}
+                  {ApiData?.visitDisplayId ? ApiData?.visitDisplayId : null}
                 </a>
               </dd>
             </div>
           ) : null}
 
-          {ApiData?.status === MedexOrderStatus?.CLOSED && ApiData?.payments ? (
+          { ApiData?.payments ? (
+            //ApiData?.status === MedexOrderStatus?.CLOSED &&
             <div>
               {showPrintInvoice ? (
                 <div className="sm:col-span-1">
@@ -3701,8 +3722,8 @@ const BillActionCenter = ({
                   </dt>
                   <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
                     <a>
-                      {invoiceApiData?.invoiceDisplayId
-                        ? invoiceApiData?.invoiceDisplayId
+                      {ApiData?.invoiceInfo?.invoiceDisplayId
+                        ? ApiData?.invoiceInfo?.invoiceDisplayId
                         : "--"}
                     </a>
                   </dd>

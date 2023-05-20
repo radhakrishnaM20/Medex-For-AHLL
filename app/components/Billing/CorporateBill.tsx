@@ -15,6 +15,7 @@ import {
   MedexOrderStatus,
   MedexOrderType,
   LineItemStatus,
+  TransactionSource,
 } from "../../models/MedexOrder";
 import BillActionCenter from "./BillActionCenter";
 import BillCustomerInfo from "./BillCustomerInfo";
@@ -489,6 +490,7 @@ const CorporateBill = () => {
   const paymentOrderCreate = {
     clientId: apiSchemaData?.clientId,
     facilityInfo: apiSchemaData?.facilityInfo,
+    transactionSource:TransactionSource?.ORDERS,
     orderRefId: apiSchemaData?.orderId ? apiSchemaData?.orderId : "",
     lineItems: tableItemData,
     successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`,
@@ -923,6 +925,23 @@ const CorporateBill = () => {
     setApiSchemaData(() => apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query, getScopes?.length]);
 
+  useEffect(() => {
+    if (router?.query?.print === 'yes' && apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
+      window.open(`/print/invoicePdf?orderId=${objOrderId}&authToken=${exchangeToken}`),
+        localStorage.setItem("orderIdForPayments", objOrderId),
+        router.replace({
+          query: `orderId=${objOrderId}` ,
+       });
+    }
+    else if (router?.query?.print === 'yes' && apiSchemaData?.status == MedexOrderStatus?.PENDING) {
+      window.open(`/print/checkoutPrint?orderId=${objOrderId}`),
+        localStorage.setItem("orderIdForPayments", objOrderId),
+        router.replace({
+          query: `orderId=${objOrderId}` ,
+       });
+    }
+}, [apiSchemaData?.status])
+
   const orderData = async (objOrderId: any) => {
     setFulfillmentData(() => []);
     const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
@@ -1110,7 +1129,7 @@ const CorporateBill = () => {
                   fulfillmentData={fulfillmentData}
                   orderData={orderData}
                   orderId={router?.query?.orderId}
-
+                  showUpdate = {true}
                 />
               )}
             </div>

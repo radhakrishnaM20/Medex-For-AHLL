@@ -4,24 +4,29 @@ import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
-import styles from '../../styles/DownloadPopup.module.css';
+import styles from "../../styles/DownloadPopup.module.css";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import Barcode from "react-barcode";
 import patientDepositService from "../../services/patientDeposit.service";
 
-const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNoteID }: any) => {
+const DepositPrintPdf = ({
+  download,
+  creditNoteData,
+  open,
+  paymentId,
+  creditNoteID,
+}: any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
   const router = useRouter();
   const { orderId, authToken, paymentIdDup }: any = useRouter().query;
-
   const compareWithPaymentId = paymentId || paymentIdDup;
 
   console.log(compareWithPaymentId, "compareWithPaymentId");
 
-  const [patientDepositData, setPatientDepositData ] = useState<any>({});
+  const [patientDepositData, setPatientDepositData] = useState<any>({});
   const [payment, setPayment] = useState<any>();
   const [cashPdfData, setCashPdfData] = useState<any>();
   const [loading, setLoading] = useState(false);
@@ -30,55 +35,57 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
 
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
-  const patientDepsoitHistoryId = localStorage.getItem("patientDepsoitHistoryId");
+  const patientDepsoitHistoryId = localStorage.getItem(
+    "patientDepsoitHistoryId"
+  );
   console.log(router.query.authToken, "router details in prints");
   const patientDepsoitHistoryID = router.query.patientDepsoitHistoryId;
 
   let localTotalPaidAmount = 0;
 
-    const DepositHistoryPdfData = async () => {
-      await patientDepositService
-        .depositHistoryData(patientDepsoitHistoryId ? patientDepsoitHistoryId : patientDepsoitHistoryID)
-        .then((response: any) => {
-          console.log(response, "Patient Deposit");
-          setPatientDepositData({ ...response?.data?.depositData });
-        })
-        .catch((err) => {
-          console.log(err);
-        });
-    }
+  const DepositHistoryPdfData = async () => {
+    await patientDepositService
+      .depositHistoryData(
+        patientDepsoitHistoryId
+          ? patientDepsoitHistoryId
+          : patientDepsoitHistoryID
+      )
+      .then((response: any) => {
+        console.log(response, "Patient Deposit");
+        setPatientDepositData({ ...response?.data?.depositData });
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  };
 
-    const HeaderFun = async () => {
-      const getScopes = await iamService.getPreferenceByPreferenceType(
-        PREFERENCE_TYPES.PRINT_LOGOS
-      );
-      setHeadePref(getScopes?.preferenceInfo?.headerLogo);
-    };
-  
-    const FooterFun = async () => {
-      const getScopes = await iamService.getPreferenceByPreferenceType(
-        PREFERENCE_TYPES.PRINT_LOGOS
-      );
-      setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
-    };
-  
-  
-    const PrintFun = () => {
-      if(router.query.patientDepsoitHistoryId){
-        window.print();
-      }
+  const HeaderFun = async () => {
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.PRINT_LOGOS
+    );
+    setHeadePref(getScopes?.preferenceInfo?.headerLogo);
+  };
+
+  const FooterFun = async () => {
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.PRINT_LOGOS
+    );
+    setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
+  };
+
+  const PrintFun = () => {
+    if (router.query.patientDepsoitHistoryId) {
+      window.print();
     }
+  };
 
   useEffect(() => {
-   
     DepositHistoryPdfData();
     HeaderFun();
-    FooterFun(); 
+    FooterFun();
 
     const myTimeout = setTimeout(PrintFun, 1500);
-    
   }, [download, open]);
-
 
   var a = [
     "",
@@ -194,8 +201,8 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
     }
   };
 
-  if (patientDepositData?.payments) {
-    localTotalPaidAmount = cashPdfData?.payments?.reduce(
+  if (patientDepositData?.paymentInfo) {
+    localTotalPaidAmount = patientDepositData?.paymentInfo?.reduce(
       (accumulator: any, item: any) => {
         return Number(accumulator) + Number(item?.paymentAmount / 100);
       },
@@ -203,219 +210,286 @@ const DepositPrintPdf = ({ download, creditNoteData,  open, paymentId,creditNote
     );
   }
 
-  console.log(localTotalPaidAmount, "localTotalPaidAmount")
+  console.log(localTotalPaidAmount, "localTotalPaidAmount");
 
-  function isFloat(n : any){
+  function isFloat(n: any) {
     return Number(n) === n && n % 1 !== 0;
-}
+  }
 
   return (
     <>
-    <div className={styles.media}>
-      <div className="p-4 bg-white">
-        <div className="flex justify-between print:-pt-[0.375rem]">
-          <img
-            src={headerPref}
-          />
-        </div>
-        <div className="border border-gray-900"></div>
-        <div className="flex flex-col ">
-          <div className="flex-col">
-            <div className="  print:flex	print:-mt-[4rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
-              <Barcode
-                value={patientDepositData?.customerInfo?.appUserDisplayId}
-              />
+      <div className={styles.media}>
+        <div className="p-4 bg-white">
+          <div className="flex justify-between print:-pt-[0.375rem]">
+            <img src={headerPref} />
+          </div>
+          <div className="border border-gray-900"></div>
+          <div className="flex flex-col ">
+            <div className="flex-col">
+              <div className="  print:flex	print:-mt-[4rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
+                <Barcode
+                  value={patientDepositData?.customerInfo?.appUserDisplayId}
+                />
+              </div>
             </div>
-            </div>          
-          <div className=" text-center ml-8">
-            <div className="font-black lg:text-xl print:text-[0.875rem] pt-8 underline underline-offset-8 decoration-4  font-serif">
-             Invoice 
+            <div className=" text-center ml-8">
+              <div className="font-black lg:text-xl print:text-[0.875rem] pt-8 underline underline-offset-8 decoration-4  font-serif">
+                Deposit Receipt
+              </div>
             </div>
           </div>
-        </div>
-        <div className="mt-6">
-          <div className="flex justify-between">
-            <>
-              <div className="flex gap-2">
-                <div className="">
-                  <div className="font-semibold lg:text-xs print:text-[.65rem]  font-serif">Name :</div>
-                  <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
-                    Age/Gender<span className="font-serif lg:text-xs print:text-[.5rem]">
+          <div className="mt-6">
+            <div className="flex justify-between">
+              <>
+                <div className="flex gap-2">
+                  <div className="">
+                    <div className="font-semibold lg:text-xs print:text-[.65rem]  font-serif">
+                      Name :
+                    </div>
+                    <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
+                      Age/Gender
+                      <span className="font-serif lg:text-xs print:text-[.5rem]">
                         :
                       </span>
-                  </div>
-                  <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
-                    Contact No<span className="font-serif lg:text-xs print:text-[.5rem]">
+                    </div>
+                    <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                      Contact No
+                      <span className="font-serif lg:text-xs print:text-[.5rem]">
                         :
                       </span>
-                  </div>
-                  <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">Address :</div>
-                  <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
-                    Department<span className="font-serif lg:text-xs print:text-[.5rem]">
+                    </div>
+                    <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                      Address :
+                    </div>
+                    <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                      Department
+                      <span className="font-serif lg:text-xs print:text-[.5rem]">
                         :
                       </span>
+                    </div>
                   </div>
-                </div>
-               
-                <div className="lg:ml-6">
-                  <div className="lg:text-xs print:text-[.65rem] capitalize break-all font-serif">
-                    {patientDepositData?.customerInfo?.fullName
-                      ? patientDepositData?.customerInfo?.fullName
-                      : "--"}
-                  </div>
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                     {
-                      (patientDepositData?.customerInfo?.age)
-                      ? patientDepositData?.customerInfo?.age + "Y"
-                      : getAgeFromEpoch(
-                        dateNew(patientDepositData?.customerInfo?.dobInEpoch)
-                      )||  "--"}{" "}
-                    /{" "} 
-                    {patientDepositData?.customerInfo?.gender
-                      ? patientDepositData?.customerInfo?.gender
-                      : "--"}{" "}
-                  </div>
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                    {patientDepositData?.customerInfo?.phone
-                      ? patientDepositData?.customerInfo?.phone
-                      : "--"}
-                  </div>
-                  {console.log(patientDepositData,"patientDepositData?.customerInfo?.")}
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                    {" "}
-                    {patientDepositData?.customerInfo?.address?.address
-                      ? patientDepositData?.customerInfo?.address?.address
-                      : "--"}
-                  </div>
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                    {"GENERAL"}
-                    {/* {invoiceData?.lineItems?.departmentInfo?.departmentName
+
+                  <div className="lg:ml-6">
+                    <div className="lg:text-xs print:text-[.65rem] capitalize break-all font-serif">
+                      {patientDepositData?.customerInfo?.fullName
+                        ? patientDepositData?.customerInfo?.fullName
+                        : "--"}
+                    </div>
+                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                      {patientDepositData?.customerInfo?.age
+                        ? patientDepositData?.customerInfo?.age + "Y"
+                        : getAgeFromEpoch(
+                            dateNew(
+                              patientDepositData?.customerInfo?.dobInEpoch
+                            )
+                          ) || "--"}{" "}
+                      /{" "}
+                      {patientDepositData?.customerInfo?.gender
+                        ? patientDepositData?.customerInfo?.gender
+                        : "--"}{" "}
+                    </div>
+                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                      {patientDepositData?.customerInfo?.phone
+                        ? patientDepositData?.customerInfo?.phone
+                        : "--"}
+                    </div>
+                    {console.log(
+                      patientDepositData,
+                      "patientDepositData?.customerInfo?."
+                    )}
+                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                      {" "}
+                      {patientDepositData?.customerInfo?.address?.address
+                        ? patientDepositData?.customerInfo?.address?.address
+                        : "--"}
+                    </div>
+                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                      {"GENERAL"}
+                      {/* {invoiceData?.lineItems?.departmentInfo?.departmentName
                       ? invoiceData?.lineItems?.departmentInfo?.departmentName
                       : "--"} */}
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div className="pr-6 flex gap-2">
-                <div>
-                  <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
-                    Receipt No<span className="font-serif lg:text-xs print:text-[.5rem]">
+                <div className="pr-6 flex gap-2">
+                  <div>
+                    <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                      Receipt No
+                      <span className="font-serif lg:text-xs print:text-[.5rem]">
                         :
                       </span>
-                  </div>
-                  <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
-                    Receipt Date<span className="font-serif lg:text-xs print:text-[.5rem]">
+                    </div>
+                    <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                      Receipt Date
+                      <span className="font-serif lg:text-xs print:text-[.5rem]">
                         :
                       </span>
+                    </div>
+
+                    <div className="font-serif  font-semibold lg:text-xs print:text-[.65rem]">
+                      UHID :
+                    </div>
                   </div>
-                  
-                  <div className="font-serif  font-semibold lg:text-xs print:text-[.65rem]">UHID :</div>
-                </div>
-                
-                <div className="lg:ml-6">
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                    {patientDepositData?.paymentInfo?.[0]?.paymentDisplayId
-                      ? patientDepositData?.paymentInfo?.[0]?.paymentDisplayId
-                      : "--"}
-                  </div>
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                    {/* {dateNew(payment?.paymentlist?.paymentDate)
+
+                  <div className="lg:ml-6">
+                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                      {patientDepositData?.paymentInfo?.[0]?.paymentDisplayId
+                        ? patientDepositData?.paymentInfo?.[0]?.paymentDisplayId
+                        : "--"}
+                    </div>
+                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                      {/* {dateNew(payment?.paymentlist?.paymentDate)
                       ? moment
                           .unix(payment?.paymentlist?.paymentDate)
                           .format(" MMM Do, YYYY, h:mm A")
                       : "--"} */}
                       {dateNew(patientDepositData?.createdAt)
-                    ? moment
-                        .unix(patientDepositData?.createdAt)
-                        .format(" MMM Do, YYYY, h:mm A")
-                    : "--"}
+                        ? moment
+                            .unix(patientDepositData?.createdAt)
+                            .format(" MMM Do, YYYY, h:mm A")
+                        : "--"}
+                    </div>
+                    <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                      {patientDepositData?.customerInfo?.appUserDisplayId
+                        ? patientDepositData?.customerInfo?.appUserDisplayId
+                        : "--"}
+                    </div>
                   </div>
-                  <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                    {patientDepositData?.customerInfo?.appUserDisplayId
-                      ? patientDepositData?.customerInfo?.appUserDisplayId
-                      : "--"}
+                </div>
+              </>
+              {/* ))} */}
+            </div>
+            <div className="flex justify-between  mt-8">
+              <div className="">
+                <div className="flex">
+                  <div className="lg:text-xs print:text-[.65rem] text-left font-serif text-gray-800 font-serif">
+                    {patientDepositData?.transactionType == "debit"
+                      ? "Debit Amount :"
+                      : "Deposit Amount :"}
+                  </div>
+                  {patientDepositData?.transactionType == "debit" ? (
+                    <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
+                      Rs.{" "}
+                      {isFloat(patientDepositData?.transactionAmount / 100)
+                        ? (patientDepositData?.transactionAmount / 100).toFixed(
+                            2
+                          )
+                        : patientDepositData?.transactionAmount / 100 + ".00" ||
+                          "0.00"}
+                    </div>
+                  ) : (
+                    <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
+                      Rs.{" "}
+                      {isFloat(localTotalPaidAmount)
+                        ? localTotalPaidAmount.toFixed(2)
+                        : localTotalPaidAmount + ".00" || "0.00"}
+                    </div>
+                  )}
+                </div>
+                <div className="flex">
+                  <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
+                    Against Deposit No. :
+                  </div>
+                  <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
+                    {patientDepositData?.patientDepsoitHistoryId}
+                  </div>
+                </div>
+                <div className="flex">
+                  <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
+                    Payment Mode :
+                  </div>
+                  <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
+                    {patientDepositData?.paymentInfo?.map(
+                      (paymentmethod: any, idx: any) =>
+                        idx === patientDepositData?.paymentInfo?.length - 1
+                          ? paymentmethod?.paymentMethod
+                          : paymentmethod?.paymentMethod + " , "
+                    )}
+                  </div>
+                </div>
+                <div className="flex">
+                  <div className="lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
+                    Net Amount received against this bill :
+                  </div>
+                  <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
+                    {isFloat(
+                      patientDepositData?.patientDepsoitBalanceBefore +
+                        patientDepositData?.transactionAmount
+                    )
+                      ? "Rs." +
+                        (
+                          (patientDepositData?.patientDepsoitBalanceBefore +
+                            patientDepositData?.transactionAmount) /
+                          100
+                        ).toFixed(2)
+                      : "Rs. " +
+                          (patientDepositData?.patientDepsoitBalanceBefore +
+                            patientDepositData?.transactionAmount) /
+                            100 +
+                          ".00" || "0.00"}
                   </div>
                 </div>
               </div>
-            </>
-            {/* ))} */}
-          </div>
-          <div className="flex justify-between  mt-8">
-            <div className="">
-            <div className="flex">
-              <div className="lg:text-xs print:text-[.65rem] text-left font-serif text-gray-800 font-serif">
-                Deposit Amount : 
-              </div> 
-              <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                Rs. {isFloat(patientDepositData?.paymentInfo?.[0]?.paymentAmount) ? ((patientDepositData?.paymentInfo?.[0]?.paymentAmount)/100).toFixed(2) : (patientDepositData?.paymentInfo?.[0]?.paymentAmount)/100 + ".00" || "0.00"}
-              </div>
-              </div>
+
               <div className="flex">
-              <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
-                Against Deposit No. :
+                <div className="">
+                  <div className="lg:text-xs  print:text-[.65rem] text-right font-serif  text-gray-800 font-serif">
+                    Towards
+                  </div>
+                </div>
+                <div className="">
+                  <div className="lg:text-xs  print:text-[.65rem] font-serif  text-gray-800 font-serif">
+                    :
+                  </div>
+                </div>
+                <div className="">
+                  <div className="lg:text-xs  print:text-[.65rem] font-serif text-gray-600 ml-2">
+                    Deposit
+                  </div>
+                </div>
               </div>
-              <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
-                {patientDepositData?.patientDepsoitHistoryId}
-              </div>
-              </div>
-              <div className="flex">
-              <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
-                Payment Mode :
-              </div>
-              <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
-              {patientDepositData?.paymentInfo?.[0]?.paymentMethod ? patientDepositData?.paymentInfo?.[0]?.paymentMethod : "--"}
-              </div>
-              </div>
-              <div className="flex">
-              <div className="lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
-                Net Amount received against this bill :
-              </div>
-              <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                {isFloat(patientDepositData?.patientDepsoitBalanceBefore + patientDepositData?.transactionAmount)
-                  ? "Rs." + ((patientDepositData?.patientDepsoitBalanceBefore + patientDepositData?.transactionAmount)/100).toFixed(2)
-                  : ((patientDepositData?.patientDepsoitBalanceBefore + patientDepositData?.transactionAmount)/100) + ".00" || "0.00"}
-              </div>
-              </div>
-                        
-              
             </div>
-            
-            
-          </div>
-          
-          <div className="flex justify-between">
-            <div className="print:w-[16rem]">
-              <span className=" text-gray-black font-serif lg:text-xs print:text-[.65rem]">
-                Received with thanks:
-              </span>
-              <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
-                {inWords(Math.round((patientDepositData?.paymentInfo?.[0]?.paymentAmount)/100))}
-              </span>
+
+            <div className="flex justify-between">
+              <div className="print:w-[16rem]">
+                <span className=" text-gray-black font-serif lg:text-xs print:text-[.65rem]">
+                  Received with thanks:
+                </span>
+                <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
+                  {inWords(
+                    Math.round(
+                      localTotalPaidAmount > 0
+                        ? localTotalPaidAmount
+                        : patientDepositData?.transactionAmount / 100
+                    )
+                  )}
+                </span>
+              </div>
+              <div className="">
+                <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
+                  Signature
+                </span>
+                <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
+                  (
+                  {patientDepositData?.metaInfo?.user_metadata?.fullName
+                    ? patientDepositData?.metaInfo?.user_metadata?.fullName
+                    : "--"}
+                  )
+                </span>
+              </div>
             </div>
-            <div className="">
-              <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
-                 Signature
-              </span>
-              <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
-                (
-                {cashPdfData?.metaInfo?.user_metadata?.fullName
-                  ? cashPdfData?.metaInfo?.user_metadata?.fullName
-                  : "--"}
-                )
-              </span>
+          </div>
+          {loading ? (
+            <div className="mb-8 ml-4">
+              <Loader />
+            </div>
+          ) : null}
+          <div>
+            <div className=" border-t-2 border-gray-800 print:fixed print:bottom-0  mt-4 break-inside-avoid">
+              <img src={footerContentPref} />
             </div>
           </div>
         </div>
-        {loading ? (
-          <div className="mb-8 ml-4">
-            <Loader />
-          </div>
-        ) : null}
-         <div> 
-              <div className=" border-t-2 border-gray-800 print:fixed print:bottom-0  mt-4 break-inside-avoid">
-                <img src={footerContentPref} />
-              </div>
-            </div>
-      </div>
       </div>
     </>
   );
