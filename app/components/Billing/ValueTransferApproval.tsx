@@ -17,7 +17,7 @@ import ordersService from "../../services/orders.service";
 import Reffered from "./Reffered";
 import BillCoorporate from "./BillCoorporate";
 import TableList from "../fullfillments/tableItems";
-import ItemsList from "./ItemsList";
+import ItemsList from "./ItemsList"; 
 import fulfillmentService from "../../services/fulfillment.service";
 import ValueTransferCancelAction from "./ValueTransferActionCenter";
 
@@ -355,6 +355,7 @@ const BillCancelProgress = () => {
         fulfillmentData={fulfillmentData}
         orderData={orderData}
         orderId={objOrderId}
+        showUpdate = {true}
       />
     )}
   </div>

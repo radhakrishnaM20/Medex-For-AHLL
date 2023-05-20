@@ -17,6 +17,8 @@ import { AdditionalCancellationInfo } from "./AdditionalCancellationInfo";
 import { AdditionalEMIInProgressInfo } from "./AdditionalEMIInProgressInfo";
 import BillSponsorInfo from "./BillSponsorInfo";
 import ordersService from "../../services/orders.service";
+import TableList from "../fullfillments/tableItems";
+import fulfillmentService from "../../services/fulfillment.service";
 
 const initialValues = {
   clientType: "",
@@ -59,6 +61,8 @@ const BillCancelProgress = () => {
   const [approvalAmount, setApprovalAmount] = useState(-1);
   const [hidecancel, setHideCancel] = useState(false);
   const [approvalLogId, setApprovalLogId] = useState<any>()
+  const [fulfillmentData, setFulfillmentData] = useState([]);
+
 
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
@@ -201,9 +205,16 @@ const BillCancelProgress = () => {
       })
   }
 
+  const orderData = async (objOrderId: any) => {
+    const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
+    console.log(data?.data?.fullfillmentData, 'data?.data?.fullfillmentData')
+    setFulfillmentData(data?.data?.fullfillmentData);
+  };
+
   useEffect(() => {
     getData();
-    getApprovalInfo()
+    getApprovalInfo();
+    orderData(objOrderId)
   }, [ 
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     router?.query?.orderId,
@@ -322,6 +333,15 @@ const BillCancelProgress = () => {
             cancelledItems={cancelledItems}
           />
         </div>
+        <div>
+        <TableList
+              fulfillmentData={fulfillmentData}
+              orderData={orderData}
+              orderId={objOrderId}
+              showUpdate = {false}
+            />
+        </div>
+       
       </div>
     </>
   );

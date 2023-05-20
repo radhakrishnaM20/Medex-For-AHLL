@@ -44,6 +44,7 @@ import RetailValueTransferModal from "./RetialVallueTransferModal";
 import RetailValueTransferBillInfo from "./RetailValueTransferBillInfo";
 import { Sku_Type } from "../../models/MedexSku";
 import { Status } from "../../constants/orders.constants";
+import phleboservice from "../../services/phlebo.service";
 class CheckoutType {
   static CHECKOUT = "Checkout";
   static PARTIAL_CHECKOUT = "Partial Checkout";
@@ -170,7 +171,7 @@ const BillActionCenter = ({
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
-
+  console.log(ApiData,"visitDisplayIdvisitDisplayId");
   useEffect(() => {
     data();
     creditNoteData();
@@ -642,7 +643,7 @@ const BillActionCenter = ({
   
   <body>
   <div style="float: right; margin-right:10px; margin-top:20px">
-  <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+  <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
   border: none;
    color: white;
    padding: 10px 25px;
@@ -822,6 +823,7 @@ const BillActionCenter = ({
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Inclusion Details</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfillment Status</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfillment Sub Status</th>
                   </tr>
               </thead>
               <tbody>
@@ -831,6 +833,7 @@ const BillActionCenter = ({
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{lineItemInfo.lineItemName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemInfo.itemName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{subStatus}}</td>
                   </tr>
                   {{/each}}
               </tbody>
@@ -861,7 +864,7 @@ const BillActionCenter = ({
           </tbody>
       </table>
       <div style="float: right; margin-right:10px; margin-top:20px">
-      <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+      <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
       border: none;
        color: white;
        padding: 10px 25px;
@@ -902,7 +905,7 @@ const BillActionCenter = ({
         
         <body>
         <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
         border: none;
          color: white;
          padding: 10px 25px;
@@ -1076,6 +1079,7 @@ const BillActionCenter = ({
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Inclusion Details</th>
                       <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfillment Status</th>
+                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Fulfillment Sub Status</th>
                   </tr>
               </thead>
               <tbody>
@@ -1085,6 +1089,7 @@ const BillActionCenter = ({
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{lineItemInfo.lineItemName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemInfo.itemName}}</td>
                       <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
+                      <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{subStatus}}</td>
                   </tr>
                   {{/each}}
               </tbody>
@@ -1115,7 +1120,7 @@ const BillActionCenter = ({
                   </tbody>
               </table>
             <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
             border: none;
              color: white;
              padding: 10px 25px;
@@ -1325,12 +1330,9 @@ const BillActionCenter = ({
       "before data in retail",
       ApiData,
       invoiceApiData,
-
     );
 
-  
-
-    const objOrderPackages = ApiData?.lineItems?.filter((objItem)=>objItem?.itemType===Sku_Type?.PACKAGE);
+    const objOrderPackages = ApiData?.lineItems?.filter((objItem) => objItem?.itemType===Sku_Type?.PACKAGE);
 
     objOrderPackages?.map((packages : any)=>{
       packages?.inclusions?.map((ins,idx)=>{
@@ -1338,6 +1340,7 @@ const BillActionCenter = ({
         packages?.inclusions?.splice(idx,objitemStatus?.length,...objitemStatus);
       })
     })
+    console.log("fulfillmentdatawhilecancelling", fulfillmentData)
 
     objOrderPackages?.map((packages: any) => {
       let createdCount = 0;
@@ -1363,8 +1366,6 @@ const BillActionCenter = ({
       packages.fulfilledCount = fulfilledCount;
       packages.cancelledCount = cancelledCount;
     })
-   
-
 
     var data: any = {
       customerName: ApiData?.customerInfo?.fullName,
@@ -1418,19 +1419,29 @@ const BillActionCenter = ({
       fulfillmentInfo : fulfillmentData,
     };
     
-    console.log("")
+    data.baseUrlRoute = "approvalEmail.html";
 
-    if (
-      process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" ||
-      process.env.NEXT_PUBLIC_AUTH0_ORIGIN ===
-      "https://ahll.play.medeintegra.app"
-    ) {
-      data.baseUrlRoute = "approvalEmail.html";
-    } else if (
-      process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one"
-    ) {
-      data.baseUrlRoute = "approvalEmailDemo.html";
-    }
+    let phlebodata: any[]; 
+    let filter: any = {};
+    filter["orderDisplayId"] = ApiData?.orderDisplayId;
+
+    await phleboservice.labSampleCollection(filter).then((res) => 
+    {
+    phlebodata = res?.data?.sampleCollectionItems
+    })
+    console.log(phlebodata, data?.fulfillmentInfo, "phleboservicewhilecancelling")
+
+    data?.fulfillmentInfo?.map((fulfillment: any) => {
+      phlebodata?.map((item: any) => {
+        if (fulfillment?.fulfillmentId === item?.fulfillmentId ){
+          fulfillment.subStatus = item?.status
+        }
+      })
+    })
+
+    console.log(data?.fulfillmentInfo, "fulfillmentInfo while cancelling")
+
+
     let objCancelledIndex = 0;
     if (tableItemData?.length > 0) {
       tableItemData?.map((lineItemsData: any, idx: any) => {
@@ -1704,7 +1715,7 @@ const BillActionCenter = ({
             <meta name="viewport" content="width=device-width, initial-scale=1.0">  
            <body>
            <div style="float: right; margin-right:10px; margin-top:20px">
-           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
            border: none;
             color: white;
             padding: 10px 25px;
@@ -1828,7 +1839,7 @@ const BillActionCenter = ({
                         </tbody>
                     </table>
                      <div style="float: right; margin-right:10px; margin-top:20px">
-                     <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+                     <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
                         border: none;
                         color: white;
                         padding: 10px 25px;
@@ -1883,21 +1894,8 @@ const BillActionCenter = ({
                 sponsorAmount: ApiData?.sponsorInfo?.sponsorAmount,
               },
             },
-          };
-
-          if (
-            process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" ||
-            process.env.NEXT_PUBLIC_AUTH0_ORIGIN ===
-            "https://ahll.play.medeintegra.app"
-          ) {
-            data.baseUrlRoute = "approvalEmail.html";
-            console.log(process.env.NEXT_PUBLIC_AUTH0_ORIGIN, "ahll.play");
-          } else if (
-            process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one"
-          ) {
-            data.baseUrlRoute = "approvalEmailDemo.html";
-            console.log(process.env.NEXT_PUBLIC_AUTH0_ORIGIN, "ahll.demo");
-          }
+          };         
+          data.baseUrlRoute = "approvalEmail.html";
 
           if (ApiData?.lineItems.length > 0) {
             ApiData?.lineItems?.map((lineItemsData: any, idx: any) => {
@@ -2210,7 +2208,7 @@ const BillActionCenter = ({
       <html>      
        <body>
        <div style="float: right; margin-right:10px; margin-top:20px">
-       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
        border: none;
         color: white;
         padding: 10px 25px;
@@ -2363,7 +2361,7 @@ const BillActionCenter = ({
                         </tbody>
                     </table>
           <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
           border: none;
            color: white;
            padding: 10px 25px;
@@ -2379,18 +2377,8 @@ const BillActionCenter = ({
        
       </html>`;
 
-      if (
-        process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" ||
-        process.env.NEXT_PUBLIC_AUTH0_ORIGIN ===
-        "https://ahll.play.medeintegra.app"
-      ) {
+      
         data.baseUrlRoute = "approvalEmail.html";
-      } else if (
-        process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one"
-      ) {
-        console.log("setting the data for base url");
-        data.baseUrlRoute = "approvalEmailDemo.html";
-      }
 
       if (tempApiData?.lineItems?.length > 0) {
         console.log(tempApiData?.lineItems?.length, "valuetransferdata");
@@ -3034,7 +3022,7 @@ const BillActionCenter = ({
     
      <body>
      <div style="float: right; margin-right:10px; margin-top:20px">
-     <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+     <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
      border: none;
       color: white;
       padding: 10px 25px;
@@ -3195,7 +3183,7 @@ const BillActionCenter = ({
     </table>
       
         <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
         border: none;
          color: white;
          padding: 10px 25px;
@@ -3553,12 +3541,13 @@ const BillActionCenter = ({
               </div>
             </dd>
           </div>
-          {ApiData?.orderDisplayId ? (
+          
+          {ApiData?.visitDisplayId ? (
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-gray-500"> Visit Id</dt>
               <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
                 <a>
-                  {ApiData?.orderDisplayId ? ApiData?.orderDisplayId : null}
+                  {ApiData?.visitDisplayId ? ApiData?.visitDisplayId : null}
                 </a>
               </dd>
             </div>
@@ -3574,8 +3563,8 @@ const BillActionCenter = ({
                   </dt>
                   <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
                     <a>
-                      {invoiceApiData?.invoiceDisplayId
-                        ? invoiceApiData?.invoiceDisplayId
+                      {ApiData?.invoiceInfo?.invoiceDisplayId
+                        ? ApiData?.invoiceInfo?.invoiceDisplayId
                         : "--"}
                     </a>
                   </dd>
