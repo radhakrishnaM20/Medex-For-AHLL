@@ -22,6 +22,7 @@ import {
 import { dobInEpochToAge } from "../../utilities/commons";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import RemarksModel from "./RemarksModel";
+import radiology from "../../pages/Radiology/radiology";
 // import RemarksModel from "./revertRemarksModel";
 
 function classNames(...classes: (string | boolean)[]) {
@@ -536,7 +537,7 @@ console.log(rejectReason,"rejected reasonnn")
     console.log(e.target.value, "selected Doctor");
   };
 
-  const signOffUpdate = async () => {
+  const signOffPrintUpdate = async () => {
     console.log("hello");
     let body: any = {};
 
@@ -562,7 +563,47 @@ console.log(rejectReason,"rejected reasonnn")
 
     console.log(body, "body of api");
 
-SignoffPrint();
+    if(radiologyData?.templateInfo?.templateName){
+      SignoffPrint();
+    }else{
+        location.reload();
+    }
+
+
+  };
+  const signOffUpdate = async () => {
+    console.log("hello");
+    let body: any = {};
+
+    body = {
+      diagnosisId: radiologyData?.diagnosisId,
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      status: "Completed",
+      conductedInfo: radiologyData?.conductedInfo,
+      verifiedInfo: {
+        verifiedBy: loggedInUser?.email,
+        verifiedId: loggedInUser?.resourceId,
+        verifiedAt: moment().unix()
+      },
+      templateInfo: radiologyData?.templateInfo,
+      revertLog: radiologyData?.revertLog,
+
+
+    };
+
+    console.log(body, "bodyyy");
+    const updateStatus = await radiologyService.updateDiagnosisItems(body);
+    console.log(updateStatus, `postDatapostData`);
+
+    console.log(body, "body of api");
+
+    if(radiologyData?.templateInfo?.templateName){
+      SignoffPrint();
+    }else{
+        location.reload();
+    }
+
+
   };
 
 
@@ -590,7 +631,8 @@ SignoffPrint();
       status: "in_progress",
       templateInfo: radiologyData?.templateInfo,
       conductedInfo: radiologyData?.conductedInfo,
-      revertLog: revertInfo
+      revertLog: revertInfo,
+      handedOver:false
     };
 
     console.log(body, "bodyy while reverting");
@@ -625,7 +667,8 @@ SignoffPrint();
       status: "in_progress",
       // templateInfo: radiologyData?.templateInfo,
       conductedInfo: radiologyData?.conductedInfo,
-      revertLog: revertInfo
+      revertLog: revertInfo,
+      handedOver:false
     };
 
     console.log(body, "bodyy while reverting");
@@ -717,13 +760,39 @@ SignoffPrint();
               }
 
               {radiologyData?.status == "Complete" ?
+
+              <div>
+                {radiologyData?.templateInfo?.templateName ?
+                <button
+                className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                onClick={() => signOffPrintUpdate()}
+                  disabled={radiologyData?.status === "cancelled"}
+                >
+                  Sign Off & Print
+                </button>
+                :
+                <h2
+                className="bg-transparent ml-4 hover:bg-red-500 text-red-700  hover:text-white py-1 px-4 border border-red-500 hover:border-transparent rounded"
+                // onClick={() => signOffUpdate()}
+                  disabled={true}
+                >
+                  Please select a Template before signing off
+                </h2>
+                }
+                 {radiologyData?.templateInfo?.templateName ?
                 <button
                 className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
                 onClick={() => signOffUpdate()}
                   disabled={radiologyData?.status === "cancelled"}
                 >
-                  Sign Off & Print
+                  Sign Off
                 </button>
+                :
+           null
+                }
+                
+                </div>
+
                 : null
               }
             </div>

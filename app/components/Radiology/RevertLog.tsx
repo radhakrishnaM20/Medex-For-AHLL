@@ -283,6 +283,8 @@ function RevertLog({
                     </th>
                   </tr>
                 </thead>
+                {radiologyData?.revertLog?.length>0 ?
+                
                 <tbody className="bg-onPrimary divide-y divide-gray-200">
                 {radiologyData?.revertLog?.length &&
                   radiologyData?.revertLog?.map((item: any, idx: any) => (
@@ -339,6 +341,12 @@ function RevertLog({
 
 )) }
                 </tbody>
+             : 
+             <h4 className="font-bold p-8 py-3 text-left text-xs text-black uppercase tracking-wider">
+          No data Found
+        </h4>
+         }
+               
               </table>
             </div>
           </div>

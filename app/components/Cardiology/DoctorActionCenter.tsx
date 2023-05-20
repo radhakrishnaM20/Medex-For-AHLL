@@ -561,6 +561,38 @@ function DoctorActionCenter({
       templateInfo: radiologyData?.templateInfo,
       conductedInfo: radiologyData?.conductedInfo,
       revertLog: radiologyData?.revertLog,
+
+    };
+
+    console.log(body, "bodyyy");
+    const updateStatus = await radiologyService.updateDiagnosisItems(body);
+    console.log(updateStatus, `postDatapostData`);
+
+    console.log(body, "body of api");
+    // location.reload();
+    if(radiologyData?.templateInfo?.templateName){
+      SignoffPrint();
+    }
+
+  
+  };
+  const signOffPrintUpdate = async () => {
+    console.log("hello");
+    let body: any = {};
+
+    body = {
+      diagnosisId: radiologyData?.diagnosisId,
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      status: "Completed",
+
+      verifiedInfo: {
+        verifiedBy: loggedInUser?.email,
+        verifiedId: loggedInUser?.resourceId,
+        verifiedAt: moment().unix(),
+      },
+      templateInfo: radiologyData?.templateInfo,
+      conductedInfo: radiologyData?.conductedInfo,
+      revertLog: radiologyData?.revertLog,
       handedOver: true
     };
 
@@ -569,21 +601,14 @@ function DoctorActionCenter({
     console.log(updateStatus, `postDatapostData`);
 
     console.log(body, "body of api");
-
-
-
-
-
-
-
-
     // location.reload();
-    
-    SignoffPrint();
-
+    if(radiologyData?.templateInfo?.templateName){
+      SignoffPrint();
+    }
 
   
   };
+
 
   const amendment = async () => {
     console.log("hello");
@@ -608,7 +633,8 @@ function DoctorActionCenter({
       status: "in_progress",
       templateInfo: radiologyData?.templateInfo,
       conductedInfo: radiologyData?.conductedInfo,
-      revertLog: revertInfo
+      revertLog: revertInfo,
+      handedOver:false
     };
 
     console.log(body, "bodyyy");
@@ -642,7 +668,8 @@ function DoctorActionCenter({
       status: "in_progress",
       // templateInfo: radiologyData?.templateInfo,
       conductedInfo: radiologyData?.conductedInfo,
-      revertLog: revertInfo
+      revertLog: revertInfo,
+      handedOver:false
     };
 
     console.log(body, "bodyyy");
@@ -731,17 +758,50 @@ function DoctorActionCenter({
 
               {radiologyData?.status == "Complete" ? (
                 <div>
+                  {radiologyData?.templateInfo?.templateName ?
+                  
                   <button
-                    disabled={radiologyData?.status === "cancelled"}
-                    className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-                    onClick={() => signOffUpdate()}
-                  >
-                    Sign Off & Print
-                  </button>
+                  disabled={radiologyData?.status === "cancelled"}
+                  className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                  onClick={() => signOffPrintUpdate()}
+                >
+                  Sign Off & Print
+                </button>
+                :
+                <h2
+                className="bg-transparent ml-4 hover:bg-red-500 text-red-700  hover:text-white py-1 px-4 border border-red-500 hover:border-transparent rounded"
+                // onClick={() => signOffUpdate()}
+                  disabled={true}
+                >
+                  Please select a Template before signing off
+                </h2>
+                }
+          
                 </div>
               ) : null}
+
+                    {radiologyData?.status == "Complete" ? (
+                <div>
+                  {radiologyData?.templateInfo?.templateName ?
+                  
+                  <button
+                  disabled={radiologyData?.status === "cancelled"}
+                  className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                  onClick={() => signOffUpdate()}
+                >
+                  Sign Off
+                </button>
+                :
+             null
+                }
+          
+                </div>
+              ) : null}
+
             </div>
-            {/* <p className="mt-2">|</p> */}
+            
+            
+
 
             <div
               className="mt-2 flex ml-2"
