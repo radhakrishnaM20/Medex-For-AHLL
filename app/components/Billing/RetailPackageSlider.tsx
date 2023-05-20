@@ -54,10 +54,10 @@ function RetailPackageSlider({
     setTableItemData(tempTableItemData);
   };
 
-  const RetailpackagePrintFun = ()=>{
+  const RetailpackagePrintFun = () => {
     router.push({
-    pathname: "/print/retailPrintPackage",
-    query: { orderId: orderId }
+      pathname: "/print/retailPrintPackage",
+      query: { orderId: orderId }
     });
   }
   return (
@@ -93,22 +93,21 @@ function RetailPackageSlider({
                   <div className="flex h-full flex-col w-full overflow-y-scroll bg-white py-4  shadow-xl">
                     <div className="bg-surface rounded-lg py-6 px-4 sm:px-6">
                       <div className="flex items-center justify-between">
-                        <div className="ml-3 flex h-7 items-center">
-                          <Dialog.Title className="text-lg font-medium text-gray-900 uppercase">
-                            {inclusions?.itemName}
-                            {inclusions ? (
-                              <div className="ml-2 h-10 inline-flex justify-center rounded-md border border-transparent  py-2 px-4 text-sm font-medium text-onSecondary shadow-sm hover:bg-secondary-300 focus:outline-none hover:outline focus:ring-2 focus:ring-secondary-500 focus:ring-offset-2">
-                                { ApiData?.status === MedexOrderStatus.NEW ? null :
-                                <Printer 
+                        <div className="ml-3 flex h-7 items-center justify-between w-full">
+                          <div className="flex  items-center ">
+                            <Dialog.Title className="text-lg font-medium text-gray-900 uppercase">
+                              {inclusions?.itemName}
+                            </Dialog.Title>
+                            <div className="mx-4">
+                              {ApiData?.status !== MedexOrderStatus.NEW ?
+                                <Printer size={36} className="cursor-pointer"
                                   onClick={() => RetailpackagePrintFun()}
                                   type="submit"
                                 ></Printer>
-                                }
-                              </div>
-                            ) : null}
-                          </Dialog.Title>
-
-                          {/* {title ? title : inclusions?.itemName} */}
+                                : null
+                              }
+                            </div>
+                          </div>
                           <button
                             type="button"
                             className="ml-4 rounded-md bg-onPrimary text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
@@ -174,7 +173,7 @@ function RetailPackageSlider({
                                           {item?.subGroup?.subGroupName
                                             ? item?.subGroup?.subGroupName
                                             : item?.skuSubGroup
-                                                ?.skuSubGroupName}
+                                              ?.skuSubGroupName}
                                         </td>
                                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                           {item?.serviceType}
@@ -199,9 +198,9 @@ function RetailPackageSlider({
                                                 !item?.isHomeCollectionApplicable ||
                                                 !(
                                                   ApiData.status ==
-                                                    MedexOrderStatus.OPEN ||
+                                                  MedexOrderStatus.OPEN ||
                                                   ApiData.status ==
-                                                    MedexOrderStatus.NEW
+                                                  MedexOrderStatus.NEW
                                                 )
                                               }
                                               className="w-4 h-4 text-blue-600 ml-4 rounded border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
