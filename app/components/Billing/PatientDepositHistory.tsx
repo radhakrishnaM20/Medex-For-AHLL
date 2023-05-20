@@ -14,8 +14,9 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
   const router = useRouter();
 
   console.log(router?.query?.appUserId, "hfdghj");
-  const patientDepsoitHistoryId = localStorage.getItem("patientDepsoitHistoryId");
-
+  const patientDepsoitHistoryId = localStorage.getItem(
+    "patientDepsoitHistoryId"
+  );
 
   const getHistory = async () => {
     const patientDepositHistoryData =
@@ -43,8 +44,10 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
   }, [patientDepositData]);
 
   const DepositPrintFun = () => {
-    window.open(`/print/depositPrintPdf?patientDepsoitHistoryId=${patientDepsoitHistoryId}`)
-  }
+    window.open(
+      `/print/depositPrintPdf?patientDepsoitHistoryId=${patientDepsoitHistoryId}`
+    );
+  };
 
   return (
     <>
