@@ -261,8 +261,7 @@ const BillActionCenter = ({
         ApprovalType?.ORDERS_APPROVAL
       )
       .then((res) => {
-
-        res.data.list.hierarchyList.map((authorityInfo: any) => {
+        res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
           authorityInfo.status = "Pending";
           if (authorityInfo.level == 1) {
             setCurrentApprover(authorityInfo);

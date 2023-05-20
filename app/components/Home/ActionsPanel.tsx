@@ -129,6 +129,22 @@ const actions = [
     value: "cardiology_reports",
   },
   {
+    icon: ReceiptRefundIcon,
+    name: "Sub Group Configration",
+    href: "/sku/skuSubgroup",
+    iconForeground: "text-indigo-700",
+    iconBackground: "bg-indigo-50",
+    value: "sub_group_config",
+  },
+  {
+    icon: ReceiptRefundIcon,
+    name: "Registered User Dashboard",
+    href: "/dashboard/registeredUserDashboard",
+    iconForeground: "text-indigo-700",
+    iconBackground: "bg-indigo-50",
+    value: "registered_users",
+  },
+  {
     name: "SignOff Reports",
     href: "/cardiology/signOffReports",
     icon: UserGroupIcon,
