@@ -65,10 +65,12 @@ const PatientDeposit = ({ medexUser }: any) => {
     let isValid = regex.test(e.target.value);
     if (isValid) {
         if (e.target.value != "") {
-          if (Number(e.target.value <= patientDepositData?.data?.singlePatientDepositData?.totalBalance)){
+          if (Number(e.target.value) <= Number(patientDepositData?.data?.singlePatientDepositData?.totalBalance)/100){
             setRefundAmount(e.target.value)
+            console.log("e.target.value22", e.target.value, Number(patientDepositData?.data?.singlePatientDepositData?.totalBalance) )
           }
           else{
+            console.log("e.target.value", e.target.value)
             setShowAlert(true)
             setAlertMessage("Refund Amount should not be greater than Total Balance")
           }
@@ -235,6 +237,8 @@ const PatientDeposit = ({ medexUser }: any) => {
       await patientDepositService?.createPatientDeposit(patientDepositData?.data?.singlePatientDepositData)
       setOpenDialogBox(false)
       patientDepositHandler()
+      setReason("")
+      setRefundAmount(0)
     }
     else {
       setShowAlert(true)

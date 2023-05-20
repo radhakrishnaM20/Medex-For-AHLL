@@ -61,7 +61,10 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
     <>
       <div className="px-4 sm:px-6 lg:px-8">
         <div className="mt-2 flex flex-col">
-          <div className="flex mb-2 justify-start">
+          
+          {patientDepositHistory?.length > 0 ? 
+          <div>
+            <div className="flex mb-2 justify-start">
             <div className="mt-1 grid grid-cols-3 gap-3">
               <div className="mb-1 ml-2 mt-2 font-bold">
                 {" "}
@@ -100,6 +103,10 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
               />
             </svg>
           </div>
+          </div>
+            
+          : null}
+          
           <div className="-mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
             <div className="inline-block min-w-full py-2 align-middle md:px-4">
               <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-md mb-2">
