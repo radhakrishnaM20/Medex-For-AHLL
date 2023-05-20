@@ -643,7 +643,7 @@ const BillActionCenter = ({
   
   <body>
   <div style="float: right; margin-right:10px; margin-top:20px">
-  <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+  <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
   border: none;
    color: white;
    padding: 10px 25px;
@@ -862,7 +862,7 @@ const BillActionCenter = ({
           </tbody>
       </table>
       <div style="float: right; margin-right:10px; margin-top:20px">
-      <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+      <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
       border: none;
        color: white;
        padding: 10px 25px;
@@ -903,7 +903,7 @@ const BillActionCenter = ({
         
         <body>
         <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
         border: none;
          color: white;
          padding: 10px 25px;
@@ -1116,7 +1116,7 @@ const BillActionCenter = ({
                   </tbody>
               </table>
             <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
             border: none;
              color: white;
              padding: 10px 25px;
@@ -1131,205 +1131,6 @@ const BillActionCenter = ({
         </body>
         
         </html>`;
-
-    var customSource = `<!DOCTYPE html>
-      <html>
-        <script>
-          function approve(url) {
-              window.open(url);
-          }
-          function reject(url) {
-              window.open(url);
-          }
-        // window.addEventListener("load", fill_template);
-          // alert("hello")
-
-        </script>
-        <!-- <script src="./orderApprovalTemplate-variables.js"></script> -->
-        <script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.7/dist/handlebars.min.js"></script>
-
-        <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.7/handlebars.min.js" integrity="sha512-RNLkV3d+aLtfcpEyFG8jRbnWHxUqVZozacROI4J2F1sTaDqo1dPQYs01OMi1t1w9Y2FdbSCDSQ2ZVdAC8bzgAg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> -->
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-      <body>
-      <div>
-      <div style="float: right; margin-right:10px; margin-top:20px">
-      <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
-      border: none;
-       color: white;
-       padding: 10px 25px;
-       text-align: center;
-       text-decoration: none;
-       display: inline-block;
-       font-size: 16px;
-       border-radius: 10px;
-       margin: 4px 2px;
-       cursor: pointer;">Take Action</a>
-      </div>
-        <p style="font-size: 20px";>Dear Authoriser, please find the details of line items for which cancellation has been requested. Kindly do the needful. </p>
-        <br />
-        <div>
-        <hr>
-
-          <h5 style="font-size:16px">Customer Details:</h5>
-          <table style="width: 100%;">
-        <thead>
-          <tr>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Info:</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Identifier(UHID): </th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Contact Info: </th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Address: </th>
-          </tr>
-        </thead>
-      <tbody>
-          <tr>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerName}}, {{customerGender}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}}, {{customerEmail}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAdress}}</td>
-          </tr>
-        </tbody>
-      </table
-          <h5 style="font-size:16px">Additional Information:</h5>
-          <table style="width: 100%;">
-          <thead>
-            <tr>
-                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Order Id:</th>
-                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Bill No.:</th>
-                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Cancellation reason:</th>
-                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Cancellation Req. Raised At:</th>
-
-            </tr>
-          </thead>
-        <tbody>
-            <tr>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderDisplayID}}</td>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.billNo}}</td>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.cancellationReason}}</td>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.cancelReqRaisedAt}}</td>
-            </tr>
-          </tbody>
-        </table>
-
-          <h5 style="font-size:16px">Cancellation Requested:</h5>
-          <table style="width: 100%;">
-              <thead>
-                  <tr>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Maximum Unit Price</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
-                  </tr>
-              </thead>
-              <tbody>
-                  {{#each orderInfo.cancelledLineItems}}
-                  <tr>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{maxCustomPrice}} </td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
-                  </tr>
-                  {{/each}}
-              </tbody>
-          </table>
-          <h5 style="font-size:16px">Order Line Items: </h5>
-          <table style="width: 100%;">
-              <thead>
-              <tr>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Maximum Unit Price</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
-          </tr>
-              </thead>
-              <tbody>
-                  {{#each orderInfo.lineItems}}
-                  <tr>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{maxCustomPrice}} </td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
-                  </tr>
-                  {{/each}}
-              </tbody>
-          </table>
-          <table style="width: 100%;">
-          <thead>
-            <tr>
-                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Total Amount</th>
-                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Paid</th>
-                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Refundable Amount</th>
-            </tr>
-          </thead>
-        <tbody>
-            <tr>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.totalAmount}}</td>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.amountPaid}}</td>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.refundableAmount}}</td>
-            </tr>
-          </tbody>
-          </table>
-          <h5 style="font-size:16px">Approval Information:</h5>
-          <table style="width: 100%;">
-          <thead>
-              <tr>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
-
-              </tr>
-          </thead>
-          <tbody>
-                        {{#each approvalLog}}
-
-              <tr>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                </tr>
-                          {{/each}}
-
-          </tbody>
-      </table>
-          <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
-          border: none;
-           color: white;
-           padding: 10px 25px;
-           text-align: center;
-           text-decoration: none;
-           display: inline-block;
-           font-size: 16px;
-           border-radius: 10px;
-           margin: 4px 2px;
-           cursor: pointer;">Take Action</a>
-          </div>
-      </body>
-
-      </html>`;
-
-    console.log(
-      "before data in retail",
-      ApiData,
-      invoiceApiData,
-
-    );
-
-  
 
     const objOrderPackages = ApiData?.lineItems?.filter((objItem)=>objItem?.itemType===Sku_Type?.PACKAGE);
 
@@ -1419,19 +1220,8 @@ const BillActionCenter = ({
       fulfillmentInfo : fulfillmentData,
     };
     
-    console.log("")
+    data.baseUrlRoute = "approvalEmail.html";
 
-    if (
-      process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" ||
-      process.env.NEXT_PUBLIC_AUTH0_ORIGIN ===
-      "https://ahll.play.medeintegra.app"
-    ) {
-      data.baseUrlRoute = "approvalEmail.html";
-    } else if (
-      process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one"
-    ) {
-      data.baseUrlRoute = "approvalEmailDemo.html";
-    }
     let objCancelledIndex = 0;
     if (tableItemData?.length > 0) {
       tableItemData?.map((lineItemsData: any, idx: any) => {
@@ -1705,7 +1495,7 @@ const BillActionCenter = ({
             <meta name="viewport" content="width=device-width, initial-scale=1.0">  
            <body>
            <div style="float: right; margin-right:10px; margin-top:20px">
-           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
            border: none;
             color: white;
             padding: 10px 25px;
@@ -1829,7 +1619,7 @@ const BillActionCenter = ({
                         </tbody>
                     </table>
                      <div style="float: right; margin-right:10px; margin-top:20px">
-                     <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+                     <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
                         border: none;
                         color: white;
                         padding: 10px 25px;
@@ -1884,21 +1674,8 @@ const BillActionCenter = ({
                 sponsorAmount: ApiData?.sponsorInfo?.sponsorAmount,
               },
             },
-          };
-
-          if (
-            process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" ||
-            process.env.NEXT_PUBLIC_AUTH0_ORIGIN ===
-            "https://ahll.play.medeintegra.app"
-          ) {
-            data.baseUrlRoute = "approvalEmail.html";
-            console.log(process.env.NEXT_PUBLIC_AUTH0_ORIGIN, "ahll.play");
-          } else if (
-            process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one"
-          ) {
-            data.baseUrlRoute = "approvalEmailDemo.html";
-            console.log(process.env.NEXT_PUBLIC_AUTH0_ORIGIN, "ahll.demo");
-          }
+          };         
+          data.baseUrlRoute = "approvalEmail.html";
 
           if (ApiData?.lineItems.length > 0) {
             ApiData?.lineItems?.map((lineItemsData: any, idx: any) => {
@@ -2211,7 +1988,7 @@ const BillActionCenter = ({
       <html>      
        <body>
        <div style="float: right; margin-right:10px; margin-top:20px">
-       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
        border: none;
         color: white;
         padding: 10px 25px;
@@ -2364,7 +2141,7 @@ const BillActionCenter = ({
                         </tbody>
                     </table>
           <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
           border: none;
            color: white;
            padding: 10px 25px;
@@ -2380,18 +2157,8 @@ const BillActionCenter = ({
        
       </html>`;
 
-      if (
-        process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" ||
-        process.env.NEXT_PUBLIC_AUTH0_ORIGIN ===
-        "https://ahll.play.medeintegra.app"
-      ) {
+      
         data.baseUrlRoute = "approvalEmail.html";
-      } else if (
-        process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one"
-      ) {
-        console.log("setting the data for base url");
-        data.baseUrlRoute = "approvalEmailDemo.html";
-      }
 
       if (tempApiData?.lineItems?.length > 0) {
         console.log(tempApiData?.lineItems?.length, "valuetransferdata");
@@ -3035,7 +2802,7 @@ const BillActionCenter = ({
     
      <body>
      <div style="float: right; margin-right:10px; margin-top:20px">
-     <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+     <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
      border: none;
       color: white;
       padding: 10px 25px;
@@ -3196,7 +2963,7 @@ const BillActionCenter = ({
     </table>
       
         <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
         border: none;
          color: white;
          padding: 10px 25px;
