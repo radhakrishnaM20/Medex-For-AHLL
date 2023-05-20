@@ -3553,8 +3553,7 @@ const BillActionCenter = ({
             </div>
           ) : null}
 
-          { ApiData?.payments ? (
-            //ApiData?.status === MedexOrderStatus?.CLOSED &&
+          {ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.CANCELLED_WITH_VALUE_TRANSFER  && ApiData?.payments ? (
             <div>
               {showPrintInvoice ? (
                 <div className="sm:col-span-1">

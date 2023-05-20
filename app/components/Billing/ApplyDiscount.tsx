@@ -2,6 +2,7 @@
 import React from "react";
 import { useState, useEffect, useRef } from "react";
 import {
+  ApprovalStatus,
   ApprovalType,
   DiscountApplyingAs,
   DiscountStatus,
@@ -76,6 +77,7 @@ function ApplyDiscount({
   }, [apiSchemaData])
 
   const getSelectedDiscretionaryDiscountApprover = (item: any) => {
+    item.status = ApprovalStatus.PENDING
     setAuthorityApproverForDiscretionary(item)
     setDiscountApprover(item);
     console.log(item.email, 'selected discretionary discount approver')

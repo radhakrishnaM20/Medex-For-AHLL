@@ -174,10 +174,6 @@ const CreditNotePdf = ({
       orderId ? orderId : creditNoteID
     }&creditNoteId=${creditNoteID}&authToken=${exchangeToken}&creditNoteDownload=true`;
 
-    // let windowUrl = 'https://ahll.play.medeintegra.app' + `/print/creditNotePdf?orderId=${
-    //      orderId ? orderId : creditNoteID
-    //    }&creditNoteId=${creditNoteID}&authToken=${exchangeToken}`
-
     let crNote = await blobService
       .sendWindowurl(windowUrl)
 
