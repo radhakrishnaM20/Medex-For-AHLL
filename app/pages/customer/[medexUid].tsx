@@ -41,7 +41,7 @@ class TabNames {
   static Wallet = "Wallet";
   // static Appointments = "Appointments";
   static Reports = "Reports";
-  static GenericDocuments = "GenericDocuments";
+  static GenericDocuments = "Generic Documents";
   // static PatientDeposit = "Patient Deposit";
 }
 
@@ -380,7 +380,6 @@ export default function MedexUid() {
   }
 
 
-
   const getScopesFromPreference = async () => {
 
     if (getScopes?.length > 0) {
@@ -400,7 +399,7 @@ export default function MedexUid() {
           BusinessUnit: oneApolloConfig?.[0]?.preferenceInfo?.businessUnit,
           StoreCode: oneApolloConfig?.[0]?.preferenceInfo?.storeCode
         }
-        getLoyaltyPointsByMobileNo(schema);
+        // getLoyaltyPointsByMobileNo(schema);
       }
     }
 
