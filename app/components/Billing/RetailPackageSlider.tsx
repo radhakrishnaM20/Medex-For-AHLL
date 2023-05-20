@@ -55,10 +55,10 @@ function RetailPackageSlider({
   };
 
   const RetailpackagePrintFun = () => {
-    router.push({
-      pathname: "/print/retailPrintPackage",
-      query: { orderId: orderId }
-    });
+    window.open(`/print/retailPrintPackage?orderId=${orderId}`),
+      router.replace({
+        query: `orderId=${orderId}`,
+      });
   }
   return (
     <Transition.Root

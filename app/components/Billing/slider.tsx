@@ -89,10 +89,10 @@ export default function Slider({
   }, [searchItemFrom]);
 
   const packagePrintFun = () => {
-    router.push({
-      pathname: "/print/printPackage",
-      query: { orderId: orderId },
-    });
+    window.open(`/print/printPackage?orderId=${orderId}`),
+          router.replace({
+            query: `orderId=${orderId}` ,
+         });
   };
 
   return (

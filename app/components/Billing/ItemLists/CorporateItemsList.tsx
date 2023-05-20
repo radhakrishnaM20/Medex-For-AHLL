@@ -492,10 +492,10 @@ const CorporateItemsList = ({
   console.log(ApiData,"njndcjooo")
 
   const PrintAllPackages = () => { 
-    router.push({
-      pathname: "/print/printAllPackagesCorporate",
-      query: { orderId: ApiData?.orderId },
-    });
+    window.open(`/print/printAllPackagesCorporate=${ApiData?.orderId}`),
+          router.replace({
+            query: `orderId=${ApiData?.orderId}` ,
+         });
   }
 
   return (
