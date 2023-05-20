@@ -290,3 +290,9 @@ export function patientActionButtonTitles(type: patientActionButtonTypes) {
       return "Create lead";
   }
 }
+export class TransactionSource {
+  static ORDERS = "Orders";
+  static DEPOSIT = "Deposit";
+  static PATIENT_DEPOSIT = "Patient_Deposit";
+  static PATIENT_WALLET = "Patient_Wallet";
+}

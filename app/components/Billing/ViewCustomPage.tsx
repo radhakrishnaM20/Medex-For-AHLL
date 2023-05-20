@@ -1583,6 +1583,7 @@ const ViewCustomPage = () => {
               fulfillmentData={fulfillmentData}
               orderData={orderData}
               orderId={objOrderId}
+              showUpdate = {true}
             />
           )}
         </div>
