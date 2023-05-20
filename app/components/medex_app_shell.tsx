@@ -184,6 +184,20 @@ const navigation = [
     current: false,
     value: "cardiology_reports",
   },
+  {
+    name: "Sub Group Configration",
+    href: "/sku/skuSubgroup",
+    icon: ReceiptRefundIcon,
+    current: false,
+    value: "sub_group_config",
+  },
+  {
+    name: "Registered User Dashboard",
+    href: "/dashboard/registeredUserDashboard",
+    icon: ReceiptRefundIcon,
+    current: false,
+    value: "registered_users",
+  },
 
   {
     name: "SignOff Reports",
