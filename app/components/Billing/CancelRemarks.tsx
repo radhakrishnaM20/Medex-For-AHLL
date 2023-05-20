@@ -52,36 +52,38 @@ const CancelRemarksDialogBox = ({
   };
   const reasonHandlerList = () => {
 
-    const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CANCELLATION_REASONS);
-    console.log("scopesFromPreference", scopesFromPreference)
-    setReasonList(scopesFromPreference[0]?.preferenceInfo?.cancellationReasons)
+
   }
 
 
   useEffect(() => {
-    reasonHandlerList()
-  }, [reasonList])
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CANCELLATION_REASONS);
+      console.log("scopesFromPreference", scopesFromPreference)
+      setReasonList(scopesFromPreference[0]?.preferenceInfo?.cancellationReasons)
+    }
+  }, [getScopes?.length, reasonList])
 
   const reasonHandler = (e: any) => {
     setReason(e.target.value);
     // setApiSchemaData(apiSchemaData);
-      if (
-        ApiData?.cancelInfo === undefined ||
-        ApiData?.cancelInfo === null
-      ) {
-      } else {
-        ApiData.cancelInfo.cancelReason = reason;
-        // apiSchemaData.closedInfo.cancelReason = reason;
-      }
-   
+    if (
+      ApiData?.cancelInfo === undefined ||
+      ApiData?.cancelInfo === null
+    ) {
+    } else {
+      ApiData.cancelInfo.cancelReason = reason;
+      // apiSchemaData.closedInfo.cancelReason = reason;
+    }
+
   };
 
-  const handleValidation = ()=>{
-    if (reason.length == 0 ||  reason === undefined || reason === null || reason === "") {
+  const handleValidation = () => {
+    if (reason.length == 0 || reason === undefined || reason === null || reason === "") {
       setAlertMessage("Please select Reason");
       setAlertMessageStatus(true)
       return
-    }else{
+    } else {
       cancelPackage()
     }
   }
@@ -115,12 +117,12 @@ const CancelRemarksDialogBox = ({
               <Dialog.Panel className="relative bg-onPrimary rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-lg sm:w-full">
                 <div className="bg-onPrimary px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                   <div className="sm:flex sm:items-start">
-                  <Dialog.Title
+                    <Dialog.Title
                       as="h3"
                       className="w-500 text-md mt-10 leading-6 font-medium text-gray-900"
                     >
-                      Please Select Reson for Cancellation
-                      </Dialog.Title>
+                      Reson for Cancellation
+                    </Dialog.Title>
                     <Dialog.Title
                       as="h3"
                       className="w-500 text-lg mt-10 leading-6 font-medium text-gray-900"
@@ -208,13 +210,13 @@ const CancelRemarksDialogBox = ({
                   <button
                     type="button"
                     // disabled= { reason.length > 0 ? disabled : false }
-                     onClick={handleValidation}
+                    onClick={handleValidation}
                     className={
                       reason === undefined || reason === null || reason === ""
                         ? "mb-10 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
                         : "mb-10 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                     }
-                    //  onClickCapture={}
+                  //  onClickCapture={}
                   >
                     Submit
                   </button>
