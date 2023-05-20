@@ -51,18 +51,18 @@ const CancelRemarksDialogBox = ({
     setOpenCancelRemarks(false);
   };
   const reasonHandlerList = () => {
-    if (getScopes?.length > 0) {
-      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CANCELLATION_REASONS);
-      console.log("scopesFromPreference", scopesFromPreference)
-      setReasonList(scopesFromPreference[0]?.preferenceInfo?.cancellationReasons)
-    }
+
 
   }
 
 
   useEffect(() => {
-    reasonHandlerList()
-  }, [reasonList, getScopes?.length])
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CANCELLATION_REASONS);
+      console.log("scopesFromPreference", scopesFromPreference)
+      setReasonList(scopesFromPreference[0]?.preferenceInfo?.cancellationReasons)
+    }
+  }, [getScopes?.length, reasonList])
 
   const reasonHandler = (e: any) => {
     setReason(e.target.value);
@@ -121,7 +121,7 @@ const CancelRemarksDialogBox = ({
                       as="h3"
                       className="w-500 text-md mt-10 leading-6 font-medium text-gray-900"
                     >
-                      Please Select Reson for Cancellation
+                      Reson for Cancellation
                     </Dialog.Title>
                     <Dialog.Title
                       as="h3"
