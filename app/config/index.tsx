@@ -286,7 +286,7 @@ class CONFIG {
         },
 
         patientDeposit: {
-          createPatientDeposit: "patientDeposit/create",
+          createPatientDeposit: "patientDeposit/create", 
           getPatientDepositByAppUserId: "patientDeposit/getPatientDepositByAppUserId",
           depositHistoryData: "patientDeposit/depositHistoryData",
           getAllPatientDeposits: "patientDeposit/allPatientDeposits",
