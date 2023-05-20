@@ -643,7 +643,7 @@ const BillActionCenter = ({
   
   <body>
   <div style="float: right; margin-right:10px; margin-top:20px">
-  <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+  <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
   border: none;
    color: white;
    padding: 10px 25px;
@@ -864,7 +864,7 @@ const BillActionCenter = ({
           </tbody>
       </table>
       <div style="float: right; margin-right:10px; margin-top:20px">
-      <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+      <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
       border: none;
        color: white;
        padding: 10px 25px;
@@ -905,7 +905,7 @@ const BillActionCenter = ({
         
         <body>
         <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
         border: none;
          color: white;
          padding: 10px 25px;
@@ -1120,7 +1120,7 @@ const BillActionCenter = ({
                   </tbody>
               </table>
             <div style="float: right; margin-right:10px; margin-top:20px">
-            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+            <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
             border: none;
              color: white;
              padding: 10px 25px;
@@ -1418,6 +1418,8 @@ const BillActionCenter = ({
       },
       fulfillmentInfo : fulfillmentData,
     };
+    
+    data.baseUrlRoute = "approvalEmail.html";
 
     let phlebodata: any[]; 
     let filter: any = {};
@@ -1440,17 +1442,6 @@ const BillActionCenter = ({
     console.log(data?.fulfillmentInfo, "fulfillmentInfo while cancelling")
 
 
-    if (
-      process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" ||
-      process.env.NEXT_PUBLIC_AUTH0_ORIGIN ===
-      "https://ahll.play.medeintegra.app"
-    ) {
-      data.baseUrlRoute = "approvalEmail.html";
-    } else if (
-      process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one"
-    ) {
-      data.baseUrlRoute = "approvalEmailDemo.html";
-    }
     let objCancelledIndex = 0;
     if (tableItemData?.length > 0) {
       tableItemData?.map((lineItemsData: any, idx: any) => {
@@ -1724,7 +1715,7 @@ const BillActionCenter = ({
             <meta name="viewport" content="width=device-width, initial-scale=1.0">  
            <body>
            <div style="float: right; margin-right:10px; margin-top:20px">
-           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+           <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
            border: none;
             color: white;
             padding: 10px 25px;
@@ -1848,7 +1839,7 @@ const BillActionCenter = ({
                         </tbody>
                     </table>
                      <div style="float: right; margin-right:10px; margin-top:20px">
-                     <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+                     <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
                         border: none;
                         color: white;
                         padding: 10px 25px;
@@ -1903,21 +1894,8 @@ const BillActionCenter = ({
                 sponsorAmount: ApiData?.sponsorInfo?.sponsorAmount,
               },
             },
-          };
-
-          if (
-            process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" ||
-            process.env.NEXT_PUBLIC_AUTH0_ORIGIN ===
-            "https://ahll.play.medeintegra.app"
-          ) {
-            data.baseUrlRoute = "approvalEmail.html";
-            console.log(process.env.NEXT_PUBLIC_AUTH0_ORIGIN, "ahll.play");
-          } else if (
-            process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one"
-          ) {
-            data.baseUrlRoute = "approvalEmailDemo.html";
-            console.log(process.env.NEXT_PUBLIC_AUTH0_ORIGIN, "ahll.demo");
-          }
+          };         
+          data.baseUrlRoute = "approvalEmail.html";
 
           if (ApiData?.lineItems.length > 0) {
             ApiData?.lineItems?.map((lineItemsData: any, idx: any) => {
@@ -2230,7 +2208,7 @@ const BillActionCenter = ({
       <html>      
        <body>
        <div style="float: right; margin-right:10px; margin-top:20px">
-       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
        border: none;
         color: white;
         padding: 10px 25px;
@@ -2383,7 +2361,7 @@ const BillActionCenter = ({
                         </tbody>
                     </table>
           <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
           border: none;
            color: white;
            padding: 10px 25px;
@@ -2399,18 +2377,8 @@ const BillActionCenter = ({
        
       </html>`;
 
-      if (
-        process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" ||
-        process.env.NEXT_PUBLIC_AUTH0_ORIGIN ===
-        "https://ahll.play.medeintegra.app"
-      ) {
+      
         data.baseUrlRoute = "approvalEmail.html";
-      } else if (
-        process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one"
-      ) {
-        console.log("setting the data for base url");
-        data.baseUrlRoute = "approvalEmailDemo.html";
-      }
 
       if (tempApiData?.lineItems?.length > 0) {
         console.log(tempApiData?.lineItems?.length, "valuetransferdata");
@@ -3054,7 +3022,7 @@ const BillActionCenter = ({
     
      <body>
      <div style="float: right; margin-right:10px; margin-top:20px">
-     <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+     <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
      border: none;
       color: white;
       padding: 10px 25px;
@@ -3215,7 +3183,7 @@ const BillActionCenter = ({
     </table>
       
         <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
         border: none;
          color: white;
          padding: 10px 25px;
