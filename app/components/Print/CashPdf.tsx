@@ -152,7 +152,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
 
   const FooterFun = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS
+      PREFERENCE_TYPES.PRINT_LOGOS,
+      authToken
     );
     setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
@@ -589,7 +590,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   <div className="lg:text-xs  print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                     {isFloat(cashPdfData?.totalAfterDiscount)
                       ? "Rs." + cashPdfData?.totalAfterDiscount
-                      : cashPdfData?.totalAfterDiscount + ".00" || "0.00"}
+                      : "Rs. " + cashPdfData?.totalAfterDiscount + ".00" || "0.00"}
                   </div>
                 </div>
               </div>
