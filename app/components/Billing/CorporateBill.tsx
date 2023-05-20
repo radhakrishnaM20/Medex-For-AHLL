@@ -700,7 +700,6 @@ const CorporateBill = () => {
             console.log(err);
           });
       } else {
-        alert(Hi);
         let razorpayLink = checkoutService.connectRazorpaygateway(
           apiSchemaData?.checkoutId,
           apiSchemaData?.customerInfo?.phone,
@@ -919,6 +918,23 @@ const CorporateBill = () => {
     getData();
     setApiSchemaData(() => apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, router.query, getScopes?.length]);
+
+  useEffect(() => {
+    if (router?.query?.print === 'yes' && apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
+      window.open(`/print/invoicePdf?orderId=${objOrderId}&authToken=${exchangeToken}`),
+        localStorage.setItem("orderIdForPayments", objOrderId),
+        router.replace({
+          query: `orderId=${objOrderId}` ,
+       });
+    }
+    else if (router?.query?.print === 'yes' && apiSchemaData?.status == MedexOrderStatus?.PENDING) {
+      window.open(`/print/checkoutPrint?orderId=${objOrderId}`),
+        localStorage.setItem("orderIdForPayments", objOrderId),
+        router.replace({
+          query: `orderId=${objOrderId}` ,
+       });
+    }
+}, [apiSchemaData?.status])
 
   const orderData = async (objOrderId: any) => {
     setFulfillmentData(() => []);

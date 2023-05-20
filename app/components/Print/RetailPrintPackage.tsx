@@ -117,14 +117,6 @@ const RetailPrintPackage = () => {
     }
   };
 
-  const ReloadFun = () => {
-    window.location.reload();
-  };
-  const routeBack = () => {
-    router.push(`../billing/retailBill?orderId=${orderId}`);
-    let timOut = setTimeout(ReloadFun);
-  };
-
   const beforePrint = () => {
     let printContents: any = document.getElementById("data")?.innerHTML;
     let originalContent = document.body.innerHTML;
@@ -138,25 +130,6 @@ const RetailPrintPackage = () => {
 
   return (
     <div className={styles.media}>
-      <div className="bg-white-400 cursor-pointer w-6 h-6">
-        {(window.onclick = routeBack)}
-        <button>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-            className="w-6 h-6"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"
-            />
-          </svg>
-        </button>
-      </div>
       <div id="data">
         <div className="flex flex-col p-4 bg-onPrimary">
           <div className="print:top-0 print:fixed">

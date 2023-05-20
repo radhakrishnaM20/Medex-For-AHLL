@@ -32,41 +32,41 @@ const BillInfo = ({
   const [agreementData, setAgreementData] = useState("");
   const [loading, setLoading] = useState(false);
   const [agreementPackages, setAgreementPackages] = useState([]);
-  const [loader,setLoader]=useState(false)
+  const [loader, setLoader] = useState(false)
 
   const getItemsOfRateCard = async (employerId: any) => {
     setBillInstructions();
-    setCorporateAgreements(agreementPackages=>[]);
+    setCorporateAgreements(agreementPackages => []);
     if (employerId) {
       const getItems = await sponsorsService.getAgreementBySponsorId(employerId);
       console.log(getItems?.data, `getItems`);
-      setCorporateAgreements(corporateAgreements=>corporateAgreements.concat(getItems?.data?.agreements));
+      setCorporateAgreements(corporateAgreements => corporateAgreements.concat(getItems?.data?.agreements));
     }
     console.log(selectedAgreement, billInstructions, "corporateAgreements");
   };
 
-  
+
 
   useEffect(() => {
     getItemsOfRateCard(apiData?.employerInfo?.employerId);
     setDocumentsRequired(false);
   }, [apiData?.employerInfo?.employerId]);
 
-  useEffect(()=>{
+  useEffect(() => {
     getAgreementsAfterSaveAsDraft()
-  },[apiData?.agreementInfo?.agreementId])
+  }, [apiData?.agreementInfo?.agreementId])
 
-  const getAgreementsAfterSaveAsDraft=async()=>{
+  const getAgreementsAfterSaveAsDraft = async () => {
     setLoader(true)
-    const agreement=apiData?.agreementInfo
-    console.log(agreement?.agreementId,' apiData?.agreementapiData?.agreement')
-    
-    if(agreementPackages.length<1 && apiData?.status==MedexOrderStatus.OPEN){   
-      const agreementData=await sponsorsService.getPackagesByAgreementId(
-          agreement?.agreementId
-        );
-        console.log(agreementData?.data?.agreement,apiData?.agreementInfo,'agreementPackages ')
-        setAgreementPackages(agreementData?.data?.agreement);
+    const agreement = apiData?.agreementInfo
+    console.log(agreement?.agreementId, ' apiData?.agreementapiData?.agreement')
+
+    if (agreementPackages.length < 1 && apiData?.status == MedexOrderStatus.OPEN) {
+      const agreementData = await sponsorsService.getPackagesByAgreementId(
+        agreement?.agreementId
+      );
+      console.log(agreementData?.data?.agreement, apiData?.agreementInfo, 'agreementPackages ')
+      setAgreementPackages(agreementData?.data?.agreement);
     }
     setLoader(false)
 
@@ -89,20 +89,20 @@ const BillInfo = ({
     setLoader(true)
     setDocumentsRequired(false);
     console.log(agreement, "agreement info for displq");
-    setAgreementData(agreementData=> "");
+    setAgreementData(agreementData => "");
     // tableItemData = [];
-    setBlobUrl(blobUrl=>[]);
+    setBlobUrl(blobUrl => []);
     //setTableItemData([...tableItemData]);
-    setTableItemData(tableItemData=>[]);
+    setTableItemData(tableItemData => []);
     setAgreementPackages(agreementPackages => []);
     setAgreementData(agreement);
     setSelectedAgreement({
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
     });
-    setBillInstructions((billInstructions) =>(agreement?.billingInstructions
-          ? agreement?.billingInstructions
-          : agreement?.instructionsForBilling) );
+    setBillInstructions((billInstructions) => (agreement?.billingInstructions
+      ? agreement?.billingInstructions
+      : agreement?.instructionsForBilling));
 
     setBillInstructions(
       agreement?.billingInstructions
@@ -139,7 +139,7 @@ const BillInfo = ({
     reader?.readAsDataURL(file[0]);
     reader.onload = (e) => {
       const imageData = { file: e.target?.result };
-      setEmployeeDocuments(employeeDocuments=> imageData);
+      setEmployeeDocuments(employeeDocuments => imageData);
     };
     const formData = new FormData();
     formData.append("file", file[0]);
@@ -153,17 +153,22 @@ const BillInfo = ({
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
     console.log(result.data.data, `blobyrll`);
+    const check = blobUrl.findIndex((e) => e.documentFor === info?.title)
+    if (check > -1) {
+      blobUrl.splice(check, 1)
+    }
     blobUrl.push({
       url: result?.data?.data?.blobUrl,
       documentName: result?.data?.data?.extraInfo?.fileOriginalName,
       documentFor: info?.title,
     });
-    setBlobUrl(blobUrl=>blobUrl);
+    setBlobUrl(blobUrl);
     apiData.supportedDocuments = blobUrl;
-    setApiSchemaData(apiData=>apiData);
+    console.log(apiData, "apiData.supportedDocuments")
+    setApiSchemaData(apiData => apiData);
     setLoading(false);
   };
-  console.log(apiData, `supportedDocuments`)
+  console.log(blobUrl, `supportedDocuments`)
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
 
@@ -203,8 +208,8 @@ const BillInfo = ({
         skuInclusion?.package?.inclusions?.[j]?.skuDescription;
       objInclusionsSchema.itemType =
         skuInclusion?.package?.inclusions?.[j]?.skuType;
-        objInclusionsSchema.isCombinedTest=skuInclusion?.package?.inclusions?.[j]?.isCombinedTest;
-        objInclusionsSchema.isConsentRequired=skuInclusion?.package?.inclusions?.[j]?.isConsentRequired;
+      objInclusionsSchema.isCombinedTest = skuInclusion?.package?.inclusions?.[j]?.isCombinedTest;
+      objInclusionsSchema.isConsentRequired = skuInclusion?.package?.inclusions?.[j]?.isConsentRequired;
       objInclusionsSchema.serviceType = skuInclusion?.package?.inclusions?.[j]?.serviceType;
       objInclusionsSchema.status = LineItemStatus.CREATED;
       objInclusionsSchema.cancelRequestRaised = false,
@@ -247,7 +252,7 @@ const BillInfo = ({
       itemType: skuInclusion?.package?.skuType,
       serviceType: skuInclusion?.package?.serviceType,
       sponsorshipInfo: {
-        sponsorship: skuInclusion?.sponsorshipPercent,
+        sponsorship: agreementData?.sponsershipPercentage,
       },
       departmentInfo: skuInclusion?.package?.departmentInfo,
       inclusions: inclusions,
@@ -274,7 +279,7 @@ const BillInfo = ({
     }
     console.log(lineItemsSchema, skuInclusion, `tableItemDat12`);
 
-//#region 
+    //#region 
 
     // lineItemsSchema.agreementInfo = agreementInfo;
     // lineItemsSchema.itemId = skuInclusion?.packageId;
@@ -374,7 +379,7 @@ const BillInfo = ({
     // objlineItemsSchema.agreementInfo = agreementInfo;
     // console.log("lineItemsSchema",lineItemsSchema)
     //#endregion
-    
+
     tableItemData.push(lineItemsSchema);
 
     setTableItemData([...tableItemData]);
@@ -388,22 +393,22 @@ const BillInfo = ({
       (value: any) => value.url !== uploadedFile.url
     );
     console.log(newBlobUrl, `newBlobUrl`);
-    setBlobUrl(blobUrl=> newBlobUrl);
+    setBlobUrl(blobUrl => newBlobUrl);
     apiData.supportedDocuments = newBlobUrl;
   };
   console.log(apiData?.employerInfo?.employerName, "Full data set");
 
 
-  useEffect(()=>{
-      getAgreementName()
-  },[apiData?.agreementInfo?.agreementName])
+  useEffect(() => {
+    getAgreementName()
+  }, [apiData?.agreementInfo?.agreementName])
 
-  const getAgreementName=()=>{
-    if(apiData?.orderType==MedexOrderType.CORPORATE_AGREEMENT && apiData?.status==MedexOrderStatus.OPEN  ){
-    document.getElementsByName("randomComboBoxUnique")[0].value=apiData?.agreementInfo?.agreementName
+  const getAgreementName = () => {
+    if (apiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT && apiData?.status == MedexOrderStatus.OPEN) {
+      document.getElementsByName("randomComboBoxUnique")[0].value = apiData?.agreementInfo?.agreementName
     }
-    if(apiData?.orderType==MedexOrderType.CORPORATE_AGREEMENT && apiData?.status==MedexOrderStatus.NEW && !apiData?.agreementInfo?.agreementName ){
-    document.getElementsByName("randomComboBoxUnique")[0].value=""
+    if (apiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT && apiData?.status == MedexOrderStatus.NEW && !apiData?.agreementInfo?.agreementName) {
+      document.getElementsByName("randomComboBoxUnique")[0].value = ""
     }
 
   }
@@ -451,7 +456,7 @@ const BillInfo = ({
             ) : null}
           </div>
 
-          {billInstructions?.length > 0 && (apiData?.status==MedexOrderStatus?.NEW || apiData?.status==MedexOrderStatus?.OPEN) ? (
+          {billInstructions?.length > 0 && (apiData?.status == MedexOrderStatus?.NEW || apiData?.status == MedexOrderStatus?.OPEN) ? (
             <div className="py-4 col-start-2 col-span-3">
               <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
                 <div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
@@ -475,21 +480,21 @@ const BillInfo = ({
                           <table className="min-w-full divide-y divide-gray-300">
                             <tbody className="divide-y divide-gray-200 bg-onPrimary">
                               {billInstructions.map((docsInfo: any) => (
-                                <tr key={docsInfo?.name ? docsInfo?.name :docsInfo?.documentName }>
+                                <tr key={docsInfo?.name ? docsInfo?.name : docsInfo?.documentName}>
                                   <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-secondary-900 sm:pl-6">
                                     {docsInfo?.title}
                                     {docsInfo?.isDocumentRequired === true ? (
                                       <span>*</span>
                                     ) : null}
                                   </td>
-                                  
+
                                   <td className="w-4 px-3 py-4 text-sm text-secondary-500">
                                     {apiData?.supportedDocuments?.length
                                       ? apiData?.supportedDocuments?.map(
                                         (uploadedFile: any) => {
-
+                                          { console.log(docsInfo, uploadedFile, "docsInfo") }
                                           if (
-                                            uploadedFile?.documentFor ===docsInfo?.title || uploadedFile?.docsInfo?.documentFor==docsInfo?.docsInfo?.documentFor
+                                            docsInfo?.title === uploadedFile?.documentFor || (uploadedFile?.docsInfo?.documentFor && docsInfo?.docsInfo?.documentFor && uploadedFile?.docsInfo?.documentFor == docsInfo?.docsInfo?.documentFor)
                                           ) {
                                             return (
                                               <div className="flex">
@@ -624,8 +629,8 @@ const BillInfo = ({
               </div>
             </div>
           )}</div>
-          {console.log(selectedAgreement?.agreementId,'selectedAgreement?.agreementId')}
-        {selectedAgreement?.agreementId && (apiData.status===MedexOrderStatus.NEW || apiData.status===MedexOrderStatus.OPEN) ? (
+        {console.log(selectedAgreement?.agreementId, 'selectedAgreement?.agreementId')}
+        {selectedAgreement?.agreementId && (apiData.status === MedexOrderStatus.NEW || apiData.status === MedexOrderStatus.OPEN) ? (
           <div className="border-t p-4 grid grid-cols-4">
             <div className="col-span-1 text-lg">Package</div>
             <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center">
@@ -645,15 +650,15 @@ const BillInfo = ({
                   onSelect={packageSelectionhandler}
                   clearOnSelection={true}
                 />
-               
+
               </div>
               <div className="mb-6 mr-20">
-                  {loader ? 
+                {loader ?
                   <Loader />
-                  :null
-                  
+                  : null
+
                 }
-                </div>
+              </div>
             </div>
           </div>
         ) : null}

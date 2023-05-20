@@ -196,33 +196,10 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
   function isFloat(n: any) {
     return Number(n) === n && n % 1 !== 0;
   }
-
-  const RouteToCustomer = () => {
-    router.push(
-      `../Deposits/createDeposit?depositId=${depositId ? depositId : depositID}`
-    );
-  };
-
   return (
     <>
     <div className={styles.media}>
       <div className="p-4 bg-white ">
-        <button onClick={() => RouteToCustomer()}>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-            className="w-6 h-6"
-          >
-            <path
-              stroke-linecap="round"
-              strokeLinejoin="round"
-              d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"
-            />
-          </svg>
-        </button>
         <div className="print:top-0 print:fixed">
           <div className="flex justify-between">
             <img src={headerPref} />
@@ -243,15 +220,15 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                 <div className="print:-mt-[2.5rem]">
                   <div className="flex flex-col ">
                     <div className="flex-col">
-                      <div className="   print:flex	print:-mt-[6rem] print:-mb-[18rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
+                      <div className="   print:flex	print:-mt-[5rem] print:-mb-[18rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
                         <Barcode
                           value={depositData?.customerInfo?.appUserDisplayId}
                         />
                       </div>
                     </div>
                     <div className=" text-center ml-6">
-                      <div className="font-black lg:text-xl print:text-sm lg:pt-8 font-serif">
-                        Invoice
+                      <div className="font-black lg:text-xl print:text-sm lg:pt-8 print:pt-4 font-serif">
+                        Deposit Receipt
                       </div>
                     </div>
                   </div>
@@ -503,7 +480,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                       </div>
                       <div className="">
                         <div className="lg:text-xs print:text-[.65rem] font-serif text-gray-600 ml-4">
-                          Settlement
+                          Deposit
                         </div>
                       </div>
                     </div>
