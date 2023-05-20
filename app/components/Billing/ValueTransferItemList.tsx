@@ -1,10 +1,14 @@
 import React, { useState } from 'react'
 import { MedexOrderType } from '../../models/MedexOrder'
 import TaxModal from "../Billing/TaxModal";
+import Slider from '../Billing/slider'
 
 
 function ValueTransferItemList({itemData,apiData,setApiData,setItemData}:any) {
     const [open, setopen] = useState(false);
+  const [show, setShow] = useState(false);
+  const [sliderInclusions, setSliderInclusions] = useState([]);
+
     const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
 
     console.log(itemData,'item data for value transfer')
@@ -28,6 +32,11 @@ function ValueTransferItemList({itemData,apiData,setApiData,setItemData}:any) {
         apiData.valueTransferInfo=objValueTransfer;
         setApiData(apiData)
       }
+
+      const showSlider = (contest: any) => {
+        setShow(true);
+        setSliderInclusions(contest);
+      };
   return (
     <div>
       {apiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT &&
@@ -113,7 +122,13 @@ function ValueTransferItemList({itemData,apiData,setApiData,setItemData}:any) {
                         {idx + 1}
                       </td>
                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                        {contest?.itemName}
+                       
+                        <a
+                          onClick={(e) => showSlider(contest)}
+                          className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
+                        >
+                          {contest?.itemName}
+                        </a>
                       </td>
                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                         {contest?.status}
@@ -203,6 +218,14 @@ function ValueTransferItemList({itemData,apiData,setApiData,setItemData}:any) {
         </div>
       ) : null}
       <TaxModal open={open} setOpen={setopen} taxGroup={selectedTaxGroup} />
+
+      <Slider
+        show={show}
+        setShow={setShow}
+        inclusions={sliderInclusions}
+        tableItemData={itemData}
+        apiData={apiData}
+      ></Slider>
     </div>
   );
 }

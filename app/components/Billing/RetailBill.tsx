@@ -286,6 +286,11 @@ const RetailBill = () => {
           apiSchemaData.valueTransferOrderId = medexOrder?.valueTransferOrderId
           apiSchemaData.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
         }
+          if(!medexOrder?.valueTransferInfo && apiSchemaData.valueTransferInfo ){
+               apiSchemaData.valueTransferInfo={}
+          }
+
+
         apiSchemaData.visitDisplayId = medexOrder?.visitDisplayId;
         apiSchemaData.invoiceInfo = medexOrder?.invoiceInfo;
         setTableItemData(() => medexOrder?.lineItems);
