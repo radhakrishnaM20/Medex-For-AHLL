@@ -27,7 +27,7 @@ RUN echo NEXT_PUBLIC_MEDEX_AUDIENCE=https://test.medeintegra.dev >> .env.local
 
 # App URLs
 RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://ahll.test.hng.one >> .env.local
-RUN echo NEXT_PUBLIC_CHECKOUT_APP_URI=https://checkout.test.medeintegra.app >> .env.local
+RUN echo NEXT_PUBLIC_CHECKOUT_APP_URI=https://medex-test-checkout-app.azurewebsites.net >> .env.local
 RUN echo NEXT_PUBLIC_EMR_APP_URI=https://ahll.test.emr.studio >> .env.local
 RUN echo NEXT_PUBLIC_SCM_URI=https://rise.hng.co.in/SupplyChainManagement/indentlanding >> .env.local
 

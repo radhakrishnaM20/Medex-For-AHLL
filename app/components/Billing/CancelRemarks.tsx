@@ -13,19 +13,10 @@ const CancelRemarksDialogBox = ({
   openCancelRemarks,
   setOpenCancelRemarks,
   ApiData,
-  // creditAt,setCreditAt,
   setApiSchemaData,
   cancelPackage,
   reason,
   setReason,
-  // blobUrl,
-  // setBlobUrl,
-  // refundDetailsBank,
-  // setRefundDetailsBank,
-  // refundDetailsUpi,
-  // setRefundDetailsUpi,
-  // refundMode,
-  // setRefundMode
 }: any) => {
   const router = useRouter();
   const {
@@ -66,14 +57,13 @@ const CancelRemarksDialogBox = ({
 
   const reasonHandler = (e: any) => {
     setReason(e.target.value);
-    // setApiSchemaData(apiSchemaData);
+   
     if (
       ApiData?.cancelInfo === undefined ||
       ApiData?.cancelInfo === null
     ) {
     } else {
       ApiData.cancelInfo.cancelReason = reason;
-      // apiSchemaData.closedInfo.cancelReason = reason;
     }
 
   };

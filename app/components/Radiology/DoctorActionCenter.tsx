@@ -22,6 +22,7 @@ import {
 import { dobInEpochToAge } from "../../utilities/commons";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import RemarksModel from "./RemarksModel";
+import radiology from "../../pages/Radiology/radiology";
 // import RemarksModel from "./revertRemarksModel";
 
 function classNames(...classes: (string | boolean)[]) {
@@ -41,6 +42,7 @@ function DoctorActionCenter({
   uploadedImage,
 }: any) {
   console.log(radiologyData, "datin test info");
+  const [revertDetails,setRevertDetails]= useState([]);
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const [openCommentBox, setOpenCommentBox] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
@@ -109,7 +111,8 @@ console.log(rejectReason,"rejected reasonnn")
     apiBody.conductedInfo.conductedByName = radiologyData?.conductedInfo?.conductedByName;
     apiBody.conductedInfo.conductedById = radiologyData?.conductedInfo?.conductedById;
     apiBody.conductedInfo.conductedAt = radiologyData?.conductedInfo?.conductedAt ? radiologyData?.conductedInfo?.conductedAt : moment().unix();
-
+    apiBody.revertLog = radiologyData?.revertLog 
+   
 
     const postData = await radiologyService
       .updateDiagnosisItems(apiBody)
@@ -332,11 +335,209 @@ console.log(rejectReason,"rejected reasonnn")
     location.reload();
   };
 
+  const SignoffPrint = () => {
+    // printArray();
+    let header = `<!DOCTYPE html>
+    <html>
+    <head>
+    <style>
+    .grid-container {
+      display: grid;
+      row-gap: 2px;
+      grid-template-columns: auto auto auto auto;
+      padding: 2px;
+    }
+
+    .p1 {
+      font-family: "Times New Roman", Times, serif;
+    }
+    
+    
+    .grid-item {
+      padding: 2px;
+      text-align: left;
+    }
+    .center {
+      text-align: center;
+    }
+    </style>
+    </head>
+    <body>
+    
+    <div class="grid-container ; p1">
+      <div class="grid-item">Patient Name</div>
+      <div class="grid-item">:{{patientName}}</div>
+      <div class="grid-item">Age</div>  
+      <div class="grid-item">:{{age}}</div>
+      <div class="grid-item">UHID</div>
+      <div class="grid-item">:{{uhid}}</div>  
+      <div class="grid-item">OP Visit No.</div>
+      <div class="grid-item">: {{visitId}}</div>
+      <div class="grid-item">Reported On</div>
+      <div class="grid-item">:{{reportedOn}}</div>
+       <div class="grid-item">Printed On</div>
+      <div class="grid-item">: {{printedOn}}</div>
+      <div class="grid-item">Adm/Consult Doctor</div>
+      <div class="grid-item">:{{consultDoctor}}</div>
+      <div class="grid-item">Ref Doctor</div>
+      <div class="grid-item">:{{refDoctor}}</div>
+    </div>
+    
+    <div class="center">
+<h2>Report</h2>
+   
+
+    <hr>
+    ${radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION" ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>` : `<h3>DEPARTMENT OF RADIOLOGY</h3>`}
+
+    <hr>
+    <h4>{{testName}}</h4>
+    </div>
+    
+    
+    </body>
+    </html>
+    `;
+
+    let footer = `<!DOCTYPE html>
+    <html>
+    <style>
+        .grid-container {
+          display: grid;
+          row-gap: 2px;
+          grid-template-columns: auto auto auto auto;
+          padding: 2px;
+        }
+    
+        .p1 {
+          font-family: "Times New Roman", Times, serif;
+        }
+        
+        
+        .grid-item {
+          padding: 2px;
+          text-align: left;
+        }
+        .center {
+          text-align: center;
+        }
+        .left{
+        text-align: left
+        }
+        .right{
+        text-align: right;
+        font-weight: 900;
+        }
+        </style>
+    <body class="p1">
+    <footer>
+    <div class="grid-container ; p1"> 
+    <p class="left">Printed On: {{printedOn}} </p>
+    <p class="center"> ---End Of The Report--- </p>
+    </div>
+    <div class="p1">  <p class="right">{{consultDoctor}} </p></div>
+    </footer>
+    </body>
+    </html>
+    `;
+    let body = `
+    <html>
+    <style>
+    #background{
+      padding-top:10%;
+     position:fixed;
+     z-index:0;
+     color: #0d745e;
+    font-size: 100px;
+    font-weight: 400px;
+    display: grid;
+    justify-content: center;
+    align-content: center;
+    opacity: 0.2;
+  }
+  
+  // #content{
+  //    position:absolute;
+  //    z-index:1;
+  // }
+  
+  #bg-text
+  {
+     color:lightgrey;
+     font-size:100px;
+     transform:rotate(300deg);
+     -webkit-transform:rotate(300deg);
+  }
+
+
+    .p1 {
+      font-family: "Times New Roman", Times, serif;
+    }
+    </style>
+    <body> 
+    
+    <div class="p1">
+    ${apiBody?.templateInfo?.templateContent}
+    </div>
+    </body>
+    </html>
+    `;
+
+    console.log("apireportsdata", apiBody, radiologyData);
+    let data: any = {
+      patientName: radiologyData?.customerInfo?.fullName,
+      age: dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch)),
+      uhid: radiologyData?.customerInfo?.appUserDisplayId,
+      visitId: radiologyData?.orderInfo?.orderDisplayId,
+      reportedOn: "",
+      printedOn: moment(new Date()).unix(),
+      consultDoctor: radiologyData?.conductedInfo?.conductedByName
+        ? radiologyData?.conductedInfo?.conductedByName
+        : "--",
+      refDoctor: "",
+      testName: radiologyData?.testName,
+    };
+    radiologyData?.changelog?.filter((res) => {
+      data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
+        new Date(res?.updatedAt * 1000)
+      )
+        .utc(true)
+        .format("hh:mm:ss A")} `;
+    });
+    data.printedOn = `${dateNew(data?.printedOn)} ${moment(
+      new Date(data?.printedOn * 1000)
+    )
+      .utc(true)
+      .format("hh:mm:ss A")}`;
+
+    console.log(data, "fefeeeeee");
+
+    var reportHeader = Handlebars.compile(header);
+    var reportFooter = Handlebars.compile(footer);
+
+    var finalHeader = reportHeader(data);
+    var finalFooter = reportFooter(data);
+
+    let finalTemplate = finalHeader + body + finalFooter;
+
+    console.log(finalTemplate, finalFooter, "report template11111");
+
+    // const printContents = document.getElementById("report").innerHTML;
+    // alert(JSON.stringify(printContents));
+    // console.log(printContents, "printContents");
+    // const originalContents = document.body.innerHTML;
+    // document.body.innerHTML = originalContents;
+
+    document.body.innerHTML = finalTemplate;
+    window.print();
+    location.reload();
+  };
+
   const selectingDoctor = (e: any) => {
     console.log(e.target.value, "selected Doctor");
   };
 
-  const signOffUpdate = async () => {
+  const signOffPrintUpdate = async () => {
     console.log("hello");
     let body: any = {};
 
@@ -351,6 +552,9 @@ console.log(rejectReason,"rejected reasonnn")
         verifiedAt: moment().unix()
       },
       templateInfo: radiologyData?.templateInfo,
+      revertLog: radiologyData?.revertLog,
+      handedOver:true
+
     };
 
     console.log(body, "bodyyy");
@@ -359,14 +563,58 @@ console.log(rejectReason,"rejected reasonnn")
 
     console.log(body, "body of api");
 
-    location.reload();
+    if(radiologyData?.templateInfo?.templateName){
+      SignoffPrint();
+    }else{
+        location.reload();
+    }
+
+
+  };
+  const signOffUpdate = async () => {
+    console.log("hello");
+    let body: any = {};
+    body = {
+      diagnosisId: radiologyData?.diagnosisId,
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      status: "Completed",
+      conductedInfo: radiologyData?.conductedInfo,
+      verifiedInfo: {
+        verifiedBy: loggedInUser?.email,
+        verifiedId: loggedInUser?.resourceId,
+        verifiedAt: moment().unix()
+      },
+      templateInfo: radiologyData?.templateInfo,
+      revertLog: radiologyData?.revertLog,
+    };
+    console.log(body, "bodyyy");
+    const updateStatus = await radiologyService.updateDiagnosisItems(body);
+    console.log(updateStatus, `postDatapostData`);
+    console.log(body, "body of api");
+    if(radiologyData?.templateInfo?.templateName){
+      SignoffPrint();
+    }else{
+        location.reload();
+    }
   };
 
 
 
-  const revertSignOffUpdate = async () => {
-  
-    console.log("hello");
+  const amendment = async () => {
+    console.log(radiologyData ,`1234567`)
+  let revertInfo = radiologyData?.revertLog ? radiologyData?.revertLog : [];
+  console.log("hello",revertInfo);
+
+  const revertLogSchema = {
+    revertedBy: loggedInUser?.resourceId,
+  revertedAt: moment().unix(),
+  revertRemarks: rejectReason,
+  conductedInfo: radiologyData?.conductedInfo,
+  templateInfo: radiologyData?.templateInfo,
+  revertType:"Amendment"
+  }
+  revertInfo?.push(revertLogSchema);
+
     let body: any = {};
 
     body = {
@@ -374,8 +622,45 @@ console.log(rejectReason,"rejected reasonnn")
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       status: "in_progress",
       templateInfo: radiologyData?.templateInfo,
-      conductedInfo: radiologyData?.conductedInfo
-      // revertReason: rejectReason
+      conductedInfo: radiologyData?.conductedInfo,
+      revertLog: revertInfo,
+      handedOver:false
+    };
+
+    console.log(body, "bodyy while reverting");
+    const updateStatus = await radiologyService.updateDiagnosisItems(body);
+    console.log(updateStatus, `postDatapostData`);
+
+    console.log(body, "body of api");
+    setOpenCommentBox(false);
+    location.reload();
+   
+  };
+  const addendum = async () => {
+    console.log(radiologyData ,`1234567`)
+  let revertInfo = radiologyData?.revertLog ? radiologyData?.revertLog : [];
+  console.log("hello",revertInfo);
+
+  const revertLogSchema = {
+    revertedBy: loggedInUser?.resourceId,
+  revertedAt: moment().unix(),
+  revertRemarks: rejectReason,
+  conductedInfo: radiologyData?.conductedInfo,
+  templateInfo: radiologyData?.templateInfo,
+  revertType:"Addendum"
+  }
+  revertInfo?.push(revertLogSchema);
+
+    let body: any = {};
+
+    body = {
+      diagnosisId: radiologyData?.diagnosisId,
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      status: "in_progress",
+      // templateInfo: radiologyData?.templateInfo,
+      conductedInfo: radiologyData?.conductedInfo,
+      revertLog: revertInfo,
+      handedOver:false
     };
 
     console.log(body, "bodyy while reverting");
@@ -427,14 +712,19 @@ console.log(rejectReason,"rejected reasonnn")
                 : */}
 
                 <div>
-                  <button
-                    onClick={postDiagnosisData}
-                    disabled={radiologyData?.status === "cancelled"}
-                    className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-                  >
-                    Save
-                  </button>
-                  {radiologyData?.templateInfo?.templateId ?
+                  {radiologyData?.status !== "Completed" ?
+                           <button
+                           onClick={postDiagnosisData}
+                           disabled={radiologyData?.status === "cancelled"}
+                           className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                         >
+                           Save
+                         </button>
+                         :
+                         null
+                  }
+         
+                  {(radiologyData?.templateInfo?.templateId  && radiologyData?.status !== "Completed") ? 
                     <button
                       disabled={radiologyData?.status === "cancelled"}
                       onClick={saveAndPrintHandler}
@@ -449,13 +739,10 @@ console.log(rejectReason,"rejected reasonnn")
               {/*  } */}
 
 
-
-
-
               {radiologyData?.status == "Completed" ?
                 <button
-                  className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-                  // onClick={() => revertSignOffUpdate()}
+                className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                // onClick={() => revertSignOffUpdate()}
                   onClick={()=> setOpenCommentBox(true)} 
                   disabled={radiologyData?.status === "cancelled"}
                 >
@@ -465,13 +752,39 @@ console.log(rejectReason,"rejected reasonnn")
               }
 
               {radiologyData?.status == "Complete" ?
+
+              <div>
+                {radiologyData?.templateInfo?.templateName ?
                 <button
-                  className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-                  onClick={() => signOffUpdate()}
+                className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                onClick={() => signOffPrintUpdate()}
+                  disabled={radiologyData?.status === "cancelled"}
+                >
+                  Sign Off & Print
+                </button>
+                :
+                <h2
+                className="bg-transparent ml-4 hover:bg-red-500 text-red-700  hover:text-white py-1 px-4 border border-red-500 hover:border-transparent rounded"
+                // onClick={() => signOffUpdate()}
+                  disabled={true}
+                >
+                  Please select a Template before signing off
+                </h2>
+                }
+                 {radiologyData?.templateInfo?.templateName ?
+                <button
+                className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                onClick={() => signOffUpdate()}
                   disabled={radiologyData?.status === "cancelled"}
                 >
                   Sign Off
                 </button>
+                :
+           null
+                }
+                
+                </div>
+
                 : null
               }
             </div>
@@ -516,7 +829,8 @@ console.log(rejectReason,"rejected reasonnn")
       open={openCommentBox}
       setOpen={setOpenCommentBox}
       setRejectReason={setRejectReason}
-      revertSignOffUpdate={revertSignOffUpdate}
+      amendment={amendment}
+      addendum={addendum}
       // rejectDiscount={rejectDiscount}
     />
   </div>

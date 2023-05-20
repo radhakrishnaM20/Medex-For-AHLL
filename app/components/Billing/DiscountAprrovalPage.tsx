@@ -294,13 +294,13 @@ const RetailBill = () => {
      
       console.log(scopesFromPreference, "app scopes from preference");
       const tempAllRateCards: any = [];
-      navigation.map((allScopes) => {
-        scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((preferenceScopes: any) => {
-            tempAllRateCards.push(preferenceScopes);
-        });
-      });
+      // navigation.map((allScopes) => {
+      //   scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((preferenceScopes: any) => {
+      //       tempAllRateCards.push(preferenceScopes);
+      //   });
+      // });
+      callRateCardItems(tempAllRateCards);
     }
-    callRateCardItems(tempAllRateCards);
     
   }
 
@@ -776,7 +776,7 @@ const RetailBill = () => {
           console.log("discounts approval res rejected", res )
         })
       Router.push({
-        pathname: "../billing/pendingDiscountOrders",
+        pathname: "/cancellation/cancellationDashboard",
       });
     // }
     // if(apiSchemaData.status!==MedexOrderStatus.OPEN){
@@ -834,7 +834,7 @@ const RetailBill = () => {
     // console.log(apiSchemaData,'passing line items to reject')
     // updateHandler();
     Router.push({
-      pathname: "../billing/pendingDiscountOrders",
+      pathname: "cancellation/cancellationDashboard",
     });
   };
 
