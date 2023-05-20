@@ -1163,7 +1163,6 @@ const CorporateItemsList = ({
                               MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) &&
                           ApiData?.orderType ===
                             MedexOrderType?.CORPORATE_AGREEMENT &&
-                          ApiData?.totalPaidAmount == "0" &&
                           contest?.status !== LineItemStatus.CANCELLED &&
                           !hidecancel ? (
                             <td className="w-8">
