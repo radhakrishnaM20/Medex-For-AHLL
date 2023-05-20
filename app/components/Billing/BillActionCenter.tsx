@@ -3111,7 +3111,7 @@ const BillActionCenter = ({
         totalAmount: 0,
         afterDiscountAmount: ApiData?.totalAfterDiscount,
         amountPaid: ApiData?.totalPaidAmount,
-        amountDue: ApiData?.customerToPay,
+        amountDue: 0,
         customerToPay:0,
         refundAmount:0,
         taxAmount: ApiData?.taxAfterDiscount
@@ -3276,7 +3276,8 @@ const BillActionCenter = ({
               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Total Amount</th>
               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer To Pay</th>
               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Paid</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Refund Amount</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Refundable Amount</th>
+              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Due</th>
               
              
             </tr>
@@ -3287,6 +3288,7 @@ const BillActionCenter = ({
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.customerToPay}}</td>
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.amountPaid}}</td>
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.refundAmount}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.amountDue}}</td>
               
             </tr>
            </tbody>
@@ -3394,8 +3396,10 @@ const BillActionCenter = ({
     }
 
     if(data.orderInfo.customerToPay<tempApiData.amountPaid){
-      data.orderInfo.refundAmount=Number(tempApiData.amountPaid-data.orderInfo.customerToPay).toFixed(2)
-      console.log(tempApiData.amountPaid-data.orderInfo.customerToPay,'refund amount on value transfer')
+      let tempRefundableAmount=Number(tempApiData.amountPaid-data.orderInfo.customerToPay)
+      data.orderInfo.refundAmount=Math.round(tempRefundableAmount)
+    }if(data.orderInfo.customerToPay>tempApiData.amountPaid){
+      data.orderInfo.amountDue=data.orderInfo.customerToPay-tempApiData.amountPaid
     }
     console.log(tempApiData, "temp api data for value transfer");
 
