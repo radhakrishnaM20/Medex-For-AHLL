@@ -713,7 +713,7 @@ function LabSampleCollection() {
                   <!--//-----------------------SIGNATURE CAPTURE CODE(USE THIS IS NEEDED)------------------------>
                   <div class='row submit-buttons'>
                     <div class='col-md-12'>
-                      <div class='btn btn-default' id='click-signBtn' style='font-size:20px; cursor:pointer;  color: black;' onclick='openNav()'> Click here to capture signature</div>
+                      <div class='btn btn-default' id='click-signBtn' style='font-size:20px; cursor:pointer;  color:#fff;' onclick='openNav()'><b style="background-color:SlateBlue; padding: 10px; "> Click here to capture signature</b></div>
                     </div>
                   </div>
                   <br />
