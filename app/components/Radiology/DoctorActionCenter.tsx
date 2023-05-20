@@ -574,7 +574,6 @@ console.log(rejectReason,"rejected reasonnn")
   const signOffUpdate = async () => {
     console.log("hello");
     let body: any = {};
-
     body = {
       diagnosisId: radiologyData?.diagnosisId,
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -587,23 +586,16 @@ console.log(rejectReason,"rejected reasonnn")
       },
       templateInfo: radiologyData?.templateInfo,
       revertLog: radiologyData?.revertLog,
-
-
     };
-
     console.log(body, "bodyyy");
     const updateStatus = await radiologyService.updateDiagnosisItems(body);
     console.log(updateStatus, `postDatapostData`);
-
     console.log(body, "body of api");
-
     if(radiologyData?.templateInfo?.templateName){
       SignoffPrint();
     }else{
         location.reload();
     }
-
-
   };
 
 
