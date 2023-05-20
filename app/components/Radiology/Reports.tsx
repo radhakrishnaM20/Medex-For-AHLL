@@ -35,7 +35,8 @@ function Reports() {
       },
       reportDocuments: [],
       reportImages:[],
-      revertLog:[]
+      revertLog:[],
+      handedOver:false
     }
   )
 
@@ -61,6 +62,7 @@ function Reports() {
         apiBody.conductedInfo.conductedAt = res?.conductedInfo?.conductedAt ? res?.conductedInfo?.conductedAt : ""
         apiBody.reportImages = res?.reportImages,
         apiBody.revertLog= res?.revertLog ? res?.revertLog :[]
+        // apiBody.handedOver = res?.handedOver
         
 
       }

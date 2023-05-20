@@ -8,6 +8,7 @@ import * as Handlebars from "handlebars";
 import { dobInEpochToAge } from "../../utilities/commons";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import moment from "moment";
+import RevertTemplatesModal from "./RevertTemplatesModal";
 
 function RevertLog({
   radiologyData,
@@ -219,11 +220,11 @@ function RevertLog({
     location.reload();
   };
 
-  const editPreview = () => {
+  const editPreview = (item:any) => {
     console.log(apiBody, `EditEditEdit`);
     setTemplateModal(true);
     setLoading(true);
-    setTemplateInfo(apiBody?.templateInfo?.templateContent);
+    setTemplateInfo(item?.templateInfo?.templateContent);
     setLoading(false);
   };
   console.log( radiologyData?.revertLog,"logggg")
@@ -305,10 +306,10 @@ function RevertLog({
                     {item?.templateInfo?.templateName ? (
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
                         <button
-                          onClick={editPreview}
+                          onClick={()=>editPreview(item)}
                           disabled={radiologyData?.status === "cancelled"}
                         >
-                          Edit
+                          View
                         </button>
                       </td>
                     ) : (
@@ -316,6 +317,7 @@ function RevertLog({
                         Template not selected
                       </td>
                     )}
+
 
                     {item?.templateInfo?.templateName ? (
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
@@ -343,14 +345,14 @@ function RevertLog({
         </div>
       </div>
 
-      <TemplatesModal
+      <RevertTemplatesModal
         open={templateModal}
         setOpen={setTemplateModal}
         templateInfo={templateInfo}
         apiBody={apiBody}
         setApiBody={setApiBody}
         loading={loading}
-      ></TemplatesModal>
+      ></RevertTemplatesModal>
     </div>
   );
 }

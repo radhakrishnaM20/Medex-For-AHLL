@@ -30,6 +30,7 @@ function Reports() {
       conductedById: "",
     },
     reportDocuments: [],
+    handedOver:false
   });
 
   const getDiagnosisItems = async (diagnosisId: any) => {

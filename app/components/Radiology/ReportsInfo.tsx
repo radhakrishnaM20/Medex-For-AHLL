@@ -260,13 +260,23 @@ function ReportsInfo({
                     >
                       Status
                     </th>
-
+                    {radiologyData?.status == "Completed" ? 
+                    
                     <th
-                      scope="col"
-                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                    >
-                      Test Result
-                    </th>
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    View
+                  </th> :
+                     <th
+                     scope="col"
+                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                   >
+                     Test Result
+                   </th>
+                  }
+
+                 
                     <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
@@ -287,20 +297,39 @@ function ReportsInfo({
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {radiologyData?.status}
                     </td>
-                    {radiologyData?.templateInfo?.templateName ? (
+
+                  
+
+                    {(radiologyData?.templateInfo?.templateName) ? (
+
+
+
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
+{radiologyData?.status == "Completed" ?
+<button
+                          onClick={editPreview}
+                          disabled={radiologyData?.status === "cancelled"}
+                        >
+                          View
+                        </button>
+                        :
                         <button
                           onClick={editPreview}
                           disabled={radiologyData?.status === "cancelled"}
                         >
                           Edit
                         </button>
+}
+                        
+
                       </td>
+                      
                     ) : (
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         Template not selected
                       </td>
                     )}
+                   
 
                     {radiologyData?.templateInfo?.templateName ? (
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
@@ -326,6 +355,7 @@ function ReportsInfo({
       </div>
 
       <TemplatesModal
+      radiologyData={radiologyData}
         open={templateModal}
         setOpen={setTemplateModal}
         templateInfo={templateInfo}
