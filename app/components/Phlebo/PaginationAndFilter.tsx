@@ -57,6 +57,7 @@ function PaginationAndFilter({
     const labSampleCollection: any = await phleboservice.labSampleCollection(
       filter
     );
+    console.log( labSampleCollection?.data?.sampleCollectionItems,"dfghjk")
     labSampleCollection?.data?.sampleCollectionItems?.map((items: any) => {
       if (
         objSampleObject?.filter(
@@ -75,6 +76,9 @@ function PaginationAndFilter({
           mobileNo: items?.customerInfo?.phone,
           noOfTests: 1,
           createdAt: items?.orderInfo?.orderClosedAt,
+          uhid: items?.customerInfo?.appUserDisplayId,
+          age: items?.customerInfo?.appUserInfo?.ageYear
+
         };
         objSampleObject.push({ ...orderSchema });
       }

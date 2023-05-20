@@ -327,6 +327,12 @@ export const SampleTransfer = () => {
                     scope="col"
                     className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
+                    UHID
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Customer Name
                   </th>
                   <th
@@ -364,8 +370,10 @@ export const SampleTransfer = () => {
                 </tr>
               ) : (
                 <tbody className="bg-white divide-y divide-gray-200">
+                  {console.log(singleSample,"sampleeeeee")}
                   {singleSample.length ? (
                     singleSample.map((contest: any, idx: any) => (
+                      
                       <tr key={idx}>
                         <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                           {(currentPage - 1) * postPerPage + (idx + 1)}
@@ -373,6 +381,9 @@ export const SampleTransfer = () => {
 
                         <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                           {contest?.sampleId}
+                        </td>
+                        <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          {contest?.customerInfo?.appUserDisplayId}
                         </td>
                         <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                           {contest?.customerInfo?.fullName}

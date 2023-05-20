@@ -18,11 +18,11 @@ function PendingDiscountOrders() {
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
   const postPerPage = 10;
 
-  const searchKeys=[
+  const searchKeys = [
     "customerInfo.fullName",
     "customerInfo.phone",
     "customerInfo.email",
-]
+  ];
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -35,15 +35,41 @@ function PendingDiscountOrders() {
     // setGetOrders(getPendingDiscountOrders?.data?.order);
     // setOrderDataByFilter(getPendingDiscountOrders?.data?.order);
 
+    let tempDiscountOrders: any = [];
+    let tempDiscretionaryOrders: any = [];
+
+    await ordersService
+      .pendingApprovalsList(
+        loggedInUser.email,
+        ApprovalType.DISCRETIONARY_DISCOUNT
+      )
+      .then((list) => {
+        console.log("discountsApprovalList", list?.data?.approvalList);
+        // setGetOrders(list?.data?.approvalList);
+        // setOrderDataByFilter(list?.data?.approvalList);
+        if(list?.data?.approvalList?.length){
+          tempDiscretionaryOrders = list?.data?.approvalList;
+        }
+      });
+
     await ordersService
       .pendingApprovalsList(loggedInUser.email, ApprovalType.DISCOUNT_APPROVAL)
       .then((list) => {
         console.log("discountsApprovalList", list?.data?.approvalList);
-        setGetOrders(list?.data?.approvalList);
-        setOrderDataByFilter(list?.data?.approvalList);
+        // setGetOrders(list?.data?.approvalList);
+        // setOrderDataByFilter(list?.data?.approvalList);
+        if(list?.data?.approvalList?.length){
+          tempDiscountOrders = list?.data?.approvalList;
+        }
       });
 
+    const allOrders = tempDiscretionaryOrders.concat(tempDiscountOrders);
+
+    setGetOrders(allOrders);
+    setOrderDataByFilter(allOrders);
     setLoading(false);
+
+    console.log(allOrders, "allOrders");
   };
 
   const indexOfLastPost = currentPage * postPerPage;
@@ -77,7 +103,6 @@ function PendingDiscountOrders() {
         setCurrentPage={setCurrentPage}
         postPerPage={postPerPage}
         searchKeys={searchKeys}
-
       />
 
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
@@ -160,7 +185,7 @@ function PendingDiscountOrders() {
                   </tr>
                 )}
                 {currentPostInPage.length
-                  ? currentPostInPage?.map((contest: any, idx) => (
+                  ? currentPostInPage?.map((contest: any, idx: any) => (
                       <tr key={idx}>
                         <td className="px-6 py-3 whitespace-nowrap text-sm text-gray-500">
                           {(currentPage - 1) * postPerPage + (idx + 1)}

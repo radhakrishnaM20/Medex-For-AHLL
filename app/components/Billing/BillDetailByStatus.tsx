@@ -560,7 +560,7 @@ function OpenBill() {
                 }}
                 open={openCalendar}
                 onChange={onDateChange}
-                disabledDate={(current) => current.isAfter(moment().subtract(1, "day"))}
+                disabledDate={(current) => current?.isAfter(moment().subtract(1, "day"))}
                 onOpenChange={(value: boolean) => {
                   console.log({ value });
                   value && setOpenCalendar(true);

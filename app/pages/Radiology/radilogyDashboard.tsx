@@ -14,12 +14,17 @@ import EmiApprovalDashboard from "../../components/Billing/EmiApprovalDashboard"
 import TabReportCompleted from '../../components/Radiology/TabReportCompleted';
 import TabToSignOffReports from '../../components/Radiology/TabToSignOffReports';
 import TabSignedOffReports from '../../components/Radiology/TabSignedOffReports';
+import TabValidated from '../../components/Radiology/TabValidated';
+
+
+
 
 class TabNames {
   static ALL_RECORDS = "All Tests";
   static IN_PROGRESS = "In Progress";
-  // static CONDUCTION_COMPLETED = "Conduction completed";
+  static CONDUCTION_COMPLETED = "Conduction completed";
   static REPORT_COMPLETED = "Report Completed";
+  static VALIDATED = "Validated"
   static COMPLETE = "To Sign off";
   static COMPLETED="Signed Off"
 }
@@ -30,7 +35,8 @@ function radilogyDashboard() {
     { name: TabNames.IN_PROGRESS, href: "#", current: false },
     // { name: TabNames.CONDUCTION_COMPLETED, href: "#", current: false },
     { name: TabNames.REPORT_COMPLETED, href: "#", current: false },
-    // { name: TabNames.COMPLETE, href: "#", current: false },
+    { name: TabNames.VALIDATED, href: "#", current: false },
+    { name: TabNames.COMPLETE, href: "#", current: false },
     { name: TabNames.COMPLETED, href: "#", current: false }
   ]);
 
@@ -54,6 +60,8 @@ function radilogyDashboard() {
         return <TabInProgress />;
       case TabNames.REPORT_COMPLETED:
         return <TabReportCompleted />;
+        case TabNames.VALIDATED:
+          return <TabValidated />;
       case TabNames.COMPLETE:
         return <TabToSignOffReports />;
         case TabNames.COMPLETED:

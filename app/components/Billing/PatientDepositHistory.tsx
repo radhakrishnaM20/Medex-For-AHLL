@@ -49,6 +49,14 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
     );
   };
 
+  const DepositStatementPrintFunc = () => {
+    window.open(
+      `/print/depositStatementPrint?appUserId=${customerId}`
+    );
+  };
+
+  console.log(patientDepositHistory, "patientDepositHistory")
+
   return (
     <>
       <div className="px-4 sm:px-6 lg:px-8">
@@ -71,7 +79,27 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
               </select>
             </div>
           </div>
-
+          <div className="flex pl-2 mt-2 underline text-primary-400 hover:text-primary-800 focus:ring-2 cursor-pointer">
+            <p className="pr-1" onClick={() => {DepositStatementPrintFunc(),
+            localStorage.setItem("CustomerId", customerId)
+            }}>
+              Statement Print
+            </p>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              className="w-6 h-6"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3"
+              />
+            </svg>
+          </div>
           <div className="-mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
             <div className="inline-block min-w-full py-2 align-middle md:px-4">
               <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-md mb-2">
@@ -112,7 +140,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                         scope="col"
                         className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
                       >
-                        Transaction Type
+                        Credit
                       </th>
                       <th
                         scope="col"
@@ -199,15 +227,17 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                           <td className="whitespace-nowrap cursor-pointer hover:text-black relative before:z-10 before:absolute before:left-4/5 before:-top-2 before:w-max before:max-w-xs before:-translate-x-4/5 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/4 after:-top-3 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible px-3 py-4 text-sm text-gray-500"
                             data-tip="Receipt"
                           >
-                            <Printer type="submit"
-                              onClick={() => {
-                                DepositPrintFun(),
-                                  localStorage.setItem(
-                                    "patientDepsoitHistoryId",
-                                    history?.patientDepsoitHistoryId
-                                  );
-                              }}
-                            ></Printer>
+                            {history?.transactionType === "credit" ||
+                                history?.transactionType === "patientDeposit" ? <Printer type="submit"
+                                onClick={() => {
+                                  DepositPrintFun(),
+                                    localStorage.setItem(
+                                      "patientDepsoitHistoryId",
+                                      history?.patientDepsoitHistoryId
+                                    );
+                                }}
+                              ></Printer> : null}
+                            
                           </td>
                         </tr>
                       ))

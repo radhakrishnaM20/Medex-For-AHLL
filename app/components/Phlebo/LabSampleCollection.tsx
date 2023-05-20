@@ -381,6 +381,8 @@ function LabSampleCollection() {
     setSelectedTests([]);
     AllTestSamples();
     AllTestSamples();
+    AllTestSamples();
+    AllTestSamples();
   };
   const changeToPending = async () => {
     console.log("hello");
@@ -406,6 +408,7 @@ function LabSampleCollection() {
     console.log(body, "body of cancelsamples api");
     console.log(getOrders, "getOrders");
     setSelectedTests([]);
+    AllTestSamples();
     AllTestSamples();
     AllTestSamples();
     AllTestSamples();

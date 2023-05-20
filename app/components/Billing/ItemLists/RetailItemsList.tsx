@@ -447,12 +447,12 @@ const RetailItemsList = ({
       }
     });
     console.log(disable.length > 0, disable, `disable123`);
-    if (disable.length > 0) {
+    if (disable.length > 0 ) {
       console.log("true", `disable123`);
-      setActionDisabled(true);
+      setActionDisabled? setActionDisabled(true):null
     } else {
       console.log("false", `disable123`);
-      setActionDisabled(false);
+      setActionDisabled ? setActionDisabled(false):null
     }
   }, [tableItemData]);
 
@@ -1230,7 +1230,7 @@ const RetailItemsList = ({
                                     ? "bg-slate-300 border-none"
                                     : ""
                                 }
-                                defaultChecked={contest.valueTransfer}
+                                defaultChecked={contest.valueTransfer===ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED}
                                 disabled={
                                   ApiData?.status ===
                                     MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
@@ -1258,11 +1258,7 @@ const RetailItemsList = ({
           </div>
         </div>
       </div>
-      {console.log(
-        ApiData?.valueTransferInfo.lineItems,
-        "ApiData?.valueTransferInfo.lineItems?.length"
-      )}
-      {ApiData?.valueTransferInfo.lineItems?.length ? (
+      {ApiData?.valueTransferInfo?.lineItems?.length ? (
         <ValueTransferRequestedTable ApiData={ApiData} />
       ) : null}
       <Slider

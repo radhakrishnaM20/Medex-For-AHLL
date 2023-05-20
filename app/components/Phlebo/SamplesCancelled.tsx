@@ -84,6 +84,12 @@ export const SamplesCancelled = () => {
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
+                    UHID
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Customer Name
                   </th>
                   <th
@@ -133,6 +139,9 @@ export const SamplesCancelled = () => {
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {contest?.orderDisplayId}
                       </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.uhid}
+                        </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {contest?.customerName}
                       </td>
