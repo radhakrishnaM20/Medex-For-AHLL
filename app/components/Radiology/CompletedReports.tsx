@@ -470,10 +470,10 @@ function SignOffReports() {
                        </td> :
                         <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <h2
-                        className="bg-transparent hover:bg-red-500 text-red-700 font-semibold hover:text-white py-1 px-4 border border-red-500 hover:border-transparent rounded"
+                        className="bg-transparent hover:bg-yellow-500 text-yellow-700 font-semibold hover:text-white py-1 px-4 border border-yellow-500 hover:border-transparent rounded"
                   
                        >
-                       Not Yet Handed 
+                       Ready to handover 
                        </h2> 
                      
                       </td>

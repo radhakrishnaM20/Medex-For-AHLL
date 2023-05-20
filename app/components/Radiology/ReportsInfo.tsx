@@ -295,7 +295,7 @@ function ReportsInfo({
                     >
                       Status
                     </th>
-                    {radiologyData?.status == "Completed" ? 
+                    {radiologyData?.status == "Completed" && radiologyData?.handedOver ? 
                        <th
                        scope="col"
                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"

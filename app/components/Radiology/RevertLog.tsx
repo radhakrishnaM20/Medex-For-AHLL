@@ -240,7 +240,7 @@ function RevertLog({
         <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
           <div className="py-2 align-middle sm:px-6 lg:px-8">
             <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
-              <table className="w-full p-2 m-1 divide-gray-200">
+              <table className="w-full table-auto p-2 m-1 divide-gray-200">
                 <thead className="w-full bg-gray-100">
                   <tr className="">
                     <th
@@ -291,19 +291,19 @@ function RevertLog({
                    
                     
                   <tr key={idx} >
-                 
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {(idx + 1)}
                     </td>
-
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {item?.templateInfo?.templateName}
                     </td>
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {item?.revertType}
                     </td>
-                    <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="break-all w-52 text-left px-6 py-4 text-sm text-gray-500">
+                      <p className="">
                       {item?.revertRemarks}
+                      </p>                  
                     </td>
                     {item?.templateInfo?.templateName ? (
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
