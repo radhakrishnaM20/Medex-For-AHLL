@@ -185,7 +185,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                               history?.transactionType === "credit" ?
                                 history?.paymentInfo?.map((pays: any, idx: any) => {
                                   return (idx === 0 ? pays?.paymentDisplayId  : " , "+ pays?.paymentDisplayId)
-                                }) : null
+                                }) : "--"
                             )}
                           </td>
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
