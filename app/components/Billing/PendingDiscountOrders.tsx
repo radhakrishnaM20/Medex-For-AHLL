@@ -47,7 +47,9 @@ function PendingDiscountOrders() {
         console.log("discountsApprovalList", list?.data?.approvalList);
         // setGetOrders(list?.data?.approvalList);
         // setOrderDataByFilter(list?.data?.approvalList);
-        tempDiscretionaryOrders = list?.data?.approvalList;
+        if(list?.data?.approvalList?.length){
+          tempDiscretionaryOrders = list?.data?.approvalList;
+        }
       });
 
     await ordersService
@@ -56,7 +58,9 @@ function PendingDiscountOrders() {
         console.log("discountsApprovalList", list?.data?.approvalList);
         // setGetOrders(list?.data?.approvalList);
         // setOrderDataByFilter(list?.data?.approvalList);
-        tempDiscountOrders = list?.data?.approvalList;
+        if(list?.data?.approvalList?.length){
+          tempDiscountOrders = list?.data?.approvalList;
+        }
       });
 
     const allOrders = tempDiscretionaryOrders.concat(tempDiscountOrders);
