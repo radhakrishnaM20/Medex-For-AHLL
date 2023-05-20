@@ -126,11 +126,12 @@ export default function CreateDeposit() {
       };
       // depositSchemaFormat.orderId = null
       console.log(depositSchemaFormat, "depositschema format");
-      setEmailConfiguration(
-        getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES)?.[0]
-      )
+      if (getScopes?.length > 0) {
+        setEmailConfiguration(
+          getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES)?.[0]
+        )
+      }
       setApiSchemaData((apiSchemaData) => depositSchemaFormat);
-
     }
 
     if (depositId) {
@@ -216,10 +217,10 @@ export default function CreateDeposit() {
           setTableItemData(() => res?.data?.depositData?.skus);
           setApiSchemaData(() => depositSchemaFormat);
         });
-        console.log(getScopes,"getScopesgetScopesgetScopes");
-        if(getScopes?.length>0){
-          setEmailConfiguration(getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES)?.[0]);
-        }
+      console.log(getScopes, "getScopesgetScopesgetScopes");
+      if (getScopes?.length > 0) {
+        setEmailConfiguration(getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES)?.[0]);
+      }
     }
   };
   console.log(apiSchemaData, `depositschema format123`);
@@ -250,7 +251,7 @@ export default function CreateDeposit() {
   const paymentOrderCreate = {
     clientId: apiSchemaData?.clientId,
     facilityInfo: apiSchemaData?.facilityInfo,
-    transactionSource:TransactionSource?.DEPOSIT,
+    transactionSource: TransactionSource?.DEPOSIT,
     orderRefId: apiSchemaData?.depositId ? apiSchemaData?.depositId : "",
     lineItems: tableItemData,
     successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${apiSchemaData?.depositId}`,
@@ -405,16 +406,16 @@ export default function CreateDeposit() {
     if (router?.query?.print === 'yes') {
       window.open(`/print/depositCheckoutPrint?depositId=${depositId}&authToken=${exchangeToken}`)
       localStorage.setItem("depositId", depositId),
-      router.replace({
-        query: `depositId=${depositId}` ,
-     });
+        router.replace({
+          query: `depositId=${depositId}`,
+        });
     }
   }, [])
 
   const updateDepositToOrder = async (idx: any) => {
     let convertDepositToOrder = null;
-    
-    if ((convertToOrder?.length === 0 && tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE)|| (convertToOrder?.length === 0 && tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE)) {
+
+    if ((convertToOrder?.length === 0 && tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE) || (convertToOrder?.length === 0 && tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE)) {
       setAlertMessage("Please Select Atleast One Item");
       setOpen(true);
       return;
@@ -567,56 +568,56 @@ export default function CreateDeposit() {
         <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
       </div>
       <div className="overflow-y-scroll w-full h-screen">
-      <BillActionCenter
-        ApiData={apiSchemaData}
-        setApiSchemaData={setApiSchemaData}
-        updateHandler={updateHandler}
-        partialAmountChange={partialAmountChange}
-        hidecancel={hidecancel}
-        setHideCancel={setHideCancel}
-        tableItemData={tableItemData}
-        createPaymentOrder={createPaymentOrder}
-        updateDepositToOrder={updateDepositToOrder}
-      />
-      <BillCustomerInfo customerDetails={apiSchemaData} />
+        <BillActionCenter
+          ApiData={apiSchemaData}
+          setApiSchemaData={setApiSchemaData}
+          updateHandler={updateHandler}
+          partialAmountChange={partialAmountChange}
+          hidecancel={hidecancel}
+          setHideCancel={setHideCancel}
+          tableItemData={tableItemData}
+          createPaymentOrder={createPaymentOrder}
+          updateDepositToOrder={updateDepositToOrder}
+        />
+        <BillCustomerInfo customerDetails={apiSchemaData} />
 
-      <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
+        <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
 
-      <BillAddItem
-        apiData={apiSchemaData}
-        setApiSchemaData={setApiSchemaData}
-        tableItemData={tableItemData}
-        setTableItemData={setTableItemData}
-      />
-      {
-        apiSchemaData?.customerInfo ? (<>
-          <ItemsList
-            ApiData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
-            setTableItemData={setTableItemData}
-            tableItemData={tableItemData}
-            setHideCancel={setHideCancel}
-            hidecancel={hidecancel}
-            depositId={depositId}
-            selectedOrderItems={selectedOrderItems}
-            setSelectedOrderItems={setSelectedOrderItems}
-            updateDepositToOrder={updateDepositToOrder}
-            setConvertToOrder={setConvertToOrder}
-            convertToOrder={convertToOrder}
-          />
+        <BillAddItem
+          apiData={apiSchemaData}
+          setApiSchemaData={setApiSchemaData}
+          tableItemData={tableItemData}
+          setTableItemData={setTableItemData}
+        />
+        {
+          apiSchemaData?.customerInfo ? (<>
+            <ItemsList
+              ApiData={apiSchemaData}
+              setApiSchemaData={setApiSchemaData}
+              setTableItemData={setTableItemData}
+              tableItemData={tableItemData}
+              setHideCancel={setHideCancel}
+              hidecancel={hidecancel}
+              depositId={depositId}
+              selectedOrderItems={selectedOrderItems}
+              setSelectedOrderItems={setSelectedOrderItems}
+              updateDepositToOrder={updateDepositToOrder}
+              setConvertToOrder={setConvertToOrder}
+              convertToOrder={convertToOrder}
+            />
 
-          <DepositBillTotal
-            apiSchemaData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
-            tableItemData={tableItemData}
-            selectedOrderItems={selectedOrderItems}
-            convertToOrder={convertToOrder}
-          />
-        </>) : null
-      }
+            <DepositBillTotal
+              apiSchemaData={apiSchemaData}
+              setApiSchemaData={setApiSchemaData}
+              tableItemData={tableItemData}
+              selectedOrderItems={selectedOrderItems}
+              convertToOrder={convertToOrder}
+            />
+          </>) : null
+        }
 
       </div>
-      
+
     </>
 
   );
