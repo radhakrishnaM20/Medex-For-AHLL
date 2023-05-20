@@ -8,19 +8,10 @@ const CancelRemarksDialogBox = ({
   openCancelRemarks,
   setOpenCancelRemarks,
   ApiData,
-  // creditAt,setCreditAt,
   setApiSchemaData,
   cancelPackage,
   reason, 
   setReason,
-  // blobUrl,
-  // setBlobUrl,
-  // refundDetailsBank,
-  // setRefundDetailsBank,
-  // refundDetailsUpi,
-  // setRefundDetailsUpi,
-  // refundMode,
-  // setRefundMode
 }: any) => {
   const router = useRouter();
   console.log(reason, "reasonnnn");
@@ -30,18 +21,15 @@ const CancelRemarksDialogBox = ({
   };
   const reasonHandler = (e: any) => {
     setReason(e.target.value);
-    // setApiSchemaData(apiSchemaData);
+   
     if (
       ApiData?.cancelInfo === undefined ||
       ApiData?.cancelInfo === null
     ) {
     } else {
       ApiData.cancelInfo.cancelReason = reason;
-      // apiSchemaData.closedInfo.cancelReason = reason;
     }
   };
-
-  
 
   return (
     <Transition.Root show={openCancelRemarks} as={Fragment}>
@@ -119,7 +107,7 @@ const CancelRemarksDialogBox = ({
                         ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
                         : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                     }
-                    onClick={cancelPackage}
+                    onClick={cancelPackage()}
                   >
                     Submit 
                   </button>

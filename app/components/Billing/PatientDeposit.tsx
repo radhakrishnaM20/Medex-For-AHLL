@@ -9,17 +9,12 @@ import patientDepositService from "../../services/patientDeposit.service";
 import Router from "next/router";
 import AlertMesseages from "./AlertMesseages";
 import PatientDepositHistory from "./PatientDepositHistory";
-import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { TransactionSource } from "../../models/MedexOrder";
+import PatientDepositDialog from "./patientDepositDialog";
 
 const PatientDeposit = ({ medexUser }: any) => {
-  //   console.log("ooooooooo", medexUser);
-  //===============State Declaration Starts ==================//
-
-  const [patientDepositTransferAmount, setPatientDepositTransferAmount] =
-    useState<any>();
-  // const [flag, setFalg] = useState(false);
+  const [patientDepositTransferAmount, setPatientDepositTransferAmount] = useState<any>();
   const [flagForAmount, setFalgForAmount] = useState(false);
   const [patientDepositData, setPatientDepositData] = useState<any>();
   const [open, setOpen] = useState(false);
@@ -29,7 +24,9 @@ const PatientDeposit = ({ medexUser }: any) => {
   const [showAlert, setShowAlert] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [depositLimit, setDepositLimit] = useState(0);
-  //===============State Declaration Ends ==================//
+  const [openDialogBox, setOpenDialogBox] = useState(false);
+  const [reason, setReason] = useState("");
+  const [refundAmount, setRefundAmount] = useState(0)
 
   const router = useRouter();
 
@@ -39,57 +36,70 @@ const PatientDeposit = ({ medexUser }: any) => {
 
   let getScopes: any = [];
 
-  getScopes = useAppSelector(
-    (state: any) => state?.preferences
-  );
-  console.log(loggedInUser, "loggedInUserloggedInUser11111")
+  getScopes = useAppSelector((state: any) => state?.preferences);
 
   const amountValidationHandler = async (e: any) => {
     var regex = /^[0-9]*$/;
     let isValid = regex.test(e.target.value);
     if (isValid) {
       if (e.target.value != "") {
-        if (Number(e.target.value) <= (depositLimit ? Number(depositLimit) : 0)) {
+        if (
+          Number(e.target.value) <= (depositLimit ? Number(depositLimit) : 0)
+        ) {
           setPatientDepositTransferAmount(e.target.value);
         } else {
           setShowAlert(true);
-          setAlertMessage(`Deposit Amount should not be greater then ${depositLimit ? depositLimit : 0}`);
+          setAlertMessage(
+            `Deposit Amount should not be greater then ${
+              depositLimit ? depositLimit : 0
+            }`
+          );
         }
-      }
-      else {
+      } else {
         setPatientDepositTransferAmount(e.target.value);
       }
     }
-    // alert(`${e.target.value}-${e.max}`);
   };
-  //===============getting patient deposit data and patient Data  Handler Fucntion Starts {Running in UseEffect} ==================//
+  const refundAmountHandler = (e: any) => {
+    var regex = /^[0-9]*$/;
+    let isValid = regex.test(e.target.value);
+    if (isValid) {
+        if (e.target.value != "") {
+          if (Number(e.target.value <= patientDepositData?.data?.singlePatientDepositData?.totalBalance)){
+            setRefundAmount(e.target.value)
+          }
+          else{
+            setShowAlert(true)
+            setAlertMessage("Refund Amount should not be greater than Total Balance")
+          }
+        }
+        else{
+            setRefundAmount(e.target.value)
+        }
+    }
+  }
   const patientDepositHandler = async () => {
     if (medexUser?.appUserId) {
       const patientDeposit: any =
         await patientDepositService.getPatientDepositByAppUserId(
           medexUser?.appUserId
         );
-      console.log("patientDepositpatientDeposit", patientDeposit, medexUser);
       setPatientAppUserId(medexUser?.appUserId);
       setPatientDepositData(patientDeposit);
     }
-    
-    if (getScopes?.length > 0) {
-      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.DEPOSIT_LIMIT);
 
-      console.log(scopesFromPreference, "app scopes from preference");
-      console.log(scopesFromPreference?.[0]?.preferenceInfo?.limit, "getScopes?.preferenceInfo.DEPOSIT_LIMIT");
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.DEPOSIT_LIMIT
+      );
       setDepositLimit(() => scopesFromPreference?.[0]?.preferenceInfo?.limit);
     }
-
   };
-  //===============getting patient deposit data and patient Data  Handler Fucntion Ends ==================//
-
-  //===============Creating new patient deposit  Handler Fucntion Starts ==================//
   const createPatientDepositHandler = async () => {
     const patientDepositFilter: any = await patientDepositService
       .getPatientDepositByAppUserId(medexUser?.appUserId)
-      .then((res: any) => { });
+      .then((res: any) => {});
 
     if (
       patientDepositFilter?.data?.singlePatientDepositData === null ||
@@ -115,12 +125,16 @@ const PatientDeposit = ({ medexUser }: any) => {
             phone: Number(medexUser?.appUserInfo?.mobileNumber),
             address: patientAddress,
             prismUHID: medexUser?.prismUHID,
-            dobInEpoch: medexUser?.appUserInfo?.dobInEpoch
+            dobInEpoch: medexUser?.appUserInfo?.dobInEpoch,
           },
           transactionType: "credit",
           transactionAmount: 0,
         };
-        console.log("PatientDepositObj data", createPatientDepositObj, medexUser);
+        console.log(
+          "PatientDepositObj data",
+          createPatientDepositObj,
+          medexUser
+        );
         await patientDepositService.createPatientDeposit(
           createPatientDepositObj
         );
@@ -131,8 +145,6 @@ const PatientDeposit = ({ medexUser }: any) => {
       }
     }
   };
-  //===============Creating new patient deposit Handler Fucntion Ends ==================//
-  //===============RazoPay Payment integration  Hanlder   Starts ==================//
 
   const PatientDepositDetails = [
     {
@@ -153,7 +165,7 @@ const PatientDeposit = ({ medexUser }: any) => {
   const paymentOrderCreate = {
     clientId: medexUser?.appUserId,
     facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
-    transactionSource:TransactionSource?.PATIENT_DEPOSIT,
+    transactionSource: TransactionSource?.PATIENT_DEPOSIT,
     orderRefId:
       patientDepositData?.data?.singlePatientDepositData?.patientDepositId,
     lineItems: PatientDepositDetails,
@@ -176,8 +188,6 @@ const PatientDeposit = ({ medexUser }: any) => {
 
   const createPaymentOrder = async () => {
     setLoading(true);
-    //checkout will get created
-    console.log(paymentOrderCreate, "paymentOrdercreateobject");
     checkoutService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
       if (res?.data?.checkoutId) {
         if (res?.data?.checkoutId) {
@@ -194,8 +204,7 @@ const PatientDeposit = ({ medexUser }: any) => {
     });
     setLoading(false);
   };
-  //===============RazoPay Payment integration  Hanlder   Ends ==================//
-  //===============patient deposit Add Money Handler Fucntion Starts ==================//
+
   const patientDepositRechargehandler = async () => {
     if (patientDepositTransferAmount > 0) {
       createPaymentOrder();
@@ -212,89 +221,106 @@ const PatientDeposit = ({ medexUser }: any) => {
     });
   };
 
-  //===============patient deposit Add Money Handler Fucntion Ends ==================//
   useEffect(() => {
     patientDepositHandler();
-
   }, [medexUser, open]);
-console.log("medexUser-deactivate",medexUser?.deactivatedInfo)
+
+  const refundHandler = async () => {
+
+    if (reason!= "" && refundAmount <= patientDepositData?.data?.singlePatientDepositData?.totalBalance){
+      patientDepositData.data.singlePatientDepositData.transactionAmount = (Number(refundAmount) * 100)
+      patientDepositData.data.singlePatientDepositData.transactionType = "debit"
+      patientDepositData.data.singlePatientDepositData.refundReason = reason
+      setPatientDepositData(() => patientDepositData)
+      await patientDepositService?.createPatientDeposit(patientDepositData?.data?.singlePatientDepositData)
+      setOpenDialogBox(false)
+      patientDepositHandler()
+    }
+    else {
+      setShowAlert(true)
+      setAlertMessage("Please enter all details accordignly")
+    }
+     
+  };
+
   return (
     <>
-    
       <div>
-        {
-          medexUser?.deactivatedInfo ? null :
+        {medexUser?.deactivatedInfo ? null : (
           <div className=" flex">
-          {patientDepositData?.data?.singlePatientDepositData !== null ? (
-            <div className="flex w-full justify-between">
-
-              <div className="flex">
-
-                <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-80 mr-3 ml-2">
-                  <div className="grid grid-cols-1 my-2">
-                    <div className="flex  ">
-                      <div className="flex mx-1">
-                        <p className="mr-2 self-center">
-                          Deposit Balance :
-                        </p>
-                        <p className="self-center font-bold">
-                          {patientDepositData?.data?.singlePatientDepositData
-                            ?.totalBalance / 100}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </section>
-                      
+            {patientDepositData?.data?.singlePatientDepositData !== null ? (
+              <div className="flex w-full justify-between">
                 <div className="flex">
-                  <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-[25rem] flex">
-                    <div className="grid grid-cols-1 ">
-                      <div className="flex ">
-                        <input
-                          type="number"
-                          name="amount"
-                          value={patientDepositTransferAmount}
-                          id="amount"
-                          min="0"
-                          max={depositLimit}
-                          maxLength={8}
-                          onChange={(e) => amountValidationHandler(e)}
-                          className="shadow-sm mr-3 focus:ring-indigo-500 focus:border-indigo-500 block w-[14rem] sm:text-sm border-gray-300 rounded-md"
-                          placeholder="Amount"
-                        />
+                  <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-80 mr-3 ml-2">
+                    <div className="grid grid-cols-1 my-2">
+                      <div className="flex  ">
+                        <div className="flex mx-1">
+                          <p className="mr-2 self-center">
+                            Patient Deposit Balance :
+                          </p>
+                          <p className="self-center font-bold">
+                            {patientDepositData?.data?.singlePatientDepositData
+                              ?.totalBalance / 100}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                    <div className="flex items-center">
-                      <button
-                        onClick={patientDepositRechargehandler}
-                        type="button"
-                        className="ml-2 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                      >
-                        Add Money
-                      </button>
                     </div>
                   </section>
+
+                  <div className="flex">
+                    <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-[25rem] flex">
+                      <div className="grid grid-cols-1 ">
+                        <div className="flex ">
+                          <input
+                            type="number"
+                            name="amount"
+                            value={patientDepositTransferAmount}
+                            id="amount"
+                            min="0"
+                            max={depositLimit}
+                            maxLength={8}
+                            onChange={(e) => amountValidationHandler(e)}
+                            className="shadow-sm mr-3 focus:ring-indigo-500 focus:border-indigo-500 block w-[14rem] sm:text-sm border-gray-300 rounded-md"
+                            placeholder="Amount"
+                          />
+                        </div>
+                      </div>
+                      <div className="flex items-center">
+                        <button
+                          onClick={patientDepositRechargehandler}
+                          type="button"
+                          className="ml-2 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                        >
+                          Add Money
+                        </button>
+                      </div>
+                    </section>
+                    <div className="pt-2 mt-6">
+                      <button
+                        type="button"
+                        onClick={() => setOpenDialogBox(true)}
+                        className="ml-2 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                      >
+                        Refund
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          ) : (
-            <div className=" mt-2  ml-4 pl-2">
-              {/*<p className="my-2 text-gray-500">User Don't Have A deposit. Want To Create One ?</p>*/}
-              <button
-                onClick={createPatientDepositHandler}
-                type="button"
-                className="ml-2 inline-flex items-center px-3 py-3 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-              >
-                Create Patient Deposit
-              </button>
-            </div>
-          )}
-        </div>
-        }
-      
-
-
-
+            ) : (
+              <div className=" mt-2  ml-4 pl-2">
+                {/*<p className="my-2 text-gray-500">User Don't Have A deposit. Want To Create One ?</p>*/}
+                <button
+                  onClick={createPatientDepositHandler}
+                  type="button"
+                  className="ml-2 inline-flex items-center px-3 py-3 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
+                  Create Patient Deposit
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         <Transition.Root show={open} as={Fragment}>
           <Dialog as="div" className="relative z-10" onClose={setOpen}>
@@ -364,12 +390,28 @@ console.log("medexUser-deactivate",medexUser?.deactivatedInfo)
           </Dialog>
         </Transition.Root>
 
-        <PatientDepositHistory appUserId={medexUser?.appUserId} />
+        <PatientDepositHistory 
+        appUserId={medexUser?.appUserId} 
+        patientDepositData = {patientDepositData}
+        
+        />
 
         <AlertMesseages
           open={showAlert}
           setOpen={setShowAlert}
           message={alertMessage}
+        />
+        <PatientDepositDialog
+          openDialogBox={openDialogBox}
+          setOpenDialogBox={setOpenDialogBox}
+          reason={reason}
+          setReason={setReason}
+          patientDepositData={patientDepositData}
+          setPatientDepositData={setPatientDepositData}
+          refundAmount = {refundAmount}
+          setRefundAmount = {setRefundAmount}
+          refundAmountHandler = {refundAmountHandler}
+          refundHandler={refundHandler}
         />
       </div>
     </>
