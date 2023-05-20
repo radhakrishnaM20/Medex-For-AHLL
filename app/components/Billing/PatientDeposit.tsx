@@ -11,7 +11,7 @@ import AlertMesseages from "./AlertMesseages";
 import PatientDepositHistory from "./PatientDepositHistory";
 import { PREFERENCE_TYPES } from "../../constants";
 import { TransactionSource } from "../../models/MedexOrder";
-import PatientDepositDialog from "./patientDepositDialog";
+import PatientDepositDialog from "./PatientDepositDialog";
 
 const PatientDeposit = ({ medexUser }: any) => {
   const [patientDepositTransferAmount, setPatientDepositTransferAmount] = useState<any>();
