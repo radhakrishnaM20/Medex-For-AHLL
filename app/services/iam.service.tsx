@@ -142,6 +142,13 @@ class IAM {
       url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.employers.employers}/${employerId}`
     })
   }
+  async addPreferencesForSkuSubGroup(data: any) {
+    return await axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.preferences.addPreferences}`,
+      data
+    })
+  }
 }
 const iamService = new IAM();
 export default iamService;
