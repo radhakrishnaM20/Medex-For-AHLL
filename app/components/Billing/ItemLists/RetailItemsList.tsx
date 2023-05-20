@@ -447,12 +447,12 @@ const RetailItemsList = ({
       }
     });
     console.log(disable.length > 0, disable, `disable123`);
-    if (disable.length > 0) {
+    if (disable.length > 0 ) {
       console.log("true", `disable123`);
-      setActionDisabled(true);
+      setActionDisabled? setActionDisabled(true):null
     } else {
       console.log("false", `disable123`);
-      setActionDisabled(false);
+      setActionDisabled ? setActionDisabled(false):null
     }
   }, [tableItemData]);
 
