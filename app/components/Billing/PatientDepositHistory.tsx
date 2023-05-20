@@ -68,6 +68,14 @@ const PatientDepositHistory = ({ appUserId }: any) => {
     );
   };
 
+  const DepositStatementPrintFunc = () => {
+    window.open(
+      `/print/depositStatementPrint?appUserId=${customerId}`
+    );
+  };
+
+  console.log(patientDepositHistory, "patientDepositHistory")
+
   return (
     <>
       <div className="px-4 sm:px-6 lg:px-8">
@@ -90,7 +98,27 @@ const PatientDepositHistory = ({ appUserId }: any) => {
               </select>
             </div>
           </div>
-
+          <div className="flex pl-2 mt-2 underline text-primary-400 hover:text-primary-800 focus:ring-2 cursor-pointer">
+            <p className="pr-1" onClick={() => {DepositStatementPrintFunc(),
+            localStorage.setItem("CustomerId", customerId)
+            }}>
+              Statement Print
+            </p>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              className="w-6 h-6"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3"
+              />
+            </svg>
+          </div>
           <div className="-mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
             <div className="inline-block min-w-full py-2 align-middle md:px-4">
               <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-md mb-2">
