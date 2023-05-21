@@ -12,6 +12,8 @@ import PatientDepositHistory from "./PatientDepositHistory";
 import { PREFERENCE_TYPES } from "../../constants";
 import { TransactionSource } from "../../models/MedexOrder";
 import PatientDepositDialog from "./PatientDepositDialog";
+import { v4 as uuidv4 } from 'uuid';
+import  moment from "moment";
 
 const PatientDeposit = ({ medexUser }: any) => {
   const [patientDepositTransferAmount, setPatientDepositTransferAmount] = useState<any>();
@@ -230,9 +232,23 @@ const PatientDeposit = ({ medexUser }: any) => {
   const refundHandler = async () => {
 
     if (reason!= "" && refundAmount <= patientDepositData?.data?.singlePatientDepositData?.totalBalance){
-      patientDepositData.data.singlePatientDepositData.transactionAmount = (Number(refundAmount) * 100)
-      patientDepositData.data.singlePatientDepositData.transactionType = "debit"
-      patientDepositData.data.singlePatientDepositData.refundReason = reason
+
+      const Payments: any = [{
+        gatewayReferenceNo: uuidv4(),//queryParams.checkoutId,
+        paymentMethod: "medex_patientDeposit",
+        paymentAmount: Math.round((Number(refundAmount) * 100)),
+        paymentStatus: 'captured',
+        paymentDate: moment().unix(),
+        paymentDisplayId:"", 
+        paymentGateway: "medex_patientDeposit",
+        paymentReceivedBy: loggedInUser?.sub,
+      }];
+
+      patientDepositData.data.singlePatientDepositData.transactionAmount = (Number(refundAmount) * 100);
+      patientDepositData.data.singlePatientDepositData.transactionType = "debit";
+      patientDepositData.data.singlePatientDepositData.refundReason = reason;
+      patientDepositData.data.singlePatientDepositData.paymentInfo= Payments;
+      patientDepositData.data.singlePatientDepositData.facilityInfo= loggedInUser?.facilityInfo;
       setPatientDepositData(() => patientDepositData)
       await patientDepositService?.createPatientDeposit(patientDepositData?.data?.singlePatientDepositData)
       setOpenDialogBox(false)
