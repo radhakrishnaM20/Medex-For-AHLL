@@ -174,12 +174,12 @@ const FulfillmentDetails = () => {
           >
             Track Fulfillment
           </button>
-          <button
+          {/* <button
             onClick={openDailog}
             className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
           >
             Update Fulfillment
-          </button>
+          </button> */}
         </div>
       </div>
      <div className="bg-white -mt-4 px-4 py-4 sm:px-6 rounded-lg shadow-md">

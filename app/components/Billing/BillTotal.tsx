@@ -886,7 +886,7 @@ const BillTotal = ({
     console.log(discountInfo, 'apiSchemaDataapiSchemaData')
     if (discountInfo?.planCategory == DiscountApplyingAs.DiscretionaryDiscount
       && discountInfo?.discountStatus !== DiscountStatus.rejected
-      && (apiSchemaData.status == MedexOrderStatus.NEW || apiSchemaData.status == MedexOrderStatus.OPEN || apiSchemaData.status == MedexOrderStatus.DISCOUNT_PENDING)) {
+      && (apiSchemaData?.status == MedexOrderStatus.NEW || apiSchemaData?.status == MedexOrderStatus.OPEN || apiSchemaData?.status == MedexOrderStatus.DISCOUNT_PENDING)) {
       console.log('coming in condition of last')
       if (discountInfo?.discountInfo?.discountType == DiscountType.PERCENTAGE) {
         // alert('coming in percentage')
@@ -1254,6 +1254,7 @@ const BillTotal = ({
               </dd>
             </div>
           </div>
+          {console.log("isdiscountenabled111", isDiscountEnabled, discountInfo)}
           {isDiscountEnabled ? (
             <div className="px-4 py-5 sm:p-6">
               <dt className="text-base font-normal text-gray-900">

@@ -365,7 +365,11 @@ function LabSampleCollection() {
       // });
       body = {
         status: "cancelled",
-        // subStatus: "user not available",
+        subStatus: contest?.statusLog[
+          contest?.statusLog?.length - 1
+        ].subStatus ? contest?.statusLog[
+          contest?.statusLog?.length - 1
+        ].subStatus : null
       };
       console.log(body, "body of cancelsamples api");
       phleboservice
@@ -1231,7 +1235,7 @@ function LabSampleCollection() {
                               )}
                               <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.status == "sample transferred" ||
-                                contest?.status == "sample collected" ? (
+                                contest?.status == "sample collected" || !contest?.canRestartLabItem ? (
                                   <input
                                     id="default-checkbox"
                                     type="checkbox"
