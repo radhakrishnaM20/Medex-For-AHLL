@@ -73,6 +73,7 @@ const RetailBill = () => {
   const [allItemsFromRateCard,setAllItemsFromRateCard]=useState([])
   const [getAllSkuDataBySkuId,setAllSkuDataBySkuId]=useState([])
   const [approvalLogId, setApprovalLogId] = useState<any>()
+  const [totalAfterDiscountForEmail, setTotalAfterDiscountForEmail] = useState(0)
 
   let estimateRoutingStatus = false;
 
@@ -1090,13 +1091,15 @@ const RetailBill = () => {
             hidecancel={hidecancel}
             setTotalAmount={setTotalAmount}
             mappedItems={mappedItems}
-            isDiscountEnabled={getDiscountStatus}
+            isDiscountEnabled={true}
             setCheckoutHide={setCheckoutHide}
             totalRefundableAmount={totalRefundableAmount}
             setTotalRefundableAmount={setTotalRefundableAmount}
             cancelledItems={cancelledItems}
             totalRefundedAmount={totalRefundedAmount}
             setTotalRefundedAmount={setTotalRefundedAmount}
+            discountInfo={discountInfo}
+            setTotalAfterDiscountForEmail={setTotalAfterDiscountForEmail}
           />
         </div>
       </div>
