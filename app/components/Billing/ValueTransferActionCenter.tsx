@@ -293,8 +293,7 @@ console.log(approvalLogId,'approval log id for value transfer')
 
             <div className="flex-auto flex gap-x-4 items-center justify-end">
               {ApiData?.status ===
-                MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING &&
-              ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
+                MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING  ? (
                 <button
                   onClick={approveValueTransfer}
                   type="submit"
@@ -305,8 +304,7 @@ console.log(approvalLogId,'approval log id for value transfer')
               ) : null}
 
               {ApiData?.status ===
-                MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING &&
-              ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
+                MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING  ? (
                 <button
                   onClick={rejectValueTransfer}
                   type="submit"
