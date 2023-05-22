@@ -963,7 +963,7 @@ const BillTotal = ({
 
   useEffect(()=>{
     getRefundedAmountOnOrder()
-  },[refundAfterPostBill,router])
+  },[refundAfterPostBill,ApiData])
 
   const getRefundedAmountOnOrder=async()=>{
     const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(apiSchemaData.orderId)
@@ -1090,28 +1090,38 @@ const BillTotal = ({
 
       if (Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) > 0) {
         let result = 0;
-        cancelRequestedAmount = tableItemData?.reduce((acc: any, item: any) => {
-          if (item.status === LineItemStatus.CANCEL_REQUESTED) {
-            if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
-              result = acc + (item.totalAfterDiscount -
-                (item.totalAfterDiscount *
-                  apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) /
-                100);
-            } else if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.RUPEE) {
-              let discountPercent: any = convertRupeesDiscountToPercentage(
-                Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue)
-              );
-              console.log(discountPercent, Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue), 'discountPercent in data')
-              result = acc +
-                (item.totalAfterDiscount -
-                  (item.totalAfterDiscount * discountPercent) / 100);
-              console.log(result, 'result in data')
-            }
-          } else {
-            result = acc
+        let tempRefundAmount=tableItemData?.reduce((acc:any,item:any)=>{
+          if(item.refundAmount && item.status===LineItemStatus.CANCEL_REQUESTED){
+            acc=acc+item.refundAmount
           }
-          return result
-        }, 0)
+          return acc
+        },0)
+
+        console.log(tempRefundAmount,'on post bill cancel')
+        cancelRequestedAmount=tempRefundAmount
+
+        // cancelRequestedAmount = tableItemData?.reduce((acc: any, item: any) => {
+        //   if (item.status === LineItemStatus.CANCEL_REQUESTED) {
+        //     if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
+        //       result = acc + (item.totalAfterDiscount -
+        //         (item.totalAfterDiscount *
+        //           apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) /
+        //         100);
+        //     } else if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.RUPEE) {
+        //       let discountPercent: any = convertRupeesDiscountToPercentage(
+        //         Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue)
+        //       );
+        //       console.log(discountPercent, Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue), 'discountPercent in data')
+        //       result = acc +
+        //         (item.totalAfterDiscount -
+        //           (item.totalAfterDiscount * discountPercent) / 100);
+        //       console.log(result, 'result in data')
+        //     }
+        //   } else {
+        //     result = acc
+        //   }
+        //   return result
+        // }, 0)
       }
 
 
