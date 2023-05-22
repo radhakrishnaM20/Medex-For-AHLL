@@ -273,16 +273,22 @@ const RetailItemsList = ({
                 ApiData?.postBillDiscount?.discountInfo?.discountType ===
                 DiscountType.RUPEE
               ) {
+                alert('calling')
+
                 const postBillFromRupeeToPercent =
                   (ApiData?.postBillDiscount?.discountInfo?.discountValue /
-                    context.refundAmount) *
+                    ApiData?.totalAfterDiscount) *
                   100;
                 const tempRefundAmount =
                   context?.refundAmount -
                   (context?.refundAmount -
                     (context?.refundAmount * postBillFromRupeeToPercent) / 100);
-                context.refundAmount = tempRefundAmount;
+                context.refundAmount = Number(tempRefundAmount.toFixed(2))
+
+                console.log(postBillFromRupeeToPercent,context?.refundAmount,tempRefundAmount,'postBillFromRupeeToPercenttempRefundAmount')
+
               }
+              
             }
             console.log(context, "contex for  cancel items 3");
           }

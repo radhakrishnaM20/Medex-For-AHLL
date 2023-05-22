@@ -839,7 +839,7 @@ const BillTotal = ({
 
     if (
       apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.approved &&
-      Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) > 0
+      Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) > 0 && setTotalRefundForPostBillDiscount
     ) {
       localTotalRefundForPostBillDiscount = locatTotalPaidAfterPostBillDiscount;
       setTotalRefundForPostBillDiscount(locatTotalPaidAfterPostBillDiscount);
@@ -963,7 +963,7 @@ const BillTotal = ({
 
   useEffect(()=>{
     getRefundedAmountOnOrder()
-  },[refundAfterPostBill])
+  },[refundAfterPostBill,router])
 
   const getRefundedAmountOnOrder=async()=>{
     const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(apiSchemaData.orderId)
@@ -973,7 +973,7 @@ const BillTotal = ({
 
     let refundOnCancel = 0;
     let refundOnPostBill = 0;
-    console.log(refundAfterPostBill,'refundAfterPostBill')
+    console.log(refundAfterPostBill,'refundAfterPostBill in condition')
     if (creditNoteArray) {
       refundOnCancel = creditNoteArray.reduce((acc: any, item: any) => {
         if (item.creditAmount !== Math.round(refundAfterPostBill) && item.creditTo.clientType===CreditedTo.CUSTOMER) {
