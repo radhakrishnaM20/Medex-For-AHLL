@@ -119,15 +119,15 @@ const BillInfo = ({
       agreementName: agreement?.agreementName,
     };
 
-    setAgreementPackages(getPackages?.data?.agreement);
+    setAgreementPackages(()=>getPackages?.data?.agreement);
     setLoader(false)
   };
   console.log(billInstructions, `documentsRequired`);
 
-  const packageSelectionhandler = (context: any) => {
-    console.log(context, `packageSelectionhandler`);
+  const packageSelectionhandler = async(selectedPackage: any) => {
+    console.log(selectedPackage, `packageSelectionhandler`);
 
-    isCorporateNamesHandler(context);
+    isCorporateNamesHandler(selectedPackage);
     //alert(JSON.stringify(selectedAgreement));
   };
 
@@ -645,8 +645,8 @@ const BillInfo = ({
 
                 <MedexCombobox
                   array={agreementPackages}
-                  idKey="packageId"
-                  nameKey="packageName"
+                  idKey="package.skuId"
+                  nameKey="package.skuName"
                   onSelect={packageSelectionhandler}
                   clearOnSelection={true}
                 />
