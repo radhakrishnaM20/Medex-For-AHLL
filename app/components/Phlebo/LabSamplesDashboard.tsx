@@ -53,6 +53,7 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
     indexOfFirstPost,
     indexOfLastPost
   );
+  // console.log(currentPostInPage,"current")
   
   const searchKeys = [
     "customerInfo.fullName",
@@ -104,6 +105,12 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
+                    UHID
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Customer Name
                   </th>
                   <th
@@ -150,6 +157,9 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {contest?.orderDisplayId}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.uhid}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {contest?.customerName}

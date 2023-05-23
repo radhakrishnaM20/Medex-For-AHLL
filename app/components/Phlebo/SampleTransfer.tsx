@@ -298,20 +298,26 @@ export const SampleTransfer = () => {
             }}
           />
         </div>
-        <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
+        <div className="px-4 sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
               {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
+              <div className="px-2">
               <button
                 onClick={clearFilter}
-                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                className="px-4 bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2  border border-primary-500 hover:border-transparent rounded mt-3"
               >
                 Clear
               </button>
+              </div>
+              <div className="px-2">
               <button
                 // onClick={clearFilter}
-                className="bg-transparent pl-2 hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                className=" px-4 bg-transparent pl-2 hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2  border border-primary-500 hover:border-transparent rounded mt-3"
               >
                 Reset Filters
               </button>
+              </div>
+             
+            
             </div>
             
         {/* <div>
@@ -344,6 +350,12 @@ export const SampleTransfer = () => {
                     className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     Sample Id
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    UHID
                   </th>
                   <th
                     scope="col"
@@ -386,8 +398,10 @@ export const SampleTransfer = () => {
                 </tr>
               ) : (
                 <tbody className="bg-white divide-y divide-gray-200">
+                  {console.log(singleSample,"sampleeeeee")}
                   {singleSample.length ? (
                     singleSample.map((contest: any, idx: any) => (
+                      
                       <tr key={idx}>
                         <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                           {(currentPage - 1) * postPerPage + (idx + 1)}
@@ -395,6 +409,9 @@ export const SampleTransfer = () => {
 
                         <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                           {contest?.sampleId}
+                        </td>
+                        <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                          {contest?.customerInfo?.appUserDisplayId}
                         </td>
                         <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                           {contest?.customerInfo?.fullName}

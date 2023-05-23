@@ -13,6 +13,15 @@ class UsersService {
         });
         return res?.data?.user;;
     }
+    async getUsers(from: any,to:any) {
+        const res = await axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.users.getUsers}?to=${to}&from=${from}`,
+        });
+
+        return res?.data?.users;
+    }
+
 
     async searchUserByPhoneNumber(phoneNumber: string) {
         const res = await axios({

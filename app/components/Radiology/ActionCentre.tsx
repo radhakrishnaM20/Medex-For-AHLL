@@ -95,6 +95,7 @@ function ActionCentre({
     apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     apiBody.reportDocuments = uploadedDocuments;
     apiBody.reportImages = uploadedImage;
+    apiBody.revertLog = radiologyData?.revertLog 
 
     console.log(apiBody, `apiBodypost11`);
 
@@ -458,7 +459,7 @@ function ActionCentre({
 
         <div className="flex justify-between mt-2">
           <div className="flex mb-4 ">
-             {radiologyData?.status == "Completed" ? null :
+             {/* {radiologyData?.status == "Completed" ? null : */}
               <div className="px-4">
               <button
                 onClick={postDiagnosisData}
@@ -478,7 +479,7 @@ function ActionCentre({
                 </button>
               ) : null}
             </div>
-             }
+             {/* } */}
            
             {/* <p className="mt-2">|</p> */}
 

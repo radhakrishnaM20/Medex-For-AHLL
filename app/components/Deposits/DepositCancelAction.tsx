@@ -219,11 +219,7 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
       //     setOpen(true);
       //   }
       // });
-
     }
-
-   
-  
 
     console.log(ApiData, "ApiData while cancelled");
   };

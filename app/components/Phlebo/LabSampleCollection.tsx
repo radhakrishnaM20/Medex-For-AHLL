@@ -383,7 +383,11 @@ function LabSampleCollection() {
       // });
       body = {
         status: "cancelled",
-        // subStatus: "user not available",
+        subStatus: contest?.statusLog[
+          contest?.statusLog?.length - 1
+        ].subStatus ? contest?.statusLog[
+          contest?.statusLog?.length - 1
+        ].subStatus : null
       };
       console.log(body, "body of cancelsamples api");
       phleboservice
@@ -397,6 +401,8 @@ function LabSampleCollection() {
     console.log(body, "body of cancelsamples api");
     console.log(getOrders, "getOrders");
     setSelectedTests([]);
+    AllTestSamples();
+    AllTestSamples();
     AllTestSamples();
     AllTestSamples();
   };
@@ -424,6 +430,7 @@ function LabSampleCollection() {
     console.log(body, "body of cancelsamples api");
     console.log(getOrders, "getOrders");
     setSelectedTests([]);
+    AllTestSamples();
     AllTestSamples();
     AllTestSamples();
     AllTestSamples();
@@ -731,7 +738,7 @@ function LabSampleCollection() {
                   <!--//-----------------------SIGNATURE CAPTURE CODE(USE THIS IS NEEDED)------------------------>
                   <div class='row submit-buttons'>
                     <div class='col-md-12'>
-                      <div class='btn btn-default' id='click-signBtn' style='font-size:20px; cursor:pointer;  color: black;' onclick='openNav()'> Click here to capture signature</div>
+                      <div class='btn btn-default' id='click-signBtn' style='font-size:20px; cursor:pointer;  color:#fff;' onclick='openNav()'><span style="background-color:SlateBlue; padding: 10px; "> Click here to capture signature</span></div>
                     </div>
                   </div>
                   <br />
@@ -1256,7 +1263,7 @@ function LabSampleCollection() {
                               )}
                               <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.status == "sample transferred" ||
-                                contest?.status == "sample collected" ? (
+                                contest?.status == "sample collected" || !contest?.canRestartLabItem ? (
                                   <input
                                     id="default-checkbox"
                                     type="checkbox"

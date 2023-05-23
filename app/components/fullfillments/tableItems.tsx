@@ -18,7 +18,7 @@ import moment from "moment";
 import { Dialog, Transition } from "@headlessui/react";
 import { toast } from "react-toastify";
 
-const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
+const TableList = ({ fulfillmentData, orderData, orderId, showUpdate }: any) => {
   // const [showTrackingModal, setShowTrackingModal] = useState(false);
   const [selectedTrackingItem, setSelectedTrackingItem] = useState<any>();
   const [statusesArray, setStatusesArray] = useState<any>();
@@ -276,12 +276,13 @@ const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
                     >
                       Track
                     </th>
-                    <th
+                    {showUpdate ? <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium  tracking-wider uppercase"
                     >
                       Update
-                    </th>
+                    </th> : null}
+                    
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium  tracking-wider uppercase"
@@ -463,16 +464,19 @@ const TableList = ({ fulfillmentData, orderData, orderId }: any) => {
                                 </button>
                               </div>
                             </td>
-                            <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              <div className="flex">
-                                <button
-                                  onClick={(e) => openDailog(items)}
-                                  className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2"
-                                >
-                                  Update
-                                </button>
-                              </div>
-                            </td>
+                            {showUpdate?
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <div className="flex">
+                            <button
+                              onClick={(e) => openDailog(items)}
+                              className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2"
+                            >
+                              Update
+                            </button>
+                          </div>
+                        </td>  : null
+                          }
+                            
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {/* {(items?.statuslog?.[1]?.updatedAt -items?.statuslog?.[0]?.updatedAt)} */}
                             </td>

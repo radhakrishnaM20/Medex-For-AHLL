@@ -393,13 +393,7 @@ function OpenBill() {
             order.status === orderStatus
         );
       }
-      // else if (orderStatus && patientName =='none' ) {
-      //   filteredData = dataFilter.filter(
-      //     (order: any) =>
-      //       order.metaInfo.createdBy === loggedInUser?.resourceId &&
-      //       order.status === orderStatus
-      //   );
-      // }
+     
       else if (orderStatus.length && patientName.length) {
    
         filteredData = dataFilter.filter(
@@ -427,12 +421,7 @@ function OpenBill() {
             order.patientName === patientName
         );
       }
-      // else if (patientName && orderStatus) {
-      //   filteredData = dataFilter.filter(
-      //     (order: any) => order.status === orderStatus
-      //   );
-      //   console.log("tempdata", filteredData)
-      // }
+     
       else {
        
         filteredData = dataFilter.filter(
@@ -598,7 +587,7 @@ function OpenBill() {
                 }}
                 open={openCalendar}
                 onChange={onDateChange}
-                disabledDate={(current) => current.isAfter(moment().subtract(1, "day"))}
+                disabledDate={(current) => current?.isAfter(moment().subtract(1, "day"))}
                 onOpenChange={(value: boolean) => {
                   console.log({ value });
                   value && setOpenCalendar(true);
@@ -715,15 +704,7 @@ function OpenBill() {
               <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                 My Orders
               </label>
-              {/* <select
-              
-                className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                value={user}
-              >
-                <option hidden></option>
-                <option value={"Kondapur"} defaultChecked>Kondapur</option>
-                <option value={"Ameerpeth"} >Ameerpeth</option>
-              </select> */}
+           
               <input className="w-6 h-6 ml-5 mt-2 rounded" type="checkbox" checked={user}
 
                 onChange={(e) => filterByUser(e.target.checked)} />

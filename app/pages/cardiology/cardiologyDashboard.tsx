@@ -10,12 +10,14 @@ import TabcardInProgress from '../../components/Cardiology/TabcardInProgress';
 import TabReportCompleted from '../../components/Cardiology/TabReportCompleted';
 import TabToSignOffReports from '../../components/Cardiology/TabToSignOffReports';
 import TabSignedOffReports from '../../components/Cardiology/TabSignedOffReports';
+import TabValidated from '../../components/Cardiology/TabValidated';
 
 class TabNames {
   static ALL_RECORDS = "All Tests";
   static IN_PROGRESS = "In Progress";
   // static CONDUCTION_COMPLETED = "Conduction completed";
   static REPORT_COMPLETED = "Report Completed";
+  static VALIDATED = "Validated";
   static COMPLETE = "To Sign off";
   static COMPLETED="Signed Off"
 }
@@ -26,7 +28,8 @@ function cardiologyDashboard() {
     { name: TabNames.IN_PROGRESS, href: "#", current: false },
     // { name: TabNames.CONDUCTION_COMPLETED, href: "#", current: false },
     { name: TabNames.REPORT_COMPLETED, href: "#", current: false },
-    // { name: TabNames.COMPLETE, href: "#", current: false },
+    { name: TabNames.VALIDATED, href: "#", current: false },
+    { name: TabNames.COMPLETE, href: "#", current: false },
     { name: TabNames.COMPLETED, href: "#", current: false }
   ]);
 
@@ -50,6 +53,8 @@ function cardiologyDashboard() {
         return <TabcardInProgress />;
       case TabNames.REPORT_COMPLETED:
         return <TabReportCompleted />;
+        case TabNames.VALIDATED:
+          return <TabValidated />;
       case TabNames.COMPLETE:
         return <TabToSignOffReports />;
         case TabNames.COMPLETED:

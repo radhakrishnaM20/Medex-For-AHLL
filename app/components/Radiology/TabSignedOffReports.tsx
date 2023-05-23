@@ -404,6 +404,12 @@ function TabSignedOffReports() {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
+                    Report Status
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
                     Action
                   </th>
                 </tr>
@@ -464,7 +470,8 @@ function TabSignedOffReports() {
                         {item.testName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <span
+         
+                         <span
                           className={
                             item?.status === MedexDiagnosisStatus.IN_PROGRESS
                               ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
@@ -483,8 +490,31 @@ function TabSignedOffReports() {
                         >
                           {medexDiagnosisStatusDisplayName(item?.status)}
                         </span>
+   
                         {/* {item?.status} */}
                       </td>
+                      {item?.handedOver?
+                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                       <h2
+                        className="bg-transparent hover:bg-green-500 text-green-700 font-semibold hover:text-white py-1 px-4 border border-green-500 hover:border-transparent rounded"
+                  
+                       >
+                       Handed Over
+                       </h2>
+                        
+                      
+                       </td> :
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <h2
+                        className="bg-transparent hover:bg-yellow-500 text-yellow-700 font-semibold hover:text-white py-1 px-4 border border-yellow-500 hover:border-transparent rounded"
+                  
+                       >
+                       Ready to handover
+                       </h2> 
+                     
+                      </td>
+                      }
+                     
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <div className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible ">
                           <button

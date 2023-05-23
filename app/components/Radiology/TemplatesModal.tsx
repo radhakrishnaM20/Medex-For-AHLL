@@ -5,7 +5,7 @@ import TemplateEdit from "./TemplateEdit";
 import Loader from "../Billing/Loader";
 
 
-const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody,loading }: any) => {
+const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody,loading ,radiologyData}: any) => {
   const cancelButtonRef = useRef(null);
   const [dataTemplate, setDataTemplate] = useState(templateInfo?.templateContent ? templateInfo?.templateContent : apiBody?.templateInfo?.templateContent) 
 
@@ -72,24 +72,40 @@ const TemplatesModal = ({ open, setOpen, templateInfo, setApiBody, apiBody,loadi
                   <div className="">
                     <div className=" p-4 text-center ">
 
-                      <div className="flex justify-between">
+                      {radiologyData?.status == "Completed" ?
+                       <div className="flex justify-between">
 
+                       <div>
+                         <Dialog.Title
+                           as="h3"
+                           className="p-4 text-lg leading-6 font-medium text-gray-900"
+                         >
+                           View Template
+                         </Dialog.Title>
+                       </div>                        
+                       
+                     </div>
+                     :
 
-                        <div>
-                          <Dialog.Title
-                            as="h3"
-                            className="p-4 text-lg leading-6 font-medium text-gray-900"
-                          >
-                            Edit Template
-                          </Dialog.Title>
-                        </div>
-                        <div>
-                          <button
-                            onClick={AddTemplateInfo}
-                            className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                          >SAVE</button>
-                        </div>
-                      </div>
+                     <div className="flex justify-between">
+
+                     <div>
+                       <Dialog.Title
+                         as="h3"
+                         className="p-4 text-lg leading-6 font-medium text-gray-900"
+                       >
+                         Edit Template
+                       </Dialog.Title>
+                     </div>                        
+                     <div>
+                       <button
+                         onClick={AddTemplateInfo}
+                         className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                       >SAVE</button>
+                     </div>
+                   </div>
+
+                    }
 
 
                       {loading ? (

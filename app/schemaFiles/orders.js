@@ -1,7 +1,8 @@
+import { stringify } from "querystring";
 
-const PrescribedInfo={
-  doctorId:"",
-  doctorName:""
+const PrescribedInfo = {
+  doctorId: "",
+  doctorName: ""
 }
 export const ordersSchema = {
   orderDisplayId: "",
@@ -12,7 +13,7 @@ export const ordersSchema = {
     appUserId: "",
     appUserDisplayId: "",
     fullName: "",
-    dobInEpoch:0,
+    dobInEpoch: 0,
     gender: "",
     email: "",
     phone: "",
@@ -24,18 +25,18 @@ export const ordersSchema = {
     facilityName: "",
   },
   referralInfo: {
-    clientId:"",
+    clientId: "",
     referralId: "",
     referralType: "",
     referralName: "",
     referralTypeId: "",
-    contactInfo:{
+    contactInfo: {
       email: "",
       phoneNumber: 0,
       address: "",
     }
   },
-  discountInfo:{
+  discountInfo: {
     discountInfo: {
       discountType:
         '',
@@ -47,7 +48,7 @@ export const ordersSchema = {
     isDocumentsRequired: false,
     planId: '',
     planName: '',
-    planCategory:'',
+    planCategory: '',
   },
 
   employerInfo: {
@@ -66,10 +67,11 @@ export const ordersSchema = {
     agreementName: ",",
     sponsorshipPercent: "",
   },
-  changelog:[],
+  changelog: [],
   lineItems: [],
 
   totalAmount: 0,
+  dueAmount: 0,
 
   employerToPay: 0,
   customerToPay: 0,
@@ -81,7 +83,7 @@ export const ordersSchema = {
   },
   closedInfo: {
     closedAt: 0,
-    closedBy: "", 
+    closedBy: "",
     description: "",
   },
   cancelInfo: {
@@ -94,12 +96,12 @@ export const ordersSchema = {
     refundMode: "",
     refundAmount: 0,
     refundedAmount: 0,
-    bankDetails:{
+    bankDetails: {
       accountName: "",
       accountNo: "",
       ifsc: "",
       supportingDocuments: [],
-    }, 
+    },
     sourceOfAwareness: {
       awarenessSourceName: "",
       awarenessSourceId: ""
@@ -108,25 +110,25 @@ export const ordersSchema = {
       upiId: "",
     },
   },
-  
-  genericDocumentsUpload : [],
+
+  genericDocumentsUpload: [],
 
   RefundPatientDepositAmount: {
     refundPatientDepositAmount: 0,
-    refundedAt: 0 ,
+    refundedAt: 0,
     refundIssuedBy: "string",
-    },
-  
+  },
+
   payments: [],
-  prescribedInfo:PrescribedInfo,
+  prescribedInfo: PrescribedInfo,
 
   supportedDocuments: [],
   orderType: "",
   medexorderId: "",
-  checkoutId:"",
+  checkoutId: "",
   rejectInfo: {
     rejectedAt: 0,
-   rejectedBy: "",
+    rejectedBy: "",
     rejectedReason: "",
     description: "",
   },
@@ -136,16 +138,21 @@ export const ordersSchema = {
     emiDocuments: [],
     instructions: ""
   },
-  
-  customPriceRemarks : "",
+
+  customPriceRemarks: "",
 
   valueTransferInfo: {
-    lineItems: []  ,
+    lineItems: [],
     rejectInfo: {
       rejectedAt: 0,
-     rejectedBy: "",
+      rejectedBy: "",
       rejectedReason: "",
       description: "",
-    },   
+    },
+  },
+  visitDisplayId: "",
+  invoiceInfo: {
+    invoiceDisplayId: "",
+    invoiceId: ''
   }
 };
