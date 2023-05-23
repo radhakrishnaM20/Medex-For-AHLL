@@ -7,7 +7,10 @@ import TaxModel from "../Billing/TaxModal";
 import ConsultationForm from "../Billing/ConsultationForm";
 import ordersService from "../../services/orders.service";
 import TrackApprovalsSlider from "../Billing/TrackApprovalsSlider";
-import { lineItemsSchema, cancellationInfo } from "../../schemaFiles/depositSchema";
+import {
+  lineItemsSchema,
+  cancellationInfo,
+} from "../../schemaFiles/depositSchema";
 import { Sku_Type, Sku_Category } from "../../models/MedexSku";
 import { async } from "rxjs";
 
@@ -23,7 +26,7 @@ const ItemsList = ({
   setSelectedOrderItems,
   updateDepositToOrder,
   setConvertToOrder,
-  convertToOrder
+  convertToOrder,
 }: any) => {
   const [show, setShow] = useState(false);
   const [priceOfItemForCustom, setPriceOfItemForCustom] = useState<any>();
@@ -42,7 +45,9 @@ const ItemsList = ({
 
   console.log(ApiData, "tableItemData while adding in items");
 
-  let isEditable = ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW;
+  let isEditable =
+    ApiData?.status === MedexOrderStatus.OPEN ||
+    ApiData?.status === MedexOrderStatus.NEW;
   console.log(isEditable, "Custom is editable check");
 
   console.log(tableItemData, "table item data from auto fill");
@@ -132,14 +137,13 @@ const ItemsList = ({
       console.log(taxGroups, "tax groups form iam");
 
       tempTableItemData?.map((data: any) => {
-
         const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
         data.taxAmount = taxAmount;
         data.netValue = data.price + taxAmount;
         data.taxGroup = taxGroup;
         console.log(taxAmount, "tax amount calculatin");
 
-        //#region 
+        //#region
         // if (data?.itemType == "package") {
         //   let totalPackageTaxAmount = 0,
         //     totalPackageNetAmount = 0;
@@ -212,7 +216,6 @@ const ItemsList = ({
       });
       setSelectedOrderItems(() => selectedOrderItems);
     }
-
   };
   console.log(ApiData?.convertedInfo, " ApiData?.convertedInfo");
   const AddIndividualItems = async () => {
@@ -220,85 +223,163 @@ const ItemsList = ({
 
     for (var j = 0; j < tableItemData?.length; j++) {
       if (tableItemData?.[j]?.itemType !== Sku_Type?.PACKAGE) {
-        const objExist = selectedOrderItems?.filter((items: any) => tableItemData?.some((itemData: any) => items?.itemId === itemData?.itemId));
+        const objExist = selectedOrderItems?.filter((items: any) =>
+          tableItemData?.some(
+            (itemData: any) => items?.itemId === itemData?.itemId
+          )
+        );
         if (objExist?.length === 0) {
           console.log("api data in useEffect", tableItemData?.[j]?.netValue);
           const objConsumedQty = ApiData?.convertedInfo?.reduce(function (
             accumulator: any,
             item: any
           ) {
-            return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === tableItemData?.[0]?.itemId)?.length);
+            return (
+              Number(accumulator) +
+              Number(
+                item?.convertedOrder?.filter(
+                  (orderItem: any) =>
+                    orderItem.itemId === tableItemData?.[0]?.itemId
+                )?.length
+              )
+            );
           },
-            0);
+          0);
           const objCancelledQty = ApiData?.convertedInfo?.reduce(function (
             accumulator: any,
             item: any
           ) {
-            return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === tableItemData?.[0]?.itemId && orderItem?.status === "cancelled")?.length);
+            return (
+              Number(accumulator) +
+              Number(
+                item?.convertedOrder?.filter(
+                  (orderItem: any) =>
+                    orderItem.itemId === tableItemData?.[0]?.itemId &&
+                    orderItem?.status === "cancelled"
+                )?.length
+              )
+            );
           },
-            0);
+          0);
           //  alert(objConsumedQty);
-          lineItemSchemaFormat.rateCardInfo = tableItemData?.[j]?.rateCardInfo,
-            lineItemSchemaFormat.itemId = tableItemData?.[j]?.itemId,
-            lineItemSchemaFormat.itemName = tableItemData?.[j]?.itemName,
-            lineItemSchemaFormat.itemCode = tableItemData?.[j]?.itemCode,
-            lineItemSchemaFormat.itemDescription = tableItemData?.[j]?.itemDescription,
-            lineItemSchemaFormat.itemType = tableItemData?.[j]?.itemType,
-            lineItemSchemaFormat.serviceType = tableItemData?.[j]?.serviceType,
-            lineItemSchemaFormat.sampleTypeInfo = tableItemData?.[j]?.sampleTypeInfo,
-            lineItemSchemaFormat.departmentInfo = tableItemData?.[j]?.departmentInfo,
-            lineItemSchemaFormat.isHomeCollectionApplicable = tableItemData?.[j]?.isHomeCollectionApplicable,
-            lineItemSchemaFormat.isConsentRequired = tableItemData?.[j]?.isConsentRequired,
-            lineItemSchemaFormat.isCombinedTest = tableItemData?.[j]?.isCombinedTest,
-            lineItemSchemaFormat.careProviderInfo = tableItemData?.[j]?.careProviderInfo,
-            lineItemSchemaFormat.status = 'created',
-            lineItemSchemaFormat.cancelRequestRaised = false,
-            lineItemSchemaFormat.parameters = tableItemData?.[j]?.parameters,
-            lineItemSchemaFormat.attachments = tableItemData?.[j]?.attachments,
-            lineItemSchemaFormat.inclusions = tableItemData?.[j]?.inclusions,
-            lineItemSchemaFormat.unitPrice = tableItemData?.[j]?.unitPrice,
-            lineItemSchemaFormat.quantity = tableItemData?.[j]?.quantity,
-            lineItemSchemaFormat.price = Math.round(Number(tableItemData?.[j]?.price) / Number(tableItemData?.[j]?.quantity)),
-            lineItemSchemaFormat.group = tableItemData?.[j]?.group,
-            lineItemSchemaFormat.subGroup = tableItemData?.[j]?.subGroup,
-            lineItemSchemaFormat.taxGroupInfo = tableItemData?.[j]?.taxGroupInfo,
-            lineItemSchemaFormat.priceAfterDiscount = tableItemData?.[j]?.priceAfterDiscount,
-            lineItemSchemaFormat.discountInfo = tableItemData?.[j]?.discountInfo,
-            lineItemSchemaFormat.targetFacilityInfo = tableItemData?.[j]?.targetFacilityInfo,
-            lineItemSchemaFormat.remarks = tableItemData?.[j]?.remarks,
-            lineItemSchemaFormat.sponsorshipAmount = tableItemData?.[j]?.sponsorshipAmount,
-            lineItemSchemaFormat.taxAmount = Math.round(Number(tableItemData?.[j]?.taxAmount) / Number(tableItemData?.[j]?.quantity)),
-            lineItemSchemaFormat.taxAfterDiscount = Math.round(Number(tableItemData?.[j]?.taxAmount) / Number(tableItemData?.[j]?.quantity)),
-            lineItemSchemaFormat.netValue = Math.round(Number(tableItemData?.[j]?.netValue) / Number(tableItemData?.[j]?.quantity)),
-            lineItemSchemaFormat.taxGroup = tableItemData?.[j]?.taxGroup,
-            lineItemSchemaFormat.totalAfterDiscount = Math.round(Number(tableItemData?.[j]?.netValue) / Number(tableItemData?.[j]?.quantity)),
-            lineItemSchemaFormat.consumedQuantity = ApiData?.convertedInfo ? objConsumedQty : tableItemData?.[j]?.consumedQuantity;
-          lineItemSchemaFormat.cancelledQuantity = ApiData?.convertedInfo ? objCancelledQty : tableItemData?.[j]?.cancelledQuantity;
+          (lineItemSchemaFormat.rateCardInfo =
+            tableItemData?.[j]?.rateCardInfo),
+            (lineItemSchemaFormat.itemId = tableItemData?.[j]?.itemId),
+            (lineItemSchemaFormat.itemName = tableItemData?.[j]?.itemName),
+            (lineItemSchemaFormat.itemCode = tableItemData?.[j]?.itemCode),
+            (lineItemSchemaFormat.itemDescription =
+              tableItemData?.[j]?.itemDescription),
+            (lineItemSchemaFormat.itemType = tableItemData?.[j]?.itemType),
+            (lineItemSchemaFormat.serviceType =
+              tableItemData?.[j]?.serviceType),
+            (lineItemSchemaFormat.sampleTypeInfo =
+              tableItemData?.[j]?.sampleTypeInfo),
+            (lineItemSchemaFormat.departmentInfo =
+              tableItemData?.[j]?.departmentInfo),
+            (lineItemSchemaFormat.isHomeCollectionApplicable =
+              tableItemData?.[j]?.isHomeCollectionApplicable),
+            (lineItemSchemaFormat.isConsentRequired =
+              tableItemData?.[j]?.isConsentRequired),
+            (lineItemSchemaFormat.isCombinedTest =
+              tableItemData?.[j]?.isCombinedTest),
+            (lineItemSchemaFormat.careProviderInfo =
+              tableItemData?.[j]?.careProviderInfo),
+            (lineItemSchemaFormat.status = "created"),
+            (lineItemSchemaFormat.cancelRequestRaised = false),
+            (lineItemSchemaFormat.parameters = tableItemData?.[j]?.parameters),
+            (lineItemSchemaFormat.attachments =
+              tableItemData?.[j]?.attachments),
+            (lineItemSchemaFormat.inclusions = tableItemData?.[j]?.inclusions),
+            (lineItemSchemaFormat.unitPrice = tableItemData?.[j]?.unitPrice),
+            (lineItemSchemaFormat.quantity = tableItemData?.[j]?.quantity),
+            (lineItemSchemaFormat.price = Math.round(
+              Number(tableItemData?.[j]?.price) /
+                Number(tableItemData?.[j]?.quantity)
+            )),
+            (lineItemSchemaFormat.group = tableItemData?.[j]?.group),
+            (lineItemSchemaFormat.subGroup = tableItemData?.[j]?.subGroup),
+            (lineItemSchemaFormat.taxGroupInfo =
+              tableItemData?.[j]?.taxGroupInfo),
+            (lineItemSchemaFormat.priceAfterDiscount =
+              tableItemData?.[j]?.priceAfterDiscount),
+            (lineItemSchemaFormat.discountInfo =
+              tableItemData?.[j]?.discountInfo),
+            (lineItemSchemaFormat.targetFacilityInfo =
+              tableItemData?.[j]?.targetFacilityInfo),
+            (lineItemSchemaFormat.remarks = tableItemData?.[j]?.remarks),
+            (lineItemSchemaFormat.sponsorshipAmount =
+              tableItemData?.[j]?.sponsorshipAmount),
+            (lineItemSchemaFormat.taxAmount = Math.round(
+              Number(tableItemData?.[j]?.taxAmount) /
+                Number(tableItemData?.[j]?.quantity)
+            )),
+            (lineItemSchemaFormat.taxAfterDiscount = Math.round(
+              Number(tableItemData?.[j]?.taxAmount) /
+                Number(tableItemData?.[j]?.quantity)
+            )),
+            (lineItemSchemaFormat.netValue = Math.round(
+              Number(tableItemData?.[j]?.netValue) /
+                Number(tableItemData?.[j]?.quantity)
+            )),
+            (lineItemSchemaFormat.taxGroup = tableItemData?.[j]?.taxGroup),
+            (lineItemSchemaFormat.totalAfterDiscount = Math.round(
+              Number(tableItemData?.[j]?.netValue) /
+                Number(tableItemData?.[j]?.quantity)
+            )),
+            (lineItemSchemaFormat.consumedQuantity = ApiData?.convertedInfo
+              ? objConsumedQty
+              : tableItemData?.[j]?.consumedQuantity);
+          lineItemSchemaFormat.cancelledQuantity = ApiData?.convertedInfo
+            ? objCancelledQty
+            : tableItemData?.[j]?.cancelledQuantity;
 
           selectedOrderItems.push(lineItemSchemaFormat);
         }
-      }
-      else if (tableItemData?.[j]?.itemType === Sku_Type?.PACKAGE) {
-        const objExist = selectedOrderItems?.filter((items: any) => tableItemData?.some((itemData: any) => items?.itemId === itemData?.skuId));
+      } else if (tableItemData?.[j]?.itemType === Sku_Type?.PACKAGE) {
+        const objExist = selectedOrderItems?.filter((items: any) =>
+          tableItemData?.some(
+            (itemData: any) => items?.itemId === itemData?.skuId
+          )
+        );
         if (objExist?.length === 0) {
           for (const obj of tableItemData?.[j]?.inclusions) {
-
             const objConsumedQty = ApiData?.convertedInfo?.reduce(function (
               accumulator: any,
               item: any
             ) {
-              return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === obj?.skuId)?.length);
+              return (
+                Number(accumulator) +
+                Number(
+                  item?.convertedOrder?.filter(
+                    (orderItem: any) => orderItem.itemId === obj?.skuId
+                  )?.length
+                )
+              );
             },
-              0);
+            0);
 
             const objCancelledQty = ApiData?.convertedInfo?.reduce(function (
               accumulator: any,
               item: any
             ) {
-              return Number(accumulator) + Number(item?.convertedOrder?.filter((orderItem: any) => orderItem.itemId === obj?.skuId && orderItem?.status === "cancelled")?.length);
+              return (
+                Number(accumulator) +
+                Number(
+                  item?.convertedOrder?.filter(
+                    (orderItem: any) =>
+                      orderItem.itemId === obj?.skuId &&
+                      orderItem?.status === "cancelled"
+                  )?.length
+                )
+              );
             },
-              0);
-            console.log(obj, objConsumedQty, objCancelledQty, "objobjobjobjobj");
+            0);
+            console.log(
+              obj,
+              objConsumedQty,
+              objCancelledQty,
+              "objobjobjobjobj"
+            );
             schemaObject.rateCardInfo = obj?.rateCardInfo;
             schemaObject.itemId = obj?.skuId;
             schemaObject.itemName = obj?.skuName;
@@ -308,11 +389,12 @@ const ItemsList = ({
             schemaObject.serviceType = obj?.serviceType;
             schemaObject.sampleTypeInfo = obj?.sampleTypeInfo;
             schemaObject.departmentInfo = obj?.departmentInfo;
-            schemaObject.isHomeCollectionApplicable = obj?.isHomeCollectionApplicable;
+            schemaObject.isHomeCollectionApplicable =
+              obj?.isHomeCollectionApplicable;
             schemaObject.isConsentRequired = obj?.isConsentRequired;
             schemaObject.isCombinedTest = obj?.isCombinedTest;
             schemaObject.careProviderInfo = obj?.careProviderInfo;
-            schemaObject.status = 'created';
+            schemaObject.status = "created";
             schemaObject.cancelRequestRaised = false;
             schemaObject.parameters = obj?.parameters;
             schemaObject.attachments = obj?.attachments;
@@ -333,8 +415,12 @@ const ItemsList = ({
             schemaObject.netValue = Math.round(Number(obj?.netValue));
             schemaObject.taxGroup = obj?.taxGroup;
             schemaObject.totalAfterDiscount = Math.round(Number(obj?.skuPrice));
-            schemaObject.consumedQuantity = ApiData?.convertedInfo ? objConsumedQty : obj?.consumedQuantity;
-            schemaObject.cancelledQuantity = ApiData?.convertedInfo ? objCancelledQty : obj?.cancelledQuantity;
+            schemaObject.consumedQuantity = ApiData?.convertedInfo
+              ? objConsumedQty
+              : obj?.consumedQuantity;
+            schemaObject.cancelledQuantity = ApiData?.convertedInfo
+              ? objCancelledQty
+              : obj?.cancelledQuantity;
 
             selectedOrderItems.push({ ...schemaObject });
             console.log(selectedOrderItems, "selectedOrderItems");
@@ -343,9 +429,7 @@ const ItemsList = ({
       }
       setSelectedOrderItems([...selectedOrderItems]);
     }
-
-
-  }
+  };
   useEffect(() => {
     getTaxData();
     console.log("calling in useEffect");
@@ -369,7 +453,7 @@ const ItemsList = ({
     console.log(totalTaxPer, "total tax percentage");
     console.log(
       (contest?.price ? contest?.price : contest?.skuPrice) *
-      (totalTaxPer / 100),
+        (totalTaxPer / 100),
       taxGroup,
       "total tax percentage"
     );
@@ -414,7 +498,6 @@ const ItemsList = ({
   };
 
   const AddConvertToOrder = async (idx: any, content: any, e: any) => {
-
     if (e.target.checked) {
       let ConvertToOrderFormat = {
         rateCardInfo: content?.rateCardInfo,
@@ -430,46 +513,96 @@ const ItemsList = ({
         isConsentRequired: content?.isConsentRequired,
         isCombinedTest: content?.isCombinedTest,
         careProviderInfo: content?.careProviderInfo,
-        status: 'created',
+        status: "created",
         cancelRequestRaised: false,
         parameters: content?.parameters,
         attachments: content?.attachments,
         inclusions: content?.inclusions,
-        unitPrice: tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE ? 0 : content?.unitPrice,
+        unitPrice:
+          tableItemData?.[0]?.packageCategory ===
+          Sku_Category?.MULTI_VISIT_PACKAGE
+            ? 0
+            : content?.unitPrice,
         quantity: 1,
-        price: tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE ? 0 : Math.round(Number(content?.price)),
+        price:
+          tableItemData?.[0]?.packageCategory ===
+          Sku_Category?.MULTI_VISIT_PACKAGE
+            ? 0
+            : Math.round(Number(content?.price)),
         group: content?.group,
         subGroup: content?.subGroup,
         taxGroupInfo: content?.taxGroupInfo,
-        priceAfterDiscount: tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE ? 0 : content?.priceAfterDiscount,
+        priceAfterDiscount:
+          tableItemData?.[0]?.packageCategory ===
+          Sku_Category?.MULTI_VISIT_PACKAGE
+            ? 0
+            : content?.priceAfterDiscount,
         discountInfo: content?.discountInfo,
         targetFacilityInfo: content?.targetFacilityInfo,
         remarks: content?.remarks,
-        sponsorshipAmount: tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE ? 0 : content?.sponsorshipAmount,
-        taxAmount: tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE ? 0 : Math.round(Number(content?.taxAmount)),
-        taxAfterDiscount: tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE ? 0 : Math.round(Number(content?.taxAmount)),
-        netValue: tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE ? 0 : Math.round(Number(content?.netValue)),
+        sponsorshipAmount:
+          tableItemData?.[0]?.packageCategory ===
+          Sku_Category?.MULTI_VISIT_PACKAGE
+            ? 0
+            : content?.sponsorshipAmount,
+        taxAmount:
+          tableItemData?.[0]?.packageCategory ===
+          Sku_Category?.MULTI_VISIT_PACKAGE
+            ? 0
+            : Math.round(Number(content?.taxAmount)),
+        taxAfterDiscount:
+          tableItemData?.[0]?.packageCategory ===
+          Sku_Category?.MULTI_VISIT_PACKAGE
+            ? 0
+            : Math.round(Number(content?.taxAmount)),
+        netValue:
+          tableItemData?.[0]?.packageCategory ===
+          Sku_Category?.MULTI_VISIT_PACKAGE
+            ? 0
+            : Math.round(Number(content?.netValue)),
         taxGroup: content?.taxGroup,
-        totalAfterDiscount: tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE ? 0 : Math.round(Number(content?.netValue)),
-      }
+        totalAfterDiscount:
+          tableItemData?.[0]?.packageCategory ===
+          Sku_Category?.MULTI_VISIT_PACKAGE
+            ? 0
+            : Math.round(Number(content?.netValue)),
+      };
       convertToOrder.push(ConvertToOrderFormat);
     } else {
       convertToOrder.splice(idx, 1);
     }
     setConvertToOrder(() => [...convertToOrder]);
-  }
+  };
   console.log(convertToOrder, "convertToOrder");
 
   const onItemRemove = async (idx: any, contest: any, e: any) => {
-    var objConfirm = confirm('Are you sure want to delete it....?');
+    var objConfirm = confirm("Are you sure want to delete it....?");
     if (objConfirm) {
       tableItemData.splice(0, 1);
       setSelectedOrderItems(() => []);
       setTableItemData(() => []);
     }
+  };
+
+  const itemId = localStorage.getItem("itemId")
+
+  const routeFun = () => {
+    window.open(`/print/depositServicePrint`)
   }
+
+  console.log(tableItemData, "tableItemData")
+
   return (
     <>
+      {
+      tableItemData?.[0]?.packageCategory ===
+        Sku_Category?.MULTI_VISIT_PACKAGE ? <div>
+        <h2 className="underline text-primary-500 cursor-pointer" onClick={() =>routeFun()}>
+          Deposit Service Print
+        </h2>
+      </div> : null
+    }
+
       <div className="flex flex-col">
         <div>
           <h1></h1>
@@ -554,16 +687,17 @@ const ItemsList = ({
                     >
                       NET VALUE
                     </th>
-                    {
-                      ApiData?.paidAmount > 0 ? null : <>
+                    {ApiData?.paidAmount > 0 ? null : (
+                      <>
                         <th
                           colSpan={2}
                           scope="col"
                           className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
                         >
                           Actions
-                        </th></>
-                    }
+                        </th>
+                      </>
+                    )}
                     <th></th>
                   </tr>
                 </thead>
@@ -583,7 +717,7 @@ const ItemsList = ({
                           ? true
                           : false,
                         ApiData?.orderType ===
-                        MedexOrderType?.CORPORATE_AGREEMENT,
+                          MedexOrderType?.CORPORATE_AGREEMENT,
                         "bgcolor"
                       );
                       return (
@@ -592,22 +726,22 @@ const ItemsList = ({
                           className={
                             (ApiData?.status === MedexOrderStatus.OPEN ||
                               ApiData?.status === MedexOrderStatus.NEW) &&
-                              ApiData?.orderType !==
+                            ApiData?.orderType !==
                               MedexOrderType?.CORPORATE_AGREEMENT
                               ? ""
                               : (
-                                ApiData?.orderType ===
-                                  MedexOrderType?.CORPORATE_AGREEMENT ||
+                                  ApiData?.orderType ===
+                                    MedexOrderType?.CORPORATE_AGREEMENT ||
                                   ApiData?.lineItems?.filter(
                                     (items: any) =>
                                       items.itemId === contest?.itemId &&
                                       items.isCancelled === true
                                   )
-                                  ? true
-                                  : false
-                              )
-                                ? "bg-gray-100"
-                                : ""
+                                    ? true
+                                    : false
+                                )
+                              ? "bg-gray-100"
+                              : ""
                           }
                         >
                           <td className=" px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
@@ -651,10 +785,10 @@ const ItemsList = ({
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {depositId ||
-                              contest?.itemType === "package" ||
-                              ApiData?.depositStatus ===
+                            contest?.itemType === "package" ||
+                            ApiData?.depositStatus ===
                               DepositStatus.CANCELLATION_IN_PROGRESS ||
-                              ApiData?.depositStatus ===
+                            ApiData?.depositStatus ===
                               DepositStatus.CANCELLED ? null : (
                               <button
                                 type="button"
@@ -668,10 +802,10 @@ const ItemsList = ({
                             {tableItemData[idx].quantity}
 
                             {depositId ||
-                              contest?.itemType == "package" ||
-                              ApiData?.depositStatus ===
+                            contest?.itemType == "package" ||
+                            ApiData?.depositStatus ===
                               DepositStatus.CANCELLATION_IN_PROGRESS ||
-                              ApiData?.depositStatus ===
+                            ApiData?.depositStatus ===
                               DepositStatus.CANCELLED ? null : (
                               <button
                                 type="button"
@@ -693,7 +827,7 @@ const ItemsList = ({
                             <div className=" flex">
                               {Math.round(
                                 Number(
-                                  (contest?.taxAmount ? contest.taxAmount : 0)
+                                  contest?.taxAmount ? contest.taxAmount : 0
                                 )
                               )}
                               <div
@@ -722,20 +856,27 @@ const ItemsList = ({
                             </div>
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {console.log(contest.netValue, contest.taxAmount, tableItemData[idx].quantity, "deposit net value")}
-                            {
-                              contest?.netValue
-                            }
+                            {console.log(
+                              contest.netValue,
+                              contest.taxAmount,
+                              tableItemData[idx].quantity,
+                              "deposit net value"
+                            )}
+                            {contest?.netValue}
                           </td>
-                          {
-                            ApiData?.paidAmount > 0 ? null : <>
+                          {ApiData?.paidAmount > 0 ? null : (
+                            <>
                               <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                                 <div className="space-x-3 space-y-3">
                                   <div
                                     className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                                     data-tip="Delete"
                                   >
-                                    <a onClick={(e) => onItemRemove(idx, contest, e)}>
+                                    <a
+                                      onClick={(e) =>
+                                        onItemRemove(idx, contest, e)
+                                      }
+                                    >
                                       <svg
                                         xmlns="http://www.w3.org/2000/svg"
                                         className="h-6 w-6 fill-error"
@@ -752,8 +893,7 @@ const ItemsList = ({
                                 </div>
                               </td>
                             </>
-                          }
-
+                          )}
                         </tr>
                       );
                     })
@@ -769,8 +909,8 @@ const ItemsList = ({
             </div>
           </div>
         </div>
-        {
-          tableItemData?.length > 0 ? <>
+        {tableItemData?.length > 0 ? (
+          <>
             <div className="overflow-x-scroll sm:-mx-6 lg:-mx-8 overflow-y-hidden">
               <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
                 <span className="pl-4">Available Service(s) : </span>
@@ -854,22 +994,22 @@ const ItemsList = ({
                               className={
                                 (ApiData?.status === MedexOrderStatus.OPEN ||
                                   ApiData?.status === MedexOrderStatus.NEW) &&
-                                  ApiData?.orderType !==
+                                ApiData?.orderType !==
                                   MedexOrderType?.CORPORATE_AGREEMENT
                                   ? ""
                                   : (
-                                    ApiData?.orderType ===
-                                      MedexOrderType?.CORPORATE_AGREEMENT ||
+                                      ApiData?.orderType ===
+                                        MedexOrderType?.CORPORATE_AGREEMENT ||
                                       ApiData?.lineItems?.filter(
                                         (items: any) =>
                                           items.itemId === contest?.itemId &&
                                           items.isCancelled === true
                                       )
-                                      ? true
-                                      : false
-                                  )
-                                    ? "bg-gray-100"
-                                    : ""
+                                        ? true
+                                        : false
+                                    )
+                                  ? "bg-gray-100"
+                                  : ""
                               }
                             >
                               <td className=" px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
@@ -885,42 +1025,70 @@ const ItemsList = ({
                                 {contest?.itemCode}
                               </td>
                               <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                                {contest?.group?.groupName ? contest?.group?.groupName : contest?.group?.skuGroupName}
+                                {contest?.group?.groupName
+                                  ? contest?.group?.groupName
+                                  : contest?.group?.skuGroupName}
                               </td>
                               <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                                {contest?.subGroup?.subGroupName ? contest?.subGroup?.subGroupName : contest?.subGroup?.skuSubGroupName}
+                                {contest?.subGroup?.subGroupName
+                                  ? contest?.subGroup?.subGroupName
+                                  : contest?.subGroup?.skuSubGroupName}
                               </td>
 
                               <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                                 {contest?.quantity}
                               </td>
                               <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                                {contest?.consumedQuantity ? contest?.consumedQuantity : 0}
+                                {contest?.consumedQuantity
+                                  ? contest?.consumedQuantity
+                                  : 0}
                               </td>
                               <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                                {contest?.cancelledQuantity ? contest?.cancelledQuantity : 0}
+                                {contest?.cancelledQuantity
+                                  ? contest?.cancelledQuantity
+                                  : 0}
                               </td>
                               <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                                {
-                                  tableItemData?.[0].packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE ? (
-                                    contest?.consumedQuantity ? Number(contest?.quantity) - Number(contest?.consumedQuantity) + (contest?.cancelledQuantity ? contest?.cancelledQuantity : 0) : Number(contest?.quantity)
-                                  ) : (
-                                    contest?.consumedQuantity ? Number(contest?.quantity) - Number(contest?.consumedQuantity) : Number(contest?.quantity)
-                                  )}
+                                {tableItemData?.[0].packageCategory ===
+                                Sku_Category?.MULTI_VISIT_PACKAGE
+                                  ? contest?.consumedQuantity
+                                    ? Number(contest?.quantity) -
+                                      Number(contest?.consumedQuantity) +
+                                      (contest?.cancelledQuantity
+                                        ? contest?.cancelledQuantity
+                                        : 0)
+                                    : Number(contest?.quantity)
+                                  : contest?.consumedQuantity
+                                  ? Number(contest?.quantity) -
+                                    Number(contest?.consumedQuantity)
+                                  : Number(contest?.quantity)}
                               </td>
 
                               <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                                {(Number(contest?.quantity) - Number(contest?.consumedQuantity) === 0) ? 'Service(s) Used' : (
-                                  (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE && tableItemData?.[0]?.packageCategory !== Sku_Category?.MULTI_VISIT_PACKAGE) ? '---' :
-                                    <input
-                                      type="checkbox"
-                                      disabled={(ApiData?.availableAmount < contest?.netValue || ApiData?.paidAmount === 0) ? true : false}
-                                      onClick={(e) => {
-                                        AddConvertToOrder(idx, contest, e);
-                                      }}
-                                    />
+                                {Number(contest?.quantity) -
+                                  Number(contest?.consumedQuantity) ===
+                                0 ? (
+                                  "Service(s) Used"
+                                ) : tableItemData?.[0]?.itemType ===
+                                    Sku_Type?.PACKAGE &&
+                                  tableItemData?.[0]?.packageCategory !==
+                                    Sku_Category?.MULTI_VISIT_PACKAGE ? (
+                                  "---"
+                                ) : (
+                                  <input
+                                    type="checkbox"
+                                    disabled={
+                                      ApiData?.availableAmount <
+                                        contest?.netValue ||
+                                      ApiData?.paidAmount === 0
+                                        ? true
+                                        : false
+                                    }
+                                    onClick={(e) => {
+                                      AddConvertToOrder(idx, contest, e);
+                                    }}
+                                  />
                                 )}
-
                               </td>
                             </tr>
                           );
@@ -937,8 +1105,8 @@ const ItemsList = ({
                 </div>
               </div>
             </div>
-          </> : null
-        }
+          </>
+        ) : null}
       </div>
 
       <DepositPackageSlider

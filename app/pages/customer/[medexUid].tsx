@@ -52,7 +52,6 @@ export default function MedexUid() {
   const [AppUserId, SetAppUserId] = useState<string>();
   const [medexUID, SetMedexUID] = useState<string>();
   const [AppUserDisplayId, SetAppUserDisplayId] = useState<string>();
-  const [patientDepsoitHistoryId, setPatientDepositHistoryId] = useState()
   const [PTitle, SetPTitle] = useState<string>();
   const [name, setName] = useState<string>();
   const [FName, SetFname] = useState<string>();
@@ -259,6 +258,8 @@ export default function MedexUid() {
     // getPatientDeathButtonsFromPreference();
   }, [router?.query, medexUser?.appUserInfo?.mobileNumber, getScopes?.length]);
 
+  const patientDepsoitHistoryId = router.query.patientDepositHistoryId;
+
   useEffect(() => {
     if (router?.query?.print === 'yes' && medexUID) {
       window.open(`/print/depositPrintPdf?patientDepsoitHistoryId=${patientDepsoitHistoryId}`);
@@ -270,8 +271,6 @@ export default function MedexUid() {
       });
     }
   },[medexUID])
-
-    console.log(patientDepsoitHistoryId, "patientDepsoitHistoryId")
 
 // const MedexUId = localStorage.getItem("MedexUId");
 
