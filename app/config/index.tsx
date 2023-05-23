@@ -347,10 +347,10 @@ class CONFIG {
           getDiagnosisItems: 'Radiology/getDiagnosisItems',
           updateDiagnosisItems: 'Radiology/updateDiagnosisItems',
           updateFilmsByDiagnosisId: 'Radiology/updateFilmsByDiagnosisId'
-
-
+        },
+        invoice:{
+          getInvoiceList:'invoices/list'
         }
-
 
       }
     };
