@@ -90,7 +90,7 @@ const navigation = [
     href: "/fulfillments/dashboard",
     icon: CashIcon,
     current: false,
-    value: "fulfillments",
+    value: "fullfillment",
   },
   {
     name: "Emr Studio",
@@ -118,7 +118,7 @@ const navigation = [
     href: "/cancellation/cancellationDashboard",
     icon: ExclamationCircleIcon,
     current: false,
-    value: "approval_desk",
+    value: "approvals",
   },
   {
     name: "Discount Plans",
@@ -132,7 +132,7 @@ const navigation = [
     href: "/billing/OrdersStatusPage",
     icon: ReceiptRefundIcon,
     current: false,
-    value: "orders_charts",
+    value: "ordersChart",
   },
   {
     name: "Leads",
@@ -154,14 +154,14 @@ const navigation = [
     href: "/phlebo/sampleTransfer",
     icon: ShoppingCartIcon,
     current: false,
-    value: "sample_transfer",
+    value: "phlebo",
   },
   {
     name: "Radiology Dashboard",
     href: "/Radiology/radilogyDashboard",
     icon: ReceiptRefundIcon,
     current: false,
-    value: "radiology_dashboard",
+    value: "radiologyDashBoard",
   },
   {
     name: "Manage Radiology Reports",
@@ -324,12 +324,12 @@ function MedeXAppShell({
           }
         });
       });
+      console.log("oneHubUserPreferences111",navPreferences)
 
       setSideNavBarFromScopes(scopesToDisplay);
     }
 
   };
-console.log("oneHubUserPreferences",oneHubUserPreferences)
 
   // Object.keys(oneHubUserPreferences?.preferenceInfo).forEach((key)=>{
   //   navPreferences.push(oneHubUserPreferences?.preferenceInfo[key])

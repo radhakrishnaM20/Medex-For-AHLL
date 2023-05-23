@@ -5,6 +5,7 @@ import Loader from "../Billing/Loader";
 import PaginationAndFilter from "./PaginationAndFilter";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import moment from "moment";
+import { PREFERENCE_TYPES } from "../../constants";
 
 export const LabSamplesDashboard = () => {
   const loggedInUser: any = useAppSelector(
@@ -16,7 +17,25 @@ export const LabSamplesDashboard = () => {
   const [loading, setLoading] = useState<any>(false);
   const [getSamples, setGetSamples] = useState<any>([]);
   const [filterStatus, setFilterStatus] = useState<any>("pending");
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
 
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+
+  };
+console.log(oneHubUserPreferences,`oneHubUserPreferences`)
   const routeHandler = (contest: any) => {
     Router.push({
       pathname: "./labSampleCollection",
@@ -61,8 +80,9 @@ export const LabSamplesDashboard = () => {
           filterStatus={filterStatus}
         />
       </div>
-
+      {oneHubUserPreferences?.preferenceInfo.phlebo.phleboDashBoard.isPhleboDashBoardEnable ?
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+       
         <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
           <div className=" overflow-hidden border-b border-gray-200 sm:rounded-lg shadow-lg">
             <table className="min-w-full divide-y divide-gray-200">
@@ -179,7 +199,9 @@ export const LabSamplesDashboard = () => {
             </table>
           </div>
         </div>
+        
       </div>
+      : <div>Not Authorized</div>}
     </div>
   );
 };

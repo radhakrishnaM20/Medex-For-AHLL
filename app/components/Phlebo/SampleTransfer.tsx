@@ -9,6 +9,7 @@ import AlertModal from "./AlertModal";
 import { DatePicker, Button } from "antd";
 import "antd/dist/antd.css";
 import { filter } from "rxjs";
+import { PREFERENCE_TYPES } from "../../constants";
 
 const { RangePicker } = DatePicker;
 const moment = require("moment");
@@ -40,6 +41,25 @@ export const SampleTransfer = () => {
     from: DEFAULT_DATE_RANGE[0].unix(),
     to: DEFAULT_DATE_RANGE[1].unix(),
   });
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+
+  };
+  console.log(oneHubUserPreferences, `oneHubUserPreferences111`)
 
   const labSampleCollection = async () => {
     setLoading(true);
@@ -185,9 +205,13 @@ export const SampleTransfer = () => {
 
   return (
     <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
+      {oneHubUserPreferences?.preferenceInfo.phlebo.sampleTransfer.isEnabled ?
+      <div>
       <div>
         <div className="flex  justify-between p-2 m-2">
           <div className="flex justify-start">
+            {oneHubUserPreferences?.preferenceInfo.phlebo.sampleTransfer.config.isSampleTransferAddEnable ?
+            <div>
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 font-bold">
               Search By
               <input
@@ -208,9 +232,12 @@ export const SampleTransfer = () => {
                 Add
               </button>
             </div>
+            </div>
+            :null}
           </div>
 
           <div>
+            {oneHubUserPreferences?.preferenceInfo.phlebo.sampleTransfer.config.isSampleTransferButtonEnable ? 
             <button
               type="button"
               onClick={() => transferSamples()}
@@ -218,6 +245,7 @@ export const SampleTransfer = () => {
             >
               Transfer Samples
             </button>
+            :null}
           </div>
         </div>
       </div>
@@ -428,6 +456,8 @@ export const SampleTransfer = () => {
           </div>
         </div>
       </div>
+</div>
+      :<div>Not Authorized</div>}
     </div>
   );
 };

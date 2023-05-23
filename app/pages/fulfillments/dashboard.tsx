@@ -16,6 +16,8 @@ import Fuse from "fuse.js";
 import { paginateIndex } from "../../components/Billing/ReUsableFunctions";
 import Pagination from "../../components/Billing/Pagination";
 import Loader from "../../components/Billing/Loader";
+import { PREFERENCE_TYPES } from "../../constants";
+import { useAppSelector } from "../../redux/hooks";
 
 
 const { RangePicker } = DatePicker;
@@ -79,6 +81,25 @@ const [serachResultArray,setSearchResultArray]=useState<any>([])
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
   const count = useRef(1);
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+
+  };
+console.log(oneHubUserPreferences,`oneHubUserPreferences`)
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
   let currentPostInPage = fulfillments.slice(
@@ -621,6 +642,8 @@ const [serachResultArray,setSearchResultArray]=useState<any>([])
       /> */}
       <>
         {/* {loading && <Loader />} */}
+
+{oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentDashBoard.isFulfillmentDashBoardEnable ? 
         <div className="flex flex-col overflow-y-scroll">
           <div className="lg:h-[38rem]">
             <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll">
@@ -735,6 +758,7 @@ orderDataByFilter?.map((item: any, index: number) => (
                         </span>
                       </td>
                       <td className="px-6 py-4 flex-nowrap text-left text-sm font-medium">
+                        {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentDashBoard.config.isTrackFulfillmentEnable ?
                         <button
                           onClick={() => {
                             setShow(true);
@@ -745,8 +769,13 @@ orderDataByFilter?.map((item: any, index: number) => (
                         >
                           Track
                         </button>
+
+                        : null }
                       </td>
+
                       <td className="px-6 py-4 flex-nowrap text-left text-sm font-medium">
+                      {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentDashBoard.config.isViewFulfillmentEnable ?
+
                         <button
                           onClick={() => {
                             ViewOrder(item);
@@ -755,6 +784,8 @@ orderDataByFilter?.map((item: any, index: number) => (
                         >
                           View
                         </button>
+
+                        :null }
                       </td>
                     </tr>
                   ))
@@ -765,6 +796,8 @@ orderDataByFilter?.map((item: any, index: number) => (
             </table>
           </div>
         </div>
+
+        : <div>not Authorized</div>}
         <FullfillmentSlider
           show={show}
           setShow={setShow}
