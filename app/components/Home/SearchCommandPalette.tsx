@@ -457,7 +457,8 @@ setRelation(e.target.value)
                                               person?.fullName,
                                               person?.firstName,
                                               person?.middleName,
-                                              person?.lastName
+                                              person?.lastName,
+                                              person?.babyOf
                                             )}
                                           </span>
                                           {active && (
@@ -631,7 +632,8 @@ setRelation(e.target.value)
                                     activeOption?.fullName,
                                     activeOption?.firstName,
                                     activeOption?.middleName,
-                                    activeOption?.lastName
+                                    activeOption?.lastName,
+                                    activeOption?.babyOf
                                   )}
                                 </h2>
                                 <p className="text-sm leading-6 text-gray-500">
