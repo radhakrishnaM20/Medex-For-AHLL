@@ -130,6 +130,7 @@ const RetailBill = () => {
   const [isDiscountCleared, setIsDiscountCleared] = useState(false)
   const [itemSelectedForValueTrnasfer, setItemSelectedForValueTransfer] = useState(false)
   const [refundAfterValueTransfer, setRefundAfterValueTransfer] = useState(0)
+  
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus; 

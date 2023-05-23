@@ -24,6 +24,8 @@ import OrdersService from "../../services/orders.service";
 import ordersService from "../../services/orders.service";
 import DailogBox from "./DailogBox";
 import Loader from "./Loader";
+import { useAppSelector } from "../../redux/hooks";
+import { PREFERENCE_TYPES } from "../../constants";
 
 const BillTotal = ({
   tableItemData,
@@ -78,7 +80,25 @@ const BillTotal = ({
   const openModel = () => {
     setShowModel(true);
   };
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
 
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+
+  };
+console.log(oneHubUserPreferences,`oneHubUserPreferences11`)
   const getCheckoutTransactionsByCheckoutId = async () => {
     // setLoading(()=>true);
     const getAllTransactions: any = await ordersService.getPaymentsByCheckoutId(apiSchemaData?.checkoutId);
@@ -191,32 +211,7 @@ const BillTotal = ({
       }
     }
 
-    // if(apiSchemaData?.discountInfo?.planCategory===DiscountApplyingAs.DiscretionaryDiscount )
-
-    //   localTotalAfterDiscount = apiSchemaData?.lineItems?.reduce(
-    //     (accumulator: any, item: any) => {
-    //       if (apiSchemaData?.discountInfo?.planId && item?.discountInfo?.isDiscountApplicable && apiSchemaData?.discountInfo?.discountStatus!=='Discount_Rejected') {
-    //         if(apiSchemaData?.discountInfo?.discountInfo?.discountType==='PERCENTAGE'){
-    //           const tempDiscount = Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
-    //           const totalAfterSelectingDiscount = Number(accumulator) +
-    //             Number(item?.totalAfterDiscount ? item?.totalAfterDiscount - (item?.totalAfterDiscount * tempDiscount / 100) : 0)
-    //           return totalAfterSelectingDiscount
-    //         }
-    //         if(apiSchemaData?.discountInfo?.discountInfo?.discountType==='RUPEE'){
-    //           const tempDiscount = Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
-    //           const totalAfterSelectingDiscount = Number(accumulator) +
-    //             Number(item?.totalAfterDiscount  -  tempDiscount)
-    //           return totalAfterSelectingDiscount
-    //         }
-    //       }
-    //       return (
-    //         Number(accumulator) +
-    //         Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0)
-    //       );
-    //     },
-    //     0
-    //   );
-    // }
+   
     else if (mappedItems && mappedItems?.length > 0) {
       localTotalBillAmount = mappedItems?.reduce(
         (accumulator: any, item: any) => {
@@ -250,40 +245,7 @@ const BillTotal = ({
       }
 
 
-      // localTotalAfterDiscount = mappedItems?.reduce(
-      //   (accumulator: any, item: any) => {
-      //     if (apiSchemaData?.discountInfo?.planId && item?.discountInfo?.isDiscountApplicable) {
-      //       let tempSchemaData = { ...apiSchemaData }
-      //       if(apiSchemaData?.discountInfo?.discountInfo?.discountType=='PERCENTAGE'){
-      //         const tempDiscount = Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
-      //         console.log(item,'items for calculation')
-      //         const totalAfterSelectingDiscount = Number(accumulator) +
-      //           Number(item?.totalAfterDiscount ? item?.totalAfterDiscount - (item?.totalAfterDiscount * tempDiscount / 100) : 0)
-      //         tempSchemaData.totalAfterDiscount = totalAfterSelectingDiscount
-      //         setApiSchemaData(tempSchemaData)
-      //         return (
-      //           totalAfterSelectingDiscount
-      //         );
-      //       }
-      //       if(apiSchemaData?.discountInfo?.discountInfo?.discountType=='RUPEE'){
-      //         const tempDiscount = Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)
-      //         console.log(item,'items for calculation')
-      //         const totalAfterSelectingDiscount = Number(accumulator) +
-      //           Number(item?.totalAfterDiscount  - tempDiscount)
-      //         tempSchemaData.totalAfterDiscount = totalAfterSelectingDiscount
-      //         setApiSchemaData(tempSchemaData)
-      //         return (
-      //           totalAfterSelectingDiscount
-      //         );
-      //       }
-      //     }
-      //     return (
-      //       Number(accumulator) +
-      //       Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0)
-      //     );
-      //   },
-      //   0
-      // );
+    
     }
     else {
       localTotalBillAmount = 0;
@@ -1288,20 +1250,24 @@ const BillTotal = ({
               <div className="ml-6">
 
                 {totalPaidAmount > 0 ? (
+                  oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isViewTransactionEnable ? 
                   <div
                     onClick={openModel}
                     className="underline cursor-pointer inline-flex items-baseline sm:mr-4 rounded-full text-sm font-medium md:mt-2 lg:mt-0"
                   >
                     View Transactions
                   </div>
+                  :null
                 ) : null}
                  {(apiSchemaData?.status === MedexOrderStatus?.PENDING ||apiSchemaData?.status === MedexOrderStatus?.CLOSED ||apiSchemaData?.status === MedexOrderStatus?.OPEN) && (apiSchemaData?.checkoutId) ? (
+                  oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isGetMissedTransactionsEnable      ? 
+
                   <div
                     onClick={() => getCheckoutTransactionsByCheckoutId()}
                     className="underline cursor-pointer inline-flex items-baseline sm:mr-4 rounded-full text-sm font-medium md:mt-2 lg:mt-0"
                   >
                   <p  className="text-red-800">Get Missed Transactions</p>  
-                  </div>
+                  </div> :null
                 ) : null}
                
                 {apiSchemaData.status === MedexOrderStatus.CLOSED &&
@@ -1360,7 +1326,7 @@ const BillTotal = ({
           <div className="flex justify-between">
             {console.log(refundAfterPostBill, 'refundAfterPostBill, refundAfterPostBill')}
             {apiSchemaData?.postBillDiscount?.discountInfo && refundAfterPostBill > 0 && apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.rejected ?
-
+oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isPostBillDiscountEnable ?
               <div className="px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">{apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.pending ? 'Refundable Amount' : 'Refunded Amount'} </dt>
                 <div className="text-sm text-gray-400">
@@ -1375,7 +1341,9 @@ const BillTotal = ({
                     {apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.rejected ? 0 : Math.round(refundAfterPostBill)}
                   </div>
                 </dd>
-              </div> : null
+              </div>
+              :null
+              : null
             }
 
 
