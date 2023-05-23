@@ -246,6 +246,7 @@ const RetailItemsList = ({
               ApiData?.postBillDiscount?.discountStatus,
               "checking for chekc"
             );
+            console.log(Number(ApiData?.postBillDiscount?.discountInfo?.discountValue) ,'Number(ApiData?.postBillDiscount?.discountInfo?.discountValue) ')
             if (
               Number(ApiData?.postBillDiscount?.discountInfo?.discountValue) &&
               ApiData?.postBillDiscount?.discountStatus !==
@@ -273,16 +274,21 @@ const RetailItemsList = ({
                 ApiData?.postBillDiscount?.discountInfo?.discountType ===
                 DiscountType.RUPEE
               ) {
+
                 const postBillFromRupeeToPercent =
                   (ApiData?.postBillDiscount?.discountInfo?.discountValue /
-                    context.refundAmount) *
+                    ApiData?.totalAfterDiscount) *
                   100;
                 const tempRefundAmount =
                   context?.refundAmount -
                   (context?.refundAmount -
                     (context?.refundAmount * postBillFromRupeeToPercent) / 100);
-                context.refundAmount = tempRefundAmount;
+                context.refundAmount =Number(context?.totalAfterDiscount)- Number(tempRefundAmount.toFixed(2))
+
+                console.log(postBillFromRupeeToPercent,context?.refundAmount,tempRefundAmount,'postBillFromRupeeToPercenttempRefundAmount')
+
               }
+              
             }
             console.log(context, "contex for  cancel items 3");
           }
@@ -301,7 +307,7 @@ const RetailItemsList = ({
             (context.totalAfterDiscount *
               Number(ApiData?.discountInfo?.discountInfo?.discountValue)) /
               100;
-          context.refundAmount = Math.round(tempRefundAmount);
+          context.refundAmount = tempRefundAmount
         }
         cancelledItems?.push(context);
         // setCancelledItems(cancelledItems);
@@ -330,15 +336,20 @@ const RetailItemsList = ({
             ApiData?.postBillDiscount?.discountInfo?.discountType ===
             DiscountType.RUPEE
           ) {
-            const postBillFromRupeeToPercent =
-              (ApiData?.postBillDiscount?.discountInfo?.discountValue /
-                context.refundAmount) *
-              100;
-            const tempRefundAmount =
-              context?.refundAmount -
-              (context?.refundAmount -
-                (context?.refundAmount * postBillFromRupeeToPercent) / 100);
-            context.refundAmount = tempRefundAmount;
+            console.log(context.refundAmount,'ontext.refundAmount in on')
+
+            const postBillFromRupeeToPercent:any =
+            (ApiData?.postBillDiscount?.discountInfo?.discountValue /
+              ApiData?.totalAfterDiscount) *
+            100
+
+            const amount = context?.refundAmount;//amount = after deducting all discount if present any
+            const percentage = postBillFromRupeeToPercent;//converted percentage of postBill from rupees
+            const amountToRemove = amount * (percentage / 100);
+            const tempRefundAmount = amount - amountToRemove;
+
+          context.refundAmount =Number(tempRefundAmount)
+          console.log(postBillFromRupeeToPercent,context?.refundAmount,tempRefundAmount,'postBillFromRupeeToPercenttempRefundAmount')
           }
         }
         console.log(context, "contex for  cancel items 5");
