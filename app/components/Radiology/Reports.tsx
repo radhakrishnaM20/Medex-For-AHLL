@@ -8,6 +8,7 @@ import { useAppSelector } from "../../redux/hooks";
 import ordersService from "../../services/orders.service";
 import ReportsInfo from "./ReportsInfo";
 import DoctorActionCenter from "./DoctorActionCenter";
+import RevertLog from "./RevertLog";
 
 function Reports() {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
@@ -15,6 +16,7 @@ function Reports() {
 
   const [radiologyData, setRadiologyData] = useState<any>();
   const [templatesList, setTemplatesList] = useState({});
+
   const [apiBody, setApiBody] = useState(
     {
       diagnosisId : router?.query?.diagnosisId,
@@ -32,7 +34,9 @@ function Reports() {
 
       },
       reportDocuments: [],
-      reportImages:[]
+      reportImages:[],
+      revertLog:[],
+      handedOver:false
     }
   )
 
@@ -45,7 +49,8 @@ function Reports() {
 
     getData?.data?.diadnosisItems.map((res: any) => {
       if (res?.diagnosisId === router?.query?.diagnosisId) {
-        console.log(res?.templateInfo, 'get data for radiology')
+        console.log(res, 'get data for radiology')
+        
         setRadiologyData(res)
         apiBody.templateInfo.templateId = res?.templateInfo?.templateId
         apiBody.templateInfo.templateName = res?.templateInfo?.templateName
@@ -55,7 +60,9 @@ function Reports() {
         apiBody.conductedInfo.conductedByName = res?.conductedInfo?.conductedByName ? res?.conductedInfo?.conductedByName : ""
         apiBody.conductedInfo.conductedById = res?.conductedInfo?.conductedById ? res?.conductedInfo?.conductedById : ""
         apiBody.conductedInfo.conductedAt = res?.conductedInfo?.conductedAt ? res?.conductedInfo?.conductedAt : ""
-        apiBody.reportImages = res?.reportImages
+        apiBody.reportImages = res?.reportImages,
+        apiBody.revertLog= res?.revertLog ? res?.revertLog :[]
+        // apiBody.handedOver = res?.handedOver
         
 
       }
@@ -68,17 +75,25 @@ function Reports() {
   return (
     <div>
       <CustomerInfo radiologyData={radiologyData} />
+      <div className='overflow-y-scroll lg:h-[32rem] mb-8 pb-4'>
       <ReportsInfo
         radiologyData={radiologyData}
         templatesList={templatesList}
         apiBody={apiBody}
         setApiBody={setApiBody}
       />
+      <RevertLog
+      radiologyData={radiologyData}
+      templatesList={templatesList}
+      apiBody={apiBody}
+      setApiBody={setApiBody}
+      />
       <DoctorActionCenter
         radiologyData={radiologyData}
         apiBody={apiBody}
         setApiBody={setApiBody}
       />
+          </div>
     </div>
   );
 }

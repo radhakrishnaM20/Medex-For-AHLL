@@ -839,7 +839,7 @@ const BillTotal = ({
 
     if (
       apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.approved &&
-      Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) > 0
+      Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) > 0 && setTotalRefundForPostBillDiscount
     ) {
       localTotalRefundForPostBillDiscount = locatTotalPaidAfterPostBillDiscount;
       setTotalRefundForPostBillDiscount(locatTotalPaidAfterPostBillDiscount);
@@ -886,7 +886,7 @@ const BillTotal = ({
     console.log(discountInfo, 'apiSchemaDataapiSchemaData')
     if (discountInfo?.planCategory == DiscountApplyingAs.DiscretionaryDiscount
       && discountInfo?.discountStatus !== DiscountStatus.rejected
-      && (apiSchemaData.status == MedexOrderStatus.NEW || apiSchemaData.status == MedexOrderStatus.OPEN || apiSchemaData.status == MedexOrderStatus.DISCOUNT_PENDING)) {
+      && (apiSchemaData?.status == MedexOrderStatus.NEW || apiSchemaData?.status == MedexOrderStatus.OPEN || apiSchemaData?.status == MedexOrderStatus.DISCOUNT_PENDING)) {
       console.log('coming in condition of last')
       if (discountInfo?.discountInfo?.discountType == DiscountType.PERCENTAGE) {
         // alert('coming in percentage')
@@ -963,7 +963,7 @@ const BillTotal = ({
 
   useEffect(()=>{
     getRefundedAmountOnOrder()
-  },[refundAfterPostBill])
+  },[refundAfterPostBill,ApiData])
 
   const getRefundedAmountOnOrder=async()=>{
     const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(apiSchemaData.orderId)
@@ -973,7 +973,7 @@ const BillTotal = ({
 
     let refundOnCancel = 0;
     let refundOnPostBill = 0;
-    console.log(refundAfterPostBill,'refundAfterPostBill')
+    console.log(refundAfterPostBill,'refundAfterPostBill in condition')
     if (creditNoteArray) {
       refundOnCancel = creditNoteArray.reduce((acc: any, item: any) => {
         if (item.creditAmount !== Math.round(refundAfterPostBill) && item.creditTo.clientType===CreditedTo.CUSTOMER) {
@@ -1090,28 +1090,38 @@ const BillTotal = ({
 
       if (Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) > 0) {
         let result = 0;
-        cancelRequestedAmount = tableItemData?.reduce((acc: any, item: any) => {
-          if (item.status === LineItemStatus.CANCEL_REQUESTED) {
-            if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
-              result = acc + (item.totalAfterDiscount -
-                (item.totalAfterDiscount *
-                  apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) /
-                100);
-            } else if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.RUPEE) {
-              let discountPercent: any = convertRupeesDiscountToPercentage(
-                Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue)
-              );
-              console.log(discountPercent, Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue), 'discountPercent in data')
-              result = acc +
-                (item.totalAfterDiscount -
-                  (item.totalAfterDiscount * discountPercent) / 100);
-              console.log(result, 'result in data')
-            }
-          } else {
-            result = acc
+        let tempRefundAmount=tableItemData?.reduce((acc:any,item:any)=>{
+          if(item.refundAmount && item.status===LineItemStatus.CANCEL_REQUESTED){
+            acc=acc+item.refundAmount
           }
-          return result
-        }, 0)
+          return acc
+        },0)
+
+        console.log(tempRefundAmount,'on post bill cancel')
+        cancelRequestedAmount=tempRefundAmount
+
+        // cancelRequestedAmount = tableItemData?.reduce((acc: any, item: any) => {
+        //   if (item.status === LineItemStatus.CANCEL_REQUESTED) {
+        //     if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
+        //       result = acc + (item.totalAfterDiscount -
+        //         (item.totalAfterDiscount *
+        //           apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) /
+        //         100);
+        //     } else if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.RUPEE) {
+        //       let discountPercent: any = convertRupeesDiscountToPercentage(
+        //         Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue)
+        //       );
+        //       console.log(discountPercent, Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue), 'discountPercent in data')
+        //       result = acc +
+        //         (item.totalAfterDiscount -
+        //           (item.totalAfterDiscount * discountPercent) / 100);
+        //       console.log(result, 'result in data')
+        //     }
+        //   } else {
+        //     result = acc
+        //   }
+        //   return result
+        // }, 0)
       }
 
 
@@ -1244,6 +1254,7 @@ const BillTotal = ({
               </dd>
             </div>
           </div>
+          {console.log("isdiscountenabled111", isDiscountEnabled, discountInfo)}
           {isDiscountEnabled ? (
             <div className="px-4 py-5 sm:p-6">
               <dt className="text-base font-normal text-gray-900">

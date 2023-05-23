@@ -111,10 +111,10 @@ const ValueTransferBillInfo = ({
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
     };
-    const hunderPercentSponsoredPackages = getPackages?.data?.agreement?.filter(
-      (item: any) => item?.sponsorshipPercent == 100
-    );
-    setAgreementPackages(hunderPercentSponsoredPackages);
+    // const hunderPercentSponsoredPackages = getPackages?.data?.agreement?.filter(
+    //   (item: any) => item?.sponsorshipPercent == 100
+    // );
+    setAgreementPackages(getPackages?.data?.agreement);
     setLoaderForPackage(false);
   };
   console.log(billInstructions, `documentsRequired`);
@@ -296,7 +296,7 @@ const ValueTransferBillInfo = ({
       itemType: skuInclusion?.package?.skuType,
       serviceType: skuInclusion?.package?.serviceType,
       sponsorshipInfo: {
-        sponsorship: skuInclusion?.sponsorshipPercent,
+        sponsorship: agreementData?.sponsershipPercentage,
       },
       inclusions: inclusions,
       status: LineItemStatus.CREATED,
@@ -319,14 +319,13 @@ const ValueTransferBillInfo = ({
         skuInclusion?.package?.skuPrice *
         (skuInclusion?.package?.quantity ? skuInclusion?.package?.quantity : 1),
       sponsorshipAmount:
-        skuInclusion?.sponsorshipPercent == 100
+      agreementData?.sponsershipPercentage == 100
           ? skuInclusion?.package?.skuPrice
-          : skuInclusion?.package?.skuPrice -
-            (skuInclusion?.package?.skuPrice *
-              skuInclusion?.sponsorshipPercent) /
+          : (skuInclusion?.package?.skuPrice *
+              agreementData?.sponsershipPercentage) /
               100,
       totalAfterDiscount:
-        skuInclusion?.sponsorshipPercent == 100
+      agreementData?.sponsershipPercentage == 100
           ? skuInclusion?.package?.skuPrice *
             (skuInclusion?.package?.quantity
               ? skuInclusion?.package?.quantity
@@ -543,9 +542,9 @@ const ValueTransferBillInfo = ({
         </div>
         {console.log(selectedAgreement, "selectedAgreement selectedAgreement")}
         {selectedAgreement?.agreementId ? (
-          <div className="border-t p-4 grid grid-cols-4">
+          <div className="border-t p-4 grid grid-cols-4 mb-24">
             <div className="col-span-1 text-lg w-10 mt-2">Package</div>
-            <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center -ml-20">
+            <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center ">
               <label
                 htmlFor="country"
                 className="col-span-1 block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2 -ml-4"

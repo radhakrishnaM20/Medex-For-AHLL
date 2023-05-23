@@ -909,204 +909,180 @@ const ItemsList = ({
             </div>
           </div>
         </div>
-        {tableItemData?.length > 0 ? (
-          <>
-            <div className="overflow-x-scroll sm:-mx-6 lg:-mx-8 overflow-y-hidden">
-              <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
-                <span className="pl-4">Available Service(s) : </span>
-                <div className="shadow overflow-hidden border-b border-gray-200">
-                  <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-200">
-                      <tr>
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                        >
-                          S.NO
-                        </th>
+        {
+          ApiData?.depositStatus && ApiData?.depositStatus !== DepositStatus?.NEW ? (
+            tableItemData?.length > 0 ? <>
+              <div className="overflow-x-scroll sm:-mx-6 lg:-mx-8 overflow-y-hidden">
+                <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
+                  <span className="pl-4">Available Service(s) : </span>
+                  <div className="shadow overflow-hidden border-b border-gray-200">
+                    <table className="min-w-full divide-y divide-gray-200">
+                      <thead className="bg-gray-200">
+                        <tr>
+                          <th
+                            scope="col"
+                            className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                          >
+                            S.NO
+                          </th>
 
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                        >
-                          Item Name
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                        >
-                          SKU Code
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                        >
-                          Group
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                        >
-                          Sub Group
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                        >
-                          QUANTITY
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                        >
-                          Consumed.Qty
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                        >
-                          Cancelled.Qty
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                        >
-                          Balance.Qty
-                        </th>
+                          <th
+                            scope="col"
+                            className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                          >
+                            Item Name
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                          >
+                            SKU Code
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                          >
+                            Group
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                          >
+                            Sub Group
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                          >
+                            QUANTITY
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                          >
+                            Consumed.Qty
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                          >
+                            Cancelled.Qty
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                          >
+                            Balance.Qty
+                          </th>
 
-                        <th
-                          colSpan={2}
-                          scope="col"
-                          className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
-                        >
-                          Actions
-                        </th>
+                          <th
+                            colSpan={2}
+                            scope="col"
+                            className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                          >
+                            Actions
+                          </th>
 
-                        <th></th>
-                      </tr>
-                    </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
-                      {selectedOrderItems?.length > 0 ? (
-                        selectedOrderItems?.map((contest: any, idx: any) => {
-                          return (
-                            <tr
-                              key={idx}
-                              className={
-                                (ApiData?.status === MedexOrderStatus.OPEN ||
-                                  ApiData?.status === MedexOrderStatus.NEW) &&
-                                ApiData?.orderType !==
-                                  MedexOrderType?.CORPORATE_AGREEMENT
-                                  ? ""
-                                  : (
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody className="bg-white divide-y divide-gray-200">
+                        {selectedOrderItems?.length > 0 ? (
+                          selectedOrderItems?.map((contest: any, idx: any) => {
+                            return (
+                              <tr
+                                key={idx}
+                                className={
+                                  (ApiData?.status === MedexOrderStatus.OPEN ||
+                                    ApiData?.status === MedexOrderStatus.NEW) &&
+                                    ApiData?.orderType !==
+                                    MedexOrderType?.CORPORATE_AGREEMENT
+                                    ? ""
+                                    : (
                                       ApiData?.orderType ===
                                         MedexOrderType?.CORPORATE_AGREEMENT ||
-                                      ApiData?.lineItems?.filter(
-                                        (items: any) =>
-                                          items.itemId === contest?.itemId &&
-                                          items.isCancelled === true
-                                      )
+                                        ApiData?.lineItems?.filter(
+                                          (items: any) =>
+                                            items.itemId === contest?.itemId &&
+                                            items.isCancelled === true
+                                        )
                                         ? true
                                         : false
                                     )
-                                  ? "bg-gray-100"
-                                  : ""
-                              }
-                            >
-                              <td className=" px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                                {idx + 1}
-                              </td>
-                              {
-                                <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                                  {contest?.itemName}
+                                      ? "bg-gray-100"
+                                      : ""
+                                }
+                              >
+                                <td className=" px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                  {idx + 1}
                                 </td>
-                              }
+                                {
+                                  <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                    {contest?.itemName}
+                                  </td>
+                                }
 
-                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                                {contest?.itemCode}
-                              </td>
-                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                                {contest?.group?.groupName
-                                  ? contest?.group?.groupName
-                                  : contest?.group?.skuGroupName}
-                              </td>
-                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                                {contest?.subGroup?.subGroupName
-                                  ? contest?.subGroup?.subGroupName
-                                  : contest?.subGroup?.skuSubGroupName}
-                              </td>
+                                <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                  {contest?.itemCode}
+                                </td>
+                                <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                  {contest?.group?.groupName ? contest?.group?.groupName : contest?.group?.skuGroupName}
+                                </td>
+                                <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                  {contest?.subGroup?.subGroupName ? contest?.subGroup?.subGroupName : contest?.subGroup?.skuSubGroupName}
+                                </td>
 
-                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                                {contest?.quantity}
-                              </td>
-                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                                {contest?.consumedQuantity
-                                  ? contest?.consumedQuantity
-                                  : 0}
-                              </td>
-                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                                {contest?.cancelledQuantity
-                                  ? contest?.cancelledQuantity
-                                  : 0}
-                              </td>
-                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                                {tableItemData?.[0].packageCategory ===
-                                Sku_Category?.MULTI_VISIT_PACKAGE
-                                  ? contest?.consumedQuantity
-                                    ? Number(contest?.quantity) -
-                                      Number(contest?.consumedQuantity) +
-                                      (contest?.cancelledQuantity
-                                        ? contest?.cancelledQuantity
-                                        : 0)
-                                    : Number(contest?.quantity)
-                                  : contest?.consumedQuantity
-                                  ? Number(contest?.quantity) -
-                                    Number(contest?.consumedQuantity)
-                                  : Number(contest?.quantity)}
-                              </td>
+                                <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                  {contest?.quantity}
+                                </td>
+                                <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                  {contest?.consumedQuantity ? contest?.consumedQuantity : 0}
+                                </td>
+                                <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                  {contest?.cancelledQuantity ? contest?.cancelledQuantity : 0}
+                                </td>
+                                <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                  {
+                                    tableItemData?.[0].packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE ? (
+                                      contest?.consumedQuantity ? Number(contest?.quantity) - Number(contest?.consumedQuantity) + (contest?.cancelledQuantity ? contest?.cancelledQuantity : 0) : Number(contest?.quantity)
+                                    ) : (
+                                      contest?.consumedQuantity ? Number(contest?.quantity) - Number(contest?.consumedQuantity) : Number(contest?.quantity)
+                                    )}
+                                </td>
 
-                              <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                                {Number(contest?.quantity) -
-                                  Number(contest?.consumedQuantity) ===
-                                0 ? (
-                                  "Service(s) Used"
-                                ) : tableItemData?.[0]?.itemType ===
-                                    Sku_Type?.PACKAGE &&
-                                  tableItemData?.[0]?.packageCategory !==
-                                    Sku_Category?.MULTI_VISIT_PACKAGE ? (
-                                  "---"
-                                ) : (
-                                  <input
-                                    type="checkbox"
-                                    disabled={
-                                      ApiData?.availableAmount <
-                                        contest?.netValue ||
-                                      ApiData?.paidAmount === 0
-                                        ? true
-                                        : false
-                                    }
-                                    onClick={(e) => {
-                                      AddConvertToOrder(idx, contest, e);
-                                    }}
-                                  />
-                                )}
-                              </td>
-                            </tr>
-                          );
-                        })
-                      ) : (
-                        <tr>
-                          <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">
-                            No Items Added
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
+                                <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                                  {(Number(contest?.quantity) - Number(contest?.consumedQuantity) === 0) ? 'Service(s) Used' : (
+                                    (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE && tableItemData?.[0]?.packageCategory !== Sku_Category?.MULTI_VISIT_PACKAGE) ? '---' :
+                                      <input
+                                        type="checkbox"
+                                        disabled={(ApiData?.availableAmount < contest?.netValue || ApiData?.paidAmount === 0) ? true : false}
+                                        onClick={(e) => {
+                                          AddConvertToOrder(idx, contest, e);
+                                        }}
+                                      />
+                                  )}
+
+                                </td>
+                              </tr>
+                            );
+                          })
+                        ) : (
+                          <tr>
+                            <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">
+                              No Items Added
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
-            </div>
-          </>
-        ) : null}
+            </> : null
+          ) : null
+
+
+        }
       </div>
 
       <DepositPackageSlider

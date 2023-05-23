@@ -75,6 +75,19 @@ const BillAddItem = ({
     (state: any) => state?.preferences
   );
 
+  useEffect(() => {
+    if (getScopes?.length > 0) {
+      setRateCardIdList((rateCardIdList:any) => ({ ...rateCardIdList, ...[] }));
+      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
+
+      console.log(scopesFromPreference,rateCardIdList, "app scopes from preference");
+      scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((rateCardres: any) => {
+        rateCardIdList.push(rateCardres?.rateCardId);
+        setRateCardIdList(rateCardIdList);
+      });
+    }
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, getScopes?.length]);
+  
   const preferenceList = async (e: any) => {
     // e.preventDefault();
     // skuFilterList=[];
@@ -82,29 +95,11 @@ const BillAddItem = ({
     setSubFilterData([])
     setLoading(true)
     if (e.length > 0) {
-
-      if (getScopes?.length > 0) {
-        const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
-
-        console.log(scopesFromPreference, "app scopes from preference");
-        scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((rateCardres: any) => {
-          rateCardIdList.push(rateCardres?.rateCardId);
-          setRateCardIdList(rateCardIdList);
-        });
-      }
-
       const rateCardListDataHandler: any =
         await ratecardService.rateCardSkuByText(rateCardIdList, "", "", e);
 
       console.log(rateCardListDataHandler, `rateCardListDataHandler`)
-      // const usingFuse = new Fuse(rateCardListDataHandler?.data?.skus, {
-      //   keys: ["sku.skuCode", "sku.skuName"],
-      //   includeScore: false,
-      // });
-      // const result: any = await usingFuse
-      //   .search(e)
-      //   .map((search) => search.item);
-
+     
       setSkuFilterList(rateCardListDataHandler?.data?.skus);
       setSubFilterData(rateCardListDataHandler?.data?.skus.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
       // setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, (limit ? limit : 20)));

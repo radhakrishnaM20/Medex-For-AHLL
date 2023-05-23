@@ -90,7 +90,8 @@ function ActionCentre({
   const postDiagnosisData = async () => {
     apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     apiBody.reportDocuments = uploadedDocuments;
-    apiBody.reportImages = uploadedImage
+    apiBody.reportImages = uploadedImage;
+    apiBody.revertLog = radiologyData?.revertLog 
 
     console.log(apiBody, `apiBodypost11`);
 

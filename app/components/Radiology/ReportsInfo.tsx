@@ -8,6 +8,8 @@ import * as Handlebars from "handlebars";
 import { dobInEpochToAge } from "../../utilities/commons";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import moment from "moment";
+import { useAppSelector } from "../../redux/hooks";
+import radiologyService from "../../services/radiology.service";
 
 function ReportsInfo({
   radiologyData,
@@ -18,9 +20,42 @@ function ReportsInfo({
   const [loading, setLoading] = useState(false);
   const [templateModal, setTemplateModal] = useState(false);
   const [templateInfo, setTemplateInfo] = useState("");
-  const printAll = () => {
-    // printArray();
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  let getScopes: any = [];
 
+  getScopes = useAppSelector(
+    (state: any) => state?.preferences
+  );
+
+  const printAll = async() => {
+
+  if(radiologyData?.status == "Completed"){
+    let body: any = {};
+
+    body = {
+      diagnosisId: radiologyData?.diagnosisId,
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      status: "Completed",
+      conductedInfo: radiologyData?.conductedInfo,
+      verifiedInfo: {
+        verifiedBy: loggedInUser?.email,
+        verifiedId: loggedInUser?.resourceId,
+        verifiedAt: moment().unix()
+      },
+      templateInfo: radiologyData?.templateInfo,
+      revertLog: radiologyData?.revertLog,
+      handedOver:true
+
+    };
+
+    console.log(body, "bodyyy");
+    const updateStatus = await radiologyService.updateDiagnosisItems(body);
+    console.log(updateStatus, `postDatapostData`);
+
+  }
+    // printArray();
     let header = `<!DOCTYPE html>
     <html>
     <head>
@@ -260,13 +295,32 @@ function ReportsInfo({
                     >
                       Status
                     </th>
+                    {radiologyData?.status == "Completed" && radiologyData?.handedOver ? 
+                       <th
+                       scope="col"
+                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                     >
+                       Report Status
+                     </th> : null }
 
+                 
+                    {radiologyData?.status == "Completed" ? 
+                    
                     <th
-                      scope="col"
-                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                    >
-                      Test Result
-                    </th>
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
+                    View
+                  </th> :
+                     <th
+                     scope="col"
+                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                   >
+                     Test Result
+                   </th>
+                  }
+
+                 
                     <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
@@ -287,20 +341,52 @@ function ReportsInfo({
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {radiologyData?.status}
                     </td>
-                    {radiologyData?.templateInfo?.templateName ? (
+                    {radiologyData?.handedOver?
+                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                       <h2
+                        className="text-green-700 font-semibold"
+                  
+                       >
+                       Handed Over
+                       </h2>
+                        
+                      
+                       </td> :
+                       null
+                      }
+
+                  
+
+                    {(radiologyData?.templateInfo?.templateName) ? (
+
+
+
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
+{radiologyData?.status == "Completed" ?
+<button
+                          onClick={editPreview}
+                          disabled={radiologyData?.status === "cancelled"}
+                        >
+                          View
+                        </button>
+                        :
                         <button
                           onClick={editPreview}
                           disabled={radiologyData?.status === "cancelled"}
                         >
                           Edit
                         </button>
+}
+                        
+
                       </td>
+                      
                     ) : (
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         Template not selected
                       </td>
                     )}
+                   
 
                     {radiologyData?.templateInfo?.templateName ? (
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
@@ -326,6 +412,7 @@ function ReportsInfo({
       </div>
 
       <TemplatesModal
+      radiologyData={radiologyData}
         open={templateModal}
         setOpen={setTemplateModal}
         templateInfo={templateInfo}

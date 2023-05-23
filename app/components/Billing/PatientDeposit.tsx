@@ -12,6 +12,8 @@ import PatientDepositHistory from "./PatientDepositHistory";
 import { PREFERENCE_TYPES } from "../../constants";
 import { TransactionSource } from "../../models/MedexOrder";
 import PatientDepositDialog from "./PatientDepositDialog";
+import { v4 as uuidv4 } from 'uuid';
+import  moment from "moment";
 
 const PatientDeposit = ({ medexUser }: any) => {
   const [patientDepositTransferAmount, setPatientDepositTransferAmount] = useState<any>();
@@ -65,10 +67,12 @@ const PatientDeposit = ({ medexUser }: any) => {
     let isValid = regex.test(e.target.value);
     if (isValid) {
         if (e.target.value != "") {
-          if (Number(e.target.value <= patientDepositData?.data?.singlePatientDepositData?.totalBalance)){
+          if (Number(e.target.value) <= Number(patientDepositData?.data?.singlePatientDepositData?.totalBalance)/100){
             setRefundAmount(e.target.value)
+            console.log("e.target.value22", e.target.value, Number(patientDepositData?.data?.singlePatientDepositData?.totalBalance) )
           }
           else{
+            console.log("e.target.value", e.target.value)
             setShowAlert(true)
             setAlertMessage("Refund Amount should not be greater than Total Balance")
           }
@@ -234,13 +238,29 @@ const PatientDeposit = ({ medexUser }: any) => {
   const refundHandler = async () => {
 
     if (reason!= "" && refundAmount <= patientDepositData?.data?.singlePatientDepositData?.totalBalance){
-      patientDepositData.data.singlePatientDepositData.transactionAmount = (Number(refundAmount) * 100)
-      patientDepositData.data.singlePatientDepositData.transactionType = "debit"
-      patientDepositData.data.singlePatientDepositData.refundReason = reason
+
+      const Payments: any = [{
+        gatewayReferenceNo: uuidv4(),//queryParams.checkoutId,
+        paymentMethod: "medex_patientDeposit",
+        paymentAmount: Math.round((Number(refundAmount) * 100)),
+        paymentStatus: 'captured',
+        paymentDate: moment().unix(),
+        paymentDisplayId:"", 
+        paymentGateway: "medex_patientDeposit",
+        paymentReceivedBy: loggedInUser?.sub,
+      }];
+
+      patientDepositData.data.singlePatientDepositData.transactionAmount = (Number(refundAmount) * 100);
+      patientDepositData.data.singlePatientDepositData.transactionType = "debit";
+      patientDepositData.data.singlePatientDepositData.refundReason = reason;
+      patientDepositData.data.singlePatientDepositData.paymentInfo= Payments;
+      patientDepositData.data.singlePatientDepositData.facilityInfo= loggedInUser?.facilityInfo;
       setPatientDepositData(() => patientDepositData)
       await patientDepositService?.createPatientDeposit(patientDepositData?.data?.singlePatientDepositData)
       setOpenDialogBox(false)
       patientDepositHandler()
+      setReason("")
+      setRefundAmount(0)
     }
     else {
       setShowAlert(true)
@@ -301,15 +321,18 @@ const PatientDeposit = ({ medexUser }: any) => {
                         </button>
                       </div>
                     </section>
-                    <div className="pt-2 mt-6">
-                      <button
-                        type="button"
-                        onClick={() => setOpenDialogBox(true)}
-                        className="ml-2 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                      >
-                        Refund
-                      </button>
-                    </div>
+                    {patientDepositData?.data?.singlePatientDepositData?.totalBalance > 0 ?
+                  <div className="pt-2 mt-6">
+                  <button
+                    type="button"
+                    onClick={() => setOpenDialogBox(true)}
+                    className="ml-2 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                  >
+                    Refund
+                  </button>
+                </div> : null  
+                  }
+                    
                   </div>
                 </div>
               </div>

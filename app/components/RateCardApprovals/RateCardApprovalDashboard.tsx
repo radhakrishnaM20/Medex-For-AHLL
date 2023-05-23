@@ -370,6 +370,7 @@ function RateCardApprovalDashboard() {
   }
 
   const exportCSVFileNew = (csvList: any, fileTitle = null) => {
+
     var exportedFilenmae = fileTitle || 'ratecard.csv';
 
     var blob = new Blob([csvList], { type: 'text/csv;charset=utf-8;' });
@@ -391,7 +392,6 @@ function RateCardApprovalDashboard() {
         document.body.appendChild(link);
         let downld = true;
         if (blob) {
-          setLoading(true);
           setInterval(() => {
             if (downld) {
               link.click();
@@ -416,6 +416,7 @@ function RateCardApprovalDashboard() {
     }
   }
   const getRenamedColumnsList = (list: string[], mappingObj: any = {}) => {
+
     list = [...list];
     for (let renameKey in mappingObj) {
       const index = list.indexOf(renameKey)
@@ -428,6 +429,8 @@ function RateCardApprovalDashboard() {
   const exportModifiedRatecardSkus = async (approvalLog: any, idx: any) => {
     setSelectedIdx(idx)
     try {
+      setLoading(true);
+
       const res = await rateCardApprovalService?.getModifiedSkusRateCard(approvalLog?.sourceId);
       const modifiedRateCardSkus = res?.data?.modifiedRateCardSkus || [];
       let csvHeaderFields = [...ExportRateCardTemplateFields]
