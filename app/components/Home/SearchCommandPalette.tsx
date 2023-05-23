@@ -124,6 +124,13 @@ export const SearchCommandPalette = ({
     }
   };
 
+  const keyPressHandler = (event) => {
+    if(event.key == "Enter" || event.which == 13){
+      alert(event.key  + "this " + event.which);
+      event.preventDefault();
+    }
+  };
+
 const setValueForRelation = (e:any)=>{
   console.log("eeeeee",e.target.value)
 setRelation(e.target.value)
@@ -339,14 +346,7 @@ setRelation(e.target.value)
 
   // console.log(router,'router')
 
-  const keyPressHandler = (e) => {
-    e.preventDefault();
-
-    // if(event.key === 'Enter'){
-
-    // }
-    // alert(e);
-  };
+ 
   const dateFunc = (dob: any) => {
     let date = dob;
     var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
@@ -354,7 +354,6 @@ setRelation(e.target.value)
     let displayDate = new Date(unixdata).toLocaleDateString()
     return displayDate;
   }
-
 
   console.log(sortingData, "sortingData")
 
@@ -402,6 +401,7 @@ setRelation(e.target.value)
                           className="h-12 w-full border-0 bg-transparent pl-11 pr-4 text-gray-800 placeholder-gray-400 focus:ring-0 sm:text-sm"
                           placeholder="Enter Mobile Number or UHID of the Customer"
                           onChange={(event) => searchingHandler(event)}
+                          onKeyUp={(e) => keyPressHandler(e)}
                         />
                       </div>
 
@@ -419,16 +419,12 @@ setRelation(e.target.value)
                                 activeOption && "sm:h-96"
                               )}
                             >
-                              {/* {query === '' && (
-                            <h2 className="mt-2 mb-4 text-xs font-semibold text-gray-500">Recent searches</h2>
-                          )} */}
                               <div className="mx-2 ml-8 text-sm text-gray-700 ">
                                 {(query === "" ? [] : usersData)?.map(
                                   (person) => (
                                     <Combobox.Option
                                       as="div"
                                       key={person.uhid}
-                                      onKeyPress={(e) => keyPressHandler(e)}
                                       value={person}
                                       className={({ active }) =>
                                         classNames(

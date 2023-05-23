@@ -14,9 +14,9 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
   const router = useRouter();
 
   console.log(router?.query?.appUserId, "hfdghj");
-  const patientDepsoitHistoryId = localStorage.getItem(
-    "patientDepsoitHistoryId"
-  );
+  // const patientDepsoitHistoryId = localStorage.getItem(
+  //   "patientDepsoitHistoryId"
+  // );
 
   const getHistory = async () => {
     const patientDepositHistoryData =
@@ -26,8 +26,10 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
     setPatientDepositHistory(patientDepositHistoryData?.data?.getHistory);
     setTransationTypeFilter(patientDepositHistoryData?.data?.getHistory);
     setFilterData(patientDepositHistoryData?.data?.getHistory);
-    console.log("patientDepositHistoryData", patientDepositHistoryData);
+    console.log("patientDepositHistoryData", patientDepositHistoryData?.data?.getHistory);
   };
+
+  console.log(patientDepositHistory, "patientDepositHistory")
 
   const transationCheckHandler = (e: any) => {
     setPatientDepositHistory([]);
@@ -43,11 +45,12 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
     getHistory();
   }, [patientDepositData]);
 
-  const DepositPrintFun = () => {
-    window.open(
-      `/print/depositPrintPdf?patientDepsoitHistoryId=${patientDepsoitHistoryId}`
-    );
-  };
+  // const DepositPrintFun = () => {
+  //   window.open(
+  //     `/print/depositPrintPdf?patientDepsoitHistoryId=${patientDepsoitHistoryId}`
+  //   );
+  // };
+
 
   const DepositStatementPrintFunc = () => {
     window.open(
@@ -235,14 +238,14 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                             data-tip="Receipt"
                           >
                             {history?.transactionType === "credit" ||
-                                history?.transactionType === "patientDeposit" ? <Printer type="submit"
+                                history?.transactionType === "patientDeposit" || history?.refundReason?.length ? <Printer type="submit"
                                 onClick={() => {
-                                  DepositPrintFun(),
+                                  window.open(
+                                    `/print/depositPrintPdf?patientDepsoitHistoryId=${history?.patientDepsoitHistoryId}`),
                                     localStorage.setItem(
                                       "patientDepsoitHistoryId",
                                       history?.patientDepsoitHistoryId
-                                    );
-                                }}
+                                    )}}
                               ></Printer> : null}
                             
                           </td>

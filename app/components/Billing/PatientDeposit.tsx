@@ -225,6 +225,12 @@ const PatientDeposit = ({ medexUser }: any) => {
     });
   };
 
+  const patientDepsoitHistoryId = localStorage.getItem(
+    "patientDepsoitHistoryId"
+  );
+
+ 
+
   useEffect(() => {
     patientDepositHandler();
   }, [medexUser, open]);
