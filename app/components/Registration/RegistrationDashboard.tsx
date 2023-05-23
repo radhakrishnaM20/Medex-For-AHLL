@@ -517,11 +517,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (router?.query?.prismUHId) {
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
-      setRoute(`/customer/${medexUID} `);
+      setRoute(`/customer/${medexUID}`);
     } else {
       setTitleDatavalue("Created Successfully");
       setOpen(true);
-      setRoute(`/customer/${medexUID} `);
+      setRoute(`/customer/${medexUID}`);
     }
   };
 

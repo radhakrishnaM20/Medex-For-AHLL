@@ -49,6 +49,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
     );
   };
 
+
   const DepositStatementPrintFunc = () => {
     window.open(
       `/print/depositStatementPrint?appUserId=${customerId}`
@@ -228,7 +229,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                             data-tip="Receipt"
                           >
                             {history?.transactionType === "credit" ||
-                                history?.transactionType === "patientDeposit" ? <Printer type="submit"
+                                history?.transactionType === "patientDeposit" || history?.refundReason?.length ? <Printer type="submit"
                                 onClick={() => {
                                   DepositPrintFun(),
                                     localStorage.setItem(

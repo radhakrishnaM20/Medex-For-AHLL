@@ -234,7 +234,7 @@ const DepositPrintPdf = ({
             </div>
             <div className=" text-center ml-8">
               <div className="font-black lg:text-xl print:text-[0.875rem] pt-8 underline underline-offset-8 decoration-4  font-serif">
-                Deposit Receipt
+               {patientDepositData?.transactionType == "debit" ? "Refund" : "Deposit Receipt"} 
               </div>
             </div>
           </div>
@@ -357,7 +357,6 @@ const DepositPrintPdf = ({
                   </div>
                 </div>
               </>
-              {/* ))} */}
             </div>
             <div className="flex justify-between  mt-8">
               <div className="">
@@ -396,7 +395,7 @@ const DepositPrintPdf = ({
                 </div>
                 <div className="flex">
                   <div className=" lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
-                    Payment Mode :
+                   {patientDepositData?.transactionType == "debit" ? "Refund Mode :" : "Payment Mode :"} 
                   </div>
                   <div className="lg:text-xs print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
                     {patientDepositData?.paymentInfo?.map(
@@ -444,7 +443,7 @@ const DepositPrintPdf = ({
                 </div>
                 <div className="">
                   <div className="lg:text-xs  print:text-[.65rem] font-serif text-gray-600 ml-2">
-                    Deposit
+                    {patientDepositData?.transactionType == "debit" ? "Refund" : "Deposit"}
                   </div>
                 </div>
               </div>

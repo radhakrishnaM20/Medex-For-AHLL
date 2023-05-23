@@ -31,6 +31,7 @@ import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import Wallet from "../../components/wallet/wallet";
 import loyaltyPointsService from '../../services/loyaltyPoints.service';
 import GenericDocs from "../../components/Billing/GenericDocs";
+import patientDepositService from "../../services/patientDeposit.service";
 
 // import PatientDeposit from "../../components/Billing/PatientDeposit";
 // import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
@@ -51,6 +52,7 @@ export default function MedexUid() {
   const [AppUserId, SetAppUserId] = useState<string>();
   const [medexUID, SetMedexUID] = useState<string>();
   const [AppUserDisplayId, SetAppUserDisplayId] = useState<string>();
+  const [patientDepsoitHistoryId, setPatientDepositHistoryId] = useState()
   const [PTitle, SetPTitle] = useState<string>();
   const [name, setName] = useState<string>();
   const [FName, SetFname] = useState<string>();
@@ -157,6 +159,7 @@ export default function MedexUid() {
 
   const displayuserDetails = async () => {
     const medexUID = router?.query?.medexUid;
+    console.log('router?.query?.medexUid;',router?.query)
     // alert(medexUID);
     const medexUserData = await usersService.getMedexUser(medexUID);
     setMedexUser(() => ({ ...medexUserData }));
@@ -224,7 +227,7 @@ export default function MedexUid() {
     setPrimaryUser(primaryFamily);
     familyRelationData(primaryFamily);
   };
-
+  
   function SearchModalViewHandler() {
     setShow(true);
     setFamilyTag(true);
@@ -237,9 +240,17 @@ export default function MedexUid() {
     setSearchField(!searchField);
   }
 
+  // const getHistory = async () => {
+  //   const patientDepositHistoryData =
+  //     await patientDepositService.getPatientDepositHistoryByAppUserId(
+  //       AppUserId
+  //     );
+  //     console.log("patientDepositHistoryDatafnqenfernf", patientDepositHistoryData?.data?.getHistory?.patientDepsoitHistoryId);
+  //     setPatientDepositHistoryId(patientDepositHistoryData?.data?.getHistory?.patientDepsoitHistoryId);
+  // };
+
   useEffect(() => {
     displayuserDetails();
-    // console.log(medexUser, "medexUserData");
     getScopesFromPreference();
     getPatientActionsFromPreference();
     getTabsFromPreference();
@@ -248,6 +259,23 @@ export default function MedexUid() {
     // getPatientDeathButtonsFromPreference();
   }, [router?.query, medexUser?.appUserInfo?.mobileNumber, getScopes?.length]);
 
+  useEffect(() => {
+    if (router?.query?.print === 'yes' && medexUID) {
+      window.open(`/print/depositPrintPdf?patientDepsoitHistoryId=${patientDepsoitHistoryId}`);
+      const id = medexUID ? medexUID :medexUser?.medexUID;
+      console.log("checking.....",id)
+      localStorage.setItem("MedexUId" , medexUID ? medexUID :medexUser?.medexUID)
+      router.push({
+         pathname: `/customer/${medexUID ? medexUID :medexUser?.medexUID}`,
+      });
+    }
+  },[medexUID])
+
+    console.log(patientDepsoitHistoryId, "patientDepsoitHistoryId")
+
+// const MedexUId = localStorage.getItem("MedexUId");
+
+  console.log(medexUser?.medexUID, "router?.query");
 
   const getLoyaltyPointsByMobileNo = async (schema: any) => {
     try {
