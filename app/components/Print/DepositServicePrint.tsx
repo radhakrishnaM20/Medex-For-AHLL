@@ -630,7 +630,7 @@ const DepositServicePrint = ({
 
                       <div className="flex justify-between mt-2">
                         <div className="w-full pt-8">
-                          <span className="">Available Service(s) : </span>
+                          <span className="lg:pl-2 w-16 justify-end lg:text-md font-semibold print:text-xs font-serif">Available Service(s) : </span>
                           <table className="w-full table-auto">
                             <thead className="border-t-2 border-b-2 border-gray-800">
                               <tr>
@@ -730,7 +730,7 @@ const DepositServicePrint = ({
                       </div>
                       {customerInfo?.convertedInfo ? (
                         <div>
-                          <h1 className="pt-8">Order Summary</h1>
+                          <h1 className="pt-8 lg:pl-2 justify-end lg:text-md font-semibold print:text-xs font-serif">Order Summary :</h1>
                           <table className="w-full table-auto">
                             <thead className="border-t-2 border-b-2 border-gray-800">
                               <tr>
@@ -851,6 +851,36 @@ const DepositServicePrint = ({
                           </table>
                         </div>
                       ) : null}
+                      <div className="pt-8">
+                          <table >
+                              <thead className="border-t-2 border-b-2 border-gray-800">
+                                  <tr>
+                                      <td  className=" pl-4 font-semibold lg:text-sm print:text-[.65rem] font-serif">
+                                          Total Amount
+                                      </td>
+                                      <td  className=" pl-4 font-semibold lg:text-sm print:text-[.65rem] font-serif">
+                                      Available Deposited Amount
+                                      </td>
+                                      <td  className=" pl-4 font-semibold lg:text-sm print:text-[.65rem] font-serif">
+                                      Total Amount Due
+                                      </td>
+                                  </tr>
+                              </thead>
+                              <tbody>
+                                  <tr>
+                                      <td className=" lg:text-sm print:text-[.65rem] font-serif text-right">
+                                          {customerInfo?.totalAmount}
+                                      </td>
+                                      <td className=" lg:text-sm print:text-[.65rem] font-serif text-right">
+                                          {customerInfo?.availableAmount}
+                                      </td>
+                                      <td className=" lg:text-sm print:text-[.65rem] font-serif text-right">
+                                          {customerInfo?.totalAmount - customerInfo?.paidAmount}
+                                      </td>
+                                  </tr>
+                              </tbody>
+                          </table>
+                      </div>
                     </div>
                   </div>
                 </td>
