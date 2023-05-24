@@ -82,7 +82,7 @@ const DepositStatementPrint = ({
     HeaderFun();
     FooterFun();
 
-    //const myTimeout = setTimeout(PrintFun, 1500);
+    const myTimeout = setTimeout(PrintFun, 1500);
   }, []);
 
   var a = [
@@ -456,7 +456,7 @@ const DepositStatementPrint = ({
                                 </>
                               ))}
                             </tbody>
-                            <thead>
+                            {/* <thead>
                             <tr>
                                 <th className="col-span-2 lg:p-2 print:p-1 print:p-1 font-serif">
                                     
@@ -485,7 +485,7 @@ const DepositStatementPrint = ({
                                           ".00"}
                                 </th>
                             </tr>
-                            </thead>
+                            </thead> */}
                           </table>
                         </div>
                       </div>

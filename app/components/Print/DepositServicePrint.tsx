@@ -67,9 +67,7 @@ const DepositServicePrint = ({
   };
 
   const PrintFun = () => {
-    if (router.query.authToken) {
       window.print();
-    }
   };
 
   useEffect(() => {
