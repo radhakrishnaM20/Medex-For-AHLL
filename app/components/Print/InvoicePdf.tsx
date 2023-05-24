@@ -7,7 +7,7 @@ import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
-import styles from '../../styles/DownloadPopup.module.css';
+import styles from "../../styles/DownloadPopup.module.css";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
 import { MedexOrderType, MedexOrderStatus } from "../../models/MedexOrder";
@@ -410,9 +410,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   return (
     <>
       <div id="data" className={styles.media}>
-        <div className="p-4 bg-white " >
+        <div className="p-4 bg-white ">
           <div className="print:fixed print:top-0">
-            <div className="flex justify-between">
+            <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -431,14 +431,14 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                   <div className="print:-mt-[2rem]">
                     <div className="flex flex-col">
                       <div className="flex-col">
-                        <div className=" print:flex	print:-mt-[5rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50  ">
+                        <div className=" print:flex	print:-mt-[4rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50  ">
                           <Barcode
                             value={invoiceData?.customerInfo?.appUserDisplayId}
                           />
                         </div>
                       </div>
                       <div className="flex-col text-center ml-8">
-                        <div className="font-black lg:text-xl  print:text-[0.875rem] lg:pt-8 print:pt-4 font-serif">
+                        <div className="font-black lg:text-xl  print:text-[0.875rem] lg:pt-8 print:pt-8 font-serif">
                           {headingName}
                         </div>
                       </div>
@@ -1534,11 +1534,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
               </tr>
             </tfoot>
           </table>
-          <div className=" border-t-2 border-gray-800  print:fixed print:bottom-0 mt-2 break-inside-avoid">
-            <div className="font-semibold lg:text-xs print:text-[.65rem] text-gray-900 font-serif">
-              {" "}
+          <div className="print:fixed print:bottom-0 ">
+            <div className="border border-gray-900"></div>
+            <div className="flex print:max-h-16 print:w-auto">
+              <img src={footerContentPref} />
             </div>
-            <img src={footerContentPref} />
           </div>
         </div>
       </div>

@@ -597,7 +597,7 @@ const ItemsList = ({
       {
       tableItemData?.[0]?.packageCategory ===
         Sku_Category?.MULTI_VISIT_PACKAGE ? <div>
-        <h2 className="underline text-primary-500 cursor-pointer" onClick={() =>routeFun()}>
+        <h2 className="underline text-primary-500 w-44 cursor-pointer" onClick={() =>routeFun()}>
           Deposit Service Print
         </h2>
       </div> : null
