@@ -270,8 +270,8 @@ const PrintAllPackagesRetail = () => {
                                 OP No:
                               </div>
                               <div className="lg:text-xs print:text-[.7rem] font-serif">
-                                {ordersData?.customerInfo?.opNumer
-                                  ? ordersData?.customerInfo?.opNumer
+                                {ordersData?.visitDisplayId
+                                  ? ordersData?.visitDisplayId
                                   : "--"}
                               </div>
                             </div>

@@ -617,7 +617,7 @@ const EstimatePdf = ({
                           </tbody>
                         </table>
                       </div>
-                      {estimateData?.payments ? (
+                      {estimateData?.payments?.length ? (
                         <div className="flex justify-between  mt-8">
                           <div className="">
                             <div className="flex">
@@ -646,7 +646,7 @@ const EstimatePdf = ({
                                       : item?.paymentAmount / 100 + ".00" ||
                                         "0.00"}
                                   </div>
-                                  <div className=" font-serif lg:pl-16 print:pl-[2rem] break-words  lg:w-56 print:w-[8rem] lg:text-xs print:text-[.65rem]">
+                                  <div className=" font-serif lg:pl-16 print:pl-[2rem] break-words  lg:w-56 print:w-[9rem] lg:text-xs print:text-[.65rem]">
                                     {item?.paymentMethod
                                       ? item?.paymentMethod
                                       : "--"}

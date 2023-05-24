@@ -244,8 +244,8 @@ const PrintAllPackageCorporate = () => {
                               OP No.
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {ordersData?.customerInfo?.opNumer
-                                ? ordersData?.customerInfo?.opNumer
+                              {ordersData?.visitDisplayId
+                                ? ordersData?.visitDisplayId
                                 : "--"}
                             </div>
                           </div>
