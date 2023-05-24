@@ -335,8 +335,8 @@ const CreditNotePdf = ({
     <>
       <div id="data" className={styles.media}>
         <div className="p-4 bg-white">
-          <div className=" print:fixed print:top-0">
-            <div className=" flex justify-between">
+        <div className="print:fixed print:top-0">
+            <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -899,11 +899,11 @@ const CreditNotePdf = ({
               </tr>
             </tfoot>
           </table>
-          <div className=" border-t-2  print:fixed print:bottom-0 border-gray-800 mt-6 break-inside-avoid">
-            <div className="font-semibold lg:text-xs print:text-[.65rem] text-gray-900 font-serif">
+          <div className="print:fixed print:bottom-0 ">
+            <div className="border border-gray-900"></div>
+            <div className="flex print:max-h-16 print:w-auto">
+              <img src={footerContentPref} />
             </div>
-            <img src={footerContentPref} />
-            {" "}
           </div>
         </div>
       </div>

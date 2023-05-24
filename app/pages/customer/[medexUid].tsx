@@ -264,6 +264,7 @@ export default function MedexUid() {
   useEffect(() => {
     if (router?.query?.print === 'yes' && medexUID) {
       window.open(`/print/depositPrintPdf?patientDepsoitHistoryId=${patientDepsoitHistoryId}`);
+      localStorage.setItem("patientDepsoitHistoryId", `${patientDepsoitHistoryId}`)
       const id = medexUID ? medexUID :medexUser?.medexUID;
       console.log("checking.....",id)
       localStorage.setItem("MedexUId" , medexUID ? medexUID :medexUser?.medexUID)

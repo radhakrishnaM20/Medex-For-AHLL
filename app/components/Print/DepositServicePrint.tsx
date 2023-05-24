@@ -43,7 +43,7 @@ const DepositServicePrint = ({
   const getDeposit = async () => {
     await depositservice.getDepositsByDepositId(depositId).then((res) => {
       console.log(res?.data?.depositData, `Deposit data api call`);
-      setCustomerInfo(res?.data?.depositData)
+      setCustomerInfo(res?.data?.depositData);
       setTableItemData(() => res?.data?.depositData?.skus);
       setInclusionsPresent(res?.data?.depositData?.skus?.[0]?.inclusions);
     });
@@ -67,9 +67,7 @@ const DepositServicePrint = ({
   };
 
   const PrintFun = () => {
-    if (router.query.authToken) {
       window.print();
-    }
   };
 
   useEffect(() => {
@@ -277,7 +275,7 @@ const DepositServicePrint = ({
       <div id="data" className={styles.media}>
         <div className="p-4 bg-white ">
           <div className="print:fixed print:top-0">
-            <div className="flex justify-between">
+            <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -297,11 +295,7 @@ const DepositServicePrint = ({
                     <div className="flex flex-col">
                       <div className="flex-col">
                         <div className=" print:flex	print:-mt-[5rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50  ">
-                          <Barcode
-                            value={
-                                customerInfo?.appUserDisplayId
-                            }
-                          />
+                          <Barcode value={customerInfo?.appUserDisplayId} />
                         </div>
                       </div>
                       <div className="flex-col text-center ml-8">
@@ -482,7 +476,9 @@ const DepositServicePrint = ({
                               "customerInfo?.createdAt"
                             )}
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {moment.unix(customerInfo?.createdAt).format(" MMM Do, YYYY, h:mm A")}
+                              {moment
+                                .unix(customerInfo?.createdAt)
+                                .format(" MMM Do, YYYY, h:mm A")}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
                               {" "}
@@ -634,7 +630,7 @@ const DepositServicePrint = ({
 
                       <div className="flex justify-between mt-2">
                         <div className="w-full pt-8">
-                          <span className="">Available Service(s) : </span>
+                          <span className="lg:pl-2 w-16 justify-end lg:text-md font-semibold print:text-xs font-serif">Available Service(s) : </span>
                           <table className="w-full table-auto">
                             <thead className="border-t-2 border-b-2 border-gray-800">
                               <tr>
@@ -732,10 +728,9 @@ const DepositServicePrint = ({
                           </table>
                         </div>
                       </div>
-                    {customerInfo?.convertedInfo ? <div>
-                          <h1 className="pt-8">
-                              Order Summary
-                          </h1>
+                      {customerInfo?.convertedInfo ? (
+                        <div>
+                          <h1 className="pt-8 lg:pl-2 justify-end lg:text-md font-semibold print:text-xs font-serif">Order Summary :</h1>
                           <table className="w-full table-auto">
                             <thead className="border-t-2 border-b-2 border-gray-800">
                               <tr>
@@ -801,29 +796,45 @@ const DepositServicePrint = ({
                                         </td>
                                         {
                                           <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-center">
-                                            {contest?.convertedOrder?.[0]?.itemName ? contest?.convertedOrder?.[0]?.itemName : '--'}
+                                            {contest?.convertedOrder?.[0]
+                                              ?.itemName
+                                              ? contest?.convertedOrder?.[0]
+                                                  ?.itemName
+                                              : "--"}
                                           </td>
                                         }
                                         <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
-                                          {contest?.convertedOrder?.[0]?.itemDescription ? contest?.convertedOrder?.[0]?.itemDescription : '--'}
+                                          {contest?.convertedOrder?.[0]
+                                            ?.itemDescription
+                                            ? contest?.convertedOrder?.[0]
+                                                ?.itemDescription
+                                            : "--"}
                                         </td>
 
                                         <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
-                                          {contest?.convertedOrder?.[0]?.itemCode ? contest?.convertedOrder?.[0]?.itemCode : '--'}
+                                          {contest?.convertedOrder?.[0]
+                                            ?.itemCode
+                                            ? contest?.convertedOrder?.[0]
+                                                ?.itemCode
+                                            : "--"}
                                         </td>
                                         <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
                                           {contest?.description
                                             ? contest?.description
-                                            : '--'}
+                                            : "--"}
                                         </td>
                                         <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
                                           {contest?.convertedAt
-                                            ? moment.unix(contest?.convertedAt).format(" MMM Do, YYYY, h:mm A")
-                                            : '--'}
+                                            ? moment
+                                                .unix(contest?.convertedAt)
+                                                .format(" MMM Do, YYYY, h:mm A")
+                                            : "--"}
                                         </td>
 
                                         <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-left">
-                                          {contest?.convertedBy ? contest?.convertedBy : '--'}
+                                          {contest?.convertedBy
+                                            ? contest?.convertedBy
+                                            : "--"}
                                         </td>
                                       </tr>
                                     );
@@ -838,8 +849,38 @@ const DepositServicePrint = ({
                               )}
                             </tbody>
                           </table>
-                      </div> : null}
-                      
+                        </div>
+                      ) : null}
+                      <div className="pt-8">
+                          <table >
+                              <thead className="border-t-2 border-b-2 border-gray-800">
+                                  <tr>
+                                      <td  className=" pl-4 font-semibold lg:text-sm print:text-[.65rem] font-serif">
+                                          Total Amount
+                                      </td>
+                                      <td  className=" pl-4 font-semibold lg:text-sm print:text-[.65rem] font-serif">
+                                      Available Deposited Amount
+                                      </td>
+                                      <td  className=" pl-4 font-semibold lg:text-sm print:text-[.65rem] font-serif">
+                                      Total Amount Due
+                                      </td>
+                                  </tr>
+                              </thead>
+                              <tbody>
+                                  <tr>
+                                      <td className=" lg:text-sm print:text-[.65rem] font-serif text-right">
+                                          {customerInfo?.totalAmount}
+                                      </td>
+                                      <td className=" lg:text-sm print:text-[.65rem] font-serif text-right">
+                                          {customerInfo?.availableAmount}
+                                      </td>
+                                      <td className=" lg:text-sm print:text-[.65rem] font-serif text-right">
+                                          {customerInfo?.totalAmount - customerInfo?.paidAmount}
+                                      </td>
+                                  </tr>
+                              </tbody>
+                          </table>
+                      </div>
                     </div>
                   </div>
                 </td>
@@ -853,11 +894,11 @@ const DepositServicePrint = ({
               </tr>
             </tfoot>
           </table>
-          <div className=" border-t-2 border-gray-800  print:fixed print:bottom-0 mt-2 break-inside-avoid">
-            <div className="font-semibold lg:text-xs print:text-[.65rem] text-gray-900 font-serif">
-              {" "}
+          <div className="print:fixed print:bottom-0 ">
+            <div className="border border-gray-900"></div>
+            <div className="flex print:max-h-16 print:w-auto">
+              <img src={footerContentPref} />
             </div>
-            <img src={footerContentPref} />
           </div>
         </div>
       </div>
