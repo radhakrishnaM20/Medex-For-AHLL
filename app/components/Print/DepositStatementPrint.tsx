@@ -250,8 +250,8 @@ const DepositStatementPrint = ({
     <>
       <div id="data" className={styles.media}>
         <div className="p-4  bg-white">
-          <div className="print:fixed print:top-0">
-            <div className="flex  justify-between  print:-pt-[0.375rem]">
+        <div className="print:fixed print:top-0">
+            <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -502,8 +502,9 @@ const DepositStatementPrint = ({
               </tr>
             </tfoot>
           </table>
-          <div>
-            <div className=" border-t-2 border-gray-800 print:fixed print:bottom-0  mt-4 break-inside-avoid">
+          <div className="print:fixed print:bottom-0 ">
+            <div className="border border-gray-900"></div>
+            <div className="flex print:max-h-16 print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>

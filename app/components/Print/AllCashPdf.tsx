@@ -243,8 +243,8 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
     <>
       <div id="data" className={styles.media}>
         <div className="p-4 bg-white">
-          <div className="print:top-0 print:fixed">
-            <div className="flex justify-between ">
+        <div className="print:fixed print:top-0">
+            <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -664,11 +664,12 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
               </tr>
             </tfoot>
           </table>
-          <div>
-              <div className=" border-t-2 border-gray-800 print:fixed print:bottom-0  mt-4 break-inside-avoid">
-                <img src={footerContentPref} />
-              </div>
+          <div className="print:fixed print:bottom-0 ">
+            <div className="border border-gray-900"></div>
+            <div className="flex print:max-h-16 print:w-auto">
+              <img src={footerContentPref} />
             </div>
+          </div>
         </div>
       </div>
     </>
