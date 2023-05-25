@@ -649,13 +649,14 @@ setRelation(e.target.value)
                                     <applet></applet>
                                     <h2 className="mt-3 font-semibold text-gray-900">
                                     {utilService.getDisplayName(
-                                              person?.title,
-                                              person?.fullName,
-                                              person?.firstName,
-                                              person?.middleName,
-                                              person?.lastName,
-                                              person?.babyOf
-                                            )}
+                                    activeOption?.title,
+                                    activeOption?.fullName,
+                                    activeOption?.firstName,
+                                    activeOption?.middleName,
+                                    activeOption?.lastName,
+                                    activeOption?.babyOf
+                                  )}
+
                                     </h2>
                                     <p className="text-sm leading-6 text-gray-500">
                                       {activeOption.role}
