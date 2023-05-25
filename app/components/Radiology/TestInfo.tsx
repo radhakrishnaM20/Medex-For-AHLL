@@ -18,6 +18,7 @@ import scmService from "../../services/scm.service";
 import DailogBox from "../Billing/DailogBox";
 import radiologyService from "../../services/radiology.service";
 import { toast } from "react-toastify";
+import { PREFERENCE_TYPES } from "../../constants";
 
 // import AddDocumentModal from "./addDocumentModal";
 
@@ -66,6 +67,25 @@ function TestInfo({
 
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+
+  };
+  console.log(oneHubUserPreferences, `oneHubUserPreferences111111`)
 
   console.log(
     "showDocumentDivshowDocument",
@@ -396,19 +416,26 @@ function TestInfo({
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {radiologyData?.testName}
                       <div className="mt-1">
-                        <a
-                          className="text-blue-500 underline cursor-pointer"
-                          onClick={() => showDocHandler()}
-                        >
-                          Add Document
-                        </a>{" "}
+                        {oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologyAddDocumentEnable || oneHubUserPreferences?.preferenceInfo.cardiologyActions.config.isCardiologyAddDocumentEnable ?
+                          <a
+                            className="text-blue-500 underline cursor-pointer"
+                            onClick={() => showDocHandler()}
+                          >
+                            Add Document
+                          </a>
+
+                          : null}
+                        {" "}
                         |{" "}
+                        {oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologyAddImageEnable || oneHubUserPreferences?.preferenceInfo.cardiologyActions.config.isCardiologyAddImageEnable? 
                         <a
                           className="text-blue-500 underline cursor-pointer"
                           onClick={() => setShowImageUpload(true)}
                         >
                           Add Image
                         </a>
+
+                        :null}
                       </div>
                     </td>
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -454,6 +481,7 @@ function TestInfo({
                       </h5>
                     </div>
                     <div className="flex relative pr-4">
+                      {oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologySelectTemplatesEnable ?
                       <select
                         disabled={radiologyData?.status === "cancelled"}
                         name=""
@@ -490,6 +518,8 @@ function TestInfo({
                           </option>
                         ))}
                       </select>
+
+                      :null}
                     </div>
                     {availableQuantity || radiologyData?.consumableFilms ? (
                       <div className="relative">
@@ -529,6 +559,7 @@ function TestInfo({
                     ) : null}
 
                     {buttonHide && quantityButtonHide ? (
+                      oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologySaveFilmsDataEnable ?
                       <div className="relative">
                         <button
                           disabled={
@@ -542,6 +573,7 @@ function TestInfo({
                           Save Data
                         </button>
                       </div>
+                      :null
                     ) : null}
                   </div>
                 </div>
@@ -569,6 +601,7 @@ function TestInfo({
               </div>
 
               <div>
+                {oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologySelectTemplatesEnable|| oneHubUserPreferences?.preferenceInfo.cardiologyActions.config.isCardiologySelectTemplatesEnable ?
                 <select
                   disabled={radiologyData?.status === "cancelled"}
                   name=""
@@ -587,6 +620,7 @@ function TestInfo({
                     </option>
                   ))}
                 </select>
+                :null}
               </div>
             </div>
           </div>

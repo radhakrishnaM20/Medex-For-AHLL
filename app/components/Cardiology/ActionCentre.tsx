@@ -24,7 +24,7 @@ function classNames(...classes: (string | boolean)[]) {
 function ActionCentre({
   radiologyData,
   apiBody,
-  setApiBody, 
+  setApiBody,
   changeStatus,
   isComplete,
   setIsComplete,
@@ -44,7 +44,26 @@ function ActionCentre({
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
-  
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+
+  };
+
+
 
   const getConsultationRateCards = async (searchText: any) => {
     console.log("searchTextsearchText", searchText);
@@ -53,15 +72,15 @@ function ActionCentre({
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
       console.log(scopesFromPreference, "app scopes from preference");
-    
+
       scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((id: any) => {
         passingRateCards = id?.doctorRateCardId
           ? passingRateCards?.length
             ? passingRateCards + "," + id?.doctorRateCardId
             : id?.doctorRateCardId
           : passingRateCards?.length
-          ? passingRateCards + "," + id?.rateCardId
-          : id?.rateCardId;
+            ? passingRateCards + "," + id?.rateCardId
+            : id?.rateCardId;
       });
     }
 
@@ -76,9 +95,9 @@ function ActionCentre({
   };
   const doctorHandler = (items: any) => {
     let conductedBySchema = {
-      conductedByName : items?.doctorName,
-      conductedById : items?.doctorId,
-      conductedAt : moment().unix(),
+      conductedByName: items?.doctorName,
+      conductedById: items?.doctorId,
+      conductedAt: moment().unix(),
     };
     setApiBody((apiBody) => ({
       ...apiBody,
@@ -91,7 +110,7 @@ function ActionCentre({
     apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     apiBody.reportDocuments = uploadedDocuments;
     apiBody.reportImages = uploadedImage;
-    apiBody.revertLog = radiologyData?.revertLog 
+    apiBody.revertLog = radiologyData?.revertLog
 
     console.log(apiBody, `apiBodypost11`);
 
@@ -112,7 +131,7 @@ function ActionCentre({
     console.log(postData, `postDatapostData`);
   };
 
-  const printAll = () => { 
+  const printAll = () => {
     // printArray();
 
     let header = `<!DOCTYPE html>
@@ -164,7 +183,7 @@ function ActionCentre({
     </div>
     
     <div class="center ; p1">
-  ${radiologyData?.status !== "Completed" ? `<h2>Provisional Report</h2>` : "Report" }
+  ${radiologyData?.status !== "Completed" ? `<h2>Provisional Report</h2>` : "Report"}
    
 
     <hr>
@@ -266,22 +285,22 @@ function ActionCentre({
     `
 
     console.log("apireportsdata", apiBody, radiologyData)
-    let data :any = {
-      patientName : radiologyData?.customerInfo?.fullName,
-      age : dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch)),
-      uhid : radiologyData?.customerInfo?.appUserDisplayId,
-      visitId : radiologyData?.orderInfo?.orderDisplayId,
-      reportedOn : "",
-      printedOn : moment(new Date()).unix(),
-      consultDoctor : radiologyData?.conductedInfo?.conductedByName ? radiologyData?.conductedInfo?.conductedByName : "--",
-      refDoctor : "",
+    let data: any = {
+      patientName: radiologyData?.customerInfo?.fullName,
+      age: dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch)),
+      uhid: radiologyData?.customerInfo?.appUserDisplayId,
+      visitId: radiologyData?.orderInfo?.orderDisplayId,
+      reportedOn: "",
+      printedOn: moment(new Date()).unix(),
+      consultDoctor: radiologyData?.conductedInfo?.conductedByName ? radiologyData?.conductedInfo?.conductedByName : "--",
+      refDoctor: "",
       testName: radiologyData?.testName,
     }
     radiologyData?.changelog?.filter((res) => {
-         data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(new Date(res?.updatedAt * 1000)).utc(true).format("hh:mm:ss A")} `
-      })
+      data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(new Date(res?.updatedAt * 1000)).utc(true).format("hh:mm:ss A")} `
+    })
     data.printedOn = `${dateNew(data?.printedOn)} ${moment(new Date(data?.printedOn * 1000)).utc(true).format("hh:mm:ss A")}`
-  
+
     console.log(data, "fefeeeeee")
 
     var reportHeader = Handlebars.compile(header)
@@ -292,7 +311,7 @@ function ActionCentre({
 
     let finalTemplate = finalHeader + body + finalFooter
 
-    console.log( finalTemplate, finalFooter,  "report template11111")
+    console.log(finalTemplate, finalFooter, "report template11111")
 
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
@@ -310,7 +329,7 @@ function ActionCentre({
     printAll()
   }
 
- 
+
 
   const routeToReports = (diagnosisId: any) => {
     router.query.diagnosisId = diagnosisId;
@@ -322,28 +341,28 @@ function ActionCentre({
   };
 
   const reportStatusHandler = (event) => {
-    if (event.target.value === MedexDiagnosisStatus.COMPLETE  && event.target.checked === true) {
+    if (event.target.value === MedexDiagnosisStatus.COMPLETE && event.target.checked === true) {
       setIsComplete(!isComplete);
       setIsValidated(!isValidated);
       changeStatus(MedexDiagnosisStatus.COMPLETE);
       // apiBody.status = "Completed"
       // setApiBody(apiBody)}
     }
-    else 
-    if (event.target.value === MedexDiagnosisStatus.COMPLETE && apiBody?.status === MedexDiagnosisStatus.COMPLETE && event.target.checked === false) {
-    changeStatus(MedexDiagnosisStatus.VALIDATED);
+    else
+      if (event.target.value === MedexDiagnosisStatus.COMPLETE && apiBody?.status === MedexDiagnosisStatus.COMPLETE && event.target.checked === false) {
+        changeStatus(MedexDiagnosisStatus.VALIDATED);
 
-      // apiBody.status = "Completed"
-      // setApiBody(apiBody)
-    }
-    
-    
-    else if (event.target.value === MedexDiagnosisStatus.VALIDATED) {
-      changeStatus(MedexDiagnosisStatus.VALIDATED);
-      setIsValidated(!isValidated);
-      // apiBody.status = "Validated"
-      // setApiBody(apiBody)
-    }
+        // apiBody.status = "Completed"
+        // setApiBody(apiBody)
+      }
+
+
+      else if (event.target.value === MedexDiagnosisStatus.VALIDATED) {
+        changeStatus(MedexDiagnosisStatus.VALIDATED);
+        setIsValidated(!isValidated);
+        // apiBody.status = "Validated"
+        // setApiBody(apiBody)
+      }
 
     // showStatus()
   };
@@ -351,132 +370,134 @@ function ActionCentre({
   return (
     <div>
       <div>
-        
-          <div className="flex px-4 mb-4">
-            <p className="mt-2 ">Set Conducting Doctor As </p>
-            <div>
-              <div className=" col-span-3 w-full ml-4  items-center flex justify-between sm:grid-cols-3">
-                {console.log("Apidddd", apiBody)}
-               
-                <Combobox
-                disabled={radiologyData?.status === "cancelled" || radiologyData?.status === "Completed"}
-                  className=" w-80 "
-                  as="div"
-                  defaultValue={apiBody?.conductedInfo?.conductedByName}
-                  value={apiBody?.conductedInfo?.conductedByName}
-                  onChange={(item) => doctorHandler(item)}
-                  
-                >
-                  <div className="w-100 relative sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
-                    <Combobox.Input
-                      placeholder="Search by doctor or speciality..."
-                      className="border w-full rounded-md mt-1  border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                      onChange={(e) => {
-                        getConsultationRateCards(e.target.value);
-                      }}
-                      autoComplete="off"
-                    />
 
-                    <ul>
-                      {getDocsFromSearch?.length > 0
-                        ? getDocsFromSearch && (
-                            <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                              {getDocsFromSearch?.map((items: any, idx) =>
-                                items?.doctorTariffs?.map((item: any) => (
-                                  <Combobox.Option
-                                    key={idx}
-                                    value={item}
-                                    className={({ active }) =>
-                                      classNames(
-                                        "relative  cursor-default select-none py-2 pl-3 pr-9",
-                                        active
-                                          ? "bg-indigo-600 text-white"
-                                          : "text-gray-900"
-                                      )
-                                    }
-                                  >
-                                    {({ active, selected }) => (
-                                      <>
-                                        <li>
-                                          <div className="flex  overflow-y-auto ">
-                                            <span
-                                              className={classNames(
-                                                "truncate",
-                                                selected && "font-semibold"
-                                              )}
-                                            >
-                                              <div className="text-sm">
-                                                {item?.doctorName} -{" "}
-                                                {item?.speciality
-                                                  ? item?.speciality
-                                                  : item?.specialityInfo
-                                                      ?.specialityName}
-                                              </div>
-                                            </span>
+        <div className="flex px-4 mb-4">
+          <p className="mt-2 ">Set Conducting Doctor As </p>
+          <div>
+            <div className=" col-span-3 w-full ml-4  items-center flex justify-between sm:grid-cols-3">
+              {console.log("Apidddd", apiBody)}
+
+              <Combobox
+                disabled={radiologyData?.status === "cancelled" || radiologyData?.status === "Completed"}
+                className=" w-80 "
+                as="div"
+                defaultValue={apiBody?.conductedInfo?.conductedByName}
+                value={apiBody?.conductedInfo?.conductedByName}
+                onChange={(item) => doctorHandler(item)}
+
+              >
+                <div className="w-100 relative sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
+                  <Combobox.Input
+                    placeholder="Search by doctor or speciality..."
+                    className="border w-full rounded-md mt-1  border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                    onChange={(e) => {
+                      getConsultationRateCards(e.target.value);
+                    }}
+                    autoComplete="off"
+                  />
+
+                  <ul>
+                    {getDocsFromSearch?.length > 0
+                      ? getDocsFromSearch && (
+                        <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                          {getDocsFromSearch?.map((items: any, idx) =>
+                            items?.doctorTariffs?.map((item: any) => (
+                              <Combobox.Option
+                                key={idx}
+                                value={item}
+                                className={({ active }) =>
+                                  classNames(
+                                    "relative  cursor-default select-none py-2 pl-3 pr-9",
+                                    active
+                                      ? "bg-indigo-600 text-white"
+                                      : "text-gray-900"
+                                  )
+                                }
+                              >
+                                {({ active, selected }) => (
+                                  <>
+                                    <li>
+                                      <div className="flex  overflow-y-auto ">
+                                        <span
+                                          className={classNames(
+                                            "truncate",
+                                            selected && "font-semibold"
+                                          )}
+                                        >
+                                          <div className="text-sm">
+                                            {item?.doctorName} -{" "}
+                                            {item?.speciality
+                                              ? item?.speciality
+                                              : item?.specialityInfo
+                                                ?.specialityName}
                                           </div>
-                                        </li>
-                                        {selected && (
-                                          <span
-                                            className={classNames(
-                                              "absolute inset-y-0 right-0 flex items-center pr-4",
-                                              active
-                                                ? "text-white"
-                                                : "text-indigo-600"
-                                            )}
-                                          >
-                                            <CheckIcon
-                                              className="h-5 w-5"
-                                              aria-hidden="true"
-                                            />
-                                            {item?.doctorName}
-                                          </span>
+                                        </span>
+                                      </div>
+                                    </li>
+                                    {selected && (
+                                      <span
+                                        className={classNames(
+                                          "absolute inset-y-0 right-0 flex items-center pr-4",
+                                          active
+                                            ? "text-white"
+                                            : "text-indigo-600"
                                         )}
-                                      </>
+                                      >
+                                        <CheckIcon
+                                          className="h-5 w-5"
+                                          aria-hidden="true"
+                                        />
+                                        {item?.doctorName}
+                                      </span>
                                     )}
-                                  </Combobox.Option>
-                                ))
-                              )}
-                            </Combobox.Options>
-                          )
-                        : null}
-                    </ul>
-                  </div>
-                </Combobox>
-              </div>
+                                  </>
+                                )}
+                              </Combobox.Option>
+                            ))
+                          )}
+                        </Combobox.Options>
+                      )
+                      : null}
+                  </ul>
+                </div>
+              </Combobox>
             </div>
           </div>
+        </div>
 
-         
+
 
         <div className="flex justify-between mt-2">
 
           <div className="flex mb-4 ">
             {/* {radiologyData?.status == "Completed" ? null : */}
 
-<div className="px-4">
-<button
-  onClick={postDiagnosisData}
-  disabled={radiologyData?.status === "cancelled"}
-  className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
->
-  Save
-</button>
-{radiologyData?.templateInfo?.templateId ? 
-
-<button className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold 
+            <div className="px-4">
+              {oneHubUserPreferences?.preferenceInfo.cardiologyActions.config.isCardiologySaveEnable ?
+              <button
+                onClick={postDiagnosisData}
+                disabled={radiologyData?.status === "cancelled"}
+                className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+              >
+                Save
+              </button>
+              : null }
+              {radiologyData?.templateInfo?.templateId ?
+                oneHubUserPreferences?.preferenceInfo.cardiologyActions.config.isCardiologySaveAndPrintEnable ?
+                  <button className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold 
 hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-onClick={saveAndPrintHandler}
-disabled={radiologyData?.status === "cancelled"}
->
-Save & Print
-</button> 
+                    onClick={saveAndPrintHandler}
+                    disabled={radiologyData?.status === "cancelled"}
+                  >
+                    Save & Print
+                  </button>
+                  : null
+                : null
+              }
 
-: null
-}
-
-</div>
+            </div>
             {/* } */}
-           
+
             {/* <p className="mt-2">|</p> */}
 
             <div
@@ -498,35 +519,35 @@ Save & Print
             </div>
           </div>
           {radiologyData?.status == "Completed" ? null :
-           <div>
-           <div>
-             <input
-             disabled={radiologyData?.status === "cancelled"}
-               type="checkbox"
-               className="mr-1"
-               value={MedexDiagnosisStatus.COMPLETE}
-               defaultChecked={isComplete}
-               checked={isComplete}
-               onClick={(e: any) => reportStatusHandler(e)}
-             />
-             <label> Complete</label>
-           </div>
-           <div>
-             <input
-             disabled={radiologyData?.status === "cancelled"}
-               type="checkbox"
-               className="mr-1"
-               value={MedexDiagnosisStatus.Validate}
-               disabled={isComplete}
-               defaultChecked={isValidated}
-               checked={isValidated}
-               onClick={(e: any) => reportStatusHandler(e)}
-             />
-             <label> Validate</label>
-           </div>
-         </div>
+            <div>
+              <div>
+                <input
+                  disabled={radiologyData?.status === "cancelled"}
+                  type="checkbox"
+                  className="mr-1"
+                  value={MedexDiagnosisStatus.COMPLETE}
+                  defaultChecked={isComplete}
+                  checked={isComplete}
+                  onClick={(e: any) => reportStatusHandler(e)}
+                />
+                <label> Complete</label>
+              </div>
+              <div>
+                <input
+                  disabled={radiologyData?.status === "cancelled"}
+                  type="checkbox"
+                  className="mr-1"
+                  value={MedexDiagnosisStatus.Validate}
+                  disabled={isComplete}
+                  defaultChecked={isValidated}
+                  checked={isValidated}
+                  onClick={(e: any) => reportStatusHandler(e)}
+                />
+                <label> Validate</label>
+              </div>
+            </div>
           }
-         
+
           <div className="mr-6 mb-4">
             {/* <select
               name=""
