@@ -1,5 +1,7 @@
 import { Dialog, Transition } from "@headlessui/react";
 import { Fragment, useEffect, useState } from "react";
+import { PREFERENCE_TYPES } from "../../constants";
+import { useAppSelector } from "../../redux/hooks";
 
 const RemarksModel = ({
   open,
@@ -14,6 +16,25 @@ const RemarksModel = ({
     setRejectReason(e.target.value);
     setReason(e.target.value);
   };
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+
+  };
+
  
   return (
     <Transition.Root show={open} as={Fragment}>
@@ -52,6 +73,7 @@ const RemarksModel = ({
                   ></textarea>
                 </div>
                 <div className="flex justify-end">
+                  {oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologyAmendmentEnable || oneHubUserPreferences?.preferenceInfo.cardiologyActions.config.isCardiologyAmendmentEnable  ? 
                 <div className="mt-5 sm:mt-6 px-2">
                   {reason? <button
                     onClick={() => amendment()}
@@ -71,7 +93,8 @@ const RemarksModel = ({
                   }
                  
                 </div>
-                
+                :null}
+                {oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologyAddendumEnable || oneHubUserPreferences?.preferenceInfo.cardiologyActions.config.isCardiologyAddendumEnable? 
                 <div className="mt-5 sm:mt-6 px-2">
                   {reason?
                   <button
@@ -91,6 +114,7 @@ const RemarksModel = ({
               </button> }
                   
                 </div>
+                :null}
                 </div>
             
               </Dialog.Panel>

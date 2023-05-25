@@ -61,7 +61,7 @@ export const SearchCommandPalette = ({
 
   };
   const router = useRouter();
-
+console.log(oneHubUserPreferences,`onHunf1111`)
 
   const searchingHandler = async (event) => {
     setQuery(event.target.value);
@@ -557,6 +557,7 @@ export const SearchCommandPalette = ({
                                 style={{ minHeight: "55px" }}
                               ></div>
                             </div> */}
+                            {oneHubUserPreferences?.preferenceInfo.customerDashboard.config.isRegisterNewPatientEnable ?
                                         <button
                                           type="button"
                                           onClick={addnewpatient}
@@ -578,6 +579,7 @@ export const SearchCommandPalette = ({
                                           </svg>
                                           Register New Customer
                                         </button>
+                                        :null}
                                       </div>
                                     )}
                                   </>
@@ -617,6 +619,8 @@ export const SearchCommandPalette = ({
                                             </select>
                                           ) : null}
                                           {familyTag ? (
+                            oneHubUserPreferences?.preferenceInfo.customerDashboard.config.isRegisterNewPatientEnable ?
+
                                             <button
                                               type="button"
                                               onClick={(e) => {
@@ -649,7 +653,10 @@ export const SearchCommandPalette = ({
                                               </svg>
                                               Register New Customer
                                             </button>
+                                            :null
                                           ) : (
+                            oneHubUserPreferences?.preferenceInfo.customerDashboard.config.isRegisterNewPatientEnable ?
+                              
                                             <button
                                               type="button"
                                               onClick={addnewpatient}
@@ -671,6 +678,7 @@ export const SearchCommandPalette = ({
                                               </svg>
                                               Register New Customer
                                             </button>
+                                            :null
                                           )}
                                         </div>
                                       </div>
@@ -844,6 +852,7 @@ export const SearchCommandPalette = ({
                                       </button>
                                     ) : null}
                                     {familyTag ? (
+                                      oneHubUserPreferences?.preferenceInfo.customerDashboard.config.isTagFamilyMemberEnable ?
                                       <button
                                         type="button"
                                         className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
@@ -852,6 +861,7 @@ export const SearchCommandPalette = ({
                                       >
                                         Tag Family
                                       </button>
+                                      :null
                                     ) : null}
                                   </div>
                                 </div>
@@ -920,6 +930,8 @@ export const SearchCommandPalette = ({
                     </div>
                   </div>
                   <div className="mt-5 sm:mt-6">
+                  {oneHubUserPreferences?.preferenceInfo.customerDashboard.config.isRegisterNewPatientEnable ?
+                    
                     <button
                       type="button"
                       className="inline-flex justify-center w-80 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
@@ -934,6 +946,8 @@ export const SearchCommandPalette = ({
                     >
                       Register New Customer
                     </button>
+
+                    :null}
                   </div>
                 </Dialog.Panel>
               </Transition.Child>

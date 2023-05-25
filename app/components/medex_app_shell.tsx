@@ -168,14 +168,14 @@ const navigation = [
     href: "/Radiology/signOffReports",
     icon: UserGroupIcon,
     current: false,
-    value: "sign_off_reports",
+    value: "radiologyToSignOffReports",
   },
   {
     name: "Radiology Signed-Off Reports",
     href: "/Radiology/completedReports",
     icon: CashIcon,
     current: false,
-    value: "completed_reports",
+    value: "radiologySignedOff",
   },
   // {
   //   name: "Manage Radiology Reports",
@@ -189,21 +189,21 @@ const navigation = [
     href: "/cardiology/cardiologyDashboard",
     icon: ReceiptRefundIcon,
     current: false,
-    value: "cardiology_dashboard",
+    value: "cardiologyDashBoard",
   },
   {
     name: "Cardiology To-Sign-Off Reports",
     href: "/cardiology/signOffReports",
     icon: UserGroupIcon,
     current: false,
-    value: "cardiology_sign_off_reports",
+    value: "cardiologyToSignOffReports",
   },
   {
     name: "Cardiology Signed-Off Reports",
     href: "/cardiology/completedReports",
     icon: CashIcon,
     current: false,
-    value: "cardiology_completed_reports",
+    value: "cardiologySignedOff",
   },
   // {
   //   name: "Manage Cardiology Reports",
@@ -245,7 +245,7 @@ const navigation = [
     href: "/specialityTemplates/templatesDashboard",
     icon: ClipboardListIcon,
     current: false,
-    value: "speciality_template",
+    value: "templates",
   },
   {
     name: "Scm Dashboard",
@@ -337,7 +337,7 @@ function MedeXAppShell({
           }
         });
       });
-      console.log("oneHubUserPreferences111",navPreferences)
+      console.log("oneHubUserPreferences1112",navPreferences,scopesToDisplay)
 
       setSideNavBarFromScopes(scopesToDisplay);
     }
