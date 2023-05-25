@@ -983,7 +983,7 @@ export default function MedexUid() {
                         )}
                         {medexUser?.deactivatedInfo?.deactivatedAt ? null : (
                           <>
-                            {patientActionButtonTypes?.add_member === butons?.key && butons ? (
+                            {patientActionButtonTypes?.add_member === butons?.key && butons.value ? (
                               <button
                                 type="button"
                                 onClick={() => SearchModalViewHandler()}
