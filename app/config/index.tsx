@@ -108,7 +108,7 @@ class CONFIG {
           getPreferences: "preferences",
           getPreferenceByPreferenceType: "preferences/preferenceType",
           addPreferences:'preferences/add',
-          getReportFields:'reports/templates/getReport',
+          
           // getReportTypeList:'reports/templates/reportTemplatesIds'
 
         },
@@ -241,7 +241,8 @@ class CONFIG {
           createOrderForValueTransfer: "orders/createOrderForValueTransfer",
           cashRestrictByPatientId: 'orders/cashRestrictByPatientId',
           updateOrderForPostBillReject: 'orders/updateOrderForPostBillReject',
-
+          getReportFields:'reportsDayBook/reportsDayBookCollection',
+          
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",

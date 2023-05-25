@@ -13,10 +13,9 @@ import React, { useEffect, useState } from "react";
 import usersService from "../../services/users.service";
 import { useAppSelector } from "../../redux/hooks";
 import Pagination from "../Billing/Pagination";
-import TableToCsvData from './TableToCsvData';
-
 import Fuse from "fuse.js";
 import { saveAs } from "file-saver";
+import ordersService from "../../services/orders.service";
 
 const { RangePicker } = DatePicker;
 
@@ -53,6 +52,7 @@ const Dashboards = (tableId: any) => {
   const [tableDataForMapping, setTableDataForMapping] = useState<any>()
   const [beforeTableData, setBeforeTableData] = useState<any>([])
   const [IsReportTypeActiv, setIsReportTypeActiv] = useState(false)
+  const [reportTypeForAPI, setReportTypeForAPI] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [tableData, setTableData] = useState<any>([])
   const [postPerPage, setPostPerPage] = useState(10);
@@ -193,35 +193,59 @@ const Dashboards = (tableId: any) => {
 
     // })
     console.log("ssssssssssss", selectedReportCategory)
-    let selectedReport = await masterApprovalService.getSelectedReportInputFields(selectedReportCategory?.reportTemplateId)
-    console.log("selectedReport11111111", selectedReport?.data?.reportTemplate)
+    let selectedReport = await masterApprovalService.getSelectedReportInputFields(selectedReportCategory);
+    console.log("selectedReport11111111", selectedReport)
     setReportTemplateColumns(selectedReport?.data?.reportTemplate?.reportTemplateColumns)
     apiCallingForShowTablefField();
   }
-
   const apiCallingForShowTablefField = async () => {
-    console.log("selectedReportType?.reportTemplateColumns", selectedReportType[0]?.reportTemplateColumns)
-    const requestBody = {
-      data: [
-        {
-          facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-          resourceIds: [loggedInUser?.resourceId],
-          fields: selectedReportType[0]?.reportTemplateColumns,
-          from: dateFilters?.from,
-          to: dateFilters?.to
-        }
-      ]
-    };
+    console.log("selectedReportType?.reportTemplateColumns", selectedReportType[0])
 
-    console.log("reqboday", requestBody)
+    let reportBody: any = {};
+    let reportTypeeeeee: any;
 
-    let selectedReportColumns: any = await usersService.getUsersForReport(loggedInUser?.decodedTokenInfo?.azp, requestBody);
+    if (selectedReportType[0]?.reportTemplateType === PREFERENCE_TYPES?.PATIENT_DETAILS) {
+      reportTypeeeeee = PREFERENCE_TYPES?.PATIENT_DETAILS;
+      reportBody = {
+        data: [
+          {
+            facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+            resourceIds: [loggedInUser?.resourceId],
+            fields: selectedReportType[0]?.reportTemplateColumns,
+            from: dateFilters?.from,
+            to: dateFilters?.to
+          }
+        ]
 
-    console.log(selectedReportColumns?.data?.users, "dddddddddd");
+      };
+      let selectedReportColumns: any = await usersService.getUsersForReport(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+      setTableDataForMapping(selectedReportColumns?.data?.users)
+      setBeforeTableData(selectedReportColumns?.data?.users)
+      console.log("userlist",selectedReportColumns?.data?.users)
+    }
 
-    setTableDataForMapping(selectedReportColumns?.data?.users)
-    setBeforeTableData(selectedReportColumns?.data?.users)
-    console.log("selectedReportColumns", selectedReportColumns)
+     if (selectedReportType[0].reportTemplateType=== PREFERENCE_TYPES?.PAYMENT_DETAILS) {
+
+      reportTypeeeeee = PREFERENCE_TYPES?.PAYMENT_DETAILS;
+      reportBody = {
+        data: [
+          {
+            facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+            resourceIds: [loggedInUser?.resourceId],
+            fields: selectedReportType[0]?.reportTemplateColumns,
+            from: dateFilters?.from,
+            to: dateFilters?.to
+          }
+        ]
+      }
+      console.log(reportBody,"askdhaldsjlaksdjklas")
+
+      let selectedReportColumns: any = await ordersService.getReportList( reportTypeeeeee, reportBody);
+      console.log("selectedReportColumns", selectedReportColumns)
+    }
+
+
+
 
   }
 
@@ -231,7 +255,7 @@ const Dashboards = (tableId: any) => {
 
   useEffect(() => {
     getPreferanceListForReport();
-  }, [reportTemplateColumns])
+  }, [reportTemplateColumns, reportTypeForAPI])
 
 
   const generateExcelReport = () => {
@@ -444,9 +468,9 @@ const Dashboards = (tableId: any) => {
                     {...field}
                     options={allListOfReportCategory}
                     onChange={getListOfAllTypesOfTemplates}
-                    getOptionLabel={(option: any) => option.reportTemplateType
+                    getOptionLabel={(option: any) => option.reportTemplateCategory
                     }
-                    getOptionValue={(option) => option.reportTemplateType
+                    getOptionValue={(option) => option.reportTemplateCategory
                     }
                     // value={seletcedSubGroup}
                     // hideSelectedOptions={true}
@@ -486,7 +510,7 @@ const Dashboards = (tableId: any) => {
                     getOptionValue={(option) => option.reportTemplateName}
                     // value={seletcedSubGroup}
                     // hideSelectedOptions={true}
-                    isMulti
+                    // isMulti
                     required
                     closeMenuOnSelect={false}
                     name="reportType"
@@ -507,7 +531,7 @@ const Dashboards = (tableId: any) => {
                 )}
             </div>
           </div>
-        
+
           <div className="mt-3 relative">
             {tableDataForMapping?.length > 0 ? (
               <div className="items-end ">
@@ -581,7 +605,7 @@ const Dashboards = (tableId: any) => {
                                 scope="col"
                                 className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
                               >
-                                Email     
+                                Email
                               </th>
                               <th
                                 scope="col"
@@ -630,7 +654,7 @@ const Dashboards = (tableId: any) => {
                                 scope="col"
                                 className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                               >
-                               State
+                                State
                               </th>
                               <th
                                 scope="col"
@@ -654,13 +678,13 @@ const Dashboards = (tableId: any) => {
                                 scope="col"
                                 className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                               >
-                               Employee Id
+                                Employee Id
                               </th>
                             </tr> : null
                         }
 
                         {
-                          selectedReportType?.[0]?.reportTemplateName === "bill report template" ?
+                          selectedReportType?.[0]?.reportTemplateName === "Payment Details Report" ?
                             <tr>
                               <th
                                 scope="col"
@@ -668,12 +692,25 @@ const Dashboards = (tableId: any) => {
                               >
                                 Sno
                               </th>
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                                Receipt No.
+                              </th>
 
                               <th
                                 scope="col"
                                 className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
                               >
-                                Bill No.
+                                Bill No
+                              </th>
+
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                              >
+                                Patient Name
                               </th>
 
                               <th
@@ -684,6 +721,13 @@ const Dashboards = (tableId: any) => {
                               </th>
                               <th
                                 scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                              >
+                                Payment Date
+                              </th>
+
+                              <th
+                                scope="col"
                                 className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                               >
                                 Bill Status
@@ -692,13 +736,13 @@ const Dashboards = (tableId: any) => {
                                 scope="col"
                                 className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                               >
-                                Net Amount
+                                Receipt Amount
                               </th>
                               <th
                                 scope="col"
                                 className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                               >
-                                Patient Amout to Paid
+                                Payment Type
                               </th>
 
                             </tr> : ''
@@ -750,10 +794,10 @@ const Dashboards = (tableId: any) => {
                                     {res?.appUserInfo?.dob ? res?.appUserInfo?.dob : "Not Available"}
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {res?.appUserInfo?.citizenship ? res?.appUserInfo?.citizenship  : "Not Available"}
+                                    {res?.appUserInfo?.citizenship ? res?.appUserInfo?.citizenship : "Not Available"}
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {res?.appUserInfo?.email ? res?.appUserInfo?.email : "Not Available" }
+                                    {res?.appUserInfo?.email ? res?.appUserInfo?.email : "Not Available"}
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                     {res?.appUserInfo?.gender ? res?.appUserInfo?.gender : "Not Available"}
@@ -762,13 +806,13 @@ const Dashboards = (tableId: any) => {
                                     {res?.appUserInfo?.age ? res?.appUserInfo?.age : "Not Available"}
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {res?.appUserInfo?.permanentAddress?.area ? res?.appUserInfo?.permanentAddress?.area  : "Not available"}
+                                    {res?.appUserInfo?.permanentAddress?.area ? res?.appUserInfo?.permanentAddress?.area : "Not available"}
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.appUserInfo?.permanentAddress?.country ? res?.appUserInfo?.permanentAddress?.country  : "Not available"}
+                                    {res?.appUserInfo?.permanentAddress?.country ? res?.appUserInfo?.permanentAddress?.country : "Not available"}
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.appUserInfo?.permanentAddress?.pincode ? res?.appUserInfo?.permanentAddress?.pincode  : "Not available"}
+                                    {res?.appUserInfo?.permanentAddress?.pincode ? res?.appUserInfo?.permanentAddress?.pincode : "Not available"}
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                     {res?.appUserInfo?.temporaryAddress?.address ? res?.appUserInfo?.temporaryAddress?.address : "Not Available"}
@@ -777,13 +821,13 @@ const Dashboards = (tableId: any) => {
                                     {res?.appUserInfo?.temporaryAddress?.city ? res?.appUserInfo?.temporaryAddress?.city : "Not Available"}
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {res?.appUserInfo?.temporaryAddress?.state ? res?.appUserInfo?.temporaryAddress?.state  : "Not available"}
+                                    {res?.appUserInfo?.temporaryAddress?.state ? res?.appUserInfo?.temporaryAddress?.state : "Not available"}
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.deactivatedInfo?.deactivatedAt ? res?.deactivatedInfo?.deactivatedAt  : "Not available"}
+                                    {res?.deactivatedInfo?.deactivatedAt ? res?.deactivatedInfo?.deactivatedAt : "Not available"}
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.deactivatedInfo?.reason ? res?.deactivatedInfo?.reason  : "Not available"}
+                                    {res?.deactivatedInfo?.reason ? res?.deactivatedInfo?.reason : "Not available"}
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                     {res?.employerInfo?.employerName ? res?.employerInfo?.employerName : "Not Available"}
