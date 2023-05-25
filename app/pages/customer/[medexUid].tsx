@@ -32,6 +32,7 @@ import Wallet from "../../components/wallet/wallet";
 import loyaltyPointsService from '../../services/loyaltyPoints.service';
 import GenericDocs from "../../components/Billing/GenericDocs";
 import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
+import utilService from "../../components/Utility/util_service";
 
 // import PatientDeposit from "../../components/Billing/PatientDeposit";
 // import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
@@ -544,16 +545,14 @@ export default function MedexUid() {
                       Full name
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
-                      {FName
-                        ? PTitle +
-                        " " +
-                        FName +
-                        " " +
-                        " " +
-                        (MName ? MName : "") +
-                        " " +
-                        LName
-                        : "Baby Of " + name}
+                    {utilService.getDisplayName(
+                      medexUser?.appUserInfo.title || '',
+                      medexUser?.appUserInfo.fullName,
+                      medexUser?.appUserInfo.firstName,
+                      medexUser?.appUserInfo.middleName,
+                      medexUser?.appUserInfo.lastName,
+                      medexUser?.appUserInfo.babyOf
+                    )}
                     </dd>
                   </div>
                   <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
@@ -779,17 +778,14 @@ export default function MedexUid() {
                   </dt>
                   <dd className="mt-1 text-2xl text-onSurface lg:text-[16px] break-words">
                     {/* {(FName + " " + LName) || name} */}
-                    {FName
-                      ? PTitle +
-                      " " +
-                      FName +
-                      " " +
-                      " " +
-                      (MName ? MName : "") +
-                      " " +
-                      LName
-                      :
-                      "Baby Of " + name}
+                    {utilService.getDisplayName(
+                      medexUser?.appUserInfo.title || '',
+                      medexUser?.appUserInfo.fullName,
+                      medexUser?.appUserInfo.firstName,
+                      medexUser?.appUserInfo.middleName,
+                      medexUser?.appUserInfo.lastName,
+                      medexUser?.appUserInfo.babyOf
+                    )}
                   </dd>
                   <div className="relative flex items-start grid grid-cols-6">
                     {console.log(

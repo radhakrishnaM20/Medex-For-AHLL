@@ -14,6 +14,7 @@ import AlertMesseages from "../Billing/AlertMesseages";
 import moment from "moment";
 import { dateNewr, dateNewc, dateNew } from "../Billing/ReUsableFunctions";
 import { useAppSelector } from "../../redux/hooks";
+import utilService from "../Utility/util_service";
 
 // import MedexUid from "../../pages/customer/[medexUid]";
 
@@ -463,74 +464,16 @@ console.log(oneHubUserPreferences,`onHunf1111`)
                                                 alt="22"
                                                 className="h-6 w-6 flex-none rounded-full"
                                               />
-                                              <span className="ml-3 flex-auto break-all">
-                                                {person?.title === "Baby"
-                                                  ? person?.fullName ===
-                                                    "undefined undefined" ||
-                                                    person?.firstName === ""
-                                                    ? person?.title +
-                                                    " Of " +
-                                                    person?.babyOf
-                                                    : person?.fullName
-                                                      ? person?.title === undefined
-                                                        ? person?.fullName
-                                                        : person?.title +
-                                                        " " +
-                                                        person?.fullName
-                                                      : person?.middleName ===
-                                                        undefined
-                                                        ? person?.title === undefined
-                                                          ? person?.firstName +
-                                                          " " +
-                                                          person?.lastName
-                                                          : person?.title +
-                                                          " " +
-                                                          person?.firstName +
-                                                          " " +
-                                                          person?.lastName
-                                                        : person?.title === undefined
-                                                          ? person?.firstName +
-                                                          " " +
-                                                          person?.middleName +
-                                                          " " +
-                                                          person?.lastName
-                                                          : person?.title +
-                                                          " " +
-                                                          person?.firstName +
-                                                          " " +
-                                                          person?.middleName +
-                                                          " " +
-                                                          person?.lastName
-                                                  : person?.fullName
-                                                    ? person?.title === undefined
-                                                      ? person?.fullName
-                                                      : person?.title +
-                                                      " " +
-                                                      person?.fullName
-                                                    : person?.middleName === undefined
-                                                      ? person?.title === undefined
-                                                        ? person?.firstName +
-                                                        " " +
-                                                        person?.lastName
-                                                        : person?.title +
-                                                        " " +
-                                                        person?.firstName +
-                                                        " " +
-                                                        person?.lastName
-                                                      : person?.title === undefined
-                                                        ? person?.firstName +
-                                                        " " +
-                                                        person?.middleName +
-                                                        " " +
-                                                        person?.lastName
-                                                        : person?.title +
-                                                        " " +
-                                                        person?.firstName +
-                                                        " " +
-                                                        person?.middleName +
-                                                        " " +
-                                                        person?.lastName}
-                                              </span>
+                                               <span className="ml-3 flex-auto break-all">
+                                            {utilService.getDisplayName(
+                                              person?.title,
+                                              person?.fullName,
+                                              person?.firstName,
+                                              person?.middleName,
+                                              person?.lastName,
+                                              person?.babyOf
+                                            )}
+                                          </span>
                                               {active && (
                                                 <ChevronRightIcon
                                                   className="ml-3 h-5 w-5 flex-none text-gray-400"
@@ -705,71 +648,14 @@ console.log(oneHubUserPreferences,`onHunf1111`)
                                     />{" "}
                                     <applet></applet>
                                     <h2 className="mt-3 font-semibold text-gray-900">
-                                      {activeOption?.title === "Baby"
-                                        ? activeOption?.fullName ===
-                                          "undefined undefined" ||
-                                          activeOption?.firstName === ""
-                                          ? activeOption?.title +
-                                          " Of " +
-                                          activeOption?.babyOf
-                                          : activeOption?.fullName
-                                            ? activeOption?.title === undefined
-                                              ? activeOption?.fullName
-                                              : activeOption?.title +
-                                              " " +
-                                              activeOption?.fullName
-                                            : activeOption?.middleName === undefined
-                                              ? activeOption?.title === undefined
-                                                ? activeOption?.firstName +
-                                                " " +
-                                                activeOption?.lastName
-                                                : activeOption?.title +
-                                                " " +
-                                                activeOption?.firstName +
-                                                " " +
-                                                activeOption?.lastName
-                                              : activeOption?.title === undefined
-                                                ? activeOption?.firstName +
-                                                " " +
-                                                activeOption?.middleName +
-                                                " " +
-                                                activeOption?.lastName
-                                                : activeOption?.title +
-                                                " " +
-                                                activeOption?.firstName +
-                                                " " +
-                                                activeOption?.middleName +
-                                                " " +
-                                                activeOption?.lastName
-                                        : activeOption?.fullName
-                                          ? activeOption?.title === undefined
-                                            ? activeOption?.fullName
-                                            : activeOption?.title +
-                                            " " +
-                                            activeOption?.fullName
-                                          : activeOption?.middleName
-                                            ? activeOption?.title === undefined
-                                              ? activeOption?.firstName +
-                                              " " +
-                                              activeOption?.lastName
-                                              : activeOption?.title +
-                                              " " +
-                                              activeOption?.firstName +
-                                              " " +
-                                              activeOption?.lastName
-                                            : activeOption?.title === undefined
-                                              ? activeOption?.firstName +
-                                              " " +
-                                              activeOption?.middleName +
-                                              " " +
-                                              activeOption?.lastName
-                                              : activeOption?.title +
-                                              " " +
-                                              activeOption?.firstName +
-                                              " " +
-                                              activeOption?.middleName +
-                                              " " +
-                                              activeOption?.lastName}
+                                    {utilService.getDisplayName(
+                                              person?.title,
+                                              person?.fullName,
+                                              person?.firstName,
+                                              person?.middleName,
+                                              person?.lastName,
+                                              person?.babyOf
+                                            )}
                                     </h2>
                                     <p className="text-sm leading-6 text-gray-500">
                                       {activeOption.role}
