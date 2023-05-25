@@ -2,8 +2,8 @@ import React from 'react';
 
 
 
-function TableToCsvData( tableDataForMapping:any ) {
-    function convertTableToCSV(table:any) {
+function TableToCsvData({ tableId }) {
+    function convertTableToCSV(table) {
         const csv = [];
         const rows = table.getElementsByTagName('tr');
 
@@ -22,7 +22,7 @@ function TableToCsvData( tableDataForMapping:any ) {
         return csv.join('\n');
     }
 
-    function downloadCSV(csv:any, filename:any) {
+    function downloadCSV(csv, filename) {
         const csvFile = new Blob([csv], { type: 'text/csv' });
         const downloadLink = document.createElement('a');
         downloadLink.download = filename;
@@ -34,15 +34,17 @@ function TableToCsvData( tableDataForMapping:any ) {
     }
 
     const handleDownload = () => {
-        const table = tableDataForMapping
-        const csv = convertTableToCSV(table);
-        downloadCSV(csv, 'table.csv');
+
+        console.log(tableId,'data conint to')
+        // const table = document.getElementById(tableId);
+        // const csv = convertTableToCSV(table);
+        // downloadCSV(csv, 'table.csv');
     };
 
     return (
         <div>
             <button onClick={handleDownload}>Export as CSV</button>
-            <table >
+            <table id={tableId}>
                 {/* Your table content here */}
             </table>
         </div>

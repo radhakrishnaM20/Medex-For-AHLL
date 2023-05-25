@@ -14,10 +14,9 @@ import usersService from "../../services/users.service";
 import { useAppSelector } from "../../redux/hooks";
 import Pagination from "../Billing/Pagination";
 import TableToCsvData from './TableToCsvData';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
-import Fuse from "fuse.js";
 
+import Fuse from "fuse.js";
+import { saveAs } from "file-saver";
 
 const { RangePicker } = DatePicker;
 
@@ -53,7 +52,9 @@ const Dashboards = (tableId: any) => {
   const [reportTemplateColumns, setReportTemplateColumns] = useState<any>([]);
   const [tableDataForMapping, setTableDataForMapping] = useState<any>()
   const [beforeTableData, setBeforeTableData] = useState<any>([])
+  const [IsReportTypeActiv, setIsReportTypeActiv] = useState(false)
   const [currentPage, setCurrentPage] = useState(1);
+  const [tableData, setTableData] = useState<any>([])
   const [postPerPage, setPostPerPage] = useState(10);
   // const [tableId, setTableId] = useState('billChargeId');
   const DEFAULT_DATE_RANGE: any = [
@@ -170,9 +171,12 @@ const Dashboards = (tableId: any) => {
   };
 
 
+  console.log(tableId, 'data in table id')
+
 
 
   const getListOfAllTypesOfTemplates = async (e: any) => {
+    setSelectedReportType(null)
     console.log("eeeeeeee", e);
     setSelectedReportCategory(e?.reportTemplateId);
     let selectedReportTypeList = await masterApprovalService.getSelectedReportTypes(e.reportTemplateId)
@@ -195,7 +199,6 @@ const Dashboards = (tableId: any) => {
     apiCallingForShowTablefField();
   }
 
-
   const apiCallingForShowTablefField = async () => {
     console.log("selectedReportType?.reportTemplateColumns", selectedReportType[0]?.reportTemplateColumns)
     const requestBody = {
@@ -213,13 +216,13 @@ const Dashboards = (tableId: any) => {
     console.log("reqboday", requestBody)
 
     let selectedReportColumns: any = await usersService.getUsersForReport(loggedInUser?.decodedTokenInfo?.azp, requestBody);
-    // 
+
     console.log(selectedReportColumns?.data?.users, "dddddddddd");
 
     setTableDataForMapping(selectedReportColumns?.data?.users)
     setBeforeTableData(selectedReportColumns?.data?.users)
-    // return selectedReportColumns;
     console.log("selectedReportColumns", selectedReportColumns)
+
   }
 
 
@@ -231,48 +234,34 @@ const Dashboards = (tableId: any) => {
   }, [reportTemplateColumns])
 
 
-  // const  generatePDF = ()=> {
-  //   // Get the table element
-  //   const table:any = document.getElementById(tableId);
+  const generateExcelReport = () => {
+    const table: any = document.getElementById(tableId);
+    const rows = [];
 
-  //   const startRow = (currentPage - 1) * postPerPage;
-  //   const endRow = startRow + postPerPage;
+    for (let i = 0; i < table.rows.length; i++) {
+      const row = [];
+      const cells = table.rows[i].cells;
 
-  //   const tableClone = table.cloneNode(true);
-  //   const tableRows = tableClone.querySelectorAll('tbody tr');
-  //   for (let i = 0; i < tableRows.length; i++) {
-  //     if (i < startRow || i >= endRow) {
-  //       tableRows[i].remove();
-  //     }
-  //   }
+      for (let j = 0; j < cells.length; j++) {
+        row.push(cells[j].innerText);
+      }
 
-  //   const win:any = window.open('', '_blank');
-  //   const htmlContent = `
-  //     <html>
-  //       <head>
-  //         <title>Table to PDF</title>
-  //         <style>
-  //           /* Add any custom styling for the print preview here */
-  //         </style>
-  //       </head>
-  //       <body>
-  //         ${tableClone.outerHTML}
-  //       </body>
-  //     </html>
-  //   `;
+      rows.push(row);
+    }
 
-  //   win.document.open();
-  //   win.document.write(htmlContent);
-  //   win.document.close();
+    let csvContent = '';
+    rows.forEach(row => {
+      csvContent += row.join(',') + '\n';
+    });
 
-  //   win.onload = () => {
-  //     win.print();
-  //     win.onafterprint = () => {
-  //       win.close();
-  //     };
-  //   };
-  // }
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
+    const currentDate = new Date();
+    const dateString = currentDate.toISOString().slice(0, 10); // Format the date as "YYYY-MM-DD"
 
+    // Save the Blob as a file using FileSaver.js
+    saveAs(blob, `report_${dateString}.csv`);
+
+  }
   const generatePDF = () => {
     // Get the table element
     const table: any = document.getElementById(tableId);
@@ -337,7 +326,7 @@ const Dashboards = (tableId: any) => {
     }
   };
 
-
+  console.log(tableId, 'table id in data')
 
   return (
     <div className="mx-auto h-full bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
@@ -422,8 +411,13 @@ const Dashboards = (tableId: any) => {
                 </button>
               </div>
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
+                <button
+                  onClick={generateExcelReport}
+                  className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                >
+                  Export Excel
+                </button>
 
-                <TableToCsvData tableDataForMapping={tableDataForMapping} />
               </div>
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
                 {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
@@ -513,8 +507,8 @@ const Dashboards = (tableId: any) => {
                 )}
             </div>
           </div>
-          <hr></hr>
-          {/* <div className="mt-3 relative">
+        
+          <div className="mt-3 relative">
             {tableDataForMapping?.length > 0 ? (
               <div className="items-end ">
                 <Pagination
@@ -532,16 +526,18 @@ const Dashboards = (tableId: any) => {
             ) : (
               ""
             )}
-          </div> */}
+          </div>
           <div className="px-2 py-5 sm:px-3 -mt-4">
-            <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
-              <div className="py-2 align-middle sm:px-6 lg:px-8 overflow-x-auto h[25rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
+            <div className="-my-2  pb-12">
+              <div className="py-2 align-middle overflow-x-scroll  border-b border-gray-200 rounded-lg shadow-lg">
                 <div className="">
-                  <table id={tableId} className="w-full p-2 m-1 divide-gray-200">
-                    <thead className="w-full bg-gray-100">
+                  {console.log(tableId, 'tableId')}
+                  <table id={tableId} className="w-full p-5  divide-gray-200">
+                    <thead className="w-full mr-16 bg-gray-100">
                       <>
+                        {console.log(tableId, 'tableId111111111')}
                         {
-                          selectedReportType?.[0]?.reportTemplateName === " Patient Details Report Two" ?
+                          selectedReportType?.[0]?.reportTemplateName === "Patient Details Report Two" ?
                             <tr>
                               <th
                                 scope="col"
@@ -554,14 +550,38 @@ const Dashboards = (tableId: any) => {
                                 scope="col"
                                 className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
                               >
-                                Customer Name
+                                Patient Name
+                              </th>
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                              >
+                                Mobile No
+                              </th>
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                                Alternate Mobile No
+                              </th>
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                                DoB
+                              </th>
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                                Nationality
                               </th>
 
                               <th
                                 scope="col"
                                 className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
                               >
-                                Patient UHID
+                                Email     
                               </th>
                               <th
                                 scope="col"
@@ -577,11 +597,66 @@ const Dashboards = (tableId: any) => {
                               </th>
                               <th
                                 scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                              >
+                                Area
+                              </th>
+
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                              >
+                                Country
+                              </th>
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                                Pincode
+                              </th>
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                                Address
+                              </th>
+                              <th
+                                scope="col"
                                 className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                               >
                                 City
                               </th>
-                            </tr> : ''
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                               State
+                              </th>
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                                Deactivate Date and Time
+                              </th>
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                                Deactivation Reason
+                              </th>
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                                Employer Name
+                              </th>
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                               Employee Id
+                              </th>
+                            </tr> : null
                         }
 
                         {
@@ -657,27 +732,66 @@ const Dashboards = (tableId: any) => {
                               </td>
                             </tr> */}
                             {
-                              selectedReportType?.[0]?.reportTemplateName === " Patient Details Report Two" ? 
-                              <tr key={index}>
-                              <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {(currentPage - 1) * postPerPage + (index + 1)}
-                              </td>
-                              <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {res?.appUserInfo?.fullName}
-                              </td>
-                              <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {res?.appUserDisplayId}
-                              </td>
-                              <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {res?.appUserInfo?.gender ? res?.appUserInfo?.gender : "Not Available"}
-                              </td>
-                              <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {res?.appUserInfo?.age ? res?.appUserInfo?.age : "Not Available"}
-                              </td>
-                              <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {res?.appUserInfo?.permanentAddress?.city ? res?.appUserInfo?.permanentAddress?.city : "Not Available"}
-                              </td>
-                            </tr>:''
+                              selectedReportType?.[0]?.reportTemplateName === "Patient Details Report Two" ?
+                                <tr key={index}>
+                                  <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {(currentPage - 1) * postPerPage + (index + 1)}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.appUserInfo?.fullName ? res?.appUserInfo?.fullName : "Not Available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.appUserInfo?.mobileNumber ? res?.appUserInfo?.mobileNumber : "Not Available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.appUserInfo?.altMobileNumber ? res?.appUserInfo?.altMobileNumber : "Not Available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.appUserInfo?.dob ? res?.appUserInfo?.dob : "Not Available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.appUserInfo?.citizenship ? res?.appUserInfo?.citizenship  : "Not Available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.appUserInfo?.email ? res?.appUserInfo?.email : "Not Available" }
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.appUserInfo?.gender ? res?.appUserInfo?.gender : "Not Available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.appUserInfo?.age ? res?.appUserInfo?.age : "Not Available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.appUserInfo?.permanentAddress?.area ? res?.appUserInfo?.permanentAddress?.area  : "Not available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.permanentAddress?.country ? res?.appUserInfo?.permanentAddress?.country  : "Not available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.permanentAddress?.pincode ? res?.appUserInfo?.permanentAddress?.pincode  : "Not available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.appUserInfo?.temporaryAddress?.address ? res?.appUserInfo?.temporaryAddress?.address : "Not Available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.appUserInfo?.temporaryAddress?.city ? res?.appUserInfo?.temporaryAddress?.city : "Not Available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.appUserInfo?.temporaryAddress?.state ? res?.appUserInfo?.temporaryAddress?.state  : "Not available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.deactivatedInfo?.deactivatedAt ? res?.deactivatedInfo?.deactivatedAt  : "Not available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.deactivatedInfo?.reason ? res?.deactivatedInfo?.reason  : "Not available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.employerInfo?.employerName ? res?.employerInfo?.employerName : "Not Available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.employerInfo?.employeeId ? res?.employerInfo?.employeeId : "Not Available"}
+                                  </td>
+                                </tr> : ''
                             }
                             {
                               selectedReportType?.[0]?.reportTemplateName === "bill report template" ?
@@ -703,7 +817,7 @@ const Dashboards = (tableId: any) => {
 
                                 </tr> : ''
                             }
-                            
+
 
                           </>
 
@@ -712,22 +826,6 @@ const Dashboards = (tableId: any) => {
                         ))
                         // ) : ""
                       }
-                      <tr>
-
-                        {/* <button onClick={exportToExcel}>Export Data</button> */}
-                      </tr>
-                      <tr>
-                        <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
-                          <button>
-                            <TableToCsvData tableId={tableId} />
-                          </button>
-
-                        </div>
-                        <div>
-                          {/* <button onClick={generatePDF}>Generate PDF</button> */}
-
-                        </div>
-                      </tr>
                     </tbody>
 
                   </table>
