@@ -1,6 +1,8 @@
 //@ts-nocheck
 import { useRouter } from "next/router"
 import { useEffect, useState } from "react"
+import { PREFERENCE_TYPES } from "../../constants"
+import { useAppSelector } from "../../redux/hooks"
 import fulfillmentService from "../../services/fulfillment.service"
 import CustomerInfo from "./customerInfo"
 import OrderInfo from "./orderDetails"
@@ -10,6 +12,25 @@ import TableList from "./tableItems"
 const OrdersDashBoard = () => {
     const [fulfillmentData, setFulfillmentData] = useState([])
     const router = useRouter();
+    const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+
+  };
+
 
   let orderId = router.query.orderId;
   
@@ -46,7 +67,9 @@ const OrdersDashBoard = () => {
             <div>
                 <TableList 
                 fulfillmentData={fulfillmentData} 
-                orderData={orderData} orderId={orderId}
+                orderData={orderData} 
+                orderId={orderId}
+                showUpdate = {true}
                 />
             </div>
 

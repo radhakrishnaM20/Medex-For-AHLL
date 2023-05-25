@@ -6,7 +6,7 @@ import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import Barcode from "react-barcode";
-import styles from '../../styles/PackagePrints.module.css';
+import styles from "../../styles/PackagePrints.module.css";
 import moment from "moment";
 
 const PrintPackage = () => {
@@ -133,11 +133,11 @@ const PrintPackage = () => {
     <div className={styles.media}>
       <div id="data">
         <div className="flex flex-col p-4 bg-onPrimary">
-          <div className="print:top-0 print:fixed">
-            <div className="flex justify-between print:-pt-[0.375rem]">
+          <div className="print:fixed print:top-0">
+            <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
-            <div className="border border-secondary-800"></div>
+            <div className="border border-gray-900"></div>
           </div>
           <table>
             <thead>
@@ -259,8 +259,8 @@ const PrintPackage = () => {
                               OP No.
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {ordersData?.customerInfo?.opNumer
-                                ? ordersData?.customerInfo?.opNumer
+                              {ordersData?.visitDisplayId
+                                ? ordersData?.visitDisplayId
                                 : "--"}
                             </div>
                           </div>
@@ -350,8 +350,9 @@ const PrintPackage = () => {
               </tr>
             </tfoot>
           </table>
-          <div>
-            <div className=" border-t-2 border-gray-800 print:fixed print:bottom-0  mt-4 break-inside-avoid">
+          <div className="print:fixed print:bottom-0 ">
+            <div className="border border-gray-900"></div>
+            <div className="flex print:max-h-16 print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>

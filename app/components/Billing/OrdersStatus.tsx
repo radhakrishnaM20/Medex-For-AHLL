@@ -14,6 +14,7 @@ import ahllCashAcknowledgmentService from "../../services/cashAknowledgement.ser
 import AlertMesseages from "./AlertMesseages";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
+import { PREFERENCE_TYPES } from "../../constants";
 const moment = require("moment");
 
 const { RangePicker } = DatePicker;
@@ -94,9 +95,9 @@ const OrderStatus = () => {
     },
     // More people...
   ];
-  const [tabs, setTabs] = useState<any>([
-    { name: TabNames.ORDERS_STATISTICS, href: "#", current: true },
-    { name: TabNames.CASH_ACKNOWLEDGE, href: "#", current: false },
+  const [tabs, setTabs] = useState([
+    { name: TabNames.ORDERS_STATISTICS, href: "#", current: true, value: "isOrderStatisticsEnable" },
+    { name: TabNames.CASH_ACKNOWLEDGE, href: "#", current: false, value: "isCashAcknowledgeEnable" },
   ]);
 
   const intialDenominations = [
@@ -134,6 +135,35 @@ const OrderStatus = () => {
   const [fmCollectedCash, setFmCollectedCash] = useState<any>();
   const [roleCount, setRoleCount] = useState(Number);
   const [open, setOpen] = useState(false);
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+      let navPreferences: any = preferneces && preferneces.preferenceInfo ?
+        Object.keys(preferneces.preferenceInfo?.ordersChart?.config).map((key: any) => ({
+          key: key,
+          value: preferneces.preferenceInfo.ordersChart.config[key]
+        })) :
+        [];
+      let objTabs = tabs?.filter((defaultTabs) => navPreferences?.some((scopes: any) =>defaultTabs?.value=== scopes.key && scopes?.value === true))
+      setTabs(()=>objTabs);
+      console.log(objTabs, navPreferences, `objTabsobjTabs`)
+    }
+
+
+
+  };
   let orderStatus: any;
   let orderStatusCountData: any;
   let OrderCash = 0;
@@ -167,12 +197,12 @@ const OrderStatus = () => {
   console.log(loggedInUser, "loggedInUser");
 
   const getData = async (
-    
+
     fromDateFilter: any,
     toDateFilter: any,
     date = new Date()
   ) => {
-    
+
     try {
       let fromUnix = moment(fromDateFilter, "DD/MM/YYYY").unix();
       let passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
@@ -249,8 +279,8 @@ const OrderStatus = () => {
               fromDate: fromDateFilter,
               toDate: toDateFilter, //toDateFilter?.e ndOf("day").unix(),
             });
-          setOrdersFilter(()=>orderStatus);
-          console.log(orderStatus?.data?.orders?.length,"orderStatus?.data?.orders");
+          setOrdersFilter(() => orderStatus);
+          console.log(orderStatus?.data?.orders?.length, "orderStatus?.data?.orders");
           let params = {
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
             paymentReceivedById: loggedInUser?.resourceId,
@@ -1418,7 +1448,7 @@ const OrderStatus = () => {
     setOrdersFilter([]);
     if (dateFilters?.from === undefined || dateFilters?.to === undefined) {
     } else {
-      console.log(dateFilters,ordersFilter, "dateFilters");
+      console.log(dateFilters, ordersFilter, "dateFilters");
       getData(dateFilters?.from, dateFilters?.to);
     }
 
@@ -1476,8 +1506,8 @@ const OrderStatus = () => {
     }
   };
   const renderSelectedTab = () => {
-    const selectedTab = tabs.find((t: any) => t.current);
-    switch (selectedTab.name) {
+    const selectedTab = tabs?.find((t: any) => t?.current);
+    switch (selectedTab?.name) {
       case TabNames.ORDERS_STATISTICS:
         return (
           <div className="h-screen overflow-y-scroll">
@@ -2246,7 +2276,7 @@ const OrderStatus = () => {
                   id="tabs"
                   name="tabs"
                   className="block w-full rounded-md border-gray-300 focus:border-primary-500 focus:ring-primary-500"
-                  defaultValue={tabs.find((tab: any) => tab.current).name}
+                // defaultValue={tabs.find((tab: any) => tab.current).name}
                 >
                   {tabs.map((tab: any) => (
                     <option key={tab.name}>{tab.name}</option>

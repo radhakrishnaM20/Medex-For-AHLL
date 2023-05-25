@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import RadilogyDashboard from '../../components/Radiology/RadilogyDashboard'
 import RadiologyReports from '../../components/Radiology/RadiologyReports';
 import TabInProgress from '../../components/Radiology/TabInProgress';
@@ -14,25 +14,64 @@ import EmiApprovalDashboard from "../../components/Billing/EmiApprovalDashboard"
 import TabReportCompleted from '../../components/Radiology/TabReportCompleted';
 import TabToSignOffReports from '../../components/Radiology/TabToSignOffReports';
 import TabSignedOffReports from '../../components/Radiology/TabSignedOffReports';
+import TabValidated from '../../components/Radiology/TabValidated';
+import { useAppSelector } from '../../redux/hooks';
+import { PREFERENCE_TYPES } from '../../constants';
+
+
+
 
 class TabNames {
   static ALL_RECORDS = "All Tests";
   static IN_PROGRESS = "In Progress";
-  // static CONDUCTION_COMPLETED = "Conduction completed";
+  static CONDUCTION_COMPLETED = "Conduction completed";
   static REPORT_COMPLETED = "Report Completed";
+  static VALIDATED = "Validated"
   static COMPLETE = "To Sign off";
   static COMPLETED="Signed Off"
 }
 
 function radilogyDashboard() {
   const [tabs, setTabs] = useState<any>([
-    { name: TabNames.ALL_RECORDS, href: "#", current: true },
-    { name: TabNames.IN_PROGRESS, href: "#", current: false },
+    { name: TabNames.ALL_RECORDS, href: "#", current: true, value:"isRadiologyAllTestsEnable" },
+    { name: TabNames.IN_PROGRESS, href: "#", current: false , value:"isRadiologyInProgressEnable"},
     // { name: TabNames.CONDUCTION_COMPLETED, href: "#", current: false },
-    { name: TabNames.REPORT_COMPLETED, href: "#", current: false },
-    // { name: TabNames.COMPLETE, href: "#", current: false },
-    { name: TabNames.COMPLETED, href: "#", current: false }
+    { name: TabNames.REPORT_COMPLETED, href: "#", current: false, value:"isRadiologyReportCompletedEnable" },
+    { name: TabNames.VALIDATED, href: "#", current: false, value:"isRadiologyValidatedEnable" },
+    { name: TabNames.COMPLETE, href: "#", current: false, value:"isRadiologyToSignOffEnable" },
+    { name: TabNames.COMPLETED, href: "#", current: false, value:"isRadiologyToSignedOffEnable" }
   ]);
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+
+      let navPreferences:any = preferneces && preferneces?.preferenceInfo?.radiologyDashBoard ?
+        Object?.keys(preferneces.preferenceInfo.radiologyDashBoard.config).map((key:any) => ({
+          key: key,
+          value:preferneces.preferenceInfo.radiologyDashBoard.config[key]
+        })) :
+        [];
+      let objTabs=  tabs?.filter((defaultTabs:any)=>navPreferences?.some((scopes:any)=>scopes?.key===defaultTabs?.value && scopes?.value===true))
+        setTabs(()=>objTabs);
+      console.log(objTabs,navPreferences,`ArrayArray1111`)
+
+    }
+    
+
+
+  };
 
   function onTabSelected(tab: any) {
     setTabs(
@@ -54,6 +93,8 @@ function radilogyDashboard() {
         return <TabInProgress />;
       case TabNames.REPORT_COMPLETED:
         return <TabReportCompleted />;
+        case TabNames.VALIDATED:
+          return <TabValidated />;
       case TabNames.COMPLETE:
         return <TabToSignOffReports />;
         case TabNames.COMPLETED:

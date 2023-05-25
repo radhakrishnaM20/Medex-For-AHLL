@@ -15,6 +15,7 @@ import { useAppSelector } from "../../redux/hooks";
 import iamService from "../../services/iam.service";
 import Pagination from "../Billing/Pagination";
 import { paginateIndex } from "../Billing/ReUsableFunctions";
+import { PREFERENCE_TYPES } from "../../constants";
 
 const { RangePicker } = DatePicker;
 
@@ -55,7 +56,25 @@ const TemplatesDashboard = () => {
     useState<any>(DEFAULT_DATE_RANGE);
 
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
 
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+
+  };
+console.log(oneHubUserPreferences, `oneHub111212`)
   const editTemplateHandler = (template: any) => {
     console.log("check temp info55", template);
     setShowModal(true);
@@ -275,6 +294,7 @@ const TemplatesDashboard = () => {
                 >
                   Reset Filters
                 </button>
+                {oneHubUserPreferences?.preferenceInfo.templates.isTemplatesActionEnable.config.isMapTemplatesEnable ?
                 <a
                   className="mx-1 bg-primary-500 text-primary-700 font-semibold text-white hover:text-white 
               py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7"
@@ -282,6 +302,8 @@ const TemplatesDashboard = () => {
                 >
                   Map Templates
                 </a>
+                :null}
+                {oneHubUserPreferences?.preferenceInfo.templates.isTemplatesActionEnable.config.isAddTemplatesEnable ?
                 <a
                   className="mx-1 bg-primary-500 text-primary-700 font-semibold text-white 
               hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7"
@@ -289,6 +311,7 @@ const TemplatesDashboard = () => {
                 >
                   Add Template
                 </a>
+                :null }
               </div>
             </div>
           </div>
@@ -369,6 +392,7 @@ const TemplatesDashboard = () => {
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
                         <div className="flex">
+                        {oneHubUserPreferences?.preferenceInfo.templates.isTemplatesActionEnable.config.isEditTemplatesEnable ?
                           <div
                             className="space-x-3 space-y-3"
                             onClick={(template: any) =>
@@ -401,7 +425,7 @@ const TemplatesDashboard = () => {
                               </a>
                             </div>
                           </div>
-                          <div></div>
+                          :null}
                         </div>
                       </td>
                     </tr>
@@ -425,6 +449,7 @@ const TemplatesDashboard = () => {
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
                         <div className="flex">
+                        {oneHubUserPreferences?.preferenceInfo.templates.isTemplatesActionEnable.config.isEditTemplatesEnable ?
                           <div
                             className="space-x-3 space-y-3"
                             onClick={(template: any) =>
@@ -457,7 +482,8 @@ const TemplatesDashboard = () => {
                               </a>
                             </div>
                           </div>
-                          <div></div>
+                            // <div></div>
+                          : null }
                         </div>
                       </td>
                     </tr>

@@ -32,6 +32,7 @@ import Handlebars from "handlebars";
 import PatientConsentFormModal from "./PatientConsentFormModal"
 import ordersService from "../../services/orders.service";
 import "react-datepicker/dist/react-datepicker.css";
+import utilService from "../Utility/util_service";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -380,14 +381,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           const addFamilyMember = {
             medexUID: medexUID,
             appUserDisplayId: schemaPassing?.appUserDisplayId,
-            fullName: (schemaPassing?.appUserInfo?.title === undefined ? " " : schemaPassing?.appUserInfo?.title) + " " + (schemaPassing?.appUserInfo?.firstName === undefined ? " " : schemaPassing?.appUserInfo?.firstName) + " " + (schemaPassing?.appUserInfo?.middleName === undefined ? " " : schemaPassing?.appUserInfo?.middleName) + " " + (schemaPassing?.appUserInfo?.lastName === undefined ? " " : schemaPassing?.appUserInfo?.lastName),
+            fullName: utilService.getDisplayName(schemaPassing?.appUserInfo?.title, '', schemaPassing?.appUserInfo?.firstName, schemaPassing?.appUserInfo?.middleName, schemaPassing?.appUserInfo?.lastName, schemaPassing?.appUserInfo.babyOf),
             relation: router?.query?.relation
           }
           familyTag.push(addFamilyMember)
           let familySchema = {
             medexUID: patient?.medexUID,
             appUserDisplayId: patient?.appUserDisplayId,
-            fullName: (patient?.appUserInfo?.title === undefined ? " " : patient?.appUserInfo?.title) + " " + (patient?.appUserInfo?.firstName === undefined ? " " : patient?.appUserInfo?.firstName) + " " + (patient?.appUserInfo?.middleName === undefined ? " " : patient?.appUserInfo?.middleName) + " " + (patient?.appUserInfo?.lastName === undefined ? " " : patient?.appUserInfo?.lastName),
+            fullName: utilService.getDisplayName(patient?.appUserInfo?.title, '', patient?.appUserInfo?.firstName, patient?.appUserInfo?.middleName, patient?.appUserInfo?.lastName, patient?.appUserInfo.babyOf),
             family: familyTag
           }
           const objfamily = await iamService.postFamilyTags({ ...familySchema });
@@ -398,14 +399,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           const addFamilyMember = {
             medexUID: medexUID,
             appUserDisplayId: schemaPassing?.appUserDisplayId,
-            fullName: (schemaPassing?.appUserInfo?.title === undefined ? " " : schemaPassing?.appUserInfo?.title) + " " + (schemaPassing?.appUserInfo?.firstName === undefined ? " " : schemaPassing?.appUserInfo?.firstName) + " " + (schemaPassing?.appUserInfo?.middleName === undefined ? " " : schemaPassing?.appUserInfo?.middleName) + " " + (schemaPassing?.appUserInfo?.lastName === undefined ? " " : schemaPassing?.appUserInfo?.lastName),
+            fullName: utilService.getDisplayName(schemaPassing?.appUserInfo?.title, '', schemaPassing?.appUserInfo?.firstName, schemaPassing?.appUserInfo?.middleName, schemaPassing?.appUserInfo?.lastName, schemaPassing?.appUserInfo.babyOf),
             relation: router?.query?.relation
           }
           familyTag.push(addFamilyMember)
           let familySchema = {
             medexUID: patient?.medexUID,
             appUserDisplayId: patient?.appUserDisplayId,
-            fullName: (patient?.appUserInfo?.title === undefined ? " " : patient?.appUserInfo?.title) + " " + (patient?.appUserInfo?.firstName === undefined ? " " : patient?.appUserInfo?.firstName) + " " + (patient?.appUserInfo?.middleName === undefined ? " " : patient?.appUserInfo?.middleName) + " " + (patient?.appUserInfo?.lastName === undefined ? " " : patient?.appUserInfo?.lastName),
+            fullName: utilService.getDisplayName(patient?.appUserInfo?.title, '', patient?.appUserInfo?.firstName, patient?.appUserInfo?.middleName, patient?.appUserInfo?.lastName, patient?.appUserInfo.babyOf),
             family: familyTag
           }
           console.log("family tagging-1", familySchema)
@@ -517,11 +518,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (router?.query?.prismUHId) {
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
-      setRoute(`/customer/${medexUID} `);
+      setRoute(`/customer/${medexUID}`);
     } else {
       setTitleDatavalue("Created Successfully");
       setOpen(true);
-      setRoute(`/customer/${medexUID} `);
+      setRoute(`/customer/${medexUID}`);
     }
   };
 
@@ -797,7 +798,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       firstName: e.firstName,
       lastName: e.lastName,
       middleName: e.middleName,
-      fullName: e.middleName === undefined ? e.firstName + " " + e.lastName : e.firstName + " " + e.middleName + " " + e.lastName,
+      fullName: utilService.getDisplayName(e.title, '', e.firstName, e.middleName, e.lastName, e.babyOf),
       babyOf: e.babyOf,
       age: ageYear,
       ageDay: ageDay,
@@ -2555,7 +2556,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   </h4>
                   <div class='row submit-buttons'>
                     <div class='col-md-12'>
-                      <div class='btn btn-default' id='click-signBtn' style='font-size:20px;cursor:pointer;color:#000' onclick='openNav()'>Click here to capture signature</div>
+                      <div class='btn btn-default' id='click-signBtn' style='font-size:20px;cursor:pointer;color:#fff' onclick='openNav()'><span style="background-color:SlateBlue; padding: 10px; ">Click here to capture signature</span></div>
                     </div>
                   </div>
                   <br>

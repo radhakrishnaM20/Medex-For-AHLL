@@ -272,11 +272,11 @@ export function medexDiagnosisStatusDisplayName(status: MedexOrderStatus) {
   }
 }
 export class patientActionButtonTypes {
-  static edit = "edit";
-  static deactivate = "deactivate";
-  static add_member = "add_member";
-  static tag_family = "tag_family";
-  static customer_feedback = "customer_feedback";
+  static edit = "isEditPatientEnable";
+  static deactivate = "isDeactivatePatientEnable";
+  static add_member = "isAddFamilyMemberEnable";
+  static tag_family = "isTagFamilyMemberEnable";
+  static customer_feedback = "isCustomerFeedbackEnable";
 }
 
 export class OrderType {
@@ -291,15 +291,21 @@ export class CreditedTo {
 }
 export function patientActionButtonTitles(type: patientActionButtonTypes) {
   switch (type) {
-    case "edit":
+    case "isEditPatientEnable":
       return "Edit";
-    case "deactivate":
+    case "isDeactivatePatientEnable":
       return "DeActivate";
-    case "add_member":
+    case "isAddFamilyMemberEnable":
       return "Add Member";
     case "tag_family":
       return "Tag Family";
     case "":
       return "Create lead";
   }
+}
+export class TransactionSource {
+  static ORDERS = "Orders";
+  static DEPOSIT = "Deposit";
+  static PATIENT_DEPOSIT = "Patient_Deposit";
+  static PATIENT_WALLET = "Patient_Wallet";
 }

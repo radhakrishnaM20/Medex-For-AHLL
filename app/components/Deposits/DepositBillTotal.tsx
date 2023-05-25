@@ -110,7 +110,7 @@ console.log(apiSchemaData,tableItemData?.[0]?.netValue,"apischema in total Bill"
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
-                  {Number(apiSchemaData?.availableAmount)}
+                  {apiSchemaData?.availableAmount?Number(apiSchemaData?.availableAmount):0}
                 </div>
               </dd>
             </div>

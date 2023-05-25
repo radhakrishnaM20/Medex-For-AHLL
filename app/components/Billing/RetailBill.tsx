@@ -19,7 +19,7 @@ import {
   LineItemStatus,
   ApprovalType,
   ApprovalStatus,
-  DiscountApplyingAs,
+  DiscountApplyingAs,TransactionSource
 } from "../../models/MedexOrder";
 import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 import BillActionCenter from "./BillActionCenter";
@@ -130,6 +130,7 @@ const RetailBill = () => {
   const [isDiscountCleared, setIsDiscountCleared] = useState(false)
   const [itemSelectedForValueTrnasfer, setItemSelectedForValueTransfer] = useState(false)
   const [refundAfterValueTransfer, setRefundAfterValueTransfer] = useState(0)
+  
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus; 
@@ -286,7 +287,13 @@ const RetailBill = () => {
           apiSchemaData.valueTransferOrderId = medexOrder?.valueTransferOrderId
           apiSchemaData.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
         }
+          if(!medexOrder?.valueTransferInfo && apiSchemaData.valueTransferInfo ){
+               apiSchemaData.valueTransferInfo={}
+          }
 
+
+        apiSchemaData.visitDisplayId = medexOrder?.visitDisplayId;
+        apiSchemaData.invoiceInfo = medexOrder?.invoiceInfo;
         setTableItemData(() => medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(() => apiSchemaFormat);
@@ -471,6 +478,8 @@ const RetailBill = () => {
         apiSchemaFormat.supportedDocuments = [];
         apiSchemaFormat.orderType = MedexOrderType.RETAIL;
         apiSchemaFormat.status = MedexOrderStatus.NEW; //MedexOrderStatus.OPEN;
+        apiSchemaFormat.visitDisplayId = "";
+        apiSchemaFormat.invoiceInfo = "";
         setApiSchemaData(() => apiSchemaFormat);
 
         // console.log(getScopes, "app scopes from preference123");
@@ -726,6 +735,8 @@ const RetailBill = () => {
             description: "",
           },
         }
+        apiSchemaFormat.visitDisplayId = "";
+        apiSchemaFormat.invoiceInfo = "";
         setApiSchemaData(() => apiSchemaFormat);
 
         setGetDiscountStatus(
@@ -834,7 +845,7 @@ const RetailBill = () => {
     
     <body>
         <div style="float: right; margin-right:10px; margin-top:20px">
-        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+        <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
             border: none;
              color: white;
              padding: 10px 25px;
@@ -1038,13 +1049,7 @@ const RetailBill = () => {
         // amountDue: apiSchemaData?.customerToPay,
       },
     };
-
-
-    if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" || process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.play.medeintegra.app") {
       data.baseUrlRoute = "approvalEmail.html"
-    } else if (process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one") {
-      data.baseUrlRoute = "approvalEmailDemo.html"
-    }
 
     if (data?.orderInfo?.lineItems?.length > 0) {
       data?.orderInfo?.lineItems?.map((item: any, idx: any) => {
@@ -1127,6 +1132,7 @@ const RetailBill = () => {
   const paymentOrderCreate = {
     clientId: apiSchemaData?.clientId,
     facilityInfo: apiSchemaData?.facilityInfo,
+    transactionSource:TransactionSource?.ORDERS,
     orderRefId: apiSchemaData?.orderId ? apiSchemaData?.orderId : "",
     lineItems: tableItemData,
     successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${apiSchemaData?.orderId}`,
@@ -2886,6 +2892,7 @@ const RetailBill = () => {
               fulfillmentData={fulfillmentData}
               orderData={orderData}
               orderId={objOrderId}
+              showUpdate = {true}
             />
           )}
         </div>

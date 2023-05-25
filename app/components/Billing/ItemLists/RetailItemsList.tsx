@@ -246,6 +246,7 @@ const RetailItemsList = ({
               ApiData?.postBillDiscount?.discountStatus,
               "checking for chekc"
             );
+            console.log(Number(ApiData?.postBillDiscount?.discountInfo?.discountValue) ,'Number(ApiData?.postBillDiscount?.discountInfo?.discountValue) ')
             if (
               Number(ApiData?.postBillDiscount?.discountInfo?.discountValue) &&
               ApiData?.postBillDiscount?.discountStatus !==
@@ -273,16 +274,21 @@ const RetailItemsList = ({
                 ApiData?.postBillDiscount?.discountInfo?.discountType ===
                 DiscountType.RUPEE
               ) {
+
                 const postBillFromRupeeToPercent =
                   (ApiData?.postBillDiscount?.discountInfo?.discountValue /
-                    context.refundAmount) *
+                    ApiData?.totalAfterDiscount) *
                   100;
                 const tempRefundAmount =
                   context?.refundAmount -
                   (context?.refundAmount -
                     (context?.refundAmount * postBillFromRupeeToPercent) / 100);
-                context.refundAmount = tempRefundAmount;
+                context.refundAmount =Number(context?.totalAfterDiscount)- Number(tempRefundAmount.toFixed(2))
+
+                console.log(postBillFromRupeeToPercent,context?.refundAmount,tempRefundAmount,'postBillFromRupeeToPercenttempRefundAmount')
+
               }
+              
             }
             console.log(context, "contex for  cancel items 3");
           }
@@ -301,7 +307,7 @@ const RetailItemsList = ({
             (context.totalAfterDiscount *
               Number(ApiData?.discountInfo?.discountInfo?.discountValue)) /
               100;
-          context.refundAmount = Math.round(tempRefundAmount);
+          context.refundAmount = tempRefundAmount
         }
         cancelledItems?.push(context);
         // setCancelledItems(cancelledItems);
@@ -330,15 +336,20 @@ const RetailItemsList = ({
             ApiData?.postBillDiscount?.discountInfo?.discountType ===
             DiscountType.RUPEE
           ) {
-            const postBillFromRupeeToPercent =
-              (ApiData?.postBillDiscount?.discountInfo?.discountValue /
-                context.refundAmount) *
-              100;
-            const tempRefundAmount =
-              context?.refundAmount -
-              (context?.refundAmount -
-                (context?.refundAmount * postBillFromRupeeToPercent) / 100);
-            context.refundAmount = tempRefundAmount;
+            console.log(context.refundAmount,'ontext.refundAmount in on')
+
+            const postBillFromRupeeToPercent:any =
+            (ApiData?.postBillDiscount?.discountInfo?.discountValue /
+              ApiData?.totalAfterDiscount) *
+            100
+
+            const amount = context?.refundAmount;//amount = after deducting all discount if present any
+            const percentage = postBillFromRupeeToPercent;//converted percentage of postBill from rupees
+            const amountToRemove = amount * (percentage / 100);
+            const tempRefundAmount = amount - amountToRemove;
+
+          context.refundAmount =Number(tempRefundAmount)
+          console.log(postBillFromRupeeToPercent,context?.refundAmount,tempRefundAmount,'postBillFromRupeeToPercenttempRefundAmount')
           }
         }
         console.log(context, "contex for  cancel items 5");
@@ -447,12 +458,12 @@ const RetailItemsList = ({
       }
     });
     console.log(disable.length > 0, disable, `disable123`);
-    if (disable.length > 0) {
+    if (disable.length > 0 ) {
       console.log("true", `disable123`);
-      setActionDisabled(true);
+      setActionDisabled? setActionDisabled(true):null
     } else {
       console.log("false", `disable123`);
-      setActionDisabled(false);
+      setActionDisabled ? setActionDisabled(false):null
     }
   }, [tableItemData]);
 
@@ -842,9 +853,9 @@ const RetailItemsList = ({
                                 ) : null}
                               </div>
                             ) : contest?.item?.itemPrice ? (
-                              contest?.item?.itemPrice
+                              contest?.item?.itemPrice.toFixed(2)
                             ) : (
-                              contest?.unitPrice
+                              contest?.unitPrice.toFixed(2)
                             )}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -978,9 +989,9 @@ const RetailItemsList = ({
                                 contest?.discountInfo?.discountType)
                                 ? Number(
                                     contest?.priceAfterDiscount >= 0
-                                      ? Math.round(contest?.priceAfterDiscount)
-                                      : contest?.price
-                                      ? Math.round(contest?.price)
+                                      ? contest?.priceAfterDiscount.toFixed(2)
+                                      : contest?.price.toFixed(2)
+                                      ? contest?.price.toFixed(2)
                                       : 0
                                   )
                                 : "Not Applicable"}
@@ -989,9 +1000,9 @@ const RetailItemsList = ({
 
                           <td className="px-2  whitespace-nowrap text-sm mt-4 text-gray-500 flex">
                             {contest.taxAfterDiscount >= 0
-                              ? Math.round(contest.taxAfterDiscount)
-                              : contest.taxAmount
-                              ? Math.round(contest.taxAmount)
+                              ? contest.taxAfterDiscount.toFixed(2)
+                              : contest.taxAmount.toFixed(2)
+                              ? contest.taxAmount.toFixed(2)
                               : "--"}
                             <div
                               className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -1022,15 +1033,15 @@ const RetailItemsList = ({
                           MedexOrderType.CORPORATE_AGREEMENT ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.netValue
-                                ? Math.round(contest?.netValue)
+                                ? contest?.netValue.toFixed(2)
                                 : "---"}
                             </td>
                           ) : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.totalAfterDiscount >= 0
-                                ? Math.round(contest.totalAfterDiscount)
-                                : contest?.netValue
-                                ? Math.round(contest?.netValue)
+                                ? contest.totalAfterDiscount.toFixed(2)
+                                : contest?.netValue.toFixed(2)
+                                ? contest?.netValue.toFixed(2)
                                 : "---"}
                             </td>
                           )}
@@ -1230,7 +1241,7 @@ const RetailItemsList = ({
                                     ? "bg-slate-300 border-none"
                                     : ""
                                 }
-                                defaultChecked={contest.valueTransfer}
+                                defaultChecked={contest.valueTransfer===ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED}
                                 disabled={
                                   ApiData?.status ===
                                     MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
@@ -1258,11 +1269,7 @@ const RetailItemsList = ({
           </div>
         </div>
       </div>
-      {console.log(
-        ApiData?.valueTransferInfo.lineItems,
-        "ApiData?.valueTransferInfo.lineItems?.length"
-      )}
-      {ApiData?.valueTransferInfo.lineItems?.length ? (
+      {ApiData?.valueTransferInfo?.lineItems?.length ? (
         <ValueTransferRequestedTable ApiData={ApiData} />
       ) : null}
       <Slider

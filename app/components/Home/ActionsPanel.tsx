@@ -12,6 +12,7 @@ import {
   CubeIcon,
   UsersIcon,
   UserGroupIcon,
+  ClipboardListIcon,
 } from "@heroicons/react/outline";
 import { SearchCommandPalette } from "./SearchCommandPalette";
 import { useState } from "react";
@@ -24,151 +25,199 @@ import { PREFERENCE_TYPES } from "../../constants";
 
 
 const actions = [
+
   {
-    icon: ShoppingCartIcon,
     name: "Billing",
     href: "/billing/openBill",
-    iconForeground: "text-purple-700",
-    iconBackground: "bg-purple-50",
+    icon: ShoppingCartIcon,
+    current: false,
     value: "billing",
   },
   {
-    icon: CashIcon,
     name: "Fulfillment",
     href: "/fulfillments/dashboard",
-    iconForeground: "text-yellow-700",
-    iconBackground: "bg-yellow-50",
-    value: "fulfillments",
+    icon: CashIcon,
+    current: false,
+    value: "fullfillment",
   },
   {
-    icon: CalendarIcon,
-    name: "EMR Studio",
+    name: "Emr Studio",
     href: config.getEmrStudioUrl(),
-    iconForeground: "text-sky-700",
-    iconBackground: "bg-sky-50",
+    icon: CalendarIcon,
+    current: false,
     value: "emr_studio",
   },
   {
-    icon: ReceiptRefundIcon,
-    name: "SCM",
+    name: "Scm",
     href: config.getScmUrl(),
-    iconForeground: "text-indigo-700",
-    iconBackground: "bg-indigo-50",
+    icon: ReceiptRefundIcon,
+    current: false,
     value: "scm",
   },
   {
-    icon: UserGroupIcon,
+    name: "Masters",
+    href: "https://medex-play-iam.web.app",
+    icon: AcademicCapIcon,
+    current: false,
+    value: "masters",
+  },
+  {
+    name: "Approval Desk",
+    href: "/cancellation/cancellationDashboard",
+    icon: ExclamationCircleIcon,
+    current: false,
+    value: "approvals",
+  },
+  {
+    name: "Discount Plans",
+    href: "/discountPlan/getAllDiscountPlans",
+    icon: CollectionOutline,
+    current: false,
+    value: "discount_plans",
+  },
+  {
+    name: "Orders Charts",
+    href: "/billing/OrdersStatusPage",
+    icon: ReceiptRefundIcon,
+    current: false,
+    value: "ordersChart",
+  },
+  {
     name: "Leads",
-    href: "leads/dashboard",
-    iconForeground: "text-indigo-700",
-    iconBackground: "bg-indigo-50",
+    href: "/leads/dashboard",
+    icon: UserGroupIcon,
+    current: false,
     value: "leads",
   },
+
   {
-    icon: UserGroupIcon,
-    name: "Leads",
-    href: "leads/dashboard",
-    iconForeground: "text-indigo-700",
-    iconBackground: "bg-indigo-50",
-    value: "create_leads",
-  },
-  {
-    icon: ReceiptRefundIcon,
     name: "Phlebo",
     href: "/phlebo/phleboDashboard",
-    iconForeground: "text-indigo-700",
-    iconBackground: "bg-indigo-50",
+    icon: ReceiptRefundIcon,
+    current: false,
     value: "phlebo",
   },
   {
-    icon: ShoppingCartIcon,
     name: "Sample Transfer",
     href: "/phlebo/sampleTransfer",
-    iconForeground: "text-sky-700",
-    iconBackground: "bg-sky-50",
-    value: "sample_transfer",
+    icon: ShoppingCartIcon,
+    current: false,
+    value: "phlebo",
   },
   {
-    icon: ReceiptRefundIcon,
     name: "Radiology Dashboard",
     href: "/Radiology/radilogyDashboard",
-    iconForeground: "text-indigo-700",
-    iconBackground: "bg-indigo-50",
-    value: "radiology_dashboard",
-  },
-  {
-    icon: ShoppingCartIcon,
-    name: "Manage Radiology Reports",
-    href: "/Radiology/radiologyReports",
-    iconForeground: "text-sky-700",
-    iconBackground: "bg-sky-50",
-    value: "radiology_reports",
-  },
-  {
-    icon: CashIcon,
-    name: "Completed Reports",
-    href: "/Radiology/completedReports",
-    iconForeground: "text-sky-700",
-    iconBackground: "bg-sky-50",
-    value: "completed_reports",
-  },
-  {
     icon: ReceiptRefundIcon,
+    current: false,
+    value: "radiologyDashBoard",
+  },
+  {
+    name: "Radiology To-Sign-Off Reports",
+    href: "/Radiology/signOffReports",
+    icon: UserGroupIcon,
+    current: false,
+    value: "radiologyToSignOffReports",
+  },
+  {
+    name: "Radiology Signed-Off Reports",
+    href: "/Radiology/completedReports",
+    icon: CashIcon,
+    current: false,
+    value: "radiologySignedOff",
+  },
+  // {
+  //   name: "Manage Radiology Reports",
+  //   href: "/Radiology/radiologyReports",
+  //   icon: ShoppingCartIcon,
+  //   current: false,
+  //   value: "radiology_reports",
+  // },
+  {
     name: "Cardiology Dashboard",
     href: "/cardiology/cardiologyDashboard",
-    iconForeground: "text-sky-700",
-    iconBackground: "bg-sky-50",
-    value: "cardiology_dashboard",
-  },
-  {
-    icon: ShoppingCartIcon,
-    name: "Manage Cardiology Reports",
-    href: "/cardiology/cardiologyReports",
-    iconForeground: "text-indigo-700",
-    iconBackground: "bg-indigo-50",
-    value: "cardiology_reports",
-  },
-  {
     icon: ReceiptRefundIcon,
+    current: false,
+    value: "cardiologyDashBoard",
+  },
+  {
+    name: "Cardiology To-Sign-Off Reports",
+    href: "/cardiology/signOffReports",
+    icon: UserGroupIcon,
+    current: false,
+    value: "cardiologyToSignOffReports",
+  },
+  {
+    name: "Cardiology Signed-Off Reports",
+    href: "/cardiology/completedReports",
+    icon: CashIcon,
+    current: false,
+    value: "cardiologySignedOff",
+  },
+  // {
+  //   name: "Manage Cardiology Reports",
+  //   href: "/cardiology/cardiologyReports",
+  //   icon: ShoppingCartIcon,
+  //   current: false,
+  //   value: "cardiology_reports",
+  // },
+  {
     name: "Sub Group Configration",
     href: "/sku/skuSubgroup",
-    iconForeground: "text-indigo-700",
-    iconBackground: "bg-indigo-50",
+    icon: ReceiptRefundIcon,
+    current: false,
     value: "sub_group_config",
   },
   {
+    name: "Registered User Dashboard",
+    href: "/dashboard/registeredUserDashboard",
     icon: ReceiptRefundIcon,
-    name: "Reports Dashboard",
-    href: "/dashboard/dashboard",
-    iconForeground: "text-indigo-700",
-    iconBackground: "bg-indigo-50",
+    current: false,
     value: "registered_users",
   },
+  // {
+  //   name: "Reports",
+  //   href: "/reports/ahllservicetypereports",
+  //   icon: PlusIcon,
+  //   current: false,
+  //   value: "reports",
+  // },
   {
-    name: "SignOff Reports",
-    href: "/cardiology/signOffReports",
-    icon: UserGroupIcon,
-    iconForeground: "text-indigo-700",
-    iconBackground: "bg-indigo-50",
-    value:"cardiology_sign_off_reports",
+    name: "Deposits",
+    href: "/Deposits/depositDashboard",
+    icon: CollectionOutline,
+    current: false,
+    value: "deposits",
   },
   {
-    name: "Completed Reports",
-    href: "/cardiology/completedReports",
-    icon: CashIcon,
-    iconForeground: "text-sky-700",
-    iconBackground: "bg-sky-50",
-    value:"cardiology_completed_reports",
+    name: "Templates Dashboard",
+    href: "/specialityTemplates/templatesDashboard",
+    icon: ClipboardListIcon,
+    current: false,
+    value: "templates",
   },
   {
-    icon: UserGroupIcon,
-    name: "SignOff Reports",
-    href: "/Radiology/signOffReports",
-    iconForeground: "text-sky-700",
-    iconBackground: "bg-sky-50",
-    value: "sign_off_reports",
-  }
+    name: "Scm Dashboard",
+    href: "/scm/scmDashboard",
+    icon: CubeIcon,
+    current: false,
+    value: "scmTemplate",
+  },
 
+  {
+    name: "RateCard Approval",
+    href: "/rateCardApprovalDashBoard/approvalDashboard",
+    icon: CollectionOutline,
+    current: false,
+    value: "ratecard_approvals",
+  },
+  {
+    icon: ReceiptRefundIcon,
+    name: "Invoice DashBoard",
+    href: "/invoiceDashBoard/invoiceDashBoard",
+    iconForeground: "text-purple-700",
+    iconBackground: "bg-purple-50",
+    value: "invoiceDashboard",
+  },
 ];
 
 const secondaryActions = [
@@ -274,10 +323,23 @@ const ActionsPanel = () => {
 
       const firstScopesToDisplay: any = [];
       const secondaryScopesToDisplay: any = [];
-      actions.map((frstAction) => {
-        scopesFromPreference?.[0]?.preferenceInfo?.appScopes?.map((preferenceScopes: any) => {
-          if (preferenceScopes == frstAction?.value) {
-            firstScopesToDisplay.push(frstAction);
+      
+      let userPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+
+
+      const navPreferences = userPreferences && userPreferences.preferenceInfo ?
+        Object.keys(userPreferences.preferenceInfo).map((key) => ({
+          key: key,
+          value: userPreferences.preferenceInfo[key]
+        })) :
+        [];
+
+
+      actions.map((allScopes) => {
+        navPreferences?.map((scopes: any) => {
+          if (scopes?.key === allScopes?.value && scopes?.value?.isEnabled) {
+            firstScopesToDisplay.push(allScopes);
+
           }
         });
       });

@@ -26,6 +26,8 @@ import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 import TrackApprovalsSlider from "./TrackApprovalsSlider";
 import AlertMesseages from "../../components/Billing/AlertMesseages";
+import { PREFERENCE_TYPES } from "../../constants";
+import NotAuthorized from "../NotAuthorized/notAuthorized";
 
 const { RangePicker } = DatePicker;
 
@@ -90,6 +92,27 @@ function OpenBill() {
   const [toDateFilter, setToDateFilter] = useState(
     addDays(state?.[0]?.endDate, 0).toLocaleDateString()
   );
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+
+  }, [userPreferences]);
+  console.log("ssssssssssssssssssssssssss", oneHubUserPreferences);
+
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+
+  };
 
   const [userCreatedBy, setUserCreatedBy] = useState("")
 
@@ -242,6 +265,9 @@ function OpenBill() {
         (createdBy === null || order.metaInfo.createdBy === createdBy)
       );
     }
+
+   
+    
     if (patientName) {
       const usingFuse = new Fuse(tempOrderData, {
         useExtendedSearch: true,
@@ -307,6 +333,8 @@ function OpenBill() {
       );
       console.log("temporderarray",tempOrdersArray)
     } 
+   
+    
     else if (user && !orderStatus && e.target.value.length  ) {
 
       let dddd  = tempOrdersArray.filter(
@@ -560,7 +588,7 @@ function OpenBill() {
                 }}
                 open={openCalendar}
                 onChange={onDateChange}
-                disabledDate={(current) => current.isAfter(moment().subtract(1, "day"))}
+                disabledDate={(current) => current?.isAfter(moment().subtract(1, "day"))}
                 onOpenChange={(value: boolean) => {
                   console.log({ value });
                   value && setOpenCalendar(true);
@@ -715,6 +743,8 @@ function OpenBill() {
             ""
           )}
         </div>
+        {oneHubUserPreferences?.preferenceInfo?.billing?.billingDashboard?.isBillingDashboardEnable ?
+
         <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
           <div className="py-2 align-middle sm:px-6 lg:px-8">
             <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
@@ -866,6 +896,7 @@ function OpenBill() {
                                   </svg>
                                 </a>
                               </div> */}
+                              {oneHubUserPreferences?.preferenceInfo.billing.billingDashboard.config.isOpenBillEnable ? 
                             <div
                               className="space-x-3 space-y-3"
                               onClick={() => {
@@ -893,6 +924,8 @@ function OpenBill() {
                                 </a>
                               </div>
                             </div>
+                            : null }
+                             {oneHubUserPreferences?.preferenceInfo.billing.billingDashboard.config.isTrackApprovalEnable ?
                             <div>
                               <div className="space-x-3 space-y-3">
                                 <div
@@ -914,6 +947,8 @@ function OpenBill() {
                                 </div>
                               </div>
                             </div>
+                            : null }
+
                           </div>
                         </td>
                       </tr>
@@ -1042,7 +1077,7 @@ function OpenBill() {
             </div>
           </div>
         </div>
-
+ :<NotAuthorized />}
         <TrackApprovalsSlider
           show={showApprovalsSlider}
           setShow={setShowApprovalsSlider}

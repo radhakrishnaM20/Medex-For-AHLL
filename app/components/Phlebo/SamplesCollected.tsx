@@ -5,6 +5,8 @@ import Loader from "../Billing/Loader";
 import PaginationAndFilter from "./PaginationAndFilter";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import moment from "moment";
+import { PREFERENCE_TYPES } from "../../constants";
+import NotAuthorized from "../NotAuthorized/notAuthorized";
 
 export const SamplesCollected = () => {
   const loggedInUser: any = useAppSelector(
@@ -18,6 +20,24 @@ export const SamplesCollected = () => {
   const [loading, setLoading] = useState<any>(false);
   const [getSamples, setGetSamples] = useState<any>([]);
   const [filterStatus, setFilterStatus] = useState<any>("sample collected");
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+
+  };
 
   const routeHandler = (contest: any) => {
     Router.push({
@@ -60,6 +80,7 @@ export const SamplesCollected = () => {
           filterStatus={filterStatus}
         />
       </div>
+      {oneHubUserPreferences?.preferenceInfo.phlebo.phleboDashBoard.isPhleboDashBoardEnable ?
 
       <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -78,6 +99,12 @@ export const SamplesCollected = () => {
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
                     Order Id
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    UHID
                   </th>
                   <th
                     scope="col"
@@ -133,6 +160,9 @@ export const SamplesCollected = () => {
                         {contest?.orderDisplayId}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {contest?.uhid}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {contest?.customerName}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -185,6 +215,8 @@ export const SamplesCollected = () => {
           </div>
         </div>
       </div>
+      : <NotAuthorized />}
+
     </div>
   );
 };

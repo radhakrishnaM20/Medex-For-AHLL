@@ -38,6 +38,24 @@ function LabSampleCollection() {
   const [databyOrderId, setDataByOrderId] = useState({ orderData: null });
   const [hidePrintAll, setHidePrintAll] = useState(false);
   // const [allNotChecked,setAllNotChecked] = useState(false)
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+  };
+  console.log(oneHubUserPreferences, `oneHubUserPreferences111`)
 
   // console.log(allNotChecked,"allNotChecked");
   const loggedInUser: any = useAppSelector(
@@ -365,7 +383,11 @@ function LabSampleCollection() {
       // });
       body = {
         status: "cancelled",
-        // subStatus: "user not available",
+        subStatus: contest?.statusLog[
+          contest?.statusLog?.length - 1
+        ].subStatus ? contest?.statusLog[
+          contest?.statusLog?.length - 1
+        ].subStatus : null
       };
       console.log(body, "body of cancelsamples api");
       phleboservice
@@ -379,6 +401,8 @@ function LabSampleCollection() {
     console.log(body, "body of cancelsamples api");
     console.log(getOrders, "getOrders");
     setSelectedTests([]);
+    AllTestSamples();
+    AllTestSamples();
     AllTestSamples();
     AllTestSamples();
   };
@@ -406,6 +430,7 @@ function LabSampleCollection() {
     console.log(body, "body of cancelsamples api");
     console.log(getOrders, "getOrders");
     setSelectedTests([]);
+    AllTestSamples();
     AllTestSamples();
     AllTestSamples();
     AllTestSamples();
@@ -713,7 +738,7 @@ function LabSampleCollection() {
                   <!--//-----------------------SIGNATURE CAPTURE CODE(USE THIS IS NEEDED)------------------------>
                   <div class='row submit-buttons'>
                     <div class='col-md-12'>
-                      <div class='btn btn-default' id='click-signBtn' style='font-size:20px; cursor:pointer;  color: black;' onclick='openNav()'> Click here to capture signature</div>
+                      <div class='btn btn-default' id='click-signBtn' style='font-size:20px; cursor:pointer;  color:#fff;' onclick='openNav()'><span style="background-color:SlateBlue; padding: 10px; "> Click here to capture signature</span></div>
                     </div>
                   </div>
                   <br />
@@ -1049,6 +1074,7 @@ function LabSampleCollection() {
                 >
                   {selectedTests.length > 0 ? (
                     <div className="position:fixed; sm:col-span-1">
+                      {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isGenerateBarcodesEnable ?
                       <button
                         onClick={() => settingBarcodeId()}
                         type="button"
@@ -1057,6 +1083,7 @@ function LabSampleCollection() {
                       >
                         Generate Barcode
                       </button>
+                      :null}
                     </div>
                   ) : null}
                   {selectedTests.sampleId !== "null" ? (
@@ -1064,6 +1091,7 @@ function LabSampleCollection() {
                       {/* <ReactToPrint
                   trigger = {()=> */}
                       {hidePrintAll ? (
+                        oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isPrintBarcodesEnable ?
                         <button
                           type="button"
                           // onClick={createOrder}
@@ -1072,6 +1100,7 @@ function LabSampleCollection() {
                         >
                           Print Barcodes
                         </button>
+                        : null
                       ) : null}
 
                       {/* }
@@ -1083,6 +1112,7 @@ function LabSampleCollection() {
                   ) : null}
                   {selectedTests.length > 0 ? (
                     <div className="sm:col-span-1">
+                      {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isCancelTestsEnable ? 
                       <button
                         onClick={() => cancelSamples()}
                         type="button"
@@ -1091,10 +1121,12 @@ function LabSampleCollection() {
                       >
                         Cancel Tests
                       </button>
+                      :null}
                     </div>
                   ) : null}
                   {selectedTests.length > 0 ? (
                     <div className="sm:col-span-1">
+                      {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isChangeToPendingEnable ?
                       <button
                         onClick={() => changeToPending()}
                         type="button"
@@ -1103,12 +1135,14 @@ function LabSampleCollection() {
                       >
                         Change to Pending
                       </button>
+                      :null}
                     </div>
                   ) : null}
                 </div>
               </div>
 
               <div className="sm:col-span-1">
+                {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isSaveSubStatusEnable ? 
                 <button
                   onClick={() => saveSubstatus()}
                   type="button"
@@ -1117,6 +1151,7 @@ function LabSampleCollection() {
                 >
                   Save Substatus
                 </button>
+                :null}
               </div>
             </div>
           </div>
@@ -1228,7 +1263,7 @@ function LabSampleCollection() {
                               )}
                               <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
                                 {contest?.status == "sample transferred" ||
-                                contest?.status == "sample collected" ? (
+                                contest?.status == "sample collected" || !contest?.canRestartLabItem ? (
                                   <input
                                     id="default-checkbox"
                                     type="checkbox"
@@ -1383,6 +1418,7 @@ function LabSampleCollection() {
                               </td> */}
                               {contest?.sampleId !== null ? (
                                 <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                  {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isSinglePrintEnable ? 
                                   <button
                                     type="button"
                                     className="bg-gray-200 text-gray-900 text-sm font-small px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
@@ -1391,6 +1427,7 @@ function LabSampleCollection() {
                                     {" "}
                                     Print
                                   </button>
+                                  : null}
                                 </td>
                               ) : (
                                 <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">

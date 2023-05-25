@@ -37,6 +37,25 @@ function ActionCentre({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+
+  };
+console.log(oneHubUserPreferences,`oneHubUserPreferences111111`)
 
   let getScopes: any = [];
 
@@ -95,6 +114,7 @@ function ActionCentre({
     apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     apiBody.reportDocuments = uploadedDocuments;
     apiBody.reportImages = uploadedImage;
+    apiBody.revertLog = radiologyData?.revertLog 
 
     console.log(apiBody, `apiBodypost11`);
 
@@ -460,6 +480,7 @@ function ActionCentre({
           <div className="flex mb-4 ">
              {/* {radiologyData?.status == "Completed" ? null : */}
               <div className="px-4">
+             { oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologySaveEnable ?
               <button
                 onClick={postDiagnosisData}
                 disabled={radiologyData?.status === "cancelled"}
@@ -467,7 +488,10 @@ function ActionCentre({
               >
                 Save
               </button>
+              :null
+}
               {radiologyData?.templateInfo?.templateId ? (
+                oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologySaveAndPrintEnable ?
                 <button
                   className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold 
               hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
@@ -476,6 +500,8 @@ function ActionCentre({
                 >                
                   Save & Print
                 </button>
+
+                :null
               ) : null}
             </div>
              {/* } */}

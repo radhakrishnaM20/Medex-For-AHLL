@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/rules-of-hooks */
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import CardiologyDashboard from '../../components/Cardiology/CardiologyDashboard'
 import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import "react-tabs/style/react-tabs.css";
@@ -10,26 +10,61 @@ import TabcardInProgress from '../../components/Cardiology/TabcardInProgress';
 import TabReportCompleted from '../../components/Cardiology/TabReportCompleted';
 import TabToSignOffReports from '../../components/Cardiology/TabToSignOffReports';
 import TabSignedOffReports from '../../components/Cardiology/TabSignedOffReports';
+import TabValidated from '../../components/Cardiology/TabValidated';
+import { useAppSelector } from '../../redux/hooks';
+import { PREFERENCE_TYPES } from '../../constants';
 
 class TabNames {
   static ALL_RECORDS = "All Tests";
   static IN_PROGRESS = "In Progress";
   // static CONDUCTION_COMPLETED = "Conduction completed";
   static REPORT_COMPLETED = "Report Completed";
+  static VALIDATED = "Validated";
   static COMPLETE = "To Sign off";
   static COMPLETED="Signed Off"
 }
 
 function cardiologyDashboard() {
   const [tabs, setTabs] = useState<any>([
-    { name: TabNames.ALL_RECORDS, href: "#", current: true },
-    { name: TabNames.IN_PROGRESS, href: "#", current: false },
+    { name: TabNames.ALL_RECORDS, href: "#", current: true, value:"isCardiologyAllTestsEnable" },
+    { name: TabNames.IN_PROGRESS, href: "#", current: false , value:"isCardiologyInProgressEnable"},
     // { name: TabNames.CONDUCTION_COMPLETED, href: "#", current: false },
-    { name: TabNames.REPORT_COMPLETED, href: "#", current: false },
-    // { name: TabNames.COMPLETE, href: "#", current: false },
-    { name: TabNames.COMPLETED, href: "#", current: false }
+    { name: TabNames.REPORT_COMPLETED, href: "#", current: false , value:"isCardiologyReportCompletedEnable"},
+    { name: TabNames.VALIDATED, href: "#", current: false, value:"isCardiologyValidatedEnable"  },
+    { name: TabNames.COMPLETE, href: "#", current: false, value:"isCardiologyToSignOffEnable" },
+    { name: TabNames.COMPLETED, href: "#", current: false, value:"isCardiologyToSignedOffEnable" }
   ]);
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
 
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+
+      let navPreferences:any = preferneces && preferneces?.preferenceInfo?.cardiologyDashBoard ?
+        Object?.keys(preferneces.preferenceInfo.cardiologyDashBoard.config).map((key:any) => ({
+          key: key,
+          value:preferneces.preferenceInfo.cardiologyDashBoard.config[key]
+        })) :
+        [];
+      let objTabs=  tabs?.filter((defaultTabs:any)=>navPreferences?.some((scopes:any)=>scopes?.key===defaultTabs?.value && scopes?.value===true))
+        setTabs(()=>objTabs);
+      console.log(objTabs,navPreferences,`ArrayArray1111`)
+
+    }
+    
+
+
+  };
   function onTabSelected(tab: any) {
     setTabs(
       tabs.map((t: any) => {
@@ -50,6 +85,8 @@ function cardiologyDashboard() {
         return <TabcardInProgress />;
       case TabNames.REPORT_COMPLETED:
         return <TabReportCompleted />;
+        case TabNames.VALIDATED:
+          return <TabValidated />;
       case TabNames.COMPLETE:
         return <TabToSignOffReports />;
         case TabNames.COMPLETED:
