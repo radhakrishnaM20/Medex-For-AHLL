@@ -168,6 +168,13 @@ class OrdersService {
   }
 
 
+
+  getOrdersForBillReport(facilityId: any, resourceId:any, from: any, to:any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrdersForBillReport}?facilityId=${facilityId}&?resourceId=${resourceId}&?to=${to}&from=${from}`
+    })
+  }
   
   updateConsultionInfo(orderId: string, lineItemId: string, itemId: string, data: any) {
     return axios({

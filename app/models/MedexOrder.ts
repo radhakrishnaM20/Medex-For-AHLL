@@ -29,6 +29,19 @@ export const ExportRateCardTemplateFields = [
   "isDeleted"
 ]
 
+export const ExportBillChargeTemplateFields = [
+  "appId",
+  "appUserDisplayId",
+   "appUserId",
+  //  "Patient Name",
+  //  "posted Date",
+  //  "Item Description",
+  //  "ITEM AMOUNT W/O TAXES	",
+  //  "DISCOUNT AMOUNT	",
+  // "discountPercent",
+  // "isDeleted"
+]
+
 export class MedexOrderStatus {
   static NEW = "New Visit";
   static OPEN = "open";

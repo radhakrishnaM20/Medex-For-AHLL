@@ -183,6 +183,7 @@ const RegisteredUserDashboard = () => {
     };
 
 
+    
     return (
         <div>
             <div className="overflow-hidden">
@@ -338,6 +339,36 @@ const RegisteredUserDashboard = () => {
                                             >
                                                 Regsitration Location
                                             </th>
+                                            {/* <th
+                                                scope="col"
+                                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                            >
+                                               Address
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                            >
+                                               COUNTRY NAME
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                            >
+                                               STATE NAME 
+                                            </th> */}
+                                            <th
+                                                scope="col"
+                                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                            >
+                                                CITY NAME 
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                            >
+                                                PIN CODE 
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-200 bg-white">
@@ -369,6 +400,21 @@ const RegisteredUserDashboard = () => {
                                                     </td>
                                                     <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                                         {res?.facilities[0]?.facilityName}
+                                                    </td>
+                                                    {/* <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                        {res?.appUserInfo?.gender ? res?.appUserInfo?.city : "Not Available"}
+                                                    </td>
+                                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                        {res?.appUserInfo?.gender ? res?.appUserInfo?.city : "Not Available"}
+                                                    </td>
+                                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                        {res?.appUserInfo?.gender ? res?.appUserInfo?.gender : "Not Available"}
+                                                    </td> */}
+                                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                        {res?.appUserInfo?.city ? res?.appUserInfo?.city : "Not Available"}
+                                                    </td>
+                                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                        {res?.appUserInfo?.zipcode ? res?.appUserInfo?.zipcode : "Not Available"}
                                                     </td>
                                                 </tr>
                                             ))

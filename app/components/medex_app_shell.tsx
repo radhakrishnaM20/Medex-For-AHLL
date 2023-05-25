@@ -192,8 +192,8 @@ const navigation = [
     value: "sub_group_config",
   },
   {
-    name: "Registered User Dashboard",
-    href: "/dashboard/registeredUserDashboard",
+    name: "Reports Dashboard" ,
+    href: "/dashboard/dashboard",
     icon: ReceiptRefundIcon,
     current: false,
     value: "registered_users",
