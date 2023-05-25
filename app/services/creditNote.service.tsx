@@ -15,10 +15,11 @@ class CreditNoteService {
     });
   }
 
-  creditNoteList(facilityID: any) {
+  creditNoteList(data: any) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.creditNote.crditNoteList}/${facilityID}`,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.creditNote.crditNoteList}`,
+      data
     });
   }
 
