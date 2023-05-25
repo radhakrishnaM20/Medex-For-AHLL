@@ -490,6 +490,10 @@ const BillActionCenter = ({
     }
   };
 
+  const routeFun = () => {
+    window.open(`/print/depositServicePrint`)
+  }
+
   //console.log(ApiData.lineItems.filter((items:any)=>{items.isCancelled===true}).length,"length")
   return (
     <>

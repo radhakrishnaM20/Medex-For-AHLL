@@ -270,7 +270,7 @@ const RefundReceipt = ({
     <>
       <div className={styles.media}>
         <div className="p-4 bg-white">
-          <div className="flex justify-between">
+          <div className="flex print:max-h-16 justify-between">
             <img src={headerPref} />
           </div>
           <div className="border border-gray-900"></div>
@@ -572,8 +572,9 @@ const RefundReceipt = ({
               <Loader />
             </div>
           ) : null}
-          <div>
-            <div className=" border-t-2 border-gray-800 print:fixed print:bottom-0  mt-4 break-inside-avoid">
+         <div className="print:fixed print:bottom-0 ">
+            <div className="border border-gray-900"></div>
+            <div className="flex print:max-h-16 print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>

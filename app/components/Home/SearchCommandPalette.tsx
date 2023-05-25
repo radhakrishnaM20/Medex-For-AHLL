@@ -131,10 +131,17 @@ console.log(oneHubUserPreferences,`onHunf1111`)
     }
   };
 
-  const setValueForRelation = (e: any) => {
-    console.log("eeeeee", e.target.value)
-    setRelation(e.target.value)
-  }
+  const keyPressHandler = (event) => {
+    if(event.key == "Enter" || event.which == 13){
+      alert(event.key  + "this " + event.which);
+      event.preventDefault();
+    }
+  };
+
+const setValueForRelation = (e:any)=>{
+  console.log("eeeeee",e.target.value)
+setRelation(e.target.value)
+}
 
   const setPatientJSONData = async (uhid: any) => {
     // setOpen(true);
@@ -351,14 +358,7 @@ console.log(oneHubUserPreferences,`onHunf1111`)
 
   // console.log(router,'router')
 
-  const keyPressHandler = (e) => {
-    e.preventDefault();
-
-    // if(event.key === 'Enter'){
-
-    // }
-    // alert(e);
-  };
+ 
   const dateFunc = (dob: any) => {
     let date = dob;
     var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
@@ -366,7 +366,6 @@ console.log(oneHubUserPreferences,`onHunf1111`)
     let displayDate = new Date(unixdata).toLocaleDateString()
     return displayDate;
   }
-
 
   console.log(sortingData, "sortingData")
 
@@ -414,6 +413,7 @@ console.log(oneHubUserPreferences,`onHunf1111`)
                           className="h-12 w-full border-0 bg-transparent pl-11 pr-4 text-gray-800 placeholder-gray-400 focus:ring-0 sm:text-sm"
                           placeholder="Enter Mobile Number or UHID of the Customer"
                           onChange={(event) => searchingHandler(event)}
+                          onKeyUp={(e) => keyPressHandler(e)}
                         />
                       </div>
                       {
