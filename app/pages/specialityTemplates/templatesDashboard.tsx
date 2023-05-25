@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import NotAuthorized from '../../components/NotAuthorized/notAuthorized';
 import TemplatesDashboard from '../../components/specialityTemplates/TemplatesDashboard'
 import { PREFERENCE_TYPES } from '../../constants';
 import { useAppSelector } from '../../redux/hooks';
@@ -29,7 +30,7 @@ const templatesDashboard = () => {
     <TemplatesDashboard/>
     
     </div>
-    :<div>not authorized</div>}
+    :<NotAuthorized />}
     </div>
   )
 }

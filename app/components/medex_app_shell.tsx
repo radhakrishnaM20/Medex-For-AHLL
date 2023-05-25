@@ -63,6 +63,7 @@ import {
   NotificationBell,
   IMessage,
 } from "@novu/notification-center";
+import NotAuthorized from "./NotAuthorized/notAuthorized";
 
 const user = {
   name: "Chelsea Hagon",
@@ -261,6 +262,14 @@ const navigation = [
     icon: CollectionOutline,
     current: false,
     value: "ratecard_approvals",
+  },
+  {
+    icon: ReceiptRefundIcon,
+    name: "Invoice DashBoard",
+    href: "/invoiceDashBoard/invoiceDashBoard",
+    iconForeground: "text-purple-700",
+    iconBackground: "bg-purple-50",
+    value: "invoiceDashboard",
   },
 ];
 
@@ -835,7 +844,7 @@ function MedeXAppShell({
                           <MenuIcon className="block h-6 w-6" aria-hidden="true" />
                         )}
                       </Popover.Button>
-                    </div> : <div>Not Authorised </div>
+                    </div> : null
 
                   }
 
@@ -846,7 +855,7 @@ function MedeXAppShell({
               <main className="flex-1 w-full overflow-y-scroll scrollbar-hide h-screen">{children}</main>
             </Popover>
           </div>
-          : <div><h1>not authorized</h1></div>}
+          : <NotAuthorized />}
 
       </div>
     </div>

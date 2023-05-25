@@ -7,6 +7,7 @@ import phleboservice from "../../services/phlebo.service";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import moment from "moment";
 import { PREFERENCE_TYPES } from "../../constants";
+import NotAuthorized from "../NotAuthorized/notAuthorized";
 
 export const SamplesCancelled = () => {
   const loggedInUser: any = useAppSelector(
@@ -215,7 +216,7 @@ export const SamplesCancelled = () => {
           </div>
         </div>
       </div>
-      : <div>Not Authorized</div>}
+      : <NotAuthorized />}
 
     </div>
   );

@@ -18,6 +18,7 @@ import Pagination from "../../components/Billing/Pagination";
 import Loader from "../../components/Billing/Loader";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
+import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 
 
 const { RangePicker } = DatePicker;
@@ -797,7 +798,7 @@ orderDataByFilter?.map((item: any, index: number) => (
           </div>
         </div>
 
-        : <div>not Authorized</div>}
+        : <NotAuthorized />}
         <FullfillmentSlider
           show={show}
           setShow={setShow}

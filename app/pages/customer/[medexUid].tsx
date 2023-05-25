@@ -31,6 +31,7 @@ import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import Wallet from "../../components/wallet/wallet";
 import loyaltyPointsService from '../../services/loyaltyPoints.service';
 import GenericDocs from "../../components/Billing/GenericDocs";
+import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 
 // import PatientDeposit from "../../components/Billing/PatientDeposit";
 // import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
@@ -1207,7 +1208,7 @@ export default function MedexUid() {
             </div>
           </div>
         </div>
-        : <div>Not Authorized</div>}
+        : <NotAuthorized />}
 
       <CustomerFeedbackSlider
         show={showFeedbackSlider}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 import LabSampleCollection from "../../components/Phlebo/LabSampleCollection";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
@@ -33,7 +34,7 @@ export default function labSampleCollection() {
       <main>
         {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.isPhleboPageEnable ?
           <LabSampleCollection />
-          : <div>not Authorized</div>}
+          : <NotAuthorized />}
       </main>
 
     </div>

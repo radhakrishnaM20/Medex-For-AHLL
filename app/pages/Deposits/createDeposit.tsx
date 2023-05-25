@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import CreateDeposit from "../../components/Deposits/CreateDeposit";
+import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 
@@ -28,7 +29,7 @@ export default function createDeposit() {
       <main>
         <CreateDeposit />    
       </main>
-      :<div>not Authorized </div>}
+      :<NotAuthorized />}
     </div>
   );
 };

@@ -10,6 +10,7 @@ import { DatePicker, Button } from "antd";
 import "antd/dist/antd.css";
 import { filter } from "rxjs";
 import { PREFERENCE_TYPES } from "../../constants";
+import NotAuthorized from "../NotAuthorized/notAuthorized";
 
 const { RangePicker } = DatePicker;
 const moment = require("moment");
@@ -474,7 +475,7 @@ export const SampleTransfer = () => {
         </div>
       </div>
 </div>
-      :<div>Not Authorized</div>}
+      :<NotAuthorized />}
     </div>
   );
 };

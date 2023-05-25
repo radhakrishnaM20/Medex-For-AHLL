@@ -96,7 +96,7 @@ const OrderStatus = () => {
     // More people...
   ];
   const [tabs, setTabs] = useState([
-    { name: TabNames.ORDERS_STATISTICS, href: "#", current: true, value: "isOrderStatsticsEnable" },
+    { name: TabNames.ORDERS_STATISTICS, href: "#", current: true, value: "isOrderStatisticsEnable" },
     { name: TabNames.CASH_ACKNOWLEDGE, href: "#", current: false, value: "isCashAcknowledgeEnable" },
   ]);
 
@@ -156,9 +156,9 @@ const OrderStatus = () => {
           value: preferneces.preferenceInfo.ordersChart.config[key]
         })) :
         [];
-      let objTabs = tabs?.filter((defaultTabs) => navPreferences?.some((scopes: any) => scopes?.value === true))
+      let objTabs = tabs?.filter((defaultTabs) => navPreferences?.some((scopes: any) =>defaultTabs?.value=== scopes.key && scopes?.value === true))
       setTabs(()=>objTabs);
-      console.log(objTabs, tabs, navPreferences, `objTabsobjTabs`)
+      console.log(objTabs, navPreferences, `objTabsobjTabs`)
     }
 
 

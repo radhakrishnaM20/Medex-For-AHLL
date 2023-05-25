@@ -6,6 +6,7 @@ import PaginationAndFilter from "./PaginationAndFilter";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import moment from "moment";
 import { PREFERENCE_TYPES } from "../../constants";
+import NotAuthorized from "../NotAuthorized/notAuthorized";
 
 export const SamplesCollected = () => {
   const loggedInUser: any = useAppSelector(
@@ -214,7 +215,7 @@ export const SamplesCollected = () => {
           </div>
         </div>
       </div>
-      : <div>Not Authorized</div>}
+      : <NotAuthorized />}
 
     </div>
   );

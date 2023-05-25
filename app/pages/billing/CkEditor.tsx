@@ -10,6 +10,7 @@ import AlertMesseages from "../../components/Billing/AlertMesseages";
 import Loader from "../../components/Billing/Loader";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
+import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -383,7 +384,7 @@ export default function ckEditor() {
             )}
           </div>
         </div>
-        :<div>Not Authorized </div>
+        :<NotAuthorized />
       )}
       <AlertMesseages
         message={alertMessage}

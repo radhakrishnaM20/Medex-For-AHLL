@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import OrderStatus from "../../components/Billing/OrdersStatus";
+import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 
@@ -31,7 +32,7 @@ function ordersStatusPage() {
         <div>
             {oneHubUserPreferences?.preferenceInfo.ordersChart.isEnabled ? 
             <OrderStatus />
-                :<div>Not Authorized</div>
+                :<div><NotAuthorized /></div>
         }
         </div>
     )

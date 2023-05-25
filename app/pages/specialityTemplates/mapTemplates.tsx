@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 import { MapTemplates } from "../../components/specialityTemplates/MapTemplates"
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
@@ -26,7 +27,7 @@ const mapTemplates = () => {
       {oneHubUserPreferences?.preferenceInfo.templates.isTemplatesActionEnable.config.isMapTemplatesEnable ?
 
         <MapTemplates />
-        : <div>not Authorized</div>}
+        :<NotAuthorized />}
     </div>
   )
 }

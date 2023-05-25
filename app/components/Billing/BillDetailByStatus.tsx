@@ -27,6 +27,7 @@ import { DatePicker, Button } from "antd";
 import TrackApprovalsSlider from "./TrackApprovalsSlider";
 import AlertMesseages from "../../components/Billing/AlertMesseages";
 import { PREFERENCE_TYPES } from "../../constants";
+import NotAuthorized from "../NotAuthorized/notAuthorized";
 
 const { RangePicker } = DatePicker;
 
@@ -1076,7 +1077,7 @@ function OpenBill() {
             </div>
           </div>
         </div>
- :<div>Not Authorized</div>}
+ :<NotAuthorized />}
         <TrackApprovalsSlider
           show={showApprovalsSlider}
           setShow={setShowApprovalsSlider}

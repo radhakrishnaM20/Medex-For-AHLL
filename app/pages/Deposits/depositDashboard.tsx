@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import DepositDashboard from "../../components/Deposits/DepositDashboard";
 import DepositsDashboard from "../../components/Deposits/DepostsDashboard";
+import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 
@@ -30,7 +31,7 @@ export default function depositDashboard() {
       <main className="overflow-hidden">
         {oneHubUserPreferences?.preferenceInfo.deposits.isDepositDashBoard ? 
        <DepositDashboard/>   
-       :<div>Not Authorized</div>}
+       :<NotAuthorized />}
        {/* <DepositsDashboard /> */}
       </main>    
   );

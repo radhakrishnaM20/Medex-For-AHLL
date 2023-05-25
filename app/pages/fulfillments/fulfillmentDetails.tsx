@@ -9,6 +9,7 @@ import TrackingDialogModal from "../../components/dailogModals/trackingDialogMod
 import { MedexOrderType } from "../../models/MedexOrder";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
+import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 
 const FulfillmentDetails = () => {
   const [open, setOpen] = useState<boolean>(false);
@@ -974,7 +975,7 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
             )}
           </div>
         </div>
-        : <div> not Authorized</div>}
+        : <NotAuthorized />}
     </div>
   );
 };
