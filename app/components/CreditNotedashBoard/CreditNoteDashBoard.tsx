@@ -13,7 +13,7 @@ import Loader from "../Billing/Loader";
 import creditNoteService from "../../services/creditNote.service";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
-import AlertMesseages from "../../components/Billing/AlertMesseages";
+import AlertMesseages from "../Billing/AlertMesseages";
 import { Printer } from "heroicons-react";
 import { MedexOrderType } from "../../models/MedexOrder";
 const { RangePicker } = DatePicker;
@@ -80,20 +80,14 @@ function CreditNoteDashBoard() {
             passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
             toUnix = passingToDate + 86399;
         }
-        console.log(
-            fromUnix,
-            toUnix,
-            fromDateFilter,
-            toDateFilter,
-            `toDateFiltertoDateFilter`
-        );
+       
         filters['facilityId'] = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
         filters['from'] = dateFilters?.from;
         filters['to'] = dateFilters?.to;
         const orderStatus = await creditNoteService.creditNoteList(filters);
-        console.log(orderStatus, `orderStatusorderStatus`);
+        // console.log(orderStatus, `orderStatusorderStatus`);
         setOrderDataByFilter(() => orderStatus?.data?.CreditNote);
-        console.log("orderStatus?.data?.CreditNote[0]?.metaInfo?.updatedBy", orderStatus?.data?.CreditNote);
+        console.log("creditNote Data", orderStatus?.data?.CreditNote);
         setStoreAllData(() => orderStatus?.data?.CreditNote);
         try {
             setLoading(true);
@@ -287,8 +281,8 @@ function CreditNoteDashBoard() {
             result.length ? result : storeAllData.length ? storeAllData : null
         );
     };
-    const InvoicePrintFun = (orderid: any) => {
-        window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderid}&authToken=${exchangeToken}&invoiceDownload=true`);
+    const CreditNotePrintFun = (orderid: any,creditNoteId:any) => {
+        window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/creditNotePdf?orderId=${orderid}&creditNoteId=${creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
     };
     const routeHandler = (contest: any) => {
         if (MedexOrderType.CORPORATE_AGREEMENT === contest?.orderInfo?.orderType) {
@@ -557,7 +551,7 @@ function CreditNoteDashBoard() {
                                                                 >
                                                                     <Printer type="submit"
                                                                         onClick={() =>
-                                                                            InvoicePrintFun(contest?.orderId)
+                                                                            CreditNotePrintFun(contest?.orderId,contest?.creditNoteId)
                                                                         }
                                                                     ></Printer>
                                                                 </div>
