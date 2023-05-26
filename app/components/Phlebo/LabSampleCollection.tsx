@@ -438,22 +438,25 @@ function LabSampleCollection() {
   };
 
   const updatingSubStatus = (e: any, item: any) => {
-    let body: any = {};
-    console.log(e.target.value, item, "substatus");
-    body = {
+    const selectedOption = {
       sampleCollectionItemId: item?.sampleCollectionItemId,
       status: item?.status,
-      subStatus: item?.subStatus
-    }
-    let duplicateSubstatus = subStatusArray.filter((items) => { item?.sampleCollectionItemId === items?.sampleCollectionItemId })
-    if (!duplicateSubstatus) {
-      subStatusArray.push(body)
-      console.log(body,`substatus`)
-      setSubStatusArray(subStatusArray)
+      subStatus: e.target.value
+    };
 
+    const existingItemIndex = subStatusArray.findIndex(
+      (option) => option.sampleCollectionItemId === selectedOption.sampleCollectionItemId
+    );
+
+    if (existingItemIndex !== -1) {
+      // Update the status of the existing item
+      const updatedOptions = [...subStatusArray];
+      updatedOptions[existingItemIndex].status = selectedOption.status;
+      updatedOptions[existingItemIndex].subStatus = e.target.value;
+      setSubStatusArray(updatedOptions);
     } else {
-      duplicateSubstatus.subStatus = e.target.value
-      setSubStatusArray([...duplicateSubstatus])
+      // Add a new item to the array
+      setSubStatusArray([...subStatusArray, selectedOption]);
     }
 
     // body = {
@@ -471,16 +474,32 @@ function LabSampleCollection() {
     //     // toast.error(message);
     //   });
 
-    console.log(body, "body after substatus");
-    console.log(getOrders, "getOrders");
+    // console.log(body, "body after substatus");
+
     setSelectedTests([]);
     // AllTestSamples();
     // AllTestSamples();
   };
 
   const saveSubstatus = () => {
-console.log(subStatusArray,`subStatusArraysubStatusArray`)
-    // AllTestSamples();
+    console.log(subStatusArray, `subStatusArraysubStatusArray`)
+    subStatusArray?.map((items) => {
+
+      let body = {
+        status: items?.status,
+        subStatus: items?.subStatus,
+      };
+      phleboservice
+        .cancelSample(body, items?.sampleCollectionItemId)
+
+    .then((response: any) => { AllTestSamples()})
+        .catch((err) => {
+          const message = `Error Updating status`;
+          // toast.error(message);
+        });
+
+    })
+
   };
 
   console.log(consentSample, "AllTestSamples after bloburl");
