@@ -62,7 +62,7 @@ export const SearchCommandPalette = ({
 
   };
   const router = useRouter();
-console.log(oneHubUserPreferences,`onHunf1111`)
+  console.log(oneHubUserPreferences, `onHunf1111`)
 
   const searchingHandler = async (event) => {
     setQuery(event.target.value);
@@ -132,17 +132,16 @@ console.log(oneHubUserPreferences,`onHunf1111`)
   };
 
   const keyPressHandler = (event) => {
-    if(event.key == "Enter" || event.which == 13){
-     // alert(event.key  + "this " + event.which);
+    if (event.key == "Enter" || event.which == 13) {
+      alert(event.key + "this " + event.which);
       event.preventDefault();
-      return false;
     }
   };
 
-const setValueForRelation = (e:any)=>{
-  console.log("eeeeee",e.target.value)
-setRelation(e.target.value)
-}
+  const setValueForRelation = (e: any) => {
+    console.log("eeeeee", e.target.value)
+    setRelation(e.target.value)
+  }
 
   const setPatientJSONData = async (uhid: any) => {
     // setOpen(true);
@@ -190,8 +189,9 @@ setRelation(e.target.value)
   useEffect(() => {
     if (exchangeToken) {
       getAhllAppScopes();
-    }
     relationMapping();
+
+    }
   }, [exchangeToken, getScopes?.length]);
 
   const relationMapping = async () => {
@@ -359,7 +359,7 @@ setRelation(e.target.value)
 
   // console.log(router,'router')
 
- 
+
   const dateFunc = (dob: any) => {
     let date = dob;
     var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
@@ -465,16 +465,16 @@ setRelation(e.target.value)
                                                 alt="22"
                                                 className="h-6 w-6 flex-none rounded-full"
                                               />
-                                               <span className="ml-3 flex-auto break-all">
-                                            {utilService.getDisplayName(
-                                              person?.title,
-                                              person?.fullName,
-                                              person?.firstName,
-                                              person?.middleName,
-                                              person?.lastName,
-                                              person?.babyOf
-                                            )}
-                                          </span>
+                                              <span className="ml-3 flex-auto break-all">
+                                                {utilService.getDisplayName(
+                                                  person?.title,
+                                                  person?.fullName,
+                                                  person?.firstName,
+                                                  person?.middleName,
+                                                  person?.lastName,
+                                                  person?.babyOf
+                                                )}
+                                              </span>
                                               {active && (
                                                 <ChevronRightIcon
                                                   className="ml-3 h-5 w-5 flex-none text-gray-400"
@@ -501,29 +501,29 @@ setRelation(e.target.value)
                                 style={{ minHeight: "55px" }}
                               ></div>
                             </div> */}
-                            {oneHubUserPreferences?.preferenceInfo.customerDashboard.config.isRegisterNewPatientEnable ?
-                                        <button
-                                          type="button"
-                                          onClick={addnewpatient}
-                                          className="mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                        >
-                                          <svg
-                                            className="-ml-1 mr-2 h-5 w-5"
-                                            x-description="Heroicon name: solid/plus"
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            viewBox="0 0 20 20"
-                                            fill="currentColor"
-                                            aria-hidden="true"
+                                        {oneHubUserPreferences?.preferenceInfo.customerDashboard.config.isRegisterNewPatientEnable ?
+                                          <button
+                                            type="button"
+                                            onClick={addnewpatient}
+                                            className="mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                           >
-                                            <path
-                                              fillRule="evenodd"
-                                              d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                                              clipRule="evenodd"
-                                            ></path>
-                                          </svg>
-                                          Register New Customer
-                                        </button>
-                                        :null}
+                                            <svg
+                                              className="-ml-1 mr-2 h-5 w-5"
+                                              x-description="Heroicon name: solid/plus"
+                                              xmlns="http://www.w3.org/2000/svg"
+                                              viewBox="0 0 20 20"
+                                              fill="currentColor"
+                                              aria-hidden="true"
+                                            >
+                                              <path
+                                                fillRule="evenodd"
+                                                d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                                clipRule="evenodd"
+                                              ></path>
+                                            </svg>
+                                            Register New Customer
+                                          </button>
+                                          : null}
                                       </div>
                                     )}
                                   </>
@@ -563,66 +563,66 @@ setRelation(e.target.value)
                                             </select>
                                           ) : null}
                                           {familyTag ? (
-                            oneHubUserPreferences?.preferenceInfo.customerDashboard.config.isRegisterNewPatientEnable ?
+                                            oneHubUserPreferences?.preferenceInfo.customerDashboard.config.isRegisterNewPatientEnable ?
 
-                                            <button
-                                              type="button"
-                                              onClick={(e) => {
-                                                router.push({
-                                                  pathname:
-                                                    "/Registrations/registrationDashboard",
-                                                  query: {
-                                                    userPhoneNumber: phnNumber,
-                                                    relation: relation,
-                                                    medexUID: primaryUser.medexUID,
-                                                  },
-                                                });
-                                                addnewpatientRelation;
-                                              }}
-                                              className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                            >
-                                              <svg
-                                                className="-ml-1 mr-2 h-5 w-5"
-                                                x-description="Heroicon name: solid/plus"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                viewBox="0 0 20 20"
-                                                fill="currentColor"
-                                                aria-hidden="true"
+                                              <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                  router.push({
+                                                    pathname:
+                                                      "/Registrations/registrationDashboard",
+                                                    query: {
+                                                      userPhoneNumber: phnNumber,
+                                                      relation: relation,
+                                                      medexUID: primaryUser.medexUID,
+                                                    },
+                                                  });
+                                                  addnewpatientRelation;
+                                                }}
+                                                className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                               >
-                                                <path
-                                                  fillRule="evenodd"
-                                                  d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                                                  clipRule="evenodd"
-                                                ></path>
-                                              </svg>
-                                              Register New Customer
-                                            </button>
-                                            :null
+                                                <svg
+                                                  className="-ml-1 mr-2 h-5 w-5"
+                                                  x-description="Heroicon name: solid/plus"
+                                                  xmlns="http://www.w3.org/2000/svg"
+                                                  viewBox="0 0 20 20"
+                                                  fill="currentColor"
+                                                  aria-hidden="true"
+                                                >
+                                                  <path
+                                                    fillRule="evenodd"
+                                                    d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                                    clipRule="evenodd"
+                                                  ></path>
+                                                </svg>
+                                                Register New Customer
+                                              </button>
+                                              : null
                                           ) : (
-                            oneHubUserPreferences?.preferenceInfo.customerDashboard.config.isRegisterNewPatientEnable ?
-                              
-                                            <button
-                                              type="button"
-                                              onClick={addnewpatient}
-                                              className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                            >
-                                              <svg
-                                                className="-ml-1 mr-2 h-5 w-5"
-                                                x-description="Heroicon name: solid/plus"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                viewBox="0 0 20 20"
-                                                fill="currentColor"
-                                                aria-hidden="true"
+                                            oneHubUserPreferences?.preferenceInfo.customerDashboard.config.isRegisterNewPatientEnable ?
+
+                                              <button
+                                                type="button"
+                                                onClick={addnewpatient}
+                                                className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                               >
-                                                <path
-                                                  fillRule="evenodd"
-                                                  d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                                                  clipRule="evenodd"
-                                                ></path>
-                                              </svg>
-                                              Register New Customer
-                                            </button>
-                                            :null
+                                                <svg
+                                                  className="-ml-1 mr-2 h-5 w-5"
+                                                  x-description="Heroicon name: solid/plus"
+                                                  xmlns="http://www.w3.org/2000/svg"
+                                                  viewBox="0 0 20 20"
+                                                  fill="currentColor"
+                                                  aria-hidden="true"
+                                                >
+                                                  <path
+                                                    fillRule="evenodd"
+                                                    d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                                    clipRule="evenodd"
+                                                  ></path>
+                                                </svg>
+                                                Register New Customer
+                                              </button>
+                                              : null
                                           )}
                                         </div>
                                       </div>
@@ -649,14 +649,14 @@ setRelation(e.target.value)
                                     />{" "}
                                     <applet></applet>
                                     <h2 className="mt-3 font-semibold text-gray-900">
-                                    {utilService.getDisplayName(
-                                    activeOption?.title,
-                                    activeOption?.fullName,
-                                    activeOption?.firstName,
-                                    activeOption?.middleName,
-                                    activeOption?.lastName,
-                                    activeOption?.babyOf
-                                  )}
+                                      {utilService.getDisplayName(
+                                        activeOption?.title,
+                                        activeOption?.fullName,
+                                        activeOption?.firstName,
+                                        activeOption?.middleName,
+                                        activeOption?.lastName,
+                                        activeOption?.babyOf
+                                      )}
 
                                     </h2>
                                     <p className="text-sm leading-6 text-gray-500">
@@ -741,15 +741,15 @@ setRelation(e.target.value)
                                     ) : null}
                                     {familyTag ? (
                                       oneHubUserPreferences?.preferenceInfo.customerDashboard.config.isTagFamilyMemberEnable ?
-                                      <button
-                                        type="button"
-                                        className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                        onClick={(e) => { setPatientJSONData(activeOption?.uhid) }
-                                        }
-                                      >
-                                        Tag Family
-                                      </button>
-                                      :null
+                                        <button
+                                          type="button"
+                                          className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                          onClick={(e) => { setPatientJSONData(activeOption?.uhid) }
+                                          }
+                                        >
+                                          Tag Family
+                                        </button>
+                                        : null
                                     ) : null}
                                   </div>
                                 </div>
@@ -818,24 +818,24 @@ setRelation(e.target.value)
                     </div>
                   </div>
                   <div className="mt-5 sm:mt-6">
-                  {oneHubUserPreferences?.preferenceInfo.customerDashboard.config.isRegisterNewPatientEnable ?
-                    
-                    <button
-                      type="button"
-                      className="inline-flex justify-center w-80 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
-                      onClick={() => {
-                        setNoUserDialog(false);
-                        localStorage.setItem("UserUhid", selectedUhid);
-                        router.push({
-                          pathname: "/Registrations/registrationDashboard",
-                          query: { userPhoneNumber: phnNumber },
-                        });
-                      }}
-                    >
-                      Register New Customer
-                    </button>
+                    {oneHubUserPreferences?.preferenceInfo.customerDashboard.config.isRegisterNewPatientEnable ?
 
-                    :null}
+                      <button
+                        type="button"
+                        className="inline-flex justify-center w-80 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
+                        onClick={() => {
+                          setNoUserDialog(false);
+                          localStorage.setItem("UserUhid", selectedUhid);
+                          router.push({
+                            pathname: "/Registrations/registrationDashboard",
+                            query: { userPhoneNumber: phnNumber },
+                          });
+                        }}
+                      >
+                        Register New Customer
+                      </button>
+
+                      : null}
                   </div>
                 </Dialog.Panel>
               </Transition.Child>
