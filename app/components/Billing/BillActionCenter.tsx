@@ -275,32 +275,37 @@ const BillActionCenter = ({
     );
 
     await iamService
-      .getApprovalAuthorityList(
-        ApiData?.facilityInfo?.facilityId,
-        ApprovalType?.ORDERS_APPROVAL
-      )
-      .then((res) => {
-        res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
-          authorityInfo.status = "Pending";
-          if (authorityInfo.level == 1) {
-            setCurrentApprover(authorityInfo);
+      .getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId,ApprovalType?.ORDERS_APPROVAL).then((res) => {
+        console.log(res?.data?.list?.hierarchyList, "check authority list")
+        if(res?.data?.list?.hierarchyList?.length > 0){
+          res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
+            authorityInfo.status = "Pending";
+            if (authorityInfo?.level == 1) {
+              setCurrentApprover(authorityInfo);
+            }
+          });
+          setApprovalsList(res?.data?.list);
+          if (
+            cancelledItems.filter(
+              (items: any) => items?.status === LineItemStatus?.CANCEL_REQUESTED
+            ).length > 0
+          ) {
+            MedexOrderStatus.HIDDEN = true;
+            setOpenCancelRemarks(true);
+            setPrintInvoice(false);
+          } else {
+            setTitleDatavalue("Please Select Items For Cancelling...");
+            setOpen(true);
+            return;
           }
-        });
-        setApprovalsList(res.data.list);
+        }
+        else{
+          setTitleDatavalue("Please add approval heirarchy and try again.");
+          setOpen(true);
+        }
+        
       });
-    if (
-      cancelledItems.filter(
-        (items: any) => items?.status === LineItemStatus?.CANCEL_REQUESTED
-      ).length > 0
-    ) {
-      MedexOrderStatus.HIDDEN = true;
-      setOpenCancelRemarks(true);
-      setPrintInvoice(false);
-    } else {
-      setTitleDatavalue("Please Select Items For Cancelling...");
-      setOpen(true);
-      return;
-    }
+    
   };
 
   const exchangeToken = localStorage.getItem("exchangeToken");
