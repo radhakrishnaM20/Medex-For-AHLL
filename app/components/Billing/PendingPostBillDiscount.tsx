@@ -178,9 +178,10 @@ const loggedInUser: any = useAppSelector(
                           {contest?.customerInfo?.phone}
                         </td>
                         <td className="px-6 py-3 whitespace-nowrap text-left text-sm text-gray-500">
-                          {contest?.totalAfterDiscount
-                            ? contest?.totalAfterDiscount
-                            : contest?.totalAmount}
+                        {isFloat(contest?.totalAfterDiscount)
+                          ? contest?.totalAfterDiscount
+                          : contest?.totalAfterDiscount + '.00'}
+                            
                         </td>
                         <td className="px-6 py-3 whitespace-nowrap text-left text-sm text-gray-500">
                           {contest?.orderType}
@@ -249,3 +250,6 @@ const loggedInUser: any = useAppSelector(
 }
 
 export default PendingDiscountForPostBill;
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}

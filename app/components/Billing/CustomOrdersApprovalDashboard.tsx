@@ -172,7 +172,9 @@ const CustomOrdersApproval = () => {
                           {order?.customerInfo?.phone}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {order?.totalAmount}
+                          {isFloat(order?.totalAmount)
+                          ? order?.totalAmount
+                          : order?.totalAmount + '.00'}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {order?.orderType}
@@ -230,3 +232,6 @@ const CustomOrdersApproval = () => {
 };
 
 export default CustomOrdersApproval;
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}
