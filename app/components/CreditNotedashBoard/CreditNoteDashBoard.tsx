@@ -20,6 +20,7 @@ const { RangePicker } = DatePicker;
 const moment = require("moment");
 
 function CreditNoteDashBoard() {
+    
     const exchangeToken = localStorage.getItem("exchangeToken");
     const router = useRouter();
     // Default date range - Last week
@@ -660,6 +661,7 @@ function CreditNoteDashBoard() {
     );
 }
 export default CreditNoteDashBoard
+
 function isFloat(num: number) {
     return typeof num === "number" && !Number.isInteger(num)
 }
