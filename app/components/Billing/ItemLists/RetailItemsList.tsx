@@ -211,6 +211,13 @@ const RetailItemsList = ({
   const checkBoxHandler = (e: any, context: any, idx: any) => {
     console.log("calling cancellatoni");
     if (e.target.checked) {
+
+      context.isCancelledAfterPostBill =false
+     
+      if (Number(ApiData?.postBillDiscount?.refundOnPostBill) && ApiData?.postBillDiscount?.discountStatus === DiscountStatus.approved) {
+        context.isCancelledAfterPostBill=true
+      }
+
       if (
         cancelledItems?.some(
           (value: any) =>
