@@ -94,10 +94,13 @@ export class ApprovalStatus {
 }
 export class MedexOrdertransactionType {
   static CASH = 'Cash';
-  static PHONEPAY = 'PhonePay';
-  static GPAY = 'Gpay';
-  static RAZORPAY = 'RazorPay';
-  static PINELABS = 'PineLabs'
+  static DEPOSIT = 'Deposit'
+  static PHONEPAY = 'Phone Pe';
+  static GPAY = 'G pay';
+  static RAZORPAY = 'razorpay';
+  static PINELABS = 'PineLabs';
+  static DEBETCARD = 'Debit';
+  static CREDITCARD = 'Credit';
 }
 export class MedexRegistrationStatus {
   static COLLECTED = 'COLLECTED';

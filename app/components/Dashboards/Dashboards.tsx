@@ -16,7 +16,7 @@ import Pagination from "../Billing/Pagination";
 import Fuse from "fuse.js";
 import { saveAs } from "file-saver";
 import ordersService from "../../services/orders.service";
-
+import { MedexOrdertransactionType } from "../../models/MedexOrder";
 const { RangePicker } = DatePicker;
 
 const Dashboards = (tableId: any) => {
@@ -49,6 +49,9 @@ const Dashboards = (tableId: any) => {
   const [allListOfReportCategory, setAllListOfReportCategory] = useState<any>([])
   const [selectedReportCategory, setSelectedReportCategory] = useState<any>()
   const [reportTemplateColumns, setReportTemplateColumns] = useState<any>([]);
+  const [modeOfPayment, setModeOfPayment] = useState<any>("")
+  const [tableDataClear,setTableDataClear] = useState(false)
+  const [tempFilterDataByPaymentMode,setTempFilterDataByPaymentMode]= useState<any>()
   const [tableDataForMapping, setTableDataForMapping] = useState<any>()
   const [beforeTableData, setBeforeTableData] = useState<any>([])
   const [IsReportTypeActiv, setIsReportTypeActiv] = useState(false)
@@ -114,6 +117,12 @@ const Dashboards = (tableId: any) => {
       setOpenCalendar(false);
       setDateFilters({});
     }
+
+    setBeforeTableData([]);
+    // setAllListOfReportCategory([]);
+    // setSelectedReportType([]);
+    setModeOfPayment("");
+    setPatientName("");
   };
   const onDaterangeCancel = () => {
     console.log("Api last used date ranges:", dateFilters);
@@ -149,7 +158,11 @@ const Dashboards = (tableId: any) => {
 
   const clearFilter = () => {
      setPatientName("")
-     
+     setModeOfPayment("")
+     setBeforeTableData([])
+    // setTableDataClear(true);     
+     setSelectedReportType('')
+     setAllListOfReportCategory('')
     setDateFilters(
       {
         from: DEFAULT_DATE_RANGE[0].unix(),
@@ -177,7 +190,7 @@ const Dashboards = (tableId: any) => {
 
 
   const getListOfAllTypesOfTemplates = async (e: any) => {
-    setSelectedReportType([])
+
     console.log("eeeeeeee", e);
     setSelectedReportCategory(e?.reportTemplateId);
     let selectedReportTypeList = await masterApprovalService.getSelectedReportTypes(e.reportTemplateId)
@@ -323,14 +336,50 @@ const Dashboards = (tableId: any) => {
     };
   };
 
+  
+
+
+  const updateDataFromStatus = (e: any) => {
+    setModeOfPayment(e.target.value)
+    if (e.target.value == 'Select All') {
+      setBeforeTableData(tableDataForMapping)
+    }
+    let tempOrdersArray = tempFilterDataByPaymentMode
+    if(e.target.value || patientName)
+    {
+      if (patientName.length) {
+      tempOrdersArray = tableDataForMapping
+    }
+  }
+  
+    let tempData = tableDataForMapping?.filter((mode: any) => mode.payments?.[0]?.paymentGateway === e.target.value)
+
+    setBeforeTableData(tempData)
+    setTempFilterDataByPaymentMode(tempData)
+    setTableDataForMapping(tempData)
+    if(patientName && e.target.value)
+    {
+      let tempData = tableDataForMapping?.filter(
+      (order: any) => ((order?.customerInfo?.fullName === patientName ||
+        order?.customerInfo?.appUserDisplayId === patientName) && order?.payments?.[0]?.paymentGateway === e.target.value)
+      )
+      setBeforeTableData(tempData);
+    }
+    
+    
+  }
   const filterOrderByName = (e: any) => {
     const getSerach = e.target.value;
-    console.log(e, 'searching deposits')
+    console.log(getSerach, 'searching deposits')
 
     let tempOrdersArray: any = tableDataForMapping
 
     setPatientName(getSerach)
     console.log("tempOrdersArray", tempOrdersArray)
+
+    // if (patientName.length || patientName == 'Select All') {
+    //   tempOrdersArray = tempFilterDataByPaymentMode
+    // }
 
     if (getSerach.length > 0) {
       const usingFuse = new Fuse(tempOrdersArray, {
@@ -341,6 +390,7 @@ const Dashboards = (tableId: any) => {
           "appUserInfo.permanentAddress.city",
           "appUserInfo.gender",
           "invoiceInfo.invoiceDisplayId",
+          "customerInfo.appUserDisplayId",
           "customerInfo.fullName",
           "appUserInfo.altMobileNumber",
           "employerInfo.employerName",
@@ -351,9 +401,8 @@ const Dashboards = (tableId: any) => {
       let result: any = usingFuse
         .search(`^${e.target.value}`)
         .map((search) => search.item);
-        setBeforeTableData(
-        result
-      );
+        console.log("getsearch",result)
+        setBeforeTableData(result);
     } else {
       setBeforeTableData(tableDataForMapping)
     }
@@ -418,6 +467,27 @@ const Dashboards = (tableId: any) => {
                   }}
                 />
               </div>
+              <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+              <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                Filter By Status
+              </label>
+              <select
+                onChange={(e) => updateDataFromStatus(e)}
+                className="max-w-md h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                 value={modeOfPayment}
+              >
+                {" "}
+                <option value="none">Select All</option>
+                <option value={MedexOrdertransactionType.CASH}>Cash</option>
+                <option value={MedexOrdertransactionType.DEPOSIT}>Deposit</option>
+                <option value={MedexOrdertransactionType.PHONEPAY}>Phone Pe</option>
+                <option value={MedexOrdertransactionType.GPAY}>G pay</option>
+                <option value={MedexOrdertransactionType.PINELABS}>Pine Labs</option>
+                <option value={MedexOrdertransactionType.DEBETCARD}>Debit Card </option> 
+                <option value={MedexOrdertransactionType.CREDITCARD}>Credit Card</option>
+                <option value={MedexOrdertransactionType.RAZORPAY}>razorpay</option>
+              </select>
+            </div>
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
                 <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                   Filter By Patient
@@ -430,6 +500,7 @@ const Dashboards = (tableId: any) => {
                   type="text"
                 />
               </div>
+             
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
               <button
                   onClick={generatePDF}
@@ -473,7 +544,7 @@ const Dashboards = (tableId: any) => {
                     }
                     getOptionValue={(option) => option.reportTemplateCategory
                     }
-                    // value={seletcedSubGroup}
+                    //  value={selectedReportCategory}
                     // hideSelectedOptions={true}
                     closeMenuOnSelect={false}
                     required
@@ -509,7 +580,7 @@ const Dashboards = (tableId: any) => {
                     onChange={handleSelectReport}
                     getOptionLabel={(option: any) => option.reportTemplateName}
                     getOptionValue={(option) => option.reportTemplateName}
-                    // value={seletcedSubGroup}
+                    //  value={selectedReportType}
                     // hideSelectedOptions={true}
                     // isMulti
                     required
@@ -558,6 +629,7 @@ const Dashboards = (tableId: any) => {
               <div className="py-2 align-middle overflow-x-scroll  border-b border-gray-200 rounded-lg shadow-lg">
                 <div className="">
                   {console.log(tableId, 'tableId')}
+                  
                   <table id={tableId} className="w-full p-5  divide-gray-200">
                     <thead className="w-full mr-16 bg-gray-100">
                       <>
