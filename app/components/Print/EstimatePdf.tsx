@@ -628,7 +628,7 @@ const EstimatePdf = ({
                         </table>
                       </div>
                       {estimateData?.payments?.length ? (
-                        <div className="flex justify-between  mt-8">
+                        <div className="flex justify-between break-inside-avoid  mt-8">
                           <div className="">
                             <div className="flex">
                               <div className="font-serif border-t-2  font-bold lg:text-xs print:text-[.65rem] border-b-2 lg:ml-3 print:ml-1 pr-1 border-gray-800">
@@ -661,7 +661,7 @@ const EstimatePdf = ({
                                       ? item?.paymentMethod
                                       : "--"}
                                   </div>
-                                  <div className="font-serif lg:text-xs print:text-[.65rem]">
+                                  <div className="font-serif capitalize lg:text-xs print:text-[.65rem]">
                                     {item?.paymentStatus
                                       ? item?.paymentStatus
                                       : "--"}
@@ -746,7 +746,7 @@ const EstimatePdf = ({
                           </div>
                         </div>
                       ) : (
-                        <div className="flex justify-end m-3">
+                        <div className="flex break-inside-avoid justify-end m-3">
                           <div className="flex">
                             <div className="">
                               <div className="lg:text-xs print:text-[.65rem] text-left mr-4 font-serif font-bold  text-gray-800 font-serif">

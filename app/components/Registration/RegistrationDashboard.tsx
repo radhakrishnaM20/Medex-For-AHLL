@@ -276,6 +276,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       state: "",
       country: "",
       pincode: "",
+      
     };
 
     console.log(isConsentGiven, 'isConsentGivenisConsentGiven')
@@ -300,6 +301,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       incomeGroup: "",
       isCurrentAddressPermanent: true,
       isConsentGiven: isConsentGiven,
+      hideParmanentAddress: hideParmanentAddress,
       addressChecked: addressChecked,
       isDateAuthentic: isDateAuthentic,
       communication: {
@@ -815,6 +817,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       incomeGroup: e.incomeGroup,
       isCurrentAddressPermanent: true,
       isConsentGiven: isConsentGiven,
+      hideParmanentAddress: hideParmanentAddress,
       addressChecked: addressChecked,
       isDateAuthentic: isDateAuthentic,
       consentFormUrl: consentFormBloburl,
@@ -944,7 +947,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setSchemaData(tempSchemaData);
     }
     if (!e.target.checked) {
-      setAddressChecked(false);
+      setAddressChecked(false );
       setPermanentAddressAsTemporaryAddress(false);
       setHideParmanentAddress(!hideParmanentAddress);
     }
@@ -1427,6 +1430,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setIsCustomerVip(schemaData?.appUserInfo?.identificationDetails?.isCustomerVip);
       setAddressChecked(schemaData?.appUserInfo?.addressChecked)
       setIsConsentGiven(schemaData?.appUserInfo?.isConsentGiven);
+      setHideParmanentAddress(schemaData?.appUserInfo?.hideParmanentAddress);
       setIsDateAuthentic(schemaData?.appUserInfo?.isDateAuthentic);
       setDocsUrlForInternationalCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForInterationalCustomer)
       setDocsUrlForMlcCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForMlcCustomer)
