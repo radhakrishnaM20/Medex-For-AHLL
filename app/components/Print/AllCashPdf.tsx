@@ -361,7 +361,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                                   ? cashPdfData?.customerInfo?.phone
                                   : "--"}
                               </div>
-                              <div className="lg:text-xs print:text-[.65rem] font-serif">
+                              <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                                 {" "}
                                 {cashPdfData?.customerInfo?.address
                                   ? cashPdfData?.customerInfo?.address

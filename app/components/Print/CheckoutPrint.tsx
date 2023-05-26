@@ -275,9 +275,6 @@ const CheckoutPrint = ({}: any) => {
                             <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                               Department
                             </div>
-                            <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
-                              Rate Plan
-                            </div>
                             {paymentsData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
@@ -304,9 +301,7 @@ const CheckoutPrint = ({}: any) => {
                             <div className="font-serif lg:text-xs print:text-[.65rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.65rem]">
-                              :
-                            </div>
+                            
                             {paymentsData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div>:</div>
@@ -338,7 +333,7 @@ const CheckoutPrint = ({}: any) => {
                                 ? paymentsData?.customerInfo?.phone
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                               {" "}
                               {paymentsData?.customerInfo?.address
                                 ? paymentsData?.customerInfo?.address
@@ -352,13 +347,7 @@ const CheckoutPrint = ({}: any) => {
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
                               {"GENERAL"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {paymentsData?.lineItems?.rateCardInfo
-                                ?.rateCardName
-                                ? paymentsData?.lineItems?.rateCardInfo
-                                    ?.rateCardName
-                                : "--"}
-                            </div>
+                           
                             {paymentsData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="lg:text-xs print:text-[.65rem] font-serif">
