@@ -1,5 +1,4 @@
-import CreditNoteDashBoard from "../../components/CreditNotedashBoard/CreditNoteDashBoard";
-
+import CreditNoteDashBoard from "../../components/CreditNoteDashBoard/CreditNoteDashBoard";
 
 export default function creditNoteDashBoard() {
   return (
