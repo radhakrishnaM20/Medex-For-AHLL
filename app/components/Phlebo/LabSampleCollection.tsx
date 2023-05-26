@@ -491,7 +491,6 @@ function LabSampleCollection() {
       };
       phleboservice
         .cancelSample(body, items?.sampleCollectionItemId)
-
     .then((response: any) => { AllTestSamples()})
         .catch((err) => {
           const message = `Error Updating status`;

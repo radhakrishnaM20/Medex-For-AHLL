@@ -1512,9 +1512,9 @@ const BillActionCenter = ({
 
     console.log(ApiData, data, fulfillmentData, "data?.orderInfo?.cancelledLineItems");
 
-    if (approvalLogList.length > 0) {
-      approvalLogList.map((item: any) => {
-        data.approvalLog.push(item);
+    if (approvalLogList?.length > 0) {
+      approvalLogList?.map((item: any) => {
+        data?.approvalLog.push(item);
       });
     }
 
@@ -1931,8 +1931,8 @@ const BillActionCenter = ({
             });
           }
 
-          if (approvalLogList.length > 0) {
-            approvalLogList.map((item: any) => {
+          if (approvalLogList?.length > 0) {
+            approvalLogList?.map((item: any) => {
               data.approvalLog.push(item);
             });
           }
@@ -2525,9 +2525,9 @@ const BillActionCenter = ({
       tempApiData.valueTransferInfo.totalAmount = totalAmount
       console.log(tempApiData, data, "temp api data in value transfer");
 
-      if (approvalLogList.length > 0) {
+      if (approvalLogList?.length > 0) {
         // console.log("logggg1", approvalLogList,ApiData?.lineItems)
-        approvalLogList.map((item: any) => {
+        approvalLogList?.map((item: any) => {
           data.approvalLog.push(item);
         });
       }
@@ -2947,9 +2947,9 @@ const BillActionCenter = ({
       tempApiData.valueTransferInfo.refundAmount = 0
       console.log(tempApiData, "temp api data for value transfer");
 
-      if (approvalLogList.length > 0) {
+      if (approvalLogList?.length > 0) {
         // console.log("logggg1", approvalLogList,ApiData?.lineItems)
-        approvalLogList.map((item: any) => {
+        approvalLogList?.map((item: any) => {
           data.approvalLog.push(item);
         });
       }
@@ -3408,9 +3408,9 @@ const BillActionCenter = ({
     }
     console.log(tempApiData, "temp api data for value transfer");
 
-    if (approvalLogList.length > 0) {
+    if (approvalLogList?.length > 0) {
       // console.log("logggg1", approvalLogList,ApiData?.lineItems)
-      approvalLogList.map((item: any) => {
+      approvalLogList?.map((item: any) => {
         data.approvalLog.push(item);
       });
     }

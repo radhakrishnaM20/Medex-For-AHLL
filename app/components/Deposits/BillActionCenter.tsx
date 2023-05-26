@@ -476,18 +476,18 @@ const BillActionCenter = ({
 
 
   const callingCheckout = async () => {
+    return createPaymentOrder();
+    // if (
+    //   getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES)?.[0]?.preferenceInfo
+    // ) {
+    //   console.log(ApiData?.depositId, "deposit to order tttt");
+     
 
-    if (
-      getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES)?.[0]?.preferenceInfo
-    ) {
-      console.log(ApiData?.depositId, "deposit to order tttt");
-      return createPaymentOrder();
 
-
-    } else {
-      setAlertMessage("Not authorised to go for checkout");
-      setAlertMessageStatus(true);
-    }
+    // } else {
+    //   setAlertMessage("Not authorised to go for checkout");
+    //   setAlertMessageStatus(true);
+    // }
   };
 
   const routeFun = () => {
