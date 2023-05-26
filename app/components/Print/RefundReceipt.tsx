@@ -270,7 +270,7 @@ const RefundReceipt = ({
     <>
       <div className={styles.media}>
         <div className="p-4 bg-white">
-          <div className="flex justify-between">
+          <div className="flex print:max-h-16 justify-between">
             <img src={headerPref} />
           </div>
           <div className="border border-gray-900"></div>
@@ -365,7 +365,7 @@ const RefundReceipt = ({
                         ? cashPdfData?.customerInfo?.phone
                         : "--"}
                     </div>
-                    <div className="lg:text-xs print:text-[.65rem] lowercase font-serif">
+                    <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                       {" "}
                       {cashPdfData?.customerInfo?.address
                         ? cashPdfData?.customerInfo?.address
@@ -409,7 +409,12 @@ const RefundReceipt = ({
                         :
                       </span>
                     </div>
-
+                    <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                      Bill No
+                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                        :
+                      </span>
+                    </div>
                     <div className="font-serif  font-semibold lg:text-xs print:text-[.65rem]">
                       UHID
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
@@ -463,6 +468,11 @@ const RefundReceipt = ({
                             .format(" MMM Do, YYYY, h:mm A")
                         : "--"}
                     </div>
+                    <div className="lg:text-xs print:text-[.65rem] font-serif">
+                              {cashPdfData?.invoiceInfo?.invoiceDisplayId
+                                ? cashPdfData?.invoiceInfo?.invoiceDisplayId
+                                : "--"}
+                    </div>
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {cashPdfData?.customerInfo?.appUserDisplayId
                         ? cashPdfData?.customerInfo?.appUserDisplayId
@@ -470,8 +480,8 @@ const RefundReceipt = ({
                     </div>
 
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                      {cashPdfData?.orderDisplayId
-                        ? cashPdfData?.orderDisplayId
+                      {cashPdfData?.visitDisplayId
+                        ? cashPdfData?.visitDisplayId
                         : "--"}
                     </div>
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
@@ -545,7 +555,7 @@ const RefundReceipt = ({
             </div>
 
             <div className="flex justify-between">
-              <div className="print:w-[16rem]">
+              <div className="">
                 <span className=" text-gray-black font-serif lg:text-xs print:text-[.65rem]">
                   Received with thanks:
                 </span>
@@ -572,8 +582,9 @@ const RefundReceipt = ({
               <Loader />
             </div>
           ) : null}
-          <div>
-            <div className=" border-t-2 border-gray-800 print:fixed print:bottom-0  mt-4 break-inside-avoid">
+         <div className="print:fixed print:bottom-0 ">
+            <div className="border border-gray-900"></div>
+            <div className="flex print:max-h-16 print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>

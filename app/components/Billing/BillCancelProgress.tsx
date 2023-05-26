@@ -19,6 +19,9 @@ import BillSponsorInfo from "./BillSponsorInfo";
 import ordersService from "../../services/orders.service";
 import TableList from "../fullfillments/tableItems";
 import fulfillmentService from "../../services/fulfillment.service";
+import PostBillDiscountDetails from "./PostBillDiscountDetails";
+
+
 
 const initialValues = {
   clientType: "",
@@ -121,6 +124,7 @@ const BillCancelProgress = () => {
           medexOrder?.referralInfo?.contactInfo.email;
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
           medexOrder?.referralInfo?.contactInfo?.phoneNumber;
+          apiSchemaData.postBillDiscount = medexOrder?.postBillDiscount
 
         setOrderTableItems(medexOrder?.lineItems);
         setTableItemData(medexOrder?.lineItems);
@@ -316,6 +320,12 @@ const BillCancelProgress = () => {
             cancelApproval={false}
           />
         </div>
+        {apiSchemaData?.postBillDiscount?.discountInfo?.discountValue > 0 ?
+            <PostBillDiscountDetails
+              apiSchemaData={apiSchemaData}
+            />
+            : null
+          }
         <div>
           <BillTotal
             apiSchemaData={apiSchemaData}

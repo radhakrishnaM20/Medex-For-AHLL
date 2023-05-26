@@ -128,11 +128,11 @@ const PrintAllPackageCorporate = () => {
     <div className={styles.media}>
       <div id="data">
         <div className="flex flex-col p-4 bg-onPrimary">
-          <div className="print:top-0 print:fixed">
-            <div className="flex justify-between ">
+        <div className="print:fixed print:top-0">
+            <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
-            <div className="border border-secondary-800"></div>
+            <div className="border border-gray-900"></div>
           </div>
           <table className="w-full">
             <thead>
@@ -179,7 +179,7 @@ const PrintAllPackageCorporate = () => {
                                     ? ordersData?.customerInfo?.fullName
                                     : "--"}
                                 </div>
-                                <div className="lg:text-xs print:text-[.65rem] font-serif pl-2">
+                                <div className="lg:text-xs print:text-[.65rem] capitalize font-serif pl-2">
                                   {ordersData?.customerInfo?.address
                                     ? ordersData?.customerInfo?.address
                                     : "--"}
@@ -244,8 +244,8 @@ const PrintAllPackageCorporate = () => {
                               OP No.
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {ordersData?.customerInfo?.opNumer
-                                ? ordersData?.customerInfo?.opNumer
+                              {ordersData?.visitDisplayId
+                                ? ordersData?.visitDisplayId
                                 : "--"}
                             </div>
                           </div>
@@ -341,8 +341,9 @@ const PrintAllPackageCorporate = () => {
               </tr>
             </tfoot>
           </table>
-          <div>
-            <div className=" border-t-2 border-gray-800 print:fixed print:bottom-0  mt-4 break-inside-avoid">
+          <div className="print:fixed print:bottom-0 ">
+            <div className="border border-gray-900"></div>
+            <div className="flex print:max-h-16 print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>

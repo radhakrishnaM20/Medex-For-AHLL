@@ -32,6 +32,7 @@ import Handlebars from "handlebars";
 import PatientConsentFormModal from "./PatientConsentFormModal"
 import ordersService from "../../services/orders.service";
 import "react-datepicker/dist/react-datepicker.css";
+import utilService from "../Utility/util_service";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -275,6 +276,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       state: "",
       country: "",
       pincode: "",
+      
     };
 
     console.log(isConsentGiven, 'isConsentGivenisConsentGiven')
@@ -299,6 +301,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       incomeGroup: "",
       isCurrentAddressPermanent: true,
       isConsentGiven: isConsentGiven,
+      hideParmanentAddress: hideParmanentAddress,
       addressChecked: addressChecked,
       isDateAuthentic: isDateAuthentic,
       communication: {
@@ -380,14 +383,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           const addFamilyMember = {
             medexUID: medexUID,
             appUserDisplayId: schemaPassing?.appUserDisplayId,
-            fullName: (schemaPassing?.appUserInfo?.title === undefined ? " " : schemaPassing?.appUserInfo?.title) + " " + (schemaPassing?.appUserInfo?.firstName === undefined ? " " : schemaPassing?.appUserInfo?.firstName) + " " + (schemaPassing?.appUserInfo?.middleName === undefined ? " " : schemaPassing?.appUserInfo?.middleName) + " " + (schemaPassing?.appUserInfo?.lastName === undefined ? " " : schemaPassing?.appUserInfo?.lastName),
+            fullName: utilService.getDisplayName(schemaPassing?.appUserInfo?.title, '', schemaPassing?.appUserInfo?.firstName, schemaPassing?.appUserInfo?.middleName, schemaPassing?.appUserInfo?.lastName, schemaPassing?.appUserInfo.babyOf),
             relation: router?.query?.relation
           }
           familyTag.push(addFamilyMember)
           let familySchema = {
             medexUID: patient?.medexUID,
             appUserDisplayId: patient?.appUserDisplayId,
-            fullName: (patient?.appUserInfo?.title === undefined ? " " : patient?.appUserInfo?.title) + " " + (patient?.appUserInfo?.firstName === undefined ? " " : patient?.appUserInfo?.firstName) + " " + (patient?.appUserInfo?.middleName === undefined ? " " : patient?.appUserInfo?.middleName) + " " + (patient?.appUserInfo?.lastName === undefined ? " " : patient?.appUserInfo?.lastName),
+            fullName: utilService.getDisplayName(patient?.appUserInfo?.title, '', patient?.appUserInfo?.firstName, patient?.appUserInfo?.middleName, patient?.appUserInfo?.lastName, patient?.appUserInfo.babyOf),
             family: familyTag
           }
           const objfamily = await iamService.postFamilyTags({ ...familySchema });
@@ -398,14 +401,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           const addFamilyMember = {
             medexUID: medexUID,
             appUserDisplayId: schemaPassing?.appUserDisplayId,
-            fullName: (schemaPassing?.appUserInfo?.title === undefined ? " " : schemaPassing?.appUserInfo?.title) + " " + (schemaPassing?.appUserInfo?.firstName === undefined ? " " : schemaPassing?.appUserInfo?.firstName) + " " + (schemaPassing?.appUserInfo?.middleName === undefined ? " " : schemaPassing?.appUserInfo?.middleName) + " " + (schemaPassing?.appUserInfo?.lastName === undefined ? " " : schemaPassing?.appUserInfo?.lastName),
+            fullName: utilService.getDisplayName(schemaPassing?.appUserInfo?.title, '', schemaPassing?.appUserInfo?.firstName, schemaPassing?.appUserInfo?.middleName, schemaPassing?.appUserInfo?.lastName, schemaPassing?.appUserInfo.babyOf),
             relation: router?.query?.relation
           }
           familyTag.push(addFamilyMember)
           let familySchema = {
             medexUID: patient?.medexUID,
             appUserDisplayId: patient?.appUserDisplayId,
-            fullName: (patient?.appUserInfo?.title === undefined ? " " : patient?.appUserInfo?.title) + " " + (patient?.appUserInfo?.firstName === undefined ? " " : patient?.appUserInfo?.firstName) + " " + (patient?.appUserInfo?.middleName === undefined ? " " : patient?.appUserInfo?.middleName) + " " + (patient?.appUserInfo?.lastName === undefined ? " " : patient?.appUserInfo?.lastName),
+            fullName: utilService.getDisplayName(patient?.appUserInfo?.title, '', patient?.appUserInfo?.firstName, patient?.appUserInfo?.middleName, patient?.appUserInfo?.lastName, patient?.appUserInfo.babyOf),
             family: familyTag
           }
           console.log("family tagging-1", familySchema)
@@ -517,11 +520,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (router?.query?.prismUHId) {
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
-      setRoute(`/customer/${medexUID} `);
+      setRoute(`/customer/${medexUID}`);
     } else {
       setTitleDatavalue("Created Successfully");
       setOpen(true);
-      setRoute(`/customer/${medexUID} `);
+      setRoute(`/customer/${medexUID}`);
     }
   };
 
@@ -797,7 +800,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       firstName: e.firstName,
       lastName: e.lastName,
       middleName: e.middleName,
-      fullName: e.middleName === undefined ? e.firstName + " " + e.lastName : e.firstName + " " + e.middleName + " " + e.lastName,
+      fullName: utilService.getDisplayName(e.title, '', e.firstName, e.middleName, e.lastName, e.babyOf),
       babyOf: e.babyOf,
       age: ageYear,
       ageDay: ageDay,
@@ -814,6 +817,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       incomeGroup: e.incomeGroup,
       isCurrentAddressPermanent: true,
       isConsentGiven: isConsentGiven,
+      hideParmanentAddress: hideParmanentAddress,
       addressChecked: addressChecked,
       isDateAuthentic: isDateAuthentic,
       consentFormUrl: consentFormBloburl,
@@ -943,7 +947,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setSchemaData(tempSchemaData);
     }
     if (!e.target.checked) {
-      setAddressChecked(false);
+      setAddressChecked(false );
       setPermanentAddressAsTemporaryAddress(false);
       setHideParmanentAddress(!hideParmanentAddress);
     }
@@ -1426,11 +1430,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setIsCustomerVip(schemaData?.appUserInfo?.identificationDetails?.isCustomerVip);
       setAddressChecked(schemaData?.appUserInfo?.addressChecked)
       setIsConsentGiven(schemaData?.appUserInfo?.isConsentGiven);
+      setHideParmanentAddress(schemaData?.appUserInfo?.hideParmanentAddress);
       setIsDateAuthentic(schemaData?.appUserInfo?.isDateAuthentic);
       setDocsUrlForInternationalCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForInterationalCustomer)
       setDocsUrlForMlcCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForMlcCustomer)
       setDocsUrlForVipCustomerType(schemaData?.appUserInfo?.identificationDetails?.docsForVipCustomer)
       setConsentFormBloburl(schemaData?.appUserInfo?.consentFormUrl);
+      setIdentificatioinNumber(schemaData?.appUserInfo?.identificationDetails?.addressProofNumber);
       let tempSchemaData = { ...schemaData };
       let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
       tempSchemaData.appUserInfo.dob = epochInDob;
@@ -2555,7 +2561,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                   </h4>
                   <div class='row submit-buttons'>
                     <div class='col-md-12'>
-                      <div class='btn btn-default' id='click-signBtn' style='font-size:20px;cursor:pointer;color:#fff' onclick='openNav()'><b style="background-color:SlateBlue; padding: 10px; ">Click here to capture signature</b></div>
+                      <div class='btn btn-default' id='click-signBtn' style='font-size:20px;cursor:pointer;color:#fff' onclick='openNav()'><span style="background-color:SlateBlue; padding: 10px; ">Click here to capture signature</span></div>
                     </div>
                   </div>
                   <br>
@@ -6645,7 +6651,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     {console.log(showIdentificationNumber, "showIdentificationNumber")}
                     {showIdentificationNumber === false ? (
                       <>
-                        {router?.query?.prismUHId ?
                           <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                             <label
                               htmlFor="identificationNumber"
@@ -6661,7 +6666,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   name="IdentificationNumber"
                                   id="IdentificationNumber"
                                   value={identificatioinNumber}
-                                  value={field.value}
                                   placeholder="Identification Number"
                                   onChangeCapture={(e) => addressCheck(e)}
                                   autoComplete="IdentificationNumber"
@@ -6679,15 +6683,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               rules={{ required: false }}
                             />
                             {addressValue == "Aadhar Number" ? (
-                              <div>
-                                <div className="text-slate-400 pt-3 text-sm text-right">
+                              <div className="">
+                                <div className=" text-slate-400 pt-3 text-sm text-right">
                                   {aadharProofValidation}
                                 </div>
                                 <div
                                   className={
                                     aadharValidationMessage == "Valid Aadhar Number"
-                                      ? "text-green-600 text-xs text"
-                                      : "text-red-500 text-xs text"
+                                      ? " text-green-600 text-xs text"
+                                      : " text-red-500 text-xs text"
                                   }
                                 >
                                   {aadharValidationMessage}
@@ -6777,141 +6781,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 </div>
                               </div>
                             ) : null}
-                          </div> :
-                          <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                            <label
-                              htmlFor="identificationNumber"
-                              className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                            >
-                              Identification Number
-                            </label>
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="text"
-                                  name="IdentificationNumber"
-                                  id="IdentificationNumber"
-                                  value={identificatioinNumber}
-                                  placeholder="Identification Number"
-                                  onChangeCapture={(e) => addressCheck(e)}
-                                  autoComplete="IdentificationNumber"
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                />
-                              )}
-                              name="IdentificationNumber"
-                              id="IdentificationNumber"
-                              disabled={noIdDisabled}
-                              placeholder="Identification Number"
-                              onChangeCapture={(e) => addressCheck(e)}
-                              autoComplete="IdentificationNumber"
-                              className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              control={control}
-                              rules={{ required: false }}
-                            />
-                            {addressValue == "Aadhar Number" ? (
-                              <div className="flex pt-2">
-                                <div
-                                  className={
-                                    aadharValidationMessage == "Valid Aadhar Number"
-                                      ? "text-green-600 flex-1 text-xs text"
-                                      : "text-red-500 flex-1 text-xs text"
-                                  }
-                                >
-                                  {aadharValidationMessage}
-                                </div>
-                                <div className="text-slate-400 flex justify-end text-sm">
-                                  {aadharProofValidation}
-                                </div>
-
-                              </div>
-                            ) : null}
-                            {addressValue == "Driving License" ? (
-                              <div className="flex pt-2">
-                                <div
-                                  className={
-                                    dLValidationMessage ==
-                                      "Valid Driving Licence Formate"
-                                      ? "text-green-600 flex-1 text-xs text"
-                                      : "text-red-500 flex-1 text-xs text"
-                                  }
-                                >
-                                  {dLValidationMessage}
-                                </div>
-                                <div className="flex justify-end text-slate-400 text-sm">
-                                  {drivingLicense}
-                                </div>
-                              </div>
-                            ) : null}
-                            {addressValue == "Pan Card" ? (
-                              <div className="flex pt-2">
-                                <div
-                                  className={
-                                    panCardValidationMessage ==
-                                      "Valid Pan Card Formate"
-                                      ? "text-green-600 flex-1 text-xs text"
-                                      : "text-red-500 flex-1 text-xs text"
-                                  }
-                                >
-                                  {panCardValidationMessage}
-                                </div>
-                                <div className=" text-slate-400 text-sm flex justify-end">
-                                  {panCardValidation}
-                                </div>
-                              </div>
-                            ) : null}
-                            {addressValue == "Passport" ? (
-                              <div className="flex pt-2">
-                                <div
-                                  className={
-                                    passportValidationMessage ==
-                                      "Valid Passport Format"
-                                      ? "text-green-600 flex-1 text-xs text"
-                                      : "text-red-500 flex-1 text-xs text"
-                                  }
-                                >
-                                  {passportValidationMessage}
-                                </div>
-                                <div className="flex justify-end text-slate-400 text-sm">
-                                  {passportValidation}
-                                </div>
-                              </div>
-                            ) : null}
-                            {addressValue == "Ration Card" ? (
-                              <div className="flex pt-2">
-                                <div
-                                  className={
-                                    rationCardMessage == "Valid Ration Card Format"
-                                      ? "text-green-600 flex-1 text-xs text"
-                                      : "text-red-500 flex-1 text-xs text"
-                                  }
-                                >
-                                  {rationCardMessage}
-                                </div>
-                                <div className="flex justify-end text-slate-400 text-sm">
-                                  {rationCardValidation}
-                                </div>
-                              </div>
-                            ) : null}
-                            {addressValue == "Voter ID" ? (
-                              <div className="flex pt-2">
-                                <div
-                                  className={
-                                    voterIdValidationMessage == "Valid Voter Id Format"
-                                      ? "text-green-600 flex-1 text-xs text"
-                                      : "text-red-500 flex-1 text-xs text"
-                                  }
-                                >
-                                  {voterIdValidationMessage}
-                                </div>
-                                <div className="flex justify-end text-slate-400 text-sm">
-                                  {voterIdValidation}
-                                </div>
-                              </div>
-                            ) : null}
-                          </div>
-                        }
-
+                          </div> 
                       </>
                     ) : null
                     }

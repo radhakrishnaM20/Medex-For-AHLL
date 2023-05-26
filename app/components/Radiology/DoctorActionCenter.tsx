@@ -42,7 +42,7 @@ function DoctorActionCenter({
   uploadedImage,
 }: any) {
   console.log(radiologyData, "datin test info");
-  const [revertDetails,setRevertDetails]= useState([]);
+  const [revertDetails, setRevertDetails] = useState([]);
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const [openCommentBox, setOpenCommentBox] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
@@ -50,8 +50,26 @@ function DoctorActionCenter({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+
+  };
   console.log(loggedInUser, "loggedInUser")
-console.log(rejectReason,"rejected reasonnn")
+  console.log(rejectReason, "rejected reasonnn")
   let getScopes: any = [];
 
   getScopes = useAppSelector(
@@ -111,8 +129,8 @@ console.log(rejectReason,"rejected reasonnn")
     apiBody.conductedInfo.conductedByName = radiologyData?.conductedInfo?.conductedByName;
     apiBody.conductedInfo.conductedById = radiologyData?.conductedInfo?.conductedById;
     apiBody.conductedInfo.conductedAt = radiologyData?.conductedInfo?.conductedAt ? radiologyData?.conductedInfo?.conductedAt : moment().unix();
-    apiBody.revertLog = radiologyData?.revertLog 
-   
+    apiBody.revertLog = radiologyData?.revertLog
+
 
     const postData = await radiologyService
       .updateDiagnosisItems(apiBody)
@@ -553,7 +571,7 @@ console.log(rejectReason,"rejected reasonnn")
       },
       templateInfo: radiologyData?.templateInfo,
       revertLog: radiologyData?.revertLog,
-      handedOver:true
+      handedOver: true
 
     };
 
@@ -563,10 +581,10 @@ console.log(rejectReason,"rejected reasonnn")
 
     console.log(body, "body of api");
 
-    if(radiologyData?.templateInfo?.templateName){
+    if (radiologyData?.templateInfo?.templateName) {
       SignoffPrint();
-    }else{
-        location.reload();
+    } else {
+      location.reload();
     }
 
 
@@ -591,29 +609,29 @@ console.log(rejectReason,"rejected reasonnn")
     const updateStatus = await radiologyService.updateDiagnosisItems(body);
     console.log(updateStatus, `postDatapostData`);
     console.log(body, "body of api");
-    if(radiologyData?.templateInfo?.templateName){
+    if (radiologyData?.templateInfo?.templateName) {
       SignoffPrint();
-    }else{
-        location.reload();
+    } else {
+      location.reload();
     }
   };
 
 
 
   const amendment = async () => {
-    console.log(radiologyData ,`1234567`)
-  let revertInfo = radiologyData?.revertLog ? radiologyData?.revertLog : [];
-  console.log("hello",revertInfo);
+    console.log(radiologyData, `1234567`)
+    let revertInfo = radiologyData?.revertLog ? radiologyData?.revertLog : [];
+    console.log("hello", revertInfo);
 
-  const revertLogSchema = {
-    revertedBy: loggedInUser?.resourceId,
-  revertedAt: moment().unix(),
-  revertRemarks: rejectReason,
-  conductedInfo: radiologyData?.conductedInfo,
-  templateInfo: radiologyData?.templateInfo,
-  revertType:"Amendment"
-  }
-  revertInfo?.push(revertLogSchema);
+    const revertLogSchema = {
+      revertedBy: loggedInUser?.resourceId,
+      revertedAt: moment().unix(),
+      revertRemarks: rejectReason,
+      conductedInfo: radiologyData?.conductedInfo,
+      templateInfo: radiologyData?.templateInfo,
+      revertType: "Amendment"
+    }
+    revertInfo?.push(revertLogSchema);
 
     let body: any = {};
 
@@ -624,7 +642,7 @@ console.log(rejectReason,"rejected reasonnn")
       templateInfo: radiologyData?.templateInfo,
       conductedInfo: radiologyData?.conductedInfo,
       revertLog: revertInfo,
-      handedOver:false
+      handedOver: false
     };
 
     console.log(body, "bodyy while reverting");
@@ -634,22 +652,22 @@ console.log(rejectReason,"rejected reasonnn")
     console.log(body, "body of api");
     setOpenCommentBox(false);
     location.reload();
-   
+
   };
   const addendum = async () => {
-    console.log(radiologyData ,`1234567`)
-  let revertInfo = radiologyData?.revertLog ? radiologyData?.revertLog : [];
-  console.log("hello",revertInfo);
+    console.log(radiologyData, `1234567`)
+    let revertInfo = radiologyData?.revertLog ? radiologyData?.revertLog : [];
+    console.log("hello", revertInfo);
 
-  const revertLogSchema = {
-    revertedBy: loggedInUser?.resourceId,
-  revertedAt: moment().unix(),
-  revertRemarks: rejectReason,
-  conductedInfo: radiologyData?.conductedInfo,
-  templateInfo: radiologyData?.templateInfo,
-  revertType:"Addendum"
-  }
-  revertInfo?.push(revertLogSchema);
+    const revertLogSchema = {
+      revertedBy: loggedInUser?.resourceId,
+      revertedAt: moment().unix(),
+      revertRemarks: rejectReason,
+      conductedInfo: radiologyData?.conductedInfo,
+      templateInfo: radiologyData?.templateInfo,
+      revertType: "Addendum"
+    }
+    revertInfo?.push(revertLogSchema);
 
     let body: any = {};
 
@@ -660,7 +678,7 @@ console.log(rejectReason,"rejected reasonnn")
       // templateInfo: radiologyData?.templateInfo,
       conductedInfo: radiologyData?.conductedInfo,
       revertLog: revertInfo,
-      handedOver:false
+      handedOver: false
     };
 
     console.log(body, "bodyy while reverting");
@@ -670,7 +688,7 @@ console.log(rejectReason,"rejected reasonnn")
     console.log(body, "body of api");
     setOpenCommentBox(false);
     location.reload();
-   
+
   };
 
   const routeToReports = (diagnosisId: any) => {
@@ -701,114 +719,128 @@ console.log(rejectReason,"rejected reasonnn")
 
   return (
     <>
-    <div>
       <div>
-        <div className="flex justify-between">
-          <div className="flex mb-4 ">
-            <div className=" flex px-4">
+        <div>
+          <div className="flex justify-between">
+            <div className="flex mb-4 ">
+              <div className=" flex px-4">
 
-              {/* {radiologyData?.status == "Completed" ?
+                {/* {radiologyData?.status == "Completed" ?
                 null
                 : */}
 
                 <div>
                   {radiologyData?.status !== "Completed" ?
-                           <button
-                           onClick={postDiagnosisData}
-                           disabled={radiologyData?.status === "cancelled"}
-                           className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-                         >
-                           Save
-                         </button>
-                         :
-                         null
-                  }
-         
-                  {(radiologyData?.templateInfo?.templateId  && radiologyData?.status !== "Completed") ? 
-                    <button
-                      disabled={radiologyData?.status === "cancelled"}
-                      onClick={saveAndPrintHandler}
+                    oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologySaveEnable ?
 
-                      className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded">
-                      Save & Print
-                    </button>
+                      <button
+                        onClick={postDiagnosisData}
+                        disabled={radiologyData?.status === "cancelled"}
+                        className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                      >
+                        Save
+                      </button>
+                      : null
+
+                    :
+                    null
+                  }
+
+                  {(radiologyData?.templateInfo?.templateId && radiologyData?.status !== "Completed") ?
+                    oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologySaveAndPrintEnable ?
+
+                      <button
+                        disabled={radiologyData?.status === "cancelled"}
+                        onClick={saveAndPrintHandler}
+
+                        className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded">
+                        Save & Print
+                      </button>
+                      : null
                     : null
                   }
                 </div>
 
-              {/*  } */}
+                {/*  } */}
 
 
-              {radiologyData?.status == "Completed" ?
-                <button
-                className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-                // onClick={() => revertSignOffUpdate()}
-                  onClick={()=> setOpenCommentBox(true)} 
-                  disabled={radiologyData?.status === "cancelled"}
-                >
-                  Revert Sign Off
-                </button>
-                : null
-              }
+                {radiologyData?.status == "Completed" ?
+                  oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologyRevertSignOffEnable ?
 
-              {radiologyData?.status == "Complete" ?
-
-              <div>
-                {radiologyData?.templateInfo?.templateName ?
-                <button
-                className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-                onClick={() => signOffPrintUpdate()}
-                  disabled={radiologyData?.status === "cancelled"}
-                >
-                  Sign Off & Print
-                </button>
-                :
-                <h2
-                className="bg-transparent ml-4 hover:bg-red-500 text-red-700  hover:text-white py-1 px-4 border border-red-500 hover:border-transparent rounded"
-                // onClick={() => signOffUpdate()}
-                  disabled={true}
-                >
-                  Please select a Template before signing off
-                </h2>
+                    <button
+                      className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                      // onClick={() => revertSignOffUpdate()}
+                      onClick={() => setOpenCommentBox(true)}
+                      disabled={radiologyData?.status === "cancelled"}
+                    >
+                      Revert Sign Off
+                    </button>
+                    : null
+                  : null
                 }
-                 {radiologyData?.templateInfo?.templateName ?
-                <button
-                className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-                onClick={() => signOffUpdate()}
-                  disabled={radiologyData?.status === "cancelled"}
-                >
-                  Sign Off
-                </button>
-                :
-           null
+
+                {radiologyData?.status == "Complete" ?
+
+                  <div>
+                    {radiologyData?.templateInfo?.templateName ?
+                      oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologySignOffAndPrintEnable ?
+                        <button
+                          className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                          onClick={() => signOffPrintUpdate()}
+                          disabled={radiologyData?.status === "cancelled"}
+                        >
+                          Sign Off & Print
+                        </button>
+                        : null
+                      :
+                      <h2
+                        className="bg-transparent ml-4 hover:bg-red-500 text-red-700  hover:text-white py-1 px-4 border border-red-500 hover:border-transparent rounded"
+                        // onClick={() => signOffUpdate()}
+                        disabled={true}
+                      >
+                        Please select a Template before signing off
+                      </h2>
+                    }
+                    {radiologyData?.templateInfo?.templateName ?
+                      oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologySignOffEnable ?
+                        <button
+                          className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                          onClick={() => signOffUpdate()}
+                          disabled={radiologyData?.status === "cancelled"}
+                        >
+                          Sign Off
+                        </button>
+                        : null
+                      :
+                      null
+                    }
+
+                  </div>
+
+                  : null
                 }
-                
-                </div>
+              </div>
+              {/* <p className="mt-2">|</p> */}
 
-                : null
-              }
+              <div
+                className="mt-2 flex ml-2"
+                onClick={() => routeToReports(radiologyData?.diagnosisId)}
+              >
+                <a className="text-blue-500 cursor-pointer ">Manage Radiology Reports</a>
+              </div>
+
+              <p className=" mt-2 px-3">|</p>
+
+              <div
+                className="mt-2 flex "
+                onClick={() => routeToTests(radiologyData?.diagnosisId)}
+              >
+                <a className="text-blue-500 cursor-pointer ">Report Details</a>
+              </div>
             </div>
-            {/* <p className="mt-2">|</p> */}
 
-            <div
-              className="mt-2 flex ml-2"
-              onClick={() => routeToReports(radiologyData?.diagnosisId)}
-            >
-              <a className="text-blue-500 cursor-pointer ">Manage Radiology Reports</a>
-            </div>
-
-            <p className=" mt-2 px-3">|</p>
-
-            <div
-              className="mt-2 flex "
-              onClick={() => routeToTests(radiologyData?.diagnosisId)}
-            >
-              <a className="text-blue-500 cursor-pointer ">Report Details</a>
-            </div>
-          </div>
-
-          <div className="mr-6 mb-4">
-            {/* <select
+            <div className="mr-6 mb-4">
+              {/* <select
               name=""
               id=""
               className="z-10 cursor-pointer  bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
@@ -820,21 +852,21 @@ console.log(rejectReason,"rejected reasonnn")
               <option value="">2</option>
               <option value="">3</option>
             </select> */}
+            </div>
           </div>
         </div>
       </div>
-    </div>
-    <div>
-    <RemarksModel
-      open={openCommentBox}
-      setOpen={setOpenCommentBox}
-      setRejectReason={setRejectReason}
-      amendment={amendment}
-      addendum={addendum}
-      // rejectDiscount={rejectDiscount}
-    />
-  </div>
- </>
+      <div>
+        <RemarksModel
+          open={openCommentBox}
+          setOpen={setOpenCommentBox}
+          setRejectReason={setRejectReason}
+          amendment={amendment}
+          addendum={addendum}
+        // rejectDiscount={rejectDiscount}
+        />
+      </div>
+    </>
   );
 }
 

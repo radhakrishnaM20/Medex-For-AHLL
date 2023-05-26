@@ -63,6 +63,7 @@ import {
   NotificationBell,
   IMessage,
 } from "@novu/notification-center";
+import NotAuthorized from "./NotAuthorized/notAuthorized";
 
 const user = {
   name: "Chelsea Hagon",
@@ -90,7 +91,7 @@ const navigation = [
     href: "/fulfillments/dashboard",
     icon: CashIcon,
     current: false,
-    value: "fulfillments",
+    value: "fullfillment",
   },
   {
     name: "Emr Studio",
@@ -118,7 +119,7 @@ const navigation = [
     href: "/cancellation/cancellationDashboard",
     icon: ExclamationCircleIcon,
     current: false,
-    value: "approval_desk",
+    value: "approvals",
   },
   {
     name: "Discount Plans",
@@ -132,7 +133,7 @@ const navigation = [
     href: "/billing/OrdersStatusPage",
     icon: ReceiptRefundIcon,
     current: false,
-    value: "orders_charts",
+    value: "ordersChart",
   },
   {
     name: "Leads",
@@ -154,36 +155,64 @@ const navigation = [
     href: "/phlebo/sampleTransfer",
     icon: ShoppingCartIcon,
     current: false,
-    value: "sample_transfer",
+    value: "phlebo",
   },
   {
     name: "Radiology Dashboard",
     href: "/Radiology/radilogyDashboard",
     icon: ReceiptRefundIcon,
     current: false,
-    value: "radiology_dashboard",
+    value: "radiologyDashBoard",
   },
   {
-    name: "Manage Radiology Reports",
-    href: "/Radiology/radiologyReports",
-    icon: ShoppingCartIcon,
+    name: "Radiology To-Sign-Off Reports",
+    href: "/Radiology/signOffReports",
+    icon: UserGroupIcon,
     current: false,
-    value: "radiology_reports",
+    value: "radiologyToSignOffReports",
   },
+  {
+    name: "Radiology Signed-Off Reports",
+    href: "/Radiology/completedReports",
+    icon: CashIcon,
+    current: false,
+    value: "radiologySignedOff",
+  },
+  // {
+  //   name: "Manage Radiology Reports",
+  //   href: "/Radiology/radiologyReports",
+  //   icon: ShoppingCartIcon,
+  //   current: false,
+  //   value: "radiology_reports",
+  // },
   {
     name: "Cardiology Dashboard",
     href: "/cardiology/cardiologyDashboard",
     icon: ReceiptRefundIcon,
     current: false,
-    value: "cardiology_dashboard",
+    value: "cardiologyDashBoard",
   },
   {
-    name: "Manage Cardiology Reports",
-    href: "/cardiology/cardiologyReports",
-    icon: ShoppingCartIcon,
+    name: "Cardiology To-Sign-Off Reports",
+    href: "/cardiology/signOffReports",
+    icon: UserGroupIcon,
     current: false,
-    value: "cardiology_reports",
+    value: "cardiologyToSignOffReports",
   },
+  {
+    name: "Cardiology Signed-Off Reports",
+    href: "/cardiology/completedReports",
+    icon: CashIcon,
+    current: false,
+    value: "cardiologySignedOff",
+  },
+  // {
+  //   name: "Manage Cardiology Reports",
+  //   href: "/cardiology/cardiologyReports",
+  //   icon: ShoppingCartIcon,
+  //   current: false,
+  //   value: "cardiology_reports",
+  // },
   {
     name: "Sub Group Configration",
     href: "/sku/skuSubgroup",
@@ -197,35 +226,6 @@ const navigation = [
     icon: ReceiptRefundIcon,
     current: false,
     value: "registered_users",
-  },
-
-  {
-    name: "SignOff Reports",
-    href: "/Radiology/signOffReports",
-    icon: UserGroupIcon,
-    current: false,
-    value: "sign_off_reports",
-  },
-  {
-    name: "Completed Reports",
-    href: "/Radiology/completedReports",
-    icon: CashIcon,
-    current: false,
-    value: "completed_reports",
-  },
-  {
-    name: "SignOff cardio Reports",
-    href: "/cardiology/signOffReports",
-    icon: UserGroupIcon,
-    current: false,
-    value: "cardiology_sign_off_reports",
-  },
-  {
-    name: "Completed cardio Reports",
-    href: "/cardiology/completedReports",
-    icon: CashIcon,
-    current: false,
-    value: "cardiology_completed_reports",
   },
   // {
   //   name: "Reports",
@@ -246,7 +246,7 @@ const navigation = [
     href: "/specialityTemplates/templatesDashboard",
     icon: ClipboardListIcon,
     current: false,
-    value: "speciality_template",
+    value: "templates",
   },
   {
     name: "Scm Dashboard",
@@ -263,7 +263,17 @@ const navigation = [
     current: false,
     value: "ratecard_approvals",
   },
+  {
+    icon: ReceiptRefundIcon,
+    name: "Invoice DashBoard",
+    href: "/invoiceDashBoard/invoiceDashBoard",
+    iconForeground: "text-purple-700",
+    iconBackground: "bg-purple-50",
+    value: "invoiceDashboard",
+  },
 ];
+
+
 const secondaryNavigation = [
   { name: "Settings", href: "/resource/profile", icon: CogIcon },
   // please donot remove the below lines of code as they might be required later.
@@ -288,9 +298,9 @@ function MedeXAppShell({
   ];
   const router = useRouter();
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
-  const preference: any = useAppSelector((state) => state.preferences);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { isAuthenticated, isLoading } = useAuth0();
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
   const [searchField, setSearchField] = useState(false);
   const [familyTag, setFamilyTag] = useState(false);
   const [show, setShow] = useState(false);
@@ -313,27 +323,40 @@ function MedeXAppShell({
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
+
   const getAhllAppScopes = async () => {
 
     if (getScopes?.length > 0) {
-      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES);
-
-      console.log(scopesFromPreference, "app scopes from preference");
+      let userPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(userPreferences)
       const scopesToDisplay: any = [];
+      const navPreferences = userPreferences && userPreferences.preferenceInfo ?
+        Object.keys(userPreferences.preferenceInfo).map((key) => ({
+          key: key,
+          value: userPreferences.preferenceInfo[key]
+        })) :
+        [];
+
+
       navigation.map((allScopes) => {
-        scopesFromPreference?.[0]?.preferenceInfo?.appScopes?.map((preferenceScopes: any) => {
-          if (preferenceScopes == allScopes?.value) {
+        navPreferences?.map((scopes: any) => {
+          if (scopes?.key === allScopes?.value && scopes?.value?.isEnabled) {
             scopesToDisplay.push(allScopes);
 
           }
         });
       });
+      console.log("oneHubUserPreferences1112",navPreferences,scopesToDisplay)
+
       setSideNavBarFromScopes(scopesToDisplay);
     }
 
   };
 
-  // console.log({loggedInUser})
+  // Object.keys(oneHubUserPreferences?.preferenceInfo).forEach((key)=>{
+  //   navPreferences.push(oneHubUserPreferences?.preferenceInfo[key])
+  // })
+
 
   const list = async () => {
     let filters: any = {};
@@ -372,6 +395,7 @@ function MedeXAppShell({
       getAhllAppScopes();
       list();
     }
+    
   }, [exchangeToken, leads, getScopes?.length]);
 
   useEffect(() => {
@@ -435,30 +459,28 @@ function MedeXAppShell({
   return !removeAppshellHtml ? (
     <div className="min-h-full bg-white overflow-hidden">
       <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4  space-x-6 pt-2 mr-4 -mt-2 -mb-[11px]">
-        <NovuProvider
-          subscriberId={loggedInUser?.resourceId}
-          applicationIdentifier={
-            process.env.NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER || ""
-          }
-          backendUrl={process.env.NEXT_PUBLIC_NOVU_API_URI}
-          socketUrl={process.env.NEXT_PUBLIC_NOVU_SOCKET_URI}
-        >
-          <PopoverWrapper />
-        </NovuProvider>
-        <button
-          onClick={supportHandler}
-          className="text-sm font-medium text-gray-900 hover:underline"
-        >
-          Get Support
-        </button>
+        {oneHubUserPreferences?.preferenceInfo.home.config.isNotificationsEnable ?
+          <NovuProvider
+            subscriberId={loggedInUser?.resourceId}
+            applicationIdentifier={
+              process.env.NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER || ""
+            }
+            backendUrl={process.env.NEXT_PUBLIC_NOVU_API_URI}
+            socketUrl={process.env.NEXT_PUBLIC_NOVU_SOCKET_URI}
+          >
+            <PopoverWrapper />
+          </NovuProvider> : null}
 
-        {/* <a
-                     href="#"
-                     className="ml-5 flex-shrink-0 bg-white rounded-full p-1 text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500"
-                  >
-                   <span className="sr-only">View notifications</span>
-                   <BellIcon className="h-6 w-6" aria-hidden="true" />
-                  </a> */}
+        {oneHubUserPreferences?.preferenceInfo.home.config.isGetSupportEnable
+          ? <button
+            onClick={supportHandler}
+            className="text-sm font-medium text-gray-900 hover:underline"
+          >
+            Get Support
+          </button> : null}
+
+
+
 
         {/* Profile dropdown */}
 
@@ -466,20 +488,7 @@ function MedeXAppShell({
           <div>
             <Menu.Button className="bg-white rounded-full flex focus:outline-none focus:ring-2 focus:ring-offset-2">
               <span className="sr-only">Open user menu</span>
-              {/* <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="#4c87cf"
-                viewBox="0 0 24 24"
-                stroke-width="1.5"
-                stroke="currentColor"
-                className="w-9 h-9 text-white  border-lg "
-              >
-                <path
-                  stroke-linecap="round"
-                  strokeLinejoin="round"
-                  d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"
-                />
-              </svg> */}
+
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -501,46 +510,7 @@ function MedeXAppShell({
             leaveFrom="transform opacity-100 scale-100"
             leaveTo="transform opacity-0 scale-95"
           >
-            {/* <Menu.Items className="origin-top-right absolute z-10 right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 py-1 focus:outline-none">
-              {secondaryNavigation.map((item) => (
-                <Menu.Item key={item.name}>
-                  {({ active }) => (
-                    <a
-                      href={item.href}
-                      className={classNames(
-                        active ? "bg-gray-100" : "",
-                        "block py-2 px-4 text-sm text-gray-700"
-                      )}
-                    >
-                      {item.name}
-                    </a>
-                  )}
-                </Menu.Item>
-              ))}
 
-              <Menu.Item>
-                {({ active }) => (
-                  <a
-                    onClick={localLogout}
-                    className={classNames(
-                      active ? "bg-gray-100" : "",
-                      "block py-2 px-4 text-sm text-gray-700"
-                    )}
-                  >
-                    Logout
-                  </a>
-                )}
-              </Menu.Item>
-
-              <Menu.Item>
-                {({ active }) => (
-                  <p className={classNames(
-                    active ? "bg-gray-100" : "",
-                    "block py-2 px-4 text-sm text-gray-700"
-                  )}>Version</p>
-                )}
-              </Menu.Item>
-            </Menu.Items> */}
             <div className=" p-3 flex flex-col origin-top-right absolute z-10 right-0 mt-1 w-96 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 py-1 focus:outline-none">
               <div className="flex items-center justify-center mb-3">
                 <svg
@@ -585,6 +555,8 @@ function MedeXAppShell({
         setSearchField={setSearchField}
         setFamilyTag={setFamilyTag}
       />
+
+
       <div className="min-h-full overflow-hidden">
         <Transition.Root show={sidebarOpen} as={Fragment}>
           <Dialog
@@ -678,17 +650,7 @@ function MedeXAppShell({
                     </div>
                     <div className="mt-6 pt-6">
                       <div className="px-2 space-y-1">
-                        {secondaryNavigation.map((item) => (
-                          <Link href={item.href} key={item.name}>
-                            <a className="group flex items-center px-2 py-2 text-base font-medium rounded-md text-onSecondary hover:text-white hover:bg-primary-600">
-                              <item.icon
-                                className="mr-4 h-6 w-6 text-primary-200"
-                                aria-hidden="true"
-                              />
-                              {item.name}
-                            </a>
-                          </Link>
-                        ))}
+
                       </div>
                     </div>
                   </nav>
@@ -746,7 +708,7 @@ function MedeXAppShell({
               aria-label="Sidebar"
             >
               <div className="px-2 space-y-1">
-                {sideNavBarFromScopes.map((item: any, idx: any) => (
+                {sideNavBarFromScopes?.map((item: any, idx: any) => (
                   // console.log(item.current)
                   <Link key={idx} href={item.href}>
                     <a
@@ -781,7 +743,8 @@ function MedeXAppShell({
               </div>
               <div className="mt-6 pt-6">
                 <div className="px-2 space-y-1">
-                  {secondaryNavigation.map((item) => (
+                  {oneHubUserPreferences?.preferenceInfo.home.config.isSettingEnable ? 
+                  secondaryNavigation?.map((item) => (
                     <Link href={item.href} key={item.name}>
                       <a className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800">
                         <item.icon
@@ -791,8 +754,8 @@ function MedeXAppShell({
                         {item.name}
                       </a>
                     </Link>
-                  ))}
-
+                  ))
+                  :null}
                   {/* <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-auto divide-y divide-primary-800">
                     <button
                       onClick={localLogout}
@@ -823,67 +786,78 @@ function MedeXAppShell({
             </nav>
           </div>
         </div>
+        {oneHubUserPreferences?.preferenceInfo.home.isEnabled ?
+          <div className="lg:pl-64 flex flex-col flex-1 h-screen overflow-hidden">
+            {/* When the mobile menu is open, add `overflow-hidden` to the `body` element to prevent double scrollbars */}
 
-        <div className="lg:pl-64 flex flex-col flex-1 h-screen overflow-hidden">
-          {/* When the mobile menu is open, add `overflow-hidden` to the `body` element to prevent double scrollbars */}
-          <Popover
-            as="header"
-            className={({ open }) =>
-              classNames(
-                open ? "fixed inset-0 z-40 overflow-y-hidden" : "",
-                "bg-white shadow-sm lg:static lg:overflow-y-hidden"
-              )
-            }
-          >
-            <div className="w-full mx-auto sm:px-6 lg:px-8 border-b overflow-hidden -mt-2.5">
-              <div className="relative flex justify-between xl:grid xl:grid-cols-12 lg:gap-8">
-                <div
-                  className="min-w-0 flex-1 md:px-8 lg:px-0 xl:col-span-10"
-                  onClick={() => SearchModalViewHandler()}
-                >
-                  <div className="flex-1 flex cursor-pointer">
-                    <div
-                      className="w-full flex md:ml-0"
-                    // action="#"
-                    // method="GET"
-                    >
-                      {/* <label htmlFor="search-field" className="sr-only">
+            <Popover
+              as="header"
+              className={({ open }) =>
+                classNames(
+                  open ? "fixed inset-0 z-40 overflow-y-hidden" : "",
+                  "bg-white shadow-sm lg:static lg:overflow-y-hidden"
+                )
+              }
+            >
+
+
+              <div className="w-full mx-auto sm:px-6 lg:px-8 border-b overflow-hidden -mt-2.5">
+                <div className="relative flex justify-between xl:grid xl:grid-cols-12 lg:gap-8">
+                  <div
+                    className="min-w-0 flex-1 md:px-8 lg:px-0 xl:col-span-10"
+                    onClick={() => SearchModalViewHandler()}
+                  >
+                    <div className="flex-1 flex cursor-pointer">
+                      <div
+                        className="w-full flex md:ml-0"
+                      // action="#"
+                      // method="GET"
+                      >
+                        {/* <label htmlFor="search-field" className="sr-only">
                         Search for Customer by Mobile Number Or UHID
                       </label> */}
-                      <div className="relative lg:w-1/2 text-gray-400 focus-within:text-gray-600 lg:-ml-5">
-                        <div className="absolute inset-y-0 left-0 flex items-center pointer-events-none">
-                          <SearchIcon className="h-5 w-5" aria-hidden="true" />
+                        <div className="relative lg:w-1/2 text-gray-400 focus-within:text-gray-600 lg:-ml-5">
+                          <div className="absolute inset-y-0 left-0 flex items-center pointer-events-none">
+                            <SearchIcon className="h-5 w-5" aria-hidden="true" />
+                          </div>
+                          <button
+                            id="search-field"
+                            className="sticky top-0 block w-full h-full lg:pl-6 lg:pr-3 py-2 border-transparent text-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-0 focus:border-transparent sm:text-sm"
+                            // placeholder="Search for Customer by Mobile Number or UHID"
+                            // type="search"
+                            name="search"
+                          >
+                            Search for Customer by Mobile Number or UHID
+                          </button>
                         </div>
-                        <button
-                          id="search-field"
-                          className="sticky top-0 block w-full h-full lg:pl-6 lg:pr-3 py-2 border-transparent text-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-0 focus:border-transparent sm:text-sm"
-                          // placeholder="Search for Customer by Mobile Number or UHID"
-                          // type="search"
-                          name="search"
-                        >
-                          Search for Customer by Mobile Number or UHID
-                        </button>
                       </div>
                     </div>
                   </div>
-                </div>
-                <div className="flex items-center md:absolute md:right-0 md:inset-y-0 lg:hidden">
-                  {/* Mobile menu button */}
-                  <Popover.Button className="-mx-2 rounded-md p-2 inline-flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-rose-500">
-                    <span className="sr-only">Open menu</span>
-                    {open ? (
-                      <XIcon className="block h-6 w-6" aria-hidden="true" />
-                    ) : (
-                      <MenuIcon className="block h-6 w-6" aria-hidden="true" />
-                    )}
-                  </Popover.Button>
+                  {oneHubUserPreferences?.preferenceInfo.home.config.isSearchEnable ?
+                    <div className="flex items-center md:absolute md:right-0 md:inset-y-0 lg:hidden">
+                      {/* Mobile menu button */}
+                      { }
+                      <Popover.Button className="-mx-2 rounded-md p-2 inline-flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-rose-500">
+                        <span className="sr-only">Open menu</span>
+                        {open ? (
+                          <XIcon className="block h-6 w-6" aria-hidden="true" />
+                        ) : (
+                          <MenuIcon className="block h-6 w-6" aria-hidden="true" />
+                        )}
+                      </Popover.Button>
+                    </div> : null
+
+                  }
+
                 </div>
               </div>
-            </div>
 
-            <main className="flex-1 w-full overflow-y-scroll scrollbar-hide h-screen">{children}</main>
-          </Popover>
-        </div>
+
+              <main className="flex-1 w-full overflow-y-scroll scrollbar-hide h-screen">{children}</main>
+            </Popover>
+          </div>
+          : null}
+
       </div>
     </div>
   ) : (

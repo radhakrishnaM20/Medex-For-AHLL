@@ -231,8 +231,8 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
     <>
       <div id="data" className={styles.media}>
         <div className="p-4 bg-white">
-          <div className="print:top-0 print:fixed">
-            <div className="flex justify-between">
+        <div className="print:fixed print:top-0">
+            <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -320,7 +320,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                 ? creditNoteData?.customerInfo?.phone
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                               {" "}
                               {creditNoteData?.customerInfo?.address
                                 ? creditNoteData?.customerInfo?.address
@@ -592,12 +592,12 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
             </tfoot>
           </table>
           <div className="print:fixed print:bottom-0">
-            <div className="border-t-2 border-gray-800 mt-4 break-inside-avoid">
-              <div className="font-semibold lg:text-xs print:text-[.65rem] text-gray-900 font-serif">
-                {" "}
-              </div>
+          <div className="print:fixed print:bottom-0 ">
+            <div className="border border-gray-900"></div>
+            <div className="flex print:max-h-16 print:w-auto">
               <img src={footerContentPref} />
             </div>
+          </div>
           </div>
         </div>
       </div>

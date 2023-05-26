@@ -200,12 +200,12 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
     <>
     <div className={styles.media}>
       <div className="p-4 bg-white ">
-        <div className="print:top-0 print:fixed">
-          <div className="flex justify-between">
-            <img src={headerPref} />
+      <div className="print:fixed print:top-0">
+            <div className="flex print:max-h-16 print:w-auto">
+              <img src={headerPref} />
+            </div>
+            <div className="border border-gray-900"></div>
           </div>
-          <div className="border border-gray-900"></div>
-        </div>
         <table className="w-full">
           <thead>
             <tr>
@@ -290,7 +290,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                                 ? depositData?.customerInfo?.phone
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                               {" "}
                               {depositData?.customerInfo?.address
                                 ? depositData?.customerInfo?.address
@@ -519,11 +519,12 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
             </tr>
           </tfoot>
         </table>
-        <div className=" border-t-2 print:fixed print:bottom-0 border-gray-800 mt-6 break-inside-avoid">
-          <div>
-            <img src={footerContentPref} />
+        <div className="print:fixed print:bottom-0 ">
+            <div className="border border-gray-900"></div>
+            <div className="flex print:max-h-16 print:w-auto">
+              <img src={footerContentPref} />
+            </div>
           </div>
-        </div>
       </div>
       </div>
     </>

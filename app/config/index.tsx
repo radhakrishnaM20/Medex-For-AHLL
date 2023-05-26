@@ -186,7 +186,7 @@ class CONFIG {
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
-       //url: "http://localhost:3002",
+     //url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -347,10 +347,10 @@ class CONFIG {
           getDiagnosisItems: 'Radiology/getDiagnosisItems',
           updateDiagnosisItems: 'Radiology/updateDiagnosisItems',
           updateFilmsByDiagnosisId: 'Radiology/updateFilmsByDiagnosisId'
-
-
+        },
+        invoice:{
+          getInvoiceList:'invoices/list'
         }
-
 
       }
     };

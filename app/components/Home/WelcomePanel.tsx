@@ -4,11 +4,34 @@ import { useAppSelector } from "../../redux/hooks";
 import Link from "next/link";
 import { CheckCircleIcon, OfficeBuildingIcon, ShieldCheckIcon } from "@heroicons/react/outline";
 import { PREFERENCE_TYPES } from "../../constants";
+import { useEffect, useState } from "react";
 
 const WelcomePanel = () => {
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+
+  }, [userPreferences]);
+
+
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+
+  };
   // console.log("logged in users", loggedInUser);
 
   // const getScopes: any = useAppSelector(
@@ -73,12 +96,14 @@ const WelcomePanel = () => {
                 </dl>
               </div>
               <div className="mt-5 flex justify-center sm:mt-0">
+             {oneHubUserPreferences?.preferenceInfo.home.config.isViewProfileEnabe ? 
                 <Link href="/resource/profile">
                   <a className="flex justify-center items-center mr-4 px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-primary-50 hover:text-gray-700 bg-primary-800 hover:bg-gray-50">
                     {" "}
                     View profile
                   </a>
                 </Link>
+                :null}
               </div>
             </div>
           </div>

@@ -4,7 +4,7 @@ import { useAppSelector } from "../../redux/hooks";
 import ordersService from "../../services/orders.service";
 import iamService from "../../services/iam.service";
 import { saveAs } from "file-saver";
-import styles from '../../styles/DownloadPopup.module.css';
+import styles from "../../styles/DownloadPopup.module.css";
 import Loader from "../Billing/Loader";
 import { PREFERENCE_TYPES } from "../../constants";
 import { dateNew } from "../Billing/ReUsableFunctions";
@@ -271,7 +271,7 @@ const EstimatePdf = ({
       <div id="data" className={styles.media}>
         <div className="p-5 bg-white ">
           <div className="print:fixed print:top-0">
-            <div className="flex justify-between">
+            <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -280,7 +280,7 @@ const EstimatePdf = ({
             <thead className="">
               <tr>
                 <td>
-                <div className="print:h-[80px]">&nbsp;</div>
+                  <div className="print:h-[80px]">&nbsp;</div>
                 </td>
               </tr>
             </thead>
@@ -290,14 +290,14 @@ const EstimatePdf = ({
                   <div className="print:-mt-[3rem]">
                     <div className="flex flex-col">
                       <div className="flex-col ">
-                        <div className="print:flex	print:-mt-[4rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
+                        <div className="print:flex	print:-mt-[3.5rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
                           <Barcode
                             value={estimateData?.customerInfo?.appUserDisplayId}
                           />
                         </div>
                       </div>
                       <div className="text-center ml-8">
-                        <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-5 font-serif">
+                        <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-8 font-serif">
                           Estimate Bill
                         </div>
                       </div>
@@ -359,7 +359,7 @@ const EstimatePdf = ({
                                 ? estimateData?.customerInfo?.phone
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] print:w-[8rem] font-serif">
+                            <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                               {" "}
                               {estimateData?.customerInfo?.address
                                 ? estimateData?.customerInfo?.address
@@ -381,9 +381,12 @@ const EstimatePdf = ({
                             <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                               Emp No/Auth Code
                             </div>
+                            {estimateData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? null : 
                             <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                               Prescribed Doctor
                             </div>
+                            }
                           </div>
                           <div>
                             <div className="font-serif lg:text-xs print:text-[.65rem]">
@@ -398,9 +401,12 @@ const EstimatePdf = ({
                             <div className="font-serif lg:text-xs print:text-[.65rem]">
                               :
                             </div>
+                            {estimateData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? null : 
                             <div className="font-serif lg:text-xs print:text-[.65rem]">
                               :
                             </div>
+                            }
                           </div>
                           <div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
@@ -427,11 +433,15 @@ const EstimatePdf = ({
                                 ? estimateData?.employerInfo?.employeeId
                                 : "--"}
                             </div>
+                            {estimateData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? null : 
                             <div className="lg:text-xs print:text-[.65rem] print:lowercase font-serif">
-                              {estimateData?.prescribedInfo?.doctorName
-                                ? estimateData?.prescribedInfo?.doctorName
-                                : "--"}
-                            </div>
+                            {estimateData?.prescribedInfo?.doctorName
+                              ? estimateData?.prescribedInfo?.doctorName
+                              : "--"}
+                          </div>
+                            }
+                            
                           </div>
                         </div>
                       </div>
@@ -617,8 +627,8 @@ const EstimatePdf = ({
                           </tbody>
                         </table>
                       </div>
-                      {estimateData?.payments ? (
-                        <div className="flex justify-between  mt-8">
+                      {estimateData?.payments?.length ? (
+                        <div className="flex justify-between break-inside-avoid  mt-8">
                           <div className="">
                             <div className="flex">
                               <div className="font-serif border-t-2  font-bold lg:text-xs print:text-[.65rem] border-b-2 lg:ml-3 print:ml-1 pr-1 border-gray-800">
@@ -646,12 +656,12 @@ const EstimatePdf = ({
                                       : item?.paymentAmount / 100 + ".00" ||
                                         "0.00"}
                                   </div>
-                                  <div className=" font-serif lg:pl-16 print:pl-[2rem] break-words  lg:w-56 print:w-[8rem] lg:text-xs print:text-[.65rem]">
+                                  <div className=" font-serif lg:pl-16 print:pl-[2rem] break-words  lg:w-56 print:w-[9rem] lg:text-xs print:text-[.65rem]">
                                     {item?.paymentMethod
                                       ? item?.paymentMethod
                                       : "--"}
                                   </div>
-                                  <div className="font-serif lg:text-xs print:text-[.65rem]">
+                                  <div className="font-serif capitalize lg:text-xs print:text-[.65rem]">
                                     {item?.paymentStatus
                                       ? item?.paymentStatus
                                       : "--"}
@@ -736,7 +746,7 @@ const EstimatePdf = ({
                           </div>
                         </div>
                       ) : (
-                        <div className="flex justify-end m-3">
+                        <div className="flex break-inside-avoid justify-end m-3">
                           <div className="flex">
                             <div className="">
                               <div className="lg:text-xs print:text-[.65rem] text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
@@ -823,7 +833,7 @@ const EstimatePdf = ({
                         </div>
                       ) : null}
                       <div className="flex justify-between mt-3">
-                        <div className="print:w-[16rem]">
+                        <div className="">
                           <span className="font-bold text-gray-800 font-serif lg:text-xs print:text-[.65rem]">
                             Amount in Rupees:
                           </span>
@@ -860,16 +870,17 @@ const EstimatePdf = ({
             <tfoot>
               <tr>
                 <td>
-                <div className="print:h-[80px]">&nbsp;</div>
+                  <div className="print:h-[80px]">&nbsp;</div>
                 </td>
               </tr>
             </tfoot>
           </table>
-          <div>
-              <div className=" border-t-2 border-gray-800 print:fixed print:bottom-0  mt-4 break-inside-avoid">
-                <img src={footerContentPref} />
-              </div>
+          <div className="print:fixed print:bottom-0 ">
+            <div className="border border-gray-900"></div>
+            <div className="flex print:max-h-16 print:w-auto">
+              <img src={footerContentPref} />
             </div>
+          </div>
         </div>
       </div>
     </>
