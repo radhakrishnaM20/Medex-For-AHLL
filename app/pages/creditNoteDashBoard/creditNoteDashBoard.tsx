@@ -1,4 +1,4 @@
-import CreditNoteDashBoard from "../../components/CreditNoteDashBoard/CreditNoteDashBoard"
+import CreditNoteDashBoard from "../../components/CreditNoteDashBoard/CreditNoteDashBoard";
 
 const creditNoteDashBoard = () => {
     return (
