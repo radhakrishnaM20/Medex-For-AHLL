@@ -36,6 +36,24 @@ export const MapTemplates = () => {
   const [limit, setLimit] = useState(20);
 
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+
+  };
 
   // loggedInUser?.decodedTokenInfo?.facility?.facilityId
   const facilityInfo = {
@@ -43,16 +61,6 @@ export const MapTemplates = () => {
     facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
   };
 
-  // console.log(loggedInUser, facilityInfo, "loggedInUserloggedInUser");
-
-  // const getSkusFromRateCards = async (rateCardIds : any) => {
-  //   console.log("rateCardIdsrateCardIds", rateCardIds)
-  //   await ratecardService.allRateCardSkus(rateCardIds).then((sku: any) => {
-  //     console.log("res567855445", sku)
-  //     // data?.rateCards
-
-  //   })
-  // }
 
   const getDepartmentsList = async () => {
     let deptList = [];
@@ -378,6 +386,7 @@ export const MapTemplates = () => {
           ) : null}
 
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 pt-6">
+            {oneHubUserPreferences?.preferenceInfo.templates.isTemplatesActionEnable.config.isMapTemplatesEnable ?
             <button
               onClick={() => mapTemplateHandler()}
               className="w-full inline-flex justify-center rounded-md border border-transparent 
@@ -387,6 +396,7 @@ export const MapTemplates = () => {
             >
               Map Templates
             </button>
+            : null}
           </div>
         </div>
 

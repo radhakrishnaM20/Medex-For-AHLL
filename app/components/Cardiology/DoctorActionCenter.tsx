@@ -54,6 +54,25 @@ function DoctorActionCenter({
   let getScopes: any = [];
 
   getScopes = useAppSelector((state: any) => state?.preferences);
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+
+  };
+  console.log(oneHubUserPreferences, `onhubusers111`)
 
   const getConsultationRateCards = async (searchText: any) => {
     console.log("searchTextsearchText", searchText);
@@ -737,6 +756,7 @@ function DoctorActionCenter({
               {/* {radiologyData?.status == "Completed" ? null : ( */}
                 <div>
                   {radiologyData?.status !== "Completed" ?
+                  oneHubUserPreferences?.preferenceInfo.cardiologyActions.config.isCardiologySaveEnable ?
                   <button
                   disabled={radiologyData?.status === "cancelled"}
                   onClick={postDiagnosisData}
@@ -744,25 +764,28 @@ function DoctorActionCenter({
                 >
                   Save
                 </button>
+                :null
                 : 
                 null
                 }
                   
 
                   {(radiologyData?.templateInfo?.templateId  && radiologyData?.status !== "Completed") ? (
+                    oneHubUserPreferences?.preferenceInfo.cardiologyActions.config.isCardiologySaveAndPrintEnable ?
                     <button
                       disabled={radiologyData?.status === "cancelled"}
                       onClick={saveAndPrintHandler}
                       className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
                     >
                       Save & Print
-                    </button>
+                    </button> :null
                   ) : null}
                 </div>
               {/* )} */}
 
               {radiologyData?.status == "Completed" ? (
                 <div>
+                  {oneHubUserPreferences?.preferenceInfo.cardiologyActions.config.isCardiologyRevertSignOffEnable ?
                   <button
                     disabled={radiologyData?.status === "cancelled"}
                     className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
@@ -770,13 +793,14 @@ function DoctorActionCenter({
                   >
                     Revert Sign Off
                   </button>
+                  :null}
                 </div>
               ) : null}
 
               {radiologyData?.status == "Complete" ? (
                 <div>
                   {radiologyData?.templateInfo?.templateName ?
-                  
+                  oneHubUserPreferences?.preferenceInfo.cardiologyActions.config.isCardiologySignOffAndPrintEnable ?
                   <button
                   disabled={radiologyData?.status === "cancelled"}
                   className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
@@ -784,6 +808,7 @@ function DoctorActionCenter({
                 >
                   Sign Off & Print
                 </button>
+                :null
                 :
                 <h2
                 className="bg-transparent ml-4 hover:bg-red-500 text-red-700  hover:text-white py-1 px-4 border border-red-500 hover:border-transparent rounded"
@@ -800,7 +825,7 @@ function DoctorActionCenter({
                     {radiologyData?.status == "Complete" ? (
                 <div>
                   {radiologyData?.templateInfo?.templateName ?
-                  
+                  oneHubUserPreferences?.preferenceInfo.cardiologyActions.config.isCardiologySignOffEnable ?
                   <button
                   disabled={radiologyData?.status === "cancelled"}
                   className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
@@ -808,6 +833,7 @@ function DoctorActionCenter({
                 >
                   Sign Off
                 </button>
+                :null
                 :
              null
                 }

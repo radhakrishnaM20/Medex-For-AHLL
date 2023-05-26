@@ -61,7 +61,7 @@ const BillActionCenter = ({
   tableItemData,
   createPaymentOrder,
   updateDepositToOrder
- }: any) => {
+}: any) => {
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [showModal, setShowModal] = useState(false);
   const [open, setOpen] = useState(false);
@@ -84,6 +84,25 @@ const BillActionCenter = ({
 
   const [refundMode, setRefundMode] = useState("");
   const exchangeToken = localStorage.getItem("exchangeToken");
+
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+  };
+  console.log(oneHubUserPreferences, `onHubusr`)
 
   const cancelbillHandler = () => {
 
@@ -182,73 +201,9 @@ const BillActionCenter = ({
 
     ApiData.refundInfo = ApiData?.availableAmount;
 
-    // ApiData.lineItems.map((items: any) => {
-    //   const objLineItem = cancelledItems.filter(
-    //     (cancelItem: any) =>
-    //       cancelItem?.itemId === items?.itemId &&
-    //       cancelItem?.status === LineItemStatus.CANCEL_REQUESTED
-    //   );
-    //   if (objLineItem.length > 0) {
-    //     items.status = objLineItem?.[0]?.status;
-    //   }
-    // });
 
-    // const creditNoteShema = {
-    //   invoiceId: "",
-    //   orderId: ApiData?.orderId,
-    //   clientId: ApiData?.clientId,
-    //   status: "initiated",
-    //   // createdAt:'date',
-    //   customerInfo: {
-    //     medexUid: ApiData?.customerInfo?.medexUid,
-    //     appUserId: ApiData?.customerInfo?.appUserId,
-    //     appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
-    //     fullName: ApiData?.customerInfo?.fullName,
-    //     age: ApiData?.customerInfo?.age ? ApiData?.customerInfo?.age : "",
-    //     gender: ApiData?.customerInfo?.gender
-    //       ? ApiData?.customerInfo?.gender
-    //       : "",
-    //     email: ApiData?.customerInfo?.email,
-    //     phone: ApiData?.customerInfo?.phone,
-    //     address: ApiData?.customerInfo?.address,
-    //     uhid: "",
-    //   },
-    //   employerInfo: {
-    //     employerId: ApiData?.employerInfo?.employerId
-    //       ? ApiData?.employerInfo?.employerId
-    //       : "",
-    //     employerName: ApiData?.employerInfo?.employerName
-    //       ? ApiData?.employerInfo?.employerName
-    //       : "",
-    //     employeeIdentityDocuments: ["", ""],
-    //   },
-    //   facilityInfo: {
-    //     facilityId: ApiData?.facilityInfo?.facilityId,
-    //     facilityName: ApiData?.facilityInfo?.facilityName,
-    //     facilityType: "",
-    //   },
-    //   lineItems: ApiData?.lineItems.filter(
-    //     (items: any) => items.status === LineItemStatus.CANCEL_REQUESTED
-    //   ),
-    //   rateCardInfo: ApiData?.rateCardInfo,
-    //   creditAmount: refund,
-    //   creditTo: {
-    //     name: ApiData?.customerInfo?.fullName,
-    //     address: ApiData?.customerInfo?.address,
-    //     clientType: "", // creditAt?.clientType,
-    //     refundMode: "", // creditAt?.refundMode,
-    //     bankDetails: {
-    //       accountName: "", //creditAt?.accountName,
-    //       accountNo: "", //creditAt?.accountNo,
-    //       ifsc: "", //creditAt?.ifsc
-    //     },
-    //   },
-    //   templateInfo: { templateId: "", templateName: "" },
-    //   notes: ApiData?.cancelInfo?.cancelReason,
-    //   metaInfo: ApiData?.metaInfo,
-    // };
 
-    let cancelInfo = { 
+    let cancelInfo = {
       cancelledAt: moment(new Date()).unix(),
       cancelledBy: "",
       cancelReason: reason,
@@ -416,7 +371,7 @@ const BillActionCenter = ({
           </body>
       
         </html>`;
-        
+
         var data: any = {
           customerName: ApiData?.customerInfo?.fullName,
           // customerAge: ApiData?.customerInfo?.age,
@@ -450,7 +405,7 @@ const BillActionCenter = ({
           },
         };
         data.baseUrlRoute = "approvalEmail.html"
-        
+
         if (ApiData?.skus.length > 0) {
           ApiData?.skus?.map((lineItemsData: any) => {
             data?.orderInfo?.lineItems.push(lineItemsData);
@@ -518,79 +473,16 @@ const BillActionCenter = ({
 
   };
 
-  // (ApiData.depositStatus = DepositStatus.CANCELLATION_IN_PROGRESS),
-  //   (ApiData.refundInfo = creditAt);
-  console.log(ApiData, `ApiDataApiData`);
-  // depositservice.createDeposit(ApiData).then((res) => {
-  //   console.log(ApiData, "ApiData while cancelled");
-  //   if (res?.data?.status === "Success") {
-  //     setTitleDatavalue("Updated Successfully");
-  //     setOpen(true);
-  //     setOpenCancelRemarks(false);
-  //     router.push("./depositDashboard");
-  //   }
-  // });
-  // (ApiData.depositStatus = DepositStatus.CANCELLATION_IN_PROGRESS),
-  //   (ApiData.refundInfo = creditAt);
-  console.log(ApiData, `ApiDataApiData`);
-  // depositservice.createDeposit(ApiData).then((res) => {
-  //   console.log(ApiData, "ApiData while cancelled");
-  //   if (res?.data?.status === "Success") {
-  //     setTitleDatavalue("Updated Successfully");
-  //     setOpen(true);
-  //     setOpenCancelRemarks(false);
-  //     router.push("./depositDashboard");
-  //   }
-  // });
+
 
   const callingCheckout = async () => {
-    
+
     if (
       getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES)?.[0]?.preferenceInfo
     ) {
       console.log(ApiData?.depositId, "deposit to order tttt");
       return createPaymentOrder();
-      // if (ApiData?.depositId) {
-      //   const depositWiseCash = await depositservice.cashRestrictByDepositId(
-      //     ApiData?.depositId
-      //   );
-      //   console.log(
-      //     depositWiseCash?.data?.depositHistory,
-      //     "depositWiseCash?.data?.depositHistory?.payments"
-      //   );
-        
-      //   let totalCashPerDay = 0;
-      //   depositWiseCash?.data?.depositHistory?.map((orderData: any) => {
-      //     totalCashPerDay = orderData?.payments?.reduce(function (
-      //       accumulator: any,
-      //       item: any
-      //     ) {
-      //       return item?.paymentGateway === "Cash"
-      //         ? Number(accumulator) +
-      //         Number(totalCashPerDay) +
-      //         Number(item?.paymentAmount ? item?.paymentAmount / 100 : 0)
-      //         : Number(accumulator) + Number(totalCashPerDay);
-      //     },
-      //       0);
-      //   });
-        
-      //   // let objCashLimitPerDay = process?.env?.NEXT_PUBLIC_CASHLIMIT_PER_DAY;
-      //   const getCancellationDate: any =
-      //     await iamService.getPreferenceByPreferenceType(
-      //       PREFERENCE_TYPES.CASH_LIMIT_PER_DAY
-      //     );
-      //   if (Number(totalCashPerDay) <= Number(getCancellationDate?.preferenceInfo?.limit)) {
-      //     return createPaymentOrder();
-      //   } else {
-      //     setAlertMessage(
-      //       "Sorry,User should not pay more then 2 lacs in cash mode"
-      //     );
-      //     setAlertMessageStatus(true);
-      //   }
-      // }
-      // else {
-      //   return createPaymentOrder();
-      // }
+
 
     } else {
       setAlertMessage("Not authorised to go for checkout");
@@ -619,164 +511,167 @@ const BillActionCenter = ({
 
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
       <div className="overflow-y-scroll scrollbar-hide">
-      <div className="w-full">
-        <div className="justify-between px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
-          <div className="flex">
-            <h3 className="text-lg leading-6 font-medium text-gray-900 mx-4 my-2">
-              {ApiData?.orderDisplayId
-                ? ApiData?.orderDisplayId
-                : ApiData?.customerInfo?.appUserDisplayId}
-            </h3>
+        <div className="w-full">
+          <div className="justify-between px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
+            <div className="flex">
+              <h3 className="text-lg leading-6 font-medium text-gray-900 mx-4 my-2">
+                {ApiData?.orderDisplayId
+                  ? ApiData?.orderDisplayId
+                  : ApiData?.customerInfo?.appUserDisplayId}
+              </h3>
 
-            <div
-              className={
-                ApiData?.depositStatus === DepositStatus.DEPOSITED
-                  ? "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
-                  : ApiData?.depositStatus === DepositStatus.CONVERTED
-                    ? "flex-shrink-0 px-3 py-2 text-yellow-800 text-md text-base bg-yellow-100 rounded-full"
-                    : ApiData?.depositStatus ===
-                      DepositStatus.CANCELLATION_IN_PROGRESS
-                      ? "flex-shrink-0 px-3 py-2 text-blue-800 text-md text-base bg-blue-100 rounded-full"
-                      : ApiData?.depositStatus === DepositStatus.CANCELLED
-                        ? "flex-shrink-0 px-3 py-2 text-red-800 text-small text-base bg-red-200 rounded-full"
-                        : ApiData?.depositStatus === DepositStatus.CLOSED
+              <div
+                className={
+                  ApiData?.depositStatus === DepositStatus.DEPOSITED
+                    ? "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
+                    : ApiData?.depositStatus === DepositStatus.CONVERTED
+                      ? "flex-shrink-0 px-3 py-2 text-yellow-800 text-md text-base bg-yellow-100 rounded-full"
+                      : ApiData?.depositStatus ===
+                        DepositStatus.CANCELLATION_IN_PROGRESS
+                        ? "flex-shrink-0 px-3 py-2 text-blue-800 text-md text-base bg-blue-100 rounded-full"
+                        : ApiData?.depositStatus === DepositStatus.CANCELLED
                           ? "flex-shrink-0 px-3 py-2 text-red-800 text-small text-base bg-red-200 rounded-full"
-                          : ApiData?.depositStatus === DepositStatus.NEW
-                            ? "flex-shrink-0 px-3 py-2 text-green-800  text-small text-base bg-green-100 rounded-full"
-                            : "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
-              }
-            >
-              {ApiData?.depositStatus
-                ? ApiData?.depositStatus
-                : DepositStatus.NEW}
-            </div>
-          </div>
-          {ApiData?.depositDisplayId ? (
-            <div className="sm:col-span-1">
-              <dt className="text-sm font-medium text-gray-500">
-                {" "}
-                Deposit No.
-              </dt>
-              <dd className="mt-1 mr-4 text-xl text-gray-900 inline-flex">
-                <a>
-                  {ApiData?.depositDisplayId ? ApiData?.depositDisplayId : "--"}
-                </a>
-              </dd>
-            </div>
-          ) : null}
-
-      
-
-          <div className="flex">
-            {ApiData?.depositId &&
-              !hidecancel &&
-              (ApiData?.depositStatus === DepositStatus.DEPOSITED||ApiData?.depositStatus === DepositStatus.CONVERTED) && ApiData?.availableAmount > 0 ? (
-              <button
-                type="button"
-                onClick={() =>
-                  updateDepositToOrder()
+                          : ApiData?.depositStatus === DepositStatus.CLOSED
+                            ? "flex-shrink-0 px-3 py-2 text-red-800 text-small text-base bg-red-200 rounded-full"
+                            : ApiData?.depositStatus === DepositStatus.NEW
+                              ? "flex-shrink-0 px-3 py-2 text-green-800  text-small text-base bg-green-100 rounded-full"
+                              : "flex-shrink-0 px-3 py-2 text-green-800 text-md text-base bg-green-100 rounded-full"
                 }
-                className="m-2 inline-flex text-sm items-center px-2 py-2 border rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
               >
-                Convert To order
-              </button>
-            ) : null}
-            {/* {hidecancel ? " " : } */}
-            {tableItemData?.length > 0 &&
-              !hidecancel &&
-              ApiData?.depositStatus !== DepositStatus.CLOSED ? (
-              <div className="justify-end float-right md:flex md:items-center">
-                {/* (ApiData?.depositStatus === "" ||
-                  ApiData?.depositStatus === DepositStatus.DEPOSITED) ||  */}
-                {
-                 (ApiData?.depositStatus === "" ||ApiData?.depositStatus === DepositStatus?.NEW ||
-                 ApiData?.depositStatus === DepositStatus.DEPOSITED) && ApiData?.totalAmount !== ApiData?.paidAmount ? (
-                    <div className="mt-4 flex md:mt-0 ">
-                      <input
-                        type="number"
-                        placeholder="Enter Deposit Amount: "
-                        className="m-2 w-44 inline-flex items-start px-2 py-2 border  text-xs font-medium rounded-md shadow-sm text-black bg-black-800 hover:grey-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-300"
-                        onChange={(e) => {
-                          partialAmountChange(e);
-                        }}
-                      />
-
-                      <button
-                        type="button"
-                        onClick={callingCheckout}
-                        // className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                        className="m-2 inline-flex items-center px-2 py-2 border  text-sm font-medium rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                      >
-                        Checkout
-                      </button>
-                    </div>
-                  ) : null}
+                {ApiData?.depositStatus
+                  ? ApiData?.depositStatus
+                  : DepositStatus.NEW}
+              </div>
+            </div>
+            {ApiData?.depositDisplayId ? (
+              <div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-gray-500">
+                  {" "}
+                  Deposit No.
+                </dt>
+                <dd className="mt-1 mr-4 text-xl text-gray-900 inline-flex">
+                  <a>
+                    {ApiData?.depositDisplayId ? ApiData?.depositDisplayId : "--"}
+                  </a>
+                </dd>
               </div>
             ) : null}
 
-            <div>
-              {console.log(DepositStatus.CONVERTED, "status")}
-              {(ApiData?.depositStatus === DepositStatus.DEPOSITED ||
-                ApiData?.depositStatus === DepositStatus.CONVERTED) &&
-                !hidecancel ? (
-                (ApiData?.convertedInfo?.length > 0 && tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE) ? null :
+            <div className="flex">
+              {ApiData?.depositId &&
+                !hidecancel &&
+                (ApiData?.depositStatus === DepositStatus.DEPOSITED || ApiData?.depositStatus === DepositStatus.CONVERTED) && ApiData?.availableAmount > 0 ? (
+                oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsConvertToOrderEnable ?
                   <button
-                    onClick={cancelbillHandler}
-                    type="submit"
-                    className="inline-flex items-center px-2 py-2 my-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    type="button"
+                    onClick={() =>
+                      updateDepositToOrder()
+                    }
+                    className="m-2 inline-flex text-sm items-center px-2 py-2 border rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                   >
-                    Cancel
+                    Convert To order
                   </button>
+                  : null
+              ) : null}
+              {/* {hidecancel ? " " : } */}
+              {tableItemData?.length > 0 &&
+                !hidecancel &&
+                ApiData?.depositStatus !== DepositStatus.CLOSED ? (
+                <div className="justify-end float-right md:flex md:items-center">
+                  {/* (ApiData?.depositStatus === "" ||
+                  ApiData?.depositStatus === DepositStatus.DEPOSITED) ||  */}
+                  {
+                    (ApiData?.depositStatus === "" || ApiData?.depositStatus === DepositStatus?.NEW ||
+                      ApiData?.depositStatus === DepositStatus.DEPOSITED) && ApiData?.totalAmount !== ApiData?.paidAmount ? (
+                      <div className="mt-4 flex md:mt-0 ">
+                        <input
+                          type="number"
+                          placeholder="Enter Deposit Amount: "
+                          className="m-2 w-44 inline-flex items-start px-2 py-2 border  text-xs font-medium rounded-md shadow-sm text-black bg-black-800 hover:grey-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-300"
+                          onChange={(e) => {
+                            partialAmountChange(e);
+                          }}
+                        />
+                        {oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsCheckoutEnable ?
+                          <button
+                            type="button"
+                            onClick={callingCheckout}
+                            // className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                            className="m-2 inline-flex items-center px-2 py-2 border  text-sm font-medium rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          >
+                            Checkout
+                          </button>
+                          : null}
+                      </div>
+                    ) : null}
+                </div>
               ) : null}
 
-              {hidecancel ? (
-                <button
-                  onClick={() => location.reload()}
-                  type="submit"
-                  className="inline-flex m-2 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
-                  Reset
-                </button>
-              ) : null}
+              <div>
+                {console.log(DepositStatus.CONVERTED, "status")}
+                {(ApiData?.depositStatus === DepositStatus.DEPOSITED ||
+                  ApiData?.depositStatus === DepositStatus.CONVERTED) &&
+                  !hidecancel ? (
+                  (ApiData?.convertedInfo?.length > 0 && tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE) ? null :
+                  oneHubUserPreferences?.preferenceInfo?.deposits.isDepositsActionsEnable.config.isDepositsCancelEnable ? 
+                  <button
+                      onClick={cancelbillHandler}
+                      type="submit"
+                      className="inline-flex items-center px-2 py-2 my-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    >
+                      Cancel
+                    </button>
+                    :null
+                ) : null}
 
-              {hidecancel && (
-                <button
-                  type="submit"
-                  onClick={(e) => ReviewButtonHandler()}
-                  className={
-                    ApiData?.cancelInfo?.cancelReason == 0
-                      ? "m-2 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                      : "m-2 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                  }
-                >
-                  Review
-                </button>
-              )}
+                {hidecancel ? (
+                  <button
+                    onClick={() => location.reload()}
+                    type="submit"
+                    className="inline-flex m-2 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  >
+                    Reset
+                  </button>
+                ) : null}
+
+                {hidecancel && (
+                  <button
+                    type="submit"
+                    onClick={(e) => ReviewButtonHandler()}
+                    className={
+                      ApiData?.cancelInfo?.cancelReason == 0
+                        ? "m-2 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        : "m-2 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    }
+                  >
+                    Review
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      <div>
-        <CancelRemarksDialogBox
-          openCancelRemarks={openCancelRemarks}
-          setOpenCancelRemarks={setOpenCancelRemarks}
-          ApiData={ApiData}
-          // creditAt={creditAt}
-          // setCreditAt={setCreditAt}
-          setApiSchemaData={setApiSchemaData}
-          cancelPackage={cancelPackage}
-          reason={reason}
-          setReason={setReason}
-          // blobUrl={blobUrl}
-          // setBlobUrl={setBlobUrl}
-          refundDetailsBank={refundDetailsBank}
-          setRefundDetailsBank={setRefundDetailsBank}
-          refundDetailsUpi={refundDetailsUpi}
-          setRefundDetailsUpi={setRefundDetailsUpi}
-          refundMode={refundMode}
-          setRefundMode={setRefundMode}
-        />
-      </div>
+        <div>
+          <CancelRemarksDialogBox
+            openCancelRemarks={openCancelRemarks}
+            setOpenCancelRemarks={setOpenCancelRemarks}
+            ApiData={ApiData}
+            // creditAt={creditAt}
+            // setCreditAt={setCreditAt}
+            setApiSchemaData={setApiSchemaData}
+            cancelPackage={cancelPackage}
+            reason={reason}
+            setReason={setReason}
+            // blobUrl={blobUrl}
+            // setBlobUrl={setBlobUrl}
+            refundDetailsBank={refundDetailsBank}
+            setRefundDetailsBank={setRefundDetailsBank}
+            refundDetailsUpi={refundDetailsUpi}
+            setRefundDetailsUpi={setRefundDetailsUpi}
+            refundMode={refundMode}
+            setRefundMode={setRefundMode}
+          />
+        </div>
       </div>
     </>
   );

@@ -167,8 +167,9 @@ const BillInfo = ({
     console.log(apiData, "apiData.supportedDocuments")
     setApiSchemaData(apiData => apiData);
     setLoading(false);
-  };
   console.log(blobUrl, `supportedDocuments`)
+
+  };
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
 

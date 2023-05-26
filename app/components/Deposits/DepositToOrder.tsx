@@ -35,6 +35,25 @@ export default function Deposits() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+
+  };
+
   console.log(tableItemData, "table item data schema for tax");
   const router = useRouter();
   const depositId: any = router?.query?.depositId;
@@ -254,7 +273,7 @@ export default function Deposits() {
                 selectedOrderItems[j].skuQuantity,
               price: Number(
                 selectedOrderItems[j].skuPrice /
-                  selectedOrderItems[j].skuQuantity
+                selectedOrderItems[j].skuQuantity
               ),
               group: selectedOrderItems[j].skuGroup?.skuGroupName,
               subGroup: selectedOrderItems[j].skuSubGroup?.skuSubGroupName,
@@ -281,11 +300,11 @@ export default function Deposits() {
               // targetFacilityInfo: targetFacilityInfo,
               netValue: Number(
                 selectedOrderItems[j].skuPrice /
-                  selectedOrderItems[j].skuQuantity
+                selectedOrderItems[j].skuQuantity
               ),
               totalAfterDiscount: Number(
                 selectedOrderItems[j].skuPrice /
-                  selectedOrderItems[j].skuQuantity
+                selectedOrderItems[j].skuQuantity
               ),
               statusLog: [],
               remarks: "",
@@ -359,7 +378,7 @@ export default function Deposits() {
 
   useEffect(() => {
     getDeposit();
-  }, [router?.query?.depositId,  getScopes?.length]);
+  }, [router?.query?.depositId, getScopes?.length]);
 
   return (
     <>
@@ -374,14 +393,16 @@ export default function Deposits() {
         <div className="float-right md:flex md:items-center md:justify-end">
           <div className=" mt-12 flex md:mt-0 md:ml-8">
             {tableItemData?.[0]?.inclusions.length > 0 ||
-            selectedOrderItems.length ? (
-              <button
-                type="button"
-                onClick={createOrder}
-                className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-              >
-                Create Order
-              </button>
+              selectedOrderItems.length ? (
+              oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositscreateOrderEnable ?
+                <button
+                  type="button"
+                  onClick={createOrder}
+                  className="float inline-flex m-4 ml-10 p-4 items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                >
+                  Create Order
+                </button>
+                : null
             ) : null}
           </div>
         </div>

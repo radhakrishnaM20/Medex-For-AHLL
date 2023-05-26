@@ -8,6 +8,9 @@ import MedexCombobox from "../../utilities/combobox";
 import { XIcon } from "@heroicons/react/solid";
 import AlertMesseages from "../../components/Billing/AlertMesseages";
 import Loader from "../../components/Billing/Loader";
+import { PREFERENCE_TYPES } from "../../constants";
+import { useAppSelector } from "../../redux/hooks";
+import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -205,8 +208,27 @@ export default function ckEditor() {
       setIsChecked(false);
     }
   };
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
 
-  console.log("deptlist55", departmentsList)
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+
+  };
+
+
+  console.log("deptlist55", oneHubUserPreferences)
 
   console.log("facilitylisttttt", facilityList);
 
@@ -215,6 +237,7 @@ export default function ckEditor() {
       {showLoader ? (
         <Loader open={showLoader} setOpen={setShowLoader} />
       ) : (
+      oneHubUserPreferences?.preferenceInfo.templates.isTemplatesActionEnable.config.isCreateTemplatesEnable ?
         <div>
           <h1 className="text-l font-bold pt-2 px-5">Create Template</h1>
           <div>
@@ -361,6 +384,7 @@ export default function ckEditor() {
             )}
           </div>
         </div>
+        :<NotAuthorized />
       )}
       <AlertMesseages
         message={alertMessage}

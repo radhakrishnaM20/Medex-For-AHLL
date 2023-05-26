@@ -11,6 +11,8 @@ import PendingPostBillDiscount from '../../components/Billing/PendingPostBillDis
 
 import React, { useEffect, useState } from "react";
 import RateCardApprovalDashboard from "../../components/RateCardApprovals/RateCardApprovalDashboard";
+import { useAppSelector } from "../../redux/hooks";
+import { PREFERENCE_TYPES } from "../../constants";
 
 class TabNames {
   static ORDERS = "Orders";
@@ -23,17 +25,48 @@ class TabNames {
   static RATECARD_APPROVAL = "RateCard Approvals"
 }
 
+
 const cancellationDashboard = () => {
-  const [tabs, setTabs] = useState<any>([
-    { name: TabNames.ORDERS, href: "#", current: true },
-    { name: TabNames.DEPOSITS, href: "#", current: false },
-    { name: TabNames.CUSTOMORDERS, href: "#", current: false },
-    { name: TabNames.EMI, href: "#", current: false },
-    { name: TabNames.PENDINGDISCOUNTORDERS, href: "#", current: false },
-    { name: TabNames.PENDINGPOSTBILLDISOCUNT, href: "#", current: false },
-    { name: TabNames.VALUETRANSFER, href: "#", current: false },
-    { name: TabNames.RATECARD_APPROVAL, href: "#", current: false }
+
+  const [tabs, setTabs] = useState([
+    { name: TabNames.ORDERS, href: "#", current: true,value:"isOrdersApprovalEnable"},
+    { name: TabNames.DEPOSITS, href: "#", current: false ,value:"isDepositsApprovalEnable"},
+    // { name: TabNames.CUSTOMORDERS, href: "#", current: false ,value:"isEmiApprovalTabEnable" },
+    { name: TabNames.EMI, href: "#", current: false,value:"isEmiApprovalTabEnable" },
+    { name: TabNames.PENDINGDISCOUNTORDERS, href: "#", current: false,value:"isPendingDiscountOrdersEnable" },
+    { name: TabNames.PENDINGPOSTBILLDISOCUNT, href: "#", current: false,value:"isPendingPostbillDiscountOrdersEnable" },
+    { name: TabNames.VALUETRANSFER, href: "#", current: false ,value:"isValueTransferEnable"},
+    { name: TabNames.RATECARD_APPROVAL, href: "#", current: false,value:"isRatecardApprovalsEnable" }
   ]);
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+      let navPreferences:any = preferneces && preferneces.preferenceInfo ?
+        Object.keys(preferneces.preferenceInfo?.approvals?.config).map((key:any) => ({
+          key: key,
+          value: preferneces.preferenceInfo.approvals.config[key]
+        })) :
+        [];
+      let objTabs=  tabs?.filter((defaultTabs)=>navPreferences?.some((scopes:any)=>scopes?.key===defaultTabs?.value && scopes?.value===true))
+        setTabs(()=>objTabs);
+        console.log(objTabs,`ArrayArray1111`)
+    }
+    
+
+
+  };
 
   function onTabSelected(tab: any) {
     setTabs(
@@ -47,9 +80,9 @@ const cancellationDashboard = () => {
     return classes.filter(Boolean).join(" ");
   }
   const renderSelectedTab = () => {
-    const selectedTab = tabs.find((t: any) => t.current);
+    const selectedTab =tabs.find((t: any) => t.current)  ;
     console.log(selectedTab, "selectedTab")
-    switch (selectedTab.name) {
+    switch (selectedTab?.name) {
       case TabNames.ORDERS:
         return <CancellationOrdersDashboard />;
       case TabNames.DEPOSITS:
@@ -80,7 +113,7 @@ const cancellationDashboard = () => {
                 id="tabs"
                 name="tabs"
                 className="block w-full rounded-md border-gray-300 focus:border-primary-500 focus:ring-primary-500"
-                defaultValue={tabs.find((tab: any) => tab.current).name}
+                // defaultValue={tabs.find((tab: any) => tab.current).name}
               >
                 {tabs.map((tab: any) => (
 
@@ -93,7 +126,7 @@ const cancellationDashboard = () => {
                 className="relative z-0 flex divide-x divide-gray-200 shadow"
                 aria-label="Tabs"
               >
-                {tabs.map((tab: any, tabIdx: any) => (
+                {tabs?.map((tab: any, tabIdx: any) => (
                   <a
                     key={tab.name}
                     onClick={() => onTabSelected(tab)}
