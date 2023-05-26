@@ -4118,11 +4118,10 @@ const BillActionCenter = ({
             ) : null
           ) : null}
 
-          {console.log(ApiData?.amountPaid, ApiData, "valuetransfer")}
+
           {ApiData?.status === MedexOrderStatus.CLOSED &&
             itemSelectedForValueTrnasfer &&
             ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
-            ApiData?.totalPaidAmount == "0" &&
             !hidecancel ? (
             <button
               onClick={() => setValueTransferModal(true)}
