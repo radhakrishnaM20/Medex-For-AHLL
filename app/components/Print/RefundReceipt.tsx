@@ -409,7 +409,12 @@ const RefundReceipt = ({
                         :
                       </span>
                     </div>
-
+                    <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
+                      Bill No
+                      <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
+                        :
+                      </span>
+                    </div>
                     <div className="font-serif  font-semibold lg:text-xs print:text-[.65rem]">
                       UHID
                       <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
@@ -463,6 +468,11 @@ const RefundReceipt = ({
                             .format(" MMM Do, YYYY, h:mm A")
                         : "--"}
                     </div>
+                    <div className="lg:text-xs print:text-[.65rem] font-serif">
+                              {cashPdfData?.invoiceInfo?.invoiceDisplayId
+                                ? cashPdfData?.invoiceInfo?.invoiceDisplayId
+                                : "--"}
+                    </div>
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {cashPdfData?.customerInfo?.appUserDisplayId
                         ? cashPdfData?.customerInfo?.appUserDisplayId
@@ -470,8 +480,8 @@ const RefundReceipt = ({
                     </div>
 
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                      {cashPdfData?.orderDisplayId
-                        ? cashPdfData?.orderDisplayId
+                      {cashPdfData?.visitDisplayId
+                        ? cashPdfData?.visitDisplayId
                         : "--"}
                     </div>
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">

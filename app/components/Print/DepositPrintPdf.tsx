@@ -411,21 +411,16 @@ const DepositPrintPdf = ({
                     Net Amount received against this bill :
                   </div>
                   <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                    {isFloat(
-                      patientDepositData?.patientDepsoitBalanceBefore +
-                        patientDepositData?.transactionAmount
-                    )
-                      ? "Rs." +
-                        (
-                          (patientDepositData?.patientDepsoitBalanceBefore +
-                            patientDepositData?.transactionAmount) /
-                          100
-                        ).toFixed(2)
-                      : "Rs. " +
-                          (patientDepositData?.patientDepsoitBalanceBefore +
-                            patientDepositData?.transactionAmount) /
-                            100 +
-                          ".00" || "0.00"}
+                          {isFloat(patientDepositData?.transactionType == "debit" ? (patientDepositData?.patientDepsoitBalanceBefore - patientDepositData?.transactionAmount)/100 :
+                      (patientDepositData?.patientDepsoitBalanceBefore +
+                        patientDepositData?.transactionAmount)/100) ? 
+                        (patientDepositData?.transactionType == "debit" ? (patientDepositData?.patientDepsoitBalanceBefore - patientDepositData?.transactionAmount)/100 :
+                        (patientDepositData?.patientDepsoitBalanceBefore +
+                          patientDepositData?.transactionAmount)/100).toFixed(2) :
+                          (patientDepositData?.transactionType == "debit" ? (patientDepositData?.patientDepsoitBalanceBefore - patientDepositData?.transactionAmount)/100 :
+                        (patientDepositData?.patientDepsoitBalanceBefore +
+                          patientDepositData?.transactionAmount)/100) + ".00"
+                      }
                   </div>
                 </div>
               </div>

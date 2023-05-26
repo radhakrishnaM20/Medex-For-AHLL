@@ -459,8 +459,8 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                                   : "Self"}
                               </div>
                               <div className="lg:text-xs print:text-[.65rem] font-serif">
-                                {cashPdfData?.orderDisplayId
-                                  ? cashPdfData?.orderDisplayId
+                                {cashPdfData?.visitDisplayId
+                                  ? cashPdfData?.visitDisplayId
                                   : "--"}
                               </div>
 
