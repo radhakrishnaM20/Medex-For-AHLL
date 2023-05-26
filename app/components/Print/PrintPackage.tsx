@@ -190,7 +190,7 @@ const PrintPackage = () => {
                                     ? ordersData?.customerInfo?.fullName
                                     : "--"}
                                 </div>
-                                <div className="lg:text-xs print:text-[.65rem] font-serif pl-2">
+                                <div className="lg:text-xs print:text-[.65rem] capitalize font-serif pl-2">
                                   {ordersData?.customerInfo?.address
                                     ? ordersData?.customerInfo?.address
                                     : "--"}

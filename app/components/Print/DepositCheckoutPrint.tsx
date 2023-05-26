@@ -290,7 +290,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                                 ? depositData?.customerInfo?.phone
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                               {" "}
                               {depositData?.customerInfo?.address
                                 ? depositData?.customerInfo?.address

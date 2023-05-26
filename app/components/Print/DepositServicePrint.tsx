@@ -391,7 +391,7 @@ const DepositServicePrint = ({
                                 ? customerInfo?.customerInfo?.phone
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] break-after-auto font-serif">
+                            <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                               {" "}
                               {customerInfo?.customerInfo?.address
                                 ? customerInfo?.customerInfo?.address
