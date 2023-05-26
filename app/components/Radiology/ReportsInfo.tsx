@@ -248,15 +248,18 @@ function ReportsInfo({
 
 
   //saving the template details in blob
-  const uploadReport = await blobService.uploadDocStringToBlob(finalTemplate);
-  alert("22")
-  console.log(finalTemplate,"finalTemplateREPORTS")
-  console.log('uploadReport', uploadReport)
-  const result = JSON.parse(JSON.stringify(uploadReport));
-  setBlobUrl(result.data.data.blobUrl);
-  console.log(result.data.data.blobUrl, "result.data.data.blobUrl")
-  setConsentFormBloburl(result.data.data.blobUrl);
-
+  if(radiologyData?.status == "Completed"){
+    const uploadReport = await blobService.uploadDocStringToBlob(finalTemplate);
+    alert("22")
+    console.log(finalTemplate,"finalTemplateREPORTS")
+    console.log('uploadReport', uploadReport)
+    const result = JSON.parse(JSON.stringify(uploadReport));
+    setBlobUrl(result.data.data.blobUrl);
+    console.log(result.data.data.blobUrl, "result.data.data.blobUrl")
+    setConsentFormBloburl(result.data.data.blobUrl);
+  
+  }
+ 
 
 
     // const printContents = document.getElementById("report").innerHTML;
