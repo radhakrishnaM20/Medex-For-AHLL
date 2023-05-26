@@ -10,6 +10,7 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
 import radiologyService from "../../services/radiology.service";
+import blobService from "../../services/blob.service";
 
 function ReportsInfo({
   radiologyData,
@@ -20,6 +21,8 @@ function ReportsInfo({
   const [loading, setLoading] = useState(false);
   const [templateModal, setTemplateModal] = useState(false);
   const [templateInfo, setTemplateInfo] = useState("");
+  const [blobUrl, setBlobUrl] = useState({});
+  const [consentFormBloburl, setConsentFormBloburl] = useState("");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -242,6 +245,19 @@ function ReportsInfo({
     let finalTemplate = finalHeader + body + finalFooter;
 
     console.log(finalTemplate, finalFooter, "report template11111");
+
+
+  //saving the template details in blob
+  const uploadReport = await blobService.uploadDocStringToBlob(finalTemplate);
+  alert("22")
+  console.log(finalTemplate,"finalTemplateREPORTS")
+  console.log('uploadReport', uploadReport)
+  const result = JSON.parse(JSON.stringify(uploadReport));
+  setBlobUrl(result.data.data.blobUrl);
+  console.log(result.data.data.blobUrl, "result.data.data.blobUrl")
+  setConsentFormBloburl(result.data.data.blobUrl);
+
+
 
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));

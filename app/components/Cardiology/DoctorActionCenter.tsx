@@ -13,6 +13,8 @@ import router from "next/router";
 import { toast } from "react-toastify";
 import * as Handlebars from "handlebars";
 import RemarksModel from "../Radiology/RemarksModel";
+import blobService from "../../services/blob.service";
+
 
 import {
   MedexDiagnosisStatus,
@@ -41,6 +43,8 @@ function DoctorActionCenter({
   const [openCommentBox, setOpenCommentBox] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
   const [open, setOpen] = useState(false);
+  const [blobUrl, setBlobUrl] = useState({});
+  const [consentFormBloburl, setConsentFormBloburl] = useState("");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -350,7 +354,7 @@ function DoctorActionCenter({
     location.reload();
     
   };
-  const SignoffPrint = () => {
+  const SignoffPrint = async() => {
     // printArray();
 
     let header = `<!DOCTYPE html>
@@ -517,6 +521,19 @@ function DoctorActionCenter({
     let finalTemplate = finalHeader + body + finalFooter;
 
     console.log(finalTemplate, finalFooter, "report template11111");
+
+    //saving the template details in blob
+    const uploadReport = await blobService.uploadDocStringToBlob(finalTemplate);
+    alert("22")
+    console.log(finalTemplate,"finalTemplateREPORTS")
+    console.log('uploadReport', uploadReport)
+    const result = JSON.parse(JSON.stringify(uploadReport));
+    setBlobUrl(result.data.data.blobUrl);
+    console.log(result.data.data.blobUrl, "result.data.data.blobUrl")
+    setConsentFormBloburl(result.data.data.blobUrl);
+
+    console.log(finalTemplate, finalFooter, "report template11111");
+
 
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));

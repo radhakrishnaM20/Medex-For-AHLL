@@ -365,11 +365,11 @@ function LabSampleCollection() {
       // });
       body = {
         status: "cancelled",
-        subStatus: contest?.statusLog[
-          contest?.statusLog?.length - 1
-        ].subStatus ? contest?.statusLog[
-          contest?.statusLog?.length - 1
-        ].subStatus : null
+        // subStatus: contest?.statusLog[
+        //   contest?.statusLog?.length - 1
+        // ].subStatus ? contest?.statusLog[
+        //   contest?.statusLog?.length - 1
+        // ].subStatus : null
       };
       console.log(body, "body of cancelsamples api");
       phleboservice

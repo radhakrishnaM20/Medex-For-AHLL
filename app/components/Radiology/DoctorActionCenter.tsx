@@ -12,6 +12,8 @@ import { useAppSelector } from "../../redux/hooks";
 import router from "next/router";
 import { toast } from "react-toastify";
 import * as Handlebars from "handlebars";
+import blobService from "../../services/blob.service";
+
 
 
 
@@ -47,6 +49,9 @@ function DoctorActionCenter({
   const [openCommentBox, setOpenCommentBox] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
   const [open, setOpen] = useState(false);
+  const [blobUrl, setBlobUrl] = useState({});
+  const [consentFormBloburl, setConsentFormBloburl] = useState("");
+const [reportTemplate,setReportTemplate] = useState("")
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -86,7 +91,7 @@ console.log(rejectReason,"rejected reasonnn")
     // );
 
 
-
+    // let finalTemplate:any;
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,
       searchText,
@@ -105,6 +110,7 @@ console.log(rejectReason,"rejected reasonnn")
     setApiBody(apiBody);
   };
   const postDiagnosisData = async () => {
+  
     console.log(apiBody, `apiBodypost`);
     apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     apiBody.status = radiologyData?.status;
@@ -133,7 +139,7 @@ console.log(rejectReason,"rejected reasonnn")
     postDiagnosisData();
     printAll();
   };
-  const printAll = () => {
+  const printAll = async() => {
     // printArray();
     let header = `<!DOCTYPE html>
     <html>
@@ -285,6 +291,7 @@ console.log(rejectReason,"rejected reasonnn")
     </html>
     `;
 
+
     console.log("apireportsdata", apiBody, radiologyData);
     let data: any = {
       patientName: radiologyData?.customerInfo?.fullName,
@@ -320,9 +327,10 @@ console.log(rejectReason,"rejected reasonnn")
     var finalHeader = reportHeader(data);
     var finalFooter = reportFooter(data);
 
-    let finalTemplate = finalHeader + body + finalFooter;
+     let finalTemplate = finalHeader + body + finalFooter;
+    // setReportTemplate(()=>finalTemplate);
 
-    console.log(finalTemplate, finalFooter, "report template11111");
+    console.log(finalTemplate,"report template22222")
 
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
@@ -331,11 +339,18 @@ console.log(rejectReason,"rejected reasonnn")
     // document.body.innerHTML = originalContents;
 
     document.body.innerHTML = finalTemplate;
+
     window.print();
     location.reload();
+
+    
+
+
   };
 
-  const SignoffPrint = () => {
+  console.log(consentFormBloburl, "consentFormBloburl");
+
+  const SignoffPrint = async() => {
     // printArray();
     let header = `<!DOCTYPE html>
     <html>
@@ -520,6 +535,16 @@ console.log(rejectReason,"rejected reasonnn")
 
     let finalTemplate = finalHeader + body + finalFooter;
 
+    //saving the template details in blob
+    const uploadReport = await blobService.uploadDocStringToBlob(finalTemplate);
+    alert("22")
+    console.log(finalTemplate,"finalTemplateREPORTS")
+    console.log('uploadReport', uploadReport)
+    const result = JSON.parse(JSON.stringify(uploadReport));
+    setBlobUrl(result.data.data.blobUrl);
+    console.log(result.data.data.blobUrl, "result.data.data.blobUrl")
+    setConsentFormBloburl(result.data.data.blobUrl);
+
     console.log(finalTemplate, finalFooter, "report template11111");
 
     // const printContents = document.getElementById("report").innerHTML;
@@ -531,6 +556,7 @@ console.log(rejectReason,"rejected reasonnn")
     document.body.innerHTML = finalTemplate;
     window.print();
     location.reload();
+
   };
 
   const selectingDoctor = (e: any) => {
@@ -593,6 +619,7 @@ console.log(rejectReason,"rejected reasonnn")
     console.log(body, "body of api");
     if(radiologyData?.templateInfo?.templateName){
       SignoffPrint();
+ 
     }else{
         location.reload();
     }
@@ -699,6 +726,8 @@ console.log(rejectReason,"rejected reasonnn")
     // showStatus()
   };
 
+
+
   return (
     <>
     <div>
@@ -712,7 +741,7 @@ console.log(rejectReason,"rejected reasonnn")
                 : */}
 
                 <div>
-                  {radiologyData?.status !== "Completed" ?
+                  {/* {radiologyData?.status !== "Completed" ? */}
                            <button
                            onClick={postDiagnosisData}
                            disabled={radiologyData?.status === "cancelled"}
@@ -720,11 +749,11 @@ console.log(rejectReason,"rejected reasonnn")
                          >
                            Save
                          </button>
-                         :
+                         {/* :
                          null
-                  }
+                  } */}
          
-                  {(radiologyData?.templateInfo?.templateId  && radiologyData?.status !== "Completed") ? 
+                  {/* {(radiologyData?.templateInfo?.templateId  && radiologyData?.status !== "Completed") ?  */}
                     <button
                       disabled={radiologyData?.status === "cancelled"}
                       onClick={saveAndPrintHandler}
@@ -732,8 +761,8 @@ console.log(rejectReason,"rejected reasonnn")
                       className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded">
                       Save & Print
                     </button>
-                    : null
-                  }
+                    {/* : null */}
+                  {/* } */}
                 </div>
 
               {/*  } */}
