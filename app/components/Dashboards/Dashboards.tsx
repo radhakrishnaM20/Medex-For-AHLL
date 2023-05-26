@@ -846,7 +846,7 @@ const Dashboards = (tableId: any) => {
                                     {(currentPage - 1) * postPerPage + (index + 1)}
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {res?.invoiceDisplayId}
+                                    {res?.invoiceInfo?.invoiceDisplayId}
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                     {res?.customerInfo?.fullName}
