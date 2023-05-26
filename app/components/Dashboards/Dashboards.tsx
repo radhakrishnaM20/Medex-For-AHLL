@@ -148,7 +148,8 @@ const Dashboards = (tableId: any) => {
   };
 
   const clearFilter = () => {
-    // setPatientName("")
+     setPatientName("")
+     
     setDateFilters(
       {
         from: DEFAULT_DATE_RANGE[0].unix(),
@@ -176,7 +177,7 @@ const Dashboards = (tableId: any) => {
 
 
   const getListOfAllTypesOfTemplates = async (e: any) => {
-    setSelectedReportType(null)
+    setSelectedReportType([])
     console.log("eeeeeeee", e);
     setSelectedReportCategory(e?.reportTemplateId);
     let selectedReportTypeList = await masterApprovalService.getSelectedReportTypes(e.reportTemplateId)
@@ -222,6 +223,7 @@ const Dashboards = (tableId: any) => {
       setTableDataForMapping(selectedReportColumns?.data?.users)
       setBeforeTableData(selectedReportColumns?.data?.users)
       console.log("userlist",selectedReportColumns?.data?.users)
+      
     }
 
      if (selectedReportType?.[0]?.reportTemplateType=== PREFERENCE_TYPES?.PAYMENT_DETAILS) {
@@ -336,19 +338,24 @@ const Dashboards = (tableId: any) => {
         keys: [
           "appUserInfo.fullName",
           "appUserInfo.mobileNumber",
-          "appUserDisplayId",
           "appUserInfo.permanentAddress.city",
-          "appUserInfo.gender"
+          "appUserInfo.gender",
+          "invoiceInfo.invoiceDisplayId",
+          "customerInfo.fullName",
+          "appUserInfo.altMobileNumber",
+          "employerInfo.employerName",
+          "appUserInfo.temporaryAddress.city"
+
         ]
       });
       let result: any = usingFuse
         .search(`^${e.target.value}`)
         .map((search) => search.item);
-      setTableDataForMapping(
+        setBeforeTableData(
         result
       );
     } else {
-      setTableDataForMapping(beforeTableData)
+      setBeforeTableData(tableDataForMapping)
     }
   };
 
@@ -358,9 +365,6 @@ const Dashboards = (tableId: any) => {
     <div className="mx-auto h-full bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
       <div className="col-span-8 sm:col-span-8 lg:col-span-8">
         <div className="text-left" style={{ minHeight: "350px" }}>
-
-
-
           <h1 className="py-4 pb-4 pt-0 text-xl bg-surface mt-5 text-center font-sm text-mt-50">
             Reports Dashboard
           </h1>
@@ -416,34 +420,29 @@ const Dashboards = (tableId: any) => {
               </div>
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
                 <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                  Filter By Customer
+                  Filter By Patient
                 </label>
                 <input
-                  placeholder="UHID/Mobile No/Patient Name"
+                  placeholder="UHID/Patient Name/RECEIPT NO."
                   value={patientName}
                   className="max-w-sm w-60 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   onChange={(e) => filterOrderByName(e)}
                   type="text"
                 />
               </div>
-
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
-
-                <button
+              <button
                   onClick={generatePDF}
-                  className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                  className="bg-transparent hover:bg-primary-500 mr-5 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
                 >
                   Export PDF
                 </button>
-              </div>
-              <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
                 <button
                   onClick={generateExcelReport}
                   className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
                 >
                   Export Excel
                 </button>
-
               </div>
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
                 {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
@@ -533,7 +532,8 @@ const Dashboards = (tableId: any) => {
                 )}
             </div>
           </div>
-
+          <hr/>
+          <hr/>
           <div className="mt-3 relative">
             {tableDataForMapping?.length > 0 ? (
               <div className="items-end ">
@@ -755,7 +755,7 @@ const Dashboards = (tableId: any) => {
                     <tbody className="divide-y divide-gray-200 bg-white">
                       {
                         // orderDataByFilter.length ? (
-                          currentPostInPage?.map((res: any, index: number) => (
+                          beforeTableData?.map((res: any, index: number) => (
                           <>
                             {/* <tr key={index}>
                               <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -793,7 +793,8 @@ const Dashboards = (tableId: any) => {
                                     {res?.appUserInfo?.altMobileNumber ? res?.appUserInfo?.altMobileNumber : "Not Available"}
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {res?.appUserInfo?.dob ? res?.appUserInfo?.dob : "Not Available"}
+                                    {res?.appUserInfo?.dob ?   moment(res?.appUserInfo?.dob).format('DD-MMM-YYYY') : "Not Available"}
+                                  
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                     {res?.appUserInfo?.citizenship ? res?.appUserInfo?.citizenship : "Not Available"}
@@ -846,7 +847,7 @@ const Dashboards = (tableId: any) => {
                                     {(currentPage - 1) * postPerPage + (index + 1)}
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {res?.invoiceInfo?.invoiceDisplayId}
+                                    {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                     {res?.customerInfo?.fullName}
@@ -855,16 +856,17 @@ const Dashboards = (tableId: any) => {
                                     {res?.customerInfo?.appUserDisplayId ? res?.customerInfo?.appUserDisplayId : "Not Available"}
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {res?.payments[0]?.paymentDate ? res?.payments[0]?.paymentDate  : 0}
+                                    {res?.payments?.[0]?.paymentDate ? moment(res?.payments?.[0]?.paymentDate).format('DD-MMM-YYYY') : 0}
+                                    
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                     {res?.status ? res?.status : "Not Available"}
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {res?.payments[0]?.paymentAmount ? res?.payments[0]?.paymentAmount  : 0}
+                                    {res?.payments?.[0]?.paymentAmount ? res?.payments?.[0]?.paymentAmount  : 0}
                                   </td>
                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {res?.payments[0]?.paymentGateway ? res?.payments[0]?.paymentGateway : "Not Available"}
+                                    {res?.payments?.[0]?.paymentGateway ? res?.payments?.[0]?.paymentGateway : "Not Available"}
                                   </td>
                                 </tr> : ''
                             }
