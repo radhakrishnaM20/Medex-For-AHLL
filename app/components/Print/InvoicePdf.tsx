@@ -1282,7 +1282,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         </div>
                       ) : null}
 
-                      <div className="flex justify-between mt-2">
+                      <div className="flex justify-between break-inside-avoid mt-2 ">
                         <div>
                           <div className="flex">
                             {ApiData?.payments || invoiceData?.payments ? (
