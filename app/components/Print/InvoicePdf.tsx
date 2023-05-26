@@ -1498,7 +1498,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         </div>
                       </div>
                       <div className="flex justify-between mt-3">
-                        <div className="print:w-[16rem]">
+                        <div className="">
                           <span className="font-semibold lg:text-xs print:text-[.65rem] font-serif text-gray-800 font-serif">
                             Received With Thanks:
                           </span>

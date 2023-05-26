@@ -578,7 +578,7 @@ const CheckoutPrint = ({}: any) => {
                     </div>
 
                     <div className="flex justify-between mt-4">
-                      <div className="print:w-[16rem]">
+                      <div className="">
                         <span className="font-bold text-gray-800 font-serif lg:text-xs print:text-[.65rem]">
                           Received With Thanks:
                         </span>

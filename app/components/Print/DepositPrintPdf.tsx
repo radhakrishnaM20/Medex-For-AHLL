@@ -445,7 +445,7 @@ const DepositPrintPdf = ({
             </div>
 
             <div className="flex justify-between">
-              <div className="print:w-[16rem]">
+              <div className="">
                 <span className=" text-gray-black font-serif lg:text-xs print:text-[.65rem]">
                   Received with thanks:
                 </span>

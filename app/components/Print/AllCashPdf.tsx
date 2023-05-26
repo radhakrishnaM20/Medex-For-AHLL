@@ -625,7 +625,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                         </div>
                       </div>
                       <div className="flex justify-between mt-4">
-                        <div className="print:w-[16rem]">
+                        <div className="">
                           <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
                             Received With Thanks:
                           </span>

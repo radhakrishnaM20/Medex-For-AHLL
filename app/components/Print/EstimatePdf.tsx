@@ -833,7 +833,7 @@ const EstimatePdf = ({
                         </div>
                       ) : null}
                       <div className="flex justify-between mt-3">
-                        <div className="print:w-[16rem]">
+                        <div className="">
                           <span className="font-bold text-gray-800 font-serif lg:text-xs print:text-[.65rem]">
                             Amount in Rupees:
                           </span>
