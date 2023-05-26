@@ -530,7 +530,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ? invoiceData?.customerInfo?.phone
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] break-after-auto font-serif">
+                            <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                               {" "}
                               {invoiceData?.customerInfo?.address
                                 ? invoiceData?.customerInfo?.address
@@ -576,9 +576,12 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                             <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                               Center
                             </div>
+                            {ordersData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? null :
                             <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                               Prescribed Doctor
                             </div>
+                            }
                             <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                               Emp No/Auth Code
                             </div>
@@ -596,9 +599,13 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                             <div className="font-serif lg:text-xs print:text-[.65rem]">
                               :
                             </div>
+                            {ordersData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? null :
                             <div className="font-serif lg:text-xs print:text-[.65rem]">
                               :
                             </div>
+                            }
+                            
                             <div className="font-serif lg:text-xs print:text-[.65rem]">
                               :
                             </div>
@@ -629,11 +636,14 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ? invoiceData?.facilityInfo?.facilityName
                                 : "--"}
                             </div>
+                            {ordersData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? null :
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {ordersData?.prescribedInfo?.doctorName
-                                ? ordersData?.prescribedInfo?.doctorName
-                                : "--"}
-                            </div>
+                            {ordersData?.prescribedInfo?.doctorName
+                              ? ordersData?.prescribedInfo?.doctorName
+                              : "--"}
+                          </div>
+                            }
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
                               {ordersData?.employerInfo?.employeeId
                                 ? ordersData?.employerInfo?.employeeId
@@ -1488,7 +1498,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         </div>
                       </div>
                       <div className="flex justify-between mt-3">
-                        <div className="print:w-[16rem]">
+                        <div className="">
                           <span className="font-semibold lg:text-xs print:text-[.65rem] font-serif text-gray-800 font-serif">
                             Received With Thanks:
                           </span>
