@@ -186,7 +186,9 @@ function CancellationOrdersDashboard() {
                           {order?.customerInfo?.phone}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {order?.totalAmount}
+                        {isFloat(order?.totalAfterDiscount)
+                          ? order?.totalAfterDiscount
+                          : order?.totalAfterDiscount + '.00'}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {order?.orderType}
@@ -252,7 +254,9 @@ function CancellationOrdersDashboard() {
                           {order?.customerInfo?.phone}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {order?.totalAmount}
+                          {isFloat(order?.totalAfterDiscount)
+                          ? order?.totalAfterDiscount
+                          : order?.totalAfterDiscount + '.00'}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {order?.orderType}
@@ -307,3 +311,6 @@ function CancellationOrdersDashboard() {
 }
 
 export default CancellationOrdersDashboard;
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}

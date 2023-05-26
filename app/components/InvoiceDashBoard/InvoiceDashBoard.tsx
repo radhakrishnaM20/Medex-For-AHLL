@@ -95,6 +95,7 @@ function InvoiceDashBoard() {
         filters['facilityId'] = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
         filters['from'] = dateFilters?.from;
         filters['to'] = dateFilters?.to;
+        console.log(filters,"filtersfiltersfiltersfilters-123");
         const orderStatus = await invoicesService.getInvocesList(filters);
         console.log(orderStatus, `orderStatusorderStatus`);
         setOrderDataByFilter(() => orderStatus?.data?.invoice);

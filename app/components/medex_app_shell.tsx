@@ -395,6 +395,7 @@ function MedeXAppShell({
       getAhllAppScopes();
       list();
     }
+    
   }, [exchangeToken, leads, getScopes?.length]);
 
   useEffect(() => {
