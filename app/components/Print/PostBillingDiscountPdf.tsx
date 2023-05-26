@@ -320,7 +320,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                 ? creditNoteData?.customerInfo?.phone
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                               {" "}
                               {creditNoteData?.customerInfo?.address
                                 ? creditNoteData?.customerInfo?.address
