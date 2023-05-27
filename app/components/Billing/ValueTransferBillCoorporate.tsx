@@ -555,7 +555,7 @@ const ValueTransferBillInfo = ({
                 <MedexCombobox
                   array={agreementPackages}
                   idKey="packageId"
-                  nameKey="agreementInfo.agreementName"
+                  nameKey="package.skuName"
                   onSelect={packageSelectionhandler}
                 />
               </div>

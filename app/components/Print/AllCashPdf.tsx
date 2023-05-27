@@ -243,7 +243,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
     <>
       <div id="data" className={styles.media}>
         <div className="p-4 bg-white">
-        <div className="print:fixed print:top-0">
+        <div className="print:fixed print:top-4">
             <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
@@ -361,7 +361,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                                   ? cashPdfData?.customerInfo?.phone
                                   : "--"}
                               </div>
-                              <div className="lg:text-xs print:text-[.65rem] font-serif">
+                              <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                                 {" "}
                                 {cashPdfData?.customerInfo?.address
                                   ? cashPdfData?.customerInfo?.address
@@ -459,8 +459,8 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                                   : "Self"}
                               </div>
                               <div className="lg:text-xs print:text-[.65rem] font-serif">
-                                {cashPdfData?.orderDisplayId
-                                  ? cashPdfData?.orderDisplayId
+                                {cashPdfData?.visitDisplayId
+                                  ? cashPdfData?.visitDisplayId
                                   : "--"}
                               </div>
 
@@ -625,7 +625,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                         </div>
                       </div>
                       <div className="flex justify-between mt-4">
-                        <div className="print:w-[16rem]">
+                        <div className="">
                           <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
                             Received With Thanks:
                           </span>
@@ -664,7 +664,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
               </tr>
             </tfoot>
           </table>
-          <div className="print:fixed print:bottom-0 ">
+          <div className="print:fixed print:bottom-4 ">
             <div className="border border-gray-900"></div>
             <div className="flex print:max-h-16 print:w-auto">
               <img src={footerContentPref} />

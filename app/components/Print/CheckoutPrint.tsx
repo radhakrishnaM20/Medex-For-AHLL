@@ -218,7 +218,7 @@ const CheckoutPrint = ({}: any) => {
     <>
     <div className={styles.media}>
       <div className="p-4 bg-white">
-      <div className="print:fixed print:top-0">
+      <div className="print:fixed print:top-4">
             <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
@@ -275,9 +275,6 @@ const CheckoutPrint = ({}: any) => {
                             <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                               Department
                             </div>
-                            <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
-                              Rate Plan
-                            </div>
                             {paymentsData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
@@ -304,9 +301,7 @@ const CheckoutPrint = ({}: any) => {
                             <div className="font-serif lg:text-xs print:text-[.65rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.65rem]">
-                              :
-                            </div>
+                            
                             {paymentsData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div>:</div>
@@ -338,7 +333,7 @@ const CheckoutPrint = ({}: any) => {
                                 ? paymentsData?.customerInfo?.phone
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                               {" "}
                               {paymentsData?.customerInfo?.address
                                 ? paymentsData?.customerInfo?.address
@@ -352,13 +347,7 @@ const CheckoutPrint = ({}: any) => {
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
                               {"GENERAL"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {paymentsData?.lineItems?.rateCardInfo
-                                ?.rateCardName
-                                ? paymentsData?.lineItems?.rateCardInfo
-                                    ?.rateCardName
-                                : "--"}
-                            </div>
+                           
                             {paymentsData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="lg:text-xs print:text-[.65rem] font-serif">
@@ -435,8 +424,8 @@ const CheckoutPrint = ({}: any) => {
                                 : "Self"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {paymentsData?.orderDisplayId
-                                ? paymentsData?.orderDisplayId
+                              {paymentsData?.visitDisplayId
+                                ? paymentsData?.visitDisplayId
                                 : "--"}
                             </div>
 
@@ -589,7 +578,7 @@ const CheckoutPrint = ({}: any) => {
                     </div>
 
                     <div className="flex justify-between mt-4">
-                      <div className="print:w-[16rem]">
+                      <div className="">
                         <span className="font-bold text-gray-800 font-serif lg:text-xs print:text-[.65rem]">
                           Received With Thanks:
                         </span>
@@ -623,7 +612,7 @@ const CheckoutPrint = ({}: any) => {
             </tr>
           </tfoot>
         </table>
-        <div className="print:fixed print:bottom-0 ">
+        <div className="print:fixed print:bottom-4 ">
             <div className="border border-gray-900"></div>
             <div className="flex print:max-h-16 print:w-auto">
               <img src={footerContentPref} />

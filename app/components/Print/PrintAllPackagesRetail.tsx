@@ -131,7 +131,7 @@ const PrintAllPackagesRetail = () => {
     <div className={styles.media}>
       <div id="data">
         <div className="flex flex-col p-4 bg-onPrimary">
-        <div className="print:fixed print:top-0">
+        <div className="print:fixed print:top-4">
             <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
@@ -182,7 +182,7 @@ const PrintAllPackagesRetail = () => {
                                     ? ordersData?.customerInfo?.fullName
                                     : "--"}
                                 </div>
-                                <div className="lg:text-xs print:text-[.7rem] font-serif pl-2">
+                                <div className="lg:text-xs print:text-[.7rem] capitalize font-serif pl-2">
                                   {ordersData?.customerInfo?.address
                                     ? ordersData?.customerInfo?.address
                                     : "--"}
@@ -365,7 +365,7 @@ const PrintAllPackagesRetail = () => {
               </tr>
             </tfoot>
           </table>
-          <div className="print:fixed print:bottom-0 ">
+          <div className="print:fixed print:bottom-4 ">
             <div className="border border-gray-900"></div>
             <div className="flex print:max-h-16 print:w-auto">
               <img src={footerContentPref} />

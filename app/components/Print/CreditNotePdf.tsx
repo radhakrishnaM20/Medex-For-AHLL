@@ -335,7 +335,7 @@ const CreditNotePdf = ({
     <>
       <div id="data" className={styles.media}>
         <div className="p-4 bg-white">
-        <div className="print:fixed print:top-0">
+        <div className="print:fixed print:top-4">
             <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
@@ -454,7 +454,7 @@ const CreditNotePdf = ({
                                 ? ordersData?.customerInfo?.phone
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] print:lowercase font-serif">
+                            <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                               {" "}
                               {ordersData?.customerInfo?.address
                                 ? ordersData?.customerInfo?.address
@@ -471,6 +471,9 @@ const CreditNotePdf = ({
                           <div>
                             <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                               Bill No.
+                            </div>
+                            <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              CreditNote Id.
                             </div>
                             <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                               Created Date
@@ -509,6 +512,11 @@ const CreditNotePdf = ({
                             ) : null}
                           </div>
                           <div>
+                          <div className="lg:text-xs print:text-[.65rem] font-serif">
+                              {ordersData?.invoiceInfo?.invoiceDisplayId
+                                ? ordersData?.invoiceInfo?.invoiceDisplayId
+                                : "--"}
+                            </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
                               {creditNote?.creditNoteDisplayId
                                 ? creditNote?.creditNoteDisplayId
@@ -860,7 +868,7 @@ const CreditNotePdf = ({
                         </div>
                       </div>
                       <div className="flex justify-between mt-10">
-                        <div className="print:w-[16rem]">
+                        <div className="">
                           <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
                             Credited Amount in Rupees:
                           </span>
@@ -899,7 +907,7 @@ const CreditNotePdf = ({
               </tr>
             </tfoot>
           </table>
-          <div className="print:fixed print:bottom-0 ">
+          <div className="print:fixed print:bottom-4 ">
             <div className="border border-gray-900"></div>
             <div className="flex print:max-h-16 print:w-auto">
               <img src={footerContentPref} />

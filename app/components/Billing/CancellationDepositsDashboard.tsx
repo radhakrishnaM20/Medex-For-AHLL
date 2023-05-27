@@ -23,11 +23,11 @@ export const CancellationDepositsDashboard = () => {
   const postPerPage = 10;
   const [orderDataByFilter, setOrderDataByFilter] = useState([]);
   const [loading, setLoading] = useState(false);
-  const searchKeys=[
+  const searchKeys = [
     "customerInfo.fullName",
     "customerInfo.phone",
     "customerInfo.email",
-]
+  ]
 
   const getDepositsData = async () => {
     setLoading(true);
@@ -160,17 +160,22 @@ export const CancellationDepositsDashboard = () => {
                       </td>
 
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {deposit?.serviceAmount}
+
+                        {isFloat(deposit?.serviceAmount)
+                          ? deposit?.serviceAmount
+                          : deposit?.serviceAmount + '.00'}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {deposit?.amount}
+                        {isFloat(deposit?.amount)
+                          ? deposit?.amount
+                          : deposit?.amount + '.00'}
                       </td>
 
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <p
                           className={
                             deposit?.depositStatus ===
-                            MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                              MedexOrderStatus.CANCELLATION_IN_PROGRESS
                               ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
                               : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
                           }
@@ -221,3 +226,6 @@ export const CancellationDepositsDashboard = () => {
     </div>
   );
 };
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}

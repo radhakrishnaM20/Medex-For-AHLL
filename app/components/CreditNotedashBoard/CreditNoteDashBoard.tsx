@@ -13,13 +13,14 @@ import Loader from "../Billing/Loader";
 import creditNoteService from "../../services/creditNote.service";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
-import AlertMesseages from "../../components/Billing/AlertMesseages";
+import AlertMesseages from "../Billing/AlertMesseages";
 import { Printer } from "heroicons-react";
-import { MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderType, OrderType } from "../../models/MedexOrder";
 const { RangePicker } = DatePicker;
 const moment = require("moment");
 
-function CreditNoteDashBoard() {
+const CreditNoteDashBoard = ()=> {
+    
     const exchangeToken = localStorage.getItem("exchangeToken");
     const router = useRouter();
     // Default date range - Last week
@@ -56,12 +57,12 @@ function CreditNoteDashBoard() {
             key: "selection",
         },
     ]);
-   
+
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
 
-    
+
     let filters: any = {};
     const getData = async (fromDateFilter: any, toDateFilter: any) => {
         setLoading(true);
@@ -80,20 +81,15 @@ function CreditNoteDashBoard() {
             passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
             toUnix = passingToDate + 86399;
         }
-        console.log(
-            fromUnix,
-            toUnix,
-            fromDateFilter,
-            toDateFilter,
-            `toDateFiltertoDateFilter`
-        );
+
         filters['facilityId'] = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
         filters['from'] = dateFilters?.from;
         filters['to'] = dateFilters?.to;
+        console.log(filters,"filtersfiltersfiltersfilters");
         const orderStatus = await creditNoteService.creditNoteList(filters);
-        console.log(orderStatus, `orderStatusorderStatus`);
+        // console.log(orderStatus, `orderStatusorderStatus`);
         setOrderDataByFilter(() => orderStatus?.data?.CreditNote);
-        console.log("orderStatus?.data?.CreditNote[0]?.metaInfo?.updatedBy", orderStatus?.data?.CreditNote);
+        console.log("creditNote Data", orderStatus?.data?.CreditNote);
         setStoreAllData(() => orderStatus?.data?.CreditNote);
         try {
             setLoading(true);
@@ -202,7 +198,7 @@ function CreditNoteDashBoard() {
         }
     };
 
-    
+
     const addDateFilter = () => {
         const dates = selectedDateRanges;
         if (dates && dates.length === 2) {
@@ -287,28 +283,28 @@ function CreditNoteDashBoard() {
             result.length ? result : storeAllData.length ? storeAllData : null
         );
     };
-    const InvoicePrintFun = (orderid: any) => {
-        window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderid}&authToken=${exchangeToken}&invoiceDownload=true`);
+    const CreditNotePrintFun = (orderid: any, creditNoteId: any) => {
+        window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/creditNotePdf?orderId=${orderid}&creditNoteId=${creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
     };
     const routeHandler = (contest: any) => {
-        if (MedexOrderType.CORPORATE_AGREEMENT === contest?.orderInfo?.orderType) {
+        if (contest?.employerInfo?.employeeId) {
             router.push({
                 pathname: "../billing/corporatebill",
-                query: { orderId: contest?.orderInfo?.orderId },
+                query: { orderId: contest?.orderId },
             });
         }
-        if (MedexOrderType.RETAIL === contest?.orderInfo?.orderType) {
+        else {
             router.push({
                 pathname: "../billing/retailBill",
-                query: { orderId: contest?.orderInfo?.orderId },
+                query: { orderId: contest?.orderId },
             });
         }
-        if (MedexOrderType.CUSTOM === contest?.orderInfo?.orderType) {
-            router.push({
-                pathname: "../billing/viewCustomPage",
-                query: { orderId: contest?.orderInfo?.orderId },
-            });
-        }
+        // if (MedexOrderType.CUSTOM === contest?.orderInfo?.orderType) {
+        //     router.push({
+        //         pathname: "../billing/viewCustomPage",
+        //         query: { orderId: contest?.orderInfo?.orderId },
+        //     });
+        // }
     };
     return (
         <>
@@ -493,7 +489,7 @@ function CreditNoteDashBoard() {
                                                     {(currentPage - 1) * postPerPage + (idx + 1)}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {contest?.invoiceDisplayId}
+                                                    {contest?.creditNoteDisplayId}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                     {contest?.createdAt
@@ -508,12 +504,12 @@ function CreditNoteDashBoard() {
                                                     {contest?.customerInfo?.phone}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                                                    {contest?.invoiceAmount
-                                                        ? contest?.invoiceAmount
-                                                        : contest?.totalAmount}
+                                                {isFloat(contest?.creditAmount)
+                                                            ? contest?.creditAmount
+                                                            : contest?.creditAmount + '.00'}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                                                    {contest?.orderInfo?.orderType}
+                                                    {contest?.employerInfo?.employeeId ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
                                                     {contest?.status}
@@ -553,11 +549,11 @@ function CreditNoteDashBoard() {
                                                             <div className="space-x-3 space-y-3">
                                                                 <div
                                                                     className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                                                    data-tip="Invoice"
+                                                                    data-tip="Credit Note"
                                                                 >
                                                                     <Printer type="submit"
                                                                         onClick={() =>
-                                                                            InvoicePrintFun(contest?.orderId)
+                                                                            CreditNotePrintFun(contest?.orderId, contest?.creditNoteId)
                                                                         }
                                                                     ></Printer>
                                                                 </div>
@@ -576,7 +572,7 @@ function CreditNoteDashBoard() {
                                                         {(currentPage - 1) * postPerPage + (idx + 1)}
                                                     </td>
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                                        {contest?.invoiceDisplayId}
+                                                        {contest?.creditNoteDisplayId}
                                                     </td>
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                         {contest?.createdAt
@@ -591,10 +587,12 @@ function CreditNoteDashBoard() {
                                                         {contest?.customerInfo?.phone}
                                                     </td>
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
-                                                        {contest?.invoiceAmount ? contest?.invoiceAmount : contest?.totalAmount}
+                                                        {isFloat(contest?.creditAmount)
+                                                            ? contest?.creditAmount
+                                                            : contest?.creditAmount + '.00'}
                                                     </td>
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
-                                                        {contest?.orderInfo?.orderType}
+                                                        {contest?.employerInfo?.employeeId ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL}
                                                     </td>
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-secondary-500">
                                                         {contest?.status}
@@ -634,11 +632,11 @@ function CreditNoteDashBoard() {
                                                                 <div className="space-x-3 space-y-3">
                                                                     <div
                                                                         className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                                                        data-tip="Invoice"
+                                                                        data-tip="Credit Note"
                                                                     >
                                                                         <Printer type="submit"
                                                                             onClick={() =>
-                                                                                InvoicePrintFun(contest?.orderId)
+                                                                                CreditNotePrintFun(contest?.orderId, contest?.creditNoteId)
                                                                             }
                                                                         ></Printer>
                                                                     </div>
@@ -663,3 +661,7 @@ function CreditNoteDashBoard() {
     );
 }
 export default CreditNoteDashBoard
+
+function isFloat(num: number) {
+    return typeof num === "number" && !Number.isInteger(num)
+}

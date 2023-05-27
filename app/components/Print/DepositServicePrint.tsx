@@ -274,7 +274,7 @@ const DepositServicePrint = ({
     <>
       <div id="data" className={styles.media}>
         <div className="p-4 bg-white ">
-          <div className="print:fixed print:top-0">
+          <div className="print:fixed print:top-4">
             <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
@@ -391,7 +391,7 @@ const DepositServicePrint = ({
                                 ? customerInfo?.customerInfo?.phone
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] break-after-auto font-serif">
+                            <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                               {" "}
                               {customerInfo?.customerInfo?.address
                                 ? customerInfo?.customerInfo?.address
@@ -894,7 +894,7 @@ const DepositServicePrint = ({
               </tr>
             </tfoot>
           </table>
-          <div className="print:fixed print:bottom-0 ">
+          <div className="print:fixed print:bottom-4 ">
             <div className="border border-gray-900"></div>
             <div className="flex print:max-h-16 print:w-auto">
               <img src={footerContentPref} />
