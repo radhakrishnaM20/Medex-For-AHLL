@@ -577,7 +577,7 @@ const [reportTemplate,setReportTemplate] = useState("")
     // document.body.innerHTML = originalContents;
 
     document.body.innerHTML = finalTemplate;
-if(radiologyData?.status == "Completed"){
+// if(radiologyData?.status == "Completed"){
   const createReportObj = {
     "medexUid": radiologyData?.customerInfo?.medexUID,
     "prismUHID": radiologyData?.customerInfo?.medexUIDappUserDisplayId,
@@ -606,7 +606,7 @@ if(radiologyData?.status == "Completed"){
   console.log(createReportObj,"createReportObj")
 
 
-}
+// }
 
  
 
@@ -657,11 +657,11 @@ console.log(consentFormBloburl,"consentFormBloburlshreya")
 
     console.log(body, "body of api");
 
-    if (radiologyData?.templateInfo?.templateName) {
+    // if (radiologyData?.templateInfo?.templateName) {
       SignoffPrint();
-    } else {
-      location.reload();
-    }
+    // } else {
+      // location.reload();
+    // }
     
     createReportsHandler();
 
@@ -686,12 +686,12 @@ console.log(consentFormBloburl,"consentFormBloburlshreya")
     const updateStatus = await radiologyService.updateDiagnosisItems(body);
     console.log(updateStatus, `postDatapostData`);
     console.log(body, "body of api");
-    if (radiologyData?.templateInfo?.templateName) {
-      SignoffPrint();
+    // if (radiologyData?.templateInfo?.templateName) {
+    //   SignoffPrint();
  
-    }else{
+    // }else{
         location.reload();
-    }
+    // }
     createReportsHandler();
   };
 

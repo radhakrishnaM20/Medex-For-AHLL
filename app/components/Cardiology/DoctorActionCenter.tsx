@@ -563,7 +563,7 @@ function DoctorActionCenter({
     // document.body.innerHTML = originalContents;
 
     document.body.innerHTML = finalTemplate;
-    if(radiologyData?.status == "Completed"){
+    // if(radiologyData?.status == "Completed"){
       const createReportObj = {
         "medexUid": radiologyData?.customerInfo?.medexUID,
         "prismUHID": radiologyData?.customerInfo?.medexUIDappUserDisplayId,
@@ -592,7 +592,7 @@ function DoctorActionCenter({
       console.log(createReportObj,"createReportObj")
     
     
-    }
+    // }
     window.print();
     location.reload();
     
@@ -637,10 +637,10 @@ function DoctorActionCenter({
     console.log(updateStatus, `postDatapostData`);
 
     console.log(body, "body of api");
-    // location.reload();
-    if(radiologyData?.templateInfo?.templateName){
-      SignoffPrint();
-    }
+    location.reload();
+    // if(radiologyData?.templateInfo?.templateName){
+    //   SignoffPrint();
+    // }
 
   
   };
@@ -670,9 +670,9 @@ function DoctorActionCenter({
 
     console.log(body, "body of api");
     // location.reload();
-    if(radiologyData?.templateInfo?.templateName){
+    // if(radiologyData?.templateInfo?.templateName){
       SignoffPrint();
-    }
+    // }
 
   
   };
