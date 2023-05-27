@@ -3,7 +3,7 @@ import { InformationCircleIcon, PaperClipIcon } from "@heroicons/react/outline";
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
 import blobService from "../../services/blob.service";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { nanoid } from "nanoid";
 import { MedexOrderStatus, LineItemStatus, MedexOrderType } from "../../models/MedexOrder";
 import Loader from "./Loader";
@@ -33,6 +33,8 @@ const BillInfo = ({
   const [loading, setLoading] = useState(false);
   const [agreementPackages, setAgreementPackages] = useState([]);
   const [loader, setLoader] = useState(false)
+  const fileInputRef = useRef(null);
+  const [fileInputKey, setFileInputKey] = useState(Date.now());
 
   const getItemsOfRateCard = async (employerId: any) => {
     setBillInstructions();
@@ -119,69 +121,58 @@ const BillInfo = ({
       agreementName: agreement?.agreementName,
     };
 
-    setAgreementPackages(()=>getPackages?.data?.agreement);
+    setAgreementPackages(() => getPackages?.data?.agreement);
     setLoader(false)
   };
   console.log(billInstructions, `documentsRequired`);
 
-  const packageSelectionhandler = async(selectedPackage: any) => {
+  const packageSelectionhandler = async (selectedPackage: any) => {
     console.log(selectedPackage, `packageSelectionhandler`);
 
     isCorporateNamesHandler(selectedPackage);
     //alert(JSON.stringify(selectedAgreement));
   };
 
-  // const fileHandler = async (event: any, info: any) => {
-  //   alert("ddsdsd")
-  //   console.log(event, "info data passing blob");
-  //   const file = event.target.files[0];
-  //   console.log("file",file)
-  //   setLoading(true);
-  //   let reader = new FileReader();
-  //   reader?.readAsDataURL(file[0]);
-  //   reader.onload = (e) => {
-  //     const imageData = { file: e.target?.result };
-  //     setEmployeeDocuments(employeeDocuments => imageData);
-  //   };
-  //   const formData = new FormData();
-  //   formData.append("file", file[0]);
-  //   const photoid = nanoid();
-  //   const data = {
-  //     photoid: photoid,
-  //     thumbnailWidth: 65,
-  //     thumbnailHeight: 65,
-  //     file: formData,
-  //   };
-  //   const uploadResult = await blobService.uploadBlob(data);
-  //   const result = JSON.parse(JSON.stringify(uploadResult));
-  //   console.log(result.data.data, `blobyrll`);
-  //   const check = blobUrl.findIndex((e) => e.documentFor === info?.title)
-  //   if (check > -1) {
-  //     blobUrl.splice(check, 1)
-  //   }
-  //   blobUrl.push({
-  //     url: result?.data?.data?.blobUrl,
-  //     documentName: result?.data?.data?.extraInfo?.fileOriginalName,
-  //     documentFor: info?.title,
-  //   });
-  //   setBlobUrl(blobUrl);
-  //   apiData.supportedDocuments = blobUrl;
-  //   console.log(apiData, "apiData.supportedDocuments")
-  //   setApiSchemaData(apiData => apiData);
-  //   setLoading(false);
-  // console.log(blobUrl, `supportedDocuments`)
+  const fileHandler = async (event: any, info: any) => {
 
-  // };
-  
-  
-  
- 
-
- 
-  
-  
-  
-  
+    console.log(fileInputRef?.current, "fileInputRef?.current?.value")
+    let fileInput = event?.target;
+    const file = fileInput.files;
+    setLoading(true);
+    let reader = new FileReader();
+    reader?.readAsDataURL(file[0]);
+    reader.onload = (e) => {
+      const imageData = { file: e.target?.result };
+      setEmployeeDocuments(employeeDocuments => imageData);
+    };
+    const formData = new FormData();
+    formData.append("file", file[0]);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
+    const uploadResult = await blobService.uploadBlob(data);
+    const result = JSON.parse(JSON.stringify(uploadResult));
+    console.log(result.data.data, `blobyrll`);
+    const check = blobUrl.findIndex((e) => e.documentFor === info?.title)
+    if (check > -1) {
+      blobUrl.splice(check, 1)
+    }
+    blobUrl.push({
+      url: result?.data?.data?.blobUrl,
+      documentName: result?.data?.data?.extraInfo?.fileOriginalName,
+      documentFor: info?.title,
+    });
+    setBlobUrl(blobUrl);
+    apiData.supportedDocuments = blobUrl;
+    console.log(apiData, "apiData.supportedDocuments")
+    setApiSchemaData(apiData => apiData);
+    setLoading(false);
+    fileInput.value = null
+    console.log(blobUrl, `supportedDocuments`)
 
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
@@ -472,17 +463,17 @@ const BillInfo = ({
   
   
   const deleteDocs = async (uploadedFile: any) => {
-    const updatedBlobUrl = blobUrl.filter((value: any) => value.url !== uploadedFile.url);
-    console.log(updatedBlobUrl, 'updatedBlobUrl');
-    setBlobUrl(updatedBlobUrl);
-  
-    const updatedApiData = {
-      ...apiData,
-      supportedDocuments: [...updatedBlobUrl],
-    };
-    console.log(updatedApiData, 'updatedApiData');
-  
-    setApiSchemaData(updatedApiData);
+    let newBlobUrl = blobUrl?.filter(
+      (value: any) => value.url !== uploadedFile.url
+    );
+    // console.log(newBlobUrl, `newBlobUrl`);
+    const formData = new FormData();
+    console.log(formData, `newBlobUrl`);
+
+    setBlobUrl(blobUrl => newBlobUrl);
+    apiData.supportedDocuments = newBlobUrl;
+    // console.log(apiData, `newBlobUrl 11`);
+
   };
   
   
@@ -491,7 +482,7 @@ const BillInfo = ({
 
   useEffect(() => {
     getAgreementName()
-  }, [apiData?.agreementInfo?.agreementName])
+  }, [apiData?.agreementInfo?.agreementName, fileHandler])
 
   const getAgreementName = () => {
     if (apiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT && apiData?.status == MedexOrderStatus.OPEN) {
@@ -638,7 +629,7 @@ const BillInfo = ({
                                       <span className="px-3 text-sm">
                                         Supporting Documents
                                       </span>
-                                      <input
+                                      <input ref={fileInputRef}
                                         disabled={
                                           apiData?.status ==
                                             MedexOrderStatus.OPEN ||

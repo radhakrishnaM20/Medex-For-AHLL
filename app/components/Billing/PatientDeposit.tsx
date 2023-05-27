@@ -70,7 +70,7 @@ const PatientDeposit = ({ medexUser }: any) => {
         } else {
           setShowAlert(true);
           setAlertMessage(
-            `Deposit Amount should not be greater then ${
+            `Deposit Amount should not be greater than ${
               depositLimit ? depositLimit : 0
             }`
           );

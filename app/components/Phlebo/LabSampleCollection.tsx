@@ -37,6 +37,7 @@ function LabSampleCollection() {
   const [printAllBarcodesArray, setPrintAllBarcodesArray] = useState([]);
   const [databyOrderId, setDataByOrderId] = useState({ orderData: null });
   const [hidePrintAll, setHidePrintAll] = useState(false);
+  const [subStatusArray, setSubStatusArray] = useState([])
   // const [allNotChecked,setAllNotChecked] = useState(false)
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
   const userPreferences: any = useAppSelector(
@@ -339,7 +340,7 @@ function LabSampleCollection() {
 
     await phleboservice
       .collectSample(body)
-      .then((response: any) => {})
+      .then((response: any) => { })
       .catch((err) => {
         const message = `Error Updating fulfillment status`;
 
@@ -361,7 +362,7 @@ function LabSampleCollection() {
 
     await phleboservice
       .update(body, consentSample?.sampleCollectionItemId)
-      .then((response: any) => {})
+      .then((response: any) => { })
       .catch((err) => {
         const message = `Error Updating fulfillment status`;
 
@@ -383,16 +384,16 @@ function LabSampleCollection() {
       // });
       body = {
         status: "cancelled",
-        subStatus: contest?.statusLog[
-          contest?.statusLog?.length - 1
-        ].subStatus ? contest?.statusLog[
-          contest?.statusLog?.length - 1
-        ].subStatus : null
+        // subStatus: contest?.statusLog[
+        //   contest?.statusLog?.length - 1
+        // ].subStatus ? contest?.statusLog[
+        //   contest?.statusLog?.length - 1
+        // ].subStatus : null
       };
       console.log(body, "body of cancelsamples api");
       phleboservice
         .cancelSample(body, contest?.sampleCollectionItemId)
-        .then((response: any) => {})
+        .then((response: any) => { })
         .catch((err) => {
           const message = `Error Updating fulfillment status`;
           // toast.error(message);
@@ -421,7 +422,7 @@ function LabSampleCollection() {
       console.log(body, "body of cancelsamples api");
       phleboservice
         .cancelSample(body, contest?.sampleCollectionItemId)
-        .then((response: any) => {})
+        .then((response: any) => { })
         .catch((err) => {
           const message = `Error Updating fulfillment status`;
           // toast.error(message);
@@ -437,30 +438,67 @@ function LabSampleCollection() {
   };
 
   const updatingSubStatus = (e: any, item: any) => {
-    let body: any = {};
-    console.log(e.target.value, item, "substatus");
-    body = {
+    const selectedOption = {
+      sampleCollectionItemId: item?.sampleCollectionItemId,
       status: item?.status,
-      subStatus: e.target.value,
+      subStatus: e.target.value
     };
-    // console.log(body, "body of cancelsamples api");
-    phleboservice
-      .cancelSample(body, item?.sampleCollectionItemId)
-      .then((response: any) => {})
-      .catch((err) => {
-        const message = `Error Updating status`;
-        // toast.error(message);
-      });
 
-    console.log(body, "body after substatus");
-    console.log(getOrders, "getOrders");
+    const existingItemIndex = subStatusArray.findIndex(
+      (option) => option.sampleCollectionItemId === selectedOption.sampleCollectionItemId
+    );
+
+    if (existingItemIndex !== -1) {
+      // Update the status of the existing item
+      const updatedOptions = [...subStatusArray];
+      updatedOptions[existingItemIndex].status = selectedOption.status;
+      updatedOptions[existingItemIndex].subStatus = e.target.value;
+      setSubStatusArray(updatedOptions);
+    } else {
+      // Add a new item to the array
+      setSubStatusArray([...subStatusArray, selectedOption]);
+    }
+
+    // body = {
+    //   sampleCollectionItemId: item?.sampleCollectionItemId,
+    //   status: item?.status,
+    //   subStatus: e.target.value,
+    // };
+
+    // console.log(body, "body of cancelsamples api");
+    // phleboservice
+    //   .cancelSample(body, item?.sampleCollectionItemId)
+    //   .then((response: any) => {})
+    //   .catch((err) => {
+    //     const message = `Error Updating status`;
+    //     // toast.error(message);
+    //   });
+
+    // console.log(body, "body after substatus");
+
     setSelectedTests([]);
     // AllTestSamples();
     // AllTestSamples();
   };
 
   const saveSubstatus = () => {
-    AllTestSamples();
+    console.log(subStatusArray, `subStatusArraysubStatusArray`)
+    subStatusArray?.map((items) => {
+
+      let body = {
+        status: items?.status,
+        subStatus: items?.subStatus,
+      };
+      phleboservice
+        .cancelSample(body, items?.sampleCollectionItemId)
+    .then((response: any) => { AllTestSamples()})
+        .catch((err) => {
+          const message = `Error Updating status`;
+          // toast.error(message);
+        });
+
+    })
+
   };
 
   console.log(consentSample, "AllTestSamples after bloburl");
@@ -1075,15 +1113,15 @@ function LabSampleCollection() {
                   {selectedTests.length > 0 ? (
                     <div className="position:fixed; sm:col-span-1">
                       {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isGenerateBarcodesEnable ?
-                      <button
-                        onClick={() => settingBarcodeId()}
-                        type="button"
-                        // onClick={createOrder}
-                        className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                      >
-                        Generate Barcode
-                      </button>
-                      :null}
+                        <button
+                          onClick={() => settingBarcodeId()}
+                          type="button"
+                          // onClick={createOrder}
+                          className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        >
+                          Generate Barcode
+                        </button>
+                        : null}
                     </div>
                   ) : null}
                   {selectedTests.sampleId !== "null" ? (
@@ -1092,15 +1130,15 @@ function LabSampleCollection() {
                   trigger = {()=> */}
                       {hidePrintAll ? (
                         oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isPrintBarcodesEnable ?
-                        <button
-                          type="button"
-                          // onClick={createOrder}
-                          onClick={printAll}
-                          className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                        >
-                          Print Barcodes
-                        </button>
-                        : null
+                          <button
+                            type="button"
+                            // onClick={createOrder}
+                            onClick={printAll}
+                            className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          >
+                            Print Barcodes
+                          </button>
+                          : null
                       ) : null}
 
                       {/* }
@@ -1112,46 +1150,46 @@ function LabSampleCollection() {
                   ) : null}
                   {selectedTests.length > 0 ? (
                     <div className="sm:col-span-1">
-                      {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isCancelTestsEnable ? 
-                      <button
-                        onClick={() => cancelSamples()}
-                        type="button"
-                        // onClick={createOrder}
-                        className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-red-700 bg-red-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
-                      >
-                        Cancel Tests
-                      </button>
-                      :null}
+                      {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isCancelTestsEnable ?
+                        <button
+                          onClick={() => cancelSamples()}
+                          type="button"
+                          // onClick={createOrder}
+                          className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-red-700 bg-red-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                        >
+                          Cancel Tests
+                        </button>
+                        : null}
                     </div>
                   ) : null}
                   {selectedTests.length > 0 ? (
                     <div className="sm:col-span-1">
                       {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isChangeToPendingEnable ?
-                      <button
-                        onClick={() => changeToPending()}
-                        type="button"
-                        // onClick={createOrder}
-                        className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-yellow-700 bg-yellow-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500"
-                      >
-                        Change to Pending
-                      </button>
-                      :null}
+                        <button
+                          onClick={() => changeToPending()}
+                          type="button"
+                          // onClick={createOrder}
+                          className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-yellow-700 bg-yellow-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500"
+                        >
+                          Change to Pending
+                        </button>
+                        : null}
                     </div>
                   ) : null}
                 </div>
               </div>
 
               <div className="sm:col-span-1">
-                {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isSaveSubStatusEnable ? 
-                <button
-                  onClick={() => saveSubstatus()}
-                  type="button"
-                  // onClick={createOrder}
-                  className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                >
-                  Save Substatus
-                </button>
-                :null}
+                {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isSaveSubStatusEnable ?
+                  <button
+                    onClick={() => saveSubstatus()}
+                    type="button"
+                    // onClick={createOrder}
+                    className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                  >
+                    Save Substatus
+                  </button>
+                  : null}
               </div>
             </div>
           </div>
@@ -1187,7 +1225,7 @@ function LabSampleCollection() {
                             value=""
                             className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                             onChange={(e: any) => checkAll(e, getOrders)}
-                            // checkedcheckAll={allNotChecked}
+                          // checkedcheckAll={allNotChecked}
                           />
                         </th>
                         <th
@@ -1256,155 +1294,155 @@ function LabSampleCollection() {
                     <tbody className="divide-y divide-gray-200 bg-white  ">
                       {currentPostInPage?.length
                         ? currentPostInPage.map((contest: any, idx: any) => (
-                            <tr key={idx}>
-                              {console.log(
-                                currentPostInPage,
-                                "currentPostInPage"
-                              )}
-                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.status == "sample transferred" ||
+                          <tr key={idx}>
+                            {console.log(
+                              currentPostInPage,
+                              "currentPostInPage"
+                            )}
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.status == "sample transferred" ||
                                 contest?.status == "sample collected" || !contest?.canRestartLabItem ? (
-                                  <input
-                                    id="default-checkbox"
-                                    type="checkbox"
-                                    value=""
-                                    className="w-4 h-4 text-gray-300  border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                                    onChange={(e: any) => checkOne(e, contest)}
-                                    disabled={true}
-                                    // defaultChecked={true}
-                                    checked={true}
-                                    // defaultChecked={selectAll}
-                                  />
-                                ) : (
-                                  <input
-                                    id="default-checkbox"
-                                    type="checkbox"
-                                    value=""
-                                    className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                                    onChange={(e: any) => checkOne(e, contest)}
-                                    // disabled={selectedTests?.sampleId}
-                                    // defaultChecked={selectedTests?.sampleId}
-                                    checked={contest?.checked}
-                                    defaultChecked={contest?.checked}
-                                  />
-                                )}
-                              </td>
-                              <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                                {(currentPage - 1) * postPerPage + (idx + 1)}
-                              </td>
+                                <input
+                                  id="default-checkbox"
+                                  type="checkbox"
+                                  value=""
+                                  className="w-4 h-4 text-gray-300  border-gray-300 rounded focus:ring-gray-500 dark:focus:ring-gray-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                  onChange={(e: any) => checkOne(e, contest)}
+                                  disabled={true}
+                                  // defaultChecked={true}
+                                  checked={true}
+                                // defaultChecked={selectAll}
+                                />
+                              ) : (
+                                <input
+                                  id="default-checkbox"
+                                  type="checkbox"
+                                  value=""
+                                  className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                  onChange={(e: any) => checkOne(e, contest)}
+                                  // disabled={selectedTests?.sampleId}
+                                  // defaultChecked={selectedTests?.sampleId}
+                                  checked={contest?.checked}
+                                  defaultChecked={contest?.checked}
+                                />
+                              )}
+                            </td>
+                            <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                              {(currentPage - 1) * postPerPage + (idx + 1)}
+                            </td>
 
-                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.testName}
-                              </td>
-                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.sampleType}
-                              </td>
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.testName}
+                            </td>
+                            <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.sampleType}
+                            </td>
 
-                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                {contest?.department}
-                              </td>
-                              <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                                <span
-                                  className={
-                                    contest?.status === "sample collected"
-                                      ? "bg-green-100 text-green-800 text-sm font-small mr-2 px-2.5 py-1.5 rounded-full   capitalize"
-                                      : contest?.status === "pending"
+                            <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                              {contest?.department}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
+                              <span
+                                className={
+                                  contest?.status === "sample collected"
+                                    ? "bg-green-100 text-green-800 text-sm font-small mr-2 px-2.5 py-1.5 rounded-full   capitalize"
+                                    : contest?.status === "pending"
                                       ? "bg-yellow-100 text-yellow-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                                       : contest?.status === "sample transferred"
-                                      ? "bg-blue-100 text-blue-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                      : contest?.status === "cancelled"
-                                      ? "bg-red-100 text-red-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                      : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                                  }
-                                >
-                                  {contest?.status}
-                                </span>
+                                        ? "bg-blue-100 text-blue-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                        : contest?.status === "cancelled"
+                                          ? "bg-red-100 text-red-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                          : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                }
+                              >
+                                {contest?.status}
+                              </span>
+                            </td>
+                            {contest?.statusLog[contest?.statusLog.length - 1]
+                              .subStatus ? (
+                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                {
+                                  contest?.statusLog[
+                                    contest?.statusLog?.length - 1
+                                  ].subStatus
+                                }
                               </td>
-                              {contest?.statusLog[contest?.statusLog.length - 1]
-                                .subStatus ? (
-                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                  {
-                                    contest?.statusLog[
-                                      contest?.statusLog?.length - 1
-                                    ].subStatus
-                                  }
-                                </td>
-                              ) : (
-                                <div>
-                                  {contest?.status == "pending" ? (
-                                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                      <div className="ml-1 mt-1">
-                                        <select
-                                          className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                          name="substatus"
-                                          id="substatus"
-                                          onChange={(e) =>
-                                            updatingSubStatus(e, contest)
-                                          }
-                                        >
-                                          <option value="Select Substatus">
-                                            Select Substatus
-                                          </option>
-                                          <option value="Customer didnot turn up">
-                                            Customer Did not Turn-Up
-                                          </option>
-                                          <option value="Customer Biologically not ready">
-                                            Customer Biologically Not ready
-                                          </option>
-                                          <option value="Machine Issue">
-                                            Machine Issue
-                                          </option>
-                                        </select>
-                                      </div>
-                                    </td>
-                                  ) : null}
-                                  {contest?.status == "cancelled" ? (
-                                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                      <div className="ml-1 mt-1">
-                                        <select
-                                          className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                          name="substatus"
-                                          id="substatus"
-                                          onChange={(e) =>
-                                            updatingSubStatus(e, contest)
-                                          }
-                                        >
-                                          <option value="Select Substatus">
-                                            Select Substatus
-                                          </option>
-                                          <option value="Customer Consented">
-                                            Customer Consented
-                                          </option>
-                                          <option value="Machine/Equipment Down">
-                                            Machine / Equipment Down
-                                          </option>
-                                        </select>
-                                      </div>
-                                    </td>
-                                  ) : null}
-                                  {contest?.status == "sample collected" ? (
-                                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                      Completed
-                                    </td>
-                                  ) : null}
-                                  {contest?.status == "sample transferred" ? (
-                                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                      Transferred
-                                    </td>
-                                  ) : null}
-                                </div>
-                              )}
-                              {contest?.sampleId ? (
-                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                  {contest?.sampleId}
-                                </td>
-                              ) : (
-                                <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                                  --
-                                </td>
-                              )}
+                            ) : (
+                              <div>
+                                {contest?.status == "pending" ? (
+                                  <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                    <div className="ml-1 mt-1">
+                                      <select
+                                        className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                        name="substatus"
+                                        id="substatus"
+                                        onChange={(e) =>
+                                          updatingSubStatus(e, contest)
+                                        }
+                                      >
+                                        <option value="Select Substatus">
+                                          Select Substatus
+                                        </option>
+                                        <option value="Customer didnot turn up">
+                                          Customer Did not Turn-Up
+                                        </option>
+                                        <option value="Customer Biologically not ready">
+                                          Customer Biologically Not ready
+                                        </option>
+                                        <option value="Machine Issue">
+                                          Machine Issue
+                                        </option>
+                                      </select>
+                                    </div>
+                                  </td>
+                                ) : null}
+                                {contest?.status == "cancelled" ? (
+                                  <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                    <div className="ml-1 mt-1">
+                                      <select
+                                        className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                        name="substatus"
+                                        id="substatus"
+                                        onChange={(e) =>
+                                          updatingSubStatus(e, contest)
+                                        }
+                                      >
+                                        <option>
+                                          Select Substatus
+                                        </option>
+                                        <option value="Customer Consented">
+                                          Customer Consented
+                                        </option>
+                                        <option value="Machine/Equipment Down">
+                                          Machine / Equipment Down
+                                        </option>
+                                      </select>
+                                    </div>
+                                  </td>
+                                ) : null}
+                                {contest?.status == "sample collected" ? (
+                                  <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                    Completed
+                                  </td>
+                                ) : null}
+                                {contest?.status == "sample transferred" ? (
+                                  <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                    Transferred
+                                  </td>
+                                ) : null}
+                              </div>
+                            )}
+                            {contest?.sampleId ? (
+                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                {contest?.sampleId}
+                              </td>
+                            ) : (
+                              <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                                --
+                              </td>
+                            )}
 
-                              {/* <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
+                            {/* <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
                                 {contest?.sampleId !== null ? (
                                   <div id='printbarcode' className="  h-16  scale-50 hover:scale-100 ">
                                     <Barcode
@@ -1416,9 +1454,9 @@ function LabSampleCollection() {
                                   "--"
                                 )}
                               </td> */}
-                              {contest?.sampleId !== null ? (
-                                <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                  {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isSinglePrintEnable ? 
+                            {contest?.sampleId !== null ? (
+                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isSinglePrintEnable ?
                                   <button
                                     type="button"
                                     className="bg-gray-200 text-gray-900 text-sm font-small px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
@@ -1428,53 +1466,53 @@ function LabSampleCollection() {
                                     Print
                                   </button>
                                   : null}
-                                </td>
-                              ) : (
-                                <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                                  --
-                                </td>
-                              )}
+                              </td>
+                            ) : (
+                              <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                                --
+                              </td>
+                            )}
 
-                              {contest?.isConsentRequired ? (
-                                contest?.consentDocumentUrl ? (
-                                  <td className="whitespace-nowrap text-left px-3 pl-16 py-4 text-sm text-gray-500">
-                                    <button>
-                                      <a
-                                        className="underline pt-2"
-                                        href={contest?.consentDocumentUrl}
-                                        target="_blank"
-                                      >
-                                        View consent form
-                                      </a>
-                                    </button>
-                                  </td>
-                                ) : (
-                                  <td
-                                    className="whitespace-nowrap text-left px-3 pl-16 py-4 text-sm text-gray-500"
-                                    onClick={() => consentForm(contest)}
-                                  >
+                            {contest?.isConsentRequired ? (
+                              contest?.consentDocumentUrl ? (
+                                <td className="whitespace-nowrap text-left px-3 pl-16 py-4 text-sm text-gray-500">
+                                  <button>
                                     <a
-                                      href="#"
-                                      className="text-left text-primary-600 hover:text-primary-900"
+                                      className="underline pt-2"
+                                      href={contest?.consentDocumentUrl}
+                                      target="_blank"
                                     >
-                                      <svg
-                                        className="h-6 w-6"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        fill="currentColor"
-                                        viewBox="0 0 24 24"
-                                      >
-                                        <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
-                                      </svg>
+                                      View consent form
                                     </a>
-                                  </td>
-                                )
-                              ) : (
-                                <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                                  N/A
+                                  </button>
                                 </td>
-                              )}
-                            </tr>
-                          ))
+                              ) : (
+                                <td
+                                  className="whitespace-nowrap text-left px-3 pl-16 py-4 text-sm text-gray-500"
+                                  onClick={() => consentForm(contest)}
+                                >
+                                  <a
+                                    href="#"
+                                    className="text-left text-primary-600 hover:text-primary-900"
+                                  >
+                                    <svg
+                                      className="h-6 w-6"
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      fill="currentColor"
+                                      viewBox="0 0 24 24"
+                                    >
+                                      <path d="M20 4h1a1 1 0 00-1-1v1zm-1 12a1 1 0 102 0h-2zM8 3a1 1 0 000 2V3zM3.293 19.293a1 1 0 101.414 1.414l-1.414-1.414zM19 4v12h2V4h-2zm1-1H8v2h12V3zm-.707.293l-16 16 1.414 1.414 16-16-1.414-1.414z" />
+                                    </svg>
+                                  </a>
+                                </td>
+                              )
+                            ) : (
+                              <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                                N/A
+                              </td>
+                            )}
+                          </tr>
+                        ))
                         : ""}
                     </tbody>
                   </table>

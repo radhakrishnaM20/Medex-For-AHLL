@@ -23,6 +23,13 @@ class REPORTS {
             params
         });
     }
+    createReports(data:any){
+        return axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.reportsConfig.url}/${this.reportsConfig.path.reports.createReports}`,
+            data
+          });
+    }
 }
 const ahllCustomerReports = new REPORTS();
 export default ahllCustomerReports;

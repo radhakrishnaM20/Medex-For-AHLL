@@ -395,6 +395,7 @@ function MedeXAppShell({
       getAhllAppScopes();
       list();
     }
+    
   }, [exchangeToken, leads, getScopes?.length]);
 
   useEffect(() => {
@@ -855,7 +856,7 @@ function MedeXAppShell({
               <main className="flex-1 w-full overflow-y-scroll scrollbar-hide h-screen">{children}</main>
             </Popover>
           </div>
-          : <NotAuthorized />}
+          : null}
 
       </div>
     </div>

@@ -275,32 +275,37 @@ const BillActionCenter = ({
     );
 
     await iamService
-      .getApprovalAuthorityList(
-        ApiData?.facilityInfo?.facilityId,
-        ApprovalType?.ORDERS_APPROVAL
-      )
-      .then((res) => {
-        res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
-          authorityInfo.status = "Pending";
-          if (authorityInfo.level == 1) {
-            setCurrentApprover(authorityInfo);
+      .getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId,ApprovalType?.ORDERS_APPROVAL).then((res) => {
+        console.log(res?.data?.list?.hierarchyList, "check authority list")
+        if(res?.data?.list?.hierarchyList?.length > 0){
+          res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
+            authorityInfo.status = "Pending";
+            if (authorityInfo?.level == 1) {
+              setCurrentApprover(authorityInfo);
+            }
+          });
+          setApprovalsList(res?.data?.list);
+          if (
+            cancelledItems.filter(
+              (items: any) => items?.status === LineItemStatus?.CANCEL_REQUESTED
+            ).length > 0
+          ) {
+            MedexOrderStatus.HIDDEN = true;
+            setOpenCancelRemarks(true);
+            setPrintInvoice(false);
+          } else {
+            setTitleDatavalue("Please Select Items For Cancelling...");
+            setOpen(true);
+            return;
           }
-        });
-        setApprovalsList(res.data.list);
+        }
+        else{
+          setTitleDatavalue("Please add approval heirarchy and try again.");
+          setOpen(true);
+        }
+        
       });
-    if (
-      cancelledItems.filter(
-        (items: any) => items?.status === LineItemStatus?.CANCEL_REQUESTED
-      ).length > 0
-    ) {
-      MedexOrderStatus.HIDDEN = true;
-      setOpenCancelRemarks(true);
-      setPrintInvoice(false);
-    } else {
-      setTitleDatavalue("Please Select Items For Cancelling...");
-      setOpen(true);
-      return;
-    }
+    
   };
 
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -1507,9 +1512,9 @@ const BillActionCenter = ({
 
     console.log(ApiData, data, fulfillmentData, "data?.orderInfo?.cancelledLineItems");
 
-    if (approvalLogList.length > 0) {
-      approvalLogList.map((item: any) => {
-        data.approvalLog.push(item);
+    if (approvalLogList?.length > 0) {
+      approvalLogList?.map((item: any) => {
+        data?.approvalLog.push(item);
       });
     }
 
@@ -1926,8 +1931,8 @@ const BillActionCenter = ({
             });
           }
 
-          if (approvalLogList.length > 0) {
-            approvalLogList.map((item: any) => {
+          if (approvalLogList?.length > 0) {
+            approvalLogList?.map((item: any) => {
               data.approvalLog.push(item);
             });
           }
@@ -2520,9 +2525,9 @@ const BillActionCenter = ({
       tempApiData.valueTransferInfo.totalAmount = totalAmount
       console.log(tempApiData, data, "temp api data in value transfer");
 
-      if (approvalLogList.length > 0) {
+      if (approvalLogList?.length > 0) {
         // console.log("logggg1", approvalLogList,ApiData?.lineItems)
-        approvalLogList.map((item: any) => {
+        approvalLogList?.map((item: any) => {
           data.approvalLog.push(item);
         });
       }
@@ -2698,17 +2703,8 @@ const BillActionCenter = ({
         },
       };
 
-      // if (
-      //   process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" ||
-      //   process.env.NEXT_PUBLIC_AUTH0_ORIGIN ===
-      //   "https://ahll.play.medeintegra.app"
-      // ) {
+      
         data.baseUrlRoute = "approvalEmail.html";
-      // } else if (
-      //   process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one"
-      // ) {
-      //   data.baseUrlRoute = "approvalEmailDemo.html";
-      // }
 
       let valueTransferSource = ` <!DOCTYPE html>
       <html>
@@ -2731,7 +2727,7 @@ const BillActionCenter = ({
       
        <body>
        <div style="float: right; margin-right:10px; margin-top:20px">
-       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}} " style="background-color: #4caf50;
+       <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
        border: none;
         color: white;
         padding: 10px 25px;
@@ -2898,7 +2894,7 @@ const BillActionCenter = ({
       </table>
         
           <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
+          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/{{baseUrlRoute}}?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}&apiUrl=${process.env.NEXT_PUBLIC_ORDERS_URI}" style="background-color: #4caf50;
           border: none;
            color: white;
            padding: 10px 25px;
@@ -2951,9 +2947,9 @@ const BillActionCenter = ({
       tempApiData.valueTransferInfo.refundAmount = 0
       console.log(tempApiData, "temp api data for value transfer");
 
-      if (approvalLogList.length > 0) {
+      if (approvalLogList?.length > 0) {
         // console.log("logggg1", approvalLogList,ApiData?.lineItems)
-        approvalLogList.map((item: any) => {
+        approvalLogList?.map((item: any) => {
           data.approvalLog.push(item);
         });
       }
@@ -3132,18 +3128,8 @@ const BillActionCenter = ({
     };
 
     let newOrderLineItems: any = []
-
-    if (
-      process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "http://localhost:3000" ||
-      process.env.NEXT_PUBLIC_AUTH0_ORIGIN ===
-      "https://ahll.play.medeintegra.app"
-    ) {
+    
       data.baseUrlRoute = "approvalEmail.html";
-    } else if (
-      process.env.NEXT_PUBLIC_AUTH0_ORIGIN === "https://ahll.demo.hng.one"
-    ) {
-      data.baseUrlRoute = "approvalEmailDemo.html";
-    }
 
     let valueTransferSource = ` <!DOCTYPE html>
     <html>
@@ -3412,9 +3398,9 @@ const BillActionCenter = ({
     }
     console.log(tempApiData, "temp api data for value transfer");
 
-    if (approvalLogList.length > 0) {
+    if (approvalLogList?.length > 0) {
       // console.log("logggg1", approvalLogList,ApiData?.lineItems)
-      approvalLogList.map((item: any) => {
+      approvalLogList?.map((item: any) => {
         data.approvalLog.push(item);
       });
     }
@@ -4122,11 +4108,10 @@ const BillActionCenter = ({
             ) : null
           ) : null}
 
-          {console.log(ApiData?.amountPaid, ApiData, "valuetransfer")}
+
           {ApiData?.status === MedexOrderStatus.CLOSED &&
             itemSelectedForValueTrnasfer &&
             ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
-            ApiData?.totalPaidAmount == "0" &&
             !hidecancel ? (
             <button
               onClick={() => setValueTransferModal(true)}
