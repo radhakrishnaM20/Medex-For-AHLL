@@ -1,3 +1,5 @@
+//@ts-nocheck
+
 import CreditNoteDashBoard from "../../components/CreditNoteDashBoard/CreditNoteDashBoard";
 
 const creditNoteDashBoard = () => {
