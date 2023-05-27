@@ -19,6 +19,10 @@ import { MedexOrderType, OrderType } from "../../models/MedexOrder";
 const { RangePicker } = DatePicker;
 const moment = require("moment");
 
+function isFloat(num: number) {
+    return typeof num === "number" && !Number.isInteger(num)
+}
+
 const CreditNoteDashBoard = ()=> {
     
     const exchangeToken = localStorage.getItem("exchangeToken");
@@ -661,6 +665,3 @@ const CreditNoteDashBoard = ()=> {
     );
 }
 export default CreditNoteDashBoard
-function isFloat(num: number) {
-    return typeof num === "number" && !Number.isInteger(num)
-}
