@@ -11,6 +11,7 @@ import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
 import radiologyService from "../../services/radiology.service";
 import blobService from "../../services/blob.service";
+import ahllCustomerReports from "../../services/reports.service";
 
 function ReportsInfo({
   radiologyData,
@@ -257,6 +258,34 @@ function ReportsInfo({
     setBlobUrl(result.data.data.blobUrl);
     console.log(result.data.data.blobUrl, "result.data.data.blobUrl")
     setConsentFormBloburl(result.data.data.blobUrl);
+
+
+  const createReportObj = {
+    "medexUid": radiologyData?.customerInfo?.medexUID,
+    "prismUHID": radiologyData?.customerInfo?.medexUIDappUserDisplayId,
+    "reportDescription": "",
+    "reportType":radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION" ? "CARDIOLOGY_REPORT" : "CARDIOLOGY_REPORT",
+    "additionalParams":{
+        "visitDisplayId": ""
+    },
+    "customerInfo": {
+        "fullName": radiologyData?.customerInfo?.fullName,
+        "mobileNumber": radiologyData?.customerInfo?.phone,
+    },
+    "providerInfo": {
+        "doctorName": radiologyData?.conductedInfo?.conductedByName
+    },
+    "reportUrl": result.data.data.blobUrl,
+    "reportData": {
+        "test": radiologyData?.testName
+    },
+    "sourceInfo": {
+        "sourceName": "",
+    }
+}
+  await ahllCustomerReports.createReports(createReportObj);
+
+  console.log(createReportObj,"createReportObj")
   
   }
  
@@ -269,6 +298,18 @@ function ReportsInfo({
     // document.body.innerHTML = originalContents;
 
     document.body.innerHTML = finalTemplate;
+
+
+
+
+
+
+
+
+
+
+
+
     window.print();
     location.reload();
   };

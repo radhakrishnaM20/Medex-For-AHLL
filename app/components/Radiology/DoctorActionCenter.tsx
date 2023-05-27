@@ -13,6 +13,7 @@ import router from "next/router";
 import { toast } from "react-toastify";
 import * as Handlebars from "handlebars";
 import blobService from "../../services/blob.service";
+import ahllCustomerReports from "../../services/reports.service";
 
 
 
@@ -59,6 +60,8 @@ const [reportTemplate,setReportTemplate] = useState("")
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
+
+  let reportBlobUrl:any;
 
   useEffect(() => {
     if (userPreferences) {
@@ -562,8 +565,10 @@ const [reportTemplate,setReportTemplate] = useState("")
     setBlobUrl(result.data.data.blobUrl);
     console.log(result.data.data.blobUrl, "result.data.data.blobUrl")
     setConsentFormBloburl(result.data.data.blobUrl);
+    let reportsBlobUrl:any;
+    reportsBlobUrl = result.data.data.blobUrl;
 
-    console.log(finalTemplate, finalFooter, "report template11111");
+    console.log(reportsBlobUrl, "report template11111");
 
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
@@ -572,14 +577,59 @@ const [reportTemplate,setReportTemplate] = useState("")
     // document.body.innerHTML = originalContents;
 
     document.body.innerHTML = finalTemplate;
+if(radiologyData?.status == "Completed"){
+  const createReportObj = {
+    "medexUid": radiologyData?.customerInfo?.medexUID,
+    "prismUHID": radiologyData?.customerInfo?.medexUIDappUserDisplayId,
+    "reportDescription": "",
+    "reportType":radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION" ? "CARDIOLOGY_REPORT" : "CARDIOLOGY_REPORT",
+    "additionalParams":{
+        "visitDisplayId": ""
+    },
+    "customerInfo": {
+        "fullName": radiologyData?.customerInfo?.fullName,
+        "mobileNumber": radiologyData?.customerInfo?.phone,
+    },
+    "providerInfo": {
+        "doctorName": radiologyData?.conductedInfo?.conductedByName
+    },
+    "reportUrl":result.data.data.blobUrl,
+    "reportData": {
+        "test": radiologyData?.testName
+    },
+    "sourceInfo": {
+        "sourceName": "",
+    }
+}
+  await ahllCustomerReports.createReports(createReportObj);
+
+  console.log(createReportObj,"createReportObj")
+
+
+}
+
+ 
+
     window.print();
     location.reload();
 
   };
 
-  const selectingDoctor = (e: any) => {
-    console.log(e.target.value, "selected Doctor");
-  };
+
+
+console.log(reportBlobUrl,"reportBlobUrl")
+
+  const createReportsHandler = async () => {
+
+
+}
+
+
+console.log(consentFormBloburl,"consentFormBloburlshreya")
+
+
+
+ 
 
   const signOffPrintUpdate = async () => {
     console.log("hello");
@@ -612,7 +662,8 @@ const [reportTemplate,setReportTemplate] = useState("")
     } else {
       location.reload();
     }
-
+    
+    createReportsHandler();
 
   };
   const signOffUpdate = async () => {
@@ -641,6 +692,7 @@ const [reportTemplate,setReportTemplate] = useState("")
     }else{
         location.reload();
     }
+    createReportsHandler();
   };
 
 

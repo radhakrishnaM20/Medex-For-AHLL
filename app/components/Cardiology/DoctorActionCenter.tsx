@@ -14,6 +14,7 @@ import { toast } from "react-toastify";
 import * as Handlebars from "handlebars";
 import RemarksModel from "../Radiology/RemarksModel";
 import blobService from "../../services/blob.service";
+import ahllCustomerReports from "../../services/reports.service";
 
 
 import {
@@ -554,6 +555,7 @@ function DoctorActionCenter({
     console.log(finalTemplate, finalFooter, "report template11111");
 
 
+
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
     // console.log(printContents, "printContents");
@@ -561,6 +563,36 @@ function DoctorActionCenter({
     // document.body.innerHTML = originalContents;
 
     document.body.innerHTML = finalTemplate;
+    if(radiologyData?.status == "Completed"){
+      const createReportObj = {
+        "medexUid": radiologyData?.customerInfo?.medexUID,
+        "prismUHID": radiologyData?.customerInfo?.medexUIDappUserDisplayId,
+        "reportDescription": "",
+        "reportType":radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION" ? "CARDIOLOGY_REPORT" : "CARDIOLOGY_REPORT",
+        "additionalParams":{
+            "visitDisplayId": ""
+        },
+        "customerInfo": {
+            "fullName": radiologyData?.customerInfo?.fullName,
+            "mobileNumber": radiologyData?.customerInfo?.phone,
+        },
+        "providerInfo": {
+            "doctorName": radiologyData?.conductedInfo?.conductedByName
+        },
+        "reportUrl":result.data.data.blobUrl,
+        "reportData": {
+            "test": radiologyData?.testName
+        },
+        "sourceInfo": {
+            "sourceName": "",
+        }
+    }
+      await ahllCustomerReports.createReports(createReportObj);
+    
+      console.log(createReportObj,"createReportObj")
+    
+    
+    }
     window.print();
     location.reload();
     
