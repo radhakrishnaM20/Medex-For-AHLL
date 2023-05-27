@@ -133,7 +133,7 @@ export const SearchCommandPalette = ({
 
   const keyPressHandler = (event) => {
     if (event.key == "Enter" || event.which == 13) {
-      alert(event.key + "this " + event.which);
+      // alert(event.key + "this " + event.which);
       event.preventDefault();
     }
   };

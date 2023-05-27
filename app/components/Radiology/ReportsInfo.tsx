@@ -10,6 +10,8 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
 import radiologyService from "../../services/radiology.service";
+import blobService from "../../services/blob.service";
+import ahllCustomerReports from "../../services/reports.service";
 
 function ReportsInfo({
   radiologyData,
@@ -20,6 +22,8 @@ function ReportsInfo({
   const [loading, setLoading] = useState(false);
   const [templateModal, setTemplateModal] = useState(false);
   const [templateInfo, setTemplateInfo] = useState("");
+  const [blobUrl, setBlobUrl] = useState({});
+  const [consentFormBloburl, setConsentFormBloburl] = useState("");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -243,6 +247,50 @@ function ReportsInfo({
 
     console.log(finalTemplate, finalFooter, "report template11111");
 
+
+  //saving the template details in blob
+  if(radiologyData?.status == "Completed"){
+    const uploadReport = await blobService.uploadDocStringToBlob(finalTemplate);
+
+    console.log(finalTemplate,"finalTemplateREPORTS")
+    console.log('uploadReport', uploadReport)
+    const result = JSON.parse(JSON.stringify(uploadReport));
+    setBlobUrl(result.data.data.blobUrl);
+    console.log(result.data.data.blobUrl, "result.data.data.blobUrl")
+    setConsentFormBloburl(result.data.data.blobUrl);
+
+
+  const createReportObj = {
+    "medexUid": radiologyData?.customerInfo?.medexUID,
+    "prismUHID": radiologyData?.customerInfo?.medexUIDappUserDisplayId,
+    "reportDescription": "",
+    "reportType":radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION" ? "CARDIOLOGY_REPORT" : "RADIOLOGY_REPORT",
+    "additionalParams":{
+        "visitDisplayId": ""
+    },
+    "customerInfo": {
+        "fullName": radiologyData?.customerInfo?.fullName,
+        "mobileNumber": radiologyData?.customerInfo?.phone,
+    },
+    "providerInfo": {
+        "doctorName": radiologyData?.conductedInfo?.conductedByName
+    },
+    "reportUrl": result.data.data.blobUrl,
+    "reportData": {
+        "test": radiologyData?.testName
+    },
+    "sourceInfo": {
+        "sourceName": "",
+    }
+}
+  await ahllCustomerReports.createReports(createReportObj);
+
+  console.log(createReportObj,"createReportObj")
+  
+  }
+ 
+
+
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
     // console.log(printContents, "printContents");
@@ -250,6 +298,18 @@ function ReportsInfo({
     // document.body.innerHTML = originalContents;
 
     document.body.innerHTML = finalTemplate;
+
+
+
+
+
+
+
+
+
+
+
+
     window.print();
     location.reload();
   };
