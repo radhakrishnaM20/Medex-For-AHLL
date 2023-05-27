@@ -328,10 +328,10 @@ class OrdersService {
     
   }
 
-  async getReportList(reportType:any,body:any){
+  async getReportList(appId:any,reportType:any,body:any){
     return await axios({
       method: HTTP_METHODS.POST,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getReportFields}?reportType=${reportType}`,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getReportFields}?appId=${appId}&reportType=${reportType}`,
       data : body
     });
   }

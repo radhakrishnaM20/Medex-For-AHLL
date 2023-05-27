@@ -18,7 +18,6 @@ import { toast } from "react-toastify";
 
 import * as FileSaver from "file-saver"
 import { ExportBillChargeTemplateFields } from "../../models/MedexOrder";
-import TableToCsvData from './TableToCsvData';
 
 
 const BillChargeReport = (tableId:any) => {
@@ -469,7 +468,6 @@ const BillChargeReport = (tableId:any) => {
                                         <tr>
                                             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
 
-                                                <TableToCsvData tableId={tableId} />
                                             </div>
                                             <div>
                                                 {/* <button onClick={generatePDF}>Generate PDF</button> */}
