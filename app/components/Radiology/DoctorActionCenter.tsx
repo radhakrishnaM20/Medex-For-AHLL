@@ -582,7 +582,7 @@ if(radiologyData?.status == "Completed"){
     "medexUid": radiologyData?.customerInfo?.medexUID,
     "prismUHID": radiologyData?.customerInfo?.medexUIDappUserDisplayId,
     "reportDescription": "",
-    "reportType":radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION" ? "CARDIOLOGY_REPORT" : "CARDIOLOGY_REPORT",
+    "reportType":radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION" ? "CARDIOLOGY_REPORT" : "RADIOLOGY_REPORT",
     "additionalParams":{
         "visitDisplayId": ""
     },
