@@ -544,7 +544,7 @@ function DoctorActionCenter({
 
     //saving the template details in blob
     const uploadReport = await blobService.uploadDocStringToBlob(finalTemplate);
-    alert("22")
+
     console.log(finalTemplate,"finalTemplateREPORTS")
     console.log('uploadReport', uploadReport)
     const result = JSON.parse(JSON.stringify(uploadReport));

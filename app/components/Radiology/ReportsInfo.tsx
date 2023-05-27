@@ -251,7 +251,7 @@ function ReportsInfo({
   //saving the template details in blob
   if(radiologyData?.status == "Completed"){
     const uploadReport = await blobService.uploadDocStringToBlob(finalTemplate);
-    alert("22")
+
     console.log(finalTemplate,"finalTemplateREPORTS")
     console.log('uploadReport', uploadReport)
     const result = JSON.parse(JSON.stringify(uploadReport));
