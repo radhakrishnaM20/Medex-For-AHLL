@@ -287,7 +287,7 @@ const EstimatePdf = ({
             <tbody>
               <tr>
                 <td>
-                  <div className="print:-mt-[3rem]">
+                  <div className="print:-mt-[2rem]">
                     <div className="flex flex-col">
                       <div className="flex-col ">
                         <div className="print:flex	print:-mt-[3.5rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
@@ -628,7 +628,7 @@ const EstimatePdf = ({
                         </table>
                       </div>
                       {estimateData?.payments?.length ? (
-                        <div className="flex justify-between break-inside-avoid  mt-8">
+                        <div className="flex justify-between break-inside-avoid mt-8">
                           <div className="">
                             <div className="flex">
                               <div className="font-serif border-t-2  font-bold lg:text-xs print:text-[.65rem] border-b-2 lg:ml-3 print:ml-1 pr-1 border-gray-800">
@@ -870,7 +870,7 @@ const EstimatePdf = ({
             <tfoot>
               <tr>
                 <td>
-                  <div className="print:h-[80px]">&nbsp;</div>
+                  <div className="print:h-[100px]">&nbsp;</div>
                 </td>
               </tr>
             </tfoot>
