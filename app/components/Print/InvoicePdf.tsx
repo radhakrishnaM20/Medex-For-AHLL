@@ -411,7 +411,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     <>
       <div id="data" className={styles.media}>
         <div className="p-4 bg-white ">
-          <div className="print:fixed print:top-0">
+          <div className="print:fixed print:top-4">
             <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
@@ -428,10 +428,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             <tbody>
               <tr>
                 <td>
-                  <div className="print:-mt-[2rem]">
+                  <div className="print:-mt-[1rem]">
                     <div className="flex flex-col">
                       <div className="flex-col">
-                        <div className=" print:flex	print:-mt-[4rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50  ">
+                        <div className=" print:flex	print:-mt-[3.5rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50  ">
                           <Barcode
                             value={invoiceData?.customerInfo?.appUserDisplayId}
                           />
@@ -1282,7 +1282,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         </div>
                       ) : null}
 
-                      <div className="flex justify-between mt-2">
+                      <div className="flex justify-between pt-2 break-inside-avoid mt-2 ">
                         <div>
                           <div className="flex">
                             {ApiData?.payments || invoiceData?.payments ? (
@@ -1544,7 +1544,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
               </tr>
             </tfoot>
           </table>
-          <div className="print:fixed print:bottom-0 ">
+          <div className="print:fixed print:bottom-4 ">
             <div className="border border-gray-900"></div>
             <div className="flex print:max-h-16 print:w-auto">
               <img src={footerContentPref} />

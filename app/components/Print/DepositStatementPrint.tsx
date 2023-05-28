@@ -250,7 +250,7 @@ const DepositStatementPrint = ({
     <>
       <div id="data" className={styles.media}>
         <div className="p-4  bg-white">
-        <div className="print:fixed print:top-0">
+        <div className="print:fixed print:top-4">
             <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
@@ -270,7 +270,7 @@ const DepositStatementPrint = ({
                   <div>
                     <div className="flex flex-col">
                       <div className="flex-col">
-                        <div className="  print:flex print:-mt-[6rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[12rem] print:h-[12rem] scale-50">
+                        <div className="  print:flex print:-mt-[4rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
                           <Barcode
                             value={
                               depositStatementPrintData?.[0]?.customerInfo
@@ -280,7 +280,7 @@ const DepositStatementPrint = ({
                         </div>
                       </div>
                       <div className=" text-center ml-8">
-                        <div className="font-black  lg:text-xl print:-mt-[2rem] print:text-md pt-6 decoration-4  font-serif">
+                        <div className="font-black  lg:text-xl print:-mt-[1rem] print:text-md pt-6 decoration-4  font-serif">
                           Deposit Statement
                         </div>
                       </div>
@@ -502,7 +502,7 @@ const DepositStatementPrint = ({
               </tr>
             </tfoot>
           </table>
-          <div className="print:fixed print:bottom-0 ">
+          <div className="print:fixed print:bottom-4 ">
             <div className="border border-gray-900"></div>
             <div className="flex print:max-h-16 print:w-auto">
               <img src={footerContentPref} />

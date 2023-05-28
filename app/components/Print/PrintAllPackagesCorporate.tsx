@@ -128,7 +128,7 @@ const PrintAllPackageCorporate = () => {
     <div className={styles.media}>
       <div id="data">
         <div className="flex flex-col p-4 bg-onPrimary">
-        <div className="print:fixed print:top-0">
+        <div className="print:fixed print:top-4">
             <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
@@ -145,7 +145,7 @@ const PrintAllPackageCorporate = () => {
             <tbody>
               <tr>
                 <td>
-                  <div className="lg:p-6 print:p-3 -mt-[2rem]">
+                  <div className="lg:p-6 print:p-3 -mt-[1rem]">
                     <div className="p-2 border-2 border-secondary-700">
                       <div className="grid grid-cols-3 divide-x divide-gray-900">
                         <div className="col-span-2">
@@ -341,7 +341,7 @@ const PrintAllPackageCorporate = () => {
               </tr>
             </tfoot>
           </table>
-          <div className="print:fixed print:bottom-0 ">
+          <div className="print:fixed print:bottom-4 ">
             <div className="border border-gray-900"></div>
             <div className="flex print:max-h-16 print:w-auto">
               <img src={footerContentPref} />

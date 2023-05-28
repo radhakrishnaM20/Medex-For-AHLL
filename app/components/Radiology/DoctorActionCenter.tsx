@@ -12,6 +12,9 @@ import { useAppSelector } from "../../redux/hooks";
 import router from "next/router";
 import { toast } from "react-toastify";
 import * as Handlebars from "handlebars";
+import blobService from "../../services/blob.service";
+import ahllCustomerReports from "../../services/reports.service";
+
 
 
 
@@ -47,6 +50,9 @@ function DoctorActionCenter({
   const [openCommentBox, setOpenCommentBox] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
   const [open, setOpen] = useState(false);
+  const [blobUrl, setBlobUrl] = useState({});
+  const [consentFormBloburl, setConsentFormBloburl] = useState("");
+const [reportTemplate,setReportTemplate] = useState("")
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -54,6 +60,8 @@ function DoctorActionCenter({
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
+
+  let reportBlobUrl:any;
 
   useEffect(() => {
     if (userPreferences) {
@@ -104,7 +112,7 @@ function DoctorActionCenter({
     // );
 
 
-
+    // let finalTemplate:any;
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,
       searchText,
@@ -123,6 +131,7 @@ function DoctorActionCenter({
     setApiBody(apiBody);
   };
   const postDiagnosisData = async () => {
+  
     console.log(apiBody, `apiBodypost`);
     apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     apiBody.status = radiologyData?.status;
@@ -151,7 +160,7 @@ function DoctorActionCenter({
     postDiagnosisData();
     printAll();
   };
-  const printAll = () => {
+  const printAll = async() => {
     // printArray();
     let header = `<!DOCTYPE html>
     <html>
@@ -303,6 +312,7 @@ function DoctorActionCenter({
     </html>
     `;
 
+
     console.log("apireportsdata", apiBody, radiologyData);
     let data: any = {
       patientName: radiologyData?.customerInfo?.fullName,
@@ -338,9 +348,10 @@ function DoctorActionCenter({
     var finalHeader = reportHeader(data);
     var finalFooter = reportFooter(data);
 
-    let finalTemplate = finalHeader + body + finalFooter;
+     let finalTemplate = finalHeader + body + finalFooter;
+    // setReportTemplate(()=>finalTemplate);
 
-    console.log(finalTemplate, finalFooter, "report template11111");
+    console.log(finalTemplate,"report template22222")
 
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
@@ -349,11 +360,18 @@ function DoctorActionCenter({
     // document.body.innerHTML = originalContents;
 
     document.body.innerHTML = finalTemplate;
+
     window.print();
     location.reload();
+
+    
+
+
   };
 
-  const SignoffPrint = () => {
+  console.log(consentFormBloburl, "consentFormBloburl");
+
+  const SignoffPrint = async() => {
     // printArray();
     let header = `<!DOCTYPE html>
     <html>
@@ -538,7 +556,18 @@ function DoctorActionCenter({
 
     let finalTemplate = finalHeader + body + finalFooter;
 
-    console.log(finalTemplate, finalFooter, "report template11111");
+    //saving the template details in blob
+
+    console.log(finalTemplate,"finalTemplateREPORTS")
+    console.log('uploadReport', uploadReport)
+    const result = JSON.parse(JSON.stringify(uploadReport));
+    setBlobUrl(result.data.data.blobUrl);
+    console.log(result.data.data.blobUrl, "result.data.data.blobUrl")
+    setConsentFormBloburl(result.data.data.blobUrl);
+    let reportsBlobUrl:any;
+    reportsBlobUrl = result.data.data.blobUrl;
+
+    console.log(reportsBlobUrl, "report template11111");
 
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
@@ -547,13 +576,59 @@ function DoctorActionCenter({
     // document.body.innerHTML = originalContents;
 
     document.body.innerHTML = finalTemplate;
+// if(radiologyData?.status == "Completed"){
+  const createReportObj = {
+    "medexUid": radiologyData?.customerInfo?.medexUID,
+    "prismUHID": radiologyData?.customerInfo?.medexUIDappUserDisplayId,
+    "reportDescription": "",
+    "reportType":radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION" ? "CARDIOLOGY_REPORT" : "RADIOLOGY_REPORT",
+    "additionalParams":{
+        "visitDisplayId": ""
+    },
+    "customerInfo": {
+        "fullName": radiologyData?.customerInfo?.fullName,
+        "mobileNumber": radiologyData?.customerInfo?.phone,
+    },
+    "providerInfo": {
+        "doctorName": radiologyData?.conductedInfo?.conductedByName
+    },
+    "reportUrl":result.data.data.blobUrl,
+    "reportData": {
+        "test": radiologyData?.testName
+    },
+    "sourceInfo": {
+        "sourceName": "",
+    }
+}
+  await ahllCustomerReports.createReports(createReportObj);
+
+  console.log(createReportObj,"createReportObj")
+
+
+// }
+
+ 
+
     window.print();
     location.reload();
+
   };
 
-  const selectingDoctor = (e: any) => {
-    console.log(e.target.value, "selected Doctor");
-  };
+
+
+console.log(reportBlobUrl,"reportBlobUrl")
+
+  const createReportsHandler = async () => {
+
+
+}
+
+
+console.log(consentFormBloburl,"consentFormBloburlshreya")
+
+
+
+ 
 
   const signOffPrintUpdate = async () => {
     console.log("hello");
@@ -581,12 +656,13 @@ function DoctorActionCenter({
 
     console.log(body, "body of api");
 
-    if (radiologyData?.templateInfo?.templateName) {
+    // if (radiologyData?.templateInfo?.templateName) {
       SignoffPrint();
-    } else {
-      location.reload();
-    }
-
+    // } else {
+      // location.reload();
+    // }
+    
+    createReportsHandler();
 
   };
   const signOffUpdate = async () => {
@@ -609,11 +685,13 @@ function DoctorActionCenter({
     const updateStatus = await radiologyService.updateDiagnosisItems(body);
     console.log(updateStatus, `postDatapostData`);
     console.log(body, "body of api");
-    if (radiologyData?.templateInfo?.templateName) {
-      SignoffPrint();
-    } else {
-      location.reload();
-    }
+    // if (radiologyData?.templateInfo?.templateName) {
+    //   SignoffPrint();
+ 
+    // }else{
+        location.reload();
+    // }
+    createReportsHandler();
   };
 
 
@@ -716,6 +794,8 @@ function DoctorActionCenter({
 
     // showStatus()
   };
+
+
 
   return (
     <>

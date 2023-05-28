@@ -493,7 +493,7 @@ const CorporateItemsList = ({
   console.log(ApiData, "njndcjooo")
 
   const PrintAllPackages = () => {
-    window.open(`/print/printAllPackagesCorporate=${ApiData?.orderId}`),
+    window.open(`/print/printAllPackagesCorporate?orderId=${ApiData?.orderId}`)
       router.replace({
         query: `orderId=${ApiData?.orderId}`,
       });
