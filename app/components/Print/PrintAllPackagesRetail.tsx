@@ -161,9 +161,7 @@ const PrintAllPackagesRetail = () => {
                                 <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
                                   Address
                                 </div>
-                                <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
-                                  Plan
-                                </div>
+                               
                               </div>
                               <div className="flex-col space-y-3">
                                 <div className="font-serif lg:text-xs print:text-[.7rem] pl-2">
@@ -172,9 +170,7 @@ const PrintAllPackagesRetail = () => {
                                 <div className="font-serif lg:text-xs print:text-[.7rem] pl-2">
                                   :
                                 </div>
-                                <div className="font-serif lg:text-xs print:text-[.7rem] pl-2">
-                                  :
-                                </div>
+                                
                               </div>
                               <div className="flex-col space-y-3">
                                 <div className="lg:text-xs print:text-[.7rem] capitalize font-serif pl-2">
@@ -187,11 +183,7 @@ const PrintAllPackagesRetail = () => {
                                     ? ordersData?.customerInfo?.address
                                     : "--"}
                                 </div>
-                                <div className="lg:text-xs print:text-[.7rem] font-serif pl-2">
-                                  {ordersData?.agreementInfo?.agreementName
-                                    ? ordersData?.agreementInfo?.agreementName
-                                    : "--"}
-                                </div>
+                              
                               </div>
                             </div>
                             <div>

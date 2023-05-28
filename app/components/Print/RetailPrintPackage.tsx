@@ -162,9 +162,7 @@ const RetailPrintPackage = () => {
                                 <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
                                   Address
                                 </div>
-                                <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
-                                  Plan
-                                </div>
+                              
                                 <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
                                   Package
                                 </div>
@@ -176,9 +174,7 @@ const RetailPrintPackage = () => {
                                 <div className="font-serif lg:text-xs print:text-[.7rem] lg:pl-2">
                                   :
                                 </div>
-                                <div className="font-serif lg:text-xs print:text-[.7rem] lg:pl-2">
-                                  :
-                                </div>
+                              
                                 <div className="font-serif lg:text-xs print:text-[.7rem] lg:pl-2">
                                   :
                                 </div>
@@ -194,11 +190,7 @@ const RetailPrintPackage = () => {
                                     ? ordersData?.customerInfo?.address
                                     : "--"}
                                 </div>
-                                <div className="lg:text-xs print:text-[.7rem] capitalize font-serif pl-2">
-                                  {ordersData?.agreementInfo?.agreementName
-                                    ? ordersData?.agreementInfo?.agreementName
-                                    : "--"}
-                                </div>
+                               
                                 <div className="lg:text-xs print:text-[.7rem] capitalize font-serif pl-2">
                                   {ordersData?.lineItems?.[0]?.itemName
                                     ? ordersData?.lineItems?.[0]?.itemName
