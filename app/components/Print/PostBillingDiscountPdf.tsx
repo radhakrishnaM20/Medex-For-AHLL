@@ -231,8 +231,8 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
     <>
       <div id="data" className={styles.media}>
         <div className="p-4 bg-white">
-          <div className="print:top-0 print:fixed">
-            <div className="flex justify-between">
+        <div className="print:fixed print:top-4">
+            <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -251,7 +251,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                   <div className="print:-mt-[2rem]">
                     <div className="flex flex-col">
                       <div className="flex-col">
-                        <div className="  print:flex	print:-mt-[5rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
+                        <div className="  print:flex	print:-mt-[3.5rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
                           <Barcode
                             value={
                               creditNoteData?.customerInfo?.appUserDisplayId
@@ -260,7 +260,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                         </div>
                       </div>
                       <div className="text-center ml-8">
-                        <div className="font-black lg:text-xl print:text-s lg:pt-8 print:pt-4 font-serif">
+                        <div className="font-black lg:text-xl print:text-s lg:pt-8 print:pt-8 font-serif">
                           Post Billing Refund Note
                         </div>
                       </div>
@@ -320,7 +320,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                 ? creditNoteData?.customerInfo?.phone
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
+                            <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                               {" "}
                               {creditNoteData?.customerInfo?.address
                                 ? creditNoteData?.customerInfo?.address
@@ -591,14 +591,14 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
               </tr>
             </tfoot>
           </table>
-          <div className="print:fixed print:bottom-0">
-            <div className="border-t-2 border-gray-800 mt-4 break-inside-avoid">
-              <div className="font-semibold lg:text-xs print:text-[.65rem] text-gray-900 font-serif">
-                {" "}
-              </div>
+          
+          <div className="print:fixed print:bottom-4 ">
+            <div className="border border-gray-900"></div>
+            <div className="flex print:max-h-16 print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>
+        
         </div>
       </div>
     </>

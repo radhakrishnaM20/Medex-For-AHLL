@@ -132,11 +132,11 @@ const RetailPrintPackage = () => {
     <div className={styles.media}>
       <div id="data">
         <div className="flex flex-col p-4 bg-onPrimary">
-          <div className="print:top-0 print:fixed">
-            <div className="flex justify-between">
+          <div className="print:fixed print:top-4">
+            <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
-            <div className="border border-secondary-800"></div>
+            <div className="border border-gray-900"></div>
           </div>
           <table>
             <thead>
@@ -149,7 +149,7 @@ const RetailPrintPackage = () => {
             <tbody>
               <tr>
                 <td>
-                  <div className="lg:p-6 print:p-3 -mt-[2rem]">
+                  <div className="lg:p-6 print:p-3 -mt-[1rem]">
                     <div className="p-2 border-2 border-secondary-700">
                       <div className="grid grid-cols-3 divide-x divide-gray-900">
                         <div className="col-span-2">
@@ -162,9 +162,7 @@ const RetailPrintPackage = () => {
                                 <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
                                   Address
                                 </div>
-                                <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
-                                  Plan
-                                </div>
+                              
                                 <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
                                   Package
                                 </div>
@@ -176,9 +174,7 @@ const RetailPrintPackage = () => {
                                 <div className="font-serif lg:text-xs print:text-[.7rem] lg:pl-2">
                                   :
                                 </div>
-                                <div className="font-serif lg:text-xs print:text-[.7rem] lg:pl-2">
-                                  :
-                                </div>
+                              
                                 <div className="font-serif lg:text-xs print:text-[.7rem] lg:pl-2">
                                   :
                                 </div>
@@ -189,16 +185,12 @@ const RetailPrintPackage = () => {
                                     ? ordersData?.customerInfo?.fullName
                                     : "--"}
                                 </div>
-                                <div className="lg:text-xs print:text-[.7rem] font-serif pl-2">
+                                <div className="lg:text-xs print:text-[.7rem] capitalize font-serif pl-2">
                                   {ordersData?.customerInfo?.address
                                     ? ordersData?.customerInfo?.address
                                     : "--"}
                                 </div>
-                                <div className="lg:text-xs print:text-[.7rem] capitalize font-serif pl-2">
-                                  {ordersData?.agreementInfo?.agreementName
-                                    ? ordersData?.agreementInfo?.agreementName
-                                    : "--"}
-                                </div>
+                               
                                 <div className="lg:text-xs print:text-[.7rem] capitalize font-serif pl-2">
                                   {ordersData?.lineItems?.[0]?.itemName
                                     ? ordersData?.lineItems?.[0]?.itemName
@@ -262,8 +254,8 @@ const RetailPrintPackage = () => {
                               OP No:
                             </div>
                             <div className="lg:text-xs print:text-[.7rem] font-serif">
-                              {ordersData?.customerInfo?.opNumer
-                                ? ordersData?.customerInfo?.opNumer
+                             {ordersData?.visitDisplayId
+                                ? ordersData?.visitDisplayId
                                 : "--"}
                             </div>
                           </div>
@@ -354,8 +346,9 @@ const RetailPrintPackage = () => {
               </tr>
             </tfoot>
           </table>
-          <div>
-            <div className=" border-t-2 border-gray-800 print:fixed print:bottom-0  mt-4 break-inside-avoid">
+          <div className="print:fixed print:bottom-4 ">
+            <div className="border border-gray-900"></div>
+            <div className="flex print:max-h-16 print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>

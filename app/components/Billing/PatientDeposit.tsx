@@ -35,6 +35,24 @@ const PatientDeposit = ({ medexUser }: any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+
+  };
 
   let getScopes: any = [];
 
@@ -52,7 +70,7 @@ const PatientDeposit = ({ medexUser }: any) => {
         } else {
           setShowAlert(true);
           setAlertMessage(
-            `Deposit Amount should not be greater then ${
+            `Deposit Amount should not be greater than ${
               depositLimit ? depositLimit : 0
             }`
           );
@@ -225,6 +243,12 @@ const PatientDeposit = ({ medexUser }: any) => {
     });
   };
 
+  const patientDepsoitHistoryId = localStorage.getItem(
+    "patientDepsoitHistoryId"
+  );
+
+ 
+
   useEffect(() => {
     patientDepositHandler();
   }, [medexUser, open]);
@@ -288,6 +312,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                   </section>
 
                   <div className="flex">
+                    {oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsCheckoutEnable ?
                     <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-[25rem] flex">
                       <div className="grid grid-cols-1 ">
                         <div className="flex ">
@@ -306,6 +331,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                         </div>
                       </div>
                       <div className="flex items-center">
+                        
                         <button
                           onClick={patientDepositRechargehandler}
                           type="button"
@@ -315,6 +341,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                         </button>
                       </div>
                     </section>
+                    :null }
                     {patientDepositData?.data?.singlePatientDepositData?.totalBalance > 0 ?
                   <div className="pt-2 mt-6">
                   <button

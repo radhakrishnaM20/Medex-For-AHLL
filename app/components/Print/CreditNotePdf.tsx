@@ -335,8 +335,8 @@ const CreditNotePdf = ({
     <>
       <div id="data" className={styles.media}>
         <div className="p-4 bg-white">
-          <div className=" print:fixed print:top-0">
-            <div className=" flex justify-between">
+        <div className="print:fixed print:top-4">
+            <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -352,10 +352,10 @@ const CreditNotePdf = ({
             <tbody>
               <tr>
                 <td>
-                  <div className="print:-mt-[2rem]">
+                  <div className="print:-mt-[1rem]">
                     <div className="flex flex-col">
                       <div className="flex-col">
-                        <div className="  print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
+                        <div className="  print:flex	print:-mt-[4rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
                           <Barcode
                             value={creditNote?.customerInfo?.appUserDisplayId}
                           />
@@ -365,7 +365,7 @@ const CreditNotePdf = ({
                         ordersData?.orderType ===
                         MedexOrderType.CORPORATE_AGREEMENT ? (
                           <div className="text-center ml-8">
-                            <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-6 font-serif">
+                            <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-8 font-serif">
                               Credit Note from Value Transfer
                             </div>
                           </div>
@@ -454,7 +454,7 @@ const CreditNotePdf = ({
                                 ? ordersData?.customerInfo?.phone
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] print:lowercase font-serif">
+                            <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
                               {" "}
                               {ordersData?.customerInfo?.address
                                 ? ordersData?.customerInfo?.address
@@ -471,6 +471,9 @@ const CreditNotePdf = ({
                           <div>
                             <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                               Bill No.
+                            </div>
+                            <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              CreditNote Id.
                             </div>
                             <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                               Created Date
@@ -509,6 +512,11 @@ const CreditNotePdf = ({
                             ) : null}
                           </div>
                           <div>
+                          <div className="lg:text-xs print:text-[.65rem] font-serif">
+                              {ordersData?.invoiceInfo?.invoiceDisplayId
+                                ? ordersData?.invoiceInfo?.invoiceDisplayId
+                                : "--"}
+                            </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
                               {creditNote?.creditNoteDisplayId
                                 ? creditNote?.creditNoteDisplayId
@@ -774,7 +782,7 @@ const CreditNotePdf = ({
                           </tbody>
                         </table>
                       </div>
-                      <div className="flex justify-between mt-6">
+                      <div className="flex justify-between pt-2 break-inside-avoid mt-6">
                         <table>
                           <thead className="flex">
                             <tr>
@@ -860,7 +868,7 @@ const CreditNotePdf = ({
                         </div>
                       </div>
                       <div className="flex justify-between mt-10">
-                        <div className="print:w-[16rem]">
+                        <div className="">
                           <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
                             Credited Amount in Rupees:
                           </span>
@@ -899,11 +907,11 @@ const CreditNotePdf = ({
               </tr>
             </tfoot>
           </table>
-          <div className=" border-t-2  print:fixed print:bottom-0 border-gray-800 mt-6 break-inside-avoid">
-            <div className="font-semibold lg:text-xs print:text-[.65rem] text-gray-900 font-serif">
+          <div className="print:fixed print:bottom-4 ">
+            <div className="border border-gray-900"></div>
+            <div className="flex print:max-h-16 print:w-auto">
+              <img src={footerContentPref} />
             </div>
-            <img src={footerContentPref} />
-            {" "}
           </div>
         </div>
       </div>

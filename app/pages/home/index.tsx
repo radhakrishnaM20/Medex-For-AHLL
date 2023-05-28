@@ -3,6 +3,9 @@ import RecentOrders from '../../components/Home/RecentOrders'
 import WelcomePanel from '../../components/Home/WelcomePanel'
 import ActionsPanel from '../../components/Home/ActionsPanel'
 import RecentLeads from '../../components/Home/RecentLeads'
+import { useEffect, useState } from 'react'
+import { useAppSelector } from '../../redux/hooks'
+import { PREFERENCE_TYPES } from '../../constants'
 
 const announcements = [
     {
@@ -29,6 +32,25 @@ const announcements = [
 ]
 
 const HomePage = () => {
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const getAhllAppScopes = async () => {
+
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
+    }
+
+  };
+
     return (
         <>
             <div className="bg-background h-screen overflow-y-scroll scrollbar-hide">
@@ -85,8 +107,13 @@ const HomePage = () => {
                             {/* Right column */}
                             <div className="grid grid-cols-1 gap-4  max-h-[45rem]">
                                 {/* Recent Orders */}
+                                {oneHubUserPreferences?.preferenceInfo.home.config.isRecentOrderEnable ?
                                 <RecentOrders/>
+                                : null}
+                                {oneHubUserPreferences?.preferenceInfo.home.config.isRecentLeadsEnable ?
+
                                 <RecentLeads/>
+                                : null}
 
                                 {/* Announcements */}
                             </div>

@@ -186,7 +186,7 @@ class CONFIG {
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
-       //url: "http://localhost:3002",
+     //url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -306,7 +306,8 @@ class CONFIG {
         },
         reports: {
           getAllReports: 'reports/allReports',
-          filterReports: 'reports/filterReports'
+          filterReports: 'reports/filterReports',
+          createReports:'reports/create'
         },
         corporateReports: {
           getCorporateReportList: "corporate-reports/getCorporateReports"
