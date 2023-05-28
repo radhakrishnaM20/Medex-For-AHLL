@@ -986,8 +986,12 @@ const RetailItemsList = ({
                           ) : null}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {Number(contest?.unitPrice) *
-                              Number(tableItemData?.[idx]?.quantity)}
+                            { isFloat((contest?.unitPrice) *
+                              (tableItemData?.[idx]?.quantity))
+                          ? (Number(contest?.unitPrice) *
+                          Number(tableItemData?.[idx]?.quantity))?.toFixed(2)
+                          : Number(contest?.unitPrice) *
+                          Number(tableItemData?.[idx]?.quantity)+ '.00'}
                           </td>
                           {!isDiscountEnabled ? null : ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? null : (
@@ -1333,3 +1337,6 @@ const RetailItemsList = ({
   );
 };
 export default RetailItemsList;
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}

@@ -213,23 +213,23 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                           </td>
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                             {(isFloat(history?.patientDepsoitBalanceBefore / 100)
-                              ? history?.patientDepsoitBalanceBefore / 100 / 100
+                              ? (history?.patientDepsoitBalanceBefore / 100 / 100).toFixed(2)
                               : history?.patientDepsoitBalanceBefore / 100 + '.00')}
                           </td>
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 ">
                             {(history?.transactionType === "credit" ||
                               history?.transactionType === "patientDeposit") ? (isFloat(history?.transactionAmount / 100)
-                                ? history?.transactionAmount / 100 / 100
+                                ? (history?.transactionAmount / 100 / 100).toFixed(2)
                                 : history?.transactionAmount / 100 + '.00') : '0.00'}
                           </td>
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                             {history?.transactionType === "debit" ? (isFloat(history?.transactionAmount / 100)
-                              ? history?.transactionAmount / 100 / 100
+                              ? (history?.transactionAmount / 100 / 100).toFixed(2)
                               : history?.transactionAmount / 100 + '.00') : '0.00'}
                           </td>
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                             {history?.transactionType === "debit" ?
-                              ((history?.patientDepsoitBalanceBefore / 100) - (history?.transactionAmount / 100) + '.00') : (((history?.patientDepsoitBalanceBefore / 100) + (history?.transactionAmount / 100)) + '.00')}
+                              (isFloat((history?.patientDepsoitBalanceBefore / 100) - (history?.transactionAmount / 100)) + '.00') : (isFloat((history?.patientDepsoitBalanceBefore / 100) + (history?.transactionAmount / 100)) + '.00')}
                           </td>
                           <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                           {history?.refundReason ? history?.refundReason : "--"}

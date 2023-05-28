@@ -494,9 +494,9 @@ const CorporateItemsList = ({
 
   const PrintAllPackages = () => {
     window.open(`/print/printAllPackagesCorporate?orderId=${ApiData?.orderId}`)
-      router.replace({
-        query: `orderId=${ApiData?.orderId}`,
-      });
+    router.replace({
+      query: `orderId=${ApiData?.orderId}`,
+    });
   }
 
   return (
@@ -825,14 +825,20 @@ const CorporateItemsList = ({
 
                           {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.maxCustomPrice}
+                              {contest?.maxCustomPrice?.tofixed(2)}
                             </td>
                           ) : null}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.item?.itemPrice
-                              ? contest?.item?.itemPrice
-                              : contest?.unitPrice}
+                            {
+                              contest?.item?.itemPrice ?
+                                isFloat(contest?.item?.itemPrice)
+                                  ? contest?.item?.itemPrice?.tofixed(2)
+                                  : contest?.item?.itemPrice + '.00' :
+                                isFloat(contest?.unitPrice)
+                                  ? contest?.unitPrice?.tofixed(2)
+                                  : contest?.unitPrice + '.00'
+                            }
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {isEditable && (
@@ -847,8 +853,8 @@ const CorporateItemsList = ({
                                 onClick={() => quantityDecrementhanler(idx)}
                                 // className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                 className={`${contest?.itemName !== "USER_REGISTRATION_FEE"
-                                    ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                    : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                  ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                  : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                   }`}
                               >
                                 -
@@ -871,8 +877,8 @@ const CorporateItemsList = ({
                                 }
                                 // className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                 className={`${contest?.itemName !== "USER_REGISTRATION_FEE"
-                                    ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                    : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                  ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                  : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                   }`}
                               >
                                 +
@@ -905,8 +911,11 @@ const CorporateItemsList = ({
                           ) : null}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {Number(contest?.unitPrice) *
-                              Number(tableItemData?.[idx]?.quantity)}
+                            {
+                              isFloat((contest?.unitPrice) * tableItemData?.[idx]?.quantity)
+                                ? ((contest?.unitPrice) * tableItemData?.[idx]?.quantity)?.toFixed(2)
+                                : (contest?.unitPrice) * tableItemData?.[idx]?.quantity + '.00'
+                            }
                             {/* {Number(contest?.price)} */}
                           </td>
                           {/* {console.log(
@@ -919,22 +928,25 @@ const CorporateItemsList = ({
                             MedexOrderType.CORPORATE_AGREEMENT ? null : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable
-                                ? Number(
-                                  contest?.priceAfterDiscount
-                                    ? Math.round(contest?.priceAfterDiscount)
-                                    : contest?.price
-                                      ? Math.round(contest?.price)
-                                      : 0
-                                )
-                                : "Not Aplicable"}
+                                ? (contest?.priceAfterDiscount ? isFloat(contest?.priceAfterDiscount)
+                                  ? contest?.priceAfterDiscount?.tofixed(2)
+                                  : contest?.priceAfterDiscount + '.00' :
+                                  isFloat(contest?.price)
+                                    ? contest?.price
+                                    : contest?.price + '.00') : "Not Aplicable"
+                              }
                             </td>
                           )}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm mt-5 text-gray-500 flex">
                             {contest.taxAfterDiscount
-                              ? Math.round(contest.taxAfterDiscount)
+                              ? (isFloat(contest?.taxAfterDiscount)
+                                ? contest?.taxAfterDiscount?.tofixed(2)
+                                : contest?.taxAfterDiscount + '.00')
                               : contest.taxAmount
-                                ? Math.round(contest.taxAmount)
+                                ? isFloat(contest?.taxAmount)
+                                  ? contest?.taxAmount?.tofixed(2)
+                                  : contest?.taxAmount + '.00'
                                 : "--"}
                             <div
                               className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -966,7 +978,11 @@ const CorporateItemsList = ({
                               scope="col"
                               className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                             >
-                              {Math.round(contest?.sponsorshipAmount)}
+                              {
+                                isFloat(contest?.sponsorshipAmount)
+                                  ? contest?.sponsorshipAmount?.tofixed(2)
+                                  : contest?.sponsorshipAmount + '.00'
+                              }
                               <span>
                                 ({contest?.sponsorshipInfo?.sponsorship}%)
                               </span>
@@ -977,15 +993,21 @@ const CorporateItemsList = ({
                             MedexOrderType.CORPORATE_AGREEMENT ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.netValue
-                                ? Math.round(contest?.netValue)
+                                ? isFloat(contest?.netValue)
+                                  ? contest?.netValue?.tofixed(2)
+                                  : contest?.netValue + '.00'
                                 : "---"}
                             </td>
                           ) : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.totalAfterDiscount
-                                ? Math.round(contest.totalAfterDiscount)
+                                ? (isFloat(contest?.totalAfterDiscount)
+                                  ? contest?.totalAfterDiscount?.tofixed(2)
+                                  : contest?.totalAfterDiscount)
                                 : contest?.netValue
-                                  ? Math.round(contest?.netValue)
+                                  ? (isFloat(contest?.netValue)
+                                    ? contest?.netValue?.tofixed(2)
+                                    : contest?.netValue + '.00')
                                   : "---"}
                             </td>
                           )}
@@ -997,16 +1019,23 @@ const CorporateItemsList = ({
                               MedexOrderType.CORPORATE_AGREEMENT &&
                               ApiData?.status === MedexOrderStatus.NEW) ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {Math.round(
-                                contest?.netValue
+                              {
+                                isFloat((contest?.netValue
                                   ? contest?.netValue
-                                  : contest.totalAfterDiscount
-                              ) -
-                                Math.round(
-                                  contest?.sponsorshipAmount
+                                  : contest.totalAfterDiscount) - (contest?.sponsorshipAmount
                                     ? contest?.sponsorshipAmount
-                                    : 0
-                                )}
+                                    : 0))
+                                  ? ((contest?.netValue
+                                    ? contest?.netValue
+                                    : contest.totalAfterDiscount)?.tofixed(2) - (contest?.sponsorshipAmount
+                                      ? contest?.sponsorshipAmount
+                                      : 0)?.tofixed(2))
+                                  : ((contest?.netValue
+                                    ? contest?.netValue
+                                    : contest.totalAfterDiscount) - (contest?.sponsorshipAmount
+                                      ? contest?.sponsorshipAmount
+                                      : 0)) + '.00'
+                              }
                             </td>
                           ) : null}
 
@@ -1497,15 +1526,22 @@ const CorporateItemsList = ({
 
                               {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {contest?.maxCustomPrice}
+                                  {
+                                    isFloat(contest?.maxCustomPrice)
+                                      ? contest?.maxCustomPrice?.tofixed(2)
+                                      : contest?.maxCustomPrice + '.00'}
                                 </td>
                               ) : null}
 
                               <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                 {contest?.item?.itemPrice ? (
-                                  contest?.item?.itemPrice
+                                  isFloat(contest?.item?.itemPrice)
+                                    ? contest?.item?.itemPrice?.tofixed(2)
+                                    : contest?.item?.itemPrice + '.00'
                                 ) : (
-                                  contest?.unitPrice
+                                  isFloat(contest?.unitPrice)
+                                    ? contest?.unitPrice?.tofixed(2)
+                                    : contest?.unitPrice + '.00'
                                 )}
                               </td>
                               <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -1521,9 +1557,9 @@ const CorporateItemsList = ({
                                     onClick={() => quantityDecrementhanler(idx)}
                                     // className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                     className={`${contest?.itemName !==
-                                        "USER_REGISTRATION_FEE"
-                                        ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                        : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                      "USER_REGISTRATION_FEE"
+                                      ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                      : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                       }`}
                                   >
                                     -
@@ -1549,9 +1585,9 @@ const CorporateItemsList = ({
                                     }
                                     // className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                     className={`${contest?.itemName !==
-                                        "USER_REGISTRATION_FEE"
-                                        ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                        : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                      "USER_REGISTRATION_FEE"
+                                      ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                      : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                       }`}
                                   >
                                     +
@@ -1586,8 +1622,11 @@ const CorporateItemsList = ({
                               ) : null}
 
                               <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {Number(contest?.unitPrice) *
-                                  Number(tableItemData?.[idx]?.quantity)}
+                                {
+                                  isFloat(contest?.unitPrice * tableItemData?.[idx]?.quantity)
+                                    ? (contest?.unitPrice?.tofixed(2) * tableItemData?.[idx]?.quantity)
+                                    : contest?.unitPrice * tableItemData?.[idx]?.quantity + '.00'
+                                }
                                 {/* {Number(contest?.price)} */}
                               </td>
                               {/* {console.log(
@@ -1600,13 +1639,16 @@ const CorporateItemsList = ({
                                 MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {contest?.discountInfo?.isDiscountApplicable
-                                    ? Number(
+                                    ? (
                                       contest?.priceAfterDiscount
-                                        ? Math.round(
-                                          contest?.priceAfterDiscount
-                                        )
+                                        ? (isFloat(contest?.priceAfterDiscount)
+                                          ? (contest?.priceAfterDiscount?.tofixed(2))
+                                          : contest?.priceAfterDiscount + '.00')
+
                                         : contest?.price
-                                          ? Math.round(contest?.price)
+                                          ? (isFloat(contest?.price)
+                                            ? (contest?.price?.tofixed(2))
+                                            : contest?.price + '.00')
                                           : 0
                                     )
                                     : "Not Aplicable"}
@@ -1615,9 +1657,13 @@ const CorporateItemsList = ({
 
                               <td className="px-2 py-4 whitespace-nowrap text-sm mt-5 text-gray-500 flex">
                                 {contest.taxAfterDiscount
-                                  ? Math.round(contest.taxAfterDiscount)
+                                  ? (isFloat(contest?.taxAfterDiscount)
+                                  ? (contest?.taxAfterDiscount?.tofixed(2))
+                                  : contest?.taxAfterDiscount + '.00')
                                   : contest.taxAmount
-                                    ? Math.round(contest.taxAmount)
+                                    ? (isFloat(contest?.taxAmount)
+                                    ? (contest?.taxAmount?.tofixed(2))
+                                    : contest?.taxAmount + '.00')
                                     : "--"}
                                 <div
                                   className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -1661,15 +1707,21 @@ const CorporateItemsList = ({
                                 MedexOrderType.CORPORATE_AGREEMENT ? (
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {contest?.netValue
-                                    ? Math.round(contest?.netValue)
+                                    ? (isFloat(contest?.netValue)
+                                    ? (contest?.netValue?.tofixed(2))
+                                    : contest?.netValue + '.00')
                                     : "---"}
                                 </td>
                               ) : (
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {contest?.totalAfterDiscount
-                                    ? Math.round(contest.totalAfterDiscount)
+                                    ? (isFloat(contest?.totalAfterDiscount)
+                                    ? (contest?.totalAfterDiscount?.tofixed(2))
+                                    : contest?.totalAfterDiscount + '.00')
                                     : contest?.netValue
-                                      ? Math.round(contest?.netValue)
+                                      ? (isFloat(contest?.netValue)
+                                      ? (contest?.netValue?.tofixed(2))
+                                      : contest?.netValue + '.00')
                                       : "---"}
                                 </td>
                               )}
@@ -1899,3 +1951,6 @@ const CorporateItemsList = ({
   );
 };
 export default CorporateItemsList;
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}
