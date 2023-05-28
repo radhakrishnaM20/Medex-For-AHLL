@@ -306,7 +306,8 @@ class CONFIG {
         },
         reports: {
           getAllReports: 'reports/allReports',
-          filterReports: 'reports/filterReports'
+          filterReports: 'reports/filterReports',
+          createReports:'reports/create'
         },
         corporateReports: {
           getCorporateReportList: "corporate-reports/getCorporateReports"

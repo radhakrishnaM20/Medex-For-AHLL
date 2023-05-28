@@ -2978,6 +2978,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       thumbnailHeight: 65,
       file: frameContent,
     };
+    
     const uploadResult = await blobService.uploadDocStringToBlob(frameContent);
     console.log("uploadResult", uploadResult);
     const result = JSON.parse(JSON.stringify(uploadResult));
