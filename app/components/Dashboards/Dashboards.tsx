@@ -667,7 +667,7 @@ const Dashboards = (tableId: any) => {
           <hr />
           <hr />
           <div className="mt-3 relative">
-            {beforeTableData?.length > 0 ? (
+            {currentPostInPage?.length > 0 ? (
               <div className="items-end ">
                 <Pagination
                   postPerPage={postPerPage}
@@ -1309,7 +1309,7 @@ const Dashboards = (tableId: any) => {
                                {res?.lineItems?.map((item: any, itemIndex: number) => (
                                  <tr key={itemIndex}>
                                    <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
-                                     {(currentPage - 1) * postPerPage + (index + 1)}
+                                   {((currentPage - 1) * postPerPage) + (index * res.lineItems.length) + (itemIndex + 1)}
                                    </td>
                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                      {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
