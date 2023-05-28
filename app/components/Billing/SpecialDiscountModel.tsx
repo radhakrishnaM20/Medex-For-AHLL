@@ -157,7 +157,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     setApiSchemaData(tempApiSchemaData)
     setOpen(false)
     setTitleDatavalue("Updated Successfully");
-    setOpenDailog(true)       ;
+    setOpenDailog(true)       
    
 
   }

@@ -995,28 +995,28 @@ const BillTotal = ({
     // let cancelRequestedAmount = 0
     // let employerAmount = apiSchemaData?.employerToPay
     // let refundableAmount = 0
-    
-    let refundableOnCancel=0
+
+    let refundableOnCancel = 0
     let paidAmount = 0
-    let postBillAmount=0
-    let refundedAmount=0
-    let postBillAndCancelAmount=0
-    let activeLineItemSum=tableItemData?.reduce((acc:any,item:any)=>{
-      if(item.status===LineItemStatus.CREATED){
-        acc=acc+item?.totalAfterDiscount
+    let postBillAmount = 0
+    let refundedAmount = 0
+    let postBillAndCancelAmount = 0
+    let activeLineItemSum = tableItemData?.reduce((acc: any, item: any) => {
+      if (item.status === LineItemStatus.CREATED) {
+        acc = acc + item?.totalAfterDiscount
       }
       return acc
-    },0)
-    let cancelledBeforePostBillSum=tableItemData?.reduce((acc:any,item:any)=>{
-      if(!item.isCancelledAfterPostBill && item.status===LineItemStatus.CANCELLED){
-        acc=acc+item.totalAfterDiscount
+    }, 0)
+    let cancelledBeforePostBillSum = tableItemData?.reduce((acc: any, item: any) => {
+      if (!item.isCancelledAfterPostBill && item.status === LineItemStatus.CANCELLED) {
+        acc = acc + item.totalAfterDiscount
       }
       return acc
-    },0)
+    }, 0)
 
 
-    if(activeLineItemSum && apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount){
-      let discountPercent=0
+    if (activeLineItemSum && apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount) {
+      let discountPercent = 0
       if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
         discountPercent = apiSchemaData?.discountInfo?.discountInfo?.discountValue
       } else if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType.RUPEE) {
@@ -1039,13 +1039,13 @@ const BillTotal = ({
       cancelledBeforePostBillSum = cancelledBeforePostBillSum - ((discountPercent / 100) * cancelledBeforePostBillSum)
     }
 
-    
+
     if (Number(apiSchemaData?.postBillDiscount?.refundOnPostBill) && apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.approved) {
       postBillAmount = Number(apiSchemaData?.postBillDiscount?.refundOnPostBill)
     }
-    console.log(apiSchemaData?.refundAmount,'Number(apiSchemaData?.refundAmount)')
-    if(Number(apiSchemaData?.refundAmount)){
-      refundedAmount=Number(apiSchemaData?.refundAmount)
+    console.log(apiSchemaData?.refundAmount, 'Number(apiSchemaData?.refundAmount)')
+    if (Number(apiSchemaData?.refundAmount)) {
+      refundedAmount = Number(apiSchemaData?.refundAmount)
     }
 
     paidAmount = apiSchemaData?.payments?.reduce((acc: any, item: any) => {
@@ -1053,19 +1053,19 @@ const BillTotal = ({
     }, 0)
 
 
-    console.log(postBillAmount,cancelledBeforePostBillSum,'cancelledBeforePostBillSum')
+    console.log(postBillAmount, cancelledBeforePostBillSum, 'cancelledBeforePostBillSum')
 
-    if(postBillAmount){
-      postBillAndCancelAmount=postBillAmount-cancelledBeforePostBillSum
+    if (postBillAmount) {
+      postBillAndCancelAmount = postBillAmount - cancelledBeforePostBillSum
     }
 
-    refundableOnCancel=paidAmount-postBillAndCancelAmount -refundedAmount - activeLineItemSum
+    refundableOnCancel = paidAmount - postBillAndCancelAmount - refundedAmount - Math.round(activeLineItemSum);
 
 
-    localTotalRefundableAmount=Math.round(refundableOnCancel)
+    localTotalRefundableAmount = Math.round(refundableOnCancel)
     setTotalRefundableAmount(Math.round(refundableOnCancel))
 
-    console.log(refundableOnCancel, paidAmount, postBillAmount, cancelledBeforePostBillSum, refundedAmount,activeLineItemSum, 'calculation on cancel function')
+    console.log(refundableOnCancel, paidAmount, postBillAmount, cancelledBeforePostBillSum, refundedAmount, activeLineItemSum, 'calculation on cancel function')
 
 
 
@@ -1076,7 +1076,7 @@ const BillTotal = ({
 
 
 
-  
+
 
     // if (apiSchemaData?.orderType === MedexOrderType.RETAIL) {
     //   cancelledAmount = tableItemData?.reduce((acc: any, item: any) => {
@@ -1320,8 +1320,6 @@ const BillTotal = ({
                       isFloat(apiSchemaData?.totalAmount)
                         ? apiSchemaData?.totalAmount
                         : apiSchemaData?.totalAmount + '.00'}
-
-
                 </div>
               </dd>
             </div>
@@ -1338,7 +1336,7 @@ const BillTotal = ({
                   </span>
                   {/* {Math.round(sponsorshipTotalAmount)
                   } */}
-                   {isFloat(sponsorshipTotalAmount)
+                  {isFloat(sponsorshipTotalAmount)
                     ? sponsorshipTotalAmount.toFixed(2)
                     : sponsorshipTotalAmount + '.00'}
                 </div>
@@ -1354,10 +1352,10 @@ const BillTotal = ({
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {}
+                { }
                 {isFloat(totalPaidAmount)
-                    ? totalPaidAmount.toFixed(2)
-                    : totalPaidAmount + '.00'}
+                  ? totalPaidAmount.toFixed(2)
+                  : totalPaidAmount + '.00'}
               </div>
               <div className="ml-6">
 
@@ -1423,9 +1421,9 @@ const BillTotal = ({
                   INR
                 </span>
                 {(apiSchemaData.status == MedexOrderStatus.NEW || apiSchemaData.status == MedexOrderStatus.OPEN) && isSelectedDiscretionaryDiscount ?
-                   isFloat(apiSchemaData?.totalAfterDiscount)
-                  ? apiSchemaData?.totalAfterDiscount
-                  : apiSchemaData?.totalAfterDiscount + '.00':
+                  isFloat(apiSchemaData?.totalAfterDiscount)
+                    ? apiSchemaData?.totalAfterDiscount
+                    : apiSchemaData?.totalAfterDiscount + '.00' :
                   isFloat(totalDueAmount)
                     ? totalDueAmount.toFixed(2)
                     : totalDueAmount + '.00'
@@ -1455,8 +1453,8 @@ const BillTotal = ({
                       </span>
                       {console.log(locatTotalPaidAfterPostBillDiscount, refundAfterPostBill, 'locatTotalPaidAfterPostBillDiscount')}
                       {apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.rejected ? 0 : isFloat(refundAfterPostBill)
-                    ? refundAfterPostBill.toFixed(2)
-                    : refundAfterPostBill + '.00'}
+                        ? refundAfterPostBill.toFixed(2)
+                        : refundAfterPostBill + '.00'}
                     </div>
                   </dd>
                 </div>
@@ -1477,8 +1475,8 @@ const BillTotal = ({
                     </span>
 
                     {isFloat(refundOnCancel)
-                          ? refundOnCancel.toFixed(2)
-                          : refundOnCancel + '.00'}
+                      ? refundOnCancel.toFixed(2)
+                      : refundOnCancel + '.00'}
                   </div>
                 </dd>
               </div>
@@ -1495,8 +1493,8 @@ const BillTotal = ({
                     </span>
                     {console.log(totalRefundableAmount, 'totalRefundableAmount')}
                     {isFloat(totalRefundableAmount)
-                          ? totalRefundableAmount.toFixed(2)
-                          : totalRefundableAmount + '.00'}
+                      ? Math.round(totalRefundableAmount).toFixed(2)
+                      : totalRefundableAmount + '.00'}
                   </div>
                 </dd>
               </div>
@@ -1513,8 +1511,8 @@ const BillTotal = ({
                     </span>
                     {console.log(totalRefundForSponsor, 'totalRefundForSponsor')}
                     {isFloat(totalRefundForSponsor)
-                          ? totalRefundForSponsor.toFixed(2)
-                          : totalRefundForSponsor + '.00'}
+                      ? totalRefundForSponsor.toFixed(2)
+                      : totalRefundForSponsor + '.00'}
                   </div>
                 </dd>
               </div>
