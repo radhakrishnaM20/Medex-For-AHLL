@@ -89,6 +89,7 @@ export const lineItemsSchema ={
   statusLog: [],
   remarks: "",
   cancellationInfo: cancellationInfo,
+  isCancelledAfterPostBill:false
 
  
   
