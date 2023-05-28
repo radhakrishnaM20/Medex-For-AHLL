@@ -463,7 +463,7 @@ export default function MedexUid() {
           BusinessUnit: oneApolloConfig?.[0]?.preferenceInfo?.businessUnit,
           StoreCode: oneApolloConfig?.[0]?.preferenceInfo?.storeCode
         }
-        // getLoyaltyPointsByMobileNo(schema);
+        getLoyaltyPointsByMobileNo(schema);
       }
     }
 
