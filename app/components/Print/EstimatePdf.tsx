@@ -628,7 +628,7 @@ const EstimatePdf = ({
                         </table>
                       </div>
                       {estimateData?.payments?.length ? (
-                        <div className="flex justify-between break-inside-avoid mt-8">
+                        <div className="flex justify-between pt-2 break-inside-avoid mt-8">
                           <div className="">
                             <div className="flex">
                               <div className="font-serif border-t-2  font-bold lg:text-xs print:text-[.65rem] border-b-2 lg:ml-3 print:ml-1 pr-1 border-gray-800">
