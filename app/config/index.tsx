@@ -242,6 +242,7 @@ class CONFIG {
           cashRestrictByPatientId: 'orders/cashRestrictByPatientId',
           updateOrderForPostBillReject: 'orders/updateOrderForPostBillReject',
           getReportFields:'reportsDayBook/reportsDayBookCollection',
+          getReportFieldsForServiceBook:'reportsDayBook/serviceDayBookCollection',
           
         },
         approvalHierarchy: {

@@ -336,6 +336,14 @@ class OrdersService {
     });
   }
 
+  async getReportFieldsForServiceBook(appId:any,reportType:any,body:any){
+    return await axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getReportFieldsForServiceBook}?appId=${appId}&reportType=${reportType}`,
+      data : body
+    });
+  }
+
 }
   const ordersService = new OrdersService();
 export default ordersService;

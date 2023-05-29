@@ -44,6 +44,7 @@ const Dashboards = (tableId: any) => {
   const [reportTemplateColumns, setReportTemplateColumns] = useState<any>([]);
   const [modeOfPayment, setModeOfPayment] = useState<any>("")
   const [tableDataClear, setTableDataClear] = useState(false)
+  const [onChangeClearTableData, setOnChangeClearTableData] = useState<any>(false)
   const [tempFilterDataByPaymentMode, setTempFilterDataByPaymentMode] = useState<any>()
   const [tableDataForMapping, setTableDataForMapping] = useState<any>()
   const [beforeTableData, setBeforeTableData] = useState<any>([])
@@ -228,6 +229,7 @@ const Dashboards = (tableId: any) => {
 
 
   const getListOfAllTypesOfTemplates = async (e: any) => {
+    setOnChangeClearTableData(true)
     console.log(e.value, "targetvalue")
     let schema: any;
     let testArr: any = [];
@@ -263,11 +265,11 @@ const Dashboards = (tableId: any) => {
 
     // setSelectedReportCategoryForTableData(selectedReportType?.reportTemplateType)
     setSelectedReportCategoryForTableData(selectedReport?.data?.reportTemplate?.reportTemplateType)
-    console.log("ddddddddddd",selectedReport?.data?.reportTemplate?.reportTemplateType == PREFERENCE_TYPES?.PATIENT_DETAILS)
+    console.log("ddddddddddd", selectedReport?.data?.reportTemplate?.reportTemplateType == PREFERENCE_TYPES?.PATIENT_DETAILS)
     if (selectedReport?.data?.reportTemplate?.reportTemplateType == PREFERENCE_TYPES?.PATIENT_DETAILS) {
 
       reportTypeeeeee = PREFERENCE_TYPES?.PATIENT_DETAILS;
-      console.log("PATIENT_DETAILS",reportTypeeeeee)
+      console.log("PATIENT_DETAILS", reportTypeeeeee)
       reportBody = {
         data: [
           {
@@ -380,136 +382,32 @@ const Dashboards = (tableId: any) => {
       console.log("userlist", selectedReportColumns)
 
     }
+
+    if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.DAY_BOOK) {
+
+      reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK;
+      reportBody = {
+        data: [
+          {
+            facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+            resourceIds: [loggedInUser?.resourceId],
+            fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+            from: dateFilters?.from,
+            to: dateFilters?.to
+          }
+        ]
+
+      };
+      console.log("reqbody1111111", reportBody)
+      // console.log("reqbody1111111", reportTypeeeeee)
+      let selectedReportColumns: any = await ordersService.getReportFieldsForServiceBook(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+      setTableDataForMapping(selectedReportColumns?.data?.data)
+      setBeforeTableData(selectedReportColumns?.data?.data)
+      console.log("userlist", selectedReportColumns)
+
+    }
   }
-  const apiCallingForShowTablefField = async () => {
-    console.log("selectedReportType", selectedReportType)
 
-
-
-   
-      console.log("reportTYPE222222222", selectedReportType?.reportTemplateType)
-      let reportBody: any = {};
-      let reportTypeeeeee: any;
-
-      // setSelectedReportCategoryForTableData(selectedReportType?.reportTemplateType)
-      if (selectedReportType?.reportTemplateType === PREFERENCE_TYPES?.PATIENT_DETAILS) {
-
-        reportTypeeeeee = PREFERENCE_TYPES?.PATIENT_DETAILS;
-        reportBody = {
-          data: [
-            {
-              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-              resourceIds: [loggedInUser?.resourceId],
-              fields: reportTemplateColumns,
-              from: dateFilters?.from,
-              to: dateFilters?.to
-            }
-          ]
-        };
-        console.log("reportBody", reportBody)
-        let selectedReportColumns: any = await usersService.getUsersForReport(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-        setTableDataForMapping(selectedReportColumns?.data?.users)
-        setBeforeTableData(selectedReportColumns?.data?.users)
-        console.log("userlist", selectedReportColumns?.data?.users)
-
-      }
-
-      if (selectedReportType?.reportTemplateType === PREFERENCE_TYPES?.PAYMENT_DETAILS) {
-
-        reportTypeeeeee = PREFERENCE_TYPES?.PAYMENT_DETAILS;
-        reportBody = {
-          data: [
-            {
-              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-              resourceIds: [loggedInUser?.resourceId],
-              fields: reportTemplateColumns,
-              from: dateFilters?.from,
-              to: dateFilters?.to
-            }
-          ]
-        }
-        console.log(reportBody, "askdhaldsjlaksdjklas")
-
-        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-        console.log("selectedReportColumns", selectedReportColumns)
-        setTableDataForMapping(selectedReportColumns?.data?.data)
-        setBeforeTableData(selectedReportColumns?.data?.data)
-      }
-
-      if (selectedReportType?.reportTemplateType === PREFERENCE_TYPES?.BILL_REPORT) {
-
-        reportTypeeeeee = PREFERENCE_TYPES?.BILL_REPORT;
-        reportBody = {
-          data: [
-            {
-              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-              resourceIds: [loggedInUser?.resourceId],
-              fields: reportTemplateColumns,
-              from: dateFilters?.from,
-              to: dateFilters?.to
-            }
-          ]
-
-        };
-        console.log("reqbody1111111", reportBody)
-        console.log("reqbody1111111", reportTypeeeeee)
-        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-        setTableDataForMapping(selectedReportColumns?.data?.data)
-        setBeforeTableData(selectedReportColumns?.data?.data)
-        console.log("userlist", selectedReportColumns)
-
-      }
-
-      if (selectedReportType?.reportTemplateType === PREFERENCE_TYPES?.TAX_REPORT) {
-
-        reportTypeeeeee = PREFERENCE_TYPES?.TAX_REPORT;
-        reportBody = {
-          data: [
-            {
-              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-              resourceIds: [loggedInUser?.resourceId],
-              fields: reportTemplateColumns,
-              from: dateFilters?.from,
-              to: dateFilters?.to
-            }
-          ]
-
-        };
-        console.log("reqbody1111111", reportBody)
-        console.log("reqbody1111111", reportTypeeeeee)
-        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-        setTableDataForMapping(selectedReportColumns?.data?.data)
-        setBeforeTableData(selectedReportColumns?.data?.data)
-        console.log("userlist", selectedReportColumns)
-
-      }
-
-      if (selectedReportType?.reportTemplateType === PREFERENCE_TYPES?.BILL_CHARGE_REPORT) {
-
-        reportTypeeeeee = PREFERENCE_TYPES?.BILL_CHARGE_REPORT;
-        reportBody = {
-          data: [
-            {
-              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-              resourceIds: [loggedInUser?.resourceId],
-              fields: reportTemplateColumns,
-              from: dateFilters?.from,
-              to: dateFilters?.to
-            }
-          ]
-
-        };
-        console.log("reqbody1111111", reportBody)
-        console.log("reqbody1111111", reportTypeeeeee)
-        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-        setTableDataForMapping(selectedReportColumns?.data?.data)
-        setBeforeTableData(selectedReportColumns?.data?.data)
-        console.log("userlist", selectedReportColumns)
-
-      }
-    
-
-  }
 
 
 
@@ -869,7 +767,6 @@ const Dashboards = (tableId: any) => {
             <div className="-my-2  pb-12">
               <div className="py-2 align-middle overflow-x-scroll  border-b border-gray-200 rounded-lg shadow-lg">
                 <div className="">
-                  {console.log(tableId, 'tableId')}
 
                   <table id={tableId} className="w-full p-5  divide-gray-200">
                     <thead className="w-full mr-16 bg-gray-100">
@@ -1237,12 +1134,12 @@ const Dashboards = (tableId: any) => {
                         {
                           selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_CHARGE_REPORT ?
                             <tr>
-                              <th
+                              {/* <th
                                 scope="col"
                                 className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                               >
                                 Sno
-                              </th>
+                              </th> */}
                               <th
                                 scope="col"
                                 className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -1295,6 +1192,73 @@ const Dashboards = (tableId: any) => {
 
                             </tr> : null
                         }
+                        {
+                          selectedReportTypeForTabledata === PREFERENCE_TYPES?.DAY_BOOK ?
+                            <tr>
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                                Sno
+                              </th>
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                                Order No
+                              </th>
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                              >
+                                Final Bill Date
+                              </th>
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                              >
+                                Status
+                              </th>
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                                Line Item Name
+                              </th>
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                                Line Item Type
+                              </th>
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                                Order Type
+                              </th>
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                                Item Description
+                              </th>
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                                Item Amount
+                              </th>
+
+                              <th
+                                scope="col"
+                                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              >
+                                Service type
+                              </th>
+
+                            </tr> : null
+                        }
 
                       </>
                     </thead>
@@ -1305,7 +1269,7 @@ const Dashboards = (tableId: any) => {
                           <>
                             {console.log("beforeTable", beforeTableData)}
                             {
-                             selectedReportTypeForTabledata === PREFERENCE_TYPES?.PATIENT_DETAILS ?
+                              selectedReportTypeForTabledata === PREFERENCE_TYPES?.PATIENT_DETAILS ?
                                 <tr key={index}>
                                   <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                                     {(currentPage - 1) * postPerPage + (index + 1)}
@@ -1368,7 +1332,7 @@ const Dashboards = (tableId: any) => {
                                 </tr> : null
                             }
                             {
-                             selectedReportTypeForTabledata === PREFERENCE_TYPES?.PAYMENT_DETAILS ?
+                              selectedReportTypeForTabledata === PREFERENCE_TYPES?.PAYMENT_DETAILS ?
                                 <tr key={index}>
                                   <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                                     {(currentPage - 1) * postPerPage + (index + 1)}
@@ -1398,7 +1362,7 @@ const Dashboards = (tableId: any) => {
                                 </tr> : null
                             }
                             {
-                             selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_REPORT ?
+                              selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_REPORT ?
                                 <tr key={index}>
                                   <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                                     {(currentPage - 1) * postPerPage + (index + 1)}
@@ -1455,7 +1419,7 @@ const Dashboards = (tableId: any) => {
                                 </tr> : null
                             }
                             {
-                             selectedReportTypeForTabledata === PREFERENCE_TYPES?.TAX_REPORT ?
+                              selectedReportTypeForTabledata === PREFERENCE_TYPES?.TAX_REPORT ?
                                 <tr key={index}>
                                   <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                                     {(currentPage - 1) * postPerPage + (index + 1)}
@@ -1486,42 +1450,76 @@ const Dashboards = (tableId: any) => {
                             }
                             {
                               <>
-                              {selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_CHARGE_REPORT ?
-                              <>
-                               {res?.lineItems?.map((item: any, itemIndex: number) => (
-                                <tr key={itemIndex}>
-                                  <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {((currentPage - 1) * postPerPage) + (index * res.lineItems.length) + (itemIndex + 1)}
-                                  </td>
-                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
-                                  </td>
-                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {res?.customerInfo?.fullName}
-                                  </td>
-                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {res?.metaInfo?.createdAt ? moment(res?.metaInfo?.createdAt).format('DD-MMM-YYYY') : "Not Available"}
-                                  </td>
-                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {item?.itemName ? item?.itemName : "Not Available"}
-                                  </td>
-                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {item?.netValue ? item?.netValue : "Not Available"}
-                                  </td>
-                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {item?.discountInfo?.discount ? item.discountInfo.discount : 0}
-                                  </td>
-                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {item?.unitPrice ? item?.unitPrice : 0}
-                                  </td>
-                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {item?.serviceType ? item?.serviceType : "Not Available"}
-                                  </td>
-                                </tr>
-                              ))}
-                              </>: null
-}
+                                {selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_CHARGE_REPORT ?
+                                  <>
+                                    {res?.lineItems?.map((item: any, itemIndex: number) => (
+                                      <tr key={itemIndex}>
+
+                                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                          {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
+                                        </td>
+                                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                          {res?.customerInfo?.fullName}
+                                        </td>
+                                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                          {res?.metaInfo?.createdAt ? moment(res?.metaInfo?.createdAt).format('DD-MMM-YYYY') : "Not Available"}
+                                        </td>
+                                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                          {item?.itemName ? item?.itemName : "Not Available"}
+                                        </td>
+                                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                          {item?.netValue ? item?.netValue : "Not Available"}
+                                        </td>
+                                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                          {item?.discountInfo?.discount ? item.discountInfo.discount : 0}
+                                        </td>
+                                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                          {item?.unitPrice ? item?.unitPrice : 0}
+                                        </td>
+                                        <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                          {item?.serviceType ? item?.serviceType : "Not Available"}
+                                        </td>
+                                      </tr>
+                                    ))}
+                                  </> : null
+                                }
                               </>
+                            }
+                            {
+                              selectedReportTypeForTabledata === PREFERENCE_TYPES?.DAY_BOOK ?
+                                <tr key={index}>
+                                  <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {(currentPage - 1) * postPerPage + (index + 1)}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.orderInfo?.orderDisplayId ? res?.orderInfo?.orderDisplayId : "Not Available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.orderInfo?.orderClosedAt  ?  moment(res?.orderInfo?.orderClosedAt).format('DD-MMM-YYYY') : "not Available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.status ? res?.status : "Not Available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.lineItemInfo?.lineItemName ? res?.lineItemInfo?.lineItemName : "Not Available"}
+
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.lineItemInfo?.lineItemType ? res?.lineItemInfo?.lineItemType : "Not Available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.orderInfo?.orderType ? res?.orderInfo?.orderType : "Not Available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.itemInfo?.itemDescription ? res?.itemInfo?.itemDescription : "Not Available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.itemInfo?.price ? res?.itemInfo?.price : 0 }
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.itemInfo?.serviceType ? res?.itemInfo?.serviceType : "Not Available"}
+                                  </td>
+                                </tr> : null
                             }
 
                           </>
