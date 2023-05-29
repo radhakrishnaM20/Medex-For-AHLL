@@ -58,7 +58,7 @@ console.log(apiSchemaData,tableItemData?.[0]?.netValue,"apischema in total Bill"
                 </span>
                 {tableItemData?.[0]?.netValue?
                   isFloat(tableItemData?.[0]?.netValue)
-                  ? tableItemData?.[0]?.netValue?.tofixed(2)
+                  ? tableItemData?.[0]?.netValue
                   : tableItemData?.[0]?.netValue + '.00':'0.00'
                   
                 }
