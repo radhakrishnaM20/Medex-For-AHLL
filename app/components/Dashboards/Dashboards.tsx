@@ -1,3 +1,4 @@
+
 /* eslint-disable react-hooks/rules-of-hooks */
 import "react-tabs/style/react-tabs.css";
 
@@ -36,7 +37,10 @@ const Dashboards = (tableId: any) => {
   const [reportTypes, setReportType] = useState<any>([]);
   const [selectedReportType, setSelectedReportType] = useState<any>()
   const [allListOfReportCategory, setAllListOfReportCategory] = useState<any>([])
-  const [selectedReportCategory, setSelectedReportCategory] = useState<any>()
+  const [tempCat, setTempCat] = useState<any>()
+  const [originalListOfReportCategory, setOriginalListOfReportCategory] = useState<any>([])
+  const [selectedReportTypeForTabledata, setSelectedReportCategoryForTableData] = useState<any>()
+  const [tempSelectedCategory, setTempSelectedCategory] = useState<any>()
   const [reportTemplateColumns, setReportTemplateColumns] = useState<any>([]);
   const [modeOfPayment, setModeOfPayment] = useState<any>("")
   const [tableDataClear, setTableDataClear] = useState(false)
@@ -82,9 +86,48 @@ const Dashboards = (tableId: any) => {
       console.log("sfjfjjshfhsfhj", item)
     })
 
-    let allListOfReportCategory: any = await masterApprovalService.getReportCategoryList()
-    setAllListOfReportCategory(allListOfReportCategory?.data?.reportTemplateList)
-    console.log("alllist", allListOfReportCategory?.data?.reportTemplateList)
+    let allListOfReportCategory: any = await masterApprovalService.getReportCategoryList();
+
+    // setAllListOfReportCategory(allListOfReportCategory?.data?.reportTemplateList)
+    // console.log("alllist", allListOfReportCategory?.data?.reportTemplateList)
+
+    const financialReports: any = [];
+    const patientReports: any = [];
+    var reportTypeList: any = [];
+
+    //     allListOfReportCategory?.data.reportTemplateList.forEach((template:any) => {
+    // console.log(template,"templatetemplate")
+    //       if (template.reportTemplateCategory === "FINANCIAL_REPORTS") {
+    //       console.log(template?.reportTemplateType,"templatetemplate111")
+    //         reportTypeList.push(template?.reportTemplateType);
+    //         console.log("Financial Reports:1111111", reportTypeList);
+
+    //       } else if (template.reportTemplateCategory == "PATIENT_REPORTS") {
+    //         // patientReports.push(template);
+    //         // setTempSelectedCategory(financialReports);
+    //         reportTypeList.push(template?.reportTemplateType);
+    //         console.log("Financial Reports:", reportTypeList);
+
+    //       }
+    //     });
+
+    // const PATIENT_REPORTS = allListOfReportCategory?.data?.reportTemplateList.filter((res:any)=> res?.reportTemplateCategory ==="PATIENT_REPORTS")
+    // const FINANCIAL_REPORTS = allListOfReportCategory?.data?.reportTemplateList.filter((res:any)=> res?.reportTemplateCategory ==="FINANCIAL_REPORTS")
+
+    // console.log("Patient Reports:", FINANCIAL_REPORTS);
+
+    const unique = Array.from(new Set(allListOfReportCategory?.data?.reportTemplateList?.map((item: any) => item.reportTemplateCategory)));
+    console.log(unique);
+    console.log("aallllist", unique)
+    var CategoryList: any = [];
+    unique.forEach(function (element) {
+      CategoryList.push({ label: element, value: element })
+    });
+    // setAllListOfReportCategory(CategoryList)
+    console.log("caaassddd", CategoryList)
+    setAllListOfReportCategory(CategoryList)
+    setTempCat(allListOfReportCategory?.data?.reportTemplateList)
+    // console.log("alllist", CategoryList)
 
   }
 
@@ -183,49 +226,60 @@ const Dashboards = (tableId: any) => {
     setPostPerPage(val);
   };
 
-  const getListOfAllTypesOfTemplates = async (e: any) => {
 
-    console.log("eeeeeeee", e);
-    setSelectedReportCategory(e?.reportTemplateId);
-    let selectedReportTypeList = await masterApprovalService.getSelectedReportTypes(e.reportTemplateId)
-    console.log("getListofalltypesoftemp", selectedReportTypeList?.data?.reportTemplate)
-    setSelectedReportType(selectedReportTypeList?.data?.reportTemplate)
+  const getListOfAllTypesOfTemplates = async (e: any) => {
+    console.log(e.value, "targetvalue")
+    let schema: any;
+    let testArr: any = [];
+
+    tempCat?.map((res: any) => {
+      schema = {
+        "reportTemplateType": res?.reportTemplateType,
+        "reportTemplateId": res?.reportTemplateId,
+        "reportTemplateColumns": res?.reportTemplateColumns,
+        "reportTemplateCategory": res?.reportTemplateCategory
+      }
+      testArr.push(schema);
+    });
+    const report = testArr?.filter((res: any) => res?.reportTemplateCategory === e.value);
+    setSelectedReportType(report);
+
+
+    console.log(report, "schemaData")
+
 
   }
 
   const handleSelectReport = async (e: any) => {
-    // setSelectedReportType(e);
-    console.log("e.target.valye", e)
+    console.log(e, "value target 1111")
+    let selectedReport = await masterApprovalService.getSelectedReportInputFields(e.reportTemplateId);
+    console.log("selectedReport11111111", selectedReport?.data?.reportTemplate?.reportTemplateColumns)
+    setReportTemplateColumns(selectedReport?.data?.reportTemplate?.reportTemplateColumns);
+    console.log("selectedReport11111111222222", selectedReport?.data?.reportTemplate?.reportTemplateType)
 
-    // selectedReportCategory.map((ele:any)=>{
-
-    // })
-    console.log("ssssssssssss", selectedReportCategory)
-    let selectedReport = await masterApprovalService.getSelectedReportInputFields(selectedReportCategory);
-    console.log("selectedReport11111111", selectedReport)
-    setReportTemplateColumns(selectedReport?.data?.reportTemplate?.reportTemplateColumns)
-    apiCallingForShowTablefField();
-  }
-  const apiCallingForShowTablefField = async () => {
-    console.log("selectedReportType?.reportTemplateColumns", selectedReportType[0]?.reportTemplateType)
-
+    console.log("reportTYPE222222222", selectedReportType)
     let reportBody: any = {};
     let reportTypeeeeee: any;
 
-    if (selectedReportType?.[0]?.reportTemplateType === PREFERENCE_TYPES?.PATIENT_DETAILS) {
+    // setSelectedReportCategoryForTableData(selectedReportType?.reportTemplateType)
+    setSelectedReportCategoryForTableData(selectedReport?.data?.reportTemplate?.reportTemplateType)
+    console.log("ddddddddddd",selectedReport?.data?.reportTemplate?.reportTemplateType == PREFERENCE_TYPES?.PATIENT_DETAILS)
+    if (selectedReport?.data?.reportTemplate?.reportTemplateType == PREFERENCE_TYPES?.PATIENT_DETAILS) {
+
       reportTypeeeeee = PREFERENCE_TYPES?.PATIENT_DETAILS;
+      console.log("PATIENT_DETAILS",reportTypeeeeee)
       reportBody = {
         data: [
           {
             facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
             resourceIds: [loggedInUser?.resourceId],
-            fields: selectedReportType[0]?.reportTemplateColumns,
+            fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
             from: dateFilters?.from,
             to: dateFilters?.to
           }
         ]
-
       };
+      console.log("reportBody", reportBody)
       let selectedReportColumns: any = await usersService.getUsersForReport(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
       setTableDataForMapping(selectedReportColumns?.data?.users)
       setBeforeTableData(selectedReportColumns?.data?.users)
@@ -233,7 +287,7 @@ const Dashboards = (tableId: any) => {
 
     }
 
-    if (selectedReportType?.[0]?.reportTemplateType === PREFERENCE_TYPES?.PAYMENT_DETAILS) {
+    if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.PAYMENT_DETAILS) {
 
       reportTypeeeeee = PREFERENCE_TYPES?.PAYMENT_DETAILS;
       reportBody = {
@@ -241,7 +295,7 @@ const Dashboards = (tableId: any) => {
           {
             facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
             resourceIds: [loggedInUser?.resourceId],
-            fields: selectedReportType[0]?.reportTemplateColumns,
+            fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
             from: dateFilters?.from,
             to: dateFilters?.to
           }
@@ -255,7 +309,7 @@ const Dashboards = (tableId: any) => {
       setBeforeTableData(selectedReportColumns?.data?.data)
     }
 
-    if (selectedReportType?.[0]?.reportTemplateType === PREFERENCE_TYPES?.BILL_REPORT) {
+    if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.BILL_REPORT) {
 
       reportTypeeeeee = PREFERENCE_TYPES?.BILL_REPORT;
       reportBody = {
@@ -263,7 +317,7 @@ const Dashboards = (tableId: any) => {
           {
             facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
             resourceIds: [loggedInUser?.resourceId],
-            fields: selectedReportType[0]?.reportTemplateColumns,
+            fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
             from: dateFilters?.from,
             to: dateFilters?.to
           }
@@ -279,7 +333,7 @@ const Dashboards = (tableId: any) => {
 
     }
 
-    if (selectedReportType?.[0]?.reportTemplateType === PREFERENCE_TYPES?.TAX_REPORT) {
+    if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.TAX_REPORT) {
 
       reportTypeeeeee = PREFERENCE_TYPES?.TAX_REPORT;
       reportBody = {
@@ -287,7 +341,7 @@ const Dashboards = (tableId: any) => {
           {
             facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
             resourceIds: [loggedInUser?.resourceId],
-            fields: selectedReportType[0]?.reportTemplateColumns,
+            fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
             from: dateFilters?.from,
             to: dateFilters?.to
           }
@@ -303,7 +357,7 @@ const Dashboards = (tableId: any) => {
 
     }
 
-    if (selectedReportType?.[0]?.reportTemplateType === PREFERENCE_TYPES?.BILL_CHARGE_REPORT) {
+    if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.BILL_CHARGE_REPORT) {
 
       reportTypeeeeee = PREFERENCE_TYPES?.BILL_CHARGE_REPORT;
       reportBody = {
@@ -311,7 +365,7 @@ const Dashboards = (tableId: any) => {
           {
             facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
             resourceIds: [loggedInUser?.resourceId],
-            fields: selectedReportType[0]?.reportTemplateColumns,
+            fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
             from: dateFilters?.from,
             to: dateFilters?.to
           }
@@ -326,12 +380,138 @@ const Dashboards = (tableId: any) => {
       console.log("userlist", selectedReportColumns)
 
     }
+  }
+  const apiCallingForShowTablefField = async () => {
+    console.log("selectedReportType", selectedReportType)
+
+
+
+   
+      console.log("reportTYPE222222222", selectedReportType?.reportTemplateType)
+      let reportBody: any = {};
+      let reportTypeeeeee: any;
+
+      // setSelectedReportCategoryForTableData(selectedReportType?.reportTemplateType)
+      if (selectedReportType?.reportTemplateType === PREFERENCE_TYPES?.PATIENT_DETAILS) {
+
+        reportTypeeeeee = PREFERENCE_TYPES?.PATIENT_DETAILS;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              resourceIds: [loggedInUser?.resourceId],
+              fields: reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+        };
+        console.log("reportBody", reportBody)
+        let selectedReportColumns: any = await usersService.getUsersForReport(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        setTableDataForMapping(selectedReportColumns?.data?.users)
+        setBeforeTableData(selectedReportColumns?.data?.users)
+        console.log("userlist", selectedReportColumns?.data?.users)
+
+      }
+
+      if (selectedReportType?.reportTemplateType === PREFERENCE_TYPES?.PAYMENT_DETAILS) {
+
+        reportTypeeeeee = PREFERENCE_TYPES?.PAYMENT_DETAILS;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              resourceIds: [loggedInUser?.resourceId],
+              fields: reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+        }
+        console.log(reportBody, "askdhaldsjlaksdjklas")
+
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        console.log("selectedReportColumns", selectedReportColumns)
+        setTableDataForMapping(selectedReportColumns?.data?.data)
+        setBeforeTableData(selectedReportColumns?.data?.data)
+      }
+
+      if (selectedReportType?.reportTemplateType === PREFERENCE_TYPES?.BILL_REPORT) {
+
+        reportTypeeeeee = PREFERENCE_TYPES?.BILL_REPORT;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              resourceIds: [loggedInUser?.resourceId],
+              fields: reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+
+        };
+        console.log("reqbody1111111", reportBody)
+        console.log("reqbody1111111", reportTypeeeeee)
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        setTableDataForMapping(selectedReportColumns?.data?.data)
+        setBeforeTableData(selectedReportColumns?.data?.data)
+        console.log("userlist", selectedReportColumns)
+
+      }
+
+      if (selectedReportType?.reportTemplateType === PREFERENCE_TYPES?.TAX_REPORT) {
+
+        reportTypeeeeee = PREFERENCE_TYPES?.TAX_REPORT;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              resourceIds: [loggedInUser?.resourceId],
+              fields: reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+
+        };
+        console.log("reqbody1111111", reportBody)
+        console.log("reqbody1111111", reportTypeeeeee)
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        setTableDataForMapping(selectedReportColumns?.data?.data)
+        setBeforeTableData(selectedReportColumns?.data?.data)
+        console.log("userlist", selectedReportColumns)
+
+      }
+
+      if (selectedReportType?.reportTemplateType === PREFERENCE_TYPES?.BILL_CHARGE_REPORT) {
+
+        reportTypeeeeee = PREFERENCE_TYPES?.BILL_CHARGE_REPORT;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              resourceIds: [loggedInUser?.resourceId],
+              fields: reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+
+        };
+        console.log("reqbody1111111", reportBody)
+        console.log("reqbody1111111", reportTypeeeeee)
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        setTableDataForMapping(selectedReportColumns?.data?.data)
+        setBeforeTableData(selectedReportColumns?.data?.data)
+        console.log("userlist", selectedReportColumns)
+
+      }
+    
 
   }
 
 
-  console.log("selectedReportType", selectedReportType)
-  console.log("tableDataMapping", tableDataForMapping)
 
   useEffect(() => {
     getPreferanceListForReport();
@@ -597,10 +777,10 @@ const Dashboards = (tableId: any) => {
                   <Select
                     // {...field}
                     options={allListOfReportCategory}
-                    onChange={getListOfAllTypesOfTemplates}
-                    getOptionLabel={(option: any) => option.reportTemplateCategory
+                    onChange={(e: any) => getListOfAllTypesOfTemplates(e)}
+                    getOptionLabel={(option: any) => option.label
                     }
-                    getOptionValue={(option) => option.reportTemplateCategory
+                    getOptionValue={(option) => option.value
                     }
                     //  value={selectedReportCategory}
                     // hideSelectedOptions={true}
@@ -637,9 +817,9 @@ const Dashboards = (tableId: any) => {
                   <Select
                     // {...field}
                     options={selectedReportType}
-                    onChange={handleSelectReport}
-                    getOptionLabel={(option: any) => option.reportTemplateName}
-                    getOptionValue={(option) => option.reportTemplateName}
+                    onChange={(e: any) => handleSelectReport(e)}
+                    getOptionLabel={(option: any) => option.reportTemplateType}
+                    getOptionValue={(option) => option.reportTemplateType}
                     //  value={selectedReportType}
                     // hideSelectedOptions={true}
                     isMulti={false}
@@ -696,7 +876,7 @@ const Dashboards = (tableId: any) => {
                       <>
                         {console.log(tableId, 'tableId111111111')}
                         {
-                          selectedReportType?.[0]?.reportTemplateType === PREFERENCE_TYPES?.PATIENT_DETAILS ?
+                          selectedReportTypeForTabledata === PREFERENCE_TYPES?.PATIENT_DETAILS ?
                             <tr>
                               <th
                                 scope="col"
@@ -819,7 +999,7 @@ const Dashboards = (tableId: any) => {
                         }
 
                         {
-                          selectedReportType?.[0]?.reportTemplateType === PREFERENCE_TYPES?.PAYMENT_DETAILS ?
+                          selectedReportTypeForTabledata === PREFERENCE_TYPES?.PAYMENT_DETAILS ?
                             <tr>
                               <th
                                 scope="col"
@@ -884,7 +1064,7 @@ const Dashboards = (tableId: any) => {
                         }
 
                         {
-                          selectedReportType?.[0]?.reportTemplateType === PREFERENCE_TYPES?.BILL_REPORT ?
+                          selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_REPORT ?
                             <tr>
                               <th
                                 scope="col"
@@ -1000,7 +1180,7 @@ const Dashboards = (tableId: any) => {
                             </tr> : null
                         }
                         {
-                          selectedReportType?.[0]?.reportTemplateType === PREFERENCE_TYPES?.TAX_REPORT ?
+                          selectedReportTypeForTabledata === PREFERENCE_TYPES?.TAX_REPORT ?
                             <tr>
                               <th
                                 scope="col"
@@ -1055,7 +1235,7 @@ const Dashboards = (tableId: any) => {
                             </tr> : null
                         }
                         {
-                          selectedReportType?.[0]?.reportTemplateType === PREFERENCE_TYPES?.BILL_CHARGE_REPORT ?
+                          selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_CHARGE_REPORT ?
                             <tr>
                               <th
                                 scope="col"
@@ -1125,7 +1305,7 @@ const Dashboards = (tableId: any) => {
                           <>
                             {console.log("beforeTable", beforeTableData)}
                             {
-                              selectedReportType?.[0]?.reportTemplateType === PREFERENCE_TYPES?.PATIENT_DETAILS ?
+                             selectedReportTypeForTabledata === PREFERENCE_TYPES?.PATIENT_DETAILS ?
                                 <tr key={index}>
                                   <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                                     {(currentPage - 1) * postPerPage + (index + 1)}
@@ -1188,7 +1368,7 @@ const Dashboards = (tableId: any) => {
                                 </tr> : null
                             }
                             {
-                              selectedReportType?.[0]?.reportTemplateType === PREFERENCE_TYPES?.PAYMENT_DETAILS ?
+                             selectedReportTypeForTabledata === PREFERENCE_TYPES?.PAYMENT_DETAILS ?
                                 <tr key={index}>
                                   <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                                     {(currentPage - 1) * postPerPage + (index + 1)}
@@ -1218,7 +1398,7 @@ const Dashboards = (tableId: any) => {
                                 </tr> : null
                             }
                             {
-                              selectedReportType?.[0]?.reportTemplateType === PREFERENCE_TYPES?.BILL_REPORT ?
+                             selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_REPORT ?
                                 <tr key={index}>
                                   <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                                     {(currentPage - 1) * postPerPage + (index + 1)}
@@ -1275,7 +1455,7 @@ const Dashboards = (tableId: any) => {
                                 </tr> : null
                             }
                             {
-                              selectedReportType?.[0]?.reportTemplateType === PREFERENCE_TYPES?.TAX_REPORT ?
+                             selectedReportTypeForTabledata === PREFERENCE_TYPES?.TAX_REPORT ?
                                 <tr key={index}>
                                   <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                                     {(currentPage - 1) * postPerPage + (index + 1)}
@@ -1305,39 +1485,43 @@ const Dashboards = (tableId: any) => {
                                 </tr> : null
                             }
                             {
-                               <>
+                              <>
+                              {selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_CHARGE_REPORT ?
+                              <>
                                {res?.lineItems?.map((item: any, itemIndex: number) => (
-                                 <tr key={itemIndex}>
-                                   <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
-                                   {((currentPage - 1) * postPerPage) + (index * res.lineItems.length) + (itemIndex + 1)}
-                                   </td>
-                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                     {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
-                                   </td>
-                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                     {res?.customerInfo?.fullName}
-                                   </td>
-                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                     {res?.metaInfo?.createdAt ? moment(res?.metaInfo?.createdAt).format('DD-MMM-YYYY') : "Not Available"}
-                                   </td>
-                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                     {item?.itemName ? item?.itemName : "Not Available"}
-                                   </td>
-                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                     {item?.netValue ? item?.netValue : "Not Available"}
-                                   </td>
-                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                     {item?.discountInfo?.discount ? item.discountInfo.discount : 0}
-                                   </td>
-                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                     {item?.unitPrice ? item?.unitPrice : 0}
-                                   </td>
-                                   <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                     {item?.serviceType ? item?.serviceType : "Not Available"}
-                                   </td>
-                                 </tr>
-                               ))}
-                             </>
+                                <tr key={itemIndex}>
+                                  <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {((currentPage - 1) * postPerPage) + (index * res.lineItems.length) + (itemIndex + 1)}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.customerInfo?.fullName}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {res?.metaInfo?.createdAt ? moment(res?.metaInfo?.createdAt).format('DD-MMM-YYYY') : "Not Available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {item?.itemName ? item?.itemName : "Not Available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {item?.netValue ? item?.netValue : "Not Available"}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {item?.discountInfo?.discount ? item.discountInfo.discount : 0}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {item?.unitPrice ? item?.unitPrice : 0}
+                                  </td>
+                                  <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {item?.serviceType ? item?.serviceType : "Not Available"}
+                                  </td>
+                                </tr>
+                              ))}
+                              </>: null
+}
+                              </>
                             }
 
                           </>
@@ -1358,3 +1542,4 @@ const Dashboards = (tableId: any) => {
 };
 
 export default Dashboards;
+
