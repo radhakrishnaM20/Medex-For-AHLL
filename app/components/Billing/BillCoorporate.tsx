@@ -174,6 +174,7 @@ const BillInfo = ({
     fileInput.value = null
     console.log(blobUrl, `supportedDocuments`)
 
+  };
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
 
@@ -393,75 +394,6 @@ const BillInfo = ({
   const showSlider = (e) => {
     setShow(true);
   };
-  // const deleteDocs = async (uploadedFile: any) => {
-  //   let newBlobUrl = blobUrl?.filter(
-  //     (value: any) => value.url !== uploadedFile.url
-  //   );
-  //   console.log(newBlobUrl, `newBlobUrl`);
-  //   setBlobUrl(blobUrl => newBlobUrl);
-  //   apiData.supportedDocuments = newBlobUrl;
-  // };
-  
-
-  function fileHandler(event, info) {
-    console.log(event, "info data passing blob");
-  
-    const fileInput = event.target; // Reference to the file input element
-    const file = fileInput.files[0];
-    console.log("file", file);
-  
-    setLoading(true);
-  
-    const formData = new FormData();
-    formData.append("file", file);
-  
-    const photoid = nanoid();
-    const data = {
-      photoid: photoid,
-      thumbnailWidth: 65,
-      thumbnailHeight: 65,
-      file: formData,
-    };
-  
-    blobService
-      .uploadBlob(data)
-      .then((uploadResult) => {
-        const result = JSON.parse(JSON.stringify(uploadResult));
-        console.log(result.data.data, "bloburl");
-  
-        const updatedBlobUrl = blobUrl.filter((e) => e.documentFor !== info?.title);
-  
-        updatedBlobUrl.push({
-          url: result?.data?.data?.blobUrl,
-          documentName: result?.data?.data?.extraInfo?.fileOriginalName,
-          documentFor: info?.title,
-        });
-  
-        setBlobUrl(updatedBlobUrl);
-  
-        const updatedApiData = {
-          ...apiData,
-          supportedDocuments: updatedBlobUrl,
-        };
-        console.log(updatedApiData, "apiData.supportedDocuments");
-  
-        setApiSchemaData(updatedApiData);
-        setLoading(false);
-  
-        console.log(updatedBlobUrl, "supportedDocuments");
-  
-        // Clear the file input element after successful upload
-        fileInput.value = null;
-      })
-      .catch((error) => {
-        console.error("Error uploading blob:", error);
-        setLoading(false);
-      });
-  }
-  
-  
-  
-  
   const deleteDocs = async (uploadedFile: any) => {
     let newBlobUrl = blobUrl?.filter(
       (value: any) => value.url !== uploadedFile.url
@@ -475,8 +407,6 @@ const BillInfo = ({
     // console.log(apiData, `newBlobUrl 11`);
 
   };
-  
-  
   console.log(apiData?.employerInfo?.employerName, "Full data set");
 
 
@@ -642,7 +572,7 @@ const BillInfo = ({
                                         className="hidden"
                                         defaultFile={blobUrl}
                                         autoComplete="off"
-                                        onChange={(e:any) =>
+                                        onChange={(e) =>
                                           fileHandler(e, docsInfo)
                                         }
                                       />
@@ -758,3 +688,4 @@ const BillInfo = ({
   );
 };
 export default BillInfo;
+
