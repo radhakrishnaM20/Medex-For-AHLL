@@ -928,7 +928,7 @@ const BillTotal = ({
   }, [refundAfterPostBill, ApiData])
 
   const getRefundedAmountOnOrder = async () => {
-    const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(apiSchemaData.orderId)
+    const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(apiSchemaData?.orderId)
     const creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote
     console.log(creditNoteArray, 'creditNoteArray on cancel')
     let refundedAmountFromCancel = creditNoteArray?.reduce((acc: any, item: any) => acc + item?.creditAmount, 0)
@@ -938,15 +938,15 @@ const BillTotal = ({
     console.log(refundAfterPostBill, 'refundAfterPostBill in condition')
     if (creditNoteArray) {
       refundOnCancel = creditNoteArray.reduce((acc: any, item: any) => {
-        if (item.creditAmount !== Math.round(refundAfterPostBill) && item.creditTo.clientType === CreditedTo.CUSTOMER) {
-          acc += item.creditAmount;
+        if (item?.creditAmount !== Math.round(refundAfterPostBill) && item?.creditTo?.clientType === CreditedTo.CUSTOMER) {
+          acc += parseFloat(item.creditAmount);
         }
         return acc;
       }, 0);
 
       refundOnPostBill = creditNoteArray.reduce((acc: any, item: any) => {
         if (item.creditAmount == Math.round(refundAfterPostBill)) {
-          acc += item.creditAmount;
+          acc += parseFloat(item.creditAmount);
         }
         return acc;
       }, 0);
@@ -1232,20 +1232,20 @@ const BillTotal = ({
 
     if (apiSchemaData?.orderType == OrderType.RETAIL) {
       if (apiSchemaData?.isComingFromValueTransfer && refundOnCancel > 0) {
-        tempDueAmount = Number(apiSchemaData?.totalAfterDiscount - cancelRequestedAmount) - totalPaidAmount
+        tempDueAmount = Math.round(apiSchemaData?.totalAfterDiscount - cancelRequestedAmount) -Math.round(totalPaidAmount)
       }
       else {
-        tempDueAmount = Number(apiSchemaData?.totalAfterDiscount - cancellingItems) - totalPaidAmount
+        tempDueAmount = Math.round(apiSchemaData?.totalAfterDiscount - cancellingItems) - Math.round(totalPaidAmount)
       }
     }
     if (apiSchemaData?.orderType == OrderType.CORPORATE_AGREEMENT) {
-      tempDueAmount = (Number(apiSchemaData?.customerToPay) ? Number(apiSchemaData?.customerToPay) : Number(apiSchemaData?.totalAmount) - Number(apiSchemaData?.employerToPay)) - totalPaidAmount;
+      tempDueAmount = (Number(apiSchemaData?.customerToPay) ? Number(apiSchemaData?.customerToPay) : Number(apiSchemaData?.totalAmount) - Number(apiSchemaData?.employerToPay)) - Math.round(totalPaidAmount);
     }
 
     if (tempDueAmount < 0) {
       tempDueAmount = 0
     }
-
+    
     setTotalDueAmount(tempDueAmount)
     if (apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === MedexOrderStatus.OPEN) {
       apiSchemaData.dueAmount = tempDueAmount
@@ -1476,7 +1476,7 @@ const BillTotal = ({
 
                     {isFloat(refundOnCancel)
                       ? refundOnCancel.toFixed(2)
-                      : refundOnCancel + '.00'}
+                      : refundOnCancel+'.00' }
                   </div>
                 </dd>
               </div>
@@ -1494,7 +1494,7 @@ const BillTotal = ({
                     {console.log(totalRefundableAmount, 'totalRefundableAmount')}
                     {isFloat(totalRefundableAmount)
                       ? Math.round(totalRefundableAmount).toFixed(2)
-                      : totalRefundableAmount + '.00'}
+                      : totalRefundableAmount +'.00' }
                   </div>
                 </dd>
               </div>
@@ -1512,7 +1512,7 @@ const BillTotal = ({
                     {console.log(totalRefundForSponsor, 'totalRefundForSponsor')}
                     {isFloat(totalRefundForSponsor)
                       ? totalRefundForSponsor.toFixed(2)
-                      : totalRefundForSponsor + '.00'}
+                      : totalRefundForSponsor }
                   </div>
                 </dd>
               </div>

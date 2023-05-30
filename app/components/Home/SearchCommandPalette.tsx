@@ -195,7 +195,7 @@ export const SearchCommandPalette = ({
   }, [exchangeToken, getScopes?.length]);
 
   const onKeyDownHandler = (event) => {
-    if (event.key === "Enter" || event.keyCode === 13) {
+    if (['Enter','Tab'].includes(event.key) || [13,9].includes(event.keyCode)) {
      event.preventDefault();
    }
  }
@@ -448,7 +448,7 @@ export const SearchCommandPalette = ({
                                         <Combobox.Option
                                           as="div"
                                           key={person.uhid}
-                                          // onKeyPress={(e) => keyPressHandler(e)}
+                                          onClick={(e) => e.preventDefault()}
                                           value={person}
                                           className={({ active }) =>
                                             classNames(

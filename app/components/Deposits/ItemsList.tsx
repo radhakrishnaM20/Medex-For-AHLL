@@ -218,6 +218,7 @@ const ItemsList = ({
     }
   };
   console.log(ApiData?.convertedInfo, " ApiData?.convertedInfo");
+  
   const AddIndividualItems = async () => {
     let lineItemSchemaFormat = lineItemsSchema;
 
@@ -423,7 +424,7 @@ const ItemsList = ({
               : obj?.cancelledQuantity;
 
             selectedOrderItems.push({ ...schemaObject });
-            console.log(selectedOrderItems, "selectedOrderItems");
+            console.log(selectedOrderItems,tableItemData, "selectedOrderItems");
           }
         }
       }
@@ -831,7 +832,7 @@ const ItemsList = ({
                             <div className=" flex">
                               {
                               contest?.taxAmount? isFloat(contest?.taxAmount)
-                          ? contest?.taxAmount?.tofixed(2)
+                          ? contest?.taxAmount
                           : contest?.taxAmount + '.00':0.00}
                               <div
                                 className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -866,7 +867,7 @@ const ItemsList = ({
                               "deposit net value"
                             )}
                             { isFloat(contest?.netValue)
-                          ? contest?.netValue?.tofixed(2)
+                          ? contest?.netValue
                           : contest?.netValue + '.00'}
                           </td>
                           {ApiData?.paidAmount > 0 ? null : (
