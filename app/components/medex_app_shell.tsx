@@ -218,14 +218,14 @@ const navigation = [
     href: "/sku/skuSubgroup",
     icon: ReceiptRefundIcon,
     current: false,
-    value: "sub_group_config",
+    value: "skuGroupConfig",
   },
   {
     name: "Reports Dashboard" ,
     href: "/dashboard/dashboard",
     icon: ReceiptRefundIcon,
     current: false,
-    value: "registered_users",
+    value: "registeredUsers",
   },
   // {
   //   name: "Reports",
@@ -346,7 +346,7 @@ function MedeXAppShell({
           }
         });
       });
-      console.log("oneHubUserPreferences1112",navPreferences,scopesToDisplay)
+      console.log("oneHubUserPreferences1112",navPreferences)
 
       setSideNavBarFromScopes(scopesToDisplay);
     }

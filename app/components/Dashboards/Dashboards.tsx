@@ -202,6 +202,7 @@ const Dashboards = (tableId: any) => {
         "reportTemplateType": res?.reportTemplateType.replace(/_/g, ' '),
         "reportTemplateId": res?.reportTemplateId,
         "reportTemplateColumns": res?.reportTemplateColumns,
+        "reportTemplateName": res?.reportTemplateName,
         "reportTemplateCategory": res?.reportTemplateCategory.replace(/_/g, ' ')
       }
       testArr.push(schema);
@@ -683,8 +684,8 @@ console.log("1131312331313",selectedReport)
                     options={selectedReportType}
                     
                     onChange={(e: any) => handleSelectReport(e)}
-                    getOptionLabel={(option: any) => option.reportTemplateType}
-                    getOptionValue={(option) => option.reportTemplateType}
+                    getOptionLabel={(option: any) => option.reportTemplateName}
+                    getOptionValue={(option) => option.reportTemplateName}
                     //  value={selectedReportType}
                     // hideSelectedOptions={true}
                     isMulti={false}

@@ -165,7 +165,7 @@ const actions = [
     href: "/sku/skuSubgroup",
     icon: ReceiptRefundIcon,
     current: false,
-    value: "sub_group_config",
+    value: "skuGroupConfig",
   },
   {
     name: "Registered User Dashboard",
