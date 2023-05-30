@@ -23,11 +23,14 @@ RUN echo NEXT_PUBLIC_AUTH0_CLIENT_ID=5wyD5wixfo25evVW5PEpkJGrL3AFlOsI >> .env.lo
 RUN echo NEXT_PUBLIC_AUTH0_DOMAIN=auth.sandbox.medeintegra.dev >> .env.local
 RUN echo NEXT_PUBLIC_AUTH0_CONNECTION=MEDEX-PLAY-DB >> .env.local
 RUN echo NEXT_PUBLIC_MEDEX_AUDIENCE=https://play.medeintegra.dev >> .env.local
+RUN echo NEXT_PUBLIC_IAM_URI=https://medex-play-iam.web.app >> .env.local
+
 
 RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://ahll.play.medeintegra.app >> .env.local
 RUN echo NEXT_PUBLIC_CHECKOUT_APP_URI=https://checkout.play.medeintegra.app >> .env.local
 RUN echo NEXT_PUBLIC_EMR_APP_URI=https://play.emr.studio >> .env.local
-RUN echo NEXT_PUBLIC_SCM_URI=https://rise.hng.co.in/SupplyChainManagement/indentlanding >> .env.local
+RUN echo NEXT_PUBLIC_SCM_URI=https://onehub-scm-play.azurewebsites.net >> .env.local
+
 
 RUN echo NEXT_PUBLIC_MEDEX_IAM=https://iam-ahll-play.azurewebsites.net >> .env.local
 RUN echo NEXT_PUBLIC_MEDEX_IAM_MASTERS=https://masters-ahll-play.azurewebsites.net >> .env.local

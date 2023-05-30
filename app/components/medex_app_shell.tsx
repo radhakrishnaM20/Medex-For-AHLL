@@ -80,6 +80,13 @@ const userNavigation = [
 const navigation = [
   { name: "Home", href: "/home", icon: HomeIcon, current: true, value: "home" },
   {
+    name: "Admin",
+    href: config.getIamUrl(),
+    icon: AcademicCapIcon,
+    current: false,
+    value: "adminDashboard",
+  },
+  {
     name: "Billing",
     href: "/billing/openBill",
     icon: ShoppingCartIcon,
@@ -105,15 +112,9 @@ const navigation = [
     href: config.getScmUrl(),
     icon: ReceiptRefundIcon,
     current: false,
-    value: "scm",
+    value: "scmDashBoard",
   },
-  {
-    name: "Masters",
-    href: "https://medex-play-iam.web.app",
-    icon: AcademicCapIcon,
-    current: false,
-    value: "masters",
-  },
+  
   {
     name: "Approval Desk",
     href: "/cancellation/cancellationDashboard",
@@ -271,6 +272,14 @@ const navigation = [
     iconBackground: "bg-purple-50",
     value: "invoiceDashboard",
   },
+  {
+    icon: ReceiptRefundIcon,
+    name: "Credit Note DashBoard",
+    href: "/creditNoteDashBoard/creditNoteDashBoard",
+    iconForeground: "text-purple-700",
+    iconBackground: "bg-purple-50",
+    value: "creditNoteDashBoard",
+  }
 ];
 
 
@@ -346,7 +355,7 @@ function MedeXAppShell({
           }
         });
       });
-      console.log("oneHubUserPreferences1112",navPreferences,scopesToDisplay)
+      console.log("oneHubUserPreferences1112",navPreferences)
 
       setSideNavBarFromScopes(scopesToDisplay);
     }
@@ -711,34 +720,28 @@ function MedeXAppShell({
                 {sideNavBarFromScopes?.map((item: any, idx: any) => (
                   // console.log(item.current)
                   <Link key={idx} href={item.href}>
-                    <a
-                      key={item.name}
-                      className={classNames(
-                        //item.current
-                        item.current && router.asPath == "/"
+                  <a
+                    key={item.name}
+                    target={item.name === "Admin" || item.name === "Scm" ? "_blank" : "_self"} 
+                    className={classNames(
+                      item.current && router.asPath == "/" 
+                        ? "bg-primary-800 text-onPrimary shadow"
+                        : router.asPath === item.href
                           ? "bg-primary-800 text-onPrimary shadow"
-                          : router.asPath === item.href
-                            ? "bg-primary-800 text-onPrimary shadow"
-                            : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
-                        "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
-                      )}
-                      // aria-current={item.current ? "page" : undefined}
-                      aria-current={
-                        router.asPath === item.href ? "page" : undefined
-                      }
-                    >
-                      <item.icon
-                        className="mr-4 flex-shrink-0 h-6 w-6"
-                        aria-hidden="true"
-                      />
-                      {item.name}{" "}
-                      {item.name === "Leads"
-                        ? leads > 0
-                          ? leads
-                          : null
-                        : null}
-                    </a>
-                  </Link>
+                          : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
+                      "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
+                    )}
+                    aria-current={router.asPath === item.href ? "page" : undefined}
+                  >
+                    <item.icon
+                      className="mr-4 flex-shrink-0 h-6 w-6"
+                      aria-hidden="true"
+                    />
+                    {item.name}{" "}
+                    {item.name === "Leads" ? (leads > 0 ? leads : null) : null}
+                  </a>
+                </Link>
+                
                 ))}
               </div>
               <div className="mt-6 pt-6">
@@ -746,7 +749,7 @@ function MedeXAppShell({
                   {oneHubUserPreferences?.preferenceInfo.home.config.isSettingEnable ? 
                   secondaryNavigation?.map((item) => (
                     <Link href={item.href} key={item.name}>
-                      <a className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800">
+                      <a  className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800">
                         <item.icon
                           className="mr-4 h-6 w-6"
                           aria-hidden="true"
