@@ -3,6 +3,7 @@ import { PREFERENCE_TYPES } from '../../constants'
 import { useAppSelector } from '../../redux/hooks'
 import AlertMesseages from './AlertMesseages'
 import SpecialDiscountModel from './SpecialDiscountModel'
+
 function SpecialDiscount({apiSchemaData, setApiSchemaData,updateHandler,getApprovalAuthorityForDiscount,tableItemData,setHideCancel}:any) {
     const [open,setOpen]=useState(false)
     const [alertMessage,setAlertMessage]=useState('')

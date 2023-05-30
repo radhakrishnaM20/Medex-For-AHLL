@@ -218,6 +218,7 @@ const ItemsList = ({
     }
   };
   console.log(ApiData?.convertedInfo, " ApiData?.convertedInfo");
+  
   const AddIndividualItems = async () => {
     let lineItemSchemaFormat = lineItemsSchema;
 
@@ -423,7 +424,7 @@ const ItemsList = ({
               : obj?.cancelledQuantity;
 
             selectedOrderItems.push({ ...schemaObject });
-            console.log(selectedOrderItems, "selectedOrderItems");
+            console.log(selectedOrderItems,tableItemData, "selectedOrderItems");
           }
         }
       }
@@ -780,7 +781,9 @@ const ItemsList = ({
                           </td>
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {contest?.unitPrice}
+                            { isFloat(contest?.unitPrice)
+                          ? contest?.unitPrice?.tofixed(2)
+                          : contest?.unitPrice + '.00'}
                           </td>
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
@@ -820,16 +823,17 @@ const ItemsList = ({
                           </td>
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {Number(contest?.unitPrice) *
-                              Number(tableItemData[idx]?.quantity)}
+                            {(isFloat(contest?.unitPrice)
+                          ? (contest?.unitPrice * (tableItemData[idx]?.quantity))?.toFixed(2)
+                          : (contest?.unitPrice * (tableItemData[idx]?.quantity)) + '.00')
+                              }
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             <div className=" flex">
-                              {Math.round(
-                                Number(
-                                  contest?.taxAmount ? contest.taxAmount : 0
-                                )
-                              )}
+                              {
+                              contest?.taxAmount? isFloat(contest?.taxAmount)
+                          ? contest?.taxAmount
+                          : contest?.taxAmount + '.00':0.00}
                               <div
                                 className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                                 data-tip="Open Tax"
@@ -862,7 +866,9 @@ const ItemsList = ({
                               tableItemData[idx].quantity,
                               "deposit net value"
                             )}
-                            {contest?.netValue}
+                            { isFloat(contest?.netValue)
+                          ? contest?.netValue
+                          : contest?.netValue + '.00'}
                           </td>
                           {ApiData?.paidAmount > 0 ? null : (
                             <>
@@ -1104,3 +1110,6 @@ const ItemsList = ({
   );
 };
 export default ItemsList;
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}

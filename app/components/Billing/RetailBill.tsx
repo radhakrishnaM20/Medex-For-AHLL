@@ -213,6 +213,8 @@ const RetailBill = () => {
           medexOrder?.referralInfo?.contactInfo?.email;
         apiSchemaFormat.referralInfo.contactInfo.address =
           medexOrder?.referralInfo?.contactInfo?.address;
+          apiSchemaFormat.refundableAmount=medexOrder?.refundableAmount
+          apiSchemaData.refundAmount=medexOrder?.refundAmount ? medexOrder?.refundAmount:0;
         // apiSchemaFormat.employerInfo =
         //   medexOrder?.data?.ahllVisit?.employerInfo;
 
@@ -291,7 +293,7 @@ const RetailBill = () => {
                apiSchemaData.valueTransferInfo={}
           }
 
-
+          apiSchemaFormat.totalAfterDiscount= Math.round(medexOrder?.visitDisplayId);
         apiSchemaData.visitDisplayId = medexOrder?.visitDisplayId;
         apiSchemaData.invoiceInfo = medexOrder?.invoiceInfo;
         setTableItemData(() => medexOrder?.lineItems);
@@ -2245,6 +2247,7 @@ const RetailBill = () => {
         discountInfo: discountApplicableInfo,
         targetFacilityInfo: targetFacilityInfo,
         remarks: "",
+        isCancelledAfterPostBill:false
       };
       if (lineItemsSchema.isIncrementAllowed === true) {
         lineItemsSchema.minimumUnitPrice = lineItemsSchema?.unitPrice
