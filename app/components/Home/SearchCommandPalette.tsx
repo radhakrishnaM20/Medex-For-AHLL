@@ -448,7 +448,7 @@ export const SearchCommandPalette = ({
                                         <Combobox.Option
                                           as="div"
                                           key={person.uhid}
-                                          // onKeyPress={(e) => keyPressHandler(e)}
+                                          onClick={(e) => e.preventDefault()}
                                           value={person}
                                           className={({ active }) =>
                                             classNames(

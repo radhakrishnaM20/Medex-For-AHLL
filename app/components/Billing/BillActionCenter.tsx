@@ -3697,8 +3697,8 @@ const BillActionCenter = ({
                   </dt>
                   <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
                     <a>
-                      {ApiData?.invoiceInfo?.invoiceDisplayId
-                        ? ApiData?.invoiceInfo?.invoiceDisplayId
+                      {ApiData?.orderDisplayId
+                        ? ApiData?.orderDisplayId
                         : "--"}
                     </a>
                   </dd>

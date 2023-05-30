@@ -33,7 +33,7 @@ export default function CreateDeposit() {
   const [depositId1, setDepositId1] = useState();
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [open, setOpen] = useState(false);
-  const [selectedOrderItems, setSelectedOrderItems] = useState(() => []);
+  const [selectedOrderItems, setSelectedOrderItems] = useState([]);
   const [emailConfiguration, setEmailConfiguration] = useState({});
   const [convertToOrder, setConvertToOrder] = useState([]);
   const orderSchemaFormat = ordersSchema;
@@ -283,12 +283,13 @@ export default function CreateDeposit() {
 
   const createPaymentOrder = async () => {
     if (partialAmount > 0) {
-      let totalAmount = apiSchemaData?.totalAmount ? Number(apiSchemaData?.totalAmount) : 0;
+      let totalAmount = apiSchemaData?.totalAmount ? Math.round(apiSchemaData?.totalAmount) : 0;
       let paidAmount = apiSchemaData?.paidAmount ? Number(apiSchemaData?.paidAmount) : 0;
       if (partialAmount > 0 && partialAmount <= (Number(totalAmount) - Number(paidAmount))) {
+        console.log(partialAmount, totalAmount, (Number(tableItemData?.[0]?.netValue) * Number(tableItemData?.[0]?.quantity)), "payyyyyyyyyyyy");
         if ((tableItemData?.[0]?.itemType === "package" &&
           tableItemData?.[0]?.isFullAmountApplicable === true &&
-          (Number(tableItemData?.[0]?.netValue) * Number(tableItemData?.[0]?.quantity)) ===
+          (Math.round(tableItemData?.[0]?.netValue) * Number(tableItemData?.[0]?.quantity)) ===
           Number(partialAmount)) || tableItemData?.[0]?.itemType === "item" ||
           tableItemData?.[0]?.itemType === "sku" || tableItemData?.[0]?.itemType === "service" ||
           tableItemData?.[0]?.itemType === "custom" || tableItemData?.[0]?.itemType === "consultation" ||
@@ -361,7 +362,8 @@ export default function CreateDeposit() {
           }
         }
         else {
-          setAlertMessage(`You cannot deposit less than   ${Number(totalAmount) - Number(paidAmount)}`);
+          console.log(totalAmount, paidAmount, "totalAmounttotalAmounttotalAmount");
+          setAlertMessage(`You cannot deposit less than  ${Number(totalAmount) - Number(paidAmount)} `);
           setOpen(true);
         }
       }
@@ -509,6 +511,7 @@ export default function CreateDeposit() {
           }
           convertToOrder.push({ ...ConvertToOrderFormat });
         }
+      
         tableItemData?.[0]?.inclusions.splice(0, convertToOrder.length, ...convertToOrder);
         orderSchemaFormat.lineItems = tableItemData;
         convertDepositToOrder = {
@@ -541,7 +544,7 @@ export default function CreateDeposit() {
           createOrder: orderSchemaFormat,
         };
       }
-      console.log(orderSchemaFormat, "orderSchemaFormat123");
+      console.log(tableItemData, convertToOrder, "orderSchemaFormat123");
 
 
       depositservice.depositToOrder(convertDepositToOrder).then((res) => {

@@ -293,7 +293,7 @@ const RetailBill = () => {
                apiSchemaData.valueTransferInfo={}
           }
 
-
+          apiSchemaFormat.totalAfterDiscount= Math.round(medexOrder?.visitDisplayId);
         apiSchemaData.visitDisplayId = medexOrder?.visitDisplayId;
         apiSchemaData.invoiceInfo = medexOrder?.invoiceInfo;
         setTableItemData(() => medexOrder?.lineItems);
