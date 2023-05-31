@@ -69,8 +69,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           const paymentlist = response?.data?.order?.payments?.filter(
             (paymentlist: any) => {
               return (
-                paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
-                paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
+                paymentlist?.paymentDisplayId === compareWithPaymentId ||
+                paymentlist?.paymentDisplayId === Number(compareWithPaymentId)
               );
             }
           );
@@ -112,8 +112,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           const paymentlist = response?.data?.order?.payments?.filter(
             (paymentlist: any) => {
               return (
-                paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
-                paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
+                paymentlist?.paymentDisplayId === compareWithPaymentId ||
+                paymentlist?.paymentDisplayId === Number(compareWithPaymentId)
               );
             }
           );
@@ -560,6 +560,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   <div className="lg:text-xs  print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
                     Received Amount :
                   </div>
+                  {console.log(payment, "nuamuapayment")}
                   <div className="lg:text-xs  print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                     Rs.{" "}
                     {isFloat(payment?.[0]?.paymentAmount / 100)
