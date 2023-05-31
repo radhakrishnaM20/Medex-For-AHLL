@@ -118,7 +118,7 @@ function TransactionHistory({ apiSchemaData }: any) {
                           <button
                             className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             onClick={() => {
-                              setPaymentId(contest?.gatewayReferenceNo);
+                              setPaymentId(contest?.paymentDisplayId);
                               transactionPopup();
                             }}
                           >
@@ -126,9 +126,9 @@ function TransactionHistory({ apiSchemaData }: any) {
                           </button>
                            <a
                             onClick={() => {
-                              setPaymentId(contest?.gatewayReferenceNo);
+                              setPaymentId(contest?.paymentDisplayId);
                             }}
-                            href={`/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${contest?.gatewayReferenceNo}`}
+                            href={`/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${contest?.paymentDisplayId}`}
                             target="_blank"
                             className="ml-4 inline-flex items-center px-6 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             rel="noreferrer"
