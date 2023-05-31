@@ -26,6 +26,7 @@ import DailogBox from "./DailogBox";
 import Loader from "./Loader";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
+import OrderStatus from "./OrdersStatus";
 
 const BillTotal = ({
   tableItemData,
@@ -841,7 +842,7 @@ const BillTotal = ({
     // setTotalDueAmount((val:any)=>(Number(val)+Number(localTotalDueAmount)));
     setTotalRefundableAmount(() => localTotalRefundableAmount);
     setTotalRefundForSponsor(localRefundToSponsor)
-    setTotalRefundedAmount(() => localTotalRefundedAmount);
+    // setTotalRefundedAmount(() => localTotalRefundedAmount);
     setTotalAfterDiscount(() => localTotalAfterDiscount);
 
     let localTotalAfterDiscretionary = 0
@@ -950,14 +951,14 @@ const BillTotal = ({
         }
         return acc;
       }, 0);
-
+     
       setRefundOnCancel(refundOnCancel)
       if (setRefundAfterValueTransfer) {
         setRefundAfterValueTransfer(refundOnCancel)
       }
       setRefundOnPostBill(refundOnPostBill)
     }
-
+    setTotalRefundedAmount(()=>refundOnCancel);
     console.log(refundOnCancel, 'refundOnCancel on cancel in')
 
   }
@@ -1232,7 +1233,7 @@ const BillTotal = ({
 
     if (apiSchemaData?.orderType == OrderType.RETAIL) {
       if (apiSchemaData?.isComingFromValueTransfer && refundOnCancel > 0) {
-        tempDueAmount = Math.round(apiSchemaData?.totalAfterDiscount - cancelRequestedAmount) -Math.round(totalPaidAmount)
+        tempDueAmount = Math.round(apiSchemaData?.totalAfterDiscount - cancelRequestedAmount) - Math.round(totalPaidAmount)
       }
       else {
         tempDueAmount = Math.round(apiSchemaData?.totalAfterDiscount - cancellingItems) - Math.round(totalPaidAmount)
@@ -1245,7 +1246,7 @@ const BillTotal = ({
     if (tempDueAmount < 0) {
       tempDueAmount = 0
     }
-    
+
     setTotalDueAmount(tempDueAmount)
     if (apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === MedexOrderStatus.OPEN) {
       apiSchemaData.dueAmount = tempDueAmount
@@ -1476,12 +1477,12 @@ const BillTotal = ({
 
                     {isFloat(refundOnCancel)
                       ? refundOnCancel.toFixed(2)
-                      : refundOnCancel+'.00' }
+                      : refundOnCancel + '.00'}
                   </div>
                 </dd>
               </div>
             ) : null}
-            {Math.round(totalRefundableAmount) > 0 ? (
+            {Math.round(totalRefundableAmount) > 0 && apiSchemaData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
               <div className="ml-4 px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
                   Refundable Amount To Patient
@@ -1494,12 +1495,12 @@ const BillTotal = ({
                     {console.log(totalRefundableAmount, 'totalRefundableAmount')}
                     {isFloat(totalRefundableAmount)
                       ? Math.round(totalRefundableAmount).toFixed(2)
-                      : totalRefundableAmount +'.00' }
+                      : totalRefundableAmount + '.00'}
                   </div>
                 </dd>
               </div>
             ) : null}
-            {totalRefundForSponsor > 0 ? (
+            {totalRefundForSponsor > 0 && apiSchemaData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
               <div className="ml-4 px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
                   Refundable Amount To Sponsor
@@ -1512,7 +1513,7 @@ const BillTotal = ({
                     {console.log(totalRefundForSponsor, 'totalRefundForSponsor')}
                     {isFloat(totalRefundForSponsor)
                       ? totalRefundForSponsor.toFixed(2)
-                      : totalRefundForSponsor }
+                      : totalRefundForSponsor+ '.00'}
                   </div>
                 </dd>
               </div>

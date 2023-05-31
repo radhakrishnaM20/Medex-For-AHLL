@@ -949,7 +949,7 @@ const RetailItemsList = ({
                               />
                             </td>
                           ) : contest?.inclusions?.length ? (
-                            <td>
+                            
                               <td className="pl-4 text-left">
                                 <a
                                   onClick={(e) =>
@@ -960,7 +960,7 @@ const RetailItemsList = ({
                                   --
                                 </a>
                               </td>
-                            </td>
+                            
                           ) : (
                             <td className="pl-4 text-left">--</td>
                           )}
@@ -1109,7 +1109,7 @@ const RetailItemsList = ({
                                 </button>
                               ) : contest?.itemType === Sku_Type.REGISTRATION &&
                                 isWaiveOffEnabled ? (
-                                <td>
+                                <div>
                                   <input
                                     className="form-check-input appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
                                     type="checkbox"
@@ -1122,7 +1122,7 @@ const RetailItemsList = ({
                                     }
                                     defaultChecked={contest.isWaivedOff}
                                   ></input>
-                                </td>
+                                </div>
                               ) : null}
                             </td>
                           ) : null}
