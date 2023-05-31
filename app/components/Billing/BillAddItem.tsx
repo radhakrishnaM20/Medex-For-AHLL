@@ -88,22 +88,18 @@ const BillAddItem = ({
     const listItems = listRef?.current?.querySelectorAll(`tr`);
     const list= [...listItems || []];
     const currentItem = list?.find((row:any) => {
-      // console.log('hereee row',row,row.id)
       return row.id == cursor
     });
     const previousItem = list?.find((row:any) => {
-      // console.log('hereee row',row,row.id)
       return row.id == cursor - 1;
     });
     if(!currentItem || !divRef.current) {
       return;
     }
     if (event.keyCode === 38 && cursor > 0) {
-      // console.log('scroll reduce',cursor+1,currentItem?.offsetHeight,currentItem.offsetTop)
       divRef.current.scrollTop = currentItem.offsetTop - previousItem?.offsetHeight;
       setCursor(cursor - 1)
     } else if (event.keyCode === 40 && cursor < subFilterData.length - 1) {
-      // console.log('scroll increment',cursor + 1,currentItem?.offsetHeight,currentItem.offsetTop)
       divRef.current.scrollTop = currentItem.offsetTop + currentItem?.offsetHeight;;
       setCursor(cursor + 1)
     }
