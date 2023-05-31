@@ -661,6 +661,194 @@ const BillActionCenter = ({
         approvalHierarchyId = approvalInfo?.data?.approvalHierarchyLog;
       });
 
+  
+    const objOrderPackages = ApiData?.lineItems?.filter((objItem) => objItem?.itemType === Sku_Type?.PACKAGE);
+
+    objOrderPackages?.map((packages: any) => {
+      packages?.inclusions?.map((ins, idx) => {
+        const objitemStatus = fulfillmentData?.filter((objfull) => objfull?.itemInfo?.itemId === ins?.itemId)
+        packages?.inclusions?.splice(idx, objitemStatus?.length, ...objitemStatus);
+      })
+    })
+    console.log("fulfillmentdatawhilecancelling", fulfillmentData)
+
+    objOrderPackages?.map((packages: any) => {
+      let createdCount = 0;
+      let inProgressCount = 0;
+      let cancelledCount = 0;
+      let fulfilledCount = 0;
+      packages?.inclusions?.map((inc: any) => {
+        if (inc?.status === Status?.CREATED) {
+          createdCount++;
+        }
+        else if (inc?.status === Status?.IN_PROGRESS) {
+          inProgressCount++;
+        }
+        else if (inc?.status === Status?.FULFILLED) {
+          fulfilledCount++;
+        }
+        else if (inc?.status === Status?.CANCELLED) {
+          cancelledCount++;
+        }
+      })
+      packages.createdCount = createdCount;
+      packages.inProgressCount = inProgressCount;
+      packages.fulfilledCount = fulfilledCount;
+      packages.cancelledCount = cancelledCount;
+    })
+
+  
+
+
+    var data: any = {
+      customerName: ApiData?.customerInfo?.fullName,
+      // customerAge: ApiData?.customerInfo?.age,
+      customerGender: ApiData?.customerInfo?.gender,
+      customerUhid: ApiData?.customerInfo?.appUserDisplayId,
+      customerMobile: ApiData?.customerInfo?.phone,
+      customerEmail: ApiData?.customerInfo?.email,
+      customerAdress: ApiData?.customerInfo?.address,
+      email: currentApprover?.email,
+      approvalHierarchyId: approvalHierarchyId,
+      approvalLog: [],
+      baseUrlRoute: "",
+      objOrderPackages: objOrderPackages,
+
+      orderInfo: {
+        // discountInfo: ApiData?.discountInfo,
+        orderID: ApiData?.orderId,
+        orderDisplayID: ApiData?.orderDisplayId,
+        orderType: ApiData?.orderType,
+        orderStatus: ApiData?.status,
+        billNo: ApiData?.invoiceInfo?.invoiceDisplayId ? ApiData?.invoiceInfo?.invoiceDisplayId : invoiceApiData?.invoiceDisplayId,
+
+        cancellationReason: ApiData?.cancelInfo?.cancelReason,
+        cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
+
+        cancelledLineItems: [],
+
+        lineItems: [],
+
+        totalAmount:
+          ApiData?.totalAmount > 0 ? ApiData?.totalAmount : totalAmountForEmail,
+        afterDiscountAmount:
+          ApiData?.totalAfterDiscount > 0
+            ? ApiData?.totalAfterDiscount
+            : totalAfterDiscountForEmail,
+        amountSponsored: ApiData?.employerToPay,
+        amountPaid:
+          ApiData?.totalPaidAmount > 0
+            ? ApiData?.totalPaidAmount
+            : amountPaidForEmail,
+        amountDue:
+          ApiData?.customerToPay > 0
+            ? ApiData?.customerToPay
+            : dueAmountForEmail,
+        refundableAmount:
+          ApiData?.refundableAmount > 0
+            ? ApiData?.refundableAmount
+            : refundableAmountForEmail,
+      },
+      fulfillmentInfo: fulfillmentData,
+    };
+    
+    data.baseUrlRoute = "approvalEmail.html";
+
+    let phlebodata: any[]; 
+    let filter: any = {};
+    filter["orderDisplayId"] = ApiData?.orderDisplayId;
+
+    await phleboservice.labSampleCollection(filter).then((res) => 
+    {
+    phlebodata = res?.data?.sampleCollectionItems
+    })
+    console.log(phlebodata, data?.fulfillmentInfo, "phleboservicewhilecancelling")
+
+    data?.fulfillmentInfo?.map((fulfillment: any) => {
+      phlebodata?.map((item: any) => {
+        if (fulfillment?.fulfillmentId === item?.fulfillmentId ){
+          fulfillment.subStatus = item?.status
+        }
+      })
+    })
+
+    console.log(data?.fulfillmentInfo, "fulfillmentInfo while cancelling")
+
+
+    let objCancelledIndex = 0;
+    if (tableItemData?.length > 0) {
+      tableItemData?.map((lineItemsData: any, idx: any) => {
+        if (
+          lineItemsData?.discountInfo?.discountType ===
+          DiscountType.PERCENTAGE &&
+          Number(lineItemsData?.discountInfo?.discount) > 0
+        ) {
+          let tempDiscountInRupees = ((lineItemsData?.price * lineItemsData?.quantity) *
+            Number(lineItemsData?.discountInfo?.discount)) /
+            100;
+          lineItemsData.discountInRupees = returnNumberInDecimal(Number(tempDiscountInRupees))
+        } else if (
+          lineItemsData?.discountInfo?.discountType === DiscountType?.RUPEE &&
+          Number(lineItemsData?.discountInfo?.discount) > 0
+        ) {
+          lineItemsData.discountInRupees = Number(
+            lineItemsData?.discountInfo?.discount
+          );
+        } else {
+          lineItemsData.discountInRupees = 0;
+        }
+        lineItemsData.index = idx + 1;
+        data?.orderInfo?.lineItems.push(lineItemsData);
+        if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
+          objCancelledIndex = objCancelledIndex + 1;
+          lineItemsData.cancelledIndex = objCancelledIndex;
+          data?.orderInfo?.cancelledLineItems?.push(lineItemsData);
+          console.log(
+            data?.orderInfo?.cancelledLineItems,
+            ApiData,
+            "CANCEL_REQUESTED"
+          );
+        }
+      });
+    }
+
+    data?.fulfillmentInfo?.map((fulfillment: any, index: any) =>
+      fulfillment.index = Number(index) + 1
+    )
+
+    console.log(ApiData, data, fulfillmentData, "data?.orderInfo?.cancelledLineItems");
+
+    if (approvalLogList?.length > 0) {
+      approvalLogList?.map((item: any) => {
+        data?.approvalLog.push(item);
+      });
+    }
+
+    ApiData.lineItems = tableItemData
+    // ApiData.customerToPay=ApiData?.customerToPay;
+    ApiData.totalAmount = ApiData?.totalAmount;
+
+      console.log("objOrderPackages555", data?.objOrderPackages, data?.objOrderPackages?.length,  data?.objOrderPackages?.length<= 0)
+
+
+    ordersService.createOrdersData(ApiData).then((res) => {
+      if (res?.data?.status === "Success") {
+        console.log(
+          cancelledItems?.filter(
+            (itemstatus: any) =>
+              itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
+          ),
+          "cancelleditemsstatus"
+        );
+
+        setTitleDatavalue("Updated Successfully");
+        setOpen(true);
+        setOpenCancelRemarks(false);
+      }
+    });
+
+    console.log(data, ApiData, "data for order cancellation1111");
+
     var retailSource = ` <!DOCTYPE html>
     <html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -812,8 +1000,7 @@ const BillActionCenter = ({
         </tbody>
       </table>
       <h5 style="font-size:16px">Fulfillment Details: </h5>
-      ${data?.objOrderPackages?.length <= 0 ? `
-      ` : `<table style="width: 100%;">
+      ${data?.objOrderPackages?.length <= 0 ? "" : `<table style="width: 100%;">
       <thead>
           <tr>
               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
@@ -903,11 +1090,7 @@ const BillActionCenter = ({
   </body>
   
     </html>`;
-    // var retailSource = "";
-    // var corporateSource = ""; 
-
-
-
+  
     var corporateSource = ` <!DOCTYPE html>
         <html>
           <script>
@@ -1350,196 +1533,6 @@ const BillActionCenter = ({
 
       </html>`;
 
-    console.log(
-      "before data in retail",
-      ApiData,
-      invoiceApiData,
-    );
-
-
-    const objOrderPackages = ApiData?.lineItems?.filter((objItem) => objItem?.itemType === Sku_Type?.PACKAGE);
-
-    objOrderPackages?.map((packages: any) => {
-      packages?.inclusions?.map((ins, idx) => {
-        const objitemStatus = fulfillmentData?.filter((objfull) => objfull?.itemInfo?.itemId === ins?.itemId)
-        packages?.inclusions?.splice(idx, objitemStatus?.length, ...objitemStatus);
-      })
-    })
-    console.log("fulfillmentdatawhilecancelling", fulfillmentData)
-
-    objOrderPackages?.map((packages: any) => {
-      let createdCount = 0;
-      let inProgressCount = 0;
-      let cancelledCount = 0;
-      let fulfilledCount = 0;
-      packages?.inclusions?.map((inc: any) => {
-        if (inc?.status === Status?.CREATED) {
-          createdCount++;
-        }
-        else if (inc?.status === Status?.IN_PROGRESS) {
-          inProgressCount++;
-        }
-        else if (inc?.status === Status?.FULFILLED) {
-          fulfilledCount++;
-        }
-        else if (inc?.status === Status?.CANCELLED) {
-          cancelledCount++;
-        }
-      })
-      packages.createdCount = createdCount;
-      packages.inProgressCount = inProgressCount;
-      packages.fulfilledCount = fulfilledCount;
-      packages.cancelledCount = cancelledCount;
-    })
-
-
-
-    var data: any = {
-      customerName: ApiData?.customerInfo?.fullName,
-      // customerAge: ApiData?.customerInfo?.age,
-      customerGender: ApiData?.customerInfo?.gender,
-      customerUhid: ApiData?.customerInfo?.appUserDisplayId,
-      customerMobile: ApiData?.customerInfo?.phone,
-      customerEmail: ApiData?.customerInfo?.email,
-      customerAdress: ApiData?.customerInfo?.address,
-      email: currentApprover?.email,
-      approvalHierarchyId: approvalHierarchyId,
-      approvalLog: [],
-      baseUrlRoute: "",
-      objOrderPackages: objOrderPackages,
-
-      orderInfo: {
-        // discountInfo: ApiData?.discountInfo,
-        orderID: ApiData?.orderId,
-        orderDisplayID: ApiData?.orderDisplayId,
-        orderType: ApiData?.orderType,
-        orderStatus: ApiData?.status,
-        billNo: ApiData?.invoiceInfo?.invoiceDisplayId ? ApiData?.invoiceInfo?.invoiceDisplayId : invoiceApiData?.invoiceDisplayId,
-
-        cancellationReason: ApiData?.cancelInfo?.cancelReason,
-        cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
-
-        cancelledLineItems: [],
-
-        lineItems: [],
-
-        totalAmount:
-          ApiData?.totalAmount > 0 ? ApiData?.totalAmount : totalAmountForEmail,
-        afterDiscountAmount:
-          ApiData?.totalAfterDiscount > 0
-            ? ApiData?.totalAfterDiscount
-            : totalAfterDiscountForEmail,
-        amountSponsored: ApiData?.employerToPay,
-        amountPaid:
-          ApiData?.totalPaidAmount > 0
-            ? ApiData?.totalPaidAmount
-            : amountPaidForEmail,
-        amountDue:
-          ApiData?.customerToPay > 0
-            ? ApiData?.customerToPay
-            : dueAmountForEmail,
-        refundableAmount:
-          ApiData?.refundableAmount > 0
-            ? ApiData?.refundableAmount
-            : refundableAmountForEmail,
-      },
-      fulfillmentInfo: fulfillmentData,
-    };
-    
-    data.baseUrlRoute = "approvalEmail.html";
-
-    let phlebodata: any[]; 
-    let filter: any = {};
-    filter["orderDisplayId"] = ApiData?.orderDisplayId;
-
-    await phleboservice.labSampleCollection(filter).then((res) => 
-    {
-    phlebodata = res?.data?.sampleCollectionItems
-    })
-    console.log(phlebodata, data?.fulfillmentInfo, "phleboservicewhilecancelling")
-
-    data?.fulfillmentInfo?.map((fulfillment: any) => {
-      phlebodata?.map((item: any) => {
-        if (fulfillment?.fulfillmentId === item?.fulfillmentId ){
-          fulfillment.subStatus = item?.status
-        }
-      })
-    })
-
-    console.log(data?.fulfillmentInfo, "fulfillmentInfo while cancelling")
-
-
-    let objCancelledIndex = 0;
-    if (tableItemData?.length > 0) {
-      tableItemData?.map((lineItemsData: any, idx: any) => {
-        if (
-          lineItemsData?.discountInfo?.discountType ===
-          DiscountType.PERCENTAGE &&
-          Number(lineItemsData?.discountInfo?.discount) > 0
-        ) {
-          let tempDiscountInRupees = ((lineItemsData?.price * lineItemsData?.quantity) *
-            Number(lineItemsData?.discountInfo?.discount)) /
-            100;
-          lineItemsData.discountInRupees = returnNumberInDecimal(Number(tempDiscountInRupees))
-        } else if (
-          lineItemsData?.discountInfo?.discountType === DiscountType?.RUPEE &&
-          Number(lineItemsData?.discountInfo?.discount) > 0
-        ) {
-          lineItemsData.discountInRupees = Number(
-            lineItemsData?.discountInfo?.discount
-          );
-        } else {
-          lineItemsData.discountInRupees = 0;
-        }
-        lineItemsData.index = idx + 1;
-        data?.orderInfo?.lineItems.push(lineItemsData);
-        if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
-          objCancelledIndex = objCancelledIndex + 1;
-          lineItemsData.cancelledIndex = objCancelledIndex;
-          data?.orderInfo?.cancelledLineItems?.push(lineItemsData);
-          console.log(
-            data?.orderInfo?.cancelledLineItems,
-            ApiData,
-            "CANCEL_REQUESTED"
-          );
-        }
-      });
-    }
-
-    data?.fulfillmentInfo?.map((fulfillment: any, index: any) =>
-      fulfillment.index = Number(index) + 1
-    )
-
-    console.log(ApiData, data, fulfillmentData, "data?.orderInfo?.cancelledLineItems");
-
-    if (approvalLogList?.length > 0) {
-      approvalLogList?.map((item: any) => {
-        data?.approvalLog.push(item);
-      });
-    }
-
-    ApiData.lineItems = tableItemData
-    // ApiData.customerToPay=ApiData?.customerToPay;
-    ApiData.totalAmount = ApiData?.totalAmount;
-
-
-    ordersService.createOrdersData(ApiData).then((res) => {
-      if (res?.data?.status === "Success") {
-        console.log(
-          cancelledItems?.filter(
-            (itemstatus: any) =>
-              itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
-          ),
-          "cancelleditemsstatus"
-        );
-
-        setTitleDatavalue("Updated Successfully");
-        setOpen(true);
-        setOpenCancelRemarks(false);
-      }
-    });
-
-    console.log(data, ApiData, "data for order cancellation1111");
 
     var template: any;
     if (ApiData.orderType === MedexOrderType?.RETAIL) {
