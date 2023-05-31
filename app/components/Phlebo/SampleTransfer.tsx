@@ -160,7 +160,8 @@ export const SampleTransfer = () => {
    setSingleSample(labSampleCollectionDate?.data?.sampleCollectionItems);
   };
 
-  const clearFilter = () => {
+
+  const clear = () => {
 
     setSingleSample([]);
     setCurrentPage(1);
@@ -173,6 +174,23 @@ export const SampleTransfer = () => {
     setSelectedDateRanges(
       DEFAULT_DATE_RANGE
     );
+  };
+
+  const clearFilter = () => {
+
+    // setSingleSample([]);
+
+    setCurrentPage(1);
+    setDateFilters(
+      {
+        from: DEFAULT_DATE_RANGE[0].unix(),
+        to: DEFAULT_DATE_RANGE[1].unix(),
+      }
+    )
+    setSelectedDateRanges(
+      DEFAULT_DATE_RANGE
+    );
+    location.reload();
   };
 
   const deleteItems = (e: any) => {
@@ -303,15 +321,15 @@ export const SampleTransfer = () => {
               {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
               <div className="px-2">
               <button
-                onClick={clearFilter}
+                onClick={clear}
                 className="px-4 bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2  border border-primary-500 hover:border-transparent rounded mt-3"
               >
-                Clear
+                Clear table data
               </button>
               </div>
               <div className="px-2">
               <button
-                // onClick={clearFilter}
+                onClick={clearFilter}
                 className=" px-4 bg-transparent pl-2 hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2  border border-primary-500 hover:border-transparent rounded mt-3"
               >
                 Reset Filters
