@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import {
   DepositStatus,
+  LineItemStatus,
   MedexOrderStatus,
   MedexOrderType,
 } from "../../models/MedexOrder";
@@ -301,6 +302,7 @@ const BillAddItem = ({
           attachments: attachmentInfo,
           careProviderInfo: careProviderInfo,
           packageCategory: items?.sku?.packageCategory,
+          status:LineItemStatus?.CREATED
         };
 
         setApiSchemaData(apiData);

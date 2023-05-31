@@ -92,15 +92,17 @@ function Pagination({
         <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
           <div>
             <p className="text-sm text-gray-700">
-              Showing {"  "}
-              <span className="font-bold text-primary-800">{((currentPage - 1) * postPerPage) + 1}</span>
-              {"  "} to {"  "}
-              {/* <span className="font-bold text-primary-800">{currentPage * postPerPage}</span> */}
-              <span className="font-bold text-primary-800">{currentPostInPage?.length < postPerPage ? totalPosts : currentPostInPage?.length}</span>
-              {"  "} of {"  "}
+              Showing{" "}
+              <span className="font-bold text-primary-800">{(currentPage - 1) * postPerPage + 1}</span>
+              {" "}to{" "}
+              <span className="font-bold text-primary-800">
+                {Math.min(currentPage * postPerPage, totalPosts)}
+              </span>
+              {" "}of{" "}
               <span className="font-bold text-primary-800">{totalPosts}</span>
-              {"  "} results{"  "}
+              {" "}results
             </p>
+
           </div>
           <div>
             <nav

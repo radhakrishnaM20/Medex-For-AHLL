@@ -211,6 +211,13 @@ const RetailItemsList = ({
   const checkBoxHandler = (e: any, context: any, idx: any) => {
     console.log("calling cancellatoni");
     if (e.target.checked) {
+
+      context.isCancelledAfterPostBill =false
+     
+      if (Number(ApiData?.postBillDiscount?.refundOnPostBill) && ApiData?.postBillDiscount?.discountStatus === DiscountStatus.approved) {
+        context.isCancelledAfterPostBill=true
+      }
+
       if (
         cancelledItems?.some(
           (value: any) =>
@@ -942,7 +949,7 @@ const RetailItemsList = ({
                               />
                             </td>
                           ) : contest?.inclusions?.length ? (
-                            <td>
+                            
                               <td className="pl-4 text-left">
                                 <a
                                   onClick={(e) =>
@@ -953,7 +960,7 @@ const RetailItemsList = ({
                                   --
                                 </a>
                               </td>
-                            </td>
+                            
                           ) : (
                             <td className="pl-4 text-left">--</td>
                           )}
@@ -979,8 +986,12 @@ const RetailItemsList = ({
                           ) : null}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {Number(contest?.unitPrice) *
-                              Number(tableItemData?.[idx]?.quantity)}
+                            { isFloat((contest?.unitPrice) *
+                              (tableItemData?.[idx]?.quantity))
+                          ? (Number(contest?.unitPrice) *
+                          Number(tableItemData?.[idx]?.quantity))?.toFixed(2)
+                          : Number(contest?.unitPrice) *
+                          Number(tableItemData?.[idx]?.quantity)+ '.00'}
                           </td>
                           {!isDiscountEnabled ? null : ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? null : (
@@ -1098,7 +1109,7 @@ const RetailItemsList = ({
                                 </button>
                               ) : contest?.itemType === Sku_Type.REGISTRATION &&
                                 isWaiveOffEnabled ? (
-                                <td>
+                                <div>
                                   <input
                                     className="form-check-input appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
                                     type="checkbox"
@@ -1111,7 +1122,7 @@ const RetailItemsList = ({
                                     }
                                     defaultChecked={contest.isWaivedOff}
                                   ></input>
-                                </td>
+                                </div>
                               ) : null}
                             </td>
                           ) : null}
@@ -1326,3 +1337,6 @@ const RetailItemsList = ({
   );
 };
 export default RetailItemsList;
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}
