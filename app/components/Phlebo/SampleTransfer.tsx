@@ -212,7 +212,7 @@ export const SampleTransfer = () => {
         <div className="flex  justify-between p-2 m-2">
           <div className="flex justify-start">
             {oneHubUserPreferences?.preferenceInfo.phlebo.sampleTransfer.config.isSampleTransferAddEnable ?
-            <div>
+            <div className="flex">
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 font-bold">
               Search By
               <input
