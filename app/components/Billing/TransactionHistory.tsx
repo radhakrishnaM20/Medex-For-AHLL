@@ -104,7 +104,9 @@ function TransactionHistory({ apiSchemaData }: any) {
                           {idx + 1}
                         </td>
                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                          {contest?.paymentAmount / 100}
+                           {isFloat(contest?.paymentAmount / 100)
+                            ? (contest?.paymentAmount / 100).toFixed(2)
+                            : contest?.paymentAmount / 100 + '.00'}
                         </td>
                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                           {contest?.paymentGateway} / {contest?.paymentMethod}
@@ -178,3 +180,6 @@ function TransactionHistory({ apiSchemaData }: any) {
 }
 
 export default TransactionHistory;
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
+}
