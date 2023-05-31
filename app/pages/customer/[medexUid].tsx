@@ -118,7 +118,7 @@ export default function MedexUid() {
     // { name: TabNames.Wallet, href: '#', current: false },
     // { name: TabNames.Appointments, href: "#", current: false, isActive: false },
     { name: TabNames.Reports, href: "#", current: false, isActive: false, value: "isCustomerReportsEnable" },
-    { name: TabNames.GenericDocuments, href: "#", current: false, isActive: false, value: "isCustomerGenericDocumentsEnable" },
+    { name: TabNames.GenericDocuments, href: "#", current: false, isActive: true, value: "isCustomerGenericDocumentsEnable" },
   ]);
   const [loyaltyPoints, setLoyaltyPoints] = useState({ loyaltyPoints: 0, tier: "", businessUnit: "", storeCode: "", isActive: false });
   const [medexUser, setMedexUser] = useState<any>();
@@ -180,7 +180,7 @@ export default function MedexUid() {
 
   const displayuserDetails = async () => {
     const medexUID = router?.query?.medexUid;
-    console.log('router?.query?.medexUid;',router?.query)
+    console.log('router?.query?.medexUid;', router?.query)
     // alert(medexUID);
     const medexUserData = await usersService.getMedexUser(medexUID);
     setMedexUser(() => ({ ...medexUserData }));
@@ -248,7 +248,7 @@ export default function MedexUid() {
     setPrimaryUser(primaryFamily);
     familyRelationData(primaryFamily);
   };
-  
+
   function SearchModalViewHandler() {
     setShow(true);
     setFamilyTag(true);
@@ -286,16 +286,16 @@ export default function MedexUid() {
     if (router?.query?.print === 'yes' && medexUID) {
       window.open(`/print/depositPrintPdf?patientDepsoitHistoryId=${patientDepsoitHistoryId}`);
       localStorage.setItem("patientDepsoitHistoryId", `${patientDepsoitHistoryId}`)
-      const id = medexUID ? medexUID :medexUser?.medexUID;
-      console.log("checking.....",id)
-      localStorage.setItem("MedexUId" , medexUID ? medexUID :medexUser?.medexUID)
+      const id = medexUID ? medexUID : medexUser?.medexUID;
+      console.log("checking.....", id)
+      localStorage.setItem("MedexUId", medexUID ? medexUID : medexUser?.medexUID)
       router.push({
-         pathname: `/customer/${medexUID ? medexUID :medexUser?.medexUID}`,
+        pathname: `/customer/${medexUID ? medexUID : medexUser?.medexUID}`,
       });
     }
-  },[medexUID])
+  }, [medexUID])
 
-// const MedexUId = localStorage.getItem("MedexUId");
+  // const MedexUId = localStorage.getItem("MedexUId");
 
   console.log(medexUser?.medexUID, "router?.query");
 
@@ -442,8 +442,8 @@ export default function MedexUid() {
         })) :
         [];
       let objTabs = actionButtons?.filter((defaultTabs: any) => navPreferences?.some((scopes: any) => scopes?.key === defaultTabs?.value && scopes?.value === true))
-     let scopesFromPreference:any =[]
-      objTabs.map((tabPreference)=>{
+      let scopesFromPreference: any = []
+      objTabs.map((tabPreference) => {
         scopesFromPreference.push(tabPreference?.name)
 
       })
@@ -573,14 +573,14 @@ export default function MedexUid() {
                       Full name
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
-                    {utilService.getDisplayName(
-                      medexUser?.appUserInfo.title || '',
-                      medexUser?.appUserInfo.fullName,
-                      medexUser?.appUserInfo.firstName,
-                      medexUser?.appUserInfo.middleName,
-                      medexUser?.appUserInfo.lastName,
-                      medexUser?.appUserInfo.babyOf
-                    )}
+                      {utilService.getDisplayName(
+                        medexUser?.appUserInfo.title || '',
+                        medexUser?.appUserInfo.fullName,
+                        medexUser?.appUserInfo.firstName,
+                        medexUser?.appUserInfo.middleName,
+                        medexUser?.appUserInfo.lastName,
+                        medexUser?.appUserInfo.babyOf
+                      )}
                     </dd>
                   </div>
                   <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
@@ -1118,10 +1118,10 @@ export default function MedexUid() {
                       </button> : ""
                     : "")
               } */}
-              
+
                 </div>
               </div>
-              
+
             </div>
           </div>
 
