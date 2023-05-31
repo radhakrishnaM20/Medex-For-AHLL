@@ -31,8 +31,8 @@ class CONFIG {
 
   iamMaster() {
     return {
-      url: process.env.NEXT_PUBLIC_MEDEX_IAM_MASTERS,
-      // url: "http://localhost:3006",
+      // url: process.env.NEXT_PUBLIC_MEDEX_IAM_MASTERS,
+      url: "http://localhost:3006",
       path: {
         employers: {
           getEmployers: "employers",
@@ -91,6 +91,11 @@ class CONFIG {
         },
         departmentsList: {
           list: "departments"
+        },
+        reportTemplates:{
+          getAllReportCategory : "admin/reports/templates/list",
+          getReportByTemplateId:"reports/templates/getReport",
+          getReportByTypeOfReports:"reports/templates/reportTemplatesIds"
         }
       },
     };
@@ -98,13 +103,17 @@ class CONFIG {
 
   iam() {
     return {
-      url: process.env.NEXT_PUBLIC_MEDEX_IAM,
+      // url: process.env.NEXT_PUBLIC_MEDEX_IAM,
+      url: "http://localhost:3005",
       path: {
         exchangeToken: "ahll/token/exchange",
         preferences: {
           getPreferences: "preferences",
           getPreferenceByPreferenceType: "preferences/preferenceType",
-          addPreferences:'preferences/add'
+          addPreferences:'preferences/add',
+          
+          // getReportTypeList:'reports/templates/reportTemplatesIds'
+
         },
         facilities: {
           getFacilities: "facilities"
@@ -112,6 +121,7 @@ class CONFIG {
         users: {
           addUser: "users/add",
           getUsers : "users/getUsers",
+          getUsersForReport : "users/getUsers",
           getUserByMedexUID: "users/get",
           getUserByAppUserId: "users/get/appuser",
           searchUserByPhoneNumber: "prism/users/search",
@@ -188,8 +198,8 @@ class CONFIG {
 
   orders() {
     return {
-      url: process.env.NEXT_PUBLIC_ORDERS_URI,
-     //url: "http://localhost:3002",
+      // url: process.env.NEXT_PUBLIC_ORDERS_URI,
+      url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -226,6 +236,7 @@ class CONFIG {
           // deleteLineItem: "LineItems-Cancellation/deleteLineItem",
           updateConsultion: "orders/updateOrderConsultation",
           getOrdersByDateAndFacility: "orders/todayList",
+          getOrdersForBillReport: "orders/billReport",
           getVisitType: "doctorTariffPlan/visitType",
           updateInvoice: "invoices/updateInvoice/order",
           getordersbypatient: "orders/getOrdersByPatientId",
@@ -233,7 +244,9 @@ class CONFIG {
           createOrderForValueTransfer: "orders/createOrderForValueTransfer",
           cashRestrictByPatientId: 'orders/cashRestrictByPatientId',
           updateOrderForPostBillReject: 'orders/updateOrderForPostBillReject',
-
+          getReportFields:'reportsDayBook/reportsDayBookCollection',
+          getReportFieldsForServiceBook:'reportsDayBook/serviceDayBookCollection',
+          
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
