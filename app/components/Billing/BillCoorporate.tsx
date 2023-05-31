@@ -106,21 +106,21 @@ const BillInfo = ({
       ? agreement?.billingInstructions
       : agreement?.instructionsForBilling));
 
-    setBillInstructions(
-      agreement?.billingInstructions
-        ? agreement?.billingInstructions
-        : agreement?.instructionsForBilling
-    );
+    // setBillInstructions(
+    //   agreement?.billingInstructions
+    //     ? agreement?.billingInstructions
+    //     : agreement?.instructionsForBilling
+    // );
 
     const getPackages = await sponsorsService.getPackagesByAgreementId(
       agreement?.agreementId
     );
     console.log(getPackages?.data?.agreement, `filterPackages`);
-    apiData.agreementInfo = {
-      agreementId: agreement?.agreementId,
-      agreementName: agreement?.agreementName,
-    };
-
+    // apiData.agreementInfo = {
+    //   agreementId: agreement?.agreementId,
+    //   agreementName: agreement?.agreementName,
+    // };
+    setApiSchemaData((apiSchema) => ({ ...apiSchema, 'agreementInfo.agreementId': agreement?.agreementId, 'agreementInfo.agreementName': agreement?.agreementName }))
     setAgreementPackages(() => getPackages?.data?.agreement);
     setLoader(false)
   };
@@ -412,7 +412,7 @@ const BillInfo = ({
 
   useEffect(() => {
     getAgreementName()
-  }, [apiData?.agreementInfo?.agreementName, fileHandler])
+  }, [apiData?.agreementInfo?.agreementName])
 
   const getAgreementName = () => {
     if (apiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT && apiData?.status == MedexOrderStatus.OPEN) {
