@@ -1482,7 +1482,7 @@ const BillTotal = ({
                 </dd>
               </div>
             ) : null}
-            {Math.round(totalRefundableAmount) > 0 && apiSchemaData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
+            {Math.round(totalRefundableAmount) > 0 && (apiSchemaData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||tableItemData?.some((items:any)=>items?.status===LineItemStatus?.CANCEL_REQUESTED)) ? (
               <div className="ml-4 px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
                   Refundable Amount To Patient
@@ -1500,7 +1500,7 @@ const BillTotal = ({
                 </dd>
               </div>
             ) : null}
-            {totalRefundForSponsor > 0 && apiSchemaData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
+            {totalRefundForSponsor > 0 && apiSchemaData?.orderType===MedexOrderType?.CORPORATE_AGREEMENT && (apiSchemaData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||tableItemData?.some((items:any)=>items?.status===LineItemStatus?.CANCEL_REQUESTED)) ? (
               <div className="ml-4 px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
                   Refundable Amount To Sponsor
