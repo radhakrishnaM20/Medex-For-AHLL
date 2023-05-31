@@ -123,7 +123,7 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences111111`)
       .then((response: any) => {
         console.log("next response", response);
         toast.success(response?.data?.message);
-        // location.reload();
+        location.reload();
       })
       .catch((err) => {
         const message = `Error Updating`;
