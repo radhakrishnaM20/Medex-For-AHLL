@@ -24,6 +24,9 @@ class CONFIG {
   getScmUrl() {
     return process.env.NEXT_PUBLIC_SCM_URI;
   }
+  getIamUrl() {
+    return process.env.NEXT_PUBLIC_IAM_URI;
+  }
 
 
   iamMaster() {
