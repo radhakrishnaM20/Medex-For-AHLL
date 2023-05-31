@@ -445,7 +445,7 @@ const RetailBill = () => {
         apiSchemaFormat.referralInfo.contactInfo.email = "";
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber = "";
         apiSchemaFormat.referralInfo.referralTypeId = "";
-        apiSchemaFormat.orderBillId = medexOrder?.orderBillId,
+       
           apiSchemaFormat.employerInfo = medexOrder?.data?.employerInfo;
         let refundInfoSchema = {
           refundMode: "",
@@ -483,6 +483,7 @@ const RetailBill = () => {
         apiSchemaFormat.status = MedexOrderStatus.NEW; //MedexOrderStatus.OPEN;
         apiSchemaFormat.visitDisplayId = "";
         apiSchemaFormat.invoiceInfo = "";
+        apiSchemaFormat.orderBillId="";
         setApiSchemaData(() => apiSchemaFormat);
 
         // console.log(getScopes, "app scopes from preference123");
@@ -693,8 +694,6 @@ const RetailBill = () => {
           medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
         apiSchemaFormat.employerInfo.employeeId =
           medexOrder?.data?.ahllVisit?.employerInfo?.employeeId;
-
-        apiSchemaFormat.orderBillId = medexOrder?.orderBillId,
           apiSchemaFormat.agreementInfo.agreementId = "";
         apiSchemaFormat.agreementInfo.agreementName = "";
         apiSchemaFormat.agreementInfo.sponsorshipPercent = "";
@@ -727,6 +726,7 @@ const RetailBill = () => {
         apiSchemaFormat.checkoutId = null;
         apiSchemaFormat.payments = [];
         apiSchemaFormat.supportedDocuments = [];
+        apiSchemaData.orderBillId = "";
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status = MedexOrderStatus?.NEW //"New Visit"; //MedexOrderStatus.OPEN;
         apiSchemaFormat.valueTransferInfo = {
