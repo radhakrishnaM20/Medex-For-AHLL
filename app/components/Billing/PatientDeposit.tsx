@@ -12,12 +12,12 @@ import PatientDepositHistory from "./PatientDepositHistory";
 import { PREFERENCE_TYPES } from "../../constants";
 import { TransactionSource } from "../../models/MedexOrder";
 import PatientDepositDialog from "./PatientDepositDialog";
-import { v4 as uuidv4 } from 'uuid';
+import { v4 as uuidv4 } from "uuid";
 import moment from "moment";
 
 const PatientDeposit = ({ medexUser }: any) => {
-  const [patientDepositTransferAmount, setPatientDepositTransferAmount] = useState<any>();
-  const [flagForAmount, setFalgForAmount] = useState(false);
+  const [patientDepositTransferAmount, setPatientDepositTransferAmount] =
+    useState<any>();
   const [patientDepositData, setPatientDepositData] = useState<any>();
   const [open, setOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
@@ -28,14 +28,14 @@ const PatientDeposit = ({ medexUser }: any) => {
   const [depositLimit, setDepositLimit] = useState(0);
   const [openDialogBox, setOpenDialogBox] = useState(false);
   const [reason, setReason] = useState("");
-  const [refundAmount, setRefundAmount] = useState(0)
+  const [refundAmount, setRefundAmount] = useState(0);
 
   const router = useRouter();
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -46,12 +46,13 @@ const PatientDeposit = ({ medexUser }: any) => {
     }
   }, [userPreferences]);
   const getAhllAppScopes = async () => {
-
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
+      let preferneces = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      setOneHubUserPreferences(preferneces);
     }
-
   };
 
   let getScopes: any = [];
@@ -84,21 +85,25 @@ const PatientDeposit = ({ medexUser }: any) => {
     let isValid = regex.test(e.target.value);
     if (isValid) {
       if (e.target.value != "") {
-        if (Number(e.target.value) <= Number(patientDepositData?.data?.singlePatientDepositData?.totalBalance) / 100) {
-          setRefundAmount(e.target.value)
-          console.log("e.target.value22", e.target.value, Number(patientDepositData?.data?.singlePatientDepositData?.totalBalance))
+        if (
+          Number(e.target.value) <=
+          Number(
+            patientDepositData?.data?.singlePatientDepositData?.totalBalance
+          ) /
+          100
+        ) {
+          setRefundAmount(e.target.value);
+        } else {
+          setShowAlert(true);
+          setAlertMessage(
+            "Refund Amount should not be greater than Total Balance"
+          );
         }
-        else {
-          console.log("e.target.value", e.target.value)
-          setShowAlert(true)
-          setAlertMessage("Refund Amount should not be greater than Total Balance")
-        }
-      }
-      else {
-        setRefundAmount(e.target.value)
+      } else {
+        setRefundAmount(e.target.value);
       }
     }
-  }
+  };
   const patientDepositHandler = async () => {
     if (medexUser?.appUserId) {
       const patientDeposit: any =
@@ -151,11 +156,6 @@ const PatientDeposit = ({ medexUser }: any) => {
           transactionType: "credit",
           transactionAmount: 0,
         };
-        console.log(
-          "PatientDepositObj data",
-          createPatientDepositObj,
-          medexUser
-        );
         await patientDepositService.createPatientDeposit(
           createPatientDepositObj
         );
@@ -250,44 +250,53 @@ const PatientDeposit = ({ medexUser }: any) => {
     "patientDepsoitHistoryId"
   );
 
-
-
   useEffect(() => {
     patientDepositHandler();
   }, [medexUser, open]);
 
   const refundHandler = async () => {
+    if (refundAmount === 0) {
+      setShowAlert(true);
+      setAlertMessage("Refund Amount should be greater than zero");
+    } else if (
+      reason != "" &&
+      Number(refundAmount) * 100 <=
+      Number(patientDepositData?.data?.singlePatientDepositData?.totalBalance) &&
+      Number(refundAmount) > 0
+    ) {
+      const Payments: any = [
+        {
+          gatewayReferenceNo: uuidv4(), //queryParams.checkoutId,
+          paymentMethod: "medex_patientDeposit",
+          paymentAmount: Math.round(Number(refundAmount) * 100),
+          paymentStatus: "captured",
+          paymentDate: moment().unix(),
+          paymentDisplayId: "",
+          paymentGateway: "medex_patientDeposit",
+          paymentReceivedBy: loggedInUser?.sub,
+        },
+      ];
 
-    if (reason != "" && refundAmount <= patientDepositData?.data?.singlePatientDepositData?.totalBalance) {
-
-      const Payments: any = [{
-        gatewayReferenceNo: uuidv4(),//queryParams.checkoutId,
-        paymentMethod: "medex_patientDeposit",
-        paymentAmount: Math.round((Number(refundAmount) * 100)),
-        paymentStatus: 'captured',
-        paymentDate: moment().unix(),
-        paymentDisplayId: "",
-        paymentGateway: "medex_patientDeposit",
-        paymentReceivedBy: loggedInUser?.sub,
-      }];
-
-      patientDepositData.data.singlePatientDepositData.transactionAmount = (Number(refundAmount) * 100);
-      patientDepositData.data.singlePatientDepositData.transactionType = "debit";
+      patientDepositData.data.singlePatientDepositData.transactionAmount =
+        Number(refundAmount) * 100;
+      patientDepositData.data.singlePatientDepositData.transactionType =
+        "debit";
       patientDepositData.data.singlePatientDepositData.refundReason = reason;
       patientDepositData.data.singlePatientDepositData.paymentInfo = Payments;
-      patientDepositData.data.singlePatientDepositData.facilityInfo = loggedInUser?.facilityInfo;
-      setPatientDepositData(() => patientDepositData)
-      await patientDepositService?.createPatientDeposit(patientDepositData?.data?.singlePatientDepositData)
-      setOpenDialogBox(false)
-      patientDepositHandler()
-      setReason("")
-      setRefundAmount(0)
+      patientDepositData.data.singlePatientDepositData.facilityInfo =
+        loggedInUser?.facilityInfo;
+      setPatientDepositData(() => patientDepositData);
+      await patientDepositService?.createPatientDeposit(
+        patientDepositData?.data?.singlePatientDepositData
+      );
+      setOpenDialogBox(false);
+      patientDepositHandler();
+      setReason("");
+      setRefundAmount(0);
+    } else {
+      setShowAlert(true);
+      setAlertMessage("Please enter all details accordingly");
     }
-    else {
-      setShowAlert(true)
-      setAlertMessage("Please enter all details accordignly")
-    }
-
   };
 
   return (
@@ -302,9 +311,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                     <div className="grid grid-cols-1 my-2">
                       <div className="flex  ">
                         <div className="flex mx-1">
-                          <p className="mr-2 self-center">
-                            Deposit Balance :
-                          </p>
+                          <p className="mr-2 self-center">Deposit Balance :</p>
                           <p className="self-center font-bold">
                             {patientDepositData?.data?.singlePatientDepositData
                               ?.totalBalance / 100}
@@ -315,7 +322,9 @@ const PatientDeposit = ({ medexUser }: any) => {
                   </section>
 
                   <div className="flex">
-                    {oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsCheckoutEnable ?
+                    {oneHubUserPreferences?.preferenceInfo.deposits
+                      .isDepositsActionsEnable.config
+                      .isDepositsCheckoutEnable ? (
                       <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-[25rem] flex">
                         <div className="grid grid-cols-1 ">
                           <div className="flex ">
@@ -334,7 +343,6 @@ const PatientDeposit = ({ medexUser }: any) => {
                           </div>
                         </div>
                         <div className="flex items-center">
-
                           <button
                             onClick={patientDepositRechargehandler}
                             type="button"
@@ -344,8 +352,9 @@ const PatientDeposit = ({ medexUser }: any) => {
                           </button>
                         </div>
                       </section>
-                      : null}
-                    {patientDepositData?.data?.singlePatientDepositData?.totalBalance > 0 ?
+                    ) : null}
+                    {patientDepositData?.data?.singlePatientDepositData
+                      ?.totalBalance > 0 ? (
                       <div className="pt-2 mt-6">
                         <button
                           type="button"
@@ -354,9 +363,8 @@ const PatientDeposit = ({ medexUser }: any) => {
                         >
                           Refund
                         </button>
-                      </div> : null
-                    }
-
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               </div>
@@ -446,7 +454,6 @@ const PatientDeposit = ({ medexUser }: any) => {
         <PatientDepositHistory
           appUserId={medexUser?.appUserId}
           patientDepositData={patientDepositData}
-
         />
 
         <AlertMesseages

@@ -5,6 +5,7 @@ import TransactionHistory from "./TransactionHistory";
 import {
   ApprovalType,
   CreditedTo,
+  CreditFor,
   DiscountApplyingAs,
   DiscountStatus,
   DiscountType,
@@ -794,10 +795,9 @@ const BillTotal = ({
         setRefundAfterPostBill(tempRefundAfterPostBill)
       }
 
-      if (apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.approved) {
-        const refundedAmount = Number(apiSchemaData?.postBillDiscount?.refundOnPostBill)
-        setRefundAfterPostBill(refundedAmount)
-      }
+      // if (apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.approved) {
+      //   getRefundedAmountOnOrder()
+      // }
     }
 
     if (
@@ -939,14 +939,14 @@ const BillTotal = ({
     console.log(refundAfterPostBill, 'refundAfterPostBill in condition')
     if (creditNoteArray) {
       refundOnCancel = creditNoteArray.reduce((acc: any, item: any) => {
-        if (item?.creditAmount !== Math.round(refundAfterPostBill) && item?.creditTo?.clientType === CreditedTo.CUSTOMER) {
+        if ( item?.creditFor===CreditFor.CANCEL  && item?.creditTo?.clientType === CreditedTo.CUSTOMER) {
           acc += parseFloat(item.creditAmount);
         }
         return acc;
       }, 0);
 
       refundOnPostBill = creditNoteArray.reduce((acc: any, item: any) => {
-        if (item.creditAmount == Math.round(refundAfterPostBill)) {
+        if (item?.creditFor===CreditFor.POSTBILL) {
           acc += parseFloat(item.creditAmount);
         }
         return acc;
@@ -957,6 +957,10 @@ const BillTotal = ({
         setRefundAfterValueTransfer(refundOnCancel)
       }
       setRefundOnPostBill(refundOnPostBill)
+
+      if(apiSchemaData?.postBillDiscount?.discountStatus===DiscountStatus.approved){
+        setRefundAfterPostBill(refundOnPostBill)
+      }
     }
     setTotalRefundedAmount(()=>refundOnCancel);
     console.log(refundOnCancel, 'refundOnCancel on cancel in')
@@ -1439,7 +1443,7 @@ const BillTotal = ({
           apiSchemaData?.status ===
             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? ( */}
           <div className="flex justify-between">
-            {console.log(refundAfterPostBill, 'refundAfterPostBill, refundAfterPostBill')}
+            {console.log(refundAfterPostBill, (apiSchemaData?.postBillDiscount?.discountInfo && refundAfterPostBill > 0 && apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.rejected),oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isPostBillDiscountEnable,'refundAfterPostBill, refundAfterPostBill')}
             {apiSchemaData?.postBillDiscount?.discountInfo && refundAfterPostBill > 0 && apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.rejected ?
               oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isPostBillDiscountEnable ?
                 <div className="px-4 py-5 sm:p-6">
@@ -1452,7 +1456,7 @@ const BillTotal = ({
                       <span className="mr-2 text-sm font-medium text-gray-500">
                         INR
                       </span>
-                      {console.log(locatTotalPaidAfterPostBillDiscount, refundAfterPostBill, 'locatTotalPaidAfterPostBillDiscount')}
+                      {console.log( refundAfterPostBill, 'locatTotalPaidAfterPostBillDiscount')}
                       {apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.rejected ? 0 : isFloat(refundAfterPostBill)
                         ? refundAfterPostBill.toFixed(2)
                         : refundAfterPostBill + '.00'}
