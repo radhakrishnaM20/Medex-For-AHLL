@@ -344,6 +344,19 @@ class OrdersService {
     });
   }
 
+  async getUHIDfromSequenceNumber(facilityId: any, sequenceNumberType: any, authToken: String){
+    let headers: any = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
+    return await axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getUHIDfromSequenceNumber}?facilityId=${facilityId}&sequenceNumberType=${sequenceNumberType}`
+    })
+  }
+
 }
   const ordersService = new OrdersService();
 export default ordersService;
