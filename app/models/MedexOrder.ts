@@ -292,6 +292,13 @@ export class CreditedTo {
   static CUSTOMER = 'customer';
   static EMPLOYER = 'employer'
 }
+
+export class CreditFor {
+ static POSTBILL='post_bill';
+ static CANCEL='cancel'
+}
+
+
 export function patientActionButtonTitles(type: patientActionButtonTypes) {
   switch (type) {
     case "isEditPatientEnable":

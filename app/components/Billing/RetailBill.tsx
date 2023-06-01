@@ -275,7 +275,7 @@ const RetailBill = () => {
 
         apiSchemaData.sourceOfAwareness = medexOrder?.sourceOfAwareness;
 
-        apiSchemaFormat.refundPatientDepositInfo = medexOrder?.refunrefundPatientDepositInfo
+        apiSchemaFormat.refundPatientDepositInfo = medexOrder?.refundPatientDepositInfo
 
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;

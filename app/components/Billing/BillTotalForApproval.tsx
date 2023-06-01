@@ -1,5 +1,6 @@
+import { it } from 'date-fns/locale'
 import React, { useEffect, useState } from 'react'
-import { CreditedTo, DiscountApplyingAs, DiscountStatus, DiscountType, MedexOrderStatus, MedexOrderType } from '../../models/MedexOrder'
+import { CreditedTo, CreditFor, DiscountApplyingAs, DiscountStatus, DiscountType, MedexOrderStatus, MedexOrderType } from '../../models/MedexOrder'
 import creditNoteService from '../../services/creditNote.service'
 
 function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
@@ -14,26 +15,30 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
 
     const getRefunds = async () => {
 
-        let postBillDiscount = 0
 
-        if (Number(apiData?.postBillDiscount?.refundOnPostBill) && apiData?.postBillDiscount?.discountStatus === DiscountStatus.approved) {
-            postBillDiscount = Number(apiData?.postBillDiscount?.refundOnPostBill)
-        }
-
-        setRefundOnPostBill(postBillDiscount)
 
         const getRefund = await creditNoteService.creditnoteByOrderId(apiData?.orderId)
         const creditNoteArray = getRefund?.data?.CreditNote
 
         if (creditNoteArray) {
+            
 
             let tempRefundOnCancel = creditNoteArray.reduce((acc: any, item: any) => {
-                if (item.creditAmount !== Math.round(postBillDiscount) && item.creditTo.clientType === CreditedTo.CUSTOMER) {
+                if (item?.creditFor===CreditFor.CANCEL && item.creditTo.clientType === CreditedTo.CUSTOMER) {
                     acc += item.creditAmount;
                 }
                 return acc;
             }, 0);
+
+            let tempRefundOnPostBill = creditNoteArray?.reduce((acc:any,item:any)=>{
+                if(item?.creditFor===CreditFor.POSTBILL){
+                    acc += item.creditAmount
+                }
+                return acc
+            },0)
+
             setRefundOnCancel(tempRefundOnCancel)
+            setRefundOnPostBill(tempRefundOnPostBill)
 
         }
     }

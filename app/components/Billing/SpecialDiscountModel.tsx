@@ -90,8 +90,12 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
     const creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote
 
-    let refundedAmountFromCancel = creditNoteArray?.reduce((acc: any, item: any) => acc + item?.creditAmount, 0)
+    const refundedAmountFromCancel = creditNoteArray?.reduce((acc: any, item: any) => acc + item?.creditAmount, 0)
+    let refundedToDeposit=0
 
+    if(ApischemaData?.refundPatientDepositInfo?.length){
+      refundedToDeposit=ApischemaData?.refundPatientDepositInfo?.reduce((acc, item) => acc + (item?.refundPatientDepositAmount || 0), 0)
+    }
     if (discountValue <= 0) {
       setAlertMessage('Discount cannot be zero')
       setAlertMessageStatus(true)
@@ -137,7 +141,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
       console.log(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue, tempPassLocalPaidAmount - refundedAmountFromCancel, 'tempPassLocalPaidAmount-refundedAmountFromCancel')
 
-      if (tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - refundedAmountFromCancel)) {
+      if (tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - refundedAmountFromCancel -refundedToDeposit)) {
         setAlertMessage(`Maximum refund can be ${Math.round(tempPassLocalPaidAmount - refundedAmountFromCancel)}`)
         setAlertMessageStatus(true)
         return
