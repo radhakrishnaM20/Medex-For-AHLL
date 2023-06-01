@@ -21,7 +21,6 @@ const PatientDepositDialog = ({
   };
 
   const reasonHandler = (e: any) => {
-    console.log("check refund reason1111", e.target.value);
     setReason(e.target.value)
   };
 
@@ -66,7 +65,7 @@ const PatientDepositDialog = ({
                             name="amount"
                             value={refundAmount}
                             id="amount"
-                            min="0"
+                            min="1"
                             max={patientDepositData?.data?.singlePatientDepositData?.totalBalance}
                             maxLength={8}
                             onChange={(e) => refundAmountHandler(e)}
