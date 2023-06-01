@@ -275,7 +275,7 @@ const RetailBill = () => {
 
         apiSchemaData.sourceOfAwareness = medexOrder?.sourceOfAwareness;
 
-        apiSchemaFormat.refundPatientDepositInfo = medexOrder?.refunrefundPatientDepositInfo
+        apiSchemaFormat.refundPatientDepositInfo = medexOrder?.refundPatientDepositInfo
 
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
@@ -433,7 +433,6 @@ const RetailBill = () => {
           medexOrder?.data?.employerInfo?.employeeId;
         apiSchemaFormat.customerInfo.address =
           getLead?.data?.lead?.customerInfo?.address;
-        apiSchemaFormat.discountInfo = {};
         apiSchemaFormat.rateCardInfo.rateCardId = "";
         apiSchemaFormat.rateCardInfo.rateCardName = "";
         apiSchemaFormat.referralInfo.referralId = "";
@@ -485,7 +484,7 @@ const RetailBill = () => {
         apiSchemaFormat.invoiceInfo = "";
         apiSchemaFormat.orderBillId = "";
         setApiSchemaData(() => apiSchemaFormat);
-
+        setDiscountInfo(()=>[]);
         // console.log(getScopes, "app scopes from preference123");
         const collectRateCardId = [];
         if (getScopes?.length > 0) {
