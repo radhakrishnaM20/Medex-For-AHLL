@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   DepositStatus,
   LineItemStatus,
@@ -51,7 +51,9 @@ const BillAddItem = ({
     parameterValue: ""
   }
   const [addParameters, setAddParameters] = useState(objparamsSchema);
-
+  const [cursor, setCursor] = useState<number>(0);
+  let divRef: any = useRef(null);
+  let listRef: any = useRef(null);
 
 
   let isEditable = apiData?.status
@@ -88,6 +90,31 @@ const BillAddItem = ({
       });
     }
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, getScopes?.length]);
+
+  const onSearchItemKeyDownFunction = (event: any) => {
+    const listItems = listRef?.current?.querySelectorAll(`tr`);
+    const list= [...listItems || []];
+    const currentItem = list?.find((row:any) => {
+      return row.id == cursor
+    });
+    const previousItem = list?.find((row:any) => {
+      return row.id == cursor - 1;
+    });
+    if(!currentItem || !divRef.current) {
+      return;
+    }
+    if (event.keyCode === 38 && cursor > 0) {
+      divRef.current.scrollTop = currentItem.offsetTop - previousItem?.offsetHeight;
+      setCursor(cursor - 1)
+    } else if (event.keyCode === 40 && cursor < subFilterData.length - 1) {
+      divRef.current.scrollTop = currentItem.offsetTop + currentItem?.offsetHeight;;
+      setCursor(cursor + 1)
+    }
+
+    if(event.keyCode === 13){
+      addFilteredItems(subFilterData[cursor])
+    }
+  }
   
   const preferenceList = async (e: any) => {
     // e.preventDefault();
@@ -95,18 +122,21 @@ const BillAddItem = ({
     setSkuFilterList([]);
     setSubFilterData([])
     setLoading(true)
+    setCursor(0);
     if (e.length > 0) {
       const rateCardListDataHandler: any =
         await ratecardService.rateCardSkuByText(rateCardIdList, "", "", e);
 
       console.log(rateCardListDataHandler, `rateCardListDataHandler`)
-     
+
+      //Filtering
+      rateCardListDataHandler.data.skus = rateCardListDataHandler?.data?.skus?.filter((rateCardObj:any) => rateCardObj?.sku?.packageCategory !== 'corporate')
+      
       setSkuFilterList(rateCardListDataHandler?.data?.skus);
       setSubFilterData(rateCardListDataHandler?.data?.skus.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
       // setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, (limit ? limit : 20)));
       setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
       // setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, limit ? limit : 20));
-
       console.log(rateCardListDataHandler?.data?.skus, skuFilterList, skuFilterList?.length, subFilterData?.length, "skuCode");
       // setSubFilterData([
       //   ...subFilterData,
@@ -288,6 +318,7 @@ const BillAddItem = ({
     setSubFilterData([]);
     setSkuFilterList([]);
     setSearchKey('')
+    setCursor(0);
 
     return tableItemData;
   };
@@ -338,6 +369,7 @@ const BillAddItem = ({
     if (e.target.value.length < 1) {
       setSkuFilterList([])
       setSubFilterData([])
+      setCursor(0);
     }
     // if(e.keyCode===13){
     //   preferenceList(searchKey);
@@ -361,6 +393,7 @@ const BillAddItem = ({
             className="border pl-4 w-96 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
             // onKeyUp={(e: any) => saerchingSkuFromSearchBar(e)}
             onChange={(e: any) => saerchingSkuFromSearchBar(e)}
+            onKeyDown={(e:any)=> onSearchItemKeyDownFunction(e)}
             value={searchKey}
           />
 
@@ -368,6 +401,7 @@ const BillAddItem = ({
           {subFilterData?.length && searchKey?.length > 0 ? (
             <div
               id="divScroller"
+              ref={divRef}
               style={{ height: 150 }}
               className="lg:mt-[11rem] absolute z-50 inset-30 m-auto overflow-y-scroll w-80"
             >
@@ -397,31 +431,31 @@ const BillAddItem = ({
               >
                 <table className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 ">
                   <thead></thead>
-                  <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl ">
+                  <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl " ref={listRef}>
 
                     {subFilterData?.map((item: any, index: any) => {
-                      if (item?.sku?.packageCategory === 'corporate') {
-                        null
-                      } else {
-                        return <tr
-                          key={index}
-                          onClick={() => addFilteredItems(item)}
-                          className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
-                        >
-                          <td className="pb-2 ml-4 tracking-wide pl-4 ">
-                            <div>
-                              <p>
-                                {item?.sku?.skuName
-                                  ? item?.sku?.skuName
-                                  : item?.skuName}
-                              </p>
-                              <p>
-                                {item?.rateCardName ? item?.rateCardName : null}
-                              </p>
-                            </div>
-                          </td>
-                        </tr>
-                      }
+                      
+                      return <tr
+                        id={index} 
+                        key={index}
+                        onClick={() => addFilteredItems(item)}
+                        // className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
+                        className={cursor == index ? "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500  active bg-indigo-500 border-indigo-50 text-white": "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500 "}
+                      >
+                        <td className="pb-2 ml-4 tracking-wide pl-4 ">
+                          <div>
+                            <p>
+                              {item?.sku?.skuName
+                                ? item?.sku?.skuName
+                                : item?.skuName}
+                            </p>
+                            <p>
+                              {item?.rateCardName ? item?.rateCardName : null}
+                            </p>
+                          </div>
+                        </td>
+                      </tr>
+                      
                     })}
                   </tbody>
                 </table>

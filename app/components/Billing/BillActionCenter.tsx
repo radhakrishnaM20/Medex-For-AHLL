@@ -661,6 +661,196 @@ const BillActionCenter = ({
         approvalHierarchyId = approvalInfo?.data?.approvalHierarchyLog;
       });
 
+  
+    const objOrderPackages = ApiData?.lineItems?.filter((objItem) => objItem?.itemType === Sku_Type?.PACKAGE);
+
+    objOrderPackages?.map((packages: any) => {
+      packages?.inclusions?.map((ins, idx) => {
+        const objitemStatus = fulfillmentData?.filter((objfull) => objfull?.itemInfo?.itemId === ins?.itemId)
+        packages?.inclusions?.splice(idx, objitemStatus?.length, ...objitemStatus);
+      })
+    })
+    
+
+    objOrderPackages?.map((packages: any) => {
+      let createdCount = 0;
+      let inProgressCount = 0;
+      let cancelledCount = 0;
+      let fulfilledCount = 0;
+      packages?.inclusions?.map((inc: any) => {
+        if (inc?.status === Status?.CREATED) {
+          createdCount++;
+        }
+        else if (inc?.status === Status?.IN_PROGRESS) {
+          inProgressCount++;
+        }
+        else if (inc?.status === Status?.FULFILLED) {
+          fulfilledCount++;
+        }
+        else if (inc?.status === Status?.CANCELLED) {
+          cancelledCount++;
+        }
+      })
+      packages.createdCount = createdCount;
+      packages.inProgressCount = inProgressCount;
+      packages.fulfilledCount = fulfilledCount;
+      packages.cancelledCount = cancelledCount;
+    })
+
+  
+
+
+    var data: any = {
+      customerName: ApiData?.customerInfo?.fullName,
+      // customerAge: ApiData?.customerInfo?.age,
+      customerGender: ApiData?.customerInfo?.gender,
+      customerUhid: ApiData?.customerInfo?.appUserDisplayId,
+      customerMobile: ApiData?.customerInfo?.phone,
+      customerEmail: ApiData?.customerInfo?.email,
+      customerAdress: ApiData?.customerInfo?.address,
+      email: currentApprover?.email,
+      approvalHierarchyId: approvalHierarchyId,
+      approvalLog: [],
+      baseUrlRoute: "",
+      objOrderPackages: objOrderPackages,
+
+      orderInfo: {
+        // discountInfo: ApiData?.discountInfo,
+        orderID: ApiData?.orderId,
+        orderDisplayID: ApiData?.orderDisplayId,
+        orderType: ApiData?.orderType,
+        orderStatus: ApiData?.status,
+        billNo: ApiData?.invoiceInfo?.invoiceDisplayId ? ApiData?.invoiceInfo?.invoiceDisplayId : invoiceApiData?.invoiceDisplayId,
+
+        cancellationReason: ApiData?.cancelInfo?.cancelReason,
+        cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
+
+        cancelledLineItems: [],
+
+        lineItems: [],
+
+        totalAmount:
+          ApiData?.totalAmount > 0 ? ApiData?.totalAmount : totalAmountForEmail,
+        afterDiscountAmount:
+          ApiData?.totalAfterDiscount > 0
+            ? ApiData?.totalAfterDiscount
+            : totalAfterDiscountForEmail,
+        amountSponsored: ApiData?.employerToPay,
+        amountPaid:
+          ApiData?.totalPaidAmount > 0
+            ? ApiData?.totalPaidAmount
+            : amountPaidForEmail,
+        amountDue:
+          ApiData?.customerToPay > 0
+            ? ApiData?.customerToPay
+            : dueAmountForEmail,
+        refundableAmount:
+          ApiData?.refundableAmount > 0
+            ? ApiData?.refundableAmount
+            : refundableAmountForEmail,
+      },
+      fulfillmentInfo: fulfillmentData,
+    };
+
+    console.log("data?.objOrderPackages", data?.objOrderPackages)
+    
+    data.baseUrlRoute = "approvalEmail.html";
+
+    let phlebodata: any[]; 
+    let filter: any = {};
+    filter["orderDisplayId"] = ApiData?.orderDisplayId;
+
+    await phleboservice.labSampleCollection(filter).then((res) => 
+    {
+    phlebodata = res?.data?.sampleCollectionItems
+    })
+    console.log(phlebodata, data?.fulfillmentInfo, "phleboservicewhilecancelling")
+
+    data?.fulfillmentInfo?.map((fulfillment: any) => {
+      phlebodata?.map((item: any) => {
+        if (fulfillment?.fulfillmentId === item?.fulfillmentId ){
+          fulfillment.subStatus = item?.status
+        }
+      })
+    })
+
+    console.log(data?.fulfillmentInfo, "fulfillmentInfo while cancelling")
+
+
+    let objCancelledIndex = 0;
+    if (tableItemData?.length > 0) {
+      tableItemData?.map((lineItemsData: any, idx: any) => {
+        if (
+          lineItemsData?.discountInfo?.discountType ===
+          DiscountType.PERCENTAGE &&
+          Number(lineItemsData?.discountInfo?.discount) > 0
+        ) {
+          let tempDiscountInRupees = ((lineItemsData?.price * lineItemsData?.quantity) *
+            Number(lineItemsData?.discountInfo?.discount)) /
+            100;
+          lineItemsData.discountInRupees = returnNumberInDecimal(Number(tempDiscountInRupees))
+        } else if (
+          lineItemsData?.discountInfo?.discountType === DiscountType?.RUPEE &&
+          Number(lineItemsData?.discountInfo?.discount) > 0
+        ) {
+          lineItemsData.discountInRupees = Number(
+            lineItemsData?.discountInfo?.discount
+          );
+        } else {
+          lineItemsData.discountInRupees = 0;
+        }
+        lineItemsData.index = idx + 1;
+        data?.orderInfo?.lineItems.push(lineItemsData);
+        if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
+          objCancelledIndex = objCancelledIndex + 1;
+          lineItemsData.cancelledIndex = objCancelledIndex;
+          data?.orderInfo?.cancelledLineItems?.push(lineItemsData);
+          console.log(
+            data?.orderInfo?.cancelledLineItems,
+            ApiData,
+            "CANCEL_REQUESTED"
+          );
+        }
+      });
+    }
+
+    data?.fulfillmentInfo?.map((fulfillment: any, index: any) =>
+      fulfillment.index = Number(index) + 1
+    )
+
+    console.log(ApiData, data, fulfillmentData, "data?.orderInfo?.cancelledLineItems");
+
+    if (approvalLogList?.length > 0) {
+      approvalLogList?.map((item: any) => {
+        data?.approvalLog.push(item);
+      });
+    }
+
+    ApiData.lineItems = tableItemData
+    // ApiData.customerToPay=ApiData?.customerToPay;
+    ApiData.totalAmount = ApiData?.totalAmount;
+
+      console.log("objOrderPackages555", data?.objOrderPackages, data?.objOrderPackages?.length,  data?.objOrderPackages?.length<= 0)
+
+
+    ordersService.createOrdersData(ApiData).then((res) => {
+      if (res?.data?.status === "Success") {
+        console.log(
+          cancelledItems?.filter(
+            (itemstatus: any) =>
+              itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
+          ),
+          "cancelleditemsstatus"
+        );
+
+        setTitleDatavalue("Updated Successfully");
+        setOpen(true);
+        setOpenCancelRemarks(false);
+      }
+    });
+
+    console.log(data, ApiData, "data for order cancellation1111");
+
     var retailSource = ` <!DOCTYPE html>
     <html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -812,8 +1002,7 @@ const BillActionCenter = ({
         </tbody>
       </table>
       <h5 style="font-size:16px">Fulfillment Details: </h5>
-      ${data?.objOrderPackages?.length <= 0 ? `
-      ` : `<table style="width: 100%;">
+      ${data?.objOrderPackages?.length <= 0 ? "" : `<table style="width: 100%;">
       <thead>
           <tr>
               <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
@@ -828,7 +1017,7 @@ const BillActionCenter = ({
           {{#each objOrderPackages}}
           <tr>
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemDescription}}</td>
+              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{createdCount}}</td>
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{inProgressCount}}</td>
               <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{fulfilledCount}}</td>
@@ -903,11 +1092,7 @@ const BillActionCenter = ({
   </body>
   
     </html>`;
-    // var retailSource = "";
-    // var corporateSource = ""; 
-
-
-
+  
     var corporateSource = ` <!DOCTYPE html>
         <html>
           <script>
@@ -1083,7 +1268,7 @@ const BillActionCenter = ({
                 {{#each objOrderPackages}}
                 <tr>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{index}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemDescription}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{createdCount}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{inProgressCount}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{fulfilledCount}}</td>
@@ -1159,387 +1344,6 @@ const BillActionCenter = ({
         </body>
         
         </html>`;
-
-    var customSource = `<!DOCTYPE html>
-      <html>
-        <script>
-          function approve(url) {
-              window.open(url);
-          }
-          function reject(url) {
-              window.open(url);
-          }
-        // window.addEventListener("load", fill_template);
-          // alert("hello")
-
-        </script>
-        <!-- <script src="./orderApprovalTemplate-variables.js"></script> -->
-        <script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.7/dist/handlebars.min.js"></script>
-
-        <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.7/handlebars.min.js" integrity="sha512-RNLkV3d+aLtfcpEyFG8jRbnWHxUqVZozacROI4J2F1sTaDqo1dPQYs01OMi1t1w9Y2FdbSCDSQ2ZVdAC8bzgAg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> -->
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-      <body>
-      <div>
-      <div style="float: right; margin-right:10px; margin-top:20px">
-      <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
-      border: none;
-       color: white;
-       padding: 10px 25px;
-       text-align: center;
-       text-decoration: none;
-       display: inline-block;
-       font-size: 16px;
-       border-radius: 10px;
-       margin: 4px 2px;
-       cursor: pointer;">Take Action</a>
-      </div>
-        <p style="font-size: 20px";>Dear Authoriser, please find the details of line items for which cancellation has been requested. Kindly do the needful. </p>
-        <br />
-        <div>
-        <hr>
-
-          <h5 style="font-size:16px">Customer Details:</h5>
-          <table style="width: 100%;">
-        <thead>
-          <tr>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Info:</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Customer Identifier(UHID): </th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Contact Info: </th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Address: </th>
-          </tr>
-        </thead>
-      <tbody>
-          <tr>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerName}}, {{customerGender}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerUhid}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerMobile}}, {{customerEmail}}</td>
-              <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{customerAdress}}</td>
-          </tr>
-        </tbody>
-      </table
-          <h5 style="font-size:16px">Additional Information:</h5>
-          <table style="width: 100%;">
-          <thead>
-            <tr>
-                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Order Id:</th>
-                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Bill No.:</th>
-                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Cancellation reason:</th>
-                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Cancellation Req. Raised At:</th>
-
-            </tr>
-          </thead>
-        <tbody>
-            <tr>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.orderDisplayID}}</td>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.billNo}}</td>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.cancellationReason}}</td>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{orderInfo.cancelReqRaisedAt}}</td>
-            </tr>
-          </tbody>
-        </table>
-
-          <h5 style="font-size:16px">Cancellation Requested:</h5>
-          <table style="width: 100%;">
-              <thead>
-                  <tr>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Maximum Unit Price</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
-                      <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
-                  </tr>
-              </thead>
-              <tbody>
-                  {{#each orderInfo.cancelledLineItems}}
-                  <tr>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{maxCustomPrice}} </td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
-                  </tr>
-                  {{/each}}
-              </tbody>
-          </table>
-          <h5 style="font-size:16px">Order Line Items: </h5>
-          <table style="width: 100%;">
-              <thead>
-              <tr>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">S.No</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Details</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Item Status</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Maximum Unit Price</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Unit Price</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Quantity</th>
-              <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Net Value</th>
-          </tr>
-              </thead>
-              <tbody>
-                  {{#each orderInfo.lineItems}}
-                  <tr>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">1</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{itemName}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{maxCustomPrice}} </td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
-                  </tr>
-                  {{/each}}
-              </tbody>
-          </table>
-          <table style="width: 100%;">
-          <thead>
-            <tr>
-                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Total Amount</th>
-                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Amount Paid</th>
-                <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Refundable Amount</th>
-            </tr>
-          </thead>
-        <tbody>
-            <tr>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.totalAmount}}</td>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.amountPaid}}</td>
-                <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">INR. {{orderInfo.refundableAmount}}</td>
-            </tr>
-          </tbody>
-          </table>
-          <h5 style="font-size:16px">Approval Information:</h5>
-          <table style="width: 100%;">
-          <thead>
-              <tr>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Level</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Approver Name</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Role</th>
-                  <th style="border: 1px solid #dddddd;text-align: left;padding: 8px;">Status</th>
-
-              </tr>
-          </thead>
-          <tbody>
-                        {{#each approvalLog}}
-
-              <tr>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{level}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{name}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{role}}</td>
-                  <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}}</td>
-                </tr>
-                          {{/each}}
-
-          </tbody>
-      </table>
-          <div style="float: right; margin-right:10px; margin-top:20px">
-          <a href="${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/approvalTemplates/approvalEmail.html?approvalHierarchyId={{approvalHierarchyId}}&emailId={{email}}&customerName={{customerName}}" style="background-color: #4caf50;
-          border: none;
-           color: white;
-           padding: 10px 25px;
-           text-align: center;
-           text-decoration: none;
-           display: inline-block;
-           font-size: 16px;
-           border-radius: 10px;
-           margin: 4px 2px;
-           cursor: pointer;">Take Action</a>
-          </div>
-      </body>
-
-      </html>`;
-
-    console.log(
-      "before data in retail",
-      ApiData,
-      invoiceApiData,
-    );
-
-
-    const objOrderPackages = ApiData?.lineItems?.filter((objItem) => objItem?.itemType === Sku_Type?.PACKAGE);
-
-    objOrderPackages?.map((packages: any) => {
-      packages?.inclusions?.map((ins, idx) => {
-        const objitemStatus = fulfillmentData?.filter((objfull) => objfull?.itemInfo?.itemId === ins?.itemId)
-        packages?.inclusions?.splice(idx, objitemStatus?.length, ...objitemStatus);
-      })
-    })
-    console.log("fulfillmentdatawhilecancelling", fulfillmentData)
-
-    objOrderPackages?.map((packages: any) => {
-      let createdCount = 0;
-      let inProgressCount = 0;
-      let cancelledCount = 0;
-      let fulfilledCount = 0;
-      packages?.inclusions?.map((inc: any) => {
-        if (inc?.status === Status?.CREATED) {
-          createdCount++;
-        }
-        else if (inc?.status === Status?.IN_PROGRESS) {
-          inProgressCount++;
-        }
-        else if (inc?.status === Status?.FULFILLED) {
-          fulfilledCount++;
-        }
-        else if (inc?.status === Status?.CANCELLED) {
-          cancelledCount++;
-        }
-      })
-      packages.createdCount = createdCount;
-      packages.inProgressCount = inProgressCount;
-      packages.fulfilledCount = fulfilledCount;
-      packages.cancelledCount = cancelledCount;
-    })
-
-
-
-    var data: any = {
-      customerName: ApiData?.customerInfo?.fullName,
-      // customerAge: ApiData?.customerInfo?.age,
-      customerGender: ApiData?.customerInfo?.gender,
-      customerUhid: ApiData?.customerInfo?.appUserDisplayId,
-      customerMobile: ApiData?.customerInfo?.phone,
-      customerEmail: ApiData?.customerInfo?.email,
-      customerAdress: ApiData?.customerInfo?.address,
-      email: currentApprover?.email,
-      approvalHierarchyId: approvalHierarchyId,
-      approvalLog: [],
-      baseUrlRoute: "",
-      objOrderPackages: objOrderPackages,
-
-      orderInfo: {
-        // discountInfo: ApiData?.discountInfo,
-        orderID: ApiData?.orderId,
-        orderDisplayID: ApiData?.orderDisplayId,
-        orderType: ApiData?.orderType,
-        orderStatus: ApiData?.status,
-        billNo: ApiData?.invoiceInfo?.invoiceDisplayId ? ApiData?.invoiceInfo?.invoiceDisplayId : invoiceApiData?.invoiceDisplayId,
-
-        cancellationReason: ApiData?.cancelInfo?.cancelReason,
-        cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
-
-        cancelledLineItems: [],
-
-        lineItems: [],
-
-        totalAmount:
-          ApiData?.totalAmount > 0 ? ApiData?.totalAmount : totalAmountForEmail,
-        afterDiscountAmount:
-          ApiData?.totalAfterDiscount > 0
-            ? ApiData?.totalAfterDiscount
-            : totalAfterDiscountForEmail,
-        amountSponsored: ApiData?.employerToPay,
-        amountPaid:
-          ApiData?.totalPaidAmount > 0
-            ? ApiData?.totalPaidAmount
-            : amountPaidForEmail,
-        amountDue:
-          ApiData?.customerToPay > 0
-            ? ApiData?.customerToPay
-            : dueAmountForEmail,
-        refundableAmount:
-          ApiData?.refundableAmount > 0
-            ? ApiData?.refundableAmount
-            : refundableAmountForEmail,
-      },
-      fulfillmentInfo: fulfillmentData,
-    };
-    
-    data.baseUrlRoute = "approvalEmail.html";
-
-    let phlebodata: any[]; 
-    let filter: any = {};
-    filter["orderDisplayId"] = ApiData?.orderDisplayId;
-
-    await phleboservice.labSampleCollection(filter).then((res) => 
-    {
-    phlebodata = res?.data?.sampleCollectionItems
-    })
-    console.log(phlebodata, data?.fulfillmentInfo, "phleboservicewhilecancelling")
-
-    data?.fulfillmentInfo?.map((fulfillment: any) => {
-      phlebodata?.map((item: any) => {
-        if (fulfillment?.fulfillmentId === item?.fulfillmentId ){
-          fulfillment.subStatus = item?.status
-        }
-      })
-    })
-
-    console.log(data?.fulfillmentInfo, "fulfillmentInfo while cancelling")
-
-
-    let objCancelledIndex = 0;
-    if (tableItemData?.length > 0) {
-      tableItemData?.map((lineItemsData: any, idx: any) => {
-        if (
-          lineItemsData?.discountInfo?.discountType ===
-          DiscountType.PERCENTAGE &&
-          Number(lineItemsData?.discountInfo?.discount) > 0
-        ) {
-          let tempDiscountInRupees = ((lineItemsData?.price * lineItemsData?.quantity) *
-            Number(lineItemsData?.discountInfo?.discount)) /
-            100;
-          lineItemsData.discountInRupees = returnNumberInDecimal(Number(tempDiscountInRupees))
-        } else if (
-          lineItemsData?.discountInfo?.discountType === DiscountType?.RUPEE &&
-          Number(lineItemsData?.discountInfo?.discount) > 0
-        ) {
-          lineItemsData.discountInRupees = Number(
-            lineItemsData?.discountInfo?.discount
-          );
-        } else {
-          lineItemsData.discountInRupees = 0;
-        }
-        lineItemsData.index = idx + 1;
-        data?.orderInfo?.lineItems.push(lineItemsData);
-        if (lineItemsData?.status === LineItemStatus?.CANCEL_REQUESTED) {
-          objCancelledIndex = objCancelledIndex + 1;
-          lineItemsData.cancelledIndex = objCancelledIndex;
-          data?.orderInfo?.cancelledLineItems?.push(lineItemsData);
-          console.log(
-            data?.orderInfo?.cancelledLineItems,
-            ApiData,
-            "CANCEL_REQUESTED"
-          );
-        }
-      });
-    }
-
-    data?.fulfillmentInfo?.map((fulfillment: any, index: any) =>
-      fulfillment.index = Number(index) + 1
-    )
-
-    console.log(ApiData, data, fulfillmentData, "data?.orderInfo?.cancelledLineItems");
-
-    if (approvalLogList?.length > 0) {
-      approvalLogList?.map((item: any) => {
-        data?.approvalLog.push(item);
-      });
-    }
-
-    ApiData.lineItems = tableItemData
-    // ApiData.customerToPay=ApiData?.customerToPay;
-    ApiData.totalAmount = ApiData?.totalAmount;
-
-
-    ordersService.createOrdersData(ApiData).then((res) => {
-      if (res?.data?.status === "Success") {
-        console.log(
-          cancelledItems?.filter(
-            (itemstatus: any) =>
-              itemstatus?.status === LineItemStatus?.CANCEL_REQUESTED
-          ),
-          "cancelleditemsstatus"
-        );
-
-        setTitleDatavalue("Updated Successfully");
-        setOpen(true);
-        setOpenCancelRemarks(false);
-      }
-    });
-
-    console.log(data, ApiData, "data for order cancellation1111");
 
     var template: any;
     if (ApiData.orderType === MedexOrderType?.RETAIL) {
@@ -4012,7 +3816,7 @@ const BillActionCenter = ({
                     ApiData?.postBillDiscount?.discountStatus !==
                     DiscountStatus?.pending &&
                     !hidecancel &&
-                    !hideBillActions && !apiSchemaData?.isComingFromValueTransfer ? (
+                    !hideBillActions  ? (
                     <button
                       onClick={cancelbillHandler}
                       type="submit"

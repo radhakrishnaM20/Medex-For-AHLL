@@ -260,14 +260,20 @@ export default function CreateDeposit() {
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName:
-        apiSchemaData?.customerInfo?.fullName?.split(" ").length > 0
-          ? apiSchemaData?.customerInfo?.fullName?.split(" ")[0]
+        apiSchemaData?.customerInfo?.fullName?.split(" ").length >= 1
+          ? `${apiSchemaData?.customerInfo?.fullName?.split(" ")[0]}${apiSchemaData?.customerInfo?.fullName?.split(" ")[1]}`
           : apiSchemaData?.customerInfo?.fullName,
+      middleName: apiSchemaData?.customerInfo?.fullName?.split(" ").length > 3
+        ? apiSchemaData?.customerInfo?.fullName?.split(" ")[2]
+        : apiSchemaData?.customerInfo?.fullName,
       lastName:
-        apiSchemaData?.customerInfo?.fullName?.split(" ").length > 1
-          ? apiSchemaData?.customerInfo?.fullName?.split(" ")[1]
+        apiSchemaData?.customerInfo?.fullName?.split(" ").length >= 3
+          ? (apiSchemaData?.customerInfo?.fullName?.split(" ").length > 3 ? (apiSchemaData?.customerInfo?.fullName?.split(" ")[4]) : (apiSchemaData?.customerInfo?.fullName?.split(" ")[3]))
           : apiSchemaData?.customerInfo?.fullName,
       email: apiSchemaData?.customerInfo?.email,
+      age:apiSchemaData?.customerInfo?.dobInEpoch,
+      gender:apiSchemaData?.customerInfo?.gender,
+      address:apiSchemaData?.customerInfo?.address,
       phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
     checkoutAmount: partialAmount
@@ -437,6 +443,7 @@ export default function CreateDeposit() {
       orderSchemaFormat.agreementInfo = depositSchemaFormat?.agreementInfo;
       orderSchemaFormat.employerToPay = 0;
       orderSchemaFormat.orderId = null;
+      orderSchemaFormat.orderDisplayId = null;
       orderSchemaFormat.openInfo = depositSchemaFormat?.openInfo;
       orderSchemaFormat.sponsorInfo = depositSchemaFormat?.sponsorInfo;
       orderSchemaFormat.orderType = MedexOrderType?.RETAIL;

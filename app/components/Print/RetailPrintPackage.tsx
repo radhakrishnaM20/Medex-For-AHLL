@@ -264,8 +264,8 @@ const RetailPrintPackage = () => {
                               Bill No:
                             </div>
                             <div className="lg:text-xs print:text-[.7rem] font-ser if">
-                              {invoiceData?.invoiceDisplayId
-                                ? invoiceData?.invoiceDisplayId
+                              {ordersData?.orderBillId
+                                ? ordersData?.orderBillId
                                 : "--"}
                             </div>
                           </div>

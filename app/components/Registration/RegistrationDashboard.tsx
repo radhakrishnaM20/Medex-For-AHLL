@@ -27,7 +27,6 @@ import sponsorsService from "../../services/sponsors.service";
 import { Combobox } from "@headlessui/react";
 import { MedexRegistrationStatus } from "../../models/MedexOrder";
 import Fuse from "fuse.js";
-import { Field } from "rc-field-form";
 import Handlebars from "handlebars";
 import PatientConsentFormModal from "./PatientConsentFormModal";
 import ordersService from "../../services/orders.service";
@@ -225,6 +224,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [isComingFromEditAsBaby, setIsComingFromEditAsBaby] = useState(false);
 
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
+  const { authToken}: any =
+  useRouter().query;
 
   let personalInfo;
   let identificationDetails: any;
@@ -349,11 +350,32 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     setSchemaData(tempSchemaData);
   };
-  console.log(schemaData, `emailSchema`);
+
+
+  // const UhidFun = async () => {
+  //    await ordersService
+  //     .getUHIDfromSequenceNumber(
+  //       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+  //       "UHID",
+  //       authToken
+  //     )
+  //     .then((response: any) => {
+  //       console.log(response?.data?.sequenceNo, "registrationUHID")
+  //       setPrismUHID(response?.data?.sequenceNo)
+  //     })
+  //     .catch((err) => {
+  //       console.log(err);
+  //     });
+  // };
+
   useEffect(() => {
     // templateFunc()     uncomment when consent from comes from IAM preferences
     declaringSchema();
   }, [getScopes?.length]);
+
+  console.log(prismUHID, "uhid generated")
+
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -706,29 +728,48 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setSearchCity(selectedAddress?.district);
   };
 
-  function onSubmit(e: any) {
-    const dateString = generalDetails?.dob;
-    const formatString = "DD/MM/YYYY";
-    const timestamp = moment.utc(dateString, formatString).valueOf() / 1000;
-    console.log(timestamp, generalDetails?.dob, "tempDobInEpoch");
-
+  const ValidationsForDobFeilds = () => {
+    console.log(schemaData,"schemaData?.dobInEpoch")
     if (
-      !(e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch) ||
+      !(schemaData?.appUserInfo?.dobInEpoch ? schemaData?.appUserInfo?.dobInEpoch : generalDetails?.dobInEpoch) ||
       !(ageYear || ageMonth || ageDay)
     ) {
-      console.log(
-        "e.dob",
-        e.dob,
-        e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch
-      );
-      console.log("e.dob ageyyy", ageYear);
-      console.log("e.dob agem", ageMonth);
-
       setDobValidation(true);
       //  setAlertMessage("Please select the date of birth");
       //  setAlertMessageStatus(true);
       return;
     }
+    else{
+      setDobValidation(false);
+      return;
+    }
+  }
+  const ValidationForPincodeFeilds = () => {
+    if (!(selectedAddress?.pincode)) {
+      setPincodeValidation(true);
+      return;
+    }
+    else{
+      setPincodeValidation(false);
+      return;
+    }
+  }
+  const ValidationForPermanentPincodeFeild = () => {
+    if (!(selectedPermanentAddress?.pincode)) {
+      setParmanentPincodeValidation(true);
+      return;
+    }
+    else{
+      setParmanentPincodeValidation(false);
+      return;
+    }
+  }
+
+  function onSubmit(e: any) {
+    const dateString = generalDetails?.dob;
+    const formatString = "DD/MM/YYYY";
+    const timestamp = moment.utc(dateString, formatString).valueOf() / 1000;
+    console.log(timestamp, generalDetails?.dob, "tempDobInEpoch");
 
     let fdeFeedback = [];
     let consentFormUrl = [];
@@ -747,6 +788,24 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setAlertMessageStatus(true);
         return;
       }
+    }
+
+    if (
+      !(e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch) ||
+      !(ageYear || ageMonth || ageDay)
+    ) {
+      console.log(
+        "e.dob",
+        e.dob,
+        e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch
+      );
+      console.log("e.dob ageyyy", ageYear);
+      console.log("e.dob agem", ageMonth);
+
+      setDobValidation(true);
+      //  setAlertMessage("Please select the date of birth");
+      //  setAlertMessageStatus(true);
+      return;
     }
 
     console.log(e, "value of form");
@@ -1003,23 +1062,26 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
 
-    if (
-      schemaPassing?.appUserInfo?.temporaryAddress?.pincode === "" ||
-      schemaPassing?.appUserInfo?.temporaryAddress?.pincode === null ||
-      schemaPassing?.appUserInfo?.temporaryAddress?.pincode === undefined
-    ) {
-      setPincodeValidation(true);
-      return;
-    }
+      if (
+        schemaPassing?.appUserInfo?.temporaryAddress?.pincode === "" ||
+        schemaPassing?.appUserInfo?.temporaryAddress?.pincode === null ||
+        schemaPassing?.appUserInfo?.temporaryAddress?.pincode === undefined
+      ) {
+        setPincodeValidation(true);
+        return;
+      }
+  
+      if (
+        schemaPassing?.appUserInfo?.permanentAddress?.pincode === "" ||
+        schemaPassing?.appUserInfo?.permanentAddress?.pincode === null ||
+        schemaPassing?.appUserInfo?.permanentAddress?.pincode === undefined
+      ) {
+        setParmanentPincodeValidation(true);
+        return;
+      }  
 
-    if (
-      schemaPassing?.appUserInfo?.permanentAddress?.pincode === "" ||
-      schemaPassing?.appUserInfo?.permanentAddress?.pincode === null ||
-      schemaPassing?.appUserInfo?.permanentAddress?.pincode === undefined
-    ) {
-      setParmanentPincodeValidation(true);
-      return;
-    }
+
+    
     console.log(schemaPassing, "data passing");
     // if(schemaData)
     //post api call
@@ -1501,17 +1563,31 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     getRegisteredData(patient);
   };
 
-  let generateUHID: any = async (prismPreference: any) => {
-    const nanoId = nanoIdFun();
-    const uhid = `${prismPreference?.[0]?.preferenceInfo?.prefix}${nanoId}`;
-    console.log(uhid, "prismPreference?.preferenceInfo?.prefix");
-    const patient = await usersService.getUserByUHID(uhid);
-    console.log(
-      prismPreference?.[0]?.preferenceInfo?.prefix,
-      `prismPreferenceprismPreference`
-    );
+  const UhidFun = async () => {
+    await ordersService
+     .getUHIDfromSequenceNumber(
+       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+       "UHID",
+       authToken
+     )
+     .then((response: any) => {
+       console.log(response?.data?.sequenceNo, "registrationUHID")
+       setPrismUHID(response?.data?.sequenceNo)
+     })
+     .catch((err) => {
+       console.log(err);
+     });
+ };
+
+  const generateUHID: any = async (prismPreference: any) => {
+   // const nanoId = nanoIdFun();
+    //const uhid = `${prismPreference?.[0]?.preferenceInfo?.prefix}${nanoId}`;
+    UhidFun();
+    const patient = await usersService.getUserByUHID(prismUHID);
+    console.log(prismUHID,
+      `prismPreferenceprismPreference`);
     if (!patient) {
-      setPrismUHID(uhid);
+      // setPrismUHID(prismUHID);
       return;
     }
     return generateUHID();
@@ -3182,7 +3258,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //   setOpen(true);
     // }
     // else {
-    e.target.value?.length >= 10
+    e?.target?.value?.length >= 10
       ? !ageYear
         ? ""
         : ageYear <= 124 && ageMonth <= 12 && ageDay <= 364
@@ -3598,6 +3674,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // tempSchemaData.employerInfo = employerInfo;
     // setSchemaData(tempSchemaData);
   };
+
+  const ValidationFun = () => {
+    ValidationsForDobFeilds();
+    ValidationForPincodeFeilds();
+    ValidationForPermanentPincodeFeild;
+  }
 
   return (
     <>
@@ -4717,7 +4799,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   control={control}
                                   rules={{ required: false }}
                                 />
-                                {dobValidation ? (
+                                {dobValidation ==='true' ? (
                                   <div className="text-red-500 text-xs text">
                                     Date of Birth is required
                                   </div>
@@ -4907,12 +4989,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               control={control}
                               rules={{ required: false }}
                             />
-                            {dobValidation ? (
+                            {dobValidation ==='true' ? (
                               <div className="text-red-500 text-xs text">
                                 Date of Birth is required
                               </div>
                             ) : (
-                              ""
+                              <div className="">
+                              ''
+                            </div>
                             )}
                             {/* {errors.dobInEpoch &&
                                    errors.dobInEpoch.type === "required" && (
@@ -4982,6 +5066,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               control={control}
                               rules={{ required: false }}
                             />
+                            {console.log(dobValidation, "controllerError")}
                             {dobValidation ? (
                               <div className="text-red-500 text-xs text">
                                 Date of Birth is required
@@ -5923,13 +6008,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: false }}
                       />
-                      {/* {errors.location &&
-                        errors.location.type === "required" && (
-                          <p role="alert" className="pt-2 text-red-500">
-                            Location is required
-                          </p>
-                        )} */}
                     </div>
+                    {console.log(selectedAddress?.pincode, "selectedAddress")}
                     <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="pincode"
@@ -5939,18 +6019,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </label>
                       <Combobox
                         onChange={(item: any) => {
-                          onSelectedPincode(item);
+                          onSelectedPincode(item)
                         }}
+                        name="pincode"
                         value={selectedAddress?.pincode?.toString()}
                       >
                         <Combobox.Input
                           id="pincode"
-                          name="pincode"
                           maxlength="6"
                           // required
                           type="text"
                           placeholder="pincode"
-                          onChange={(e: any) => getAddressByPincode(e)}
+                          onChange={(e: any) => {
+                            getAddressByPincode(e)
+                          }}
                           pattern="^(\s*[0-9]+\s*)+$"
                           // pattern="/^(\d{4}|\d{6})$/"
                           className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -8231,6 +8313,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             autoComplete="bloodGroup"
                             className="block h-6 -mt-1 w-full border-0 p-0 text-sm text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
+                            {console.log(field,'field value')}
                             <option hidden>SELECT</option>
                             <option
                               value="Unknown"
@@ -8268,6 +8351,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         control={control}
                         rules={{ required: true }}
                       />
+                      {console.log(errors ,'errors.bloodGroup ')}
                       {errors.bloodGroup &&
                         errors.bloodGroup.type === "required" && (
                           <p role="alert" className="text-red-500 text-xs pt-1">
@@ -9007,14 +9091,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </button>
 
             <button
-              className=// {
-              //   submitButtonHide && !router?.query?.prismUHId
-              //   ? "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-gray-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
-              //   :
-              "ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-
-              // }
-              // disabled={submitButtonHide && !router?.query?.prismUHId}
+            onClick={() => ValidationFun()}
+              className="ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
             >
               Submit
             </button>

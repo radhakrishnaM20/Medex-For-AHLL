@@ -29,6 +29,19 @@ export const ExportRateCardTemplateFields = [
   "isDeleted"
 ]
 
+export const ExportBillChargeTemplateFields = [
+  "appId",
+  "appUserDisplayId",
+   "appUserId",
+  //  "Patient Name",
+  //  "posted Date",
+  //  "Item Description",
+  //  "ITEM AMOUNT W/O TAXES	",
+  //  "DISCOUNT AMOUNT	",
+  // "discountPercent",
+  // "isDeleted"
+]
+
 export class MedexOrderStatus {
   static NEW = "New Visit";
   static OPEN = "open";
@@ -81,10 +94,13 @@ export class ApprovalStatus {
 }
 export class MedexOrdertransactionType {
   static CASH = 'Cash';
-  static PHONEPAY = 'PhonePay';
-  static GPAY = 'Gpay';
-  static RAZORPAY = 'RazorPay';
-  static PINELABS = 'PineLabs'
+  static DEPOSIT = 'Deposit'
+  static PHONEPAY = 'Phone Pe';
+  static GPAY = 'G pay';
+  static RAZORPAY = 'razorpay';
+  static PINELABS = 'PineLabs';
+  static DEBETCARD = 'Debit';
+  static CREDITCARD = 'Credit';
 }
 export class MedexRegistrationStatus {
   static COLLECTED = 'COLLECTED';
@@ -276,6 +292,13 @@ export class CreditedTo {
   static CUSTOMER = 'customer';
   static EMPLOYER = 'employer'
 }
+
+export class CreditFor {
+ static POSTBILL='post_bill';
+ static CANCEL='cancel'
+}
+
+
 export function patientActionButtonTitles(type: patientActionButtonTypes) {
   switch (type) {
     case "isEditPatientEnable":
