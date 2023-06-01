@@ -66,7 +66,6 @@ function InvoiceDashBoard() {
         (state: any) => state.loggedInUserInfo
     );
 
-    // console.log("loggedInUser", loggedInUser)
     let filters: any = {};
     const getData = async (fromDateFilter: any, toDateFilter: any) => {
         setLoading(true);
@@ -85,21 +84,12 @@ function InvoiceDashBoard() {
             passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
             toUnix = passingToDate + 86399;
         }
-        console.log(
-            fromUnix,
-            toUnix,
-            fromDateFilter,
-            toDateFilter,
-            `toDateFiltertoDateFilter`
-        );
+       
         filters['facilityId'] = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
         filters['from'] = dateFilters?.from;
         filters['to'] = dateFilters?.to;
-        console.log(filters,"filtersfiltersfiltersfilters-123");
         const orderStatus = await invoicesService.getInvocesList(filters);
-        console.log(orderStatus, `orderStatusorderStatus`);
         setOrderDataByFilter(() => orderStatus?.data?.invoice);
-        console.log("orderStatus?.data?.orders[0]?.metaInfo?.updatedBy", orderStatus?.data?.invoice[0]?.metaInfo?.updatedBy);
         setStoreAllData(() => orderStatus?.data?.invoice);
         try {
             setLoading(true);
@@ -184,18 +174,14 @@ function InvoiceDashBoard() {
     const onDateChange = (dates: any, dateStrings: any) => {
         setOrderStatus("")
         setPatientName("")
-        console.log("onDatechange.........");
-        console.log({ dates });
         setSelectedDateRanges(dates);
         // remove filter and close calendar if there were no dates selected
         if (!dates) {
-            console.log("Daterange filter removed");
             setOpenCalendar(false);
             setDateFilters({});
         }
     };
     const onDaterangeCancel = () => {
-        console.log("Api last used date ranges:", dateFilters);
         setOpenCalendar(false);
         // setting api last used date ranges in calendar UI accordingly
         if (!dateFilters.from || !dateFilters.to) {
@@ -219,7 +205,6 @@ function InvoiceDashBoard() {
             };
             setDateFilters(dateFilters);
         } else {
-            console.log("Daterange filter removed");
             setDateFilters({});
         }
         setOpenCalendar(false);
@@ -236,7 +221,6 @@ function InvoiceDashBoard() {
         let filterSearchKeys = BillingKeys;
 
         let tempOrdersArray = storeAllData
-        console.log(orderStatus, 'orderStatus in oreder')
 
         if (orderStatus.length || orderStatus === 'Select All') {
             // alert('coming in 1')
@@ -258,21 +242,18 @@ function InvoiceDashBoard() {
             tempOrdersArray = ordersWithStatus.filter(
                 (order: any) => order?.metaInfo?.createdBy === loggedInUser?.resourceId
             );
-            console.log("temporderarray", tempOrdersArray)
         }
         else if (user && !orderStatus && e.target.value.length) {
 
             let dddd = tempOrdersArray.filter(
                 (order: any) => order?.metaInfo?.createdBy !== loggedInUser?.resourceId
             );
-            console.log("dddddd", dddd)
         }
         else if (!user && !orderStatus && e.target.value.length) {
 
             let dddd = tempOrdersArray.filter(
                 (order: any) => order?.metaInfo?.createdBy
             );
-            console.log("dddddd", dddd)
         }
 
 
@@ -293,7 +274,6 @@ function InvoiceDashBoard() {
 
         let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
         paginate(1);
-        console.log(result, 'result from fuse')
         setOrderDataByFilter(
             result.length ? result : storeAllData.length ? storeAllData : null
         );
@@ -348,7 +328,6 @@ function InvoiceDashBoard() {
                                 onChange={onDateChange}
                                 disabledDate={(current) => current?.isAfter(moment().subtract(1, "day"))}
                                 onOpenChange={(value: boolean) => {
-                                    console.log({ value });
                                     value && setOpenCalendar(true);
                                 }}
                                 value={selectedDateRanges}
@@ -582,7 +561,6 @@ function InvoiceDashBoard() {
                                         : currentPost
                                             ? currentPost.map((contest: any, idx: any) => (
                                                 <tr key={idx}>
-                                                    {console.log("open bill order list1", contest)}
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                         {(currentPage - 1) * postPerPage + (idx + 1)}
                                                     </td>
