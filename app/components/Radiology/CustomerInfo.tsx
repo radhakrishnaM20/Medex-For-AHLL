@@ -46,7 +46,7 @@ function CustomerInfo({ radiologyData }: any) {
       return age;
     }
   };
-
+console.log(radiologyData,"raddddd")
   return (
     <div>
       <div>
@@ -106,6 +106,9 @@ function CustomerInfo({ radiologyData }: any) {
       <div>
         <div className="border-b border-gray-200 px-4 py-4">
           <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-3">
+            <div>
+
+   
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">
                 Customer
@@ -125,7 +128,93 @@ function CustomerInfo({ radiologyData }: any) {
                 )
               </dd>
             </div>
-
+            <div className=" grid grid-cols-6">
+                    {console.log(
+                      "customer type handling",
+                      radiologyData?.customerInfo?.appUserInfo?.fdeFeedback
+                    )}
+                    {radiologyData?.customerInfo?.appUserInfo?.fdeFeedback?.map(
+                      (feedbackType: any, idx: any) =>
+                        feedbackType?.isChecked === true ? (
+                          <>
+                            <div
+                              className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                              data-tip={feedbackType?.id}
+                            >
+                              <img
+                                key={idx}
+                                className="h-6 w-8 px-1"
+                                src={feedbackType?.src}
+                                alt="AHLL"
+                              />
+                            </div>
+                          </>
+                        ) : null
+                    )}
+                    <div>
+                    {radiologyData?.customerInfo?.appUserInfo?.identificationDetails
+                        ?.isCustomerInternational ? (
+                        <>
+                          <div
+                            className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                            data-tip="International"
+                          >
+                            
+                            <img
+                              className="h-6 w-8 px-1"
+                              src="/customerType/international.png"
+                              alt="AHLL"
+                            />
+                          </div>
+                        </>
+                      ) :radiologyData?.customerInfo?.appUserInfo?.identificationDetails
+                        ?.isCustomerDomestic ? (
+                        <>
+                          <div
+                            className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                            data-tip="Domestic"
+                          >
+                            <img
+                              className="h-6 w-8 px-1"
+                              src="/customerType/domestic.png"
+                              alt="AHLL"
+                            />
+                          </div>
+                        </>
+                      ) : null}
+                    </div>
+                    {radiologyData?.customerInfo?.appUserInfo?.identificationDetails
+                      ?.isCustomerMlc ? (
+                      <>
+                        <div
+                          className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                          data-tip="MLC"
+                        >
+                          <img
+                            className="h-6 w-8 px-1"
+                            src="/customerType/mlc.png"
+                            alt="AHLL"
+                          />
+                        </div>
+                      </>
+                    ) : null}
+                    {radiologyData?.customerInfo?.appUserInfo?.identificationDetails
+                      ?.isCustomerVip ? (
+                      <div className="flex-shrink-0 flex items-center">
+                        <div
+                          className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                          data-tip="VIP"
+                        >
+                          <img
+                            className="h-6 w-8 px-1 mr-8"
+                            src="/customerType/vip.png"
+                            alt="AHLL"
+                          />
+                        </div>
+                      </div>
+                    ) : null}
+             </div>
+             </div>
             {/* <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">
                 Customer Identifier
