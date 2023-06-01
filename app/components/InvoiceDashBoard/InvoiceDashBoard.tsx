@@ -284,6 +284,11 @@ function InvoiceDashBoard() {
         const usingFuse = new Fuse(tempOrdersArray, {
             useExtendedSearch: true,
             keys: filterSearchKeys,
+            shouldSort: true,
+            includeScore: true,
+            threshold: 0.2,
+            distance: 100,
+            minMatchCharLength: 1,
         });
 
         let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
@@ -378,7 +383,7 @@ function InvoiceDashBoard() {
                                 Filter By Customer
                             </label>
                             <input
-                                placeholder="Name/PhoneNo/OrderID"
+                                placeholder="Name/PhoneNo/InvoiceID"
                                 value={patientName}
                                 className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                 onChange={(e) => filterOrderByName(e)}
