@@ -17,7 +17,6 @@ import  moment from "moment";
 
 const PatientDeposit = ({ medexUser }: any) => {
   const [patientDepositTransferAmount, setPatientDepositTransferAmount] = useState<any>();
-  const [flagForAmount, setFalgForAmount] = useState(false);
   const [patientDepositData, setPatientDepositData] = useState<any>();
   const [open, setOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
@@ -254,8 +253,9 @@ const PatientDeposit = ({ medexUser }: any) => {
   }, [medexUser, open]);
 
   const refundHandler = async () => {
+    console.log("reasonn check", reason, reason!= "", refundAmount , patientDepositData?.data?.singlePatientDepositData?.totalBalance)
 
-    if (reason!= "" && refundAmount <= patientDepositData?.data?.singlePatientDepositData?.totalBalance){
+    if (reason!= "" && Number(refundAmount)*100 <= Number(patientDepositData?.data?.singlePatientDepositData?.totalBalance)){
 
       const Payments: any = [{
         gatewayReferenceNo: uuidv4(),//queryParams.checkoutId,
@@ -282,7 +282,7 @@ const PatientDeposit = ({ medexUser }: any) => {
     }
     else {
       setShowAlert(true)
-      setAlertMessage("Please enter all details accordignly")
+      setAlertMessage("Please enter all details accordingly")
     }
      
   };
