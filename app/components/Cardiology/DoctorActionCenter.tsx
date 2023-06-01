@@ -653,6 +653,7 @@ function DoctorActionCenter({
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       status: "Completed",
 
+      
       verifiedInfo: {
         verifiedBy: loggedInUser?.email,
         verifiedId: loggedInUser?.resourceId,
