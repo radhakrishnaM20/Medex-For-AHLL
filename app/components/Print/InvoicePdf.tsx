@@ -612,8 +612,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           </div>
                           <div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {invoiceData?.invoiceDisplayId
-                                ? invoiceData?.invoiceDisplayId
+                              {ordersData?.orderBillId
+                                ? ordersData?.orderBillId
                                 : "--"}
                             </div>
                             {console.log(

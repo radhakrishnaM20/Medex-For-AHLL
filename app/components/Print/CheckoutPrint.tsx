@@ -406,8 +406,8 @@ const CheckoutPrint = ({}: any) => {
                           </div>
                           <div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {paymentsData?.invoiceInfo?.invoiceDisplayId
-                                ? paymentsData?.invoiceInfo?.invoiceDisplayId
+                              {paymentsData?.orderBillId
+                                ? paymentsData?.orderBillId
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">

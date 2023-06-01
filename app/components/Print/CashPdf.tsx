@@ -586,7 +586,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                     Against Bill No. :
                   </div>
                   <div className="lg:text-xs  print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
-                    {invoiceData?.invoiceDisplayId}
+                    {cashPdfData?.orderBillId}
                   </div>
                 </div>
                 <div className="flex">

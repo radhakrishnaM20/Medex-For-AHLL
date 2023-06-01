@@ -513,8 +513,8 @@ const CreditNotePdf = ({
                           </div>
                           <div>
                           <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {ordersData?.invoiceInfo?.invoiceDisplayId
-                                ? ordersData?.invoiceInfo?.invoiceDisplayId
+                              {ordersData?.orderBillId
+                                ? ordersData?.orderBillId
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
