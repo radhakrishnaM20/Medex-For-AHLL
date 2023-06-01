@@ -373,9 +373,9 @@ const RefundReceipt = ({
                     </div>
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {" "}
-                      {invoiceData?.referralInfo?.referralType == "Doctor"
-                        ? invoiceData?.referralInfo?.referralName || "--"
-                        : "Self"}
+                      {cashPdfData?.referralInfo?.referralName
+                        ? cashPdfData?.referralInfo?.referralName
+                        : "--"}
                     </div>
 
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
@@ -469,9 +469,9 @@ const RefundReceipt = ({
                         : "--"}
                     </div>
                     <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {cashPdfData?.invoiceInfo?.invoiceDisplayId
-                                ? cashPdfData?.invoiceInfo?.invoiceDisplayId
-                                : "--"}
+                      {cashPdfData?.invoiceInfo?.invoiceDisplayId
+                        ? cashPdfData?.invoiceInfo?.invoiceDisplayId
+                        : "--"}
                     </div>
                     <div className="lg:text-xs print:text-[.65rem]  font-serif">
                       {cashPdfData?.customerInfo?.appUserDisplayId
@@ -582,7 +582,7 @@ const RefundReceipt = ({
               <Loader />
             </div>
           ) : null}
-         <div className="print:fixed print:bottom-4 ">
+          <div className="print:fixed print:bottom-4 ">
             <div className="border border-gray-900"></div>
             <div className="flex print:max-h-16 print:w-auto">
               <img src={footerContentPref} />

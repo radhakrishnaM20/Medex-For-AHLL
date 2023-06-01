@@ -482,11 +482,9 @@ const DepositServicePrint = ({
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
                               {" "}
-                              {customerInfo?.referralInfo?.referralType ==
-                              "Doctor"
-                                ? customerInfo?.referralInfo?.referralName ||
-                                  "--"
-                                : "Self"}
+                                {customerInfo?.referralInfo?.referralName 
+                                  ? customerInfo?.referralInfo?.referralName :
+                                    "--" }
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
                               {customerInfo?.facilityInfo?.facilityName

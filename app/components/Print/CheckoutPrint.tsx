@@ -417,11 +417,10 @@ const CheckoutPrint = ({}: any) => {
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
                               {" "}
-                              {paymentsData?.referralInfo?.referralType ==
-                              "Doctor"
-                                ? paymentsData?.referralInfo?.referralName ||
-                                  "--"
-                                : "Self"}
+                            
+                                {paymentsData?.referralInfo?.referralName 
+                                  ? paymentsData?.referralInfo?.referralName :
+                                    "--" }
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
                               {paymentsData?.visitDisplayId
