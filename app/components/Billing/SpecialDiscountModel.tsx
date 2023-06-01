@@ -94,7 +94,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     let refundedToDeposit=0
 
     if(ApischemaData?.refundPatientDepositInfo?.length){
-      refundedToDeposit=ApischemaData?.refundPatientDepositInfo?.reduce((acc, item) => acc + (item?.refundPatientDepositAmount || 0), 0)
+      refundedToDeposit=ApischemaData?.refundPatientDepositInfo?.reduce((acc:any, item:any) => acc + (item?.refundPatientDepositAmount || 0), 0)
     }
     if (discountValue <= 0) {
       setAlertMessage('Discount cannot be zero')
