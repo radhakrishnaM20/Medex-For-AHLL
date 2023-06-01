@@ -1179,6 +1179,8 @@ function LabSampleCollection() {
                 </div>
               </div>
 
+              {subStatusArray?.length>0 ?
+              
               <div className="sm:col-span-1">
                 {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isSaveSubStatusEnable ?
                   <button
@@ -1191,6 +1193,9 @@ function LabSampleCollection() {
                   </button>
                   : null}
               </div>
+              : null}
+
+            
             </div>
           </div>
           {/* <PaginationAndFilter
@@ -1376,11 +1381,12 @@ function LabSampleCollection() {
                                         className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                         name="substatus"
                                         id="substatus"
+                                        
                                         onChange={(e) =>
                                           updatingSubStatus(e, contest)
                                         }
                                       >
-                                        <option value="Select Substatus">
+                                        <option selected>
                                           Select Substatus
                                         </option>
                                         <option value="Customer didnot turn up">
@@ -1403,11 +1409,12 @@ function LabSampleCollection() {
                                         className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                         name="substatus"
                                         id="substatus"
+                                        // label="Type Product"
                                         onChange={(e) =>
                                           updatingSubStatus(e, contest)
                                         }
                                       >
-                                        <option>
+                               <option selected>
                                           Select Substatus
                                         </option>
                                         <option value="Customer Consented">

@@ -211,7 +211,8 @@ const CorporateBill = () => {
           apiSchemaData.valueTransferOrderId = medexOrder?.valueTransferOrderId
           apiSchemaData.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
         }
-
+        apiSchemaData.visitDisplayId = medexOrder?.visitDisplayId;
+        apiSchemaData.orderBillId = "";
         setSelectedAgreement(selectedAgreement => medexOrder?.agreementInfo)
         setBillInstructions(billInstructions => medexOrder?.supportedDocuments)
         console.log(medexOrder, 'order from order')
@@ -335,6 +336,8 @@ const CorporateBill = () => {
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status = "New Visit"; //MedexOrderStatus.OPEN;
         apiSchemaData.checkoutId = null;
+        apiSchemaData.visitDisplayId = "";
+        apiSchemaData.orderBillId = "";
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
         setTableItemData(() => []);
         //apiSchemaData.push(apiSchemaFormat)

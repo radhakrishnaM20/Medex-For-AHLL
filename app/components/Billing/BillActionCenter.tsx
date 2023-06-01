@@ -3680,7 +3680,8 @@ const BillActionCenter = ({
             </div>
           ) : null}
 
-          {ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.CANCELLED_WITH_VALUE_TRANSFER  && ApiData?.payments ? (
+          { ApiData?.payments ? (
+            // ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.CANCELLED_WITH_VALUE_TRANSFER  &&
             <div>
               {showPrintInvoice ? (
                 <div className="sm:col-span-1">
@@ -3690,8 +3691,8 @@ const BillActionCenter = ({
                   </dt>
                   <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
                     <a>
-                      {ApiData?.orderDisplayId
-                        ? ApiData?.orderDisplayId
+                      {ApiData?.orderBillId
+                        ? ApiData?.orderBillId
                         : "--"}
                     </a>
                   </dd>
@@ -4004,7 +4005,7 @@ const BillActionCenter = ({
                     ApiData?.postBillDiscount?.discountStatus !==
                     DiscountStatus?.pending &&
                     !hidecancel &&
-                    !hideBillActions && !apiSchemaData?.isComingFromValueTransfer ? (
+                    !hideBillActions  ? (
                     <button
                       onClick={cancelbillHandler}
                       type="submit"
@@ -4071,6 +4072,7 @@ const BillActionCenter = ({
                     Review
                   </button>
                 ) : null}
+                {console.log(oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isRefundNotesEnable,totalRefundedAmount,"oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isRefundNotesEnable")}
                 {
                   oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isRefundNotesEnable ?
                     totalRefundedAmount > 0 && ApiData?.status !== MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ? (

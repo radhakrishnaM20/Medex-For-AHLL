@@ -1,0 +1,1514 @@
+
+/* eslint-disable react-hooks/rules-of-hooks */
+import "react-tabs/style/react-tabs.css";
+
+import Select from "react-select";
+import { useForm, Controller } from "react-hook-form";
+import iamService from "../../services/iam.service";
+import masterApprovalService from "../../services/master-approvals.service";
+import { PREFERENCE_TYPES } from "../../constants";
+import { DatePicker, Button } from "antd";
+import moment from "moment";
+import "antd/dist/antd.css";
+import React, { useEffect, useState,useRef } from "react";
+import usersService from "../../services/users.service";
+import { useAppSelector } from "../../redux/hooks";
+import Pagination from "../Billing/Pagination";
+import Fuse from "fuse.js";
+import { saveAs } from "file-saver";
+import ordersService from "../../services/orders.service";
+import { MedexOrdertransactionType } from "../../models/MedexOrder";
+const { RangePicker } = DatePicker;
+
+const Dashboards = (tableId: any) => {
+  const {
+    handleSubmit,
+    control,
+    getValues,
+    reset,
+    formState: { errors },
+  } = useForm();
+
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+  console.log("loffedInUser", loggedInUser)
+  const selectInputRef = useRef();
+
+  const [reportTypes, setReportType] = useState<any>([]);
+  const [selectedReportType, setSelectedReportType] = useState<any>()
+  const [allListOfReportCategory, setAllListOfReportCategory] = useState<any>([])
+  const [tempCat, setTempCat] = useState<any>()
+  const [selectedReportTypeForTabledata, setSelectedReportCategoryForTableData] = useState<any>()
+  const [reportTemplateColumns, setReportTemplateColumns] = useState<any>([]);
+  const [modeOfPayment, setModeOfPayment] = useState<any>("")
+  const [tempFilterDataByPaymentMode, setTempFilterDataByPaymentMode] = useState<any>()
+  const [tableDataForMapping, setTableDataForMapping] = useState<any>()
+  const [beforeTableData, setBeforeTableData] = useState<any>([])
+  
+  const [currentPage, setCurrentPage] = useState(1);
+  const [tableDataHidden, setTableDataHidden] = useState<any>(false)
+  const [postPerPage, setPostPerPage] = useState(8);
+  // const [tableId, setTableId] = useState('billChargeId');
+  const DEFAULT_DATE_RANGE: any = [
+    moment().startOf("day"),
+    moment().endOf("day"),
+  ];
+  const [disablePrevious, setDisablePrevious] = useState(false);
+  const [disableNext, setDisableNext] = useState(false);
+  const [openCalendar, setOpenCalendar] = useState<boolean>(false);
+
+
+  const [dateFilters, setDateFilters] = useState<any>({
+    from: DEFAULT_DATE_RANGE[0].unix(),
+    to: DEFAULT_DATE_RANGE[1].unix(),
+  });
+  const [patientName, setPatientName] = useState("");
+  const [selectedDateRanges, setSelectedDateRanges] =
+    useState<any>(DEFAULT_DATE_RANGE);
+
+  const getPreferanceListForReport = async () => {
+    let preferanceExist = await iamService.getPreferences()
+    console.log("preferanceList", preferanceExist?.data)
+    const objData = preferanceExist?.data?.preferences?.filter((report: any) =>
+      report?.preferenceType === PREFERENCE_TYPES?.REPORT_TEMPLATES
+    )
+    objData.filter((item: any) => {
+      setReportType(item?.preferenceInfo?.templates)
+      console.log("sfjfjjshfhsfhj", item)
+    })
+
+    let allListOfReportCategory: any = await masterApprovalService.getReportCategoryList();
+
+    const unique = Array.from(new Set(allListOfReportCategory?.data?.reportTemplateList?.map((item: any) => item.reportTemplateCategory)));
+    console.log(unique);
+    console.log("aallllist", unique)
+    var modifiedCategories = unique.map((category:any) => category.replace(/_/g, ' '));
+
+    console.log(modifiedCategories,"modifiedCategories");
+    var CategoryList: any = [];
+    modifiedCategories.forEach(function (element) {
+      CategoryList.push({ label: element, value: element })
+    });
+    // setAllListOfReportCategory(CategoryList)
+    console.log("caaassddd", CategoryList)
+
+    setAllListOfReportCategory(CategoryList)
+    setTempCat(allListOfReportCategory?.data?.reportTemplateList)
+    // console.log("alllist", CategoryList)
+
+  }
+
+  console.log("reportType", reportTypes)
+  console.log("allListOfReportCategory", allListOfReportCategory)
+  let indexOfLastPost = currentPage * postPerPage;
+  let indexOfFirstPost = indexOfLastPost - postPerPage;
+  let currentPostInPage = beforeTableData?.slice(
+    indexOfFirstPost,
+    indexOfLastPost
+  );
+
+  const onDateChange = (dates: any, dateStrings: any) => {
+    console.log("onDatechange.........", dates);
+    console.log(dates, "sbjsfsjgfsjfgsjfgsjfg");
+    setSelectedDateRanges(dates);
+    if (!dates) {
+      console.log("Daterange filter removed");
+      setOpenCalendar(false);
+      setDateFilters({});
+    }
+
+    setBeforeTableData([]);
+    setModeOfPayment("");
+    setPatientName("");
+  };
+  const onDaterangeCancel = () => {
+    console.log("Api last used date ranges:", dateFilters);
+    setOpenCalendar(false);
+    // setting api last used date ranges in calendar UI accordingly
+    if (!dateFilters.from || !dateFilters.to) {
+      setSelectedDateRanges(null);
+    } else {
+      setSelectedDateRanges([
+        moment(dateFilters.from * 1000),
+        moment(dateFilters.to * 1000),
+      ]);
+    }
+  };
+
+  const addDateFilter = () => {
+    console.log("selectedDateRanges", selectedDateRanges)
+    const dates = selectedDateRanges;
+    if (dates && dates.length === 2) {
+      // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
+      const dateFilters = {
+        from: dates[0].startOf("day").unix(),
+        to: dates[1].endOf("day").unix(),
+      };
+      console.log("datefilteeeee", dateFilters)
+      setDateFilters(dateFilters);
+    } else {
+      console.log("Daterange filter removed");
+      setDateFilters({});
+    }
+    setOpenCalendar(false);
+    setTableDataHidden(true)
+  };
+
+  const clearFilter = () => {
+    setPatientName("")
+    setModeOfPayment("")
+    setBeforeTableData([])
+    // setTableDataClear(true);     
+    setSelectedReportType(null)
+    setAllListOfReportCategory('')
+    setDateFilters(
+      {
+        from: DEFAULT_DATE_RANGE[0].unix(),
+        to: DEFAULT_DATE_RANGE[1].unix(),
+      }
+    )
+    setSelectedDateRanges(
+      DEFAULT_DATE_RANGE
+    );
+  }
+
+  const paginate = (pageNumber: number) => {
+    setCurrentPage(pageNumber),
+      setDisablePrevious(false),
+      setDisableNext(false),
+      pageNumber * postPerPage >= tableDataForMapping.length
+        ? setDisableNext(true)
+        : setDisableNext(false),
+      pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
+  };
+
+
+  const paginationOrder = (e: any) => {
+    let val = e.target.value;
+    setPostPerPage(val);
+  };
+
+
+  const getListOfAllTypesOfTemplates = async (e: any) => {
+    setSelectedReportType(null)
+    setReportTemplateColumns(null)
+    console.log(e.value, "targetvalue")
+    let schema: any;
+    let testArr: any = [];
+    console.log("tempCat",tempCat)
+    tempCat?.map((res: any) => {
+      schema = {
+        "reportTemplateType": res?.reportTemplateType.replace(/_/g, ' '),
+        "reportTemplateId": res?.reportTemplateId,
+        "reportTemplateColumns": res?.reportTemplateColumns,
+        "reportTemplateName": res?.reportTemplateName,
+        "reportTemplateCategory": res?.reportTemplateCategory.replace(/_/g, ' ')
+      }
+      testArr.push(schema);
+    });
+    const report = testArr?.filter((res: any) => res?.reportTemplateCategory.replace(/_/g, ' ') === e.value);
+    setSelectedReportType(report);
+
+
+    console.log(report, "schemaData")
+
+
+  }
+
+  const handleSelectReport = async (e: any) => {
+    
+    console.log(e, "value target 1111")
+    let selectedReport = await masterApprovalService.getSelectedReportInputFields(e.reportTemplateId);
+    setReportTemplateColumns(selectedReport?.data?.reportTemplate?.reportTemplateColumns);
+
+    let reportBody: any = {};
+    let reportTypeeeeee: any;
+console.log("1131312331313",selectedReport)
+    setSelectedReportCategoryForTableData(selectedReport?.data?.reportTemplate?.reportTemplateType)
+
+    if (selectedReport?.data?.reportTemplate?.reportTemplateType == PREFERENCE_TYPES?.PATIENT_DETAILS) {
+
+      reportTypeeeeee = PREFERENCE_TYPES?.PATIENT_DETAILS;
+      console.log("PATIENT_DETAILS", reportTypeeeeee)
+      reportBody = {
+        data: [
+          {
+            facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+            resourceIds: [loggedInUser?.resourceId],
+            fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+            from: dateFilters?.from,
+            to: dateFilters?.to
+          }
+        ]
+      };
+      console.log("reportBody", reportBody)
+      let selectedReportColumns: any = await usersService.getUsersForReport(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+      setTableDataForMapping(selectedReportColumns?.data?.users)
+      setBeforeTableData(selectedReportColumns?.data?.users)
+      console.log("userlist", selectedReportColumns?.data?.users)
+
+    }
+
+    if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.PAYMENT_DETAILS) {
+
+      reportTypeeeeee = PREFERENCE_TYPES?.PAYMENT_DETAILS;
+      reportBody = {
+        data: [
+          {
+            facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+            resourceIds: [loggedInUser?.resourceId],
+            fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+            from: dateFilters?.from,
+            to: dateFilters?.to
+          }
+        ]
+      }
+      console.log(reportBody, "askdhaldsjlaksdjklas")
+
+      let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+      console.log("selectedReportColumns", selectedReportColumns)
+      setTableDataForMapping(selectedReportColumns?.data?.data)
+      setBeforeTableData(selectedReportColumns?.data?.data)
+    }
+
+    if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.BILL_REPORT) {
+
+      reportTypeeeeee = PREFERENCE_TYPES?.BILL_REPORT;
+      reportBody = {
+        data: [
+          {
+            facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+            resourceIds: [loggedInUser?.resourceId],
+            fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+            from: dateFilters?.from,
+            to: dateFilters?.to
+          }
+        ]
+
+      };
+      console.log("reqbody1111111", reportBody)
+      console.log("reqbody1111111", reportTypeeeeee)
+      let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+      setTableDataForMapping(selectedReportColumns?.data?.data)
+      setBeforeTableData(selectedReportColumns?.data?.data)
+      console.log("userlist", selectedReportColumns)
+
+    }
+
+    if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.TAX_REPORT) {
+
+      reportTypeeeeee = PREFERENCE_TYPES?.TAX_REPORT;
+      reportBody = {
+        data: [
+          {
+            facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+            resourceIds: [loggedInUser?.resourceId],
+            fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+            from: dateFilters?.from,
+            to: dateFilters?.to
+          }
+        ]
+
+      };
+      console.log("reqbody1111111", reportBody)
+      console.log("reqbody1111111", reportTypeeeeee)
+      let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+      setTableDataForMapping(selectedReportColumns?.data?.data)
+      setBeforeTableData(selectedReportColumns?.data?.data)
+      console.log("userlist", selectedReportColumns)
+
+    }
+
+    if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.BILL_CHARGE_REPORT) {
+
+      reportTypeeeeee = PREFERENCE_TYPES?.BILL_CHARGE_REPORT;
+      reportBody = {
+        data: [
+          {
+            facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+            resourceIds: [loggedInUser?.resourceId],
+            fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+            from: dateFilters?.from,
+            to: dateFilters?.to
+          }
+        ]
+
+      };
+      console.log("reqbody1111111", reportBody)
+      console.log("reqbody1111111", reportTypeeeeee)
+      let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+      setTableDataForMapping(selectedReportColumns?.data?.data)
+      setBeforeTableData(selectedReportColumns?.data?.data)
+      console.log("userlist", selectedReportColumns)
+
+    }
+
+    if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.DAY_BOOK) {
+
+      reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK;
+      reportBody = {
+        data: [
+          {
+            facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+            resourceIds: [loggedInUser?.resourceId],
+            fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+            from: dateFilters?.from,
+            to: dateFilters?.to
+          }
+        ]
+
+      };
+      console.log("reqbody1111111", reportBody)
+      // console.log("reqbody1111111", reportTypeeeeee)
+      let selectedReportColumns: any = await ordersService.getReportFieldsForServiceBook(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+      setTableDataForMapping(selectedReportColumns?.data?.data)
+      setBeforeTableData(selectedReportColumns?.data?.data)
+      console.log("userlist", selectedReportColumns)
+
+    }
+  }
+
+
+
+
+  useEffect(() => {
+    getPreferanceListForReport();
+  }, [reportTemplateColumns, tableDataForMapping,selectedReportType])
+
+
+  const generateExcelReport = () => {
+    const table: any = document.getElementById(tableId);
+    const rows = [];
+
+    for (let i = 0; i < table.rows.length; i++) {
+      const row = [];
+      const cells = table.rows[i].cells;
+
+      for (let j = 0; j < cells.length; j++) {
+        row.push(cells[j].innerText);
+      }
+
+      rows.push(row);
+    }
+
+    let csvContent = '';
+    rows.forEach(row => {
+      csvContent += row.join(',') + '\n';
+    });
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
+    const currentDate = new Date();
+    const dateString = currentDate.toISOString().slice(0, 10); // Format the date as "YYYY-MM-DD"
+
+    // Save the Blob as a file using FileSaver.js
+    saveAs(blob, `report_${dateString}.csv`);
+
+  }
+  const generatePDF = () => {
+    // Get the table element
+    const table: any = document.getElementById(tableId);
+
+    const tableClone = table.cloneNode(true);
+
+    const win: any = window.open('', '_blank');
+    const htmlContent = `
+      <html>
+        <head>
+          <title>Table to PDF</title>
+          <style>
+            /* Add any custom styling for the print preview here */
+          </style>
+        </head>
+        <body>
+          ${tableClone.outerHTML}
+        </body>
+      </html>
+    `;
+
+    win.document.open();
+    win.document.write(htmlContent);
+    win.document.close();
+
+    win.onload = () => {
+      win.print();
+      win.onafterprint = () => {
+        win.close();
+      };
+    };
+  };
+
+  const updateDataFromStatus = (e: any) => {
+    setModeOfPayment(e.target.value)
+    if (e.target.value === 'none') {
+      setBeforeTableData(tableDataForMapping)
+    }
+    let tempOrdersArray: any
+    if (e.target.value.length || patientName.length) {
+      if (patientName.length) {
+        tempOrdersArray = tableDataForMapping
+      }
+    }
+
+
+    let tempData = tableDataForMapping?.filter((mode: any) => mode.payments?.[0]?.paymentGateway === e.target.value)
+    console.log("tempdata", tempData)
+    setBeforeTableData(tempData)
+    setTempFilterDataByPaymentMode(tempData)
+    // setTableDataForMapping(tempData)
+    if (patientName && e.target.value) {
+      let tempData = tableDataForMapping?.filter(
+        (order: any) => ((order?.customerInfo?.fullName === patientName ||
+          order?.customerInfo?.appUserDisplayId === patientName) && order?.payments?.[0]?.paymentGateway === e.target.value)
+      )
+      setBeforeTableData(tempData);
+    }
+
+
+  }
+  const filterOrderByName = (e: any) => {
+    const getSerach = e.target.value;
+    console.log(getSerach, 'searching deposits')
+
+    let tempOrdersArray: any = tableDataForMapping
+
+    setPatientName(getSerach)
+    console.log("tempOrdersArray", tempOrdersArray)
+
+    // if (patientName.length || patientName == 'Select All') {
+    //   tempOrdersArray = tempFilterDataByPaymentMode
+    // }
+
+    if (getSerach.length > 0) {
+      const usingFuse = new Fuse(tempOrdersArray, {
+        useExtendedSearch: true,
+        keys: [
+          "appUserInfo.fullName",
+          "appUserInfo.mobileNumber",
+          "appUserInfo.permanentAddress.city",
+          "appUserInfo.gender",
+          "invoiceInfo.invoiceDisplayId",
+          "customerInfo.appUserDisplayId",
+          "customerInfo.fullName",
+          "appUserInfo.altMobileNumber",
+          "employerInfo.employerName",
+          "appUserInfo.temporaryAddress.city",
+          "invoiceInfo?.invoiceDisplayId",
+          "orderInfo?.orderDisplayId"
+        ]
+      });
+      let result: any = usingFuse
+        .search(`^${e.target.value}`)
+        .map((search) => search.item);
+      console.log("getsearch", result)
+      setBeforeTableData(result);
+    } else {
+      setBeforeTableData(tableDataForMapping)
+    }
+  };
+
+  console.log(tableId, 'table id in data')
+
+  return (
+    <div className="mx-auto h-full bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
+      <div className="col-span-8 sm:col-span-8 lg:col-span-8">
+        <div className="text-left" style={{ minHeight: "350px" }}>
+          <h1 className="py-4 pb-4 pt-3 text-xl bg-surface mt-5 text-center font-sm text-mt-50">
+            Reports Dashboard
+          </h1>
+          <div className="p-2 bg-surface">
+            <div className="flex ml-2 mb-2">
+              <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                <label className="block text-gray-700 text-sm font-bold mb-2">
+                  Filter By Date
+                </label>
+                <RangePicker
+                  className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+                  ranges={{
+                    Today: [moment().startOf("day"), moment().endOf("day")],
+                    "Last Week": [
+                      moment().subtract(6, "d").startOf("day"),
+                      moment().endOf("day"),
+                    ],
+                    "This Month": [
+                      moment().startOf("month"),
+                      moment().endOf("month"),
+                    ],
+                  }}
+                  open={openCalendar}
+                  onChange={onDateChange}
+                  onOpenChange={(value: boolean) => {
+                    console.log({ value });
+                    value && setOpenCalendar(true);
+                  }}
+                  value={selectedDateRanges}
+                  renderExtraFooter={() => {
+                    return (
+                      <>
+                        <Button
+                          type="primary"
+                          size={"small"}
+                          className="float-right mt-2"
+                          onClick={addDateFilter}
+                        >
+                          Ok
+                        </Button>
+                        <Button
+                          type="default"
+                          size={"small"}
+                          className="float-right mt-2 mr-2"
+                          onClick={onDaterangeCancel}
+                        >
+                          Cancel
+                        </Button>
+                      </>
+                    );
+                  }}
+                />
+              </div>
+              {
+                selectedReportTypeForTabledata === PREFERENCE_TYPES?.PAYMENT_DETAILS ?
+                  <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                    <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                      Filter By Status
+                    </label>
+                    <select
+                      onChange={(e) => updateDataFromStatus(e)}
+                      className="max-w-md h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                      value={modeOfPayment}
+                    >
+                      {" "}
+                      <option value="none">Select All</option>
+                      <option value={MedexOrdertransactionType.CASH}>Cash</option>
+                      <option value={MedexOrdertransactionType.DEPOSIT}>Deposit</option>
+                      <option value={MedexOrdertransactionType.PHONEPAY}>Phone Pe</option>
+                      <option value={MedexOrdertransactionType.GPAY}>G pay</option>
+                      <option value={MedexOrdertransactionType.PINELABS}>Pine Labs</option>
+                      <option value={MedexOrdertransactionType.DEBETCARD}>Debit Card </option>
+                      <option value={MedexOrdertransactionType.CREDITCARD}>Credit Card</option>
+                      <option value={MedexOrdertransactionType.RAZORPAY}>razorpay</option>
+                    </select>
+                  </div> : null
+              }
+
+              <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+                <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                  Filter By Patient
+                </label>
+                <input
+                  placeholder="UHID/Patient Name/RECEIPT NO."
+                  value={patientName}
+                  className="max-w-sm w-60 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  onChange={(e) => filterOrderByName(e)}
+                  type="text"
+                />
+              </div>
+
+              <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
+                <button
+                  onClick={generatePDF}
+                  className="bg-transparent hover:bg-primary-500 mr-5 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                >
+                  Export PDF
+                </button>
+                <button
+                  onClick={generateExcelReport}
+                  className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                >
+                  Export Excel
+                </button>
+              </div>
+              <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
+                {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
+                <button
+                  onClick={clearFilter}
+                  className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                >
+                  Reset Filters
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3">
+            <div className="md:flex md:items-center">
+              <div className="display: inline-block">
+                <label className="block text-gray-500 font-bold md:text-right pr-4 ml-2 ">
+                  Report Category
+                </label>
+              </div>
+              <Controller
+                render={({ field }) => (
+                  <Select
+                    // {...field}
+                    options={allListOfReportCategory}
+                    onChange={(e: any) => getListOfAllTypesOfTemplates(e)}
+                    getOptionLabel={(option: any) => option.label
+                    }
+                    getOptionValue={(option) => option.value
+                    }
+                    //  value={selectedReportCategory}
+                    // hideSelectedOptions={true}
+                    // closeMenuOnSelect={false}
+                    required
+                    isMulti={false}
+                    isSearchable={false}
+                    name="reportTemplateCategory"
+                    placeholder="Category "
+                    className="w-64"
+
+                  />
+                )}
+                name="reportTemplateCategory"
+                control={control}
+                rules={{ required: false }}
+              />
+              {errors.reportTemplateCategory &&
+                errors.reportTemplateCategory.type === "required" && (
+                  <p role="alert" className="text-red-500 text-xs italic">
+                    Rport Template Category is required
+                  </p>
+                )}
+            </div>
+
+            <div className="md:flex md:items-center mb-6 mt-5">
+              <div className="md:w-1/3">
+                <label className="block text-gray-500 font-bold md:text-right pr-4">
+                  Report Type
+                </label>
+              </div>
+              <Controller
+                render={({ field }) => (
+                  <Select
+                    // {...field}
+                    options={selectedReportType}
+                    
+                    onChange={(e: any) => handleSelectReport(e)}
+                    getOptionLabel={(option: any) => option.reportTemplateName}
+                    getOptionValue={(option) => option.reportTemplateName}
+                    //  value={selectedReportType}
+                    // hideSelectedOptions={true}
+                    isMulti={false}
+                    isSearchable={false}
+                    defaultValue={null}
+                    required
+                    // closeMenuOnSelect={false}
+                    name="reportType"
+                    placeholder="Type "
+                    className="w-64"
+
+                  />
+                )}
+                name="reportType"
+                control={control}
+                rules={{ required: false }}
+              />
+              {errors.reportType &&
+                errors.reportType.type === "required" && (
+                  <p role="alert" className="text-red-500 text-xs italic">
+                    Report Type is required
+                  </p>
+                )}
+            </div>
+          </div>
+          <hr />
+          <hr />
+          <div className="mt-3 relative">
+            {currentPostInPage?.length > 0 ? (
+              <div className="items-end ">
+                <Pagination
+                  postPerPage={postPerPage}
+                  totalPosts={beforeTableData.length}
+                  paginate={paginate}
+                  currentPage={currentPage}
+                  setCurrentPage={setCurrentPage}
+                  disablePrevious={disablePrevious}
+                  setDisablePrevious={setDisablePrevious}
+                  disableNext={disableNext}
+                  setDisableNext={setDisableNext}
+                />
+              </div>
+            ) : (
+              ""
+            )}
+          </div>
+          <div className="px-2 py-5 sm:px-3 -mt-4">
+            <div className="-my-2  pb-12">
+              <div className="py-2 align-middle overflow-x-scroll  border-b border-gray-200 rounded-lg shadow-lg">
+                <div className="">
+                {
+                  tableDataHidden ? 
+                  <table id={tableId} className="w-full p-5  divide-gray-200">
+                  <thead className="w-full mr-16 bg-gray-100">
+                    <>
+                      {console.log(tableId, 'tableId111111111')}
+                      {
+                        selectedReportTypeForTabledata === PREFERENCE_TYPES?.PATIENT_DETAILS ?
+                          <tr>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Sno
+                            </th>
+
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Patient Name
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Mobile No
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Alternate Mobile No
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              DoB
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Nationality
+                            </th>
+
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Email
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Gender
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Age
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Area
+                            </th>
+
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Country
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Pincode
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Address
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              City
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              State
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Deactivate Date and Time
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Deactivation Reason
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Employer Name
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Employee Id
+                            </th>
+                          </tr> : null
+                      }
+
+                      {
+                        selectedReportTypeForTabledata === PREFERENCE_TYPES?.PAYMENT_DETAILS ?
+                          <tr>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Sno
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Receipt No.
+                            </th>
+
+                            {/* <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Bill No
+                            </th> */}
+
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Patient Name
+                            </th>
+
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Patient UHID
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Payment Date
+                            </th>
+
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Bill Status
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Receipt Amount
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Payment Type
+                            </th>
+
+                          </tr> : null
+                      }
+
+                      {
+                        selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_REPORT ?
+                          <tr>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Sno
+                            </th>
+
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Patient Name
+                            </th>
+
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Patient UHID
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Gender
+                            </th>
+
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Patiemnt to Pay Amount
+                            </th>
+
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Payment Status
+                            </th>
+
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Payment Mode
+                            </th>
+
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Payment Referance Id
+                            </th>
+
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Bill Status
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Referal Name
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Source Of Awareness
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Due Amount
+                            </th>
+
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Sponsor Amount
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Visit ID
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Open Date
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Age
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              DOB
+                            </th>
+
+                          </tr> : null
+                      }
+                      {
+                        selectedReportTypeForTabledata === PREFERENCE_TYPES?.TAX_REPORT ?
+                          <tr>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Sno
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Bill No
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Posted Date
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Center Name
+                            </th>
+
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Sponsor Amount
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Final Date
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Patient to Pay
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Visit Id
+                            </th>
+
+                          </tr> : null
+                      }
+                      {
+                        selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_CHARGE_REPORT ?
+                          <tr>
+                            {/* <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Sno
+                            </th> */}
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Bill No
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Patient Name
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Posted Date
+                            </th>
+
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Item Description
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Item Amount
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Discount Amount
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Net Amount
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Service type
+                            </th>
+
+                          </tr> : null
+                      }
+                      {
+                        selectedReportTypeForTabledata === PREFERENCE_TYPES?.DAY_BOOK ?
+                          <tr>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Sno
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Order No
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Final Bill Date
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                            >
+                              Status
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Line Item Name
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Line Item Type
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Order Type
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Item Description
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Item Amount
+                            </th>
+
+                            <th
+                              scope="col"
+                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
+                              Service type
+                            </th>
+
+                          </tr> : null
+                      }
+
+                    </>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200 bg-white">
+                    {
+
+                      currentPostInPage?.map((res: any, index: number) => (
+                        <>
+                          {console.log("beforeTable", beforeTableData)}
+                          {
+                            selectedReportTypeForTabledata === PREFERENCE_TYPES?.PATIENT_DETAILS ?
+                              <tr key={index}>
+                                <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {(currentPage - 1) * postPerPage + (index + 1)}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.fullName ? res?.appUserInfo?.fullName : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.mobileNumber ? res?.appUserInfo?.mobileNumber : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.altMobileNumber ? res?.appUserInfo?.altMobileNumber : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.dob ? moment(res?.appUserInfo?.dob).format('DD-MMM-YYYY') : "Not Available"}
+
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.citizenship ? res?.appUserInfo?.citizenship : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.email ? res?.appUserInfo?.email : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.gender ? res?.appUserInfo?.gender : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.age ? res?.appUserInfo?.age : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.permanentAddress?.area ? res?.appUserInfo?.permanentAddress?.area : "Not available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.permanentAddress?.country ? res?.appUserInfo?.permanentAddress?.country : "Not available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.permanentAddress?.pincode ? res?.appUserInfo?.permanentAddress?.pincode : "Not available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.temporaryAddress?.address ? res?.appUserInfo?.temporaryAddress?.address : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.temporaryAddress?.city ? res?.appUserInfo?.temporaryAddress?.city : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.temporaryAddress?.state ? res?.appUserInfo?.temporaryAddress?.state : "Not available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.deactivatedInfo?.deactivatedAt ? res?.deactivatedInfo?.deactivatedAt : "Not available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.deactivatedInfo?.reason ? res?.deactivatedInfo?.reason : "Not available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.employerInfo?.employerName ? res?.employerInfo?.employerName : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.employerInfo?.employeeId ? res?.employerInfo?.employeeId : "Not Available"}
+                                </td>
+                              </tr> : null
+                          }
+                          {
+                            selectedReportTypeForTabledata === PREFERENCE_TYPES?.PAYMENT_DETAILS ?
+                              <tr key={index}>
+                                <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {(currentPage - 1) * postPerPage + (index + 1)}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.customerInfo?.fullName}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.customerInfo?.appUserDisplayId ? res?.customerInfo?.appUserDisplayId : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.payments?.[0]?.paymentDate ? moment(res?.payments?.[0]?.paymentDate).format('DD-MMM-YYYY') : 0}
+
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.status ? res?.status : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.payments?.[0]?.paymentAmount ? res?.payments?.[0]?.paymentAmount : 0}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.payments?.[0]?.paymentGateway ? res?.payments?.[0]?.paymentGateway : "Not Available"}
+                                </td>
+                              </tr> : null
+                          }
+                          {
+                            selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_REPORT ?
+                              <tr key={index}>
+                                <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {(currentPage - 1) * postPerPage + (index + 1)}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.customerInfo?.fullName}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.customerInfo?.appUserDisplayId}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.customerInfo?.gender ? res?.customerInfo?.gender : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.customerToPay ? res?.customerToPay : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.payments?.[0]?.paymentStatus ? res?.payments?.[0]?.paymentStatus : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.payments?.[0]?.paymentGateway ? res?.payments?.[0]?.paymentGateway : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.payments?.[0]?.gatewayReferenceNo ? res?.payments?.[0]?.gatewayReferenceNo : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.referralInfo?.referralName ? res?.referralInfo?.referralName : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.sourceOfAwareness?.awarenessSourceName ? res?.sourceOfAwareness?.awarenessSourceName : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.dueAmount ? res?.dueAmount : 0}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.sponsorInfo?.sponsorAmount ? res?.sponsorInfo?.sponsorAmount : 0}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.visitDisplayId ? res?.visitDisplayId : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.openInfo?.openedAt ? moment(res?.openInfo?.openedAt).format('DD-MMM-YYYY') : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.customerInfo?.appUserInfo?.age ? res?.customerInfo?.appUserInfo?.age : "Not Available"}
+                                </td>
+
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.customerInfo?.appUserInfo?.dob ? res?.customerInfo?.appUserInfo?.dob : "Not Available"}
+                                </td>
+                              </tr> : null
+                          }
+                          {
+                            selectedReportTypeForTabledata === PREFERENCE_TYPES?.TAX_REPORT ?
+                              <tr key={index}>
+                                <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {(currentPage - 1) * postPerPage + (index + 1)}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.openInfo?.openedAt ?   moment(res?.openInfo?.openedAt).format('DD-MMM-YYYY'): "not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.facilityInfo?.facilityName ? res?.facilityInfo?.facilityName : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.sponsorInfo?.sponsorAmount ? res?.sponsorInfo?.sponsorAmount : 0}
+
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.closedInfo?.closedAt ? res?.closedInfo?.closedAt : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.customerToPay ? res?.customerToPay : 0}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.visitDisplayId ? res?.visitDisplayId : "Not Available"}
+                                </td>
+                              </tr> : null
+                          }
+                          {
+                            <>
+                              {selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_CHARGE_REPORT ?
+                                <>
+                                  {res?.lineItems?.map((item: any, itemIndex: number) => (
+                                    <tr key={itemIndex}>
+
+                                      <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
+                                      </td>
+                                      <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {res?.customerInfo?.fullName}
+                                      </td>
+                                      <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {res?.metaInfo?.createdAt ? moment(res?.metaInfo?.createdAt).format('DD-MMM-YYYY') : "Not Available"}
+                                      </td>
+                                      <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {item?.itemName ? item?.itemName : "Not Available"}
+                                      </td>
+                                      <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {item?.netValue ? item?.netValue : "Not Available"}
+                                      </td>
+                                      <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {item?.discountInfo?.discount ? item.discountInfo.discount : 0}
+                                      </td>
+                                      <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {item?.unitPrice ? item?.unitPrice : 0}
+                                      </td>
+                                      <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {item?.serviceType ? item?.serviceType : "Not Available"}
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </> : null
+                              }
+                            </>
+                          }
+                          {
+                            selectedReportTypeForTabledata === PREFERENCE_TYPES?.DAY_BOOK ?
+                              <tr key={index}>
+                                <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {(currentPage - 1) * postPerPage + (index + 1)}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.orderInfo?.orderDisplayId ? res?.orderInfo?.orderDisplayId : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.orderInfo?.orderClosedAt ? moment(res?.orderInfo?.orderClosedAt).format('DD-MMM-YYYY') : "not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.status ? res?.status : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.lineItemInfo?.lineItemName ? res?.lineItemInfo?.lineItemName : "Not Available"}
+
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.lineItemInfo?.lineItemType ? res?.lineItemInfo?.lineItemType : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.orderInfo?.orderType ? res?.orderInfo?.orderType : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.itemInfo?.itemDescription ? res?.itemInfo?.itemDescription : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.itemInfo?.price ? res?.itemInfo?.price : 0}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.itemInfo?.serviceType ? res?.itemInfo?.serviceType : "Not Available"}
+                                </td>
+                              </tr> : null
+                          }
+
+                        </>
+                      ))
+                    }
+                  </tbody>
+
+                </table>: null
+                }
+                 
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Dashboards;
+

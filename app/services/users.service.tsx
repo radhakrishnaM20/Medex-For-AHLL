@@ -21,6 +21,16 @@ class UsersService {
 
         return res?.data?.users;
     }
+    async getUsersForReport(appId:any,reportType:any,body:any) {
+        console.log(appId,body,"getUsersForReport");
+        const res = await axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.users.getUsers}?appId=${appId}&reportType=${reportType}`,
+            data:body
+        });
+        console.log("res1111111111",res)
+        return res
+    }
 
 
     async searchUserByPhoneNumber(phoneNumber: string) {

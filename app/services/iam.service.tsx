@@ -64,6 +64,14 @@ class IAM {
   }
 
 
+
+  // async getReportTypeList(reportId:any){
+  //   return await axios({
+  //     method: HTTP_METHODS.GET,
+  //     url: `${this.iamConfig.url}/${this.iamConfig.path.preferences.getReportTypeList}/${reportId}`,
+  //   });
+  // }
+
   async getDepartmentsList() {
     return await axios({
       method: HTTP_METHODS.GET,
