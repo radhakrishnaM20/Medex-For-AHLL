@@ -441,8 +441,8 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                             </div>
                             <div>
                               <div className="lg:text-xs print:text-[.65rem] font-serif">
-                                {invoiceData?.invoiceDisplayId
-                                  ? invoiceData?.invoiceDisplayId
+                                {cashPdfData?.orderBillId
+                                  ? cashPdfData?.orderBillId
                                   : "--"}
                               </div>
                               <div className="lg:text-xs print:text-[.65rem] font-serif">
@@ -452,11 +452,9 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                               </div>
                               <div className="lg:text-xs print:text-[.65rem] font-serif">
                                 {" "}
-                                {cashPdfData?.referralInfo?.referralType ==
-                                "Doctor"
-                                  ? cashPdfData?.referralInfo?.referralName ||
-                                    "--"
-                                  : "Self"}
+                                {cashPdfData?.referralInfo?.referralName 
+                                  ? cashPdfData?.referralInfo?.referralName :
+                                    "--" }
                               </div>
                               <div className="lg:text-xs print:text-[.65rem] font-serif">
                                 {cashPdfData?.visitDisplayId
@@ -481,7 +479,6 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                             </div>
                           </div>
                         </>
-                        {/* ))} */}
                       </div>
                       <div>
                         <table className="w-full  lg:mt-4">

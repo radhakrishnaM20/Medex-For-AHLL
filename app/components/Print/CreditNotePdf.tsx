@@ -513,8 +513,8 @@ const CreditNotePdf = ({
                           </div>
                           <div>
                           <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {ordersData?.invoiceInfo?.invoiceDisplayId
-                                ? ordersData?.invoiceInfo?.invoiceDisplayId
+                              {ordersData?.orderBillId
+                                ? ordersData?.orderBillId
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
@@ -527,10 +527,9 @@ const CreditNotePdf = ({
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
                               {" "}
-                              {ordersData?.referralInfo?.referralType ==
-                              "Doctor"
-                                ? ordersData?.referralInfo?.referralName || "--"
-                                : "Self"}
+                                {ordersData?.referralInfo?.referralName 
+                                  ? ordersData?.referralInfo?.referralName :
+                                    "--" }
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
                               {ordersData?.facilityInfo?.facilityName

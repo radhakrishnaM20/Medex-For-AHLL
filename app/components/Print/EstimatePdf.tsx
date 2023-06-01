@@ -416,11 +416,9 @@ const EstimatePdf = ({
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
                               {" "}
-                              {estimateData?.referralInfo?.referralType ==
-                              "Doctor"
-                                ? estimateData?.referralInfo?.referralName ||
-                                  "--"
-                                : "Self"}
+                                {estimateData?.referralInfo?.referralName 
+                                  ? estimateData?.referralInfo?.referralName :
+                                    "--" }
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
                               {estimateData?.facilityInfo?.facilityName
