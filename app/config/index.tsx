@@ -246,7 +246,7 @@ class CONFIG {
           updateOrderForPostBillReject: 'orders/updateOrderForPostBillReject',
           getReportFields:'reportsDayBook/reportsDayBookCollection',
           getReportFieldsForServiceBook:'reportsDayBook/serviceDayBookCollection',
-          
+          getUHIDfromSequenceNumber:'sequence-numbers/generate'
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",

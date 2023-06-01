@@ -27,7 +27,6 @@ import sponsorsService from "../../services/sponsors.service";
 import { Combobox } from "@headlessui/react";
 import { MedexRegistrationStatus } from "../../models/MedexOrder";
 import Fuse from "fuse.js";
-import { Field } from "rc-field-form";
 import Handlebars from "handlebars";
 import PatientConsentFormModal from "./PatientConsentFormModal";
 import ordersService from "../../services/orders.service";
@@ -225,6 +224,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [isComingFromEditAsBaby, setIsComingFromEditAsBaby] = useState(false);
 
   // const [consentFormCheckBox, setConsentFormCheckBox] = useState(false);
+  const { authToken}: any =
+  useRouter().query;
 
   let personalInfo;
   let identificationDetails: any;
@@ -349,11 +350,32 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     setSchemaData(tempSchemaData);
   };
-  console.log(schemaData, `emailSchema`);
+
+
+  // const UhidFun = async () => {
+  //    await ordersService
+  //     .getUHIDfromSequenceNumber(
+  //       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+  //       "UHID",
+  //       authToken
+  //     )
+  //     .then((response: any) => {
+  //       console.log(response?.data?.sequenceNo, "registrationUHID")
+  //       setPrismUHID(response?.data?.sequenceNo)
+  //     })
+  //     .catch((err) => {
+  //       console.log(err);
+  //     });
+  // };
+
   useEffect(() => {
     // templateFunc()     uncomment when consent from comes from IAM preferences
     declaringSchema();
   }, [getScopes?.length]);
+
+  console.log(prismUHID, "uhid generated")
+
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -1541,17 +1563,31 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     getRegisteredData(patient);
   };
 
-  let generateUHID: any = async (prismPreference: any) => {
-    const nanoId = nanoIdFun();
-    const uhid = `${prismPreference?.[0]?.preferenceInfo?.prefix}${nanoId}`;
-    console.log(uhid, "prismPreference?.preferenceInfo?.prefix");
-    const patient = await usersService.getUserByUHID(uhid);
-    console.log(
-      prismPreference?.[0]?.preferenceInfo?.prefix,
-      `prismPreferenceprismPreference`
-    );
+  const UhidFun = async () => {
+    await ordersService
+     .getUHIDfromSequenceNumber(
+       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+       "UHID",
+       authToken
+     )
+     .then((response: any) => {
+       console.log(response?.data?.sequenceNo, "registrationUHID")
+       setPrismUHID(response?.data?.sequenceNo)
+     })
+     .catch((err) => {
+       console.log(err);
+     });
+ };
+
+  const generateUHID: any = async (prismPreference: any) => {
+   // const nanoId = nanoIdFun();
+    //const uhid = `${prismPreference?.[0]?.preferenceInfo?.prefix}${nanoId}`;
+    UhidFun();
+    const patient = await usersService.getUserByUHID(prismUHID);
+    console.log(prismUHID,
+      `prismPreferenceprismPreference`);
     if (!patient) {
-      setPrismUHID(uhid);
+      // setPrismUHID(prismUHID);
       return;
     }
     return generateUHID();
