@@ -765,12 +765,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
-  function onSubmit(e: any) {
+  const onSubmit= async(e: any) => {
     const dateString = generalDetails?.dob;
     const formatString = "DD/MM/YYYY";
     const timestamp = moment.utc(dateString, formatString).valueOf() / 1000;
     console.log(timestamp, generalDetails?.dob, "tempDobInEpoch");
 
+    let uhidForUser=prismUHID
+    
     let fdeFeedback = [];
     let consentFormUrl = [];
     if (!validateIdentificationNumber) {
@@ -1007,6 +1009,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       registrationInfo.registrationFeeStatus =
         schemaData?.registrationInfo?.registrationFeeStatus;
     }
+    if(router?.query?.userPhoneNumber){
+      uhidForUser= await generateUhidOnSubmit()
+    }
     if (schemaEmployerInfo?.employerId) {
       registrationInfo.registrationFeeStatus =
         MedexRegistrationStatus.NOT_REQUIRED;
@@ -1020,8 +1025,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     const schemaPassing: any = {
-      uhid: prismUHID,
-      appUserDisplayId: prismUHID,
+      uhid: uhidForUser,
+      appUserDisplayId: uhidForUser,
       appUserInfo: {
         ...schemaGeneralDetails,
         personalInfo: personalInfo,
@@ -1034,6 +1039,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       employerInfo: schemaEmployerInfo,
       registrationInfo: registrationInfo,
     };
+
+    console.log(schemaPassing,'schemaPassing on submit',uhidForUser)
+
+
 
     if (schemaData?.appId) {
       schemaPassing["appId"] = schemaData?.appId;
@@ -1457,7 +1466,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         getDetailsByUhid(router.query?.prismUHId);
         setRoute(`/customer/${medexUID}`);
       } else {
-        generateUHID(scopesFromPreference); //preferenceData
+        // generateUHID(scopesFromPreference); //preferenceData
         if (schemaData?.appUserInfo?.firstName?.length) {
           window.location.reload();
         }
@@ -1563,35 +1572,68 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     getRegisteredData(patient);
   };
 
-  const UhidFun = async () => {
-    await ordersService
-     .getUHIDfromSequenceNumber(
-       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-       "UHID",
-       authToken
-     )
-     .then((response: any) => {
-       console.log(response?.data?.sequenceNo, "registrationUHID")
-       setPrismUHID(response?.data?.sequenceNo)
-     })
-     .catch((err) => {
-       console.log(err);
-     });
- };
 
-  const generateUHID: any = async (prismPreference: any) => {
-   // const nanoId = nanoIdFun();
-    //const uhid = `${prismPreference?.[0]?.preferenceInfo?.prefix}${nanoId}`;
-    UhidFun();
-    const patient = await usersService.getUserByUHID(prismUHID);
-    console.log(prismUHID,
-      `prismPreferenceprismPreference`);
+
+  const generateUhidOnSubmit = async () => {
+
+    let tempUhid
+
+    await ordersService
+      .getUHIDfromSequenceNumber(
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        "UHID",
+        authToken
+      )
+      .then((response: any) => {
+        console.log(response?.data?.sequenceNo, "registrationUHID")
+        tempUhid = response?.data?.sequenceNo
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+
+
+    const patient = await usersService.getUserByUHID(tempUhid);
+
+
     if (!patient) {
-      // setPrismUHID(prismUHID);
-      return;
+      return  tempUhid
     }
-    return generateUHID();
-  };
+    return generateUhidOnSubmit()
+  }
+
+
+
+
+//   const UhidFun = async () => {
+//     await ordersService
+//      .getUHIDfromSequenceNumber(
+//        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+//        "UHID",
+//        authToken
+//      )
+//      .then((response: any) => {
+//        console.log(response?.data?.sequenceNo, "registrationUHID")
+//        setPrismUHID(response?.data?.sequenceNo)
+//      })
+//      .catch((err) => {
+//        console.log(err);
+//      });
+//  };
+
+//   const generateUHID: any = async (prismPreference: any) => {
+//    // const nanoId = nanoIdFun();
+//     //const uhid = `${prismPreference?.[0]?.preferenceInfo?.prefix}${nanoId}`;
+//     UhidFun();
+//     const patient = await usersService.getUserByUHID(prismUHID);
+//     console.log(prismUHID,
+//       `prismPreferenceprismPreference`);
+//     if (!patient) {
+//       // setPrismUHID(prismUHID);
+//       return;
+//     }
+//     return generateUHID();
+//   };
   console.log(prismUHID, "prismUHID");
 
   let value: any;
@@ -9080,6 +9122,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               </div>
             </div>
           </div>
+
 
           <div className="pb-4 bg-white px-4 py-5 sm:rounded-lg sm:p-2 justify-end flex mb-8">
             <button
