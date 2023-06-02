@@ -374,6 +374,46 @@ function ApplyDiscount({
       getPlan?.data?.discountPlan?.planCategory ==
       DiscountApplyingAs.DiscretionaryDiscount
     ) {
+
+      const updatedTableItemData = [];
+
+      for (let i = 0; i < tableItemData.length; i++) {
+        const presentItem = tableItemData[i];
+
+        if (presentItem.itemType !== Sku_Type.REGISTRATION) {
+          const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
+            presentItem.rateCardInfo.rateCardId,
+            presentItem.itemId
+          );
+
+          const updatedItem = getSkuData?.data?.ratecardSku;
+
+          if (
+            updatedItem?.sku?.isDiscountApplicable &&
+            updatedItem?.sku?.discountPercent >= 0
+          ) {
+            presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
+            presentItem.discountInfo.discount = updatedItem.sku.discountPercent;
+            presentItem.priceAfterDiscount =
+              presentItem.unitPrice * presentItem.quantity -
+              (presentItem.unitPrice * presentItem.quantity * updatedItem.sku.discountPercent) /
+              100;
+            presentItem.totalAfterDiscount =
+              presentItem.priceAfterDiscount + presentItem.taxAmount;
+
+            presentItem.totalAfterDiscretionary =
+              presentItem.totalAfterDiscount -
+              (presentItem.totalAfterDiscount * (updatedItem.sku.discountPercent || 0)) /
+              100;
+          }
+        }
+
+        updatedTableItemData.push(presentItem);
+      }
+
+      setTableItemData(updatedTableItemData);
+
+
       setIsSelectedDiscretionaryDiscount(true)
       setDiscountDetails(getPlan?.data?.discountPlan)
 

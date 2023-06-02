@@ -1759,38 +1759,45 @@ const RetailBill = () => {
   const applyDiscountForDiscretionaryDiscount = async (discount) => {
     setIsSelectedDiscretionaryDisocunt(true)
     let tempApiData = { ...apiSchemaData }
-    let tempTableItemData = [...tableItemData]
-    let updatedTableItemData = []
-    const discountInPercentage = Number(discount?.discountInfo?.discountValue)
+    const updatedTableItemData = [];
 
+    const discountInPercentage = Number(discount?.discountInfo?.discountValue);
 
+    for (let i = 0; i < tableItemData.length; i++) {
+      const presentItem = tableItemData[i];
 
-    for (let i = 0; i < tempTableItemData.length; i++) {
-      if (tempTableItemData[i]?.itemType !== Sku_Type.REGISTRATION) {
-        const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(tempTableItemData[i]?.rateCardInfo?.rateCardId, tempTableItemData[i]?.itemId);
-        updatedTableItemData.push(getSkuData?.data?.ratecardSku)
+      if (presentItem.itemType !== Sku_Type.REGISTRATION) {
+        const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
+          presentItem.rateCardInfo.rateCardId,
+          presentItem.itemId
+        );
+
+        const updatedItem = getSkuData?.data?.ratecardSku;
+
+        if (
+          updatedItem?.sku?.isDiscountApplicable &&
+          updatedItem?.sku?.discountPercent >= 0
+        ) {
+          presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
+          presentItem.discountInfo.discount = updatedItem.sku.discountPercent;
+          presentItem.priceAfterDiscount =
+            presentItem.unitPrice * presentItem.quantity -
+            (presentItem.unitPrice * presentItem.quantity * updatedItem.sku.discountPercent) /
+            100;
+          presentItem.totalAfterDiscount =
+            presentItem.priceAfterDiscount + presentItem.taxAmount;
+
+          presentItem.totalAfterDiscretionary =
+            presentItem.totalAfterDiscount -
+            (presentItem.totalAfterDiscount * discountInPercentage) / 100;
+        }
       }
+
+      updatedTableItemData.push(presentItem);
     }
 
-    tempTableItemData?.map((presentItem: any) => {
-      updatedTableItemData?.map((updatedItem: any) => {
-        if (presentItem?.rateCardInfo?.rateCardId === updatedItem?.rateCardId && presentItem?.itemId === updatedItem?.sku?.skuId) {
-          if (updatedItem?.sku?.isDiscountApplicable && updatedItem?.sku?.discountPercent >= 0) {
-            presentItem.discountInfo.discountType = DiscountType.PERCENTAGE
-            presentItem.discountInfo.discount = updatedItem?.sku?.discountPercent
-            presentItem.priceAfterDiscount = presentItem?.unitPrice * presentItem?.quantity - ((presentItem?.unitPrice * presentItem?.quantity) * updatedItem?.sku?.discountPercent / 100)
-            presentItem.totalAfterDiscount = (presentItem?.unitPrice * presentItem?.quantity - ((presentItem?.unitPrice * presentItem?.quantity) * updatedItem?.sku?.discountPercent / 100)) + presentItem?.taxAmount
+    setTableItemData(updatedTableItemData);
 
-            presentItem.totalAfterDiscretionary =
-              presentItem.totalAfterDiscount -
-              (presentItem.totalAfterDiscount * discountInPercentage) / 100;
-
-          }
-        }
-      })
-    })
-
-    setTableItemData([...tempTableItemData]);
 
     let tempTotalAfterDiscount = apiSchemaData?.totalAfterDiscount - (apiSchemaData?.totalAfterDiscount * discount?.discountInfo?.discountValue / 100)
     tempApiData.totalAfterDiscount = tempTotalAfterDiscount
