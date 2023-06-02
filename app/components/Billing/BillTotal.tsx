@@ -939,7 +939,7 @@ const BillTotal = ({
     console.log(refundAfterPostBill, 'refundAfterPostBill in condition')
     if (creditNoteArray) {
       refundOnCancel = creditNoteArray.reduce((acc: any, item: any) => {
-        if ( item?.creditFor===CreditFor.CANCEL  && item?.creditTo?.clientType === CreditedTo.CUSTOMER) {
+        if ( item?.creditFor!==CreditFor.POSTBILL  && item?.creditTo?.clientType === CreditedTo.CUSTOMER) {
           acc += parseFloat(item.creditAmount);
         }
         return acc;
