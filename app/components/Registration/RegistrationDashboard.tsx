@@ -392,18 +392,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //   await usersService.pushPatientToPrism(schemaPassing);
     // }
 
-    if (
-      (prismPreference?.preferenceInfo?.isRequired == true ||
-        prismPreference?.preferenceInfo?.isRequired === undefined ||
-        prismPreference?.preferenceInfo?.isRequired === null) &&
-      (prismPreference?.preferenceInfo?.prefix === undefined ||
-        prismPreference?.preferenceInfo?.prefix === null ||
-        prismPreference?.preferenceInfo?.prefix === "")
-    ) {
-      setAlertMessageStatus(true);
-      setAlertMessage("Please Configure Prism Prefix AT Facility Creation ");
-      return;
-    }
+    // if (
+    //   (prismPreference?.preferenceInfo?.isRequired == true ||
+    //     prismPreference?.preferenceInfo?.isRequired === undefined ||
+    //     prismPreference?.preferenceInfo?.isRequired === null) &&
+    //   (prismPreference?.preferenceInfo?.prefix === undefined ||
+    //     prismPreference?.preferenceInfo?.prefix === null ||
+    //     prismPreference?.preferenceInfo?.prefix === "")
+    // ) {
+    //   setAlertMessageStatus(true);
+    //   setAlertMessage("Please Configure Prism Prefix AT Facility Creation ");
+    //   return;
+    // }
     console.log(schemaPassing, `schemaPassing`);
 
     const addUser = await usersService.addUser(schemaPassing);
