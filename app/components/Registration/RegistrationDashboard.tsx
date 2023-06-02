@@ -1572,7 +1572,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
      )
      .then((response: any) => {
        console.log(response?.data?.sequenceNo, "registrationUHID")
-       setPrismUHID(response?.data?.sequenceNo)
+       if(response?.data?.sequenceNo){
+        setPrismUHID(response?.data?.sequenceNo)
+       }else{
+        setAlertMessageStatus(true);
+        setAlertMessage("Please Configure Prism Prefix AT Facility Creation ");
+        return;
+       }
      })
      .catch((err) => {
        console.log(err);
