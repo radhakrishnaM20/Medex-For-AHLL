@@ -17,6 +17,9 @@ import { toast } from "react-toastify";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 import moment from "moment";
+import { dobInEpochToAge } from "../../utilities/commons";
+import { dateNew } from "../Billing/ReUsableFunctions";
+import * as Handlebars from "handlebars";
 
 const { RangePicker } = DatePicker;
 
@@ -242,6 +245,244 @@ function TabSignedOffReports() {
     router.push(`./reports?diagnosisId=${diagnosisId}`);
   };
 
+  const Print = async (item:any) => {
+    // printArray();
+    let header = `<!DOCTYPE html>
+    <html>
+    <head>
+    <style>
+    .grid-container {
+      display: grid;
+      row-gap: 2px;
+      grid-template-columns: auto auto auto auto;
+      padding: 2px;
+    }
+
+    .p1 {
+      font-family: "Times New Roman", Times, serif;
+    }
+    
+    
+    .grid-item {
+      padding: 2px;
+      text-align: left;
+    }
+    .center {
+      text-align: center;
+    }
+    </style>
+    </head>
+    <body>
+    
+    <div class="grid-container ; p1">
+      <div class="grid-item">Patient Name</div>
+      <div class="grid-item">:{{patientName}}</div>
+      <div class="grid-item">Age</div>  
+      <div class="grid-item">:{{age}}</div>
+      <div class="grid-item">UHID</div>
+      <div class="grid-item">:{{uhid}}</div>  
+      <div class="grid-item">OP Visit No.</div>
+      <div class="grid-item">: {{visitId}}</div>
+      <div class="grid-item">Reported On</div>
+      <div class="grid-item">:{{reportedOn}}</div>
+       <div class="grid-item">Printed On</div>
+      <div class="grid-item">: {{printedOn}}</div>
+      <div class="grid-item">Adm/Consult Doctor</div>
+      <div class="grid-item">:{{consultDoctor}}</div>
+      <div class="grid-item">Ref Doctor</div>
+      <div class="grid-item">:{{refDoctor}}</div>
+    </div>
+    
+    <div class="center">
+<h2>Report</h2>
+   
+
+    <hr>
+    ${
+      radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
+        ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
+        : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
+    }
+
+    <hr>
+    <h4>{{testName}}</h4>
+    </div>
+    
+    
+    </body>
+    </html>
+    `;
+
+    let footer = `<!DOCTYPE html>
+    <html>
+    <style>
+        .grid-container {
+          display: grid;
+          row-gap: 2px;
+          grid-template-columns: auto auto auto auto;
+          padding: 2px;
+        }
+    
+        .p1 {
+          font-family: "Times New Roman", Times, serif;
+        }
+        
+        
+        .grid-item {
+          padding: 2px;
+          text-align: left;
+        }
+        .center {
+          text-align: center;
+        }
+        .left{
+        text-align: left
+        }
+        .right{
+        text-align: right;
+        font-weight: 900;
+        }
+        </style>
+    <body class="p1">
+    <footer>
+    <div class="grid-container ; p1"> 
+    <p class="left">Printed On: {{printedOn}} </p>
+    <p class="center"> ---End Of The Report--- </p>
+    </div>
+    <div class="p1">  <p class="right">{{consultDoctor}} </p></div>
+    </footer>
+    </body>
+    </html>
+    `;
+    let body = `
+    <html>
+    <style>
+    #background{
+      padding-top:10%;
+     position:fixed;
+     z-index:0;
+     color: #0d745e;
+    font-size: 100px;
+    font-weight: 400px;
+    display: grid;
+    justify-content: center;
+    align-content: center;
+    opacity: 0.2;
+  }
+  
+  // #content{
+  //    position:absolute;
+  //    z-index:1;
+  // }
+  
+  #bg-text
+  {
+     color:lightgrey;
+     font-size:100px;
+     transform:rotate(300deg);
+     -webkit-transform:rotate(300deg);
+  }
+
+
+    .p1 {
+      font-family: "Times New Roman", Times, serif;
+    }
+    </style>
+    <body> 
+    
+    <div class="p1">
+    ${item?.templateInfo?.templateContent}
+  
+    </div>
+    </body>
+    </html>
+    `;
+
+    console.log("apireportsdata",  item);
+    let data: any = {
+      patientName: item?.customerInfo?.fullName,
+      age: dobInEpochToAge(dateNew(item?.customerInfo?.dobInEpoch)),
+      uhid: item?.customerInfo?.appUserDisplayId,
+      visitId: item?.orderInfo?.orderDisplayId,
+      reportedOn: "",
+      printedOn: moment(new Date()).unix(),
+      consultDoctor: item?.conductedInfo?.conductedByName
+        ? item?.conductedInfo?.conductedByName
+        : "--",
+      refDoctor: "",
+      testName: item?.testName,
+    };
+    item?.changelog?.filter((res) => {
+      data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
+        new Date(res?.updatedAt * 1000)
+      )
+        .utc(true)
+        .format("hh:mm:ss A")} `;
+    });
+    data.printedOn = `${dateNew(data?.printedOn)} ${moment(
+      new Date(data?.printedOn * 1000)
+    )
+      .utc(true)
+      .format("hh:mm:ss A")}`;
+
+    console.log(data, "fefeeeeee");
+
+    var reportHeader = Handlebars.compile(header);
+    var reportFooter = Handlebars.compile(footer);
+
+    var finalHeader = reportHeader(data);
+    var finalFooter = reportFooter(data);
+
+    let finalTemplate = finalHeader + body + finalFooter;
+
+    //saving the template details in blob
+    // const uploadReport = await blobService.uploadDocStringToBlob(finalTemplate);
+    // console.log(finalTemplate, "finalTemplateREPORTS");
+    // // console.log('uploadReport', uploadReport)
+    // const result = JSON.parse(JSON.stringify(uploadReport));
+    // setBlobUrl(result.data.data.blobUrl);
+    // console.log(result.data.data.blobUrl, "result.data.data.blobUrl");
+    // setConsentFormBloburl(result.data.data.blobUrl);
+    // let reportsBlobUrl: any;
+    // reportsBlobUrl = result.data.data.blobUrl;
+
+    // console.log(reportsBlobUrl, "report template11111");
+
+    // const printContents = document.getElementById("report").innerHTML;
+    // alert(JSON.stringify(printContents));
+    // console.log(printContents, "printContents");
+    // const originalContents = document.body.innerHTML;
+    // document.body.innerHTML = originalContents;
+
+    document.body.innerHTML = finalTemplate;
+
+    body = {
+      diagnosisId: item?.diagnosisId,
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      status: "Completed",
+
+      
+      verifiedInfo: {
+        verifiedBy: loggedInUser?.email,
+        verifiedId: loggedInUser?.resourceId,
+        verifiedAt: moment().unix(),
+      },
+      templateInfo: item?.templateInfo,
+      conductedInfo: item?.conductedInfo,
+      revertLog: item?.revertLog,
+      handedOver: true
+    };
+
+    console.log(body, "bodyyy");
+    const updateStatus = await radiologyService.updateDiagnosisItems(body);
+    console.log(updateStatus, `postDatapostData`);
+
+    console.log(body, "body of api");
+  
+    window.print();
+    location.reload();
+  };
+
   return (
     <div>
       <div className="p-4 pt-8 bg-surface ">
@@ -410,6 +651,12 @@ function TabSignedOffReports() {
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                   >
+                    Print
+                  </th>
+                  <th
+                    scope="col"
+                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                  >
                     Action
                   </th>
                 </tr>
@@ -470,8 +717,7 @@ function TabSignedOffReports() {
                         {item.testName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-         
-                         <span
+                        <span
                           className={
                             item?.status === MedexDiagnosisStatus.IN_PROGRESS
                               ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
@@ -490,31 +736,36 @@ function TabSignedOffReports() {
                         >
                           {medexDiagnosisStatusDisplayName(item?.status)}
                         </span>
-   
+
                         {/* {item?.status} */}
                       </td>
-                      {item?.handedOver?
-                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                       <h2
-                        className="bg-transparent hover:bg-green-500 text-green-700 font-semibold hover:text-white py-1 px-4 border border-green-500 hover:border-transparent rounded"
-                  
-                       >
-                       Handed Over
-                       </h2>
-                        
-                      
-                       </td> :
+                      {item?.handedOver ? (
                         <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <h2
-                        className="bg-transparent hover:bg-yellow-500 text-yellow-700 font-semibold hover:text-white py-1 px-4 border border-yellow-500 hover:border-transparent rounded"
-                  
-                       >
-                    Not yet handed over 
-                       </h2> 
-                     
+                          <h2 className="bg-transparent hover:bg-green-500 text-green-700 font-semibold hover:text-white py-1 px-4 border border-green-500 hover:border-transparent rounded">
+                            Handed Over
+                          </h2>
+                        </td>
+                      ) : (
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <h2 className="bg-transparent hover:bg-yellow-500 text-yellow-700 font-semibold hover:text-white py-1 px-4 border border-yellow-500 hover:border-transparent rounded">
+                            Not yet handed over
+                          </h2>
+                        </td>
+                      )}
+
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {item?.templateInfo?.templateId ?
+                          <button
+                          className="text-left text-blue-700 font-bold hover:text-blue-500 "
+                          onClick={() => Print(item)}
+                          disabled={radiologyData?.status === "cancelled"}
+                        >
+                          Print
+                        </button> : "--"
+ }
+                    
                       </td>
-                      }
-                     
+
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <div className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible ">
                           <button
