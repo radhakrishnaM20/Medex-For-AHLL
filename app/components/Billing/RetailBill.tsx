@@ -433,7 +433,6 @@ const RetailBill = () => {
           medexOrder?.data?.employerInfo?.employeeId;
         apiSchemaFormat.customerInfo.address =
           getLead?.data?.lead?.customerInfo?.address;
-        apiSchemaFormat.discountInfo = {};
         apiSchemaFormat.rateCardInfo.rateCardId = "";
         apiSchemaFormat.rateCardInfo.rateCardName = "";
         apiSchemaFormat.referralInfo.referralId = "";
@@ -445,8 +444,8 @@ const RetailBill = () => {
         apiSchemaFormat.referralInfo.contactInfo.email = "";
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber = "";
         apiSchemaFormat.referralInfo.referralTypeId = "";
-       
-          apiSchemaFormat.employerInfo = medexOrder?.data?.employerInfo;
+
+        apiSchemaFormat.employerInfo = medexOrder?.data?.employerInfo;
         let refundInfoSchema = {
           refundMode: "",
           refundAmount: 0,
@@ -483,9 +482,9 @@ const RetailBill = () => {
         apiSchemaFormat.status = MedexOrderStatus.NEW; //MedexOrderStatus.OPEN;
         apiSchemaFormat.visitDisplayId = "";
         apiSchemaFormat.invoiceInfo = "";
-        apiSchemaFormat.orderBillId="";
+        apiSchemaFormat.orderBillId = "";
         setApiSchemaData(() => apiSchemaFormat);
-
+        setDiscountInfo(()=>[]);
         // console.log(getScopes, "app scopes from preference123");
         const collectRateCardId = [];
         if (getScopes?.length > 0) {
@@ -694,7 +693,7 @@ const RetailBill = () => {
           medexOrder?.data?.ahllVisit?.employerInfo?.employerAddress;
         apiSchemaFormat.employerInfo.employeeId =
           medexOrder?.data?.ahllVisit?.employerInfo?.employeeId;
-          apiSchemaFormat.agreementInfo.agreementId = "";
+        apiSchemaFormat.agreementInfo.agreementId = "";
         apiSchemaFormat.agreementInfo.agreementName = "";
         apiSchemaFormat.agreementInfo.sponsorshipPercent = "";
         apiSchemaFormat.lineItems = [];
@@ -1144,14 +1143,20 @@ const RetailBill = () => {
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName:
-        apiSchemaData?.customerInfo?.fullName?.split(" ").length > 0
-          ? apiSchemaData?.customerInfo?.fullName?.split(" ")[0]
+        apiSchemaData?.customerInfo?.fullName?.split(" ").length >= 1
+          ? `${apiSchemaData?.customerInfo?.fullName?.split(" ")[0]}${apiSchemaData?.customerInfo?.fullName?.split(" ")[1]}`
           : apiSchemaData?.customerInfo?.fullName,
+      middleName: apiSchemaData?.customerInfo?.fullName?.split(" ").length > 3
+        ? apiSchemaData?.customerInfo?.fullName?.split(" ")[2]
+        : apiSchemaData?.customerInfo?.fullName,
       lastName:
-        apiSchemaData?.customerInfo?.fullName?.split(" ").length > 1
-          ? apiSchemaData?.customerInfo?.fullName?.split(" ")[1]
+        apiSchemaData?.customerInfo?.fullName?.split(" ").length >= 3
+          ? (apiSchemaData?.customerInfo?.fullName?.split(" ").length > 3 ? (apiSchemaData?.customerInfo?.fullName?.split(" ")[4]) : (apiSchemaData?.customerInfo?.fullName?.split(" ")[3]))
           : apiSchemaData?.customerInfo?.fullName,
       email: apiSchemaData?.customerInfo?.email,
+      age:apiSchemaData?.customerInfo?.dobInEpoch,
+      gender:apiSchemaData?.customerInfo?.gender,
+      address:apiSchemaData?.customerInfo?.address,
       phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
     checkoutAmount: partialAmount
