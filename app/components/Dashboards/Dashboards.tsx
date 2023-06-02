@@ -243,7 +243,7 @@ console.log("1131312331313",selectedReport)
         ]
       };
       console.log("reportBody", reportBody)
-      let selectedReportColumns: any = await usersService.getUsersForReport(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+      let selectedReportColumns: any = await iamService.getUsersForReport(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
       setTableDataForMapping(selectedReportColumns?.data?.users)
       setBeforeTableData(selectedReportColumns?.data?.users)
       console.log("userlist", selectedReportColumns?.data?.users)
