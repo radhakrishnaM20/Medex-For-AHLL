@@ -263,13 +263,13 @@ function InvoiceDashBoard() {
         setPatientName(e.target.value);
 
         const usingFuse = new Fuse(tempOrdersArray, {
-            useExtendedSearch: true,
+            // useExtendedSearch: true,
             keys: filterSearchKeys,
-            shouldSort: true,
-            includeScore: true,
-            threshold: 0.2,
-            distance: 100,
-            minMatchCharLength: 1,
+            // shouldSort: true,
+            // includeScore: true,
+            // threshold: 0.2,
+            // distance: 100,
+            // minMatchCharLength: 1,
         });
 
         let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
