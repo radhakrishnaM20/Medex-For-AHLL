@@ -295,7 +295,8 @@ export class CreditedTo {
 
 export class CreditFor {
  static POSTBILL='post_bill';
- static CANCEL='cancel'
+ static CANCEL='cancel';
+ static VALUETRANSFER='value_transfer'
 }
 
 

@@ -124,18 +124,26 @@ function PaginationAndFilter({
   };
 
   const filterOrderByName = (e: any) => {
-    let filterSearchKeys = searchKeys;
-    if (searchKeys?.length) {
-      filterSearchKeys = searchKeys;
-    }
+    let filterSearchKeys = [
+      "customerName",
+      "mobileNo",
+      "uhid",
+      "orderDisplayId",
+    ];
+    console.log(filterSearchKeys,'filterSearchKeys')
     setPatientName(e.target.value);
     const usingFuse = new Fuse(getOrders, {
+      // useExtendedSearch: true,
       keys: filterSearchKeys,
-      includeScore: false,
     });
-    let result: any = usingFuse
+
+
+    const result: any = usingFuse
       .search(`^${e.target.value}`)
       .map((search) => search.item);
+
+
+      console.log(result,e.target.value,'result on fuse')
     setOrderDataByFilter(
       result.length ? result : getOrders.length ? getOrders : null
     );

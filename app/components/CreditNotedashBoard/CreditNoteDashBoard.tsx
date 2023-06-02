@@ -272,14 +272,14 @@ const CreditNoteDashBoard = ()=> {
         setPatientName(e.target.value);
 
         const usingFuse = new Fuse(tempOrdersArray, {
-            useExtendedSearch: true,
+            // useExtendedSearch: true,
             keys: filterSearchKeys,
             includeMatches: true,
             // useExtendedSearch: true,
-            shouldSort: true,
-            includeScore: true,
-            distance: 100,
-            minMatchCharLength: 1,
+            // shouldSort: true,
+            // includeScore: true,
+            // distance: 100,
+            // minMatchCharLength: 1,
         });
 
         let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
