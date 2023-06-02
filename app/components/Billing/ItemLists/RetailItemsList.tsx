@@ -1001,9 +1001,9 @@ const RetailItemsList = ({
                                   contest?.discountInfo?.discountType)
                                 ? Number(
                                   contest?.priceAfterDiscount >= 0
-                                    ? contest?.priceAfterDiscount.toFixed(2)
-                                    : contest?.price.toFixed(2)
-                                      ? contest?.price.toFixed(2)
+                                    ? contest?.priceAfterDiscount?.toFixed(2)
+                                    : contest?.price?.toFixed(2)
+                                      ? contest?.price?.toFixed(2)
                                       : 0
                                 )
                                 : "Not Applicable"}

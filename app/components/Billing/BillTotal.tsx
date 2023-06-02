@@ -832,7 +832,7 @@ const BillTotal = ({
     }
     apiSchemaData.employerToPay = localSponshipAmount;
     // apiSchemaData.refundedAmount = localTotalRefundedAmount;
-    apiSchemaData.refundableAmount = Math.round(localTotalRefundableAmount);
+    apiSchemaData.refundableAmount = localTotalRefundableAmount>0? Math.round(localTotalRefundableAmount):0;
 
     setApiSchemaData(() => apiSchemaData);
     setTotalBillAmount(() => Math.round(localTotalBillAmount));
@@ -1068,7 +1068,12 @@ const BillTotal = ({
 
 
     localTotalRefundableAmount = Math.round(refundableOnCancel)
-    setTotalRefundableAmount(Math.round(refundableOnCancel))
+
+
+    if(localTotalRefundableAmount>0){
+      setTotalRefundableAmount(Math.round(refundableOnCancel))
+    }
+
 
     console.log(refundableOnCancel, paidAmount, postBillAmount, cancelledBeforePostBillSum, refundedAmount, activeLineItemSum, 'calculation on cancel function')
 
