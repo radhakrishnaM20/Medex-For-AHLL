@@ -80,7 +80,7 @@ console.log(apiSchemaData,tableItemData?.[0]?.netValue,"apischema in total Bill"
                   </span>
                   {
                   isFloat(convertToOrder?.[0]?.netValue)
-                  ? convertToOrder?.[0]?.netValue?.tofixed(2)
+                  ? convertToOrder?.[0]?.netValue
                   : convertToOrder?.[0]?.netValue + '.00'}
                   {console.log("for total amount", convertToOrder?.[0]?.netValue)}
                 </div>
@@ -102,7 +102,7 @@ console.log(apiSchemaData,tableItemData?.[0]?.netValue,"apischema in total Bill"
                   {
                     Number(convertToOrder?.[0]?.netValue)>=Number(apiSchemaData?.availableAmount)?
                     isFloat((convertToOrder?.[0]?.netValue)-(apiSchemaData?.availableAmount))
-                    ? (convertToOrder?.[0]?.netValue)?.tofixed(2)-(apiSchemaData?.availableAmount)?.tofixed(2)
+                    ? (convertToOrder?.[0]?.netValue)-(apiSchemaData?.availableAmount)
                     : (Number(convertToOrder?.[0]?.netValue)-Number(apiSchemaData?.availableAmount)) + '.00':"0.00"
                   }
                   {console.log("for total amount", convertToOrder?.[0]?.netValue)}
@@ -124,7 +124,7 @@ console.log(apiSchemaData,tableItemData?.[0]?.netValue,"apischema in total Bill"
                   </span>
                   {apiSchemaData?.availableAmount>0?
                   isFloat(apiSchemaData?.availableAmount)
-                  ? Number(apiSchemaData?.availableAmount)?.toFixed(2)
+                  ? Number(apiSchemaData?.availableAmount)
                   : Number(apiSchemaData?.availableAmount) + '.00':"0.00"
                   }
                 </div>
@@ -142,7 +142,7 @@ console.log(apiSchemaData,tableItemData?.[0]?.netValue,"apischema in total Bill"
                 {console.log(apiSchemaData?.totalAmount, apiSchemaData?.paidAmount, "convertedOrderSumconvertedOrderSum")}
                 {apiSchemaData?.totalAmount?
                 isFloat(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))
-                  ? (apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))?.toFixed(2)
+                  ? (apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))
                   : apiSchemaData?.totalAmount - Number(apiSchemaData?.paidAmount) + '.00':"0.00"}
               </div>
             </dd>
