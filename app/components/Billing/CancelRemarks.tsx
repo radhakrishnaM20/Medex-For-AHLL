@@ -176,6 +176,7 @@ const CancelRemarksDialogBox = ({
                             )}
                           </div>
                           <div className="md:flex md:items-center mb-6 mt-5">
+
                           </div>
                         </div>
                        
