@@ -147,6 +147,7 @@ console.log(apiSchemaData,tableItemData?.[0]?.netValue,"apischema in total Bill"
               </div>
             </dd>
           </div>
+          
 
           {/* <div className="px-4 py-5 sm:p-6">
               <dt className="text-base font-normal text-gray-900">
