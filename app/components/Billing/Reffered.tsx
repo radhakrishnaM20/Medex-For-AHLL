@@ -7,6 +7,8 @@ import { Combobox } from "@headlessui/react";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import referralService from "../../services/referrals.service";
+import { PREFERENCE_TYPES } from "../../constants";
+import { useAppSelector } from "../../redux/hooks";
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
@@ -15,36 +17,58 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   const [filteredData, setFilteredData] = useState([]);
   const [searchedValue, setSearchedValue] = useState("");
   const [data, setData] = useState([]);
-  const [referralBy, setReferralBy] = useState({
-    referralTypeId:  101,
-    referralBy: "Self",
-  });
+  const [referralBy, setReferralBy] = useState();
 
 
-  async function callItemMasterAPI() {
-    const getRefferalsData: any = await referralService.listReferrals();
-    setData(getRefferalsData?.data?.referrals);
-    setFilteredData(getRefferalsData?.data?.referrals)
-  }
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
 
-  useEffect(() => {
-    callItemMasterAPI();
-  }, [ApiData?.referralInfo?.referralId]);
-
-  const getRefferdBy = (e: any) => {
-
-    const optionsData = optionHandler(e);
-    // referralSchema.referrerId = optionsData[1];
-    // referralSchema.referrerType = optionsData[0];
-    setReferralBy({ referralTypeId: optionsData[1], referralBy: optionsData[0] });
-    setSearchedValue("");
-    if (ApiData?.referralInfo === undefined || ApiData?.referralInfo === null) {
-    } else {
-      ApiData.referralInfo.referralTypeId = optionsData[1];
-      ApiData.referralInfo.referralType = optionsData[0];
-      setApiSchemaData(ApiData);
+  useEffect(async() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+    if (ApiData?.referralInfo.referralTypeId) {
+      const getRefferalsData: any = await referralService.listReferrals();
+      setData(getRefferalsData?.data?.referrals.filter((types: any) => types?.referralType === ApiData?.referralInfo.referralTypeId));
+    }
+  }, [userPreferences,ApiData?.referralInfo.referralTypeId]);
+  const getAhllAppScopes = async () => {
+    if (userPreferences?.length > 0) {
+      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REFERENCE_TYPES)
+      setOneHubUserPreferences(preferneces?.preferenceInfo.referenceTypes)
     }
   };
+  console.log(oneHubUserPreferences, `userPreferencesuserPreferences1`)
+
+
+  const getRefferdBy = async (e: any) => {
+    ApiData.referralInfo.referralName =""
+
+    console.log(e.target.value, 'getRefferalsData');
+    setSearchedValue("");
+    const updatedReferralInfo = {
+      ...ApiData.referralInfo,
+      referralTypeId: e.target.value,
+      referralType: ""
+    };
+
+    const updatedApiData = {
+      ...ApiData,
+      referralInfo: updatedReferralInfo
+    };
+
+    setApiSchemaData(updatedApiData);
+    const getRefferalsData: any = await referralService.listReferrals();
+    setData(getRefferalsData?.data?.referrals.filter((types: any) => types?.referralType === e.target.value));
+    console.log(getRefferalsData?.data?.referrals, getRefferalsData?.data?.referrals.filter((types: any) => types?.referralType === e.target.value), 'getRefferalsDataApiData');
+  };
+  console.log(ApiData, `apidata1212`)
+
+
+
+
 
   const doctroSearchHandler = (e: any) => {
     setSearchedValue(e.target.value);
@@ -82,48 +106,36 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
         >
           Referred By
         </label>
-        {console.log(" ApiData?.referralInfo?.",ApiData)}
+        {console.log(" ApiData?.referralInfo?.", ApiData)}
         <div className="sm:col-span-2 items-center">
           <div className="sm:col-span-1 sm:pr-5">
             <select
               onChange={(e) => {
                 getRefferdBy(e);
               }}
+              value={ApiData?.referralInfo.referralTypeId}
               disabled={
-                ApiData?.status === MedexOrderStatus.PENDING ||
-                ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
-                (ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.OPEN) ||
-                ApiData?.status === MedexOrderStatus.CLOSED ||
-                ApiData?.status === MedexOrderStatus.CANCELLED ||ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
-                disabled
+                (ApiData?.status === MedexOrderStatus.OPEN &&
+                  ApiData?.orderType !== MedexOrderType.CUSTOM) ||
+                  ApiData?.status === MedexOrderStatus.NEW
+                  ? false
+                  : true || disabled
               }
               id="payment"
               name="payment"
-              // defaultValue={
-              //   ApiData?.referralInfo?.referralTypeId
-              //   ? ApiData?.referralInfo?.referralTypeId   
-              //   :referralBy?.referralTypeId
-                  
-              // }
-              
-              value={
-                ApiData?.referralInfo?.referralTypeId
-                  ? ApiData?.referralInfo?.referralTypeId
-                  : referralBy?.referralTypeId
-              }
               autoComplete="payment-status"
               className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
             >
               <option value="">Select Referral</option>
               <option value={101}>Self</option>
-              <option value={102}>Doctor</option>
+              {oneHubUserPreferences?.map((types: any) => (
+                <option value={types}>{types}</option>
+              ))}
             </select>
           </div>
         </div>
-        {console.log(referralBy,'referralBy referralBy')}
-        {(ApiData?.referralInfo?.referralType
-          ? ApiData?.referralInfo?.referralType
-          : referralBy?.referralBy) === "Doctor" ? (
+        {console.log((ApiData?.referralInfo?.referralTypeId.length>0 && ApiData?.referralInfo?.referralTypeId !== "101"), 'referralBy referralBy')}
+        {(ApiData?.referralInfo?.referralTypeId.length>0 && ApiData?.referralInfo?.referralTypeId !== "101") ? (
           <div className="sm:col-span-2">
             <Combobox
               disabled={

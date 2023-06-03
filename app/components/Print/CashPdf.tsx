@@ -8,7 +8,7 @@ import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
-import styles from '../../styles/DownloadPopup.module.css';
+import styles from "../../styles/DownloadPopup.module.css";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
 import { MedexOrderType } from "../../models/MedexOrder";
@@ -37,7 +37,6 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   const exchangeToken = localStorage.getItem("exchangeToken");
   console.log(router.query.authToken, "router details in prints");
   const preferencesList = useAppSelector((state: any) => state?.preferences);
-
 
   let localTotalPaidAmount = 0;
 
@@ -69,8 +68,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           const paymentlist = response?.data?.order?.payments?.filter(
             (paymentlist: any) => {
               return (
-                paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
-                paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
+                paymentlist?.paymentDisplayId === compareWithPaymentId ||
+                paymentlist?.paymentDisplayId === Number(compareWithPaymentId)
               );
             }
           );
@@ -112,8 +111,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           const paymentlist = response?.data?.order?.payments?.filter(
             (paymentlist: any) => {
               return (
-                paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
-                paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
+                paymentlist?.paymentDisplayId === compareWithPaymentId ||
+                paymentlist?.paymentDisplayId === Number(compareWithPaymentId)
               );
             }
           );
@@ -157,7 +156,6 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
     );
     setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
-
 
   const PrintFun = () => {
     if (router.query.authToken) {
@@ -336,9 +334,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
       <div className={styles.media}>
         <div className="p-4  bg-white">
           <div className="flex print:top-4 print:max-h-16 print:-pt-[0.375rem]">
-            <img
-              src={headerPref}
-            />
+            <img src={headerPref} />
           </div>
           <div className="border border-gray-900"></div>
           <div className="flex flex-col  ">
@@ -359,42 +355,50 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 <div className="flex gap-2">
                   <div className="">
                     <div className="font-semibold lg:text-xs  print:text-[.65rem]  font-serif">
-                      Name<span className="font-serif lg:text-xs print:text-[.65rem]">
+                      Name
+                      <span className="font-serif lg:text-xs print:text-[.65rem]">
                         :
                       </span>
                     </div>
                     <div className="font-serif font-semibold lg:text-xs  print:text-[.65rem]">
-                      Age/Gender<span className="font-serif lg:text-xs print:text-[.65rem]">
+                      Age/Gender
+                      <span className="font-serif lg:text-xs print:text-[.65rem]">
                         :
                       </span>
                     </div>
                     <div className="font-serif font-semibold  lg:text-xs  print:text-[.65rem]">
-                      Contact No<span className="font-serif lg:text-xs print:text-[.65rem]">
+                      Contact No
+                      <span className="font-serif lg:text-xs print:text-[.65rem]">
                         :
                       </span>
                     </div>
                     <div className="font-serif font-semibold  lg:text-xs  print:text-[.65rem]">
-                      Address<span className="font-serif lg:text-xs print:text-[.65rem]">
+                      Address
+                      <span className="font-serif lg:text-xs print:text-[.65rem]">
                         :
                       </span>
                     </div>
                     <div className="font-semibold lg:text-xs  print:text-[.65rem] font-serif">
-                      Referred by<span className="font-serif lg:text-xs print:text-[.65rem]">
+                      Referred by
+                      <span className="font-serif lg:text-xs print:text-[.65rem]">
                         :
                       </span>
                     </div>
                     <div className="font-serif font-semibold  lg:text-xs  print:text-[.65rem]">
-                      Department<span className="font-serif lg:text-xs print:text-[.65rem]">
+                      Department
+                      <span className="font-serif lg:text-xs print:text-[.65rem]">
                         :
                       </span>
                     </div>
                     <div className="font-serif font-semibold  lg:text-xs  print:text-[.65rem]">
-                      Rate Plan<span className="font-serif lg:text-xs print:text-[.65rem]">
+                      Rate Plan
+                      <span className="font-serif lg:text-xs print:text-[.65rem]">
                         :
                       </span>
                     </div>
                     <div className="font-serif font-semibold  lg:text-xs  print:text-[.65rem]">
-                      Sponsor<span className="font-serif lg:text-xs print:text-[.65rem]">
+                      Sponsor
+                      <span className="font-serif lg:text-xs print:text-[.65rem]">
                         :
                       </span>
                     </div>
@@ -425,16 +429,18 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                         : "--"}
                     </div>
                     <div className="lg:text-xs  print:text-[.65rem] capitalize font-serif">
-                      
                       {cashPdfData?.customerInfo?.address
                         ? cashPdfData?.customerInfo?.address
                         : "--"}
                     </div>
                     <div className="lg:text-xs  print:text-[.65rem]  font-serif">
-                      
-                      {invoiceData?.referralInfo?.referralType == "Doctor"
+                      {/* {invoiceData?.referralInfo?.referralType == "Doctor"
                         ? invoiceData?.referralInfo?.referralName || "--"
-                        : "Self"}
+                        : "Self"} */}
+
+                      {cashPdfData?.referralInfo?.referralName
+                        ? cashPdfData?.referralInfo?.referralName
+                        : "--"}
                     </div>
 
                     <div className="lg:text-xs  print:text-[.65rem]  font-serif">
@@ -460,39 +466,46 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                 <div className="pr-6 flex gap-2">
                   <div>
                     <div className="font-semibold  lg:text-xs  print:text-[.65rem] font-serif">
-                      Receipt No<span className="font-serif lg:text-xs print:text-[.65rem]">
+                      Receipt No
+                      <span className="font-serif lg:text-xs print:text-[.65rem]">
                         :
                       </span>
                     </div>
                     <div className="font-semibold  lg:text-xs  print:text-[.65rem] font-serif">
-                      Receipt Date<span className="font-serif lg:text-xs print:text-[.65rem]">
+                      Receipt Date
+                      <span className="font-serif lg:text-xs print:text-[.65rem]">
                         :
                       </span>
                     </div>
                     <div className="font-serif  font-semibold lg:text-xs  print:text-[.65rem]">
-                      UHID<span className="font-serif lg:text-xs print:text-[.65rem]">
+                      UHID
+                      <span className="font-serif lg:text-xs print:text-[.65rem]">
                         :
                       </span>
                     </div>
                     <div className="font-semibold  lg:text-xs  print:text-[.65rem] font-serif">
-                      Visit ID<span className="font-serif lg:text-xs print:text-[.65rem]">
+                      Visit ID
+                      <span className="font-serif lg:text-xs print:text-[.65rem]">
                         :
                       </span>
                     </div>
                     <div className="font-semibold  lg:text-xs  print:text-[.65rem] font-serif">
-                      Reg Date<span className="font-serif lg:text-xs print:text-[.65rem]">
+                      Reg Date
+                      <span className="font-serif lg:text-xs print:text-[.65rem]">
                         :
                       </span>
                     </div>
                     <div className="font-semibold  lg:text-xs  print:text-[.65rem] font-serif">
-                      Center<span className="font-serif lg:text-xs print:text-[.65rem]">
+                      Center
+                      <span className="font-serif lg:text-xs print:text-[.65rem]">
                         :
                       </span>
                     </div>
                     {cashPdfData?.orderType ===
                     MedexOrderType.CORPORATE_AGREEMENT ? (
                       <div className="font-semibold  lg:text-xs  print:text-[.65rem] font-serif">
-                        Emp No/Auth Code<span className="font-serif lg:text-xs print:text-[.65rem]">
+                        Emp No/Auth Code
+                        <span className="font-serif lg:text-xs print:text-[.65rem]">
                           :
                         </span>
                       </div>
@@ -560,6 +573,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   <div className="lg:text-xs  print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
                     Received Amount :
                   </div>
+                  {console.log(payment, "nuamuapayment")}
                   <div className="lg:text-xs  print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                     Rs.{" "}
                     {isFloat(payment?.[0]?.paymentAmount / 100)
@@ -572,7 +586,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                     Against Bill No. :
                   </div>
                   <div className="lg:text-xs  print:text-[.65rem]  font-serif font-bold text-gray-600 ml-2">
-                    {invoiceData?.invoiceDisplayId}
+                    {cashPdfData?.orderBillId}
                   </div>
                 </div>
                 <div className="flex">
@@ -590,7 +604,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   <div className="lg:text-xs  print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                     {isFloat(cashPdfData?.totalAfterDiscount)
                       ? "Rs." + cashPdfData?.totalAfterDiscount
-                      : "Rs. " + cashPdfData?.totalAfterDiscount + ".00" || "0.00"}
+                      : "Rs. " + cashPdfData?.totalAfterDiscount + ".00" ||
+                        "0.00"}
                   </div>
                 </div>
               </div>

@@ -168,6 +168,13 @@ class OrdersService {
   }
 
 
+
+  getOrdersForBillReport(facilityId: any, resourceId:any, from: any, to:any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrdersForBillReport}?facilityId=${facilityId}&?resourceId=${resourceId}&?to=${to}&from=${from}`
+    })
+  }
   
   updateConsultionInfo(orderId: string, lineItemId: string, itemId: string, data: any) {
     return axios({
@@ -319,6 +326,40 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.ordersWebhook}/${checkoutId}/${facilityId}`,
     })
     
+  }
+
+  async getReportList(appId:any,reportType:any,body:any){
+    return await axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getReportFields}?appId=${appId}&reportType=${reportType}`,
+      data : body
+    });
+  }
+
+  async getReportFieldsForServiceBook(appId:any,reportType:any,body:any){
+    return await axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getReportFieldsForServiceBook}?appId=${appId}&reportType=${reportType}`,
+      data : body
+    });
+  }
+
+  async getUHIDfromSequenceNumber(facilityId: any, sequenceNumberType: any, authToken: String){
+    let headers: any = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
+    let Schema={
+      facilityId:facilityId,
+      sequenceNumberType:sequenceNumberType
+    }
+    return await axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getUHIDfromSequenceNumber}`,
+      data:Schema
+    })
   }
 
 }

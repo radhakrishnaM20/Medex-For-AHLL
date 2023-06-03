@@ -154,44 +154,11 @@ const CancelRemarksDialogBox = ({
                           </div>
                           <div className="md:flex md:items-center mb-6 mt-5">
 
-
-                            {/* <Select
-                                    options={skuSubGroupList}
-                                    // onChange={(e) => handleSkuSubGroupName(e)}
-                                    // getOptionLabel={(option: any) => option.skuSubGroupName}
-                                    // getOptionValue={(option) => option.skuSubGroupId}
-                                    // value={seletcedSubGroup}
-                                    hideSelectedOptions={true}
-                                    closeMenuOnSelect={false}
-                                    name="skuSubGroup"
-                                    placeholder="Select Sku Subgroup "
-                                    className="md:w-1/2 "
-
-                                /> */}
-
                           </div>
 
 
                         </div>
-                        {/* {ApiData?.status === MedexOrderStatus.PENDING ||
-                        ApiData?.status === MedexOrderStatus?.CLOSED ? (
-                          <Message
-                            apiSchemaData={ApiData}
-                            setApiSchemaData={setApiSchemaData}
-                            // creditAt={creditAt}
-                            // setCreditAt={setCreditAt}
-                            reason={reason}
-                            setReason={setReason}
-                            // blobUrl={blobUrl}
-                            // setBlobUrl={setBlobUrl}
-                            // refundDetailsBank={refundDetailsBank}
-                            // setRefundDetailsBank={setRefundDetailsBank}
-                            // refundDetailsUpi={refundDetailsUpi}
-                            // setRefundDetailsUpi={setRefundDetailsUpi}
-                            // refundMode={refundMode}
-                            // setRefundMode={setRefundMode}
-                          />
-                        ) : null} */}
+                       
                       </div>
                     </Dialog.Title>
                   </div>

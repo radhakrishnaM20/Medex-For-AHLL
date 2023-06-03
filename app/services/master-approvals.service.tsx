@@ -10,10 +10,30 @@ class MasterApprovals {
         this.mastersConfig = configService.iamMaster();
     }
 
+    getReportCategoryList() {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.mastersConfig.url}/${this.mastersConfig.path.reportTemplates.getAllReportCategory}`,
+        });
+    }
+
     getApprovalList(params = {}) {
         return axios({
             method: HTTP_METHODS.GET,
             url: `${this.mastersConfig.url}/${this.mastersConfig.path.approvals.getApprovalList}`, params
+        });
+    }
+
+    getSelectedReportInputFields(reportId:any) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.mastersConfig.url}/${this.mastersConfig.path.reportTemplates.getReportByTemplateId}/${reportId}`
+        });
+    }
+    getSelectedReportTypes(reportTemplateId:any) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.mastersConfig.url}/${this.mastersConfig.path.reportTemplates.getReportByTypeOfReports}?reportTemplateId=${reportTemplateId}`
         });
     }
 }

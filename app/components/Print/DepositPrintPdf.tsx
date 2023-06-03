@@ -410,16 +410,17 @@ const DepositPrintPdf = ({
                   <div className="lg:text-xs print:text-[.65rem] text-left font-serif   text-gray-800 font-serif">
                     Net Amount received against this bill :
                   </div>
+                  {console.log(patientDepositData?.transactionType == "debit", "patientDepositData?.transactionAmount)/100)")}
                   <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
-                          {isFloat(patientDepositData?.transactionType == "debit" ? (patientDepositData?.patientDepsoitBalanceBefore - patientDepositData?.transactionAmount)/100 :
-                      (patientDepositData?.patientDepsoitBalanceBefore +
-                        patientDepositData?.transactionAmount)/100) ? 
-                        (patientDepositData?.transactionType == "debit" ? (patientDepositData?.patientDepsoitBalanceBefore - patientDepositData?.transactionAmount)/100 :
-                        (patientDepositData?.patientDepsoitBalanceBefore +
-                          patientDepositData?.transactionAmount)/100).toFixed(2) :
-                          (patientDepositData?.transactionType == "debit" ? (patientDepositData?.patientDepsoitBalanceBefore - patientDepositData?.transactionAmount)/100 :
-                        (patientDepositData?.patientDepsoitBalanceBefore +
-                          patientDepositData?.transactionAmount)/100) + ".00"
+                          {isFloat(patientDepositData?.transactionType == "debit" ? (parseInt(patientDepositData?.patientDepsoitBalanceBefore) - parseInt(patientDepositData?.transactionAmount))/100 :
+                      (parseInt(patientDepositData?.patientDepsoitBalanceBefore) +
+                      parseInt(patientDepositData?.transactionAmount))/100) ? 
+                        (patientDepositData?.transactionType == "debit" ? (parseInt(patientDepositData?.patientDepsoitBalanceBefore) - parseInt(patientDepositData?.transactionAmount))/100 :
+                        (parseInt(patientDepositData?.patientDepsoitBalanceBefore) +
+                        parseInt(patientDepositData?.transactionAmount))/100).toFixed(2) :
+                          (patientDepositData?.transactionType == "debit" ? (parseInt(patientDepositData?.patientDepsoitBalanceBefore) - parseInt(patientDepositData?.transactionAmount))/100 :
+                        (parseInt(patientDepositData?.patientDepsoitBalanceBefore) +
+                          parseInt(patientDepositData?.transactionAmount))/100) + ".00"
                       }
                   </div>
                 </div>

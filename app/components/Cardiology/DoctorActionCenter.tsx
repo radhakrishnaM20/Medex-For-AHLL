@@ -13,6 +13,9 @@ import router from "next/router";
 import { toast } from "react-toastify";
 import * as Handlebars from "handlebars";
 import RemarksModel from "../Radiology/RemarksModel";
+import blobService from "../../services/blob.service";
+import ahllCustomerReports from "../../services/reports.service";
+
 
 import {
   MedexDiagnosisStatus,
@@ -41,6 +44,8 @@ function DoctorActionCenter({
   const [openCommentBox, setOpenCommentBox] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
   const [open, setOpen] = useState(false);
+  const [blobUrl, setBlobUrl] = useState({});
+  const [consentFormBloburl, setConsentFormBloburl] = useState("");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -369,7 +374,7 @@ function DoctorActionCenter({
     location.reload();
     
   };
-  const SignoffPrint = () => {
+  const SignoffPrint = async() => {
     // printArray();
 
     let header = `<!DOCTYPE html>
@@ -537,6 +542,20 @@ function DoctorActionCenter({
 
     console.log(finalTemplate, finalFooter, "report template11111");
 
+    //saving the template details in blob
+    const uploadReport = await blobService.uploadDocStringToBlob(finalTemplate);
+
+    console.log(finalTemplate,"finalTemplateREPORTS")
+    console.log('uploadReport', uploadReport)
+    const result = JSON.parse(JSON.stringify(uploadReport));
+    setBlobUrl(result.data.data.blobUrl);
+    console.log(result.data.data.blobUrl, "result.data.data.blobUrl")
+    setConsentFormBloburl(result.data.data.blobUrl);
+
+    console.log(finalTemplate, finalFooter, "report template11111");
+
+
+
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
     // console.log(printContents, "printContents");
@@ -544,6 +563,36 @@ function DoctorActionCenter({
     // document.body.innerHTML = originalContents;
 
     document.body.innerHTML = finalTemplate;
+    // if(radiologyData?.status == "Completed"){
+      const createReportObj = {
+        "medexUid": radiologyData?.customerInfo?.medexUID,
+        "prismUHID": radiologyData?.customerInfo?.medexUIDappUserDisplayId,
+        "reportDescription": "",
+        "reportType":radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION" ? "CARDIOLOGY_REPORT" : "RADIOLOGY_REPORT",
+        "additionalParams":{
+            "visitDisplayId": ""
+        },
+        "customerInfo": {
+            "fullName": radiologyData?.customerInfo?.fullName,
+            "mobileNumber": radiologyData?.customerInfo?.phone,
+        },
+        "providerInfo": {
+            "doctorName": radiologyData?.conductedInfo?.conductedByName
+        },
+        "reportUrl":result.data.data.blobUrl,
+        "reportData": {
+            "test": radiologyData?.testName
+        },
+        "sourceInfo": {
+            "sourceName": "",
+        }
+    }
+      await ahllCustomerReports.createReports(createReportObj);
+    
+      console.log(createReportObj,"createReportObj")
+    
+    
+    // }
     window.print();
     location.reload();
     
@@ -588,10 +637,10 @@ function DoctorActionCenter({
     console.log(updateStatus, `postDatapostData`);
 
     console.log(body, "body of api");
-    // location.reload();
-    if(radiologyData?.templateInfo?.templateName){
-      SignoffPrint();
-    }
+    location.reload();
+    // if(radiologyData?.templateInfo?.templateName){
+    //   SignoffPrint();
+    // }
 
   
   };
@@ -604,6 +653,7 @@ function DoctorActionCenter({
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       status: "Completed",
 
+      
       verifiedInfo: {
         verifiedBy: loggedInUser?.email,
         verifiedId: loggedInUser?.resourceId,
@@ -621,9 +671,9 @@ function DoctorActionCenter({
 
     console.log(body, "body of api");
     // location.reload();
-    if(radiologyData?.templateInfo?.templateName){
+    // if(radiologyData?.templateInfo?.templateName){
       SignoffPrint();
-    }
+    // }
 
   
   };

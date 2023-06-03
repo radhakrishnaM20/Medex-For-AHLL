@@ -15,6 +15,7 @@ import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
 import AlertMesseages from "./AlertMesseages";
 import MedexCombobox from "../../utilities/combobox";
+import DiscountCombobox from "../../utilities/discountCombobox";
 import Loader from "./Loader";
 import MedexDocuments from "../../utilities/documents";
 import iamService from "../../services/iam.service";
@@ -61,6 +62,7 @@ function ApplyDiscount({
   const [twoPercentOfRevenueForThisMonth, setTwoPercentOfRevenueForThisMonth] = useState(100000)
   const [discretionaryPercentage, setDiscretionaryPercentage] = useState<any>(0);
   const [discountDetails, setDiscountDetails] = useState({})
+  const [selectedItem, setSelectedItem] = useState('')
   // const discretionaryDiscountApprovers=
   // [{name:'Nitesh',email:"niteshtagadghar3@gmail.com"},
   //  {name:'Ravi',email:"ravi@gmail.com"},
@@ -300,7 +302,7 @@ function ApplyDiscount({
     // setTableItemData(passTempTableItemData);
     // setMappedItems(passTempMappedTableItemData);
     // setApiSchemaData(apiSchemaData);
-    document.getElementsByName("randomComboBoxUnique")[0].value = "";
+    setSelectedItem("")
   };
 
   const viewRejectReason = () => {
@@ -372,6 +374,46 @@ function ApplyDiscount({
       getPlan?.data?.discountPlan?.planCategory ==
       DiscountApplyingAs.DiscretionaryDiscount
     ) {
+
+      const updatedTableItemData = [];
+
+      for (let i = 0; i < tableItemData.length; i++) {
+        const presentItem = tableItemData[i];
+
+        if (presentItem.itemType !== Sku_Type.REGISTRATION) {
+          const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
+            presentItem.rateCardInfo.rateCardId,
+            presentItem.itemId
+          );
+
+          const updatedItem = getSkuData?.data?.ratecardSku;
+
+          if (
+            updatedItem?.sku?.isDiscountApplicable &&
+            updatedItem?.sku?.discountPercent >= 0
+          ) {
+            presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
+            presentItem.discountInfo.discount = updatedItem.sku.discountPercent;
+            presentItem.priceAfterDiscount =
+              presentItem.unitPrice * presentItem.quantity -
+              (presentItem.unitPrice * presentItem.quantity * updatedItem.sku.discountPercent) /
+              100;
+            presentItem.totalAfterDiscount =
+              presentItem.priceAfterDiscount + presentItem.taxAmount;
+
+            presentItem.totalAfterDiscretionary =
+              presentItem.totalAfterDiscount -
+              (presentItem.totalAfterDiscount * (updatedItem.sku.discountPercent || 0)) /
+              100;
+          }
+        }
+
+        updatedTableItemData.push(presentItem);
+      }
+
+      setTableItemData(updatedTableItemData);
+
+
       setIsSelectedDiscretionaryDiscount(true)
       setDiscountDetails(getPlan?.data?.discountPlan)
 
@@ -505,11 +547,13 @@ function ApplyDiscount({
               apiSchemaData?.discountInfo?.discountStatus !==
               DiscountStatus.approved &&
               !disable ? (
-              <MedexCombobox
+              <DiscountCombobox
                 array={getAllDiscountPlans}
                 idKey="planId"
                 nameKey="planName"
                 onSelect={getDiscountPlan}
+                selectedItem={selectedItem}
+                setSelectedItem={setSelectedItem}
               />
 
             ) : null}

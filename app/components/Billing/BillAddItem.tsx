@@ -79,9 +79,35 @@ const BillAddItem = ({
   const [alertMessageStatusForQuantity, setAlertMessageStatusForQuantity] = useState(false)
   const [quantity, setQuantity] = useState<any>({})
   const [skuSchema, setSkuSchema] = useState<any>({})
+  const [cursor, setCursor] = useState<number>(0);
   console.log(apiSchemaData, "group detaisl");
   let divRef: any = useRef(null);
   let listRef: any = useRef(null);
+
+  const onSearchItemKeyDownFunction = (event: any) => {
+    const listItems = listRef?.current?.querySelectorAll(`tr`);
+    const list= [...listItems || []];
+    const currentItem = list?.find((row:any) => {
+      return row.id == cursor
+    });
+    const previousItem = list?.find((row:any) => {
+      return row.id == cursor - 1;
+    });
+    if(!currentItem || !divRef.current) {
+      return;
+    }
+    if (event.keyCode === 38 && cursor > 0) {
+      divRef.current.scrollTop = currentItem.offsetTop - previousItem?.offsetHeight;
+      setCursor(cursor - 1)
+    } else if (event.keyCode === 40 && cursor < subFilterData.length - 1) {
+      divRef.current.scrollTop = currentItem.offsetTop + currentItem?.offsetHeight;;
+      setCursor(cursor + 1)
+    }
+
+    if(event.keyCode === 13){
+      addItemToItemList(subFilterData[cursor])
+    }
+  }
 
   const serviceGroupHandler = async (e: any) => {
     console.log(e.target.value, "all value from group");
@@ -118,6 +144,7 @@ const BillAddItem = ({
   const skuList = async (e: any) => {
     setFilterData([]);
     setSubFilterData([]);
+    setCursor(0);
     // const list = await skuservice.skuDataByTextOrCode(e);
 
     // setSkuListItems(list?.data?.skus);
@@ -394,6 +421,7 @@ const BillAddItem = ({
   // filter based on input search
   const searchItems = async (e: any) => {
     setSubFilterData([]);
+    setCursor(0)
     if (e.length) {
       console.log(e.length, "saerching for sku from list");
       if (serviceGroup || serviceSubGroup) {
@@ -477,7 +505,9 @@ const BillAddItem = ({
 
       setFilterData(result);
       setSubFilterData(result?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
+      
       // console.log(divRef?.current?.value, "divRefdivRef")
+      /*
       window.addEventListener('keydown', (event) => {
         const listItem = listRef?.current?.querySelector("tr")
         if (divRef?.current) {
@@ -490,12 +520,12 @@ const BillAddItem = ({
           }
         }
       })
+      */
 
       console.log(result, "result from fuse");
     } else {
       setFilterData(itemsFromRateCard);
     }
-
 
     setTempId({ ...tempId, tempIndex: limit ? limit : 20 });
 
@@ -509,6 +539,7 @@ const BillAddItem = ({
   useEffect(() => {
     setSubFilterData([]);
     setFilterData([]);
+    setCursor(0)
   }, [searchKey]);
   console.log(subFilterData, "sub filter data");
 
@@ -580,6 +611,7 @@ const BillAddItem = ({
     setSubFilterData([])
     setFilterData([])
     setSearchKey('')
+    setCursor(0)
   }
 
   console.log('search keuy', searchKey)
@@ -635,9 +667,10 @@ const BillAddItem = ({
   const callingRateCardsAndSkuList = async (e: any, skuName: any) => {
     console.log("getting called ", e, skuName);
     setLoading(true);
-    e.preventDefault();
     setSubFilterData([]);
     setFilterData([]);
+    setCursor(0)
+    e.preventDefault();
     skuName?.length >= 3 ?
       await searchTextSubject.next(skuName) : null;
     setLoading(false);
@@ -705,6 +738,7 @@ const BillAddItem = ({
                 type="text" placeholder="Search by items..."
                 className="border pl-4 w-80 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                 onChange={(e: any) => saerchingSkuFromSearchBar(e)}
+                onKeyDown={(e:any)=> onSearchItemKeyDownFunction(e)}
                 value={searchKey}
                 autoComplete="off"
                 id="searchBox"
@@ -714,7 +748,7 @@ const BillAddItem = ({
             {loading ? <Loader loading={loading} /> : null}
             {console.log(searchKey, searchKey?.length, 'search key data')}
             {subFilterData?.length && searchKey?.length > 0 ?
-              <div id="divScroller" ref={divRef} style={{ height: 150, scrollBehavior: "smooth" }} className="absolute z-10 inset-30 m-auto overflow-y-scroll w-80" >
+              <div id="divScroller" ref={divRef} style={{ height: 150 }} className="absolute z-10 inset-30 m-auto overflow-y-scroll w-80" >
                 <InfiniteScroll
                   dataLength={subFilterData?.length}
                   next={fetchMore}
@@ -736,10 +770,9 @@ const BillAddItem = ({
                     </thead>
                     <tbody ref={listRef} className="border-gray-300 bg-slate-50 rounded-md shadow-2xl">
                       {subFilterData?.map((user: any, index: any) => (
-                        <tr key={index} onClick={() => addItemToItemList(user)}
-                          className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
+                        <tr id={index} key={index} onClick={() => addItemToItemList(user)}
+                          className={cursor == index ? "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500  active bg-indigo-500 border-indigo-50 text-white": "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500 "}
                         >
-                          {console.log(user, "useruseruser")}
                           <td className="pb-2 ml-4 pl-4 " >
                             <div >
                               <p >

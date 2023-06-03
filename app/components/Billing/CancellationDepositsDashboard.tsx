@@ -98,6 +98,12 @@ export const CancellationDepositsDashboard = () => {
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
+                    Deposit No
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Customer Name
                   </th>
                   <th
@@ -153,6 +159,9 @@ export const CancellationDepositsDashboard = () => {
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {deposit?.depositDisplayId}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {deposit?.customerInfo?.fullName}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -160,15 +169,16 @@ export const CancellationDepositsDashboard = () => {
                       </td>
 
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-
-                        {isFloat(deposit?.serviceAmount)
-                          ? deposit?.serviceAmount
-                          : deposit?.serviceAmount + '.00'}
+                      {
+                  isFloat(deposit?.convertToOrder?.[0]?.netValue)
+                  ? deposit?.convertToOrder?.[0]?.netValue
+                  : deposit?.convertToOrder?.[0]?.netValue + '.00'}
+                        
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {isFloat(deposit?.amount)
-                          ? deposit?.amount
-                          : deposit?.amount + '.00'}
+                        {isFloat(deposit?.availableAmount)
+                          ? deposit?.availableAmount
+                          : deposit?.availableAmount + '.00'}
                       </td>
 
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">

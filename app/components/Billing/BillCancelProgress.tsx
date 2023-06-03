@@ -20,6 +20,7 @@ import ordersService from "../../services/orders.service";
 import TableList from "../fullfillments/tableItems";
 import fulfillmentService from "../../services/fulfillment.service";
 import PostBillDiscountDetails from "./PostBillDiscountDetails";
+import BillTotalForApproval from "./BillTotalForApproval";
 
 
 
@@ -145,10 +146,13 @@ const BillCancelProgress = () => {
         apiSchemaFormat.agreementInfo.sponsorshipPercent =
           medexOrder?.agreementInfo?.sponsorshipPercent;
 
-        apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
-        apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
+          apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
+          apiSchemaFormat.totalAfterDiscount = medexOrder?.totalAfterDiscount;
+          apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
         apiSchemaFormat.customerToPay = medexOrder?.customerToPay;
         apiSchemaFormat.amountPaid = amountPaid;
+        apiSchemaFormat.refundableAmount=medexOrder?.refundableAmount
+
 
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
@@ -327,7 +331,9 @@ const BillCancelProgress = () => {
             : null
           }
         <div>
-          <BillTotal
+          <BillTotalForApproval apiData={apiSchemaData} isDiscountEnabled={getDiscountStatus}/>
+
+          {/* <BillTotal
             apiSchemaData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
             tableItemData={tableItemData}
@@ -341,7 +347,7 @@ const BillCancelProgress = () => {
             totalRefundedAmount={totalRefundedAmount}
             setTotalRefundedAmount={setTotalRefundedAmount}
             cancelledItems={cancelledItems}
-          />
+          /> */}
         </div>
         <div>
         <TableList

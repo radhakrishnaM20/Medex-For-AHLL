@@ -118,7 +118,7 @@ export default function MedexUid() {
     // { name: TabNames.Wallet, href: '#', current: false },
     // { name: TabNames.Appointments, href: "#", current: false, isActive: false },
     { name: TabNames.Reports, href: "#", current: false, isActive: false, value: "isCustomerReportsEnable" },
-    { name: TabNames.GenericDocuments, href: "#", current: false, isActive: false, value: "isCustomerGenericDocumentsEnable" },
+    { name: TabNames.GenericDocuments, href: "#", current: false, isActive: true, value: "isCustomerGenericDocumentsEnable" },
   ]);
   const [loyaltyPoints, setLoyaltyPoints] = useState({ loyaltyPoints: 0, tier: "", businessUnit: "", storeCode: "", isActive: false });
   const [medexUser, setMedexUser] = useState<any>();
@@ -180,9 +180,10 @@ export default function MedexUid() {
 
   const displayuserDetails = async () => {
     const medexUID = router?.query?.medexUid;
-    console.log('router?.query?.medexUid;',router?.query)
+    console.log('router?.query?.medexUid;', router?.query)
     // alert(medexUID);
     const medexUserData = await usersService.getMedexUser(medexUID);
+    console.log(medexUserData, `medexUserDatamedexUserData`)
     setMedexUser(() => ({ ...medexUserData }));
     // console.log(medexUserData, "medexUserData");
     if (
@@ -248,7 +249,7 @@ export default function MedexUid() {
     setPrimaryUser(primaryFamily);
     familyRelationData(primaryFamily);
   };
-  
+
   function SearchModalViewHandler() {
     setShow(true);
     setFamilyTag(true);
@@ -286,16 +287,16 @@ export default function MedexUid() {
     if (router?.query?.print === 'yes' && medexUID) {
       window.open(`/print/depositPrintPdf?patientDepsoitHistoryId=${patientDepsoitHistoryId}`);
       localStorage.setItem("patientDepsoitHistoryId", `${patientDepsoitHistoryId}`)
-      const id = medexUID ? medexUID :medexUser?.medexUID;
-      console.log("checking.....",id)
-      localStorage.setItem("MedexUId" , medexUID ? medexUID :medexUser?.medexUID)
+      const id = medexUID ? medexUID : medexUser?.medexUID;
+      console.log("checking.....", id)
+      localStorage.setItem("MedexUId", medexUID ? medexUID : medexUser?.medexUID)
       router.push({
-         pathname: `/customer/${medexUID ? medexUID :medexUser?.medexUID}`,
+        pathname: `/customer/${medexUID ? medexUID : medexUser?.medexUID}`,
       });
     }
-  },[medexUID])
+  }, [medexUID])
 
-// const MedexUId = localStorage.getItem("MedexUId");
+  // const MedexUId = localStorage.getItem("MedexUId");
 
   console.log(medexUser?.medexUID, "router?.query");
 
@@ -442,8 +443,8 @@ export default function MedexUid() {
         })) :
         [];
       let objTabs = actionButtons?.filter((defaultTabs: any) => navPreferences?.some((scopes: any) => scopes?.key === defaultTabs?.value && scopes?.value === true))
-     let scopesFromPreference:any =[]
-      objTabs.map((tabPreference)=>{
+      let scopesFromPreference: any = []
+      objTabs.map((tabPreference) => {
         scopesFromPreference.push(tabPreference?.name)
 
       })
@@ -463,7 +464,7 @@ export default function MedexUid() {
           BusinessUnit: oneApolloConfig?.[0]?.preferenceInfo?.businessUnit,
           StoreCode: oneApolloConfig?.[0]?.preferenceInfo?.storeCode
         }
-        // getLoyaltyPointsByMobileNo(schema);
+        getLoyaltyPointsByMobileNo(schema);
       }
     }
 
@@ -573,14 +574,14 @@ export default function MedexUid() {
                       Full name
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
-                    {utilService.getDisplayName(
-                      medexUser?.appUserInfo.title || '',
-                      medexUser?.appUserInfo.fullName,
-                      medexUser?.appUserInfo.firstName,
-                      medexUser?.appUserInfo.middleName,
-                      medexUser?.appUserInfo.lastName,
-                      medexUser?.appUserInfo.babyOf
-                    )}
+                      {utilService.getDisplayName(
+                        medexUser?.appUserInfo.title || '',
+                        medexUser?.appUserInfo.fullName,
+                        medexUser?.appUserInfo.firstName,
+                        medexUser?.appUserInfo.middleName,
+                        medexUser?.appUserInfo.lastName,
+                        medexUser?.appUserInfo.babyOf
+                      )}
                     </dd>
                   </div>
                   <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
@@ -815,7 +816,7 @@ export default function MedexUid() {
                       medexUser?.appUserInfo.babyOf
                     )}
                   </dd>
-                  {/* <div className="relative flex items-start grid grid-cols-6">
+                  <div className="relative flex items-start grid grid-cols-6">
                     {console.log(
                       "customer type handling",
                       medexUser?.appUserInfo?.fdeFeedback
@@ -899,7 +900,7 @@ export default function MedexUid() {
                         </div>
                       </div>
                     ) : null}
-                  </div> */}
+                  </div>
                 </div>
                 <div className="sm:col-span-2">
                   <dt className="text-sm font-medium text-onSurface">UHID</dt>
@@ -1118,95 +1119,10 @@ export default function MedexUid() {
                       </button> : ""
                     : "")
               } */}
-              
+
                 </div>
-                <div className="relative pl-12 pt-2 flex items-start grid grid-cols-6">
-                    {console.log(
-                      "customer type handling",
-                      medexUser?.appUserInfo?.fdeFeedback
-                    )}
-                    {medexUser?.appUserInfo?.fdeFeedback?.map(
-                      (feedbackType: any, idx: any) =>
-                        feedbackType?.isChecked === true ? (
-                          <>
-                            <div
-                              className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                              data-tip={feedbackType?.id}
-                            >
-                              <img
-                                key={idx}
-                                className="h-6 w-8 px-1"
-                                src={feedbackType?.src}
-                                alt="AHLL"
-                              />
-                            </div>
-                          </>
-                        ) : null
-                    )}
-                    <div>
-                      {medexUser?.appUserInfo?.identificationDetails
-                        ?.isCustomerInternational ? (
-                        <>
-                          <div
-                            className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                            data-tip="International"
-                          >
-                            <img
-                              className="h-6 w-8 px-1"
-                              src="/customerType/international.png"
-                              alt="AHLL"
-                            />
-                          </div>
-                        </>
-                      ) : medexUser?.appUserInfo?.identificationDetails
-                        ?.isCustomerDomestic ? (
-                        <>
-                          <div
-                            className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                            data-tip="Domestic"
-                          >
-                            <img
-                              className="h-6 w-8 px-1"
-                              src="/customerType/domestic.png"
-                              alt="AHLL"
-                            />
-                          </div>
-                        </>
-                      ) : null}
-                    </div>
-                    {medexUser?.appUserInfo?.identificationDetails
-                      ?.isCustomerMlc ? (
-                      <>
-                        <div
-                          className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                          data-tip="MLC"
-                        >
-                          <img
-                            className="h-6 w-8 px-1"
-                            src="/customerType/mlc.png"
-                            alt="AHLL"
-                          />
-                        </div>
-                      </>
-                    ) : null}
-                    {medexUser?.appUserInfo?.identificationDetails
-                      ?.isCustomerVip ? (
-                      <div className="flex-shrink-0 flex items-center">
-                        <div
-                          className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                          data-tip="VIP"
-                        >
-                          <img
-                            className="h-6 w-8 px-1 mr-8"
-                            src="/customerType/vip.png"
-                            alt="AHLL"
-                          />
-                        </div>
-                      </div>
-                    ) : null}
-                  </div>
               </div>
-              
+
             </div>
           </div>
 

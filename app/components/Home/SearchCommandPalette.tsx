@@ -133,7 +133,7 @@ export const SearchCommandPalette = ({
 
   const keyPressHandler = (event) => {
     if (event.key == "Enter" || event.which == 13) {
-      alert(event.key + "this " + event.which);
+      // alert(event.key + "this " + event.which);
       event.preventDefault();
     }
   };
@@ -193,6 +193,12 @@ export const SearchCommandPalette = ({
 
     }
   }, [exchangeToken, getScopes?.length]);
+
+  const onKeyDownHandler = (event) => {
+    if (['Enter','Tab'].includes(event.key) || [13,9].includes(event.keyCode)) {
+     event.preventDefault();
+   }
+ }
 
   const relationMapping = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
@@ -414,7 +420,7 @@ export const SearchCommandPalette = ({
                           className="h-12 w-full border-0 bg-transparent pl-11 pr-4 text-gray-800 placeholder-gray-400 focus:ring-0 sm:text-sm"
                           placeholder="Enter Mobile Number or UHID of the Customer"
                           onChange={(event) => searchingHandler(event)}
-                          onKeyUp={(e) => keyPressHandler(e)}
+                          onKeyDown={(e) => onKeyDownHandler(e)}
                         />
                       </div>
                       {
@@ -442,7 +448,7 @@ export const SearchCommandPalette = ({
                                         <Combobox.Option
                                           as="div"
                                           key={person.uhid}
-                                          onKeyPress={(e) => keyPressHandler(e)}
+                                          onClick={(e) => e.preventDefault()}
                                           value={person}
                                           className={({ active }) =>
                                             classNames(

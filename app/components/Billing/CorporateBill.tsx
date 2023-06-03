@@ -211,7 +211,8 @@ const CorporateBill = () => {
           apiSchemaData.valueTransferOrderId = medexOrder?.valueTransferOrderId
           apiSchemaData.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
         }
-
+        apiSchemaData.visitDisplayId = medexOrder?.visitDisplayId;
+        apiSchemaData.orderBillId = "";
         setSelectedAgreement(selectedAgreement => medexOrder?.agreementInfo)
         setBillInstructions(billInstructions => medexOrder?.supportedDocuments)
         console.log(medexOrder, 'order from order')
@@ -310,7 +311,7 @@ const CorporateBill = () => {
         // apiSchemaFormat.agreementInfo.sponsorshipPercent = "";
         apiSchemaFormat.agreementInfo = agreementSchema;
         apiSchemaFormat.lineItems = [];
-        
+
 
         apiSchemaFormat.totalAmount = 0;
         apiSchemaFormat.employerToPay = 0;
@@ -335,6 +336,8 @@ const CorporateBill = () => {
         apiSchemaFormat.orderType = medexOrder?.data?.ahllVisit?.orderType;
         apiSchemaFormat.status = "New Visit"; //MedexOrderStatus.OPEN;
         apiSchemaData.checkoutId = null;
+        apiSchemaData.visitDisplayId = "";
+        apiSchemaData.orderBillId = "";
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
         setTableItemData(() => []);
         //apiSchemaData.push(apiSchemaFormat)
@@ -490,7 +493,7 @@ const CorporateBill = () => {
   const paymentOrderCreate = {
     clientId: apiSchemaData?.clientId,
     facilityInfo: apiSchemaData?.facilityInfo,
-    transactionSource:TransactionSource?.ORDERS,
+    transactionSource: TransactionSource?.ORDERS,
     orderRefId: apiSchemaData?.orderId ? apiSchemaData?.orderId : "",
     lineItems: tableItemData,
     successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${apiSchemaData?.orderId}`,
@@ -499,14 +502,20 @@ const CorporateBill = () => {
     customerInfo: {
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName:
-        apiSchemaData?.customerInfo?.fullName?.split(" ").length > 0
-          ? apiSchemaData?.customerInfo?.fullName?.split(" ")[0]
+        apiSchemaData?.customerInfo?.fullName?.split(" ").length >= 1
+          ? `${apiSchemaData?.customerInfo?.fullName?.split(" ")[0]}${apiSchemaData?.customerInfo?.fullName?.split(" ")[1]}`
           : apiSchemaData?.customerInfo?.fullName,
+      middleName: apiSchemaData?.customerInfo?.fullName?.split(" ").length > 3
+        ? apiSchemaData?.customerInfo?.fullName?.split(" ")[2]
+        : apiSchemaData?.customerInfo?.fullName,
       lastName:
-        apiSchemaData?.customerInfo?.fullName?.split(" ").length > 1
-          ? apiSchemaData?.customerInfo?.fullName?.split(" ")[1]
+        apiSchemaData?.customerInfo?.fullName?.split(" ").length >= 3
+          ? (apiSchemaData?.customerInfo?.fullName?.split(" ").length > 3 ? (apiSchemaData?.customerInfo?.fullName?.split(" ")[4]) : (apiSchemaData?.customerInfo?.fullName?.split(" ")[3]))
           : apiSchemaData?.customerInfo?.fullName,
       email: apiSchemaData?.customerInfo?.email,
+      age: apiSchemaData?.customerInfo?.dobInEpoch,
+      gender: apiSchemaData?.customerInfo?.gender,
+      address: apiSchemaData?.customerInfo?.address,
       phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
     checkoutAmount: Math.round(apiSchemaData?.customerToPay) * 100,
@@ -603,7 +612,7 @@ const CorporateBill = () => {
         paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
         paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
         (paymentOrderCreate.checkoutAmount = apiSchemaData?.customerToPay * 100)
-  
+
 
         if (!apiSchemaData?.checkoutId) {
           console.log(paymentOrderCreate, "paymentOrderCreate1");
@@ -713,7 +722,7 @@ const CorporateBill = () => {
           .catch((err) => {
             console.log(err);
           });
-  
+
       }
     }
   };
@@ -930,17 +939,17 @@ const CorporateBill = () => {
       window.open(`/print/invoicePdf?orderId=${objOrderId}&authToken=${exchangeToken}`),
         localStorage.setItem("orderIdForPayments", objOrderId),
         router.replace({
-          query: `orderId=${objOrderId}` ,
-       });
+          query: `orderId=${objOrderId}`,
+        });
     }
     else if (router?.query?.print === 'yes' && apiSchemaData?.status == MedexOrderStatus?.PENDING) {
       window.open(`/print/checkoutPrint?orderId=${objOrderId}`),
         localStorage.setItem("orderIdForPayments", objOrderId),
         router.replace({
-          query: `orderId=${objOrderId}` ,
-       });
+          query: `orderId=${objOrderId}`,
+        });
     }
-}, [apiSchemaData?.status])
+  }, [apiSchemaData?.status])
 
   const orderData = async (objOrderId: any) => {
     setFulfillmentData(() => []);
@@ -1129,7 +1138,7 @@ const CorporateBill = () => {
                   fulfillmentData={fulfillmentData}
                   orderData={orderData}
                   orderId={router?.query?.orderId}
-                  showUpdate = {true}
+                  showUpdate={true}
                 />
               )}
             </div>

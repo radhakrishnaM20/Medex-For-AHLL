@@ -3,7 +3,7 @@ import { InformationCircleIcon, PaperClipIcon } from "@heroicons/react/outline";
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
 import blobService from "../../services/blob.service";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { nanoid } from "nanoid";
 import { MedexOrderStatus, LineItemStatus, MedexOrderType } from "../../models/MedexOrder";
 import Loader from "./Loader";
@@ -33,6 +33,8 @@ const BillInfo = ({
   const [loading, setLoading] = useState(false);
   const [agreementPackages, setAgreementPackages] = useState([]);
   const [loader, setLoader] = useState(false)
+  const fileInputRef = useRef(null);
+  const [fileInputKey, setFileInputKey] = useState(Date.now());
 
   const getItemsOfRateCard = async (employerId: any) => {
     setBillInstructions();
@@ -104,27 +106,27 @@ const BillInfo = ({
       ? agreement?.billingInstructions
       : agreement?.instructionsForBilling));
 
-    setBillInstructions(
-      agreement?.billingInstructions
-        ? agreement?.billingInstructions
-        : agreement?.instructionsForBilling
-    );
+    // setBillInstructions(
+    //   agreement?.billingInstructions
+    //     ? agreement?.billingInstructions
+    //     : agreement?.instructionsForBilling
+    // );
 
     const getPackages = await sponsorsService.getPackagesByAgreementId(
       agreement?.agreementId
     );
     console.log(getPackages?.data?.agreement, `filterPackages`);
-    apiData.agreementInfo = {
-      agreementId: agreement?.agreementId,
-      agreementName: agreement?.agreementName,
-    };
-
-    setAgreementPackages(()=>getPackages?.data?.agreement);
+    // apiData.agreementInfo = {
+    //   agreementId: agreement?.agreementId,
+    //   agreementName: agreement?.agreementName,
+    // };
+    setApiSchemaData((apiSchema) => ({ ...apiSchema, 'agreementInfo.agreementId': agreement?.agreementId, 'agreementInfo.agreementName': agreement?.agreementName }))
+    setAgreementPackages(() => getPackages?.data?.agreement);
     setLoader(false)
   };
   console.log(billInstructions, `documentsRequired`);
 
-  const packageSelectionhandler = async(selectedPackage: any) => {
+  const packageSelectionhandler = async (selectedPackage: any) => {
     console.log(selectedPackage, `packageSelectionhandler`);
 
     isCorporateNamesHandler(selectedPackage);
@@ -132,8 +134,10 @@ const BillInfo = ({
   };
 
   const fileHandler = async (event: any, info: any) => {
-    console.log(info, "info data passing blob");
-    const file = event.target.files;
+
+    console.log(fileInputRef?.current, "fileInputRef?.current?.value")
+    let fileInput = event?.target;
+    const file = fileInput.files;
     setLoading(true);
     let reader = new FileReader();
     reader?.readAsDataURL(file[0]);
@@ -167,7 +171,8 @@ const BillInfo = ({
     console.log(apiData, "apiData.supportedDocuments")
     setApiSchemaData(apiData => apiData);
     setLoading(false);
-  console.log(blobUrl, `supportedDocuments`)
+    fileInput.value = null
+    console.log(blobUrl, `supportedDocuments`)
 
   };
   const [alertMessage, setAlertMessage] = useState("");
@@ -393,9 +398,14 @@ const BillInfo = ({
     let newBlobUrl = blobUrl?.filter(
       (value: any) => value.url !== uploadedFile.url
     );
-    console.log(newBlobUrl, `newBlobUrl`);
+    // console.log(newBlobUrl, `newBlobUrl`);
+    const formData = new FormData();
+    console.log(formData, `newBlobUrl`);
+
     setBlobUrl(blobUrl => newBlobUrl);
     apiData.supportedDocuments = newBlobUrl;
+    // console.log(apiData, `newBlobUrl 11`);
+
   };
   console.log(apiData?.employerInfo?.employerName, "Full data set");
 
@@ -549,7 +559,7 @@ const BillInfo = ({
                                       <span className="px-3 text-sm">
                                         Supporting Documents
                                       </span>
-                                      <input
+                                      <input ref={fileInputRef}
                                         disabled={
                                           apiData?.status ==
                                             MedexOrderStatus.OPEN ||
@@ -678,3 +688,4 @@ const BillInfo = ({
   );
 };
 export default BillInfo;
+

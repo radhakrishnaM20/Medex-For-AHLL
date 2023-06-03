@@ -98,6 +98,12 @@ const loggedInUser: any = useAppSelector(
                     scope="col"
                     className="px-6 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
+                    Bill No
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     OPEN DATE
                   </th>
 
@@ -163,6 +169,9 @@ const loggedInUser: any = useAppSelector(
                         </td>
                         <td className="px-6 py-3 whitespace-nowrap text-sm text-gray-500">
                           {contest?.orderDisplayId}
+                        </td>
+                        <td className="px-6 py-3 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.orderBillId}
                         </td>
                         <td className="px-6 py-3 whitespace-nowrap text-sm text-gray-500">
                           {contest?.openInfo?.openedAt

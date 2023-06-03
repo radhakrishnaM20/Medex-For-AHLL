@@ -148,7 +148,7 @@ const PrintAllPackagesRetail = () => {
             <tbody>
               <tr>
                 <td>
-                  <div className="lg:p-6 print:p-3 -mt-[2rem]">
+                  <div className="lg:p-6 print:p-3 -mt-[1rem]">
                     <div className="p-2 border-2 border-secondary-700">
                       <div className="grid grid-cols-3 divide-x divide-gray-900">
                         <div className="col-span-2">
@@ -161,9 +161,7 @@ const PrintAllPackagesRetail = () => {
                                 <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
                                   Address
                                 </div>
-                                <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
-                                  Plan
-                                </div>
+                               
                               </div>
                               <div className="flex-col space-y-3">
                                 <div className="font-serif lg:text-xs print:text-[.7rem] pl-2">
@@ -172,9 +170,7 @@ const PrintAllPackagesRetail = () => {
                                 <div className="font-serif lg:text-xs print:text-[.7rem] pl-2">
                                   :
                                 </div>
-                                <div className="font-serif lg:text-xs print:text-[.7rem] pl-2">
-                                  :
-                                </div>
+                                
                               </div>
                               <div className="flex-col space-y-3">
                                 <div className="lg:text-xs print:text-[.7rem] capitalize font-serif pl-2">
@@ -187,11 +183,7 @@ const PrintAllPackagesRetail = () => {
                                     ? ordersData?.customerInfo?.address
                                     : "--"}
                                 </div>
-                                <div className="lg:text-xs print:text-[.7rem] font-serif pl-2">
-                                  {ordersData?.agreementInfo?.agreementName
-                                    ? ordersData?.agreementInfo?.agreementName
-                                    : "--"}
-                                </div>
+                              
                               </div>
                             </div>
                             <div>
@@ -280,8 +272,8 @@ const PrintAllPackagesRetail = () => {
                                 Bill No:
                               </div>
                               <div className="lg:text-xs print:text-[.7rem] font-ser if">
-                                {invoiceData?.invoiceDisplayId
-                                  ? invoiceData?.invoiceDisplayId
+                                {ordersData?.orderBillId
+                                  ? ordersData?.orderBillId
                                   : "--"}
                               </div>
                             </div>

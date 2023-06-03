@@ -56,8 +56,11 @@ console.log(apiSchemaData,tableItemData?.[0]?.netValue,"apischema in total Bill"
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {
-                  tableItemData?.[0]?.netValue
+                {tableItemData?.[0]?.netValue?
+                  isFloat(tableItemData?.[0]?.netValue)
+                  ? tableItemData?.[0]?.netValue
+                  : tableItemData?.[0]?.netValue + '.00':'0.00'
+                  
                 }
                 {console.log("for total amount", tableItemData?.[0]?.netValue)}
 
@@ -75,7 +78,10 @@ console.log(apiSchemaData,tableItemData?.[0]?.netValue,"apischema in total Bill"
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
-                  {convertToOrder?.[0]?.netValue}
+                  {
+                  isFloat(convertToOrder?.[0]?.netValue)
+                  ? convertToOrder?.[0]?.netValue
+                  : convertToOrder?.[0]?.netValue + '.00'}
                   {console.log("for total amount", convertToOrder?.[0]?.netValue)}
                 </div>
               </dd>
@@ -92,7 +98,13 @@ console.log(apiSchemaData,tableItemData?.[0]?.netValue,"apischema in total Bill"
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
-                  {Number(convertToOrder?.[0]?.netValue)>=Number(apiSchemaData?.availableAmount)?(Number(convertToOrder?.[0]?.netValue)-Number(apiSchemaData?.availableAmount)):0}
+                  
+                  {
+                    Number(convertToOrder?.[0]?.netValue)>=Number(apiSchemaData?.availableAmount)?
+                    isFloat((convertToOrder?.[0]?.netValue)-(apiSchemaData?.availableAmount))
+                    ? (convertToOrder?.[0]?.netValue)-(apiSchemaData?.availableAmount)
+                    : (Number(convertToOrder?.[0]?.netValue)-Number(apiSchemaData?.availableAmount)) + '.00':"0.00"
+                  }
                   {console.log("for total amount", convertToOrder?.[0]?.netValue)}
                 </div>
               </dd>
@@ -110,7 +122,11 @@ console.log(apiSchemaData,tableItemData?.[0]?.netValue,"apischema in total Bill"
                   <span className="mr-2 text-sm font-medium text-gray-500">
                     INR
                   </span>
-                  {apiSchemaData?.availableAmount?Number(apiSchemaData?.availableAmount):0}
+                  {apiSchemaData?.availableAmount>0?
+                  isFloat(apiSchemaData?.availableAmount)
+                  ? Number(apiSchemaData?.availableAmount)
+                  : Number(apiSchemaData?.availableAmount) + '.00':"0.00"
+                  }
                 </div>
               </dd>
             </div>
@@ -124,10 +140,14 @@ console.log(apiSchemaData,tableItemData?.[0]?.netValue,"apischema in total Bill"
                   INR
                 </span>
                 {console.log(apiSchemaData?.totalAmount, apiSchemaData?.paidAmount, "convertedOrderSumconvertedOrderSum")}
-                {apiSchemaData?.totalAmount?apiSchemaData?.totalAmount - Number(apiSchemaData?.paidAmount):0}
+                {apiSchemaData?.totalAmount?
+                isFloat(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))
+                  ? (apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))
+                  : apiSchemaData?.totalAmount - Number(apiSchemaData?.paidAmount) + '.00':"0.00"}
               </div>
             </dd>
           </div>
+          
 
           {/* <div className="px-4 py-5 sm:p-6">
               <dt className="text-base font-normal text-gray-900">
@@ -154,4 +174,7 @@ console.log(apiSchemaData,tableItemData?.[0]?.netValue,"apischema in total Bill"
       </Modal>
     </>
   );
+}
+function isFloat(num: number) {
+  return typeof num === "number" && !Number.isInteger(num)
 }

@@ -14,134 +14,135 @@ import { PREFERENCE_TYPES } from "../../constants";
 import DailogBox from "./DailogBox";
 import creditNoteService from "../../services/creditNote.service";
 
-
-
-export default function SpecialDiscountModel({ open, setOpen, ApischemaData, setApiSchemaData,updateHandler ,tableItemData}: any) {
+export default function SpecialDiscountModel({ open, setOpen, ApischemaData, setApiSchemaData, updateHandler, tableItemData }: any) {
   const cancelButtonRef = useRef(null);
-  const [applyingDiscountInfo,setApplyingDiscountInfo]=useState({discountType:'',discountValue:0})
-  const [alertMessage,setAlertMessage]=useState('')
-  const [alertMessageStatus,setAlertMessageStatus]=useState(false)
-  const [invoiceData,setInvoiceData]=useState<any>()
+  const [applyingDiscountInfo, setApplyingDiscountInfo] = useState({ discountType: '', discountValue: 0 })
+  const [alertMessage, setAlertMessage] = useState('')
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false)
+  const [invoiceData, setInvoiceData] = useState<any>()
   const [titleDataValue, setTitleDatavalue] = useState("");
-  const [openDailog,setOpenDailog]=useState(false)
+  const [openDailog, setOpenDailog] = useState(false)
   const router = useRouter();
   const { authToken }: any = useRouter().query;
-  const [discountValue,setDiscountValue]=useState(0)
-  const [reundedAmount,setRefundedAmount]=useState(0)
+  const [discountValue, setDiscountValue] = useState(0)
+  const [reundedAmount, setRefundedAmount] = useState(0)
+  
 
+  useEffect(() => {
+    getRefundedAmount()
+  }, [])
 
-useEffect(()=>{
-  getRefundedAmount()
-},[])
+  const getRefundedAmount = async () => {
+    const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(ApischemaData.orderId)
 
-  const getRefundedAmount=async()=>{
-    const getCreditNoteByOrderId=await creditNoteService.creditnoteByOrderId(ApischemaData.orderId)
-
-    const creditNoteArray=getCreditNoteByOrderId?.data?.CreditNote
-    let creditedAmount=creditNoteArray?.reduce((acc:any,item:any)=>acc+item?.creditAmount,0)
+    const creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote
+    let creditedAmount = creditNoteArray?.reduce((acc: any, item: any) => acc + item?.creditAmount, 0)
 
   }
- 
-  const getDiscountType=(e:any)=>{
+
+  const getDiscountType = (e: any) => {
     setDiscountValue(0)
-    applyingDiscountInfo.discountType=e.target.value
+    applyingDiscountInfo.discountType = e.target.value
     setApplyingDiscountInfo(applyingDiscountInfo)
   }
 
-  const getDiscountValue=async(e:any)=>{
+  const getDiscountValue = async (e: any) => {
 
-    if(applyingDiscountInfo.discountType === ""){
+    if (applyingDiscountInfo.discountType === "") {
       setAlertMessage('Select Discount Type')
       setAlertMessageStatus(true)
       return;
     }
 
-    if(applyingDiscountInfo.discountType===DiscountType.PERCENTAGE && e.target.value>100 || e.target.value<0 ){
-        e.target.value=0
-        setAlertMessage('Enter valid discount')
-        setAlertMessageStatus(true)
-        return
-    }else if(applyingDiscountInfo.discountType===DiscountType.RUPEE && e.target.value>ApischemaData.totalPaidAmount){
-      e.target.value=0
+    if (applyingDiscountInfo.discountType === DiscountType.PERCENTAGE && e.target.value > 100 || e.target.value < 0) {
+      e.target.value = 0
+      setAlertMessage('Enter valid discount')
+      setAlertMessageStatus(true)
+      return
+    } else if (applyingDiscountInfo.discountType === DiscountType.RUPEE && e.target.value > ApischemaData.totalPaidAmount) {
+      e.target.value = 0
       setAlertMessage('You cant apply for more than paid amount discount')
       setAlertMessageStatus(true)
       return
     }
-    else{
-       applyingDiscountInfo.discountValue=e.target.value
-       setDiscountValue(e.target.value)
-       setApplyingDiscountInfo(applyingDiscountInfo)
+    else {
+      applyingDiscountInfo.discountValue = e.target.value
+      setDiscountValue(e.target.value)
+      setApplyingDiscountInfo(applyingDiscountInfo)
 
     }
 
-  //   if(applyingDiscountInfo.discountType===DiscountType.PERCENTAGE && e.target.value>100 || e.target.value<0 ){
-  //     e.target.value=0
-  //     setAlertMessage('Enter valid discount')
-  //     setAlertMessageStatus(true)
-  // }else{
-  //    applyingDiscountInfo.discountValue=e.target.value
-  //    setApplyingDiscountInfo(applyingDiscountInfo)
-  // }
+    //   if(applyingDiscountInfo.discountType===DiscountType.PERCENTAGE && e.target.value>100 || e.target.value<0 ){
+    //     e.target.value=0
+    //     setAlertMessage('Enter valid discount')
+    //     setAlertMessageStatus(true)
+    // }else{
+    //    applyingDiscountInfo.discountValue=e.target.value
+    //    setApplyingDiscountInfo(applyingDiscountInfo)
+    // }
 
-   
+
   }
- 
-  const applyForClosedBillDiscount=async()=>{
 
+  const applyForClosedBillDiscount = async () => {
 
-    const getCreditNoteByOrderId=await creditNoteService.creditnoteByOrderId(ApischemaData.orderId)
+    const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(ApischemaData.orderId)
 
-    const creditNoteArray=getCreditNoteByOrderId?.data?.CreditNote
+    const creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote
 
-    let refundedAmountFromCancel=creditNoteArray?.reduce((acc:any,item:any)=>acc+item?.creditAmount,0)
+    const refundedAmountFromCancel = creditNoteArray?.reduce((acc: any, item: any) => acc + item?.creditAmount, 0)
+    let refundedToDeposit=0
 
-    if(discountValue<=0){
+    if(ApischemaData?.refundPatientDepositInfo?.length){
+      refundedToDeposit=ApischemaData?.refundPatientDepositInfo?.reduce((acc:any, item:any) => acc + (item?.refundPatientDepositAmount || 0), 0)
+    }
+    if (discountValue <= 0) {
       setAlertMessage('Discount cannot be zero')
       setAlertMessageStatus(true)
       return
     }
 
 
-    let tempApiSchemaData={...ApischemaData}
+    let tempApiSchemaData = { ...ApischemaData }
 
 
-    let refundableAmount=0
-    tempApiSchemaData.status=MedexOrderStatus.DISCOUNT_PENDING
-    tempApiSchemaData.postBillDiscount={
-      discountInfo:{
-          discountType:applyingDiscountInfo.discountType,
-          discountValue:applyingDiscountInfo.discountValue
+    let refundableAmount = 0
+    tempApiSchemaData.status = MedexOrderStatus.DISCOUNT_PENDING
+    tempApiSchemaData.postBillDiscount = {
+      discountInfo: {
+        discountType: applyingDiscountInfo.discountType,
+        discountValue: applyingDiscountInfo.discountValue
       },
-      planName:'Post Bill Discount',
-      isApprovalRequired:true,
-      discountStatus:DiscountStatus.pending,
-      refundOnPostBill:refundableAmount,
-      discountRejectReason:''
-      
-  }
+      planName: 'Post Bill Discount',
+      isApprovalRequired: true,
+      discountStatus: DiscountStatus.pending,
+      refundOnPostBill: refundableAmount,
+      discountRejectReason: ''
 
-    if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE){
+    }
+
+    if (tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
       console.log('coming in post bill if')
-      let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc:any,item:any)=>acc+(item?.paymentAmount/100),0)
+      let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc: any, item: any) => acc + (item?.paymentAmount / 100), 0)
 
-            if(refundedAmountFromCancel>0){
-              tempPassLocalPaidAmount=tempPassLocalPaidAmount-refundedAmountFromCancel
-            }
+      if (refundedAmountFromCancel > 0) {
+        tempPassLocalPaidAmount = tempPassLocalPaidAmount - refundedAmountFromCancel
+      }
 
 
-      refundableAmount=tempPassLocalPaidAmount- (tempPassLocalPaidAmount- tempPassLocalPaidAmount*tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue/100)
-      console.log(refundableAmount,'refundableAmount on post bill')
-      tempApiSchemaData.postBillDiscount.refundOnPostBill=refundableAmount
+      refundableAmount = tempPassLocalPaidAmount - (tempPassLocalPaidAmount - tempPassLocalPaidAmount * tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100)
+      console.log(refundableAmount, 'refundableAmount on post bill')
+      tempApiSchemaData.postBillDiscount.refundOnPostBill = refundableAmount
 
-    }else if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.RUPEE){
+    } else if (tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.RUPEE) {
 
-      let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc:any,item:any)=>acc+(item?.paymentAmount/100),0)
-        refundableAmount=tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+      let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc: any, item: any) => acc + (item?.paymentAmount / 100), 0)
+      refundableAmount = tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
 
-      console.log(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue  ,tempPassLocalPaidAmount-refundedAmountFromCancel,'tempPassLocalPaidAmount-refundedAmountFromCancel')
-     
-      if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount-refundedAmountFromCancel) ){
-        setAlertMessage(`Maximum refund can be ${Math.round(tempPassLocalPaidAmount-refundedAmountFromCancel)}`)
+      console.log(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue, tempPassLocalPaidAmount - refundedAmountFromCancel, 'tempPassLocalPaidAmount-refundedAmountFromCancel')
+
+      if (tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - refundedAmountFromCancel -refundedToDeposit)) {
+        setAlertMessage(`Maximum refund can be ${Math.round(tempPassLocalPaidAmount - refundedAmountFromCancel)}`)
         setAlertMessageStatus(true)
         return
       }
@@ -150,34 +151,37 @@ useEffect(()=>{
       //   setAlertMessageStatus(true);
       //   return;
       // }
-    
-      tempApiSchemaData.postBillDiscount.refundOnPostBill=refundableAmount
+
+      tempApiSchemaData.postBillDiscount.refundOnPostBill = refundableAmount
     }
-       
-        console.log(tempApiSchemaData,refundableAmount,'temp discount info in special')
-        updateOpenOrder(tempApiSchemaData)
-        getApprovalAuthorityForDiscount(ApischemaData.orderId ,tempApiSchemaData,refundableAmount )
-        setApiSchemaData(tempApiSchemaData)
-        setOpen(false)
-        
+
+    console.log(tempApiSchemaData, refundableAmount, 'temp discount info in special')
+    updateOpenOrder(tempApiSchemaData)
+    getApprovalAuthorityForDiscount(ApischemaData.orderId, tempApiSchemaData, refundableAmount)
+    setApiSchemaData(tempApiSchemaData)
+    setOpen(false)
+    setTitleDatavalue("Updated Successfully");
+    setOpenDailog(true)       
+   
+
   }
 
 
 
-  const updateOpenOrder = (apiData:any) => {
+  const updateOpenOrder = (apiData: any) => {
 
     ordersService.createOrdersData(apiData).then((res) => {
       if (res?.data?.status == "Success") {
         setApiSchemaData(apiData);
         setTitleDatavalue("Updated Successfully");
         setOpenDailog(true);
-      } 
+      }
     });
   };
 
-  useEffect(()=>{
+  useEffect(() => {
     getInvoiceData()
-  },[])
+  }, [])
 
   const getInvoiceData = () => {
     ordersService
@@ -193,48 +197,48 @@ useEffect(()=>{
 
 
 
-  const getApprovalAuthorityForDiscount=async(orderId:any,tempApiSchemaData:any,refundableAmount:any)=>{
-   
-      console.log('coming in else of calling approval list')
-      let currentAuthorityApprover:any;
-      await iamService.getApprovalAuthorityList(ApischemaData?.facilityInfo?.facilityId, ApprovalType.POSTBILL_DISCOUNT)
+  const getApprovalAuthorityForDiscount = async (orderId: any, tempApiSchemaData: any, refundableAmount: any) => {
+
+    console.log('coming in else of calling approval list')
+    let currentAuthorityApprover: any;
+    await iamService.getApprovalAuthorityList(ApischemaData?.facilityInfo?.facilityId, ApprovalType.POSTBILL_DISCOUNT)
       .then((res) => {
         console.log(res, "get approver details for order cancellation2")
         res.data.list.hierarchyList.map((authorityInfo: any) => {
-          authorityInfo.status =ApprovalStatus.PENDING
+          authorityInfo.status = ApprovalStatus.PENDING
           if (authorityInfo.level == 1) {
-            currentAuthorityApprover=authorityInfo
+            currentAuthorityApprover = authorityInfo
           }
         })
-        createApprovalLog(orderId,res?.data?.list,currentAuthorityApprover,tempApiSchemaData,refundableAmount)
+        createApprovalLog(orderId, res?.data?.list, currentAuthorityApprover, tempApiSchemaData, refundableAmount)
       })
-    
+
 
   }
 
 
-  const createApprovalLog=async(orderId:any,approvalsList:any,currentAuthorityApprover:any,tempApiSchemaData:any,refundableAmount:any)=>{
+  const createApprovalLog = async (orderId: any, approvalsList: any, currentAuthorityApprover: any, tempApiSchemaData: any, refundableAmount: any) => {
     let approvalLogBody = {
-      status : ApprovalStatus.PENDING,
+      status: ApprovalStatus.PENDING,
       approvalType: approvalsList?.approvalType,
       sourceId: orderId,
-      currentApproverInfo:currentAuthorityApprover,
-      changeLog:approvalsList?.hierarchyList
+      currentApproverInfo: currentAuthorityApprover,
+      changeLog: approvalsList?.hierarchyList
     }
     let approvalHierarchyId;
-    console.log("comming in create approval",approvalLogBody)
+    console.log("comming in create approval", approvalLogBody)
     await ordersService.createApprovallog(approvalLogBody).then((res) => {
-      approvalHierarchyId=res?.data?.approvalHierarchyLog
+      approvalHierarchyId = res?.data?.approvalHierarchyLog
       console.log(res?.data?.approvalHierarchyLog, "approval log creation")
     })
-    sendingOrderIdToTemplateHandler(currentAuthorityApprover.email,approvalsList,approvalHierarchyId,tempApiSchemaData,refundableAmount);
+    sendingOrderIdToTemplateHandler(currentAuthorityApprover.email, approvalsList, approvalHierarchyId, tempApiSchemaData, refundableAmount);
   }
 
 
-  const sendingOrderIdToTemplateHandler = async (currentAuthorityApproverEmail:any,approvalsList:any,approvalHierarchyId:any,tempApiSchemaData:any,refundableAmount:any) => {
+  const sendingOrderIdToTemplateHandler = async (currentAuthorityApproverEmail: any, approvalsList: any, approvalHierarchyId: any, tempApiSchemaData: any, refundableAmount: any) => {
 
-    let approvalLogList=approvalsList
-    let approverEmailId =currentAuthorityApproverEmail;
+    let approvalLogList = approvalsList
+    let approverEmailId = currentAuthorityApproverEmail;
     const source = `<!DOCTYPE html>
     <html>
     <script>
@@ -409,9 +413,9 @@ useEffect(()=>{
     </html>
     `
 
-     console.log(tempApiSchemaData?.totalAfterDiscount,tempApiSchemaData,'api data in email passing')
-   
-     const data: any = {
+    console.log(tempApiSchemaData?.totalAfterDiscount, tempApiSchemaData, 'api data in email passing')
+
+    const data: any = {
       customerName: tempApiSchemaData?.customerInfo?.fullName,
       customerGender: tempApiSchemaData?.customerInfo?.gender,
       customerUhid: tempApiSchemaData?.customerInfo?.appUserDisplayId,
@@ -422,8 +426,8 @@ useEffect(()=>{
       baseUrlRoute: "",
 
       approvalHierarchyId: approvalHierarchyId,
-      approvalLog : approvalLogList?.hierarchyList,
-      
+      approvalLog: approvalLogList?.hierarchyList,
+
       orderInfo: {
         orderDisplayID: tempApiSchemaData?.orderDisplayId,
         orderID: tempApiSchemaData?.orderDisplayId,
@@ -437,9 +441,9 @@ useEffect(()=>{
         lineItems: tempApiSchemaData.lineItems,
 
 
-        discountPlanCategory:'Post Bill Discount',
-        discount:tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType===DiscountType.PERCENTAGE ? `${tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue}%`:
-                  `${tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue}₹`,
+        discountPlanCategory: 'Post Bill Discount',
+        discount: tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.PERCENTAGE ? `${tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue}%` :
+          `${tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue}₹`,
 
         totalAmount: tempApiSchemaData?.totalAmount,
         afterDiscountAmount: tempApiSchemaData?.totalAfterDiscount,
@@ -447,105 +451,95 @@ useEffect(()=>{
         refundableAmount: Number(refundableAmount)?.toFixed(2)
 
 
+      },
+    }
+
+    data.baseUrlRoute = "approvalEmail.html"
+
+    console.log(data, "SendingData")
+    if (data?.orderInfo?.lineItems?.length > 0) {
+      data?.orderInfo?.lineItems?.map((item: any, idx: any) => {
+        item.index = idx + 1
+      })
+    }
+
+    const template: any = Handlebars.compile(source);
+    let finalTemplateData: any = template(data);
+
+
+
+    let emailBody = {
+      emails: [
+        {
+          templateId: "email_trigger",
+          email: approverEmailId,
+          subject: `${ApischemaData?.customerInfo?.fullName} order needs your approval`,
+          templateData: String(finalTemplateData),
         },
-      }
+      ],
+    };
 
-      data.baseUrlRoute = "approvalEmail.html"
 
-      console.log(data, "SendingData")
-      if(data?.orderInfo?.lineItems?.length > 0) {
-        data?.orderInfo?.lineItems?.map((item: any, idx : any) => {
-          item.index = idx + 1
-        })
-      }
+    console.log(emailBody, 'email body for post bill discount')
+    console.log(data, 'data for discount')
 
-      const template: any = Handlebars.compile(source);
-      let finalTemplateData: any = template(data);
-  
-      
-  
-      let emailBody = {
-        emails: [
-          {
-            templateId: "email_trigger",
-            email: approverEmailId,
-            subject: `${ApischemaData?.customerInfo?.fullName} order needs your approval`,
-            templateData: String(finalTemplateData),
-          },
-        ],
-      };
-     
-     
-      console.log(emailBody,'email body for post bill discount')
-      console.log(data,'data for discount')
-
-        await ordersService
+    await ordersService
       .approvalEmailTriggering(emailBody.emails)
       .then((res: any) => {
         console.log(finalTemplateData, res, "ResponseMail");
       });
 
-    };
-
-
- 
-
-
-  
-  
-
-
-  
- 
+  };
 
   return (
     <div>
-    <Transition.Root show={open} as={Fragment}>
-      <Dialog
-        as="div"
-        className="relative z-10"
-        initialFocus={cancelButtonRef}
-        onClose={setOpen}
-      >
-        <Transition.Child
-          as={Fragment}
-          enter="ease-out duration-300"
-          enterFrom="opacity-0"
-          enterTo="opacity-100"
-          leave="ease-in duration-200"
-          leaveFrom="opacity-100"
-          leaveTo="opacity-0"
+      
+      <Transition.Root show={open} as={Fragment}>
+        <Dialog
+          as="div"
+          className="relative z-10"
+          initialFocus={cancelButtonRef}
+          onClose={setOpen}
         >
-          <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
-        </Transition.Child>
+          <Transition.Child
+            as={Fragment}
+            enter="ease-out duration-300"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-200"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+          </Transition.Child>
 
-        <div className="fixed z-10 inset-0 overflow-y-auto">
-          <div className="flex items-end sm:items-center justify-center min-h-full p-4 text-center sm:p-0">
-            <Transition.Child
-              as={Fragment}
-              enter="ease-out duration-300"
-              enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-              enterTo="opacity-100 translate-y-0 sm:scale-100"
-              leave="ease-in duration-200"
-              leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-              leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-            >
-              <Dialog.Panel className="relative bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-lg sm:w-full">
-                <div className="px-4 pt-5 pb-4 sm:p-6 sm:pb-4 flex justify-center bg-surface">
-                  <div className="sm:flex sm:items-start">
-                    <div className="mt-3 text-center  sm:mt-0 sm:ml-4 sm:text-left">
-                      <Dialog.Title
-                        as="h3"
-                        className="text-lg leading-6 font-bold text-gray-900"
-                      >
-                        Post Bill Discount
-                      </Dialog.Title>
+          <div className="fixed z-10 inset-0 overflow-y-auto">
+            <div className="flex items-end sm:items-center justify-center min-h-full p-4 text-center sm:p-0">
+              <Transition.Child
+                as={Fragment}
+                enter="ease-out duration-300"
+                enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                enterTo="opacity-100 translate-y-0 sm:scale-100"
+                leave="ease-in duration-200"
+                leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+                leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+              >
+                <Dialog.Panel className="relative bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-lg sm:w-full">
+                  <div className="px-4 pt-5 pb-4 sm:p-6 sm:pb-4 flex justify-center bg-surface">
+                    <div className="sm:flex sm:items-start">
+                      <div className="mt-3 text-center  sm:mt-0 sm:ml-4 sm:text-left">
+                        <Dialog.Title
+                          as="h3"
+                          className="text-lg leading-6 font-bold text-gray-900"
+                        >
+                          Post Bill Discount
+                        </Dialog.Title>
+                      </div>
+                      <br />
+
                     </div>
-                    <br />
-                  
                   </div>
-                </div>
-                <div className="grid gap-6 mb-6 md:grid-cols-2 m-2 px-6 py-2">
+                  <div className="grid gap-6 mb-6 md:grid-cols-2 m-2 px-6 py-2">
                     <div>
                       <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white text-start pt-4">
                         Select Discount Type
@@ -586,20 +580,20 @@ useEffect(()=>{
                     </button>
                   </div>
 
-              </Dialog.Panel>
-            </Transition.Child>
+                </Dialog.Panel>
+              </Transition.Child>
+            </div>
           </div>
-        </div>
-      </Dialog>
-    </Transition.Root>
+        </Dialog>
+      </Transition.Root>
 
-    <AlertMesseages open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage} />
+      <AlertMesseages open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage} />
 
-    <DailogBox
-          open={openDailog}
-          setOpen={setOpenDailog}
-          titleDataValue={titleDataValue}
-        />
+      <DailogBox
+        open={openDailog}
+        setOpen={setOpenDailog}
+        titleDataValue={titleDataValue}
+      />
 
     </div>
   );
