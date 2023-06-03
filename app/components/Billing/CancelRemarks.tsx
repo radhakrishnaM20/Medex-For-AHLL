@@ -68,9 +68,9 @@ const CancelRemarksDialogBox = ({
     }
   };
 
-  const testFunc = () => {
-    console.log("apisjnejsfb", ApiData)
-  }
+  // const testFunc = () => {
+  //   console.log("apisjnejsfb", ApiData)
+  // }
 
   const handleValidation = () => {
     if(refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
@@ -87,8 +87,8 @@ const CancelRemarksDialogBox = ({
      else {
       ApiData.refundInfo = refundDetailsBank
       setApiSchemaData(() => ApiData)
-      testFunc()
-      // cancelPackage()
+      // testFunc()
+      cancelPackage()
     }
   }
 
