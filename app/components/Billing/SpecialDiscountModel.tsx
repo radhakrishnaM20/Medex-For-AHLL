@@ -204,7 +204,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     await iamService.getApprovalAuthorityList(ApischemaData?.facilityInfo?.facilityId, ApprovalType.POSTBILL_DISCOUNT)
       .then((res) => {
         console.log(res, "get approver details for order cancellation2")
-        res.data.list.hierarchyList.map((authorityInfo: any) => {
+        res?.data?.list?.hierarchyList.map((authorityInfo: any) => {
           authorityInfo.status = ApprovalStatus.PENDING
           if (authorityInfo.level == 1) {
             currentAuthorityApprover = authorityInfo
@@ -431,7 +431,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       orderInfo: {
         orderDisplayID: tempApiSchemaData?.orderDisplayId,
         orderID: tempApiSchemaData?.orderDisplayId,
-        billNo: invoiceData?.invoiceDisplayId,
+        billNo: tempApiSchemaData?.orderBillId,
 
 
         emiSponsor: "",
