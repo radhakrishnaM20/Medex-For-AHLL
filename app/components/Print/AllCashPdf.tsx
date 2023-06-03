@@ -243,8 +243,8 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
     <>
       <div id="data" className={styles.media}>
         <div className="p-4 bg-white">
-        <div className="print:fixed print:top-4">
-            <div className="flex print:max-h-16 print:w-auto">
+        <div className="print:fixed print:top-2">
+            <div className="flex print:max-h-[4rem] print:w-auto">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -253,7 +253,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
             <thead>
               <tr>
                 <td>
-                  <div className="print:h-[80px]">&nbsp;</div>
+                  <div className="print:h-[4rem]">&nbsp;</div>
                 </td>
               </tr>
             </thead>
@@ -263,7 +263,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                   <div className="print:-mt-[1rem]">
                     <div className="flex flex-col ">
                       <div className="flex-col ">
-                        <div className=" print:flex	print:-mt-[4rem] print:-mb-[19rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
+                        <div className=" print:flex	print:-mt-[5.5rem] print:-mb-[19rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                           <Barcode
                             value={cashPdfData?.customerInfo?.appUserDisplayId}
                           />
@@ -275,7 +275,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                         </div>
                       </div>
                     </div>
-                    <div className="lg:mt-6 print:mt-2">
+                    <div className="lg:mt-6 print:pt-2">
                       <div className="flex justify-between">
                         <>
                           <div className="flex gap-2">
@@ -543,7 +543,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                       </div>
                       <div className="flex justify-end">
                         <div className="flex"></div>
-                        <div className="flex m-4">
+                        <div className="flex m-4 print:m-3">
                           <div className=" ml-4">
                             <div className="lg:text-xs print:text-[.65rem] text-left font-serif font-bold  text-gray-800 font-serif">
                               Total Amount
@@ -621,7 +621,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                           </div>
                         </div>
                       </div>
-                      <div className="flex justify-between mt-4">
+                      <div className="flex justify-between lg:mt-4 print:pt-1 break-inside-avoid">
                         <div className="">
                           <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
                             Received With Thanks:
@@ -656,14 +656,14 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
             <tfoot>
               <tr>
                 <td>
-                  <div className="print:h-[100px]">&nbsp;</div>
+                  <div className="print:h-[5rem]">&nbsp;</div>
                 </td>
               </tr>
             </tfoot>
           </table>
           <div className="print:fixed print:bottom-4 ">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-16 print:w-auto">
+            <div className="flex print:max-h-[4rem] print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>

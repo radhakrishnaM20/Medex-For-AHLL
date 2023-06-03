@@ -438,7 +438,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       orderInfo: {
         orderDisplayID: tempApiSchemaData?.orderDisplayId,
         orderID: tempApiSchemaData?.orderDisplayId,
-        billNo: invoiceData?.invoiceDisplayId,
+        billNo: tempApiSchemaData?.orderBillId,
 
 
         emiSponsor: "",
