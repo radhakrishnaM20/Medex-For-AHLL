@@ -768,6 +768,12 @@ function OpenBill() {
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                     >
+                      Bill No
+                    </th>
+                    <th
+                      scope="col"
+                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                    >
                       OPEN DATE
                     </th>
 
@@ -827,6 +833,9 @@ function OpenBill() {
                         </td>
                         <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {contest?.orderDisplayId}
+                        </td>
+                        <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.orderBillId}
                         </td>
                         <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {contest?.openInfo?.openedAt
