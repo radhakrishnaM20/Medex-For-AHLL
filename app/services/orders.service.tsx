@@ -351,9 +351,14 @@ class OrdersService {
     if (authToken) {
       headers.Authorization = `Bearer ${authToken}`;
     }
+    let Schema={
+      facilityId:facilityId,
+      sequenceNumberType:sequenceNumberType
+    }
     return await axios({
       method: HTTP_METHODS.POST,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getUHIDfromSequenceNumber}?facilityId=${facilityId}&sequenceNumberType=${sequenceNumberType}`
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getUHIDfromSequenceNumber}`,
+      data:Schema
     })
   }
 

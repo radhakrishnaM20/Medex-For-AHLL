@@ -183,6 +183,7 @@ export default function MedexUid() {
     console.log('router?.query?.medexUid;', router?.query)
     // alert(medexUID);
     const medexUserData = await usersService.getMedexUser(medexUID);
+    console.log(medexUserData, `medexUserDatamedexUserData`)
     setMedexUser(() => ({ ...medexUserData }));
     // console.log(medexUserData, "medexUserData");
     if (
