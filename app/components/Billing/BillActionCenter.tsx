@@ -547,12 +547,6 @@ const BillActionCenter = ({
       return;
     }
 
-    let refundInfoSchema = {
-      refundAmount: 0,
-    };
-
-    ApiData.refundInfo = refundInfoSchema;
-
     ApiData.lineItems.map((items: any) => {
       const objLineItem = cancelledItems.filter(
         (cancelItem: any) =>
