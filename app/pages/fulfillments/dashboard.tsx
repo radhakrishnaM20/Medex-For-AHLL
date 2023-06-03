@@ -391,7 +391,7 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
       "fulfillmentDisplayId"
     ];
     const usingFuse = new Fuse(tempOrdersArray, {
-      useExtendedSearch: true,
+      // useExtendedSearch: true,
       keys: filterSearchKeys,
     });
 
@@ -515,7 +515,7 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
           </div>
         </div>
       </div>
-      <div className="flex justify-between">
+      <div className="flex justify-between mt-1 mb-1">
         <p className="text-md text-gray-700 py-2 lg:ml-4 mr-3">
           Showing{" "}
           <span className="font-medium">
