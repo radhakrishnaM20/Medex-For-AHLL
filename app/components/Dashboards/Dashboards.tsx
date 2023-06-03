@@ -1,7 +1,7 @@
 
 /* eslint-disable react-hooks/rules-of-hooks */
 import "react-tabs/style/react-tabs.css";
-
+import Loader from "../Billing/Loader";
 import Select from "react-select";
 import { useForm, Controller } from "react-hook-form";
 import iamService from "../../services/iam.service";
@@ -45,7 +45,7 @@ const Dashboards = (tableId: any) => {
   const [tempFilterDataByPaymentMode, setTempFilterDataByPaymentMode] = useState<any>()
   const [tableDataForMapping, setTableDataForMapping] = useState<any>()
   const [beforeTableData, setBeforeTableData] = useState<any>([])
-  
+  const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [tableDataHidden, setTableDataHidden] = useState<any>(false)
   const [postPerPage, setPostPerPage] = useState(8);
@@ -217,7 +217,7 @@ const Dashboards = (tableId: any) => {
   }
 
   const handleSelectReport = async (e: any) => {
-    
+    setLoading(true)
     console.log(e, "value target 1111")
     let selectedReport = await masterApprovalService.getSelectedReportInputFields(e.reportTemplateId);
     setReportTemplateColumns(selectedReport?.data?.reportTemplate?.reportTemplateColumns);
@@ -246,6 +246,7 @@ console.log("1131312331313",selectedReport)
       let selectedReportColumns: any = await iamService.getUsersForReport(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
       setTableDataForMapping(selectedReportColumns?.data?.users)
       setBeforeTableData(selectedReportColumns?.data?.users)
+      setLoading(false);
       console.log("userlist", selectedReportColumns?.data?.users)
 
     }
@@ -270,6 +271,8 @@ console.log("1131312331313",selectedReport)
       console.log("selectedReportColumns", selectedReportColumns)
       setTableDataForMapping(selectedReportColumns?.data?.data)
       setBeforeTableData(selectedReportColumns?.data?.data)
+      setLoading(false);
+
     }
 
     if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.BILL_REPORT) {
@@ -293,6 +296,7 @@ console.log("1131312331313",selectedReport)
       setTableDataForMapping(selectedReportColumns?.data?.data)
       setBeforeTableData(selectedReportColumns?.data?.data)
       console.log("userlist", selectedReportColumns)
+      setLoading(false);
 
     }
 
@@ -317,6 +321,7 @@ console.log("1131312331313",selectedReport)
       setTableDataForMapping(selectedReportColumns?.data?.data)
       setBeforeTableData(selectedReportColumns?.data?.data)
       console.log("userlist", selectedReportColumns)
+      setLoading(false);
 
     }
 
@@ -341,6 +346,7 @@ console.log("1131312331313",selectedReport)
       setTableDataForMapping(selectedReportColumns?.data?.data)
       setBeforeTableData(selectedReportColumns?.data?.data)
       console.log("userlist", selectedReportColumns)
+      setLoading(false);
 
     }
 
@@ -365,6 +371,7 @@ console.log("1131312331313",selectedReport)
       setTableDataForMapping(selectedReportColumns?.data?.data)
       setBeforeTableData(selectedReportColumns?.data?.data)
       console.log("userlist", selectedReportColumns)
+      setLoading(false);
 
     }
   }
@@ -1233,6 +1240,13 @@ console.log("1131312331313",selectedReport)
                     </>
                   </thead>
                   <tbody className="divide-y divide-gray-200 bg-white">
+                  {loading && (
+                    <tr>
+                      <td>
+                        <Loader />
+                      </td>
+                    </tr>
+                  )}
                     {
 
                       currentPostInPage?.map((res: any, index: number) => (

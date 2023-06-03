@@ -36,7 +36,7 @@ export const LabSamplesDashboard = () => {
     }
 
   };
-console.log(oneHubUserPreferences,`oneHubUserPreferences`)
+  console.log(oneHubUserPreferences, `oneHubUserPreferences`)
   const routeHandler = (contest: any) => {
     Router.push({
       pathname: "./labSampleCollection",
@@ -55,7 +55,7 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
     indexOfLastPost
   );
   // console.log(currentPostInPage,"current")
-  
+
   const searchKeys = [
     "customerInfo.fullName",
     "customerInfo.phone",
@@ -67,11 +67,11 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
   console.log("sampledatabyfilter", samplesDataByFilter)
 
   return (
-    <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
+    <div className="-mt-6 h-screen">
       <div className="">
         <PaginationAndFilter
           getOrders={getSamples}
-          setGetOrders = {setGetSamples}
+          setGetOrders={setGetSamples}
           orderDataByFilter={samplesDataByFilter}
           setOrderDataByFilter={setSamplesDataByFilter}
           currentPage={currentPage}
@@ -83,136 +83,135 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
         />
       </div>
       {oneHubUserPreferences?.preferenceInfo.phlebo.phleboDashBoard.isPhleboDashBoardEnable ?
-      <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-       
-        <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
-          <div className=" overflow-hidden border-b border-gray-200 sm:rounded-lg shadow-lg">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    S.No
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Order Id
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    UHID
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Customer Name
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Mobile Number
-                  </th>
+        <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12 mb-3">
+          <div className="py-2 align-middle sm:px-6 lg:px-8 mb-3">
+            <div className="overflow-x-auto h[25rem] mb-3 border-b border-gray-200 sm:rounded-lg shadow-lg">
+              <table className="w-full p-2 m-1 divide-gray-200">
+                <thead className="w-full bg-gray-100">
+                  <tr>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      S.No
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Order Id
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      UHID
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Customer Name
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Mobile Number
+                    </th>
 
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    No of Tests
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Created At
-                  </th>
-                  <th
-                    colSpan={3}
-                    className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider"
-                  >
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              {loading ? (
-                <tr>
-                  <h1 className="m-4"> Loading...</h1>
-                  <td>
-                    <Loader />
-                  </td>
-                </tr>
-              ) : (
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {currentPostInPage?.length ? (
-                    currentPostInPage?.map((contest: any, idx: any) => (
-                      <tr key={idx}>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {(currentPage - 1) * postPerPage + (idx + 1)}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.orderDisplayId}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.uhid}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.customerName}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.mobileNo}
-                        </td>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      No of Tests
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Created At
+                    </th>
+                    <th
+                      colSpan={3}
+                      className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider"
+                    >
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                {loading ? (
+                  <tr>
+                    <h1 className="m-4"> Loading...</h1>
+                    <td>
+                      <Loader />
+                    </td>
+                  </tr>
+                ) : (
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {currentPostInPage?.length ? (
+                      currentPostInPage?.map((contest: any, idx: any) => (
+                        <tr key={idx}>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {(currentPage - 1) * postPerPage + (idx + 1)}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.orderDisplayId}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.uhid}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.customerName}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.mobileNo}
+                          </td>
 
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.noOfTests}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {dateNew(contest?.createdAt)}
-                        </td>
-                        <td
-                          className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
-                          onClick={() => {
-                            routeHandler(contest);
-                          }}
-                        >
-                          <a
-                            href="#"
-                            className="text-indigo-600 hover:text-indigo-900"
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {contest?.noOfTests}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {dateNew(contest?.createdAt)}
+                          </td>
+                          <td
+                            className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                            onClick={() => {
+                              routeHandler(contest);
+                            }}
                           >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-6 w-6"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
+                            <a
+                              href="#"
+                              className="text-indigo-600 hover:text-indigo-900"
                             >
-                              <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                          </a>{" "}
-                        </td>
-                      </tr>
-                    ))
-                  ) : (
-                    <div className="items-center justify-between">
-                      <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
-                        No Data Found
-                      </h2>
-                    </div>
-                  )}
-                </tbody>
-              )}
-            </table>
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-6 w-6"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              </svg>
+                            </a>{" "}
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <div className="items-center justify-between">
+                        <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
+                          No Data Found
+                        </h2>
+                      </div>
+                    )}
+                  </tbody>
+                )}
+              </table>
+            </div>
           </div>
+
         </div>
-        
-      </div>
-      : <NotAuthorized />}
+        : <NotAuthorized />}
     </div>
   );
 };

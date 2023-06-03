@@ -146,7 +146,7 @@ const [statusByNameEnable, setStatusByNameEnable] = useState(false);
 
 console.log("temporderarray",tempOrdersArray)
     const usingFuse = new Fuse(tempOrdersArray, {
-      useExtendedSearch: true,
+      // useExtendedSearch: true,
       keys: filterSearchKeys,
     });
 
