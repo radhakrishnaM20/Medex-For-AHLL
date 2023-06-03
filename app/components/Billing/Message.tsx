@@ -1,214 +1,80 @@
+//@ts-nocheck
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
+import { useState } from "react";
+import { nanoid } from "nanoid";
+import blobService from "../../services/blob.service";
+import { PaperClipIcon } from "@heroicons/react/outline";
 
 const Message = ({
-  apiSchemaData,
-  setApiSchemaData,
-  // creditAt,
-  // setCreditAt,
-  reason,
-  setReason,
-  // blobUrl,
-  // setBlobUrl,
-  // refundDetailsBank,
-  // setRefundDetailsBank,
-  // refundDetailsUpi,
-  // setRefundDetailsUpi,
-  // refundMode,
-  // setRefundMode,
+  // apiSchemaData,
+  // setApiSchemaData,
+  refundDetailsBank,
+  setRefundDetailsBank,
 }: any) => {
-  // const [employeeDocuments, setEmployeeDocuments] = useState({});
-  // const [showDocuments, setShowDocuments] = useState(false);
-  // const [refundTo, setRefundTo] = useState("");
-  // const [loading, setLoading] = useState(false);
+  const [showDocuments, setShowDocuments] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const loggedInUserPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
 
-  // const loggedInUserPreferences: any = useAppSelector(
-  //   (state: any) => state.preferences
-  // );
-
-  // let preference: any = "";
-  // console.log("loggedInUserPreferences", loggedInUserPreferences);
-  // if (
-  //   loggedInUserPreferences === undefined ||
-  //   loggedInUserPreferences === null ||
-  //   JSON.stringify(loggedInUserPreferences) === "{}"
-  // ) {
-  // } else {
-  //   preference = loggedInUserPreferences?.find(
-  //     (pref: any) => pref.preferenceType === PREFERENCE_TYPES.BILLING
-  //   );
-  // }
-
-  const reasonHandler = (e: any) => {
-    setReason(e.target.value);
-    // setApiSchemaData(apiSchemaData);
+  const getBankDetails = (e: any) => {
+    const { name, value } = e.target;
+    console.log(name, value, "bank details")
+    setRefundDetailsBank({
+      ...refundDetailsBank,
+      [name]: value,
+    });
   };
 
-  if (
-    apiSchemaData?.cancelInfo === undefined ||
-    apiSchemaData?.cancelInfo === null
-  ) {
-  } else {
-    apiSchemaData.cancelInfo.cancelReason = reason;
-    // apiSchemaData.closedInfo.cancelReason = reason;
-  }
-
-  // if (
-  //   apiSchemaData?.status == MedexOrderStatus.PENDING ||
-  //   apiSchemaData?.status == MedexOrderStatus.CLOSED
-  // ) {
-  //   // apiSchemaData["refundInfo"] = refundInfo;
-  // }
-
-  // const handleRefundModeChange = (e: any) => {
-  //   e.preventDefault();
-  //   setRefundMode(e.target.value);
-  // };
-
-  // const getBankDetails = (e: any) => {
-  //   const { name, value } = e.target;
-  //   setRefundDetailsBank({
-  //     ...refundDetailsBank,
-  //     [name]: value,
-  //   });
-  // };
-
-  // const getUpiDetails = (e: any) => {
-  //   const { name, value } = e.target;
-  //   setRefundDetailsUpi({
-  //     ...refundDetailsUpi,
-  //     [name]: value,
-  //   });
-  // };
-
-  // const fileHandler = async (event: any) => {
-  //   const file = event.target.files;
-  //   let reader = new FileReader();
-  //   reader.readAsDataURL(file[0]);
-  //   reader.onload = (e) => {
-  //     const imageData = { file: e.target?.result };
-  //     setEmployeeDocuments(imageData);
-  //   };
-  //   const formData = new FormData();
-  //   formData.append("file", file[0]);
-  //   const photoid = nanoid();
-  //   const data = {
-  //     photoid: photoid,
-  //     thumbnailWidth: 65,
-  //     thumbnailHeight: 65,
-  //     file: formData,
-  //   };
-  //   const uploadResult = await blobService.uploadBlob(data);
-  //   const result = JSON.parse(JSON.stringify(uploadResult));
-  //   // console.log(result.data.data.blobUrl, `blobyrll`);
-  //   setBlobUrl(result.data.data.blobUrl);
-  // };
-
-  // const fileHandler = async (event: any) => {
-  //   setLoading(true);
-  //   const file = event.target.files;
-  //   let reader = new FileReader();
-  //   reader.readAsDataURL(file[0]);
-  //   reader.onload = (e) => {
-  //     const imageData = { file: e.target?.result };
-  //     setEmployeeDocuments(imageData);
-  //   };
-  //   const formData = new FormData();
-  //   formData.append("file", file[0]);
-  //   const photoid = nanoid();
-  //   const data = {
-  //     photoid: photoid,
-  //     thumbnailWidth: 65,
-  //     thumbnailHeight: 65,
-  //     file: formData,
-  //   };
-  //   const uploadResult = await blobService.uploadBlob(data);
-  //   const result = JSON.parse(JSON.stringify(uploadResult));
-  //   console.log(result.data.data, `blob url`);
-  //   blobUrl.push({
-  //     url: result?.data?.data?.blobUrl,
-  //     documentName: result?.data?.data?.extraInfo?.fileOriginalName,
-  //   });
-  //   setBlobUrl(blobUrl);
-  //   result.data.data.blobUrl = blobUrl;
-  //   setLoading(false);
-  //   console.log(result.data.data.blobUrl, "bloburl bank details");
-  // };
-  // console.log("blobbb", blobUrl);
-
-  // apiSchemaData.refundInfo.refundTo = "";
-  // apiSchemaData.refundInfo.refundMode = refundMode === null ? "" : refundMode;
-  // if (refundMode === RefundMode.BANK_TRANSFER) {
-  //   console.log(
-  //     apiSchemaData.refundInfo,
-  //     refundDetailsBank,
-  //     "refundDetailsBank"
-  //   );
-  //   apiSchemaData.refundInfo.bankDetails = refundDetailsBank;
-  //   apiSchemaData.refundInfo.bankDetails.supportingDocuments = blobUrl;
-  //   // console.log(refundDetailsBank, blobUrl )
-  // }
-
-  // if (refundMode === RefundMode.BANK_TRANSFER) {
-  //   apiSchemaData.refundInfo.upiDetails = refundDetailsUpi;
-  // }
-  // console.log(apiSchemaData, "apischemadatadatadata");
-  // console.log(refundDetailsBank, "bank details for state");
-  // console.log(apiSchemaData.refundInfo, "refund updated check");
+  const fileHandler = async (event: any) => {
+    setLoading(true);
+    const file = event.target.files;
+    let reader = new FileReader();
+    reader.readAsDataURL(file[0]);
+    reader.onload = (e) => {
+      const imageData = { file: e.target?.result };
+    };
+    const formData = new FormData();
+    formData.append("file", file[0]);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
+    const uploadResult = await blobService.uploadBlob(data);
+    let doc = {
+      url: uploadResult?.data?.data?.blobUrl,
+      documentName: uploadResult?.data?.data?.extraInfo?.fileOriginalName,
+    }
+    refundDetailsBank?.documents?.push?.(doc)
+    setRefundDetailsBank((refundDetailsBank) => refundDetailsBank)
+    setLoading(false);
+  }; 
+  console.log(refundDetailsBank, "refinddetailsbank")
+  const deleteDocs = async (uploadedFile: any) => {
+    setLoading(true);
+    console.log(uploadedFile, `uploadedFile123`);
+    let newBlobUrl = refundDetailsBank?.documents?.filter(
+      (value: any) => value?.url !== uploadedFile?.url
+    );
+    console.log("newBlobUrl11", newBlobUrl)
+    refundDetailsBank.documents = newBlobUrl
+    console.log("checkkk vals", refundDetailsBank )
+    setRefundDetailsBank(refundDetailsBank)
+    setLoading(false);
+    // ApiData.genericDocumentsUpload = newBlobUrl;
+    // console.log(apiSchemaData, 'newBlobUrl');
+  };
 
   return (
-    <div className="w-full  px-5 py-3 space-y-3">
-      {/* <form onSubmit={handleSubmit(reasonHandler)}> */}
-      {/* <div className="md:flex md:flex-row w-full flex-col md:space-x-10 md:space-y-0 space-x-0 space-y-2"> */}
-        {/* <select
-          id="clientType"
-          name="clientType"
-          autoComplete="clientType"
-          value={refundTo}
-          onChange={(e) => handleRefundToChange(e)}
-          // disabled={apiData.status == MedexOrderStatus.CLOSED}
-
-          className=" block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm  sm:text-sm border-gray-300 rounded-md"
-        >
-          <option value="" disabled={true}>
-            Select Client Type{" "}
-          </option>
-          {/* {apiSchemaData.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
-            <option value="employer">Employer</option>
-          ) : null} */}
-        {/* <option value="customer">Customer</option>
-        </select> */}
-
-        {/* <select
-          id="refundMode"
-          name="refundMode"
-          autoComplete="refundMode"
-          value={refundMode}
-          onChange={(e) => handleRefundModeChange(e)}
-          // disabled={apiData.status == MedexOrderStatus.CLOSED}
-          className="block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
-        >
-          <option value="" disabled={true}>
-            Select Refund Mode{" "}
-          </option>
-
-          {preference === undefined || preference === null || preference === ""
-            ? null
-            : preference?.preferenceInfo?.refundConfig?.refundModes?.map(
-                (refundType: any) => (
-                  refundType?.isEnabled ?
-                  <option value={refundType?.type}>{refundType?.type}
-                  </option>
-                  : null
-                )
-              )}
-        </select> */}
-      {/* </div> */}
-
-      {/* {refundMode === RefundMode.BANK_TRANSFER ? (
+    <div className="w-full px-5 py-2 space-y-3">
         <div>
           <div className="font-semibold my-5">Add Your Account Details</div>
-          <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-7">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
             <input
               type="text"
               name="accountName"
@@ -219,29 +85,44 @@ const Message = ({
               className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
               placeholder="Account Name"
             />
+            </div>
+            <div>
             <input
               type="text"
               name="accountNo"
               maxLength={34}
               onChange={(e) => getBankDetails(e)}
               value={refundDetailsBank?.accountNo}
-              // {creditAt?.accountNo}
               id="accountNo"
               className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
               placeholder="Account No"
             />
+            </div>
+            <div>
             <input
               type="text"
               name="ifsc"
               maxLength={11}
               onChange={(e) => getBankDetails(e)}
               value={refundDetailsBank?.ifsc}
-              //{creditAt?.ifsc}
               id="ifsc"
               className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-              placeholder="ifsc"
+              placeholder="IFSC"
             />
-
+            </div>
+            <div>
+            <input
+              type="text"
+              name="bankName"
+              maxLength={30}
+              onChange={(e) => getBankDetails(e)}
+              value={refundDetailsBank?.bankName}
+              id="bankName"
+              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+              placeholder="Bank Name"
+            />
+            </div>
+            
             <div
               className="sm:col-span-1 mt-3  w-44"
               onMouseEnter={() => setShowDocuments(true)}
@@ -268,68 +149,67 @@ const Message = ({
                   />
                 </label>
               </dd>
-              {apiSchemaData.refundInfo.bankDetails.supportingDocuments.length>0 ? (
-                <div className="py-4 col-start-2 col-span-3">
-                  <dt className="text-sm font-medium text-gray-500">
-                    Selected Documents
-                  </dt>
-                  <dd > <MedexDocuments
-                    array={
-                      apiSchemaData.refundInfo.bankDetails.supportingDocuments
-                    }
-                    nameKey={"documentName"}
-                    urlKey={"url"}
-                  /></dd>
-                 
-                  
-                </div>
-              ) : (
-                ""
-              )}
             </div>
-          </div>
-        </div>
-      ) : null}
 
-      {refundMode === RefundMode.UPI ? (
-        <div>
-          <div className="font-semibold">Add Your UPI Details</div>
-          <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2">
-            <input
-              type="text"
-              name="upiId"
-              id="upiId"
-              maxLength={50}
-              onChange={(e) => getUpiDetails(e)}
-              value={refundDetailsUpi?.upiId}
-              // {creditAt.details.upiId}
-              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-              placeholder="UPI ID"
-            />
-          </div>
-        </div>
-      ) : null} */}
+            {refundDetailsBank?.documents?.length > 0 ? (
+            <div className="sm:col-span-1 -ml-9 w-full pl-9 pt-2">
+              <div className="sm:col-span-3">
+                <dt className="text-sm font-medium text-gray-500">
+                  Uploaded Documents:
+                </dt>
+                <div className="py-2">
+                  <table className="">
+                    <tbody className="divide-y divide-gray-200 bg-white">
+                      {refundDetailsBank?.documents?.map((uploadedFile: any) => (
+                        uploadedFile?.documentName ? (<tr key={uploadedFile?.documentName}>
+                          {/* <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                          {uploadedFile?.documentFor}
+                        </td> */}
+                          <td className="px-3 py-4 text-sm text-gray-500">
+                            <div className="flex">
+                              <PaperClipIcon
+                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                aria-hidden="true"
+                              />
+                              <a href={uploadedFile?.url} target="_blank">
+                                {uploadedFile?.documentName}
+                              </a>
+                              <button
+                                onClick={(e) => deleteDocs(uploadedFile)}
+                                style={{
+                                  pointerEvents: "initial",
+                                }}
+                              >
+                                <a href="#">
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-6 w-6 fill-error"
+                                    viewBox="0 0 20 20"
+                                  >
+                                    <path
+                                      fillRule="evenodd"
+                                      d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                      clipRule="evenodd"
+                                    />
+                                  </svg>
+                                </a>
+                              </button>
+                            </div>
+                          </td>
+                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td>
+                        </tr>) : null
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          ) : null}            
 
-      {/* <h5 className="text-base font-semibold">Reason for cancel<sup><b className="text-red-400">*</b></sup></h5> */}
-      <div className="w-full">
-        <textarea
-          maxLength={200}
-          cols={50}
-          rows={2}
-          value={reason}
-          placeholder="Enter reason for cancellation..."
-          onChange={(e) => reasonHandler(e)}
-          className="rounded-md w-full"
-        />
-      </div>
-      {/* <div>
-      <button
-        type="button"
-        className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-      >
-        Add
-      </button>
-      </div> */}
+          </div>
+          
+        </div>
+      
     </div>
   );
 };
