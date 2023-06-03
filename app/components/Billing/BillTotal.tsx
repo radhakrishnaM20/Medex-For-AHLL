@@ -843,7 +843,7 @@ const BillTotal = ({
     setTotalRefundableAmount(() => localTotalRefundableAmount);
     setTotalRefundForSponsor(localRefundToSponsor)
     // setTotalRefundedAmount(() => localTotalRefundedAmount);
-    setTotalAfterDiscount(() => localTotalAfterDiscount);
+    setTotalAfterDiscount(() => Math.round(localTotalAfterDiscount));
 
     let localTotalAfterDiscretionary = 0
     console.log(discountInfo, 'apiSchemaDataapiSchemaData')

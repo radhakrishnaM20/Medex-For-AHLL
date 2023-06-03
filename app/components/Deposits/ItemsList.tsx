@@ -916,7 +916,7 @@ const ItemsList = ({
           </div>
         </div>
         {
-          ApiData?.depositStatus && ApiData?.depositStatus !== DepositStatus?.NEW ? (
+          ApiData?.depositStatus && ApiData?.depositStatus !== DepositStatus?.NEW || selectedOrderItems?.length > 0? (
             tableItemData?.length > 0 ? <>
               <div className="overflow-x-scroll sm:-mx-6 lg:-mx-8 overflow-y-hidden">
                 <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
