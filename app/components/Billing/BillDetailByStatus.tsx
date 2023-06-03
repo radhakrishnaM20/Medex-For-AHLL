@@ -769,7 +769,7 @@ function OpenBill() {
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                     >
-                      Bill Id
+                      Bill No
                     </th>
                     <th
                       scope="col"
