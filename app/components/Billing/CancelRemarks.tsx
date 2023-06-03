@@ -43,7 +43,6 @@ const CancelRemarksDialogBox = ({
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
-  console.log("getScope", getScopes);
 
   const disableModule = () => {
     setOpenCancelRemarks(false);
@@ -68,10 +67,6 @@ const CancelRemarksDialogBox = ({
     }
   };
 
-  // const testFunc = () => {
-  //   console.log("apisjnejsfb", ApiData)
-  // }
-
   const handleValidation = () => {
     if(refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
     || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === ""){
@@ -87,7 +82,6 @@ const CancelRemarksDialogBox = ({
      else {
       ApiData.refundInfo = refundDetailsBank
       setApiSchemaData(() => ApiData)
-      // testFunc()
       cancelPackage()
     }
   }
@@ -157,7 +151,6 @@ const CancelRemarksDialogBox = ({
                                   onChange={(e) => reasonHandler(e)}
                                 >
                                   <option hidden>Select</option>
-                                  {console.log("reason", reason)}
                                   {reasonList?.map((reason: any, idx: any) => (
                                     <option key={idx} value={reason} style={{ marginLeft: "20px" }}>
                                       {reason}

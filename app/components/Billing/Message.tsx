@@ -20,7 +20,6 @@ const Message = ({
 
   const getBankDetails = (e: any) => {
     const { name, value } = e.target;
-    console.log(name, value, "bank details")
     setRefundDetailsBank({
       ...refundDetailsBank,
       [name]: value,
@@ -53,20 +52,14 @@ const Message = ({
     setRefundDetailsBank((refundDetailsBank) => refundDetailsBank)
     setLoading(false);
   }; 
-  console.log(refundDetailsBank, "refinddetailsbank")
   const deleteDocs = async (uploadedFile: any) => {
     setLoading(true);
-    console.log(uploadedFile, `uploadedFile123`);
     let newBlobUrl = refundDetailsBank?.documents?.filter(
       (value: any) => value?.url !== uploadedFile?.url
     );
-    console.log("newBlobUrl11", newBlobUrl)
     refundDetailsBank.documents = newBlobUrl
-    console.log("checkkk vals", refundDetailsBank )
     setRefundDetailsBank(refundDetailsBank)
     setLoading(false);
-    // ApiData.genericDocumentsUpload = newBlobUrl;
-    // console.log(apiSchemaData, 'newBlobUrl');
   };
 
   return (
