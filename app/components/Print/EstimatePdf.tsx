@@ -269,9 +269,9 @@ const EstimatePdf = ({
   return (
     <>
       <div id="data" className={styles.media}>
-        <div className="p-5 bg-white ">
-          <div className="print:fixed print:top-4">
-            <div className="flex print:max-h-16 print:w-auto">
+        <div className="p-5 bg-white">
+          <div className="print:fixed print:top-2">
+            <div className="flex print:max-h-[4rem] print:w-auto">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -280,7 +280,7 @@ const EstimatePdf = ({
             <thead className="">
               <tr>
                 <td>
-                  <div className="print:h-[80px]">&nbsp;</div>
+                  <div className="print:h-[4rem]">&nbsp;</div>
                 </td>
               </tr>
             </thead>
@@ -290,7 +290,7 @@ const EstimatePdf = ({
                   <div className="print:-mt-[2rem]">
                     <div className="flex flex-col">
                       <div className="flex-col ">
-                        <div className="print:flex	print:-mt-[3.5rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
+                        <div className="print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                           <Barcode
                             value={estimateData?.customerInfo?.appUserDisplayId}
                           />
@@ -603,9 +603,6 @@ const EstimatePdf = ({
                                         ) + ".00" || "0.00"}
                                   </td>
                                   <td className="pl-2 lg:pt-3 text-right break-words lg:text-xs print:text-[.65rem] font-serif">
-                                    {/* {isFloat(item?.totalAfterDiscount) || isFloat(item?.netValue)
-                        ? ((item.totalAfterDiscount) ||  (item?.netValue)).toFixed(2) 
-                        : ((item.totalAfterDiscount) || (item?.netValue)) + ".00" || "0.00"} */}
                                     {isFloat(
                                       item?.totalAfterDiscount > 0
                                         ? item?.totalAfterDiscount
@@ -626,7 +623,7 @@ const EstimatePdf = ({
                         </table>
                       </div>
                       {estimateData?.payments?.length ? (
-                        <div className="flex justify-between pt-2 break-inside-avoid mt-8">
+                        <div className="flex justify-between pt-2 break-inside-avoid mt-6">
                           <div className="">
                             <div className="flex">
                               <div className="font-serif border-t-2  font-bold lg:text-xs print:text-[.65rem] border-b-2 lg:ml-3 print:ml-1 pr-1 border-gray-800">
@@ -830,7 +827,7 @@ const EstimatePdf = ({
                           <Loader />
                         </div>
                       ) : null}
-                      <div className="flex justify-between mt-3">
+                      <div className="flex justify-between mt-3 break-inside-avoid">
                         <div className="">
                           <span className="font-bold text-gray-800 font-serif lg:text-xs print:text-[.65rem]">
                             Amount in Rupees:
@@ -868,14 +865,14 @@ const EstimatePdf = ({
             <tfoot>
               <tr>
                 <td>
-                  <div className="print:h-[100px]">&nbsp;</div>
+                  <div className="print:h-[5rem]">&nbsp;</div>
                 </td>
               </tr>
             </tfoot>
           </table>
-          <div className="print:fixed print:bottom-4 ">
+          <div className="print:fixed print:bottom-4">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-16 print:w-auto">
+            <div className="flex print:max-h-[4rem] print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>
