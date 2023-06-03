@@ -505,6 +505,7 @@ const BillAddItem = ({
 
       setFilterData(result);
       setSubFilterData(result?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
+      
       // console.log(divRef?.current?.value, "divRefdivRef")
       /*
       window.addEventListener('keydown', (event) => {
@@ -525,7 +526,6 @@ const BillAddItem = ({
     } else {
       setFilterData(itemsFromRateCard);
     }
-
 
     setTempId({ ...tempId, tempIndex: limit ? limit : 20 });
 
