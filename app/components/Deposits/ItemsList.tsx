@@ -46,8 +46,8 @@ const ItemsList = ({
   console.log(ApiData, "tableItemData while adding in items");
 
   let isEditable =
-    ApiData?.status === MedexOrderStatus.OPEN ||
-    ApiData?.status === MedexOrderStatus.NEW;
+    ApiData?.status === MedexOrderStatus?.OPEN ||
+    ApiData?.status === MedexOrderStatus?.NEW;
   console.log(isEditable, "Custom is editable check");
 
   console.log(tableItemData, "table item data from auto fill");
@@ -56,7 +56,7 @@ const ItemsList = ({
     e.preventDefault();
 
     if (tableItemData.length > 1) {
-      let newTableItemData = tableItemData.filter(
+      let newTableItemData = tableItemData?.filter(
         (value: any) => value.itemId !== itemId
       );
       setTableItemData(newTableItemData);
@@ -177,7 +177,7 @@ const ItemsList = ({
       setTableItemData(() => tempTableItemData);
     }
 
-    if (selectedOrderItems.length > 0) {
+    if (selectedOrderItems?.length > 0) {
       console.log("calling in condition");
       let tempTableItemData = [...selectedOrderItems];
       const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
@@ -449,7 +449,7 @@ const ItemsList = ({
 
     let totalTaxPer = 0;
     taxGroup?.taxes?.forEach(
-      (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
+      (tax: any) => (totalTaxPer = totalTaxPer + tax?.taxPercentage)
     );
     console.log(totalTaxPer, "total tax percentage");
     console.log(
@@ -473,8 +473,8 @@ const ItemsList = ({
     tableItemData.forEach((items: any) => {
       if (items.itemId === contest.itemId) {
         items.unitPrice = Number(e.target.value);
-        items.price = items.quantity * items.unitPrice;
-        items.netValue = items.quantity * items.unitPrice;
+        items.price = items.quantity * items?.unitPrice;
+        items.netValue = items.quantity * items?.unitPrice;
         console.log(items, "item of changed price");
       }
     });
@@ -492,8 +492,8 @@ const ItemsList = ({
     const getApprovalsList = await ordersService
       .getApprovalLog(ApiData?.depositId)
       .then((res) => {
-        console.log(res.data.approvalList, "approval list orders");
-        setApprovalListOrders(res.data.approvalList.changeLog);
+        console.log(res?.data?.approvalList, "approval list orders");
+        setApprovalListOrders(res?.data.approvalList?.changeLog);
       });
     setShowApprovalsSlider(true);
   };
@@ -585,7 +585,7 @@ const ItemsList = ({
     }
   };
 
-  const itemId = localStorage.getItem("itemId")
+  const itemId = localStorage?.getItem("itemId")
 
   const routeFun = () => {
     window.open(`/print/depositServicePrint`)
@@ -608,7 +608,7 @@ const ItemsList = ({
         <div>
           <h1></h1>
         </div>
-        {ApiData.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS ? (
+        {ApiData?.depositStatus === DepositStatus?.CANCELLATION_IN_PROGRESS ? (
           <div className="px-4 pb-2 flex justify-end">
             <button
               onClick={(e) => showTrackApprovalsSlider(e)}
@@ -725,8 +725,8 @@ const ItemsList = ({
                         <tr
                           key={idx}
                           className={
-                            (ApiData?.status === MedexOrderStatus.OPEN ||
-                              ApiData?.status === MedexOrderStatus.NEW) &&
+                            (ApiData?.status === MedexOrderStatus?.OPEN ||
+                              ApiData?.status === MedexOrderStatus?.NEW) &&
                             ApiData?.orderType !==
                               MedexOrderType?.CORPORATE_AGREEMENT
                               ? ""
@@ -735,8 +735,8 @@ const ItemsList = ({
                                     MedexOrderType?.CORPORATE_AGREEMENT ||
                                   ApiData?.lineItems?.filter(
                                     (items: any) =>
-                                      items.itemId === contest?.itemId &&
-                                      items.isCancelled === true
+                                      items?.itemId === contest?.itemId &&
+                                      items?.isCancelled === true
                                   )
                                     ? true
                                     : false
@@ -748,7 +748,7 @@ const ItemsList = ({
                           <td className=" px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {idx + 1}
                           </td>
-                          {ApiData?.orderType === MedexOrderType.RETAIL ? (
+                          {ApiData?.orderType === MedexOrderType?.RETAIL ? (
                             <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                               {contest?.rateCardName}
                             </td>
@@ -782,7 +782,7 @@ const ItemsList = ({
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             { isFloat(contest?.unitPrice)
-                          ? contest?.unitPrice?.tofixed(2)
+                          ? contest?.unitPrice
                           : contest?.unitPrice + '.00'}
                           </td>
 
@@ -807,9 +807,9 @@ const ItemsList = ({
                             {depositId ||
                             contest?.itemType == "package" ||
                             ApiData?.depositStatus ===
-                              DepositStatus.CANCELLATION_IN_PROGRESS ||
+                              DepositStatus?.CANCELLATION_IN_PROGRESS ||
                             ApiData?.depositStatus ===
-                              DepositStatus.CANCELLED ? null : (
+                              DepositStatus?.CANCELLED ? null : (
                               <button
                                 type="button"
                                 onClick={() =>
@@ -824,7 +824,7 @@ const ItemsList = ({
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {(isFloat(contest?.unitPrice)
-                          ? (contest?.unitPrice * (tableItemData[idx]?.quantity))?.toFixed(2)
+                          ? (contest?.unitPrice * (tableItemData[idx]?.quantity))
                           : (contest?.unitPrice * (tableItemData[idx]?.quantity)) + '.00')
                               }
                           </td>
@@ -916,7 +916,7 @@ const ItemsList = ({
           </div>
         </div>
         {
-          ApiData?.depositStatus && ApiData?.depositStatus !== DepositStatus?.NEW ? (
+          ApiData?.depositStatus && ApiData?.depositStatus !== DepositStatus?.NEW || selectedOrderItems?.length > 0? (
             tableItemData?.length > 0 ? <>
               <div className="overflow-x-scroll sm:-mx-6 lg:-mx-8 overflow-y-hidden">
                 <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -999,8 +999,8 @@ const ItemsList = ({
                               <tr
                                 key={idx}
                                 className={
-                                  (ApiData?.status === MedexOrderStatus.OPEN ||
-                                    ApiData?.status === MedexOrderStatus.NEW) &&
+                                  (ApiData?.status === MedexOrderStatus?.OPEN ||
+                                    ApiData?.status === MedexOrderStatus?.NEW) &&
                                     ApiData?.orderType !==
                                     MedexOrderType?.CORPORATE_AGREEMENT
                                     ? ""

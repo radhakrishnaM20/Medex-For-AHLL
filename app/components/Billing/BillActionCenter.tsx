@@ -720,7 +720,8 @@ const BillActionCenter = ({
         orderDisplayID: ApiData?.orderDisplayId,
         orderType: ApiData?.orderType,
         orderStatus: ApiData?.status,
-        billNo: ApiData?.invoiceInfo?.invoiceDisplayId ? ApiData?.invoiceInfo?.invoiceDisplayId : invoiceApiData?.invoiceDisplayId,
+        //billNo: ApiData?.invoiceInfo?.invoiceDisplayId ? ApiData?.invoiceInfo?.invoiceDisplayId : invoiceApiData?.invoiceDisplayId,
+        billNo: ApiData?.orderBillId,
 
         cancellationReason: ApiData?.cancelInfo?.cancelReason,
         cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
@@ -2059,7 +2060,7 @@ const BillActionCenter = ({
           orderDisplayID: ApiData?.orderDisplayId,
           orderType: ApiData?.orderType,
           orderStatus: ApiData?.status,
-          billNo: invoiceApiData?.invoiceDisplayId,
+          billNo: ApiData?.orderBillId,
 
           cancellationReason: ApiData?.cancelInfo?.cancelReason,
           cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
@@ -2484,7 +2485,7 @@ const BillActionCenter = ({
           orderDisplayID: ApiData?.orderDisplayId,
           orderType: ApiData?.orderType,
           orderStatus: ApiData?.status,
-          billNo: invoiceApiData?.invoiceDisplayId,
+          billNo: ApiData?.orderBillId,
 
           cancellationReason: ApiData?.cancelInfo?.cancelReason,
           cancelReqRaisedAt: dateNew(ApiData?.cancelInfo?.cancelledAt),
@@ -2911,7 +2912,7 @@ const BillActionCenter = ({
         orderDisplayID: ApiData?.orderDisplayId,
         orderType: ApiData?.orderType,
         orderStatus: ApiData?.status,
-        billNo: invoiceApiData?.invoiceDisplayId,
+        billNo: ApiData?.orderBillId,
 
         valueTransferLineItems: [],
 
