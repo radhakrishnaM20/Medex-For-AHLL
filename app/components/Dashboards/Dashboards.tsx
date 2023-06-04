@@ -18,6 +18,7 @@ import Fuse from "fuse.js";
 import { saveAs } from "file-saver";
 import ordersService from "../../services/orders.service";
 import { MedexOrdertransactionType } from "../../models/MedexOrder";
+import { dateNew } from "../Billing/ReUsableFunctions";
 const { RangePicker } = DatePicker;
 
 const Dashboards = (tableId: any) => {
@@ -33,7 +34,7 @@ const Dashboards = (tableId: any) => {
     (state: any) => state.loggedInUserInfo
   );
   console.log("loffedInUser", loggedInUser)
-  const selectInputRef = useRef();
+  const selectInputRef:any = useRef();
 
   const [reportTypes, setReportType] = useState<any>([]);
   const [selectedReportType, setSelectedReportType] = useState<any>()
@@ -49,6 +50,7 @@ const Dashboards = (tableId: any) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [tableDataHidden, setTableDataHidden] = useState<any>(false)
   const [postPerPage, setPostPerPage] = useState(8);
+  const [showReportTypeSelect, setShowReportTypeSelect]= useState<any>(false);
   // const [tableId, setTableId] = useState('billChargeId');
   const DEFAULT_DATE_RANGE: any = [
     moment().startOf("day"),
@@ -57,7 +59,7 @@ const Dashboards = (tableId: any) => {
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
-
+ 
 
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
@@ -103,10 +105,7 @@ const Dashboards = (tableId: any) => {
   console.log("allListOfReportCategory", allListOfReportCategory)
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
-  let currentPostInPage = beforeTableData?.slice(
-    indexOfFirstPost,
-    indexOfLastPost
-  );
+  const [currentPostInPage, setCurrentPostInPage] = useState([])
 
   const onDateChange = (dates: any, dateStrings: any) => {
     console.log("onDatechange.........", dates);
@@ -191,8 +190,8 @@ const Dashboards = (tableId: any) => {
 
 
   const getListOfAllTypesOfTemplates = async (e: any) => {
-    setSelectedReportType(null)
-    setReportTemplateColumns(null)
+    setBeforeTableData([])
+    setSelectedReportCategoryForTableData("")
     console.log(e.value, "targetvalue")
     let schema: any;
     let testArr: any = [];
@@ -208,6 +207,7 @@ const Dashboards = (tableId: any) => {
       testArr.push(schema);
     });
     const report = testArr?.filter((res: any) => res?.reportTemplateCategory.replace(/_/g, ' ') === e.value);
+   
     setSelectedReportType(report);
 
 
@@ -217,6 +217,7 @@ const Dashboards = (tableId: any) => {
   }
 
   const handleSelectReport = async (e: any) => {
+   
     setLoading(true)
     console.log(e, "value target 1111")
     let selectedReport = await masterApprovalService.getSelectedReportInputFields(e.reportTemplateId);
@@ -374,6 +375,7 @@ console.log("1131312331313",selectedReport)
       setLoading(false);
 
     }
+
   }
 
 
@@ -381,9 +383,14 @@ console.log("1131312331313",selectedReport)
 
   useEffect(() => {
     getPreferanceListForReport();
-  }, [reportTemplateColumns, tableDataForMapping,selectedReportType])
 
+    setCurrentPostInPage(beforeTableData?.slice(
+      indexOfFirstPost,
+      indexOfLastPost
+    ))
+  }, [reportTemplateColumns, tableDataForMapping,selectedReportType,beforeTableData,showReportTypeSelect])
 
+console.log(currentPostInPage,`currentPostInPage`)
   const generateExcelReport = () => {
     const table: any = document.getElementById(tableId);
     const rows = [];
@@ -488,7 +495,6 @@ console.log("1131312331313",selectedReport)
 
     if (getSerach.length > 0) {
       const usingFuse = new Fuse(tempOrdersArray, {
-        useExtendedSearch: true,
         keys: [
           "appUserInfo.fullName",
           "appUserInfo.mobileNumber",
@@ -650,10 +656,8 @@ console.log("1131312331313",selectedReport)
                     // {...field}
                     options={allListOfReportCategory}
                     onChange={(e: any) => getListOfAllTypesOfTemplates(e)}
-                    getOptionLabel={(option: any) => option.label
-                    }
-                    getOptionValue={(option) => option.value
-                    }
+                    getOptionLabel={(option: any) => option.label}
+                    getOptionValue={(option) => option.value}
                     //  value={selectedReportCategory}
                     // hideSelectedOptions={true}
                     // closeMenuOnSelect={false}
@@ -665,6 +669,7 @@ console.log("1131312331313",selectedReport)
                     className="w-64"
 
                   />
+                  
                 )}
                 name="reportTemplateCategory"
                 control={control}
@@ -677,8 +682,8 @@ console.log("1131312331313",selectedReport)
                   </p>
                 )}
             </div>
-
-            <div className="md:flex md:items-center mb-6 mt-5">
+         
+              <div className="md:flex md:items-center mb-6 mt-5">
               <div className="md:w-1/3">
                 <label className="block text-gray-500 font-bold md:text-right pr-4">
                   Report Type
@@ -689,13 +694,13 @@ console.log("1131312331313",selectedReport)
                   <Select
                     // {...field}
                     options={selectedReportType}
-                    
                     onChange={(e: any) => handleSelectReport(e)}
-                    getOptionLabel={(option: any) => option.reportTemplateName}
-                    getOptionValue={(option) => option.reportTemplateName}
+                    getOptionLabel={(option: any) => option.reportTemplateName || ''}
+                    getOptionValue={(option) => option.reportTemplateName || ''}
                     //  value={selectedReportType}
                     // hideSelectedOptions={true}
                     isMulti={false}
+                    ref={selectInputRef}
                     isSearchable={false}
                     defaultValue={null}
                     required
@@ -703,7 +708,8 @@ console.log("1131312331313",selectedReport)
                     name="reportType"
                     placeholder="Type "
                     className="w-64"
-
+                    id="reportType"
+                   
                   />
                 )}
                 name="reportType"
@@ -744,7 +750,7 @@ console.log("1131312331313",selectedReport)
               <div className="py-2 align-middle overflow-x-scroll  border-b border-gray-200 rounded-lg shadow-lg">
                 <div className="">
                 {
-                  tableDataHidden ? 
+               
                   <table id={tableId} className="w-full p-5  divide-gray-200">
                   <thead className="w-full mr-16 bg-gray-100">
                     <>
@@ -1248,10 +1254,10 @@ console.log("1131312331313",selectedReport)
                     </tr>
                   )}
                     {
+                      
 
                       currentPostInPage?.map((res: any, index: number) => (
                         <>
-                          {console.log("beforeTable", beforeTableData)}
                           {
                             selectedReportTypeForTabledata === PREFERENCE_TYPES?.PATIENT_DETAILS ?
                               <tr key={index}>
@@ -1268,7 +1274,7 @@ console.log("1131312331313",selectedReport)
                                   {res?.appUserInfo?.altMobileNumber ? res?.appUserInfo?.altMobileNumber : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.appUserInfo?.dob ? moment(res?.appUserInfo?.dob).format('DD-MMM-YYYY') : "Not Available"}
+                                  {res?.appUserInfo?.dob ? dateNew(res?.appUserInfo?.dob) : "Not Available"}
 
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -1331,7 +1337,7 @@ console.log("1131312331313",selectedReport)
                                   {res?.customerInfo?.appUserDisplayId ? res?.customerInfo?.appUserDisplayId : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.payments?.[0]?.paymentDate ? moment(res?.payments?.[0]?.paymentDate).format('DD-MMM-YYYY') : 0}
+                                  {res?.payments?.[0]?.paymentDate ? dateNew(res?.payments?.[0]?.paymentDate) : 0}
 
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -1391,7 +1397,7 @@ console.log("1131312331313",selectedReport)
                                   {res?.visitDisplayId ? res?.visitDisplayId : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.openInfo?.openedAt ? moment(res?.openInfo?.openedAt).format('DD-MMM-YYYY') : "Not Available"}
+                                  {res?.openInfo?.openedAt ? dateNew(res?.openInfo?.openedAt) : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.customerInfo?.appUserInfo?.age ? res?.customerInfo?.appUserInfo?.age : "Not Available"}
@@ -1412,7 +1418,7 @@ console.log("1131312331313",selectedReport)
                                   {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.openInfo?.openedAt ?   moment(res?.openInfo?.openedAt).format('DD-MMM-YYYY'): "not Available"}
+                                  {res?.openInfo?.openedAt ?   dateNew(res?.openInfo?.openedAt): "not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.facilityInfo?.facilityName ? res?.facilityInfo?.facilityName : "Not Available"}
@@ -1446,7 +1452,7 @@ console.log("1131312331313",selectedReport)
                                         {res?.customerInfo?.fullName}
                                       </td>
                                       <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        {res?.metaInfo?.createdAt ? moment(res?.metaInfo?.createdAt).format('DD-MMM-YYYY') : "Not Available"}
+                                        {res?.metaInfo?.createdAt ? dateNew(res?.metaInfo?.createdAt) : "Not Available"}
                                       </td>
                                       <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                         {item?.itemName ? item?.itemName : "Not Available"}
@@ -1479,7 +1485,7 @@ console.log("1131312331313",selectedReport)
                                   {res?.orderInfo?.orderDisplayId ? res?.orderInfo?.orderDisplayId : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.orderInfo?.orderClosedAt ? moment(res?.orderInfo?.orderClosedAt).format('DD-MMM-YYYY') : "not Available"}
+                                  {res?.orderInfo?.orderClosedAt ? dateNew(res?.orderInfo?.orderClosedAt) : "not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.status ? res?.status : "Not Available"}
@@ -1508,10 +1514,12 @@ console.log("1131312331313",selectedReport)
 
                         </>
                       ))
+
+                  
                     }
                   </tbody>
 
-                </table>: null
+                </table>
                 }
                  
                 </div>
