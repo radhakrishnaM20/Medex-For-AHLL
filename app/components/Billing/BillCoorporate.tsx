@@ -116,10 +116,10 @@ const BillInfo = ({
       agreement?.agreementId
     );
     console.log(getPackages?.data?.agreement, `filterPackages`);
-    // apiData.agreementInfo = {
-    //   agreementId: agreement?.agreementId,
-    //   agreementName: agreement?.agreementName,
-    // };
+    apiData.agreementInfo = {
+      agreementId: agreement?.agreementId,
+      agreementName: agreement?.agreementName,
+    };
     setApiSchemaData((apiSchema) => ({ ...apiSchema, 'agreementInfo.agreementId': agreement?.agreementId, 'agreementInfo.agreementName': agreement?.agreementName }))
     setAgreementPackages(() => getPackages?.data?.agreement);
     setLoader(false)
