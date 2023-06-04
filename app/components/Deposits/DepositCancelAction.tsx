@@ -100,7 +100,7 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
         invoiceId: "",
         depositId: ApiData?.depositId,
         clientId: ApiData?.clientId,
-        status: selectedApproval.title,
+        status: selectedApproval?.title,
         customerInfo: {
           medexUID: ApiData?.customerInfo?.medexUID,
           appUserId: ApiData?.customerInfo?.appUserId,
@@ -183,7 +183,7 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
 
     if (selectedApproval.title === ApprovalType.REJECTED) {
 
-      ordersService.updateApproval(approvalLogId, loggedInUser.email, ApprovalStatus.REJECTED).then((res) =>{
+      ordersService.updateApproval(approvalLogId, loggedInUser?.email, ApprovalStatus?.REJECTED).then((res) =>{
         console.log("emi order reject res", res )
         if (res?.data?.status == "Success") {
           setTitleDatavalue("Updated Successfully");
@@ -240,17 +240,17 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
           </h3>
           <div
             className={
-              ApiData?.depositStatus === DepositStatus.DEPOSITED
+              ApiData?.depositStatus === DepositStatus?.DEPOSITED
                 ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-                : ApiData?.depositStatus === DepositStatus.CONVERTED
+                : ApiData?.depositStatus === DepositStatus?.CONVERTED
                 ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
                 : ApiData?.depositStatus ===
-                    DepositStatus.CANCELLATION_IN_PROGRESS ||
-                  DepositStatus.CANCELLED
+                    DepositStatus?.CANCELLATION_IN_PROGRESS ||
+                  DepositStatus?.CANCELLED
                 ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
-                : ApiData?.depositStatus === MedexOrderStatus.CANCELLED ||
+                : ApiData?.depositStatus === MedexOrderStatus?.CANCELLED ||
                   ApiData?.DepositStatus ===
-                    MedexOrderStatus.CANCELLATION_IN_PROGRESS
+                    MedexOrderStatus?.CANCELLATION_IN_PROGRESS
                 ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
                 : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
             }
@@ -267,24 +267,10 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
           ) : null}
 
           <div className="flex-auto flex gap-x-4 items-center justify-end">
-            {/* {(selectedApproval.title === ApprovalType.APPROVED) && ApiData?.depositStatus === MedexOrderStatus.CANCELLATION_IN_PROGRESS && (
-                            <div>
-                                <div>
-                                    <input
-                                        onChange={(e) => approvalAmountChange(e)}
-                                        // disabled={disable}
-                                        type="text"
-                                        name="RefundAmount"
-                                        placeholder="Refund Amount"
-                                        className="max-w-lg block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                    />
-                                </div>
-                            </div>
-                        )
-                        } */}
-            {selectedApproval.title === ApprovalType.REJECTED &&
+            
+            {selectedApproval?.title === ApprovalType?.REJECTED &&
             ApiData?.depositStatus ===
-              MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
+              MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
               <div>
                 <div>
                   <input
@@ -300,7 +286,7 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
               ""
             )}
             {ApiData?.depositStatus ===
-            MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
+            MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
               <Listbox value={selectedApproval} onChange={setSelectedApproval}>
                 {({ open }) => (
                   <>
@@ -316,7 +302,7 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
                           >
                             <CheckIcon className="h-5 w-5" aria-hidden="true" />
                             <p className="ml-2.5 text-sm font-medium">
-                              {selectedApproval.title}
+                              {selectedApproval?.title}
                             </p>
                           </div>
                           <Listbox.Button className="relative inline-flex items-center bg-indigo-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-white hover:bg-indigo-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-indigo-500">
@@ -337,7 +323,7 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
                         leaveTo="opacity-0"
                       >
                         <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-white divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
-                          {ApprovalOptions.map((option) => (
+                          {ApprovalOptions?.map((option) => (
                             <Listbox.Option
                               key={option.title}
                               className={({ active }) =>

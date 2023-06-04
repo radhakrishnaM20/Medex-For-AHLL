@@ -270,7 +270,7 @@ function OpenBill() {
     
     if (patientName) {
       const usingFuse = new Fuse(tempOrderData, {
-        useExtendedSearch: true,
+        // useExtendedSearch: true,
         keys: BillingKeys,
       });
       let result = usingFuse.search(`^${patientName}`).map(search => search.item);
@@ -303,6 +303,7 @@ function OpenBill() {
     "customerInfo.email",
     "customerInfo.appUserDisplayId",
     "orderDisplayId",
+    "orderBillId"
   ];
 
   const filterOrderByName = (e: any) => {
@@ -357,7 +358,7 @@ function OpenBill() {
     setPatientName(e.target.value);
 
     const usingFuse = new Fuse(tempOrdersArray, {
-      useExtendedSearch: true,
+      // useExtendedSearch: true,
       keys: filterSearchKeys,
     });
 
@@ -404,7 +405,7 @@ function OpenBill() {
         );
         console.log("filterdattaaaaa", filteredData)
         const usingFuse = new Fuse(filteredData, {
-          useExtendedSearch: true,
+          // useExtendedSearch: true,
           keys: BillingKeys,
         });
 
@@ -446,7 +447,7 @@ function OpenBill() {
         );
         console.log("filterdattaaaaa", filteredData)
         const usingFuse = new Fuse(filteredData, {
-          useExtendedSearch: true,
+          // useExtendedSearch: true,
           keys: BillingKeys,
         });
 
@@ -724,7 +725,7 @@ function OpenBill() {
           </div>
         </div>
 
-        <div className="mt-3 relative">
+        <div className="p-4  mt-89 pb-4">
           {orderDataByFilter?.length >= 10 ? (
             <div className="items-end ">
               <Pagination

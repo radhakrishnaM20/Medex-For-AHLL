@@ -71,12 +71,12 @@ export const ordersSchema = {
   changelog: [],
   lineItems: [],
 
-  totalAmount: 0,
-  dueAmount: 0,
+  totalAmount: { type: 'decimal', precision: 10, scale: 2 },
+  dueAmount: { type: 'decimal', precision: 10, scale: 2 },
 
-  employerToPay: 0,
-  customerToPay: 0,
-  amountPaid: 0,
+  employerToPay: { type: 'decimal', precision: 10, scale: 2 },
+  customerToPay: { type: 'decimal', precision: 10, scale: 2 },
+  amountPaid: { type: 'decimal', precision: 10, scale: 2 },
   openInfo: {
     openedAt: 0,
     openedBy: "",
@@ -95,12 +95,13 @@ export const ordersSchema = {
   },
   refundInfo: {
     refundMode: "",
-    refundAmount: 0,
-    refundedAmount: 0,
+    refundAmount: { type: 'decimal', precision: 10, scale: 2 },
+    refundedAmount: { type: 'decimal', precision: 10, scale: 2 },
     bankDetails: {
       accountName: "",
       accountNo: "",
       ifsc: "",
+      bankName:"",
       supportingDocuments: [],
     },
     sourceOfAwareness: {
@@ -115,7 +116,7 @@ export const ordersSchema = {
   genericDocumentsUpload: [],
 
   RefundPatientDepositAmount: {
-    refundPatientDepositAmount: 0,
+    refundPatientDepositAmount: { type: 'decimal', precision: 10, scale: 2 },
     refundedAt: 0,
     refundIssuedBy: "string",
   },
@@ -135,7 +136,7 @@ export const ordersSchema = {
   },
   sponsorInfo: {
     sponsorName: "",
-    sponsorAmount: 0,
+    sponsorAmount: { type: 'decimal', precision: 10, scale: 2 },
     emiDocuments: [],
     instructions: ""
   },
@@ -155,5 +156,6 @@ export const ordersSchema = {
   invoiceInfo: {
     invoiceDisplayId: "",
     invoiceId: ''
-  }
+  },
+  totalAfterDiscount:{ type: 'decimal', precision: 10, scale: 2 }
 };

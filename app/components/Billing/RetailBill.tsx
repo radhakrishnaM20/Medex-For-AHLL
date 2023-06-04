@@ -294,7 +294,7 @@ const RetailBill = () => {
           apiSchemaData.valueTransferInfo = {}
         }
 
-        apiSchemaFormat.totalAfterDiscount = Math.round(medexOrder?.totalAfterDiscount);
+        apiSchemaFormat.totalAfterDiscount =medexOrder?.totalAfterDiscount;
         apiSchemaData.visitDisplayId = medexOrder?.visitDisplayId;
         apiSchemaData.invoiceInfo = medexOrder?.invoiceInfo;
         setTableItemData(() => medexOrder?.lineItems);
@@ -1020,11 +1020,11 @@ const RetailBill = () => {
       orderInfo: {
         orderDisplayID: apiSchemaData?.orderDisplayId,
         orderID: apiSchemaData?.orderDisplayId,
-        billNo: invoiceApiData?.invoiceDisplayId,
+        billNo: apiSchemaData?.orderBillId,
         emiSponsor: "",
         remarks: "",
         emiReqRaisedAt: "",
-        amountDue: Math.round(dueAmountForEmail),
+        amountDue: dueAmountForEmail,
         lineItems: tableItemData,
 
         discountName: apiSchemaData?.discountInfo?.planName,
@@ -1033,8 +1033,8 @@ const RetailBill = () => {
           `${apiSchemaData?.discountInfo?.discountInfo?.discountValue}₹`,
 
         totalAmount: apiSchemaData?.totalAmount > 0 ? apiSchemaData?.totalAmount : totalAmountForEmail,
-        afterDiscountAmount: Math.round(totalAfterDiscountForEmail),
-        amountPaid: Math.round(apiSchemaData?.totalPaidAmount),
+        afterDiscountAmount: totalAfterDiscountForEmail,
+        amountPaid: apiSchemaData?.totalPaidAmount,
         discountInfo: {
           discountInfo: {
             discountType:
@@ -1160,8 +1160,8 @@ const RetailBill = () => {
       phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
     checkoutAmount: partialAmount
-      ? Math.round(apiSchemaData?.customerToPay * 100)
-      : Math.round(apiSchemaData?.totalAfterDiscount) * 100,
+      ? apiSchemaData?.customerToPay * 100
+      : (apiSchemaData?.totalAfterDiscount) * 100,
     checkoutStatus: "initiated",
     isAllowPartialPayment: true,
     totalDisocuntAmount: tableItemData?.reduce(function (
@@ -1325,8 +1325,8 @@ const RetailBill = () => {
           (paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}&print=no`),
           (paymentOrderCreate.checkoutAmount =
             partialAmount > 0
-              ? Math.round(partialAmount * 100)
-              : Math.round(apiSchemaData?.totalAfterDiscount) * 100);
+              ? (partialAmount * 100)
+              : (apiSchemaData?.totalAfterDiscount) * 100);
 
         if (!apiSchemaData?.checkoutId) {
           checkoutService
@@ -1402,8 +1402,8 @@ const RetailBill = () => {
           (paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`),
           (paymentOrderCreate.checkoutAmount =
             partialAmount > 0
-              ? Math.round(partialAmount * 100)
-              : Math.round(apiSchemaData?.totalAfterDiscount) * 100);
+              ? (partialAmount * 100)
+              : (apiSchemaData?.totalAfterDiscount) * 100);
 
         if (!apiSchemaData?.checkoutId) {
           checkoutService
@@ -1468,8 +1468,8 @@ const RetailBill = () => {
       apiSchemaData.lineItems = tableItemData;
       paymentOrderCreate.checkoutAmount =
         partialAmount > 0
-          ? Math.round(apiSchemaData?.customerToPay * 100)
-          : Math.round(apiSchemaData?.totalAfterDiscount) * 100;
+          ? (apiSchemaData?.customerToPay * 100)
+          : (apiSchemaData?.totalAfterDiscount) * 100;
       let checkout = paymentOrderCreate;
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         if (res?.data?.status === "Success") {
@@ -1502,10 +1502,10 @@ const RetailBill = () => {
       // console.log(partialAmount, paymentOrderCreate, 'payment for checkout details')
       apiSchemaData.lineItems = tableItemData;
 
-      let checkoutAmount = Math.round(apiSchemaData?.customerToPay * 100)
+      let checkoutAmount = (apiSchemaData?.customerToPay * 100)
 
       if (apiSchemaData.valueTransferOrderId) {
-        checkoutAmount = (Math.round(apiSchemaData?.customerToPay) - (apiSchemaData?.previousOrderPaidAmount - refundAfterValueTransfer)) * 100
+        checkoutAmount = ((apiSchemaData?.customerToPay) - (apiSchemaData?.previousOrderPaidAmount - refundAfterValueTransfer)) * 100
       }
       paymentOrderCreate.checkoutAmount = checkoutAmount
       console.log(checkoutAmount, paymentOrderCreate, apiSchemaData?.checkoutId, ' checkout amount in func')
@@ -1881,13 +1881,13 @@ const RetailBill = () => {
         if (items?.discountInfo?.discount) {
           items.discountInfo.discount = 0
           items.priceAfterDiscount = items.unitPrice * items.quantity
-          items.totalAfterDiscount = Math.round((items.unitPrice * items.quantity) + items.taxAmount).toFixed(2);
+          items.totalAfterDiscount = ((items.unitPrice * items.quantity) + items.taxAmount).toFixed(2);
 
         }
       })
 
-      tempApiSchemaData.totalAfterDiscount = Math.round(tempTotalAfterDiscount)
-      tempApiSchemaData.customerToPay = Math.round(tempTotalAfterDiscount)
+      tempApiSchemaData.totalAfterDiscount = (tempTotalAfterDiscount)
+      tempApiSchemaData.customerToPay = (tempTotalAfterDiscount)
       tempApiSchemaData.lineItems = tempTableItemData
       setDiscountInfo(item);
       setTableItemData([...tempTableItemData])
