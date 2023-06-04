@@ -1,12 +1,17 @@
 import type {NextPage} from 'next';
 import HomePage from './home';
+import resetPassword from './home/resetPassword';
 
 const Home: NextPage = () => {
     console.log("Home Page Main");  
 
    
     return (
+        
         <HomePage/>
+
+        
+    
     )
 }
 

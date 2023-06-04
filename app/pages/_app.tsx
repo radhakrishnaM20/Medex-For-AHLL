@@ -18,6 +18,7 @@ import Bold from "@ckeditor/ckeditor5-basic-styles/src/bold";
 //@ts-ignore
 
 import Essentials from "@ckeditor/ckeditor5-essentials/src/essentials";
+import ResetPassword from "./home/resetPassword";
 
 
 
@@ -59,6 +60,7 @@ function MyApp({ Component, pageProps }: AppProps) {
         <MedeXAppShell>
           <Component {...pageProps} />
         </MedeXAppShell>
+        {/* <ResetPassword /> */}
       </Auth0Provider>
       <ToastContainer />
     </Provider>
