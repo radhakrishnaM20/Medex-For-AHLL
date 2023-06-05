@@ -6,3 +6,13 @@
         size: A5 landscape
     }
 }
+
+@media print {
+    #data {
+       border: 1px solid white;
+       height: 99%;
+       page-break-after: avoid;
+       page-break-before: avoid;
+    }
+}
+

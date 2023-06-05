@@ -284,7 +284,7 @@ const EstimatePdf = ({
                 </td>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="">
               <tr>
                 <td>
                   <div className="print:-mt-[2rem]">
@@ -865,7 +865,7 @@ const EstimatePdf = ({
             <tfoot>
               <tr>
                 <td>
-                  <div className="print:h-[5rem]">&nbsp;</div>
+                  <div className="print:h-[4rem]">&nbsp;</div>
                 </td>
               </tr>
             </tfoot>

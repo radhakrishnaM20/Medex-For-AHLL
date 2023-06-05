@@ -502,7 +502,7 @@ const CheckoutPrint = ({}: any) => {
                                     </td>
                                   </tr>
                                   <tr>
-                                    <td className=" font-serif lg:text-xs print:text-[.65rem]">
+                                    <td className=" font-serif lg:text-xs capitalize print:text-[.65rem]">
                                       {item?.paymentStatus
                                         ? item?.paymentStatus
                                         : "--"}

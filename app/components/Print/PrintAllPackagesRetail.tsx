@@ -250,7 +250,7 @@ const PrintAllPackagesRetail = () => {
                                 : "--"}
                             </div>
                           </div>
-                          <div className="print:flex print:-mt-[4rem] print:-mb-[7rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
+                          <div className="print:flex print:-mt-[5rem] print:-mb-[8rem] print:-ml-[3.5rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                             <Barcode
                               value={ordersData?.customerInfo?.appUserDisplayId}
                             />

@@ -866,7 +866,7 @@ const CreditNotePdf = ({
                           </div>
                         </div>
                       </div>
-                      <div className="flex justify-between pt-5">
+                      <div className="flex justify-between pt-5 break-inside-avoid">
                         <div className="">
                           <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
                             Credited Amount in Rupees:
