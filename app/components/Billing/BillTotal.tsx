@@ -1546,7 +1546,8 @@ const BillTotal = ({
                     </span>
                     {console.log(totalRefundForSponsor, 'totalRefundForSponsor')}
                     {apiSchemaData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
-                      acc += item.refundPatientDepositAmount;
+                      item.refundPatientDepositAmount>0?acc += item.refundPatientDepositAmount:acc
+                      ;
                       return (isFloat(acc)
                         ? acc.toFixed(2)
                         : acc + '.00');
