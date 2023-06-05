@@ -748,7 +748,7 @@ const BillActionCenter = ({
         refundableAmount:
           ApiData?.refundableAmount > 0
             ? ApiData?.refundableAmount
-            : refundableAmountForEmail,
+            : 0, //refundableAmountForEmail
       },
       fulfillmentInfo: fulfillmentData,
     };
