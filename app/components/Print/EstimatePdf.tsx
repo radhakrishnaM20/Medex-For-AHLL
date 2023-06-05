@@ -666,7 +666,7 @@ const EstimatePdf = ({
                             )}
                           </div>
                           <div className="flex lg:m-2 print:mt-4">
-                            <div className="flex">
+                            <div className="flex break-inside-avoid">
                               <div className="">
                                 <div className="lg:text-xs print:text-[.65rem] text-left lg:mr-4 font-serif font-bold  text-gray-800 font-serif">
                                   Total Amount
@@ -865,7 +865,7 @@ const EstimatePdf = ({
             <tfoot>
               <tr>
                 <td>
-                  <div className="print:h-[4rem]">&nbsp;</div>
+                  <div className="print:h-[5rem]">&nbsp;</div>
                 </td>
               </tr>
             </tfoot>

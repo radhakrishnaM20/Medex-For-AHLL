@@ -187,7 +187,7 @@ const PrintAllPackagesRetail = () => {
                               </div>
                             </div>
                             <div>
-                              <div className="flex-col lg:mr-6 space-y-3">
+                              <div className="flex-col lg:mr-6 print:mr-2 space-y-3">
                                 <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
                                   Age :{" "}
                                   <span className="lg:text-xs print:text-[.7rem] font-serif">
