@@ -68,7 +68,7 @@ const Dashboards = (tableId: any) => {
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
 
-    const [reportTypeSelectedValue,setReportTypeSelectedValue]=useState("")
+    const [reportTypeSelectedValue,setReportTypeSelectedValue]=useState<any>("")
 
   const getPreferanceListForReport = async () => {
     let preferanceExist = await iamService.getPreferences()
@@ -1126,12 +1126,7 @@ console.log(currentPostInPage,`currentPostInPage`)
                             >
                               Bill No
                             </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Patient Name
-                            </th>
+                           
                             <th
                               scope="col"
                               className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
@@ -1271,7 +1266,7 @@ console.log(currentPostInPage,`currentPostInPage`)
                                   {res?.appUserInfo?.altMobileNumber ? res?.appUserInfo?.altMobileNumber : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.appUserInfo?.dob ? dateNew(res?.appUserInfo?.dob) : "Not Available"}
+                                  {res?.appUserInfo?.dob ? moment(res?.appUserInfo?.dob) : "Not Available"}
 
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -1445,9 +1440,7 @@ console.log(currentPostInPage,`currentPostInPage`)
                                       <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                         {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
                                       </td>
-                                      <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        {res?.customerInfo?.fullName}
-                                      </td>
+                                    
                                       <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                         {res?.metaInfo?.createdAt ? dateNew(res?.metaInfo?.createdAt) : "Not Available"}
                                       </td>
