@@ -656,7 +656,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
             <tfoot>
               <tr>
                 <td>
-                  <div className="print:h-[5rem]">&nbsp;</div>
+                  <div className="print:h-[4rem]">&nbsp;</div>
                 </td>
               </tr>
             </tfoot>
