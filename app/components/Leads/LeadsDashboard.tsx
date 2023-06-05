@@ -56,7 +56,7 @@ function LeadsDashboard(medexUid: any) {
   const postPerPage = 10;
   let indexOfLastPost = currentPage * postPerPage;
   let indexOfFirstPost = indexOfLastPost - postPerPage;
-  let currentPostInPage = leadList.slice(
+  let currentPostInPage = leadList?.slice(
     indexOfFirstPost,
     indexOfLastPost
   );

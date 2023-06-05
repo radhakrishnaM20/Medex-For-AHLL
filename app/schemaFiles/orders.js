@@ -101,6 +101,7 @@ export const ordersSchema = {
       accountName: "",
       accountNo: "",
       ifsc: "",
+      bankName:"",
       supportingDocuments: [],
     },
     sourceOfAwareness: {
