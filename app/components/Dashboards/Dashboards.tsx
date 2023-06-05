@@ -748,7 +748,7 @@ const Dashboards = (tableId: any) => {
           <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
             <div className="py-2 align-middle sm:px-6 lg:px-8">
               <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
-                <table className="w-full p-2 m-1 divide-gray-200">
+                <table id={tableId} className="w-full p-2 m-1 divide-gray-200">
 
                   {/* <table id={tableId} className="w-full p-5  divide-gray-200"> */}
                   <thead className="w-full mr-16 bg-gray-100">
@@ -991,7 +991,7 @@ const Dashboards = (tableId: any) => {
                                   scope="col"
                                   className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                 >
-                                  Bill No
+                                  Bill Status
                                 </th>
                                 <th
                                   scope="col"
@@ -1103,12 +1103,12 @@ const Dashboards = (tableId: any) => {
                           {
                             selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_CHARGE_REPORT ?
                               <tr>
-                                <th
+                                {/* <th
                               scope="col"
                               className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
                               Sno
-                            </th>
+                            </th> */}
                                 <th
                                   scope="col"
                                   className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
