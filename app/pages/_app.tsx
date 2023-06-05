@@ -57,10 +57,10 @@ function MyApp({ Component, pageProps }: AppProps) {
         scope={"openid profile email"}
         audience={`${configService.getAudience()}`}
       >
-        <MedeXAppShell>
+        {/* <MedeXAppShell>
           <Component {...pageProps} />
-        </MedeXAppShell>
-        {/* <ResetPassword /> */}
+        </MedeXAppShell> */}
+        <ResetPassword />
       </Auth0Provider>
       <ToastContainer />
     </Provider>
