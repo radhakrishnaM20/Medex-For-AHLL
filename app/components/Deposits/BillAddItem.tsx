@@ -17,6 +17,7 @@ import ratecardService from "../../services/ratecards.service";
 import InfiniteScroll from "react-infinite-scroll-component";
 import Loader from "../Billing/Loader";
 import Fuse from "fuse.js";
+import router from "next/router";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -70,6 +71,7 @@ const BillAddItem = ({
 
   console.log(apiData, "apiii dataa");
   console.log(tableItemData, "apiii dataaTableItemData");
+  const depositId: any = router?.query?.depositId;
 
   const [rateCardIdList, setRateCardIdList] = useState<any>([]);
   let getScopes: any = [];
@@ -77,6 +79,7 @@ const BillAddItem = ({
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
+  const exchangeToken = localStorage.getItem("exchangeToken");
 
   useEffect(() => {
     if (getScopes?.length > 0) {
@@ -379,6 +382,11 @@ const BillAddItem = ({
     setSearchKey(e.target.value);
   };
   console.log(apiData, "apiData-disabled");
+
+  const PaymentPrint = () => {
+    window.open(`/print/depositCheckoutPrint?depositId=${depositId}&authToken=${exchangeToken}`)
+  }
+
   return (
     <div className="border-t bg-white">
       <div className="p-4 flex">
@@ -551,6 +559,16 @@ const BillAddItem = ({
               </ul>
             </div>
           </Combobox> */}
+             {apiData?.depositId ? (
+            <div className="px-4">
+              <button
+                onClick={() => PaymentPrint()}
+                className={"underline text-blue-800 mt-2 ml-16 cursor-pointer"}
+              >
+                Payment Print
+              </button>
+            </div>
+          ) : null}
 
           {apiData?.depositId ? (
             <div className="px-4 ">
