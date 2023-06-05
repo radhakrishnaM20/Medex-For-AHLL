@@ -50,7 +50,6 @@ const Dashboards = (tableId: any) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [tableDataHidden, setTableDataHidden] = useState<any>(false)
   const [postPerPage, setPostPerPage] = useState(8);
-  const [showReportTypeSelect, setShowReportTypeSelect]= useState<any>(false);
   // const [tableId, setTableId] = useState('billChargeId');
   const DEFAULT_DATE_RANGE: any = [
     moment().startOf("day"),
@@ -68,6 +67,8 @@ const Dashboards = (tableId: any) => {
   const [patientName, setPatientName] = useState("");
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
+
+    const [reportTypeSelectedValue,setReportTypeSelectedValue]=useState("")
 
   const getPreferanceListForReport = async () => {
     let preferanceExist = await iamService.getPreferences()
@@ -191,6 +192,9 @@ const Dashboards = (tableId: any) => {
 
   const getListOfAllTypesOfTemplates = async (e: any) => {
     setBeforeTableData([])
+    setReportTypeSelectedValue([])
+    
+    setReportTemplateColumns("")
     setSelectedReportCategoryForTableData("")
     console.log(e.value, "targetvalue")
     let schema: any;
@@ -209,17 +213,12 @@ const Dashboards = (tableId: any) => {
     const report = testArr?.filter((res: any) => res?.reportTemplateCategory.replace(/_/g, ' ') === e.value);
    
     setSelectedReportType(report);
-
-
-    console.log(report, "schemaData")
-
-
   }
 
   const handleSelectReport = async (e: any) => {
-   
     setLoading(true)
     console.log(e, "value target 1111")
+     setReportTypeSelectedValue(e?.target?.value)
     let selectedReport = await masterApprovalService.getSelectedReportInputFields(e.reportTemplateId);
     setReportTemplateColumns(selectedReport?.data?.reportTemplate?.reportTemplateColumns);
 
@@ -375,7 +374,6 @@ console.log("1131312331313",selectedReport)
       setLoading(false);
 
     }
-
   }
 
 
@@ -383,12 +381,11 @@ console.log("1131312331313",selectedReport)
 
   useEffect(() => {
     getPreferanceListForReport();
-
     setCurrentPostInPage(beforeTableData?.slice(
       indexOfFirstPost,
       indexOfLastPost
     ))
-  }, [reportTemplateColumns, tableDataForMapping,selectedReportType,beforeTableData,showReportTypeSelect])
+  }, [reportTemplateColumns, tableDataForMapping,selectedReportType,beforeTableData])
 
 console.log(currentPostInPage,`currentPostInPage`)
   const generateExcelReport = () => {
@@ -682,8 +679,8 @@ console.log(currentPostInPage,`currentPostInPage`)
                   </p>
                 )}
             </div>
-         
-              <div className="md:flex md:items-center mb-6 mt-5">
+
+            <div className="md:flex md:items-center mb-6 mt-5">
               <div className="md:w-1/3">
                 <label className="block text-gray-500 font-bold md:text-right pr-4">
                   Report Type
@@ -696,13 +693,13 @@ console.log(currentPostInPage,`currentPostInPage`)
                     options={selectedReportType}
                     onChange={(e: any) => handleSelectReport(e)}
                     getOptionLabel={(option: any) => option.reportTemplateName || ''}
-                    getOptionValue={(option) => option.reportTemplateName || ''}
-                    //  value={selectedReportType}
+                    getOptionValue={(option:any) => option.reportTemplateName || ''}
+                     value={reportTypeSelectedValue}
                     // hideSelectedOptions={true}
                     isMulti={false}
                     ref={selectInputRef}
                     isSearchable={false}
-                    defaultValue={null}
+                    defaultValue="select"
                     required
                     // closeMenuOnSelect={false}
                     name="reportType"
