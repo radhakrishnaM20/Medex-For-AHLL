@@ -1262,7 +1262,11 @@ const BillTotal = ({
       tempDueAmount = 0
     }
 
-    setTotalDueAmount(tempDueAmount)
+    if(apiSchemaData.dueAmount>0 && !(apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === MedexOrderStatus.OPEN)){
+    setTotalDueAmount(apiSchemaData.dueAmount)
+    }else{
+      setTotalDueAmount(tempDueAmount)
+    }
     if (apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === MedexOrderStatus.OPEN) {
       apiSchemaData.dueAmount = tempDueAmount
     }
@@ -1534,7 +1538,13 @@ const BillTotal = ({
               </div>
             ) : null}
 
-            {apiSchemaData?.refundPatientDepositInfo?.length > 0 ? (
+            {apiSchemaData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
+              item.refundPatientDepositAmount > 0 ? acc += item.refundPatientDepositAmount : acc
+                ;
+              return (isFloat(acc)
+                ? acc.toFixed(2)
+                : acc + '.00');
+            }, 0) > 0 ? (
               <div className="ml-4 px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
                   Refunded To Patient Deposit
@@ -1546,8 +1556,8 @@ const BillTotal = ({
                     </span>
                     {console.log(totalRefundForSponsor, 'totalRefundForSponsor')}
                     {apiSchemaData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
-                      item.refundPatientDepositAmount>0?acc += item.refundPatientDepositAmount:acc
-                      ;
+                      item.refundPatientDepositAmount > 0 ? acc += item.refundPatientDepositAmount : acc
+                        ;
                       return (isFloat(acc)
                         ? acc.toFixed(2)
                         : acc + '.00');

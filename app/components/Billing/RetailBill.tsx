@@ -2566,7 +2566,7 @@ const RetailBill = () => {
       setApprovalHirarchyIdForDiscount(res?.data?.approvalHierarchyLog)
       approvalHierarchyId = res?.data?.approvalHierarchyLog
     })
-    sendingOrderIdToTemplateHandler(currentAuthorityApprover.email, approvalsList, approvalHierarchyId, orderId);
+    sendingOrderIdToTemplateHandler(currentAuthorityApprover?.email, approvalsList, approvalHierarchyId, orderId);
   }
 
 
@@ -2738,6 +2738,7 @@ const RetailBill = () => {
             saveOrderAsDraft={saveOrderAsDraft}
             itemSelectedForValueTrnasfer={itemSelectedForValueTrnasfer}
             fulfillmentData={fulfillmentData}
+            sendingOrderIdToTemplateHandler={sendingOrderIdToTemplateHandler}
           />
 
           {loading ? <Loader /> : null}
