@@ -1038,6 +1038,7 @@ const CorporateBill = () => {
             billInstructionsForValidation={billInstructions}
             setApiData={setApiSchemaData}
             fulfillmentData={fulfillmentData}
+            sendingOrderIdToTemplateHandler={null}
           />
           {loading ? <Loader /> : null}
         </div>
