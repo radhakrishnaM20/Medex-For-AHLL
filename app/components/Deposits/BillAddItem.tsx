@@ -80,10 +80,10 @@ const BillAddItem = ({
 
   useEffect(() => {
     if (getScopes?.length > 0) {
-      setRateCardIdList((rateCardIdList:any) => ({ ...rateCardIdList, ...[] }));
+      setRateCardIdList((rateCardIdList: any) => ({ ...rateCardIdList, ...[] }));
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
 
-      console.log(scopesFromPreference,rateCardIdList, "app scopes from preference");
+      console.log(scopesFromPreference, rateCardIdList, "app scopes from preference");
       scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((rateCardres: any) => {
         rateCardIdList.push(rateCardres?.rateCardId);
         setRateCardIdList(rateCardIdList);
@@ -93,14 +93,14 @@ const BillAddItem = ({
 
   const onSearchItemKeyDownFunction = (event: any) => {
     const listItems = listRef?.current?.querySelectorAll(`tr`);
-    const list= [...listItems || []];
-    const currentItem = list?.find((row:any) => {
+    const list = [...listItems || []];
+    const currentItem = list?.find((row: any) => {
       return row.id == cursor
     });
-    const previousItem = list?.find((row:any) => {
+    const previousItem = list?.find((row: any) => {
       return row.id == cursor - 1;
     });
-    if(!currentItem || !divRef.current) {
+    if (!currentItem || !divRef.current) {
       return;
     }
     if (event.keyCode === 38 && cursor > 0) {
@@ -111,11 +111,11 @@ const BillAddItem = ({
       setCursor(cursor + 1)
     }
 
-    if(event.keyCode === 13){
+    if (event.keyCode === 13) {
       addFilteredItems(subFilterData[cursor])
     }
   }
-  
+
   const preferenceList = async (e: any) => {
     // e.preventDefault();
     // skuFilterList=[];
@@ -130,8 +130,8 @@ const BillAddItem = ({
       console.log(rateCardListDataHandler, `rateCardListDataHandler`)
 
       //Filtering
-      rateCardListDataHandler.data.skus = rateCardListDataHandler?.data?.skus?.filter((rateCardObj:any) => rateCardObj?.sku?.packageCategory !== 'corporate')
-      
+      rateCardListDataHandler.data.skus = rateCardListDataHandler?.data?.skus?.filter((rateCardObj: any) => rateCardObj?.sku?.packageCategory !== 'corporate')
+
       setSkuFilterList(rateCardListDataHandler?.data?.skus);
       setSubFilterData(rateCardListDataHandler?.data?.skus.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
       // setSubFilterData(rateCardListDataHandler?.data?.skus?.slice(0, (limit ? limit : 20)));
@@ -275,9 +275,9 @@ const BillAddItem = ({
           price:
             items?.sku?.skuPrice *
             (items?.sku?.quantity ? items?.sku?.quantity : 1),
-          netValue:
-            items?.sku?.skuPrice *
-            (items?.sku?.skuQuantity ? items?.sku?.skuQuantity : 1),
+          netValue: items?.sku?.skuPrice > 0 ?
+            ((items?.sku?.skuPrice) *
+              (items?.sku?.skuQuantity ? items?.sku?.skuQuantity : 1)) : 0,
           group: group,
           subGroup: subGroup,
           departmentInfo: departmentInfo,
@@ -302,7 +302,7 @@ const BillAddItem = ({
           attachments: attachmentInfo,
           careProviderInfo: careProviderInfo,
           packageCategory: items?.sku?.packageCategory,
-          status:LineItemStatus?.CREATED
+          status: LineItemStatus?.CREATED
         };
 
         setApiSchemaData(apiData);
@@ -393,7 +393,7 @@ const BillAddItem = ({
             className="border pl-4 w-96 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
             // onKeyUp={(e: any) => saerchingSkuFromSearchBar(e)}
             onChange={(e: any) => saerchingSkuFromSearchBar(e)}
-            onKeyDown={(e:any)=> onSearchItemKeyDownFunction(e)}
+            onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
             value={searchKey}
           />
 
@@ -434,13 +434,13 @@ const BillAddItem = ({
                   <tbody className="border-gray-300 bg-slate-50 rounded-md shadow-2xl " ref={listRef}>
 
                     {subFilterData?.map((item: any, index: any) => {
-                      
+
                       return <tr
-                        id={index} 
+                        id={index}
                         key={index}
                         onClick={() => addFilteredItems(item)}
                         // className="py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500   "
-                        className={cursor == index ? "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500  active bg-indigo-500 border-indigo-50 text-white": "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500 "}
+                        className={cursor == index ? "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500  active bg-indigo-500 border-indigo-50 text-white" : "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500 "}
                       >
                         <td className="pb-2 ml-4 tracking-wide pl-4 ">
                           <div>
@@ -455,7 +455,7 @@ const BillAddItem = ({
                           </div>
                         </td>
                       </tr>
-                      
+
                     })}
                   </tbody>
                 </table>
