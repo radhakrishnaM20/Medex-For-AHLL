@@ -262,14 +262,17 @@ function InvoiceDashBoard() {
         }
         setPatientName(e.target.value);
 
+        console.log(tempOrdersArray,"tempOrdersArray");
         const usingFuse = new Fuse(tempOrdersArray, {
-            // useExtendedSearch: true,
             keys: filterSearchKeys,
-            // shouldSort: true,
-            // includeScore: true,
-            // threshold: 0.2,
-            // distance: 100,
-            // minMatchCharLength: 1,
+            includeMatches: true,
+            shouldSort: true,
+            includeScore: true,
+            threshold: 0.6,
+            location:0,
+            distance: 100,
+            //  maxPatternLength: 32,
+            minMatchCharLength: 4,
         });
 
         let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
