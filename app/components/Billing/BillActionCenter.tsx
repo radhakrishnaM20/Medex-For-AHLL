@@ -124,6 +124,7 @@ const BillActionCenter = ({
   saveOrderAsDraft,
   setApiData,
   fulfillmentData,
+  sendingOrderIdToTemplateHandler
 }: any) => {
   console.log(actionDisabled, `actionDisabled`);
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
@@ -1464,7 +1465,7 @@ const BillActionCenter = ({
       DiscountApplyingAs?.DiscretionaryDiscount
     ) {
       ApiData.customerToPay = ApiData?.totalAfterDiscount;
-      if (!authorityApproverForDiscretionary.email) {
+      if (!authorityApproverForDiscretionary?.email) {
         setAlertMessage("Please select the approver for discount");
         setAlertMessageStatus(true);
         return;
@@ -1480,10 +1481,63 @@ const BillActionCenter = ({
       setAlertMessage("Please Upload The Documents");
     } else {
       setSendingOrderIdForTemplate(true);
-      if (router.query.orderId) {
-        getApprovalAuthorityForDiscount(ApiData?.orderId);
+      let currentAuthorityApprover: any;
+      if (apiSchemaData?.discountInfo?.planCategory == DiscountApplyingAs.DiscretionaryDiscount) {
+        const tempAuthorityApprover = { email: authorityApproverForDiscretionary }
+        await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType?.DISCRETIONARY_DISCOUNT, apiSchemaData?.discountInfo?.discountInfo?.discountValue)
+          .then((res) => {
+            if (!res?.data?.list) {
+              setAlertMessage("Please configure the approval hierarchy before applying discount");
+              setAlertMessageStatus(true);
+              return;
+            }
+            else {
+              res.data.list.hierarchyList[0].status = ApprovalStatus.PENDING;
+              // createApprovalLog(orderId, res?.data?.list, authorityApproverForDiscretionary)
+            }
+          })
+
+      } else {
+       
+        await iamService.getApprovalAuthorityList(apiSchemaData?.facilityInfo?.facilityId, ApprovalType.DISCOUNT_APPROVAL)
+          .then((res) => {
+            if (!res?.data?.list) {
+              setAlertMessage("Please configure the approval hierarchy before applying discount");
+              setAlertMessageStatus(true);
+              return;
+            }
+            else {
+              res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
+                authorityInfo.status = ApprovalStatus.PENDING
+                if (authorityInfo?.level == 1) {
+                  currentAuthorityApprover = authorityInfo
+                }
+              })
+             
+              // createApprovalLog(orderId, res?.data?.list, currentAuthorityApprover)
+            }
+          })
       }
-      updateHandler();
+      if(currentAuthorityApprover){
+       await updateHandler();
+        let approvalLogBody = {
+          status: ApprovalStatus.PENDING,
+          approvalType: approvalsList?.approvalType,
+          sourceId: ApiData?.orderId,
+          currentApproverInfo: currentAuthorityApprover,
+          changeLog: approvalsList?.hierarchyList
+        }
+        if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
+          approvalLogBody.isDiscretionary = true
+        }
+        let approvalHierarchyId;
+        await ordersService.createApprovallog(approvalLogBody).then((res) => {
+          setApprovalHirarchyIdForDiscount(res?.data?.approvalHierarchyLog)
+          approvalHierarchyId = res?.data?.approvalHierarchyLog
+        })
+        // sendingOrderIdToTemplateHandler(currentAuthorityApprover?.email, approvalsList, approvalHierarchyId, ApiData?.orderId);
+      }
+     
     }
   };
 
