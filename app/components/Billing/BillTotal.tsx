@@ -888,8 +888,14 @@ const BillTotal = ({
 
     if (router.pathname == '/billing/corporatebill' || router.pathname == '/billing/retailBill') {
       setTotalAfterDiscountForEmail(localTotalAfterDiscount)
-      console.log(Math.round(localTotalRefundableAmount), 'localTotalRefundableAmount passsing to backend')
-      setRefundableAmountForEmail(Math.round(localTotalRefundableAmount))
+      console.log(Math.round(localTotalRefundableAmount), 'localTotalRefundableAmount passsing to backend');
+      if (localTotalRefundableAmount >= 0) {
+        setRefundableAmountForEmail(Math.round(localTotalRefundableAmount))
+      }
+      else {
+        setRefundableAmountForEmail(0);
+      }
+
       setDueAmountForEmail(localTotalDueAmount)
       setAmountPaidForEmail(localTotalPaidAmount)
       setTotalAmountForEmail(Math.round(localTotalBillAmount))
@@ -1540,7 +1546,8 @@ const BillTotal = ({
                     </span>
                     {console.log(totalRefundForSponsor, 'totalRefundForSponsor')}
                     {apiSchemaData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
-                      acc += item.refundPatientDepositAmount;
+                      item.refundPatientDepositAmount>0?acc += item.refundPatientDepositAmount:acc
+                      ;
                       return (isFloat(acc)
                         ? acc.toFixed(2)
                         : acc + '.00');
