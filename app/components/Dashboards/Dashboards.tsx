@@ -223,7 +223,7 @@ const Dashboards = (tableId: any) => {
   }
 
   const handleSelectReport = async (e: any) => {
-        setReportTypeSelectedValue(e)
+    setReportTypeSelectedValue(e)
     setLoading(true)
     console.log(e, "value target 1111")
     let selectedReport = await masterApprovalService.getSelectedReportInputFields(e.reportTemplateId);
@@ -388,7 +388,7 @@ const Dashboards = (tableId: any) => {
 
   useEffect(() => {
     getPreferanceListForReport();
-  
+
   }, [reportTemplateColumns, tableDataForMapping, selectedReportType, beforeTableData])
 
   const generateExcelReport = () => {
@@ -523,7 +523,7 @@ const Dashboards = (tableId: any) => {
   console.log(tableId, 'table id in data')
 
   return (
-    <div className="mx-auto h-full bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
+    <div className="-mt-6 h-screen">
       <div className="col-span-8 sm:col-span-8 lg:col-span-8">
         <div className="text-left" style={{ minHeight: "350px" }}>
           <h1 className="py-4 pb-4 pt-3 text-xl bg-surface mt-5 text-center font-sm text-mt-50">
@@ -658,7 +658,7 @@ const Dashboards = (tableId: any) => {
                     onChange={(e: any) => getListOfAllTypesOfTemplates(e)}
                     getOptionLabel={(option: any) => option.label}
                     getOptionValue={(option) => option.value}
-                      value={selectedReportCategoryValue}
+                    value={selectedReportCategoryValue}
                     // hideSelectedOptions={true}
                     // closeMenuOnSelect={false}
                     required
@@ -745,17 +745,16 @@ const Dashboards = (tableId: any) => {
               ""
             )}
           </div>
-          <div className="px-2 py-5 sm:px-3 -mt-4">
-            <div className="-my-2  pb-12">
-              <div className="py-2 align-middle overflow-x-scroll  border-b border-gray-200 rounded-lg shadow-lg">
-                <div className="">
-                  {
+          <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
+            <div className="py-2 align-middle sm:px-6 lg:px-8">
+              <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
+                <table className="w-full p-2 m-1 divide-gray-200">
 
-                    <table id={tableId} className="w-full p-5  divide-gray-200">
-                      <thead className="w-full mr-16 bg-gray-100">
-                        {
-                          currentPostInPage.length > 0 ? 
-                          <>
+                  {/* <table id={tableId} className="w-full p-5  divide-gray-200"> */}
+                  <thead className="w-full mr-16 bg-gray-100">
+                    {
+                      currentPostInPage.length > 0 ?
+                        <>
                           {console.log(tableId, 'tableId111111111')}
                           {
                             selectedReportTypeForTabledata === PREFERENCE_TYPES?.PATIENT_DETAILS ?
@@ -1104,12 +1103,12 @@ const Dashboards = (tableId: any) => {
                           {
                             selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_CHARGE_REPORT ?
                               <tr>
-                                {/* <th
+                                <th
                               scope="col"
                               className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
                               Sno
-                            </th> */}
+                            </th>
                                 <th
                                   scope="col"
                                   className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -1225,289 +1224,288 @@ const Dashboards = (tableId: any) => {
                               </tr> : null
                           }
 
-                        </>: null
-                        }
-                     
-                      </thead>
-                      <tbody className="divide-y divide-gray-200 bg-white">
-                        {loading && (
-                          <tr>
-                            <td>
-                              <Loader />
-                            </td>
-                          </tr>
-                        )}
-                        {
+                        </> : null
+                    }
+
+                  </thead>
+                  <tbody className="divide-y divide-gray-200 bg-white">
+                    {loading && (
+                      <tr>
+                        <td>
+                          <Loader />
+                        </td>
+                      </tr>
+                    )}
+                    {
 
 
-                          currentPostInPage?.map((res: any, index: number) => (
+                      currentPostInPage?.map((res: any, index: number) => (
+                        <>
+                          {
+                            selectedReportTypeForTabledata === PREFERENCE_TYPES?.PATIENT_DETAILS ?
+                              <tr key={index}>
+                                <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {(currentPage - 1) * postPerPage + (index + 1)}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.fullName ? res?.appUserInfo?.fullName : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.mobileNumber ? res?.appUserInfo?.mobileNumber : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.altMobileNumber ? res?.appUserInfo?.altMobileNumber : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.dob ? moment(res?.appUserInfo?.dob).format("DD-MMM-YYYY") : "Not Available"}
+
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.citizenship ? res?.appUserInfo?.citizenship : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.email ? res?.appUserInfo?.email : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.gender ? res?.appUserInfo?.gender : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.age ? res?.appUserInfo?.age : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.permanentAddress?.area ? res?.appUserInfo?.permanentAddress?.area : "Not available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.permanentAddress?.country ? res?.appUserInfo?.permanentAddress?.country : "Not available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.permanentAddress?.pincode ? res?.appUserInfo?.permanentAddress?.pincode : "Not available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.temporaryAddress?.address ? res?.appUserInfo?.temporaryAddress?.address : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.temporaryAddress?.city ? res?.appUserInfo?.temporaryAddress?.city : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.appUserInfo?.temporaryAddress?.state ? res?.appUserInfo?.temporaryAddress?.state : "Not available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.deactivatedInfo?.deactivatedAt ? res?.deactivatedInfo?.deactivatedAt : "Not available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.deactivatedInfo?.reason ? res?.deactivatedInfo?.reason : "Not available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.employerInfo?.employerName ? res?.employerInfo?.employerName : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.employerInfo?.employeeId ? res?.employerInfo?.employeeId : "Not Available"}
+                                </td>
+                              </tr> : null
+                          }
+                          {
+                            selectedReportTypeForTabledata === PREFERENCE_TYPES?.PAYMENT_DETAILS ?
+                              <tr key={index}>
+                                <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {(currentPage - 1) * postPerPage + (index + 1)}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.customerInfo?.fullName}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.customerInfo?.appUserDisplayId ? res?.customerInfo?.appUserDisplayId : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.payments?.[0]?.paymentDate ? dateNew(res?.payments?.[0]?.paymentDate) : 0}
+
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.status ? res?.status : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.payments?.[0]?.paymentAmount ? res?.payments?.[0]?.paymentAmount : 0}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.payments?.[0]?.paymentGateway ? res?.payments?.[0]?.paymentGateway : "Not Available"}
+                                </td>
+                              </tr> : null
+                          }
+                          {
+                            selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_REPORT ?
+                              <tr key={index}>
+                                <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {(currentPage - 1) * postPerPage + (index + 1)}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.customerInfo?.fullName}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.customerInfo?.gender ? res?.customerInfo?.gender : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.customerToPay ? res?.customerToPay : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.payments?.[0]?.paymentStatus ? res?.payments?.[0]?.paymentStatus : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.payments?.[0]?.paymentGateway ? res?.payments?.[0]?.paymentGateway : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.payments?.[0]?.gatewayReferenceNo ? res?.payments?.[0]?.gatewayReferenceNo : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.referralInfo?.referralName ? res?.referralInfo?.referralName : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.sourceOfAwareness?.awarenessSourceName ? res?.sourceOfAwareness?.awarenessSourceName : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.dueAmount ? res?.dueAmount : 0}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.sponsorInfo?.sponsorAmount ? res?.sponsorInfo?.sponsorAmount : 0}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.visitDisplayId ? res?.visitDisplayId : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.openInfo?.openedAt ? dateNew(res?.openInfo?.openedAt) : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.customerInfo?.appUserInfo?.age ? res?.customerInfo?.appUserInfo?.age : "Not Available"}
+                                </td>
+
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.customerInfo?.appUserInfo?.dob ? moment(res?.appUserInfo?.dob).format("DD-MMM-YYYY") : "Not Available"}
+                                </td>
+                              </tr> : null
+                          }
+                          {
+                            selectedReportTypeForTabledata === PREFERENCE_TYPES?.TAX_REPORT ?
+                              <tr key={index}>
+                                <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {(currentPage - 1) * postPerPage + (index + 1)}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.openInfo?.openedAt ? dateNew(res?.openInfo?.openedAt) : "not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.facilityInfo?.facilityName ? res?.facilityInfo?.facilityName : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.sponsorInfo?.sponsorAmount ? res?.sponsorInfo?.sponsorAmount : 0}
+
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.closedInfo?.closedAt ? res?.closedInfo?.closedAt : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.customerToPay ? res?.customerToPay : 0}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.visitDisplayId ? res?.visitDisplayId : "Not Available"}
+                                </td>
+                              </tr> : null
+                          }
+                          {
                             <>
-                              {
-                                selectedReportTypeForTabledata === PREFERENCE_TYPES?.PATIENT_DETAILS ?
-                                  <tr key={index}>
-                                    <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {(currentPage - 1) * postPerPage + (index + 1)}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.appUserInfo?.fullName ? res?.appUserInfo?.fullName : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.appUserInfo?.mobileNumber ? res?.appUserInfo?.mobileNumber : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.appUserInfo?.altMobileNumber ? res?.appUserInfo?.altMobileNumber : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.appUserInfo?.dob ?  moment(res?.appUserInfo?.dob).format("DD-MMM-YYYY")  : "Not Available"}
-
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.appUserInfo?.citizenship ? res?.appUserInfo?.citizenship : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.appUserInfo?.email ? res?.appUserInfo?.email : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.appUserInfo?.gender ? res?.appUserInfo?.gender : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.appUserInfo?.age ? res?.appUserInfo?.age : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.appUserInfo?.permanentAddress?.area ? res?.appUserInfo?.permanentAddress?.area : "Not available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.appUserInfo?.permanentAddress?.country ? res?.appUserInfo?.permanentAddress?.country : "Not available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.appUserInfo?.permanentAddress?.pincode ? res?.appUserInfo?.permanentAddress?.pincode : "Not available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.appUserInfo?.temporaryAddress?.address ? res?.appUserInfo?.temporaryAddress?.address : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.appUserInfo?.temporaryAddress?.city ? res?.appUserInfo?.temporaryAddress?.city : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.appUserInfo?.temporaryAddress?.state ? res?.appUserInfo?.temporaryAddress?.state : "Not available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.deactivatedInfo?.deactivatedAt ? res?.deactivatedInfo?.deactivatedAt : "Not available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.deactivatedInfo?.reason ? res?.deactivatedInfo?.reason : "Not available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.employerInfo?.employerName ? res?.employerInfo?.employerName : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.employerInfo?.employeeId ? res?.employerInfo?.employeeId : "Not Available"}
-                                    </td>
-                                  </tr> : null
-                              }
-                              {
-                                selectedReportTypeForTabledata === PREFERENCE_TYPES?.PAYMENT_DETAILS ?
-                                  <tr key={index}>
-                                    <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {(currentPage - 1) * postPerPage + (index + 1)}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.customerInfo?.fullName}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.customerInfo?.appUserDisplayId ? res?.customerInfo?.appUserDisplayId : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.payments?.[0]?.paymentDate ? dateNew(res?.payments?.[0]?.paymentDate) : 0}
-
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.status ? res?.status : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.payments?.[0]?.paymentAmount ? res?.payments?.[0]?.paymentAmount : 0}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.payments?.[0]?.paymentGateway ? res?.payments?.[0]?.paymentGateway : "Not Available"}
-                                    </td>
-                                  </tr> : null
-                              }
-                              {
-                                selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_REPORT ?
-                                  <tr key={index}>
-                                    <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {(currentPage - 1) * postPerPage + (index + 1)}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.customerInfo?.fullName}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.customerInfo?.gender ? res?.customerInfo?.gender : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.customerToPay ? res?.customerToPay : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.payments?.[0]?.paymentStatus ? res?.payments?.[0]?.paymentStatus : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.payments?.[0]?.paymentGateway ? res?.payments?.[0]?.paymentGateway : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.payments?.[0]?.gatewayReferenceNo ? res?.payments?.[0]?.gatewayReferenceNo : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.referralInfo?.referralName ? res?.referralInfo?.referralName : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.sourceOfAwareness?.awarenessSourceName ? res?.sourceOfAwareness?.awarenessSourceName : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.dueAmount ? res?.dueAmount : 0}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.sponsorInfo?.sponsorAmount ? res?.sponsorInfo?.sponsorAmount : 0}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.visitDisplayId ? res?.visitDisplayId : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.openInfo?.openedAt ? dateNew(res?.openInfo?.openedAt) : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.customerInfo?.appUserInfo?.age ? res?.customerInfo?.appUserInfo?.age : "Not Available"}
-                                    </td>
-
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.customerInfo?.appUserInfo?.dob ? moment(res?.appUserInfo?.dob).format("DD-MMM-YYYY") : "Not Available"}
-                                    </td>
-                                  </tr> : null
-                              }
-                              {
-                                selectedReportTypeForTabledata === PREFERENCE_TYPES?.TAX_REPORT ?
-                                  <tr key={index}>
-                                    <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {(currentPage - 1) * postPerPage + (index + 1)}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.openInfo?.openedAt ? dateNew(res?.openInfo?.openedAt) : "not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.facilityInfo?.facilityName ? res?.facilityInfo?.facilityName : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.sponsorInfo?.sponsorAmount ? res?.sponsorInfo?.sponsorAmount : 0}
-
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.closedInfo?.closedAt ? res?.closedInfo?.closedAt : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.customerToPay ? res?.customerToPay : 0}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.visitDisplayId ? res?.visitDisplayId : "Not Available"}
-                                    </td>
-                                  </tr> : null
-                              }
-                              {
+                              {selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_CHARGE_REPORT ?
                                 <>
-                                  {selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_CHARGE_REPORT ?
-                                    <>
-                                      {res?.lineItems?.map((item: any, itemIndex: number) => (
-                                        <tr key={itemIndex}>
+                                  {res?.lineItems?.map((item: any, itemIndex: number) => (
+                                    <tr key={itemIndex}>
 
-                                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                            {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
-                                          </td>
+                                      <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
+                                      </td>
 
-                                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                            {res?.metaInfo?.createdAt ? dateNew(res?.metaInfo?.createdAt) : "Not Available"}
-                                          </td>
-                                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                            {item?.itemName ? item?.itemName : "Not Available"}
-                                          </td>
-                                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                            {item?.netValue ? item?.netValue : "Not Available"}
-                                          </td>
-                                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                            {item?.discountInfo?.discount ? item.discountInfo.discount : 0}
-                                          </td>
-                                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                            {item?.unitPrice ? item?.unitPrice : 0}
-                                          </td>
-                                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                            {item?.serviceType ? item?.serviceType : "Not Available"}
-                                          </td>
-                                        </tr>
-                                      ))}
-                                    </> : null
-                                  }
-                                </>
+                                      <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {res?.metaInfo?.createdAt ? dateNew(res?.metaInfo?.createdAt) : "Not Available"}
+                                      </td>
+                                      <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {item?.itemName ? item?.itemName : "Not Available"}
+                                      </td>
+                                      <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {item?.netValue ? item?.netValue : "Not Available"}
+                                      </td>
+                                      <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {item?.discountInfo?.discount ? item.discountInfo.discount : 0}
+                                      </td>
+                                      <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {item?.unitPrice ? item?.unitPrice : 0}
+                                      </td>
+                                      <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {item?.serviceType ? item?.serviceType : "Not Available"}
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </> : null
                               }
-                              {
-                                selectedReportTypeForTabledata === PREFERENCE_TYPES?.DAY_BOOK ?
-                                  <tr key={index}>
-                                    <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {(currentPage - 1) * postPerPage + (index + 1)}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.orderInfo?.orderDisplayId ? res?.orderInfo?.orderDisplayId : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.orderInfo?.orderClosedAt ? dateNew(res?.orderInfo?.orderClosedAt) : "not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.status ? res?.status : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.lineItemInfo?.lineItemName ? res?.lineItemInfo?.lineItemName : "Not Available"}
-
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.lineItemInfo?.lineItemType ? res?.lineItemInfo?.lineItemType : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.orderInfo?.orderType ? res?.orderInfo?.orderType : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.itemInfo?.itemDescription ? res?.itemInfo?.itemDescription : "Not Available"}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.itemInfo?.price ? res?.itemInfo?.price : 0}
-                                    </td>
-                                    <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      {res?.itemInfo?.serviceType ? res?.itemInfo?.serviceType : "Not Available"}
-                                    </td>
-                                  </tr> : null
-                              }
-
                             </>
-                          ))
+                          }
+                          {
+                            selectedReportTypeForTabledata === PREFERENCE_TYPES?.DAY_BOOK ?
+                              <tr key={index}>
+                                <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {(currentPage - 1) * postPerPage + (index + 1)}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.orderInfo?.orderDisplayId ? res?.orderInfo?.orderDisplayId : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.orderInfo?.orderClosedAt ? dateNew(res?.orderInfo?.orderClosedAt) : "not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.status ? res?.status : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.lineItemInfo?.lineItemName ? res?.lineItemInfo?.lineItemName : "Not Available"}
+
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.lineItemInfo?.lineItemType ? res?.lineItemInfo?.lineItemType : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.orderInfo?.orderType ? res?.orderInfo?.orderType : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.itemInfo?.itemDescription ? res?.itemInfo?.itemDescription : "Not Available"}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.itemInfo?.price ? res?.itemInfo?.price : 0}
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.itemInfo?.serviceType ? res?.itemInfo?.serviceType : "Not Available"}
+                                </td>
+                              </tr> : null
+                          }
+
+                        </>
+                      ))
 
 
-                        }
-                      </tbody>
+                    }
+                  </tbody>
 
-                    </table>
-                  }
+                </table>
 
-                </div>
               </div>
             </div>
-          </div>
+    
         </div>
       </div>
     </div>
+    </div >
   );
 };
 
