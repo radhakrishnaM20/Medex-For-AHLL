@@ -2,6 +2,8 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { ArrowCircleRightIcon } from "@heroicons/react/outline";
+import iamService from "../../services/iam.service";
+import { toast } from "react-toastify";
 
 const ResetPassword = () => {
   const [oldPasswordShown, setOldPasswordShown] = useState(false);
@@ -73,6 +75,12 @@ const ResetPassword = () => {
     } else {
       setMatchPasswordMessage("Passwords doesn't match!");
     }
+  };
+
+  const updatePasswordCall = async () => {
+  const res=  await iamService
+      .updatePassword({changedPassword})
+      
   };
 
   return (
@@ -276,6 +284,7 @@ const ResetPassword = () => {
                   type="submit"
                   disabled={matchPasswordMessage || passwordValidations}
                   className="flex w-full justify-center rounded-md bg-primary-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-primary-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+                  onClick={()=>updatePasswordCall()}
                 >
                   Submit
                 </button>
