@@ -483,6 +483,7 @@ const RetailBill = () => {
         apiSchemaFormat.visitDisplayId = "";
         apiSchemaFormat.invoiceInfo = "";
         apiSchemaFormat.orderBillId = "";
+        apiSchemaFormat.refundPatientDepositInfo=[];
         setApiSchemaData(() => apiSchemaFormat);
         setDiscountInfo(()=>[]);
         // console.log(getScopes, "app scopes from preference123");
@@ -739,6 +740,7 @@ const RetailBill = () => {
         }
         apiSchemaFormat.visitDisplayId = "";
         apiSchemaFormat.invoiceInfo = "";
+        apiSchemaFormat.refundPatientDepositInfo=[];
         setApiSchemaData(() => apiSchemaFormat);
 
         setGetDiscountStatus(
@@ -2738,7 +2740,7 @@ const RetailBill = () => {
             saveOrderAsDraft={saveOrderAsDraft}
             itemSelectedForValueTrnasfer={itemSelectedForValueTrnasfer}
             fulfillmentData={fulfillmentData}
-            sendingOrderIdToTemplateHandler={sendingOrderIdToTemplateHandler}
+            
           />
 
           {loading ? <Loader /> : null}

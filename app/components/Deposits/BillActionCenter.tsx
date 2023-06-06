@@ -125,6 +125,11 @@ const BillActionCenter = ({
       return;
     }
   };
+  const openCreditNoteHandler = () => {
+    let validation: any = [];
+    
+  };
+  
 
   console.log(tableItemData, "ApidDataBillActionCenter");
 
@@ -652,6 +657,15 @@ const BillActionCenter = ({
                     Review
                   </button>
                 )}
+                 {ApiData?.depositStatus === DepositStatus?.CANCELLED ? (
+                  <button
+                    className="underline cursor-pointer text-xs text-gray-800"
+                    type="submit"
+                    onClick={(e) => openCreditNoteHandler()}
+                  >
+                    Refund Receipt
+                  </button>
+                ) : null}
               </div>
             </div>
           </div>
