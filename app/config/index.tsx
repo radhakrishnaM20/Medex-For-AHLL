@@ -140,7 +140,7 @@ class CONFIG {
           getDoctors: "resources/facility"
         },
         resource:{
-          updatePassword:"resources/updatePassword"
+          updatePassword:"resources/update/password"
         }
 
         // employers: {

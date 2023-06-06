@@ -18,7 +18,8 @@ import Bold from "@ckeditor/ckeditor5-basic-styles/src/bold";
 //@ts-ignore
 
 import Essentials from "@ckeditor/ckeditor5-essentials/src/essentials";
-import ResetPassword from "./home/resetPassword";
+import { useAppSelector } from "../redux/hooks";
+import AfterReduxProvider from "./after_redux_provider";
 
 
 
@@ -57,10 +58,11 @@ function MyApp({ Component, pageProps }: AppProps) {
         scope={"openid profile email"}
         audience={`${configService.getAudience()}`}
       >
+        <AfterReduxProvider Component = {Component} pageProps = {pageProps}></AfterReduxProvider>
         {/* <MedeXAppShell>
           <Component {...pageProps} />
         </MedeXAppShell> */}
-        <ResetPassword />
+        {/* <ResetPassword /> */}
       </Auth0Provider>
       <ToastContainer />
     </Provider>
