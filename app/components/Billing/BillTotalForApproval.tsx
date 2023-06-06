@@ -11,7 +11,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
     console.log(apiData, 'api data in bill total approvals')
     useEffect(() => {
         getRefunds()
-    }, [])
+    }, [apiData?.postBillDiscount])
 
     const getRefunds = async () => {
 
@@ -36,7 +36,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                 }
                 return acc
             }, 0)
-
+            console.log(tempRefundOnCancel, tempRefundOnPostBill, "tempRefundOnPostBilltempRefundOnPostBill");
             setRefundOnCancel(tempRefundOnCancel)
             setRefundOnPostBill(tempRefundOnPostBill)
 
@@ -98,9 +98,9 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                     <span className="mr-2 text-sm font-medium text-gray-500">
                                         INR
                                     </span>
-                                    {isFloat(apiData?.sponsorToPay)
-                                        ? apiData?.sponsorToPay.toFixed(2)
-                                        : apiData?.sponsorToPay + '.00'
+                                    {isFloat(apiData?.employerToPay)
+                                        ? apiData?.employerToPay.toFixed(2)
+                                        : apiData?.employerToPay + '.00'
                                     }
                                 </div>
                             </dd>
@@ -208,6 +208,38 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                             isFloat(apiData?.refundableAmount)
                                                 ? apiData?.refundableAmount.toFixed(2)
                                                 : apiData?.refundableAmount + '.00'}
+                                    </div>
+                                </dd>
+                            </div>
+                        ) : null}
+
+                        {apiData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
+                            acc += item?.refundPatientDepositAmount
+                            return acc;
+                        }, 0) > 0 ? (
+                            <div className="ml-4 px-4 py-5 sm:p-6">
+                                <dt className="text-base font-normal text-gray-900">
+                                    Refunded To Patient Deposit
+                                </dt>
+                                <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                                    <div className="flex items-baseline text-2xl font-semibold">
+                                        <span className="mr-2 text-sm font-medium text-gray-500">
+                                            INR
+                                        </span>
+                                        {
+                                            (isFloat(apiData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
+                                                acc += item?.refundPatientDepositAmount
+                                                return acc;
+                                            }, 0))
+                                                ? apiData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
+                                                    acc += item?.refundPatientDepositAmount
+                                                    return acc;
+                                                }, 0).toFixed(2)
+                                                : apiData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
+                                                    acc += item?.refundPatientDepositAmount
+                                                    return acc;
+                                                }, 0) + '.00')
+                                        }
                                     </div>
                                 </dd>
                             </div>
