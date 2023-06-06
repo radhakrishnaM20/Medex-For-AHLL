@@ -825,7 +825,7 @@ function ApplyDiscount({
                         defaultFile={blobUrl}
                         onChange={(e) => uploadDocuments(e)}
                       />
-                    </label>
+                    </label><span className="text-red-700">*</span>
                   </dd>
                 ) : null}
               </div>
