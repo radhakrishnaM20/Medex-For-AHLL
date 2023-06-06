@@ -174,7 +174,8 @@ const BillCancelProgress = () => {
           medexOrder?.cancelInfo?.description;
 
         apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
-
+        apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
+        apiSchemaFormat.refundPatientDepositInfo=medexOrder?.refundPatientDepositInfo;
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
