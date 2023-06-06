@@ -271,9 +271,9 @@ export default function CreateDeposit() {
           ? (apiSchemaData?.customerInfo?.fullName?.split(" ").length > 3 ? (apiSchemaData?.customerInfo?.fullName?.split(" ")[4]) : (apiSchemaData?.customerInfo?.fullName?.split(" ")[3]))
           : apiSchemaData?.customerInfo?.fullName,
       email: apiSchemaData?.customerInfo?.email,
-      age:apiSchemaData?.customerInfo?.dobInEpoch,
-      gender:apiSchemaData?.customerInfo?.gender,
-      address:apiSchemaData?.customerInfo?.address,
+      age: apiSchemaData?.customerInfo?.dobInEpoch,
+      gender: apiSchemaData?.customerInfo?.gender,
+      address: apiSchemaData?.customerInfo?.address,
       phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
     checkoutAmount: partialAmount
@@ -434,6 +434,8 @@ export default function CreateDeposit() {
       return;
     }
     else {
+      orderSchemaFormat.refundableAmount = 0;
+      orderSchemaFormat.orderBillId=null;
       orderSchemaFormat.clientId = depositSchemaFormat?.clientId;
       orderSchemaFormat.status = MedexOrderStatus?.CLOSED;
       orderSchemaFormat.customerInfo = depositSchemaFormat?.customerInfo;
@@ -518,7 +520,7 @@ export default function CreateDeposit() {
           }
           convertToOrder.push({ ...ConvertToOrderFormat });
         }
-      
+
         tableItemData?.[0]?.inclusions.splice(0, convertToOrder.length, ...convertToOrder);
         orderSchemaFormat.lineItems = tableItemData;
         convertDepositToOrder = {
@@ -551,7 +553,7 @@ export default function CreateDeposit() {
           createOrder: orderSchemaFormat,
         };
       }
-      console.log(tableItemData, convertToOrder, "orderSchemaFormat123");
+      console.log(tableItemData, convertDepositToOrder, "orderSchemaFormat123");
 
 
       depositservice.depositToOrder(convertDepositToOrder).then((res) => {
