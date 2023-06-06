@@ -438,12 +438,7 @@ const DepositServicePrint = ({
                             <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                               Center
                             </div>
-                            <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
-                              Prescribed Doctor
-                            </div>
-                            <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
-                              Emp No/Auth Code
-                            </div>
+                            
                           </div>
                           <div>
                             <div className="font-serif lg:text-xs print:text-[.65rem]">
@@ -458,12 +453,7 @@ const DepositServicePrint = ({
                             <div className="font-serif lg:text-xs print:text-[.65rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.65rem]">
-                              :
-                            </div>
-                            <div className="font-serif lg:text-xs print:text-[.65rem]">
-                              :
-                            </div>
+                            
                           </div>
                           <div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
@@ -491,16 +481,7 @@ const DepositServicePrint = ({
                                 ? customerInfo?.facilityInfo?.facilityName
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {ordersData?.prescribedInfo?.doctorName
-                                ? ordersData?.prescribedInfo?.doctorName
-                                : "--"}
-                            </div>
-                            <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {ordersData?.employerInfo?.employeeId
-                                ? ordersData?.employerInfo?.employeeId
-                                : "--"}
-                            </div>
+                           
                           </div>
                         </div>
                       </div>
@@ -627,7 +608,7 @@ const DepositServicePrint = ({
                       </div>
 
                       <div className="flex justify-between mt-2">
-                        <div className="w-full pt-8">
+                        <div className="w-full pt-8 print:pt-4">
                           <span className="lg:pl-2 w-16 justify-end lg:text-md font-semibold print:text-xs font-serif">Available Service(s) : </span>
                           <table className="w-full table-auto">
                             <thead className="border-t-2 border-b-2 border-gray-800">
@@ -728,7 +709,7 @@ const DepositServicePrint = ({
                       </div>
                       {customerInfo?.convertedInfo ? (
                         <div>
-                          <h1 className="pt-8 lg:pl-2 justify-end lg:text-md font-semibold print:text-xs font-serif">Order Summary :</h1>
+                          <h1 className="pt-8 print:pt-4 lg:pl-2 justify-end lg:text-md font-semibold print:text-xs font-serif">Order Summary :</h1>
                           <table className="w-full table-auto">
                             <thead className="border-t-2 border-b-2 border-gray-800">
                               <tr>

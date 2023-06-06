@@ -57,7 +57,7 @@ function CancellationOrdersDashboard() {
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
   const cancellationInProgressData = async () => {
-    //   setLoading(true);
+      setLoading(true);
     //   const ordersToBeCancelled: any = await ordersService.getOrderByStatus(
     //     MedexOrderStatus.CANCELLATION_IN_PROGRESS,
     //     loggedInUser?.decodedTokenInfo?.facility?.facilityId
