@@ -150,6 +150,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     console.log('coming in else of calling approval list')
     let currentAuthorityApprover: any;
     let approverHierachyList: any;
+    let tempApiData:any={...tempApiSchemaData}
     await iamService.getApprovalAuthorityList(ApischemaData?.facilityInfo?.facilityId, ApprovalType?.POSTBILL_DISCOUNT)
       .then((res) => {
         approverHierachyList = res?.data?.list;
@@ -172,8 +173,8 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
     const refundedAmountFromCancel = creditNoteArray?.reduce((acc: any, item: any) => acc + item?.creditAmount, 0)
     let refundableAmount = 0
-    tempApiSchemaData.status = MedexOrderStatus?.DISCOUNT_PENDING
-    tempApiSchemaData.postBillDiscount = {
+    tempApiData.status = MedexOrderStatus?.DISCOUNT_PENDING
+    tempApiData.postBillDiscount = {
       discountInfo: {
         discountType: applyingDiscountInfo?.discountType,
         discountValue: applyingDiscountInfo?.discountValue
@@ -186,7 +187,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
     }
 
-    if (tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
+    if (tempApiData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
       console.log('coming in post bill if')
       let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc: any, item: any) => acc + (item?.paymentAmount / 100), 0)
 
@@ -195,32 +196,35 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       }
 
 
-      refundableAmount = tempPassLocalPaidAmount - (tempPassLocalPaidAmount - tempPassLocalPaidAmount * tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100)
+      refundableAmount = tempPassLocalPaidAmount - (tempPassLocalPaidAmount - tempPassLocalPaidAmount * tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100)
       console.log(refundableAmount, 'refundableAmount on post bill')
-      tempApiSchemaData.postBillDiscount.refundOnPostBill = refundableAmount
+      tempApiData.postBillDiscount.refundOnPostBill = refundableAmount
 
-    } else if (tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.RUPEE) {
+    } else if (tempApiData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.RUPEE) {
 
       let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc: any, item: any) => acc + (item?.paymentAmount / 100), 0)
-      refundableAmount = tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+      refundableAmount = tempApiData?.postBillDiscount?.discountInfo?.discountValue
 
-      console.log(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue, tempPassLocalPaidAmount - refundedAmountFromCancel, 'tempPassLocalPaidAmount-refundedAmountFromCancel')
+      console.log(tempApiData?.postBillDiscount?.discountInfo?.discountValue, tempPassLocalPaidAmount - refundedAmountFromCancel, 'tempPassLocalPaidAmount-refundedAmountFromCancel')
 
-      if (tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - refundedAmountFromCancel - refundedToDeposit)) {
+      if (tempApiData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - refundedAmountFromCancel - refundedToDeposit)) {
         setAlertMessage(`Maximum refund can be ${Math.round(tempPassLocalPaidAmount - refundedAmountFromCancel)}`)
         setAlertMessageStatus(true)
         return
       }
-      // if(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType === ""){
+      // if(tempApiData?.postBillDiscount?.discountInfo?.discountType === ""){
       //   setAlertMessage('Select Discount Type');
       //   setAlertMessageStatus(true);
       //   return;
       // }
 
-      tempApiSchemaData.postBillDiscount.refundOnPostBill = refundableAmount
+      tempApiData.postBillDiscount.refundOnPostBill = refundableAmount
     }
-    updateOpenOrder(tempApiSchemaData);
-    createApprovalLog(orderId, approverHierachyList, currentAuthorityApprover, tempApiSchemaData, refundableAmount)
+
+
+    setApiSchemaData(tempApiData)
+    updateOpenOrder(tempApiData);
+    createApprovalLog(orderId, approverHierachyList, currentAuthorityApprover, tempApiData, refundableAmount)
   }
 
 

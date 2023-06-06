@@ -421,7 +421,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             <thead>
               <tr>
                 <td>
-                  <div className="print:h-[4rem]">&nbsp;</div>
+                  <div className="print:h-[4.5rem]">&nbsp;</div>
                 </td>
               </tr>
             </thead>

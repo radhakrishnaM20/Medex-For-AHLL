@@ -263,14 +263,14 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                   <div className="print:-mt-[1rem]">
                     <div className="flex flex-col ">
                       <div className="flex-col ">
-                        <div className=" print:flex	print:-mt-[5.5rem] print:-mb-[19rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
+                        <div className=" print:flex	print:-mt-[4.5rem] print:-mb-[19rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                           <Barcode
                             value={cashPdfData?.customerInfo?.appUserDisplayId}
                           />
                         </div>
                       </div>
                       <div className=" text-center ml-8">
-                        <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-6 print:pt-6 font-serif">
+                        <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-8 font-serif">
                           Payments
                         </div>
                       </div>
@@ -656,7 +656,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
             <tfoot>
               <tr>
                 <td>
-                  <div className="print:h-[5rem]">&nbsp;</div>
+                  <div className="print:h-[4rem]">&nbsp;</div>
                 </td>
               </tr>
             </tfoot>

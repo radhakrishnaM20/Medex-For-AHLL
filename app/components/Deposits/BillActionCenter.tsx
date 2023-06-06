@@ -164,7 +164,7 @@ const BillActionCenter = ({
     await iamService
       .getApprovalAuthorityList(
         ApiData?.facilityInfo?.facilityId,
-        ApprovalType.DEPOSIT_APPROVAL
+        ApprovalType?.DEPOSIT_APPROVAL
       )
       .then((res) => {
         console.log(res, "get approver details for order cancellation2");

@@ -167,14 +167,14 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                       </th>
                       <th
                         scope="col"
-                        className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                        className="px-2 py-3 text-left text-sm font-semibold text-gray-900"
                       >
                         Remarks
                       </th>
 
                       <th
                         scope="col"
-                        className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                        className="px-6 py-3 text-left text-sm font-semibold text-gray-900"
                       >
                         Print
                       </th>

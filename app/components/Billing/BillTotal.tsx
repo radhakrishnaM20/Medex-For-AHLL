@@ -888,8 +888,14 @@ const BillTotal = ({
 
     if (router.pathname == '/billing/corporatebill' || router.pathname == '/billing/retailBill') {
       setTotalAfterDiscountForEmail(localTotalAfterDiscount)
-      console.log(Math.round(localTotalRefundableAmount), 'localTotalRefundableAmount passsing to backend')
-      setRefundableAmountForEmail(Math.round(localTotalRefundableAmount))
+      console.log(Math.round(localTotalRefundableAmount), 'localTotalRefundableAmount passsing to backend');
+      if (localTotalRefundableAmount >= 0) {
+        setRefundableAmountForEmail(Math.round(localTotalRefundableAmount))
+      }
+      else {
+        setRefundableAmountForEmail(0);
+      }
+
       setDueAmountForEmail(localTotalDueAmount)
       setAmountPaidForEmail(localTotalPaidAmount)
       setTotalAmountForEmail(Math.round(localTotalBillAmount))
@@ -1256,7 +1262,11 @@ const BillTotal = ({
       tempDueAmount = 0
     }
 
-    setTotalDueAmount(tempDueAmount)
+    if (apiSchemaData.dueAmount > 0 && !(apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === MedexOrderStatus.OPEN)) {
+      setTotalDueAmount(apiSchemaData.dueAmount)
+    } else {
+      setTotalDueAmount(tempDueAmount)
+    }
     if (apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === MedexOrderStatus.OPEN) {
       apiSchemaData.dueAmount = tempDueAmount
     }
@@ -1528,7 +1538,16 @@ const BillTotal = ({
               </div>
             ) : null}
 
-            {apiSchemaData?.refundPatientDepositInfo?.length > 0 ? (
+            {/* {console.log(apiSchemaData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
+               acc += item?.refundPatientDepositAmount
+               return (isFloat(acc)
+                ? acc.toFixed(2)
+                : acc + '.00');
+            }, 0), 'totalRefundForSponsor')} */}
+            {apiSchemaData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
+               acc += item?.refundPatientDepositAmount
+               return acc;
+            }, 0) > 0 ? (
               <div className="ml-4 px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
                   Refunded To Patient Deposit
@@ -1538,13 +1557,20 @@ const BillTotal = ({
                     <span className="mr-2 text-sm font-medium text-gray-500">
                       INR
                     </span>
-                    {console.log(totalRefundForSponsor, 'totalRefundForSponsor')}
-                    {apiSchemaData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
-                      acc += item.refundPatientDepositAmount;
-                      return (isFloat(acc)
-                        ? acc.toFixed(2)
-                        : acc + '.00');
-                    }, 0)}
+                    {
+                     (isFloat(apiSchemaData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
+                      acc += item?.refundPatientDepositAmount
+                      return acc;
+                    }, 0))
+                     ? apiSchemaData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
+                      acc += item?.refundPatientDepositAmount
+                      return acc;
+                    }, 0).toFixed(2)
+                     : apiSchemaData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
+                      acc += item?.refundPatientDepositAmount
+                      return acc;
+                    }, 0) + '.00')
+                    }
                   </div>
                 </dd>
               </div>
