@@ -161,8 +161,8 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
       n[5] != 0
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "only "
-        : "only";
+          "Rupees only "
+        : "Rupees only";
     return str;
   }
 
@@ -373,8 +373,8 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
                               {" "}
-                                {creditNoteData?.referralInfo?.referralName 
-                                  ? creditNoteData?.referralInfo?.referralName :
+                                {ordersData?.referralInfo?.referralName 
+                                  ? ordersData?.referralInfo?.referralName :
                                     "--" }
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">

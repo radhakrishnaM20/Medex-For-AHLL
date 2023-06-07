@@ -527,7 +527,7 @@ function TestInfo({
                           htmlFor="filmsUsed"
                           className="absolute -top-2 left-2 inline-block bg-white px-1 text-xs font-medium text-gray-900"
                         >
-                          Films Used
+                            
                         </label>
                         {radiologyData?.consumableFilms ? (
                           <input
