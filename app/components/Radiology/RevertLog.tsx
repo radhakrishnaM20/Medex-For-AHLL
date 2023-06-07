@@ -19,7 +19,7 @@ function RevertLog({
   const [loading, setLoading] = useState(false);
   const [templateModal, setTemplateModal] = useState(false);
   const [templateInfo, setTemplateInfo] = useState("");
-  const printAll = () => {
+  const printAll = (item:any) => {
     // printArray();
 
     let header = `<!DOCTYPE html>
@@ -124,7 +124,7 @@ function RevertLog({
  
 	</div>
     <div class="p1"  id="content">
-    ${apiBody?.templateInfo?.templateContent}
+    ${item?.templateInfo?.templateContent}
     </div>
     </body>
     </html>
@@ -172,7 +172,7 @@ function RevertLog({
     </html>
     `;
 
-    console.log("apireportsdata1111", radiologyData);
+    console.log("apireportsdata1111", item);
     let data: any = {
       patientName: radiologyData?.customerInfo?.fullName,
       age: dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch)),
@@ -325,7 +325,8 @@ function RevertLog({
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
                         <a
                           target="_blank"
-                          onClick={printAll}
+                          // onClick={printAll}
+                          onClick={()=>printAll(item)}
                           disabled={radiologyData?.status === "cancelled"}
                         >
                           Print
