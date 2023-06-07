@@ -105,7 +105,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
     // console.log(tempApiSchemaData, refundableAmount, 'temp discount info in special')
     // updateOpenOrder(tempApiSchemaData)
-    getApprovalAuthorityForDiscount(ApischemaData.orderId, tempApiSchemaData,refundedToDeposit)
+    getApprovalAuthorityForDiscount(ApischemaData.orderId, tempApiSchemaData, refundedToDeposit)
     setApiSchemaData(tempApiSchemaData)
     setOpen(false)
     // setTitleDatavalue("Updated Successfully");
@@ -145,12 +145,12 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
 
 
-  const getApprovalAuthorityForDiscount = async (orderId: any, tempApiSchemaData: any,refundedToDeposit:any) => {
+  const getApprovalAuthorityForDiscount = async (orderId: any, tempApiSchemaData: any, refundedToDeposit: any) => {
 
     console.log('coming in else of calling approval list')
     let currentAuthorityApprover: any;
     let approverHierachyList: any;
-    let tempApiData:any={...tempApiSchemaData}
+    let tempApiData: any = { ...tempApiSchemaData }
     await iamService.getApprovalAuthorityList(ApischemaData?.facilityInfo?.facilityId, ApprovalType?.POSTBILL_DISCOUNT)
       .then((res) => {
         approverHierachyList = res?.data?.list;
@@ -195,9 +195,8 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
         tempPassLocalPaidAmount = tempPassLocalPaidAmount - refundedAmountFromCancel
       }
 
-
       refundableAmount = tempPassLocalPaidAmount - (tempPassLocalPaidAmount - tempPassLocalPaidAmount * tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100)
-      console.log(refundableAmount, 'refundableAmount on post bill')
+      console.log(refundableAmount, refundedAmountFromCancel, 'refundableAmount on post bill')
       tempApiData.postBillDiscount.refundOnPostBill = refundableAmount
 
     } else if (tempApiData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.RUPEE) {
@@ -207,7 +206,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
       console.log(tempApiData?.postBillDiscount?.discountInfo?.discountValue, tempPassLocalPaidAmount - refundedAmountFromCancel, 'tempPassLocalPaidAmount-refundedAmountFromCancel')
 
-      if (tempApiData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - refundedAmountFromCancel - refundedToDeposit)) {
+      if (tempApiData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - (refundedAmountFromCancel ? refundedAmountFromCancel : 0) - refundedToDeposit)) {
         setAlertMessage(`Maximum refund can be ${Math.round(tempPassLocalPaidAmount - refundedAmountFromCancel)}`)
         setAlertMessageStatus(true)
         return
