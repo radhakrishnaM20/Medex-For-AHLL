@@ -411,7 +411,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     <>
       <div id="data" className={styles.media}>
         <div className="p-4 bg-white ">
-          <div className="print:fixed print:top-2 bg-red-300">
+          <div className="print:fixed print:top-2">
             <div className="flex print:max-h-[4rem] print:w-auto">
               <img src={headerPref} />
             </div>
@@ -421,7 +421,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             <thead>
               <tr>
                 <td>
-                  <div className="print:h-[80px] bg-red-300">&nbsp;</div>
+                  <div className="print:h-[80px]">&nbsp;</div>
                 </td>
               </tr>
             </thead>
