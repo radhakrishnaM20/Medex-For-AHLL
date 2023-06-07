@@ -1087,7 +1087,7 @@ const BillTotal = ({
     //   postBillAndCancelAmount = postBillAmount - cancelledBeforePostBillSum
     // }
 
-    refundableOnCancel = paidAmount - (postBillAmount ? postBillAmount : 0) - refundedAmount - (((activeLineItemSum) / 100) * (100 - postBillPercentage));
+    refundableOnCancel = paidAmount - (postBillAmount ? postBillAmount : 0) - refundedAmount - ((Math.round(activeLineItemSum) / 100) * (100 - postBillPercentage));
 
 
     localTotalRefundableAmount = Math.round(refundableOnCancel)
@@ -1576,17 +1576,17 @@ const BillTotal = ({
                     </span>
                     {
                       (isFloat(apiSchemaData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
-                        acc += item?.refundPatientDepositAmount
+                        acc += Number(item?.refundPatientDepositAmount)
                         return acc;
                       }, 0))
                         ? apiSchemaData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
-                          acc += item?.refundPatientDepositAmount
+                          acc += Number(item?.refundPatientDepositAmount)
                           return acc;
                         }, 0).toFixed(2)
                         : apiSchemaData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
-                          acc += item?.refundPatientDepositAmount
+                          acc += Number(item?.refundPatientDepositAmount)
                           return acc;
-                        }, 0) + '.00')
+                        }, 0)+'.00' )
                     }
                   </div>
                 </dd>
@@ -1644,3 +1644,8 @@ export default BillTotal;
 function isFloat(num: number) {
   return typeof num === "number" && !Number.isInteger(num)
 }
+function isDecimal(num: number) {
+  console.log(Number(num) === num && num % 1 !== 0,"isDecimallllll");
+  return Number(num) === num && num % 1 !== 0;
+}
+ 
