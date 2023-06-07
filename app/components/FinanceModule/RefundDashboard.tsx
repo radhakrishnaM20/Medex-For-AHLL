@@ -296,15 +296,16 @@ const RefundDashboard = ()=> {
         window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/creditNotePdf?orderId=${orderid}&creditNoteId=${creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
     };
     const routeHandler = (contest: any) => {
+        console.log("1111112323232323232332",contest)
         if (contest?.employerInfo?.employeeId) {
             router.push({
-                pathname: "../billing/corporatebill",
+                pathname: "../financeModule/refundModel",
                 query: { orderId: contest?.orderId },
             });
         }
         else {
             router.push({
-                pathname: "../billing/retailBill",
+                pathname: "../financeModule/refundModel",
                 query: { orderId: contest?.orderId },
             });
         }
