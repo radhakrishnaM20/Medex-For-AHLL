@@ -29,35 +29,35 @@ const CancelRemarksDialogBox = ({
   const [reasonList, setReasonList] = useState<any>([])
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
-  console.log(reason, "reasonnnn");
+  const [blobUrl, setBlobUrl] = useState<any>()
+  const [refundDetailsBank, setRefundDetailsBank] = useState<any>({
+    accountName: "",
+    accountNo: "",
+    ifsc: "",
+    bankName: "",
+    documents: []
+  })
 
   let getScopes: any = [];
 
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
-  console.log("getScope", getScopes);
 
   const disableModule = () => {
     setOpenCancelRemarks(false);
   };
-  const reasonHandlerList = () => {
-
-
-  }
 
 
   useEffect(() => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CANCELLATION_REASONS);
-      console.log("scopesFromPreference", scopesFromPreference)
       setReasonList(scopesFromPreference[0]?.preferenceInfo?.cancellationReasons)
     }
   }, [getScopes?.length, reasonList])
 
   const reasonHandler = (e: any) => {
     setReason(e.target.value);
-   
     if (
       ApiData?.cancelInfo === undefined ||
       ApiData?.cancelInfo === null
@@ -65,15 +65,23 @@ const CancelRemarksDialogBox = ({
     } else {
       ApiData.cancelInfo.cancelReason = reason;
     }
-
   };
 
   const handleValidation = () => {
-    if (reason.length == 0 || reason === undefined || reason === null || reason === "") {
-      setAlertMessage("Please select Reason");
+    if(refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
+    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === ""){
+      setAlertMessage("Please enter bank account details accordingly...");
       setAlertMessageStatus(true)
       return
-    } else {
+    } 
+    else if (reason.length == 0 || reason === undefined || reason === null || reason === "") {
+      setAlertMessage("Please select Reason for Cancellation");
+      setAlertMessageStatus(true)
+      return
+    }
+     else {
+      ApiData.refundInfo = refundDetailsBank
+      setApiSchemaData(() => ApiData)
       cancelPackage()
     }
   }
@@ -106,6 +114,15 @@ const CancelRemarksDialogBox = ({
             >
               <Dialog.Panel className="relative bg-onPrimary rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-lg sm:w-full">
                 <div className="bg-onPrimary px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                {ApiData?.status === MedexOrderStatus.PENDING ||
+                        ApiData?.status === MedexOrderStatus?.CLOSED ? (
+                          <Message
+                            // apiSchemaData={ApiData}
+                            // setApiSchemaData={setApiSchemaData}
+                            refundDetailsBank={refundDetailsBank}
+                            setRefundDetailsBank={setRefundDetailsBank}
+                          />
+                        ) : null}
                   <div className="sm:flex sm:items-start">
                     <Dialog.Title
                       as="h3"
@@ -134,7 +151,6 @@ const CancelRemarksDialogBox = ({
                                   onChange={(e) => reasonHandler(e)}
                                 >
                                   <option hidden>Select</option>
-                                  {console.log("reason", reason)}
                                   {reasonList?.map((reason: any, idx: any) => (
                                     <option key={idx} value={reason} style={{ marginLeft: "20px" }}>
                                       {reason}
@@ -155,8 +171,6 @@ const CancelRemarksDialogBox = ({
                           <div className="md:flex md:items-center mb-6 mt-5">
 
                           </div>
-
-
                         </div>
                        
                       </div>
@@ -166,14 +180,12 @@ const CancelRemarksDialogBox = ({
                 <div className="flex justify-center">
                   <button
                     type="button"
-                    // disabled= { reason.length > 0 ? disabled : false }
                     onClick={handleValidation}
                     className={
                       reason === undefined || reason === null || reason === ""
                         ? "mb-10 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
                         : "mb-10 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                     }
-                  //  onClickCapture={}
                   >
                     Submit
                   </button>
