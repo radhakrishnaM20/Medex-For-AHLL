@@ -280,14 +280,14 @@ const EstimatePdf = ({
             <thead className="">
               <tr>
                 <td>
-                  <div className="print:h-[4rem]">&nbsp;</div>
+                  <div className="print:h-[80px]">&nbsp;</div>
                 </td>
               </tr>
             </thead>
             <tbody className="">
               <tr>
                 <td>
-                  <div className="print:-mt-[1rem]">
+                  <div className="print:-mt-[1.5rem]">
                     <div className="flex flex-col">
                       <div className="flex-col ">
                         <div className="print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
@@ -865,7 +865,7 @@ const EstimatePdf = ({
             <tfoot>
               <tr>
                 <td>
-                  <div className="print:h-[5rem]">&nbsp;</div>
+                  <div className="print:h-[100px]">&nbsp;</div>
                 </td>
               </tr>
             </tfoot>

@@ -483,6 +483,7 @@ const RetailBill = () => {
         apiSchemaFormat.visitDisplayId = "";
         apiSchemaFormat.invoiceInfo = "";
         apiSchemaFormat.orderBillId = "";
+        apiSchemaFormat.refundPatientDepositInfo=[];
         setApiSchemaData(() => apiSchemaFormat);
         setDiscountInfo(()=>[]);
         // console.log(getScopes, "app scopes from preference123");
@@ -739,6 +740,7 @@ const RetailBill = () => {
         }
         apiSchemaFormat.visitDisplayId = "";
         apiSchemaFormat.invoiceInfo = "";
+        apiSchemaFormat.refundPatientDepositInfo=[];
         setApiSchemaData(() => apiSchemaFormat);
 
         setGetDiscountStatus(
@@ -1511,12 +1513,7 @@ const RetailBill = () => {
       console.log(checkoutAmount, paymentOrderCreate, apiSchemaData?.checkoutId, ' checkout amount in func')
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let checkout = paymentOrderCreate;
-
-
-
         if (!apiSchemaData?.checkoutId) {
-
-
           checkoutService
             .paymentCheckoutCreate(paymentOrderCreate)
             .then((res) => {

@@ -901,7 +901,7 @@ const CreditNotePdf = ({
             <tfoot>
               <tr>
                 <th>
-                  <div className="print:h-[5rem]">&nbsp;</div>
+                  <div className="print:h-[100px]">&nbsp;</div>
                 </th>
               </tr>
             </tfoot>
