@@ -1087,7 +1087,7 @@ const BillTotal = ({
     //   postBillAndCancelAmount = postBillAmount - cancelledBeforePostBillSum
     // }
 
-    refundableOnCancel = paidAmount - (postBillAmount ? postBillAmount : 0) - refundedAmount - ((Math.round(activeLineItemSum) / 100) * (100 - postBillPercentage));
+    refundableOnCancel = paidAmount - (postBillAmount ? postBillAmount : 0) -refundedAmount - ((Math.round(activeLineItemSum) / 100) * (100 - postBillPercentage));
 
 
     localTotalRefundableAmount = Math.round(refundableOnCancel)
@@ -1350,13 +1350,13 @@ const BillTotal = ({
                       ? totalAfterDiscount.toFixed(2)
                       : totalAfterDiscount + '.00'
                     : apiSchemaData?.totalAfterDiscount ?
-                      isFloat(apiSchemaData?.totalAfterDiscount)
-                        ? apiSchemaData?.totalAfterDiscount
-                        : apiSchemaData?.totalAfterDiscount + '.00'
+                      isFloat(Number(apiSchemaData?.totalAfterDiscount))
+                        ? Number(apiSchemaData?.totalAfterDiscount).toFixed(2)
+                        : Number(apiSchemaData?.totalAfterDiscount) + '.00'
                       :
-                      isFloat(apiSchemaData?.totalAmount)
-                        ? apiSchemaData?.totalAmount
-                        : apiSchemaData?.totalAmount + '.00'}
+                      isFloat(Number(apiSchemaData?.totalAmount))
+                        ? Number(apiSchemaData?.totalAmount).toFixed(2)
+                        : Number(apiSchemaData?.totalAmount) + '.00'}
                 </div>
               </dd>
             </div>
@@ -1458,9 +1458,9 @@ const BillTotal = ({
                   INR
                 </span>
                 {(apiSchemaData.status === MedexOrderStatus.NEW || apiSchemaData.status === MedexOrderStatus.OPEN) && isSelectedDiscretionaryDiscount ?
-                  isFloat(apiSchemaData?.totalAfterDiscount)
-                    ? apiSchemaData?.totalAfterDiscount?.toFixed(2)
-                    : apiSchemaData?.totalAfterDiscount + '.00' :
+                  isFloat(Number(apiSchemaData?.totalAfterDiscount))
+                    ? Number(apiSchemaData?.totalAfterDiscount).toFixed(2)
+                    : Number(apiSchemaData?.totalAfterDiscount) + '.00' :
                   isFloat(totalDueAmount)
                     ? totalDueAmount?.toFixed(2)
                     : totalDueAmount + '.00'
