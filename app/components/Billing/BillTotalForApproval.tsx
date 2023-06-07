@@ -11,7 +11,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
     console.log(apiData, 'api data in bill total approvals')
     useEffect(() => {
         getRefunds()
-    }, [])
+    }, [apiData?.postBillDiscount])
 
     const getRefunds = async () => {
 
@@ -21,22 +21,22 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
         const creditNoteArray = getRefund?.data?.CreditNote
 
         if (creditNoteArray) {
-            
+
 
             let tempRefundOnCancel = creditNoteArray.reduce((acc: any, item: any) => {
-                if (item?.creditFor===CreditFor.CANCEL && item.creditTo.clientType === CreditedTo.CUSTOMER) {
+                if (item?.creditFor === CreditFor.CANCEL && item.creditTo.clientType === CreditedTo.CUSTOMER) {
                     acc += item.creditAmount;
                 }
                 return acc;
             }, 0);
 
-            let tempRefundOnPostBill = creditNoteArray?.reduce((acc:any,item:any)=>{
-                if(item?.creditFor===CreditFor.POSTBILL){
+            let tempRefundOnPostBill = creditNoteArray?.reduce((acc: any, item: any) => {
+                if (item?.creditFor === CreditFor.POSTBILL) {
                     acc += item.creditAmount
                 }
                 return acc
-            },0)
-
+            }, 0)
+            console.log(tempRefundOnCancel, tempRefundOnPostBill, "tempRefundOnPostBilltempRefundOnPostBill");
             setRefundOnCancel(tempRefundOnCancel)
             setRefundOnPostBill(tempRefundOnPostBill)
 
@@ -61,7 +61,10 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                     <span className="mr-2 text-sm font-medium text-gray-500">
                                         INR
                                     </span>
-                                    {apiData?.totalAmount}
+                                    {
+                                        isFloat(apiData?.totalAmount)
+                                            ? apiData?.totalAmount.toFixed(2)
+                                            : apiData?.totalAmount + '.00'}
                                 </div>
                             </dd>
                         </div>
@@ -77,7 +80,10 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                     <span className="mr-2 text-sm font-medium text-gray-500">
                                         INR
                                     </span>
-                                    {apiData?.totalAfterDiscount}
+                                    {
+                                        isFloat(apiData?.totalAfterDiscount)
+                                            ? apiData?.totalAfterDiscount.toFixed(2)
+                                            : apiData?.totalAfterDiscount + '.00'}
                                 </div>
                             </dd>
                         </div>
@@ -92,7 +98,10 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                     <span className="mr-2 text-sm font-medium text-gray-500">
                                         INR
                                     </span>
-                                    {apiData?.sponsorToPay}
+                                    {isFloat(apiData?.employerToPay)
+                                        ? apiData?.employerToPay.toFixed(2)
+                                        : apiData?.employerToPay + '.00'
+                                    }
                                 </div>
                             </dd>
                         </div>
@@ -105,7 +114,10 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                 <span className="mr-2 text-sm font-medium text-gray-500">
                                     INR
                                 </span>
-                                {apiData?.amountPaid}
+                                {isFloat(apiData?.amountPaid)
+                                    ? apiData?.amountPaid.toFixed(2)
+                                    : apiData?.amountPaid + '.00'
+                                }
 
                             </div>
                             <div className="ml-6">
@@ -123,7 +135,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
 
                         </dd>
                     </div>
-
+                    {console.log(apiData?.dueAmount, "apiData?.dueAmount")}
                     <div className="px-4 py-5 sm:p-6">
                         <dt className="text-base font-normal text-gray-900">Amount Due</dt>
                         <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
@@ -131,7 +143,10 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                 <span className="mr-2 text-sm font-medium text-gray-500">
                                     INR
                                 </span>
-                                {apiData?.dueAmount ? apiData?.dueAmount : 0}
+                                {apiData?.dueAmount === null ? 0.00 :
+                                    isFloat(apiData?.dueAmount)
+                                        ? apiData?.dueAmount.toFixed(2)
+                                        : apiData?.dueAmount + '.00'}
                             </div>
                         </dd>
                     </div>
@@ -150,7 +165,10 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                         <span className="mr-2 text-sm font-medium text-gray-500">
                                             INR
                                         </span>
-                                        {refundOnPostBill}
+                                        {
+                                            isFloat(refundOnPostBill)
+                                                ? refundOnPostBill.toFixed(2)
+                                                : refundOnPostBill + '.00'}
                                     </div>
                                 </dd>
                             </div> : null
@@ -168,7 +186,10 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                             INR
                                         </span>
 
-                                        {Math.round(refundOnCancel)}
+                                        {isFloat(refundOnCancel)
+                                            ? refundOnCancel.toFixed(2)
+                                            : refundOnCancel + '.00'
+                                        }
                                     </div>
                                 </dd>
                             </div>
@@ -183,7 +204,42 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                         <span className="mr-2 text-sm font-medium text-gray-500">
                                             INR
                                         </span>
-                                        {apiData?.refundableAmount}
+                                        {
+                                            isFloat(apiData?.refundableAmount)
+                                                ? apiData?.refundableAmount.toFixed(2)
+                                                : apiData?.refundableAmount + '.00'}
+                                    </div>
+                                </dd>
+                            </div>
+                        ) : null}
+
+                        {apiData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
+                            acc += item?.refundPatientDepositAmount
+                            return acc;
+                        }, 0) > 0 ? (
+                            <div className="ml-4 px-4 py-5 sm:p-6">
+                                <dt className="text-base font-normal text-gray-900">
+                                    Refunded To Patient Deposit
+                                </dt>
+                                <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                                    <div className="flex items-baseline text-2xl font-semibold">
+                                        <span className="mr-2 text-sm font-medium text-gray-500">
+                                            INR
+                                        </span>
+                                        {
+                                            (isFloat(apiData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
+                                                acc += item?.refundPatientDepositAmount
+                                                return acc;
+                                            }, 0))
+                                                ? apiData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
+                                                    acc += item?.refundPatientDepositAmount
+                                                    return acc;
+                                                }, 0).toFixed(2)
+                                                : apiData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => {
+                                                    acc += item?.refundPatientDepositAmount
+                                                    return acc;
+                                                }, 0) + '.00')
+                                        }
                                     </div>
                                 </dd>
                             </div>
@@ -200,3 +256,6 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
 }
 
 export default BillTotalForApproval
+function isFloat(num: number) {
+    return typeof num === "number" && !Number.isInteger(num)
+}

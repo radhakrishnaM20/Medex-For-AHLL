@@ -202,7 +202,7 @@ const CorporateBill = () => {
         apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
 
         apiSchemaFormat.refundPatientDepositInfo = medexOrder?.refunrefundPatientDepositInfo
-
+        apiSchemaFormat.refundAmount = medexOrder?.refundAmount;
         apiSchemaFormat.valueTransferInfo = medexOrder?.valueTransferInfo;
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
@@ -338,7 +338,7 @@ const CorporateBill = () => {
         apiSchemaData.checkoutId = null;
         apiSchemaData.visitDisplayId = "";
         apiSchemaData.orderBillId = "";
-        apiSchemaFormat.refundPatientDepositInfo=[];
+        apiSchemaFormat.refundPatientDepositInfo = [];
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
         setTableItemData(() => []);
         //apiSchemaData.push(apiSchemaFormat)
@@ -1039,7 +1039,7 @@ const CorporateBill = () => {
             billInstructionsForValidation={billInstructions}
             setApiData={setApiSchemaData}
             fulfillmentData={fulfillmentData}
-            
+
           />
           {loading ? <Loader /> : null}
         </div>

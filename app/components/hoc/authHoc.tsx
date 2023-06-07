@@ -45,9 +45,9 @@ export default function withAuthHoc(WrappedComponent: any) {
           role
         );
         const decodedTokenInfo = jwt_decode(response.data?.token);
-        dispatch(storeLoggedInUserInfo(response.data?.medexResource));
+        dispatch(storeLoggedInUserInfo(response?.data?.medexResource));
         dispatch(storeDecodedTokenInfo(decodedTokenInfo));
-        localStorage.setItem("exchangeToken", `${response.data?.token}`);
+        localStorage.setItem("exchangeToken", `${response?.data?.token}`);
 
         const prefRes = await iamService.getPreferences();
         dispatch(storeLoggedInUserPreferencesInfo(prefRes.data?.preferences));
