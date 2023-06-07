@@ -2372,6 +2372,8 @@ const BillActionCenter = ({
       }
       tempApiData.valueTransferInfo.employerToPay = employerToPay
       tempApiData.valueTransferInfo.totalAmount = totalAmount
+      tempApiData.valueTransferInfo.refundAmount = data.orderInfo.refundableAmount
+      tempApiData.valueTransferInfo.amountDue = data.orderInfo.amountDue
       console.log(tempApiData, data, "temp api data in value transfer");
 
       if (approvalLogList?.length > 0) {
@@ -2793,7 +2795,8 @@ const BillActionCenter = ({
       }
       tempApiData.valueTransferInfo.employerToPay = employerToPay
       tempApiData.valueTransferInfo.totalAmount = newOrderTotalAmount
-      tempApiData.valueTransferInfo.refundAmount = 0
+      tempApiData.valueTransferInfo.refundAmount = data.orderInfo.refundableAmount
+      tempApiData.valueTransferInfo.amountDue = data.orderInfo.amountDue
       console.log(tempApiData, "temp api data for value transfer");
 
       if (approvalLogList?.length > 0) {
@@ -3271,6 +3274,7 @@ const BillActionCenter = ({
 
     tempApiData.valueTransferInfo.customerToPay = data.orderInfo.customerToPay
     tempApiData.valueTransferInfo.refundAmount = data?.orderInfo?.refundAmount
+    tempApiData.valueTransferInfo.amountDue=data?.orderInfo?.amountDue
 
     await ordersService
       .approvalEmailTriggering(emailBody.emails)
