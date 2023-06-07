@@ -187,8 +187,8 @@ const EstimatePdf = ({
       n[5] != 0
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "only "
-        : "only";
+          "Rupees only"
+        : "Rupees only";
     return str;
   }
   console.log(estimateData, "thisistheestimatedta");
