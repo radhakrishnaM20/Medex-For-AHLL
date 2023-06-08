@@ -436,7 +436,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                   </td>
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {isFloat(item?.unitPrice)
-                                      ? (item?.unitPrice).toFixed(2)
+                                      ? Number(item?.unitPrice).toFixed(2)
                                       : item?.unitPrice + ".00" || "0.00"}
                                   </td>
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
@@ -444,17 +444,17 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                   </td>
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {isFloat(item?.price)
-                                      ? (item?.price).toFixed(2)
+                                      ? Number(item?.price).toFixed(2)
                                       : item?.price + ".00" || "0.00"}
                                   </td>
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {isFloat(item?.taxAmount)
-                                      ? (item?.taxAmount).toFixed(2)
+                                      ? Number(item?.taxAmount).toFixed(2)
                                       : item?.taxAmount + ".00" || "0.00"}
                                   </td>
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {isFloat(item?.totalAfterDiscount)
-                                      ? (item?.totalAfterDiscount).toFixed(2)
+                                      ? Number(item?.totalAfterDiscount).toFixed(2)
                                       : item?.totalAfterDiscount + ".00" ||
                                         "0.00"}
                                   </td>
@@ -490,7 +490,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                             </div>
                             <div className="pl-9 lg:text-xs print:text-[.65rem] font-serif text-right">
                               {isFloat(creditNoteData?.totalAmount)
-                                ? (creditNoteData?.totalAmount).toFixed(2)
+                                ? Number(creditNoteData?.totalAmount).toFixed(2)
                                 : creditNoteData?.totalAmount + ".00" || "0.00"}
                             </div>
                           </div>
@@ -525,12 +525,12 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                           <div className="ml-2">
                             <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(ordersData?.totalAfterDiscount)
-                                ? (ordersData?.totalAfterDiscount).toFixed(2)
+                                ? Number(ordersData?.totalAfterDiscount).toFixed(2)
                                 : ordersData?.totalAfterDiscount + ".00"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(creditNoteData?.creditAmount)
-                                ? (creditNoteData?.creditAmount).toFixed(2)
+                                ? Number(creditNoteData?.creditAmount).toFixed(2)
                                 : creditNoteData?.creditAmount + ".00"}
                               {/* {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"} */}
                             </div>
@@ -539,7 +539,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                 ordersData?.totalAfterDiscount -
                                   creditNoteData?.creditAmount
                               )
-                                ? (
+                                ? Number(
                                     ordersData?.totalAfterDiscount -
                                     creditNoteData?.creditAmount
                                   ).toFixed(2)

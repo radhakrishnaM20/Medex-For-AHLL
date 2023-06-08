@@ -63,7 +63,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                     </span>
                                     {
                                         isFloat(apiData?.totalAmount)
-                                            ? apiData?.totalAmount.toFixed(2)
+                                            ? Number(apiData?.totalAmount).toFixed(2)
                                             : apiData?.totalAmount + '.00'}
                                 </div>
                             </dd>
@@ -82,7 +82,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                     </span>
                                     {
                                         isFloat(apiData?.totalAfterDiscount)
-                                            ? apiData?.totalAfterDiscount.toFixed(2)
+                                            ? Number(apiData?.totalAfterDiscount).toFixed(2)
                                             : apiData?.totalAfterDiscount + '.00'}
                                 </div>
                             </dd>
@@ -99,7 +99,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                         INR
                                     </span>
                                     {isFloat(apiData?.employerToPay)
-                                        ? apiData?.employerToPay.toFixed(2)
+                                        ? Number(apiData?.employerToPay).toFixed(2)
                                         : apiData?.employerToPay + '.00'
                                     }
                                 </div>
@@ -114,9 +114,9 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                 <span className="mr-2 text-sm font-medium text-gray-500">
                                     INR
                                 </span>
-                                {isFloat(Number(apiData?.amountPaid))
+                                {isFloat(apiData?.amountPaid)
                                     ? Number(apiData?.amountPaid).toFixed(2)
-                                    : Number(apiData?.amountPaid) + '.00'
+                                    : apiData?.amountPaid + '.00'
                                 }
 
                             </div>
@@ -145,7 +145,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                 </span>
                                 {apiData?.dueAmount === null ? 0.00 :
                                     isFloat(apiData?.dueAmount)
-                                        ? apiData?.dueAmount.toFixed(2)
+                                        ? Number(apiData?.dueAmount).toFixed(2)
                                         : apiData?.dueAmount + '.00'}
                             </div>
                         </dd>
@@ -167,7 +167,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                         </span>
                                         {
                                             isFloat(refundOnPostBill)
-                                                ? refundOnPostBill.toFixed(2)
+                                                ? Number(refundOnPostBill).toFixed(2)
                                                 : refundOnPostBill + '.00'}
                                     </div>
                                 </dd>
@@ -187,7 +187,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                         </span>
 
                                         {isFloat(refundOnCancel)
-                                            ? refundOnCancel.toFixed(2)
+                                            ? Number(refundOnCancel).toFixed(2)
                                             : refundOnCancel + '.00'
                                         }
                                     </div>
@@ -206,7 +206,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                         </span>
                                         {
                                             isFloat(apiData?.refundableAmount)
-                                                ? apiData?.refundableAmount.toFixed(2)
+                                                ? Number(apiData?.refundableAmount).toFixed(2)
                                                 : apiData?.refundableAmount + '.00'}
                                     </div>
                                 </dd>
