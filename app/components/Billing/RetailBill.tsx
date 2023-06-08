@@ -812,6 +812,7 @@ const RetailBill = () => {
         setOrderId(res?.data?.orderId);
         let tempApiData = { ...apiSchemaData }
         apiSchemaData.orderId = res?.data?.orderId;
+        apiSchemaData.orderId = res?.data?.orderDisplayId;
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         setEstimateOrderId(res?.data?.orderId);
 
@@ -1198,6 +1199,7 @@ const RetailBill = () => {
     ordersService.createOrdersData(tempApiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
+        apiSchemaData.orderDisplayId = res?.data?.orderDisplayId;
         setApiSchemaData(apiSchemaData);
         if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
         } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
