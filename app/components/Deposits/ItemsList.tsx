@@ -218,7 +218,7 @@ const ItemsList = ({
     }
   };
   console.log(ApiData?.convertedInfo, " ApiData?.convertedInfo");
-  
+
   const AddIndividualItems = async () => {
     let lineItemSchemaFormat = lineItemsSchema;
 
@@ -245,7 +245,7 @@ const ItemsList = ({
               )
             );
           },
-          0);
+            0);
           const objCancelledQty = ApiData?.convertedInfo?.reduce(function (
             accumulator: any,
             item: any
@@ -261,7 +261,7 @@ const ItemsList = ({
               )
             );
           },
-          0);
+            0);
           //  alert(objConsumedQty);
           (lineItemSchemaFormat.rateCardInfo =
             tableItemData?.[j]?.rateCardInfo),
@@ -295,7 +295,7 @@ const ItemsList = ({
             (lineItemSchemaFormat.quantity = tableItemData?.[j]?.quantity),
             (lineItemSchemaFormat.price = Math.round(
               Number(tableItemData?.[j]?.price) /
-                Number(tableItemData?.[j]?.quantity)
+              Number(tableItemData?.[j]?.quantity)
             )),
             (lineItemSchemaFormat.group = tableItemData?.[j]?.group),
             (lineItemSchemaFormat.subGroup = tableItemData?.[j]?.subGroup),
@@ -312,20 +312,20 @@ const ItemsList = ({
               tableItemData?.[j]?.sponsorshipAmount),
             (lineItemSchemaFormat.taxAmount = Math.round(
               Number(tableItemData?.[j]?.taxAmount) /
-                Number(tableItemData?.[j]?.quantity)
+              Number(tableItemData?.[j]?.quantity)
             )),
             (lineItemSchemaFormat.taxAfterDiscount = Math.round(
               Number(tableItemData?.[j]?.taxAmount) /
-                Number(tableItemData?.[j]?.quantity)
+              Number(tableItemData?.[j]?.quantity)
             )),
             (lineItemSchemaFormat.netValue = Math.round(
               Number(tableItemData?.[j]?.netValue) /
-                Number(tableItemData?.[j]?.quantity)
+              Number(tableItemData?.[j]?.quantity)
             )),
             (lineItemSchemaFormat.taxGroup = tableItemData?.[j]?.taxGroup),
             (lineItemSchemaFormat.totalAfterDiscount = Math.round(
               Number(tableItemData?.[j]?.netValue) /
-                Number(tableItemData?.[j]?.quantity)
+              Number(tableItemData?.[j]?.quantity)
             )),
             (lineItemSchemaFormat.consumedQuantity = ApiData?.convertedInfo
               ? objConsumedQty
@@ -357,7 +357,7 @@ const ItemsList = ({
                 )
               );
             },
-            0);
+              0);
 
             const objCancelledQty = ApiData?.convertedInfo?.reduce(function (
               accumulator: any,
@@ -374,7 +374,7 @@ const ItemsList = ({
                 )
               );
             },
-            0);
+              0);
             console.log(
               obj,
               objConsumedQty,
@@ -424,7 +424,7 @@ const ItemsList = ({
               : obj?.cancelledQuantity;
 
             selectedOrderItems.push({ ...schemaObject });
-            console.log(selectedOrderItems,tableItemData, "selectedOrderItems");
+            console.log(selectedOrderItems, tableItemData, "selectedOrderItems");
           }
         }
       }
@@ -454,7 +454,7 @@ const ItemsList = ({
     console.log(totalTaxPer, "total tax percentage");
     console.log(
       (contest?.price ? contest?.price : contest?.skuPrice) *
-        (totalTaxPer / 100),
+      (totalTaxPer / 100),
       taxGroup,
       "total tax percentage"
     );
@@ -521,13 +521,13 @@ const ItemsList = ({
         inclusions: content?.inclusions,
         unitPrice:
           tableItemData?.[0]?.packageCategory ===
-          Sku_Category?.MULTI_VISIT_PACKAGE
+            Sku_Category?.MULTI_VISIT_PACKAGE
             ? 0
             : content?.unitPrice,
         quantity: 1,
         price:
           tableItemData?.[0]?.packageCategory ===
-          Sku_Category?.MULTI_VISIT_PACKAGE
+            Sku_Category?.MULTI_VISIT_PACKAGE
             ? 0
             : Math.round(Number(content?.price)),
         group: content?.group,
@@ -535,7 +535,7 @@ const ItemsList = ({
         taxGroupInfo: content?.taxGroupInfo,
         priceAfterDiscount:
           tableItemData?.[0]?.packageCategory ===
-          Sku_Category?.MULTI_VISIT_PACKAGE
+            Sku_Category?.MULTI_VISIT_PACKAGE
             ? 0
             : content?.priceAfterDiscount,
         discountInfo: content?.discountInfo,
@@ -543,28 +543,28 @@ const ItemsList = ({
         remarks: content?.remarks,
         sponsorshipAmount:
           tableItemData?.[0]?.packageCategory ===
-          Sku_Category?.MULTI_VISIT_PACKAGE
+            Sku_Category?.MULTI_VISIT_PACKAGE
             ? 0
             : content?.sponsorshipAmount,
         taxAmount:
           tableItemData?.[0]?.packageCategory ===
-          Sku_Category?.MULTI_VISIT_PACKAGE
+            Sku_Category?.MULTI_VISIT_PACKAGE
             ? 0
             : Math.round(Number(content?.taxAmount)),
         taxAfterDiscount:
           tableItemData?.[0]?.packageCategory ===
-          Sku_Category?.MULTI_VISIT_PACKAGE
+            Sku_Category?.MULTI_VISIT_PACKAGE
             ? 0
             : Math.round(Number(content?.taxAmount)),
         netValue:
           tableItemData?.[0]?.packageCategory ===
-          Sku_Category?.MULTI_VISIT_PACKAGE
+            Sku_Category?.MULTI_VISIT_PACKAGE
             ? 0
             : Math.round(Number(content?.netValue)),
         taxGroup: content?.taxGroup,
         totalAfterDiscount:
           tableItemData?.[0]?.packageCategory ===
-          Sku_Category?.MULTI_VISIT_PACKAGE
+            Sku_Category?.MULTI_VISIT_PACKAGE
             ? 0
             : Math.round(Number(content?.netValue)),
       };
@@ -596,13 +596,13 @@ const ItemsList = ({
   return (
     <>
       {
-      tableItemData?.[0]?.packageCategory ===
-        Sku_Category?.MULTI_VISIT_PACKAGE ? <div>
-        <h2 className="underline text-primary-500 w-44 cursor-pointer" onClick={() =>routeFun()}>
-          Deposit Service Print
-        </h2>
-      </div> : null
-    }
+        tableItemData?.[0]?.packageCategory ===
+          Sku_Category?.MULTI_VISIT_PACKAGE ? <div>
+          <h2 className="underline text-primary-500 w-44 cursor-pointer" onClick={() => routeFun()}>
+            Deposit Service Print
+          </h2>
+        </div> : null
+      }
 
       <div className="flex flex-col">
         <div>
@@ -718,7 +718,7 @@ const ItemsList = ({
                           ? true
                           : false,
                         ApiData?.orderType ===
-                          MedexOrderType?.CORPORATE_AGREEMENT,
+                        MedexOrderType?.CORPORATE_AGREEMENT,
                         "bgcolor"
                       );
                       return (
@@ -727,22 +727,22 @@ const ItemsList = ({
                           className={
                             (ApiData?.status === MedexOrderStatus?.OPEN ||
                               ApiData?.status === MedexOrderStatus?.NEW) &&
-                            ApiData?.orderType !==
+                              ApiData?.orderType !==
                               MedexOrderType?.CORPORATE_AGREEMENT
                               ? ""
                               : (
-                                  ApiData?.orderType ===
-                                    MedexOrderType?.CORPORATE_AGREEMENT ||
+                                ApiData?.orderType ===
+                                  MedexOrderType?.CORPORATE_AGREEMENT ||
                                   ApiData?.lineItems?.filter(
                                     (items: any) =>
                                       items?.itemId === contest?.itemId &&
                                       items?.isCancelled === true
                                   )
-                                    ? true
-                                    : false
-                                )
-                              ? "bg-gray-100"
-                              : ""
+                                  ? true
+                                  : false
+                              )
+                                ? "bg-gray-100"
+                                : ""
                           }
                         >
                           <td className=" px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
@@ -781,17 +781,17 @@ const ItemsList = ({
                           </td>
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            { isFloat(contest?.unitPrice)
-                          ? contest?.unitPrice
-                          : contest?.unitPrice + '.00'}
+                            {isFloat(contest?.unitPrice)
+                              ? contest?.unitPrice
+                              : contest?.unitPrice + '.00'}
                           </td>
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {depositId ||
-                            contest?.itemType === "package" ||
-                            ApiData?.depositStatus ===
+                              contest?.itemType === "package" ||
+                              ApiData?.depositStatus ===
                               DepositStatus.CANCELLATION_IN_PROGRESS ||
-                            ApiData?.depositStatus ===
+                              ApiData?.depositStatus ===
                               DepositStatus.CANCELLED ? null : (
                               <button
                                 type="button"
@@ -805,10 +805,10 @@ const ItemsList = ({
                             {tableItemData[idx].quantity}
 
                             {depositId ||
-                            contest?.itemType == "package" ||
-                            ApiData?.depositStatus ===
+                              contest?.itemType == "package" ||
+                              ApiData?.depositStatus ===
                               DepositStatus?.CANCELLATION_IN_PROGRESS ||
-                            ApiData?.depositStatus ===
+                              ApiData?.depositStatus ===
                               DepositStatus?.CANCELLED ? null : (
                               <button
                                 type="button"
@@ -824,16 +824,16 @@ const ItemsList = ({
 
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             {(isFloat(contest?.unitPrice)
-                          ? (contest?.unitPrice * (tableItemData[idx]?.quantity))
-                          : (contest?.unitPrice * (tableItemData[idx]?.quantity)) + '.00')
-                              }
+                              ? (contest?.unitPrice * (tableItemData[idx]?.quantity))
+                              : (contest?.unitPrice * (tableItemData[idx]?.quantity)) + '.00')
+                            }
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             <div className=" flex">
                               {
-                              contest?.taxAmount? isFloat(contest?.taxAmount)
-                          ? contest?.taxAmount
-                          : contest?.taxAmount + '.00':0.00}
+                                contest?.taxAmount ? isFloat(contest?.taxAmount)
+                                  ? contest?.taxAmount
+                                  : contest?.taxAmount + '.00' : 0.00}
                               <div
                                 className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                                 data-tip="Open Tax"
@@ -866,9 +866,9 @@ const ItemsList = ({
                               tableItemData[idx].quantity,
                               "deposit net value"
                             )}
-                            { isFloat(contest?.netValue)
-                          ? contest?.netValue
-                          : contest?.netValue + '.00'}
+                            {isFloat(contest?.netValue)
+                              ? contest?.netValue
+                              : contest?.netValue + '.00'}
                           </td>
                           {ApiData?.paidAmount > 0 ? null : (
                             <>
@@ -915,8 +915,9 @@ const ItemsList = ({
             </div>
           </div>
         </div>
+        {console.log(ApiData?.depositStatus, " ApiData?.depositStatus")}
         {
-          ApiData?.depositStatus && ApiData?.depositStatus !== DepositStatus?.NEW || selectedOrderItems?.length > 0? (
+          ApiData?.depositStatus && ApiData?.paidAmount > 0 && selectedOrderItems?.length > 0 ? (
             tableItemData?.length > 0 ? <>
               <div className="overflow-x-scroll sm:-mx-6 lg:-mx-8 overflow-y-hidden">
                 <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -1055,7 +1056,7 @@ const ItemsList = ({
                                       contest?.consumedQuantity ? Number(contest?.quantity) - Number(contest?.consumedQuantity) : Number(contest?.quantity)
                                     )}
                                 </td>
-
+                                {/* {console.log(ApiData?.availableAmount, contest?.netValue, ApiData?.paidAmount, "available Amount")} */}
                                 <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                                   {(Number(contest?.quantity) - Number(contest?.consumedQuantity) === 0) ? 'Service(s) Used' : (
                                     (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE && tableItemData?.[0]?.packageCategory !== Sku_Category?.MULTI_VISIT_PACKAGE) ? '---' :
