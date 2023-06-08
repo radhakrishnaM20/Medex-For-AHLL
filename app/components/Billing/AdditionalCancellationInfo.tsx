@@ -14,7 +14,7 @@ export const AdditionalCancellationInfo = ({apiSchemaData}:any) => {
             Additional Info:
           </p>
           <dl className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-6">
-            <div className="sm:col-span-1">
+            <div className="sm:col-span-2">
               <dt className="text-sm font-medium text-gray-500">
                 Reason for cancellation
               </dt>

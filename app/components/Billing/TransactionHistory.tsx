@@ -105,7 +105,7 @@ function TransactionHistory({ apiSchemaData }: any) {
                         </td>
                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                            {isFloat(contest?.paymentAmount / 100)
-                            ? (contest?.paymentAmount / 100).toFixed(2)
+                            ? Number(contest?.paymentAmount / 100).toFixed(2)
                             : contest?.paymentAmount / 100 + '.00'}
                         </td>
                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">

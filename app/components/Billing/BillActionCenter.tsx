@@ -64,11 +64,11 @@ const checkoutOptions = [
   //   description: "Split payment for due amount into multiple transactions.",
   //   current: false,
   // },
-  {
-    title: CheckoutType.EMI_APPROVAL,
-    description: "Payment for due amount through EMI.",
-    current: true,
-  },
+  // {
+  //   title: CheckoutType.EMI_APPROVAL,
+  //   description: "Payment for due amount through EMI.",
+  //   current: true,
+  // },
 ];
 
 function classNames(...classes: any) {

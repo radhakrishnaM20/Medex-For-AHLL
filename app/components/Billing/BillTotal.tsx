@@ -1327,7 +1327,7 @@ const BillTotal = ({
                     ? Math.round(totalBillAmount)
                     : Math.round(apiSchemaData?.totalAmount)} */}
                   {isFloat(totalBillAmount)
-                    ? totalBillAmount.toFixed(2)
+                    ? Number(totalBillAmount).toFixed(2)
                     : totalBillAmount + '.00'}
                 </div>
               </dd>
@@ -1347,7 +1347,7 @@ const BillTotal = ({
                   {console.log(totalAfterDiscount, apiSchemaData?.totalAmount, 'totalAfterDiscount')}
                   {totalAfterDiscount >= 0
                     ? isFloat(totalAfterDiscount)
-                      ? totalAfterDiscount.toFixed(2)
+                      ?Number(totalAfterDiscount).toFixed(2)
                       : totalAfterDiscount + '.00'
                     : apiSchemaData?.totalAfterDiscount ?
                       isFloat(Number(apiSchemaData?.totalAfterDiscount))
@@ -1374,7 +1374,7 @@ const BillTotal = ({
                   {/* {Math.round(sponsorshipTotalAmount)
                   } */}
                   {isFloat(sponsorshipTotalAmount)
-                    ? sponsorshipTotalAmount.toFixed(2)
+                    ? Number(sponsorshipTotalAmount).toFixed(2)
                     : sponsorshipTotalAmount + '.00'}
                 </div>
               </dd>
@@ -1391,7 +1391,7 @@ const BillTotal = ({
                 </span>
                 { }
                 {isFloat(totalPaidAmount)
-                  ? totalPaidAmount.toFixed(2)
+                  ? Number(totalPaidAmount).toFixed(2)
                   : totalPaidAmount + '.00'}
               </div>
               <div className="ml-6">
@@ -1458,11 +1458,11 @@ const BillTotal = ({
                   INR
                 </span>
                 {(apiSchemaData.status === MedexOrderStatus.NEW || apiSchemaData.status === MedexOrderStatus.OPEN) && isSelectedDiscretionaryDiscount ?
-                  isFloat(Number(apiSchemaData?.totalAfterDiscount))
-                    ? Number(apiSchemaData?.totalAfterDiscount).toFixed(2)
-                    : Number(apiSchemaData?.totalAfterDiscount) + '.00' :
+                  isFloat(apiSchemaData?.totalAfterDiscount)
+                    ? Number(apiSchemaData?.totalAfterDiscount)?.toFixed(2)
+                    : apiSchemaData?.totalAfterDiscount + '.00' :
                   isFloat(totalDueAmount)
-                    ? totalDueAmount?.toFixed(2)
+                    ? Number(totalDueAmount)?.toFixed(2)
                     : totalDueAmount + '.00'
                 }
               </div>
@@ -1519,7 +1519,7 @@ const BillTotal = ({
                       </span>
                       {/* {console.log(refundAfterPostBill, 'locatTotalPaidAfterPostBillDiscount')} */}
                       {apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.rejected ? 0 : isFloat(refundAfterPostBill)
-                        ? refundAfterPostBill.toFixed(2)
+                        ? Number(refundAfterPostBill).toFixed(2)
                         : refundAfterPostBill + '.00'}
                     </div>
                   </dd>
@@ -1541,7 +1541,7 @@ const BillTotal = ({
                     </span>
 
                     {isFloat(refundOnCancel)
-                      ? refundOnCancel.toFixed(2)
+                      ? Number(refundOnCancel).toFixed(2)
                       : refundOnCancel + '.00'}
                   </div>
                 </dd>
@@ -1577,7 +1577,7 @@ const BillTotal = ({
                     </span>
                     {/* {console.log(totalRefundForSponsor, 'totalRefundForSponsor')} */}
                     {isFloat(totalRefundForSponsor)
-                      ? totalRefundForSponsor.toFixed(2)
+                      ? Number(totalRefundForSponsor).toFixed(2)
                       : totalRefundForSponsor + '.00'}
                   </div>
                 </dd>

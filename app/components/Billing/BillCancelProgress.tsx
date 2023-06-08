@@ -125,7 +125,7 @@ const BillCancelProgress = () => {
           medexOrder?.referralInfo?.contactInfo.email;
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
           medexOrder?.referralInfo?.contactInfo?.phoneNumber;
-          apiSchemaData.postBillDiscount = medexOrder?.postBillDiscount
+        apiSchemaData.postBillDiscount = medexOrder?.postBillDiscount
 
         setOrderTableItems(medexOrder?.lineItems);
         setTableItemData(medexOrder?.lineItems);
@@ -146,12 +146,12 @@ const BillCancelProgress = () => {
         apiSchemaFormat.agreementInfo.sponsorshipPercent =
           medexOrder?.agreementInfo?.sponsorshipPercent;
 
-          apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
-          apiSchemaFormat.totalAfterDiscount = medexOrder?.totalAfterDiscount;
-          apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
+        apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
+        apiSchemaFormat.totalAfterDiscount = medexOrder?.totalAfterDiscount;
+        apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
         apiSchemaFormat.customerToPay = medexOrder?.customerToPay;
         apiSchemaFormat.amountPaid = amountPaid;
-        apiSchemaFormat.refundableAmount=medexOrder?.refundableAmount
+        apiSchemaFormat.refundableAmount = medexOrder?.refundableAmount
 
 
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
@@ -175,7 +175,7 @@ const BillCancelProgress = () => {
 
         apiSchemaFormat.refundInfo = medexOrder?.refundInfo;
         apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
-        apiSchemaFormat.refundPatientDepositInfo=medexOrder?.refundPatientDepositInfo;
+        apiSchemaFormat.refundPatientDepositInfo = medexOrder?.refundPatientDepositInfo;
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
@@ -208,10 +208,10 @@ const BillCancelProgress = () => {
   };
 
   const getApprovalInfo = async () => {
-      const getApprovalId = await ordersService.getApprovalLog(apiSchemaFormat?.orderId).then((res) => {
-        console.log(res?.data?.approvalList?.approvalHierarchyId, "approval info in app")
-        setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
-      })
+    const getApprovalId = await ordersService.getApprovalLog(apiSchemaFormat?.orderId).then((res) => {
+      console.log(res?.data?.approvalList?.approvalHierarchyId, "approval info in app")
+      setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
+    })
   }
 
   const orderData = async (objOrderId: any) => {
@@ -224,7 +224,7 @@ const BillCancelProgress = () => {
     getData();
     getApprovalInfo();
     orderData(objOrderId)
-  }, [ 
+  }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     router?.query?.orderId,
     apiSchemaData,
@@ -236,7 +236,7 @@ const BillCancelProgress = () => {
     if (cancelledItems.length === 0) {
       itemsData?.map((items: any) => {
         if (
-          items.status === LineItemStatus.CANCEL_REQUESTED 
+          items.status === LineItemStatus.CANCEL_REQUESTED
           // items.cancelRequestRaised === true
         ) {
           cancelledItems.push(items);
@@ -257,9 +257,9 @@ const BillCancelProgress = () => {
           <DailogBox
             open={open}
             setOpen={setOpen}
-            titleDataValue={titleDataValue} 
+            titleDataValue={titleDataValue}
           />
-        </div> 
+        </div>
         <div>
           <BillCancelAction
             ApiData={apiSchemaData}
@@ -274,38 +274,38 @@ const BillCancelProgress = () => {
             totalRefundedAmount={totalRefundedAmount}
             approvalAmount={approvalAmount}
             setApprovalAmount={setApprovalAmount}
-            approvalLogId = {approvalLogId}
-          /> 
+            approvalLogId={approvalLogId}
+          />
         </div>
         <div>
           <BillCustomerInfo customerDetails={apiSchemaData} />
         </div>
         {apiSchemaData?.employerInfo?.employerId === null ||
-            apiSchemaData?.employerInfo?.employerId === undefined ||
-            apiSchemaData?.employerInfo?.employerId === "" ? null : (
-            <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
-          )}
+          apiSchemaData?.employerInfo?.employerId === undefined ||
+          apiSchemaData?.employerInfo?.employerId === "" ? null : (
+          <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+        )}
         {apiSchemaData?.status === MedexOrderStatus.PENDING ||
-        apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
+          apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
           <Message
             apiSchemaData={apiSchemaData}
             setApiSchemaData={setApiSchemaData}
-            // creditAt={creditAt}
-            // setCreditAt={setCreditAt}
+          // creditAt={creditAt}
+          // setCreditAt={setCreditAt}
           />
         ) : null}
 
         <div className="mb-20">
           {apiSchemaData?.status ===
-          MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
+            MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
             <AdditionalCancellationInfo apiSchemaData={apiSchemaData} />
           ) : null}
           {apiSchemaData?.status ===
-          MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS ? (
+            MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS ? (
             <AdditionalEMIInProgressInfo apiSchemaData={apiSchemaData} />
           ) : null}
         </div>
-
+        <br />
         <div>
           <h2 className="m-4">Cancellation Requested Items: </h2>
         </div>
@@ -326,13 +326,13 @@ const BillCancelProgress = () => {
           />
         </div>
         {apiSchemaData?.postBillDiscount?.discountInfo?.discountValue > 0 ?
-            <PostBillDiscountDetails
-              apiSchemaData={apiSchemaData}
-            />
-            : null
-          }
+          <PostBillDiscountDetails
+            apiSchemaData={apiSchemaData}
+          />
+          : null
+        }
         <div>
-          <BillTotalForApproval apiData={apiSchemaData} isDiscountEnabled={getDiscountStatus}/>
+          <BillTotalForApproval apiData={apiSchemaData} isDiscountEnabled={getDiscountStatus} />
 
           {/* <BillTotal
             apiSchemaData={apiSchemaData}
@@ -351,14 +351,14 @@ const BillCancelProgress = () => {
           /> */}
         </div>
         <div>
-        <TableList
-              fulfillmentData={fulfillmentData}
-              orderData={orderData}
-              orderId={objOrderId}
-              showUpdate = {false}
-            />
+          <TableList
+            fulfillmentData={fulfillmentData}
+            orderData={orderData}
+            orderId={objOrderId}
+            showUpdate={false}
+          />
         </div>
-       
+
       </div>
     </>
   );
