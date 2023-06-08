@@ -1056,7 +1056,7 @@ const ItemsList = ({
                                       contest?.consumedQuantity ? Number(contest?.quantity) - Number(contest?.consumedQuantity) : Number(contest?.quantity)
                                     )}
                                 </td>
-
+                                {/* {console.log(ApiData?.availableAmount, contest?.netValue, ApiData?.paidAmount, "available Amount")} */}
                                 <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                                   {(Number(contest?.quantity) - Number(contest?.consumedQuantity) === 0) ? 'Service(s) Used' : (
                                     (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE && tableItemData?.[0]?.packageCategory !== Sku_Category?.MULTI_VISIT_PACKAGE) ? '---' :
