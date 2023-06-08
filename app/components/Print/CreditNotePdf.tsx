@@ -260,8 +260,8 @@ const CreditNotePdf = ({
       n[5] != 0
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "only "
-        : "only";
+          "Rupees only "
+        : "Rupees only";
     return str;
   }
 
@@ -335,8 +335,8 @@ const CreditNotePdf = ({
     <>
       <div id="data" className={styles.media}>
         <div className="p-4 bg-white">
-        <div className="print:fixed print:top-4">
-            <div className="flex print:max-h-16 print:w-auto">
+        <div className="print:fixed print:top-2">
+            <div className="flex print:max-h-[4rem] print:w-auto">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -355,7 +355,7 @@ const CreditNotePdf = ({
                   <div className="print:-mt-[1rem]">
                     <div className="flex flex-col">
                       <div className="flex-col">
-                        <div className="  print:flex	print:-mt-[4rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
+                        <div className="  print:flex	print:-mt-[5.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                           <Barcode
                             value={creditNote?.customerInfo?.appUserDisplayId}
                           />
@@ -781,7 +781,7 @@ const CreditNotePdf = ({
                           </tbody>
                         </table>
                       </div>
-                      <div className="flex justify-between pt-2 break-inside-avoid mt-6">
+                      <div className="flex justify-between break-inside-avoid pt-6">
                         <table>
                           <thead className="flex">
                             <tr>
@@ -866,7 +866,7 @@ const CreditNotePdf = ({
                           </div>
                         </div>
                       </div>
-                      <div className="flex justify-between mt-10">
+                      <div className="flex justify-between pt-5 break-inside-avoid">
                         <div className="">
                           <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
                             Credited Amount in Rupees:
@@ -908,7 +908,7 @@ const CreditNotePdf = ({
           </table>
           <div className="print:fixed print:bottom-4 ">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-16 print:w-auto">
+            <div className="flex print:max-h-[4rem] print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>

@@ -360,6 +360,14 @@ function OpenBill() {
     const usingFuse = new Fuse(tempOrdersArray, {
       // useExtendedSearch: true,
       keys: filterSearchKeys,
+      includeMatches: true,
+      shouldSort: true,
+      includeScore: true,
+      threshold: 0.6,
+      location:0,
+      distance: 100,
+      //  maxPatternLength: 32,
+      minMatchCharLength: 4,
     });
 
     let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);

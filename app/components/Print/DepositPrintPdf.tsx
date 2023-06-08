@@ -149,8 +149,8 @@ const DepositPrintPdf = ({
       n[5] != 0
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "only "
-        : "only";
+          "Rupees only "
+        : "Rupees only";
     return str;
   }
 
@@ -226,7 +226,7 @@ const DepositPrintPdf = ({
           <div className="border border-gray-900"></div>
           <div className="flex flex-col ">
             <div className="flex-col">
-              <div className="  print:flex	print:-mt-[4rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
+              <div className="  print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                 <Barcode
                   value={patientDepositData?.customerInfo?.appUserDisplayId}
                 />

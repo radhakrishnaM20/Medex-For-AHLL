@@ -6,7 +6,7 @@ class IAM {
   iamConfig = configService.iam();
   iamMasterConfig = configService.iamMaster();
   // consultationData = configService.GetConsultationData();
-  constructor() { }
+  constructor() {}
 
   getExchangeToken(auth0IdToken: string, facilityId?: any, role?: string) {
     return axios({
@@ -23,7 +23,10 @@ class IAM {
     });
   }
 
-  async getPreferenceByPreferenceType(preferenceType: string, authToken?: string) {
+  async getPreferenceByPreferenceType(
+    preferenceType: string,
+    authToken?: string
+  ) {
     let headers: any = {
       "Content-Type": "application/json",
     };
@@ -33,9 +36,9 @@ class IAM {
     const res = await axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamConfig.url}/${this.iamConfig.path.preferences.getPreferenceByPreferenceType}/${preferenceType}`,
-      headers
+      headers,
     });
-    return res?.data?.preference;;
+    return res?.data?.preference;
   }
   async getPreferences() {
     return await axios({
@@ -53,17 +56,15 @@ class IAM {
     return await axios({
       method: HTTP_METHODS.POST,
       url: `${this.iamConfig.url}/${this.iamConfig.path.users.family}`,
-      data
-    })
+      data,
+    });
   }
   async getFamilyTags(medexUID: string) {
     return await axios({
       method: HTTP_METHODS.GET,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.users.getFamilyMember}/${medexUID}`
-    })
+      url: `${this.iamConfig.url}/${this.iamConfig.path.users.getFamilyMember}/${medexUID}`,
+    });
   }
-
-
 
   // async getReportTypeList(reportId:any){
   //   return await axios({
@@ -79,16 +80,12 @@ class IAM {
     });
   }
 
-
-
-
   async getTaxGroups() {
     return await axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.taxGroups.listTaxGroups}`,
     });
   }
-
 
   getDiscountPlanInfo(planId: any) {
     return axios({
@@ -101,8 +98,7 @@ class IAM {
     return await axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamMasterConfig.url}/ratecards/${rateCardId}/sku/${skuId}`,
-    })
-
+    });
   }
 
   async getPostalLocations(text: string) {
@@ -110,65 +106,75 @@ class IAM {
       method: HTTP_METHODS.GET,
       url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.addresses.postal_locations}`,
       params: {
-        text
-      }
-    })
-
+        text,
+      },
+    });
   }
   async getSalutations() {
     return await axios({
       method: HTTP_METHODS.GET,
-      url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.salutations.salutation_titles}`
-    })
+      url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.salutations.salutation_titles}`,
+    });
   }
-  async getApprovalAuthorityList(facilityId: string, approvalType: string, discountPercentage?: number) {
+  async getApprovalAuthorityList(
+    facilityId: string,
+    approvalType: string,
+    discountPercentage?: number
+  ) {
     return await axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.approvingAuthorities.approvingAuthorityList}`,
       params: {
-        facilityId, approvalType, discountPercentage
-      }
-    })
-
+        facilityId,
+        approvalType,
+        discountPercentage,
+      },
+    });
   }
 
   async getDoctorsList(facilityId: string) {
     return await axios({
       method: HTTP_METHODS.GET,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.doctors.getDoctors}/${facilityId}?role=doctor`
-    })
+      url: `${this.iamConfig.url}/${this.iamConfig.path.doctors.getDoctors}/${facilityId}?role=doctor`,
+    });
   }
   async getSpecialityBySpecialityId(specialityId: string) {
     return await axios({
       method: HTTP_METHODS.GET,
-      url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.specialities.specialities}/${specialityId}`
-    })
+      url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.specialities.specialities}/${specialityId}`,
+    });
   }
   async getEmployerByEmployerId(employerId: string) {
     return await axios({
       method: HTTP_METHODS.GET,
-      url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.employers.employers}/${employerId}`
-    })
+      url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.employers.employers}/${employerId}`,
+    });
   }
   async addPreferencesForSkuSubGroup(data: any) {
     return await axios({
       method: HTTP_METHODS.POST,
       url: `${this.iamConfig.url}/${this.iamConfig.path.preferences.addPreferences}`,
-      data
-    })
+      data,
+    });
   }
 
-  async getUsersForReport(appId:any,reportType:any,body:any) {
-    console.log(appId,body,"getUsersForReport");
+  async getUsersForReport(appId: any, reportType: any, body: any) {
+    console.log(appId, body, "getUsersForReport");
     const res = await axios({
-        method: HTTP_METHODS.POST,
-        url: `${this.iamConfig.url}/${this.iamConfig.path.users.getUsersForReport}?appId=${appId}&reportType=${reportType}`,
-        data:body
+      method: HTTP_METHODS.POST,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.users.getUsersForReport}?appId=${appId}&reportType=${reportType}`,
+      data: body,
     });
-    console.log("res1111111111",res)
-    return res
-}
+    return res;
+  }
+
+  updatePassword(body: any) {
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.resource.updatePassword}`,
+      data: body,
+    });
+  }
 }
 const iamService = new IAM();
 export default iamService;
-

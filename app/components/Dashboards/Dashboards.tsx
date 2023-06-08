@@ -10,7 +10,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { DatePicker, Button } from "antd";
 import moment from "moment";
 import "antd/dist/antd.css";
-import React, { useEffect, useState,useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import usersService from "../../services/users.service";
 import { useAppSelector } from "../../redux/hooks";
 import Pagination from "../Billing/Pagination";
@@ -18,6 +18,7 @@ import Fuse from "fuse.js";
 import { saveAs } from "file-saver";
 import ordersService from "../../services/orders.service";
 import { MedexOrdertransactionType } from "../../models/MedexOrder";
+import { dateNew } from "../Billing/ReUsableFunctions";
 const { RangePicker } = DatePicker;
 
 const Dashboards = (tableId: any) => {
@@ -33,7 +34,7 @@ const Dashboards = (tableId: any) => {
     (state: any) => state.loggedInUserInfo
   );
   console.log("loffedInUser", loggedInUser)
-  const selectInputRef = useRef();
+  const selectInputRef: any = useRef();
 
   const [reportTypes, setReportType] = useState<any>([]);
   const [selectedReportType, setSelectedReportType] = useState<any>()
@@ -45,7 +46,7 @@ const Dashboards = (tableId: any) => {
   const [tempFilterDataByPaymentMode, setTempFilterDataByPaymentMode] = useState<any>()
   const [tableDataForMapping, setTableDataForMapping] = useState<any>()
   const [beforeTableData, setBeforeTableData] = useState<any>([])
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState<any>(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [tableDataHidden, setTableDataHidden] = useState<any>(false)
   const [postPerPage, setPostPerPage] = useState(8);
@@ -67,6 +68,14 @@ const Dashboards = (tableId: any) => {
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
 
+  const [reportTypeSelectedValue, setReportTypeSelectedValue] = useState<any>("")
+  const [selectedReportCategoryValue, setSelectedReportCategoryValue] = useState<any>()
+  let indexOfLastPost = currentPage * postPerPage;
+  let indexOfFirstPost = indexOfLastPost - postPerPage;
+  let currentPostInPage = beforeTableData.slice(
+    indexOfFirstPost,
+    indexOfLastPost
+  );
   const getPreferanceListForReport = async () => {
     let preferanceExist = await iamService.getPreferences()
     console.log("preferanceList", preferanceExist?.data)
@@ -83,9 +92,9 @@ const Dashboards = (tableId: any) => {
     const unique = Array.from(new Set(allListOfReportCategory?.data?.reportTemplateList?.map((item: any) => item.reportTemplateCategory)));
     console.log(unique);
     console.log("aallllist", unique)
-    var modifiedCategories = unique.map((category:any) => category.replace(/_/g, ' '));
+    var modifiedCategories = unique.map((category: any) => category.replace(/_/g, ' '));
 
-    console.log(modifiedCategories,"modifiedCategories");
+    console.log(modifiedCategories, "modifiedCategories");
     var CategoryList: any = [];
     modifiedCategories.forEach(function (element) {
       CategoryList.push({ label: element, value: element })
@@ -101,12 +110,7 @@ const Dashboards = (tableId: any) => {
 
   console.log("reportType", reportTypes)
   console.log("allListOfReportCategory", allListOfReportCategory)
-  let indexOfLastPost = currentPage * postPerPage;
-  let indexOfFirstPost = indexOfLastPost - postPerPage;
-  let currentPostInPage = beforeTableData?.slice(
-    indexOfFirstPost,
-    indexOfLastPost
-  );
+
 
   const onDateChange = (dates: any, dateStrings: any) => {
     console.log("onDatechange.........", dates);
@@ -119,6 +123,8 @@ const Dashboards = (tableId: any) => {
     }
 
     setBeforeTableData([]);
+    setSelectedReportCategoryValue([])
+    setReportTypeSelectedValue([])
     setModeOfPayment("");
     setPatientName("");
   };
@@ -191,12 +197,16 @@ const Dashboards = (tableId: any) => {
 
 
   const getListOfAllTypesOfTemplates = async (e: any) => {
-    setSelectedReportType(null)
-    setReportTemplateColumns(null)
+    setBeforeTableData([])
+    setReportTypeSelectedValue([])
+
+    setReportTemplateColumns("")
+    setSelectedReportCategoryForTableData("")
     console.log(e.value, "targetvalue")
+    setSelectedReportCategoryValue(e?.target?.value)
     let schema: any;
     let testArr: any = [];
-    console.log("tempCat",tempCat)
+    console.log("tempCat", tempCat)
     tempCat?.map((res: any) => {
       schema = {
         "reportTemplateType": res?.reportTemplateType.replace(/_/g, ' '),
@@ -208,15 +218,12 @@ const Dashboards = (tableId: any) => {
       testArr.push(schema);
     });
     const report = testArr?.filter((res: any) => res?.reportTemplateCategory.replace(/_/g, ' ') === e.value);
+
     setSelectedReportType(report);
-
-
-    console.log(report, "schemaData")
-
-
   }
 
   const handleSelectReport = async (e: any) => {
+    setReportTypeSelectedValue(e)
     setLoading(true)
     console.log(e, "value target 1111")
     let selectedReport = await masterApprovalService.getSelectedReportInputFields(e.reportTemplateId);
@@ -224,7 +231,7 @@ const Dashboards = (tableId: any) => {
 
     let reportBody: any = {};
     let reportTypeeeeee: any;
-console.log("1131312331313",selectedReport)
+    console.log("1131312331313", selectedReport)
     setSelectedReportCategoryForTableData(selectedReport?.data?.reportTemplate?.reportTemplateType)
 
     if (selectedReport?.data?.reportTemplate?.reportTemplateType == PREFERENCE_TYPES?.PATIENT_DETAILS) {
@@ -246,9 +253,9 @@ console.log("1131312331313",selectedReport)
       let selectedReportColumns: any = await iamService.getUsersForReport(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
       setTableDataForMapping(selectedReportColumns?.data?.users)
       setBeforeTableData(selectedReportColumns?.data?.users)
-      setLoading(false);
-      console.log("userlist", selectedReportColumns?.data?.users)
 
+      console.log("userlist", selectedReportColumns?.data?.users)
+      setLoading(false);
     }
 
     if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.PAYMENT_DETAILS) {
@@ -381,8 +388,8 @@ console.log("1131312331313",selectedReport)
 
   useEffect(() => {
     getPreferanceListForReport();
-  }, [reportTemplateColumns, tableDataForMapping,selectedReportType])
 
+  }, [reportTemplateColumns, tableDataForMapping, selectedReportType, beforeTableData])
 
   const generateExcelReport = () => {
     const table: any = document.getElementById(tableId);
@@ -488,7 +495,6 @@ console.log("1131312331313",selectedReport)
 
     if (getSerach.length > 0) {
       const usingFuse = new Fuse(tempOrdersArray, {
-        useExtendedSearch: true,
         keys: [
           "appUserInfo.fullName",
           "appUserInfo.mobileNumber",
@@ -517,7 +523,7 @@ console.log("1131312331313",selectedReport)
   console.log(tableId, 'table id in data')
 
   return (
-    <div className="mx-auto h-full bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
+    <div className="-mt-6 h-screen">
       <div className="col-span-8 sm:col-span-8 lg:col-span-8">
         <div className="text-left" style={{ minHeight: "350px" }}>
           <h1 className="py-4 pb-4 pt-3 text-xl bg-surface mt-5 text-center font-sm text-mt-50">
@@ -650,11 +656,9 @@ console.log("1131312331313",selectedReport)
                     // {...field}
                     options={allListOfReportCategory}
                     onChange={(e: any) => getListOfAllTypesOfTemplates(e)}
-                    getOptionLabel={(option: any) => option.label
-                    }
-                    getOptionValue={(option) => option.value
-                    }
-                    //  value={selectedReportCategory}
+                    getOptionLabel={(option: any) => option.label}
+                    getOptionValue={(option) => option.value}
+                    value={selectedReportCategoryValue}
                     // hideSelectedOptions={true}
                     // closeMenuOnSelect={false}
                     required
@@ -665,6 +669,7 @@ console.log("1131312331313",selectedReport)
                     className="w-64"
 
                   />
+
                 )}
                 name="reportTemplateCategory"
                 control={control}
@@ -689,20 +694,21 @@ console.log("1131312331313",selectedReport)
                   <Select
                     // {...field}
                     options={selectedReportType}
-                    
                     onChange={(e: any) => handleSelectReport(e)}
-                    getOptionLabel={(option: any) => option.reportTemplateName}
-                    getOptionValue={(option) => option.reportTemplateName}
-                    //  value={selectedReportType}
+                    getOptionLabel={(option: any) => option.reportTemplateName || ''}
+                    getOptionValue={(option: any) => option.reportTemplateName || ''}
+                    value={reportTypeSelectedValue}
                     // hideSelectedOptions={true}
                     isMulti={false}
+                    ref={selectInputRef}
                     isSearchable={false}
-                    defaultValue={null}
+                    defaultValue="select"
                     required
                     // closeMenuOnSelect={false}
                     name="reportType"
                     placeholder="Type "
                     className="w-64"
+                    id="reportType"
 
                   />
                 )}
@@ -739,519 +745,502 @@ console.log("1131312331313",selectedReport)
               ""
             )}
           </div>
-          <div className="px-2 py-5 sm:px-3 -mt-4">
-            <div className="-my-2  pb-12">
-              <div className="py-2 align-middle overflow-x-scroll  border-b border-gray-200 rounded-lg shadow-lg">
-                <div className="">
-                {
-                  tableDataHidden ? 
-                  <table id={tableId} className="w-full p-5  divide-gray-200">
+          <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
+            <div className="py-2 align-middle sm:px-6 lg:px-8">
+              <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
+                <table id={tableId} className="w-full p-2 m-1 divide-gray-200">
+
+                  {/* <table id={tableId} className="w-full p-5  divide-gray-200"> */}
                   <thead className="w-full mr-16 bg-gray-100">
-                    <>
-                      {console.log(tableId, 'tableId111111111')}
-                      {
-                        selectedReportTypeForTabledata === PREFERENCE_TYPES?.PATIENT_DETAILS ?
-                          <tr>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Sno
-                            </th>
+                    {
+                      currentPostInPage.length > 0 ?
+                        <>
+                          {console.log(tableId, 'tableId111111111')}
+                          {
+                            selectedReportTypeForTabledata === PREFERENCE_TYPES?.PATIENT_DETAILS ?
+                              <tr>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Sno
+                                </th>
 
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Patient Name
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Mobile No
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Alternate Mobile No
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              DoB
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Nationality
-                            </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Patient Name
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Mobile No
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Alternate Mobile No
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  DoB
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Nationality
+                                </th>
 
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Email
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Gender
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Age
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Area
-                            </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Email
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Gender
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Age
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Area
+                                </th>
 
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Country
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Pincode
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Address
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              City
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              State
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Deactivate Date and Time
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Deactivation Reason
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Employer Name
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Employee Id
-                            </th>
-                          </tr> : null
-                      }
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Country
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Pincode
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Address
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  City
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  State
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Deactivate Date and Time
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Deactivation Reason
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Employer Name
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Employee Id
+                                </th>
+                              </tr> : null
+                          }
 
-                      {
-                        selectedReportTypeForTabledata === PREFERENCE_TYPES?.PAYMENT_DETAILS ?
-                          <tr>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Sno
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Receipt No.
-                            </th>
+                          {
+                            selectedReportTypeForTabledata === PREFERENCE_TYPES?.PAYMENT_DETAILS ?
+                              <tr>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Sno
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Receipt No.
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Patient Name
+                                </th>
 
-                            {/* <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Bill No
-                            </th> */}
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Patient UHID
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Payment Date
+                                </th>
 
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Patient Name
-                            </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Bill Status
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Receipt Amount
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Payment Type
+                                </th>
 
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Patient UHID
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Payment Date
-                            </th>
+                              </tr> : null
+                          }
 
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Bill Status
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Receipt Amount
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Payment Type
-                            </th>
+                          {
+                            selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_REPORT ?
+                              <tr>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Sno
+                                </th>
 
-                          </tr> : null
-                      }
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Patient Name
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Gender
+                                </th>
 
-                      {
-                        selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_REPORT ?
-                          <tr>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Sno
-                            </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Patiemnt to Pay Amount
+                                </th>
 
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Patient Name
-                            </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Payment Status
+                                </th>
 
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Patient UHID
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Gender
-                            </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Payment Mode
+                                </th>
 
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Patiemnt to Pay Amount
-                            </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Payment Referance Id
+                                </th>
 
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Payment Status
-                            </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Bill No.
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Referal Name
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Source Of Awareness
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Due Amount
+                                </th>
 
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Payment Mode
-                            </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Sponsor Amount
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Visit ID
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Open Date
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Age
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  DOB
+                                </th>
 
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Payment Referance Id
-                            </th>
+                              </tr> : null
+                          }
+                          {
+                            selectedReportTypeForTabledata === PREFERENCE_TYPES?.TAX_REPORT ?
+                              <tr>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Sno
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Bill No
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Posted Date
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Center Name
+                                </th>
 
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Bill Status
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Referal Name
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Source Of Awareness
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Due Amount
-                            </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Sponsor Amount
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Final Date
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Patient to Pay
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Visit Id
+                                </th>
 
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Sponsor Amount
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Visit ID
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Open Date
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Age
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              DOB
-                            </th>
-
-                          </tr> : null
-                      }
-                      {
-                        selectedReportTypeForTabledata === PREFERENCE_TYPES?.TAX_REPORT ?
-                          <tr>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Sno
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Bill No
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Posted Date
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Center Name
-                            </th>
-
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Sponsor Amount
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Final Date
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Patient to Pay
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Visit Id
-                            </th>
-
-                          </tr> : null
-                      }
-                      {
-                        selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_CHARGE_REPORT ?
-                          <tr>
-                            {/* <th
+                              </tr> : null
+                          }
+                          {
+                            selectedReportTypeForTabledata === PREFERENCE_TYPES?.BILL_CHARGE_REPORT ?
+                              <tr>
+                                {/* <th
                               scope="col"
                               className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
                               Sno
                             </th> */}
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Bill No
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Patient Name
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Posted Date
-                            </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Bill Status
+                                </th>
 
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Item Description
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Item Amount
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Discount Amount
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Net Amount
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Service type
-                            </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Posted Date
+                                </th>
 
-                          </tr> : null
-                      }
-                      {
-                        selectedReportTypeForTabledata === PREFERENCE_TYPES?.DAY_BOOK ?
-                          <tr>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Sno
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Order No
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Final Bill Date
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
-                            >
-                              Status
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Line Item Name
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Line Item Type
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Order Type
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Item Description
-                            </th>
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Item Amount
-                            </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Item Description
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Item Amount
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Discount Amount
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Net Amount
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Service type
+                                </th>
 
-                            <th
-                              scope="col"
-                              className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              Service type
-                            </th>
+                              </tr> : null
+                          }
+                          {
+                            selectedReportTypeForTabledata === PREFERENCE_TYPES?.DAY_BOOK ?
+                              <tr>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Sno
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Order No
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Final Bill Date
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Status
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Line Item Name
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Line Item Type
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Order Type
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Item Description
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Item Amount
+                                </th>
 
-                          </tr> : null
-                      }
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Service type
+                                </th>
 
-                    </>
+                              </tr> : null
+                          }
+
+                        </> : null
+                    }
+
                   </thead>
                   <tbody className="divide-y divide-gray-200 bg-white">
-                  {loading && (
-                    <tr>
-                      <td>
-                        <Loader />
-                      </td>
-                    </tr>
-                  )}
+                    {loading && (
+                      <tr>
+                        <td>
+                          <Loader />
+                        </td>
+                      </tr>
+                    )}
                     {
+
 
                       currentPostInPage?.map((res: any, index: number) => (
                         <>
-                          {console.log("beforeTable", beforeTableData)}
                           {
                             selectedReportTypeForTabledata === PREFERENCE_TYPES?.PATIENT_DETAILS ?
                               <tr key={index}>
@@ -1268,7 +1257,7 @@ console.log("1131312331313",selectedReport)
                                   {res?.appUserInfo?.altMobileNumber ? res?.appUserInfo?.altMobileNumber : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.appUserInfo?.dob ? moment(res?.appUserInfo?.dob).format('DD-MMM-YYYY') : "Not Available"}
+                                  {res?.appUserInfo?.dob ? moment(res?.appUserInfo?.dob).format("DD-MMM-YYYY") : "Not Available"}
 
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -1331,7 +1320,7 @@ console.log("1131312331313",selectedReport)
                                   {res?.customerInfo?.appUserDisplayId ? res?.customerInfo?.appUserDisplayId : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.payments?.[0]?.paymentDate ? moment(res?.payments?.[0]?.paymentDate).format('DD-MMM-YYYY') : 0}
+                                  {res?.payments?.[0]?.paymentDate ? dateNew(res?.payments?.[0]?.paymentDate) : 0}
 
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -1353,9 +1342,6 @@ console.log("1131312331313",selectedReport)
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.customerInfo?.fullName}
-                                </td>
-                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.customerInfo?.appUserDisplayId}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.customerInfo?.gender ? res?.customerInfo?.gender : "Not Available"}
@@ -1391,14 +1377,14 @@ console.log("1131312331313",selectedReport)
                                   {res?.visitDisplayId ? res?.visitDisplayId : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.openInfo?.openedAt ? moment(res?.openInfo?.openedAt).format('DD-MMM-YYYY') : "Not Available"}
+                                  {res?.openInfo?.openedAt ? dateNew(res?.openInfo?.openedAt) : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.customerInfo?.appUserInfo?.age ? res?.customerInfo?.appUserInfo?.age : "Not Available"}
                                 </td>
 
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.customerInfo?.appUserInfo?.dob ? res?.customerInfo?.appUserInfo?.dob : "Not Available"}
+                                  {res?.customerInfo?.appUserInfo?.dob ? moment(res?.appUserInfo?.dob).format("DD-MMM-YYYY") : "Not Available"}
                                 </td>
                               </tr> : null
                           }
@@ -1412,7 +1398,7 @@ console.log("1131312331313",selectedReport)
                                   {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.openInfo?.openedAt ?   moment(res?.openInfo?.openedAt).format('DD-MMM-YYYY'): "not Available"}
+                                  {res?.openInfo?.openedAt ? dateNew(res?.openInfo?.openedAt) : "not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.facilityInfo?.facilityName ? res?.facilityInfo?.facilityName : "Not Available"}
@@ -1442,11 +1428,9 @@ console.log("1131312331313",selectedReport)
                                       <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                         {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
                                       </td>
+
                                       <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        {res?.customerInfo?.fullName}
-                                      </td>
-                                      <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        {res?.metaInfo?.createdAt ? moment(res?.metaInfo?.createdAt).format('DD-MMM-YYYY') : "Not Available"}
+                                        {res?.metaInfo?.createdAt ? dateNew(res?.metaInfo?.createdAt) : "Not Available"}
                                       </td>
                                       <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                         {item?.itemName ? item?.itemName : "Not Available"}
@@ -1479,7 +1463,7 @@ console.log("1131312331313",selectedReport)
                                   {res?.orderInfo?.orderDisplayId ? res?.orderInfo?.orderDisplayId : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.orderInfo?.orderClosedAt ? moment(res?.orderInfo?.orderClosedAt).format('DD-MMM-YYYY') : "not Available"}
+                                  {res?.orderInfo?.orderClosedAt ? dateNew(res?.orderInfo?.orderClosedAt) : "not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.status ? res?.status : "Not Available"}
@@ -1508,19 +1492,20 @@ console.log("1131312331313",selectedReport)
 
                         </>
                       ))
+
+
                     }
                   </tbody>
 
-                </table>: null
-                }
-                 
-                </div>
+                </table>
+
               </div>
             </div>
-          </div>
+    
         </div>
       </div>
     </div>
+    </div >
   );
 };
 

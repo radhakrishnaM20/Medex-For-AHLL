@@ -687,7 +687,7 @@ const ViewCustomPage = () => {
             approvalLog: [],
             orderInfo: {
               orderID: apiSchemaData?.orderId,
-              billNo: invoiceApiData?.invoiceDisplayId,
+              billNo: apiSchemaData?.orderBillId,
               orderType: apiSchemaData?.orderType,
               orderStatus: apiSchemaData?.status,
               cancellationReason: apiSchemaData?.cancelInfo?.cancelReason,

@@ -169,11 +169,13 @@ export const CancellationDepositsDashboard = () => {
                       </td>
 
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {
-                  isFloat(deposit?.convertToOrder?.[0]?.netValue)
-                  ? deposit?.convertToOrder?.[0]?.netValue
-                  : deposit?.convertToOrder?.[0]?.netValue + '.00'}
-                        
+                        {deposit?.convertToOrder?.[0]?.netValue ?
+                          isFloat(deposit?.convertToOrder?.[0]?.netValue)
+                            ? deposit?.convertToOrder?.[0]?.netValue
+                            : deposit?.convertToOrder?.[0]?.netValue + '.00' : isFloat(deposit?.totalAmount)
+                            ? deposit?.totalAmount
+                            : deposit?.totalAmount + '.00'}
+
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {isFloat(deposit?.availableAmount)

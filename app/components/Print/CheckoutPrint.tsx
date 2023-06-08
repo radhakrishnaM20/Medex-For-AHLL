@@ -150,8 +150,8 @@ const CheckoutPrint = ({}: any) => {
       n[5] != 0
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "only "
-        : "only";
+          "Rupees only "
+        : "Rupees only";
     return str;
   }
 
@@ -218,7 +218,7 @@ const CheckoutPrint = ({}: any) => {
     <>
     <div className={styles.media}>
       <div className="p-4 bg-white">
-      <div className="print:fixed print:top-4">
+      <div className="print:fixed print:top-2">
             <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
@@ -239,7 +239,7 @@ const CheckoutPrint = ({}: any) => {
                 <div className="print:-mt-[1rem]">
                   <div className="flex flex-col">
                     <div className="flex-col">
-                      <div className="print:flex	print:-mt-[4rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
+                      <div className="print:flex	print:-mt-[5.5rem] print:-mb-[16rem] print:-ml-[3.5rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                         <Barcode
                           value={paymentsData?.customerInfo?.appUserDisplayId}
                         />
@@ -358,7 +358,7 @@ const CheckoutPrint = ({}: any) => {
                             ) : null}
                           </div>
                         </div>
-                        <div className="lg:mr-8 print:mr-4 flex gap-2">
+                        <div className="lg:mr-8 print:mr-6 flex gap-2">
                           <div>
                             <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                               Bill No.
@@ -502,7 +502,7 @@ const CheckoutPrint = ({}: any) => {
                                     </td>
                                   </tr>
                                   <tr>
-                                    <td className=" font-serif lg:text-xs print:text-[.65rem]">
+                                    <td className=" font-serif lg:text-xs capitalize print:text-[.65rem]">
                                       {item?.paymentStatus
                                         ? item?.paymentStatus
                                         : "--"}
