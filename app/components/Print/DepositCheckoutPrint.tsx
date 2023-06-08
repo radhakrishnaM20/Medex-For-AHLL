@@ -326,8 +326,8 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                           </div>
                           <div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {depositData?.depositId
-                                ? depositData?.depositId
+                              {depositData?.depositDisplayId
+                                ? depositData?.depositDisplayId
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
