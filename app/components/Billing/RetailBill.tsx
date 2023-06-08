@@ -1877,8 +1877,8 @@ const RetailBill = () => {
       tempTableItemData?.map((items: any) => {
         if (items?.discountInfo?.discount) {
           items.discountInfo.discount = 0
-          items.priceAfterDiscount = items?.unitPrice * items?.quantity
-          items.totalAfterDiscount = ((items?.unitPrice * items?.quantity) + items?.taxAmount).toFixed(2);
+          items.priceAfterDiscount = Number(items?.unitPrice) * Number(items?.quantity)
+          items.totalAfterDiscount = Number((items?.unitPrice * items?.quantity) + items?.taxAmount).toFixed(2);
 
         }
       })

@@ -294,7 +294,7 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
                   </div>
                   <div className="font-normal text-md text-gray-800">
                     {fulfillment?.itemInfo?.unitPrice
-                      ? (+fulfillment?.itemInfo?.unitPrice)?.toFixed(2)
+                      ? Number(+fulfillment?.itemInfo?.unitPrice)?.toFixed(2)
                       : "--"}
                   </div>
                   <div className="font-semibold text-md text-gray-500">
@@ -302,13 +302,13 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences`)
                   </div>
                   <div className="font-normal text-md text-gray-800">
                     {fulfillment?.itemInfo?.quantity
-                      ? (+fulfillment?.itemInfo?.quantity)?.toFixed(2)
+                      ? Number(+fulfillment?.itemInfo?.quantity)?.toFixed(2)
                       : "--"}
                   </div>
                   <div className="font-semibold text-md text-gray-500">Price:</div>
                   <div className="font-normal text-md text-gray-800">
                     {fulfillment?.itemInfo?.price
-                      ? (+fulfillment?.itemInfo?.price)?.toFixed(2)
+                      ? Number(+fulfillment?.itemInfo?.price)?.toFixed(2)
                       : "--"}
                   </div>
                   <div className="font-semibold text-md text-gray-500">Group:</div>

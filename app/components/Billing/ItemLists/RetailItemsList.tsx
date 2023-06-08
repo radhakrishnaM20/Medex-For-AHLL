@@ -863,9 +863,9 @@ const RetailItemsList = ({
                                 ) : null}
                               </div>
                             ) : contest?.item?.itemPrice ? (
-                              contest?.item?.itemPrice.toFixed(2)
+                              Number(contest?.item?.itemPrice).toFixed(2)
                             ) : (
-                              contest?.unitPrice.toFixed(2)
+                              Number(contest?.unitPrice).toFixed(2)
                             )}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -1001,9 +1001,9 @@ const RetailItemsList = ({
                                   contest?.discountInfo?.discountType)
                                 ? Number(
                                   contest?.priceAfterDiscount >= 0
-                                    ? contest?.priceAfterDiscount?.toFixed(2)
-                                    : contest?.price?.toFixed(2)
-                                      ? contest?.price?.toFixed(2)
+                                    ? Number(contest?.priceAfterDiscount)?.toFixed(2)
+                                    : Number(contest?.price)?.toFixed(2)
+                                      ? Number(contest?.price)?.toFixed(2)
                                       : 0
                                 )
                                 : "Not Applicable"}
@@ -1012,9 +1012,9 @@ const RetailItemsList = ({
 
                           <td className="px-2  whitespace-nowrap text-sm mt-4 text-gray-500 flex">
                             {contest.taxAfterDiscount >= 0
-                              ? contest.taxAfterDiscount.toFixed(2)
-                              : contest.taxAmount.toFixed(2)
-                                ? contest.taxAmount.toFixed(2)
+                              ? Number(contest.taxAfterDiscount).toFixed(2)
+                              : Number(contest.taxAmount).toFixed(2)
+                                ? Number(contest.taxAmount).toFixed(2)
                                 : "--"}
                             <div
                               className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -1045,15 +1045,15 @@ const RetailItemsList = ({
                             MedexOrderType.CORPORATE_AGREEMENT ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.netValue
-                                ? contest?.netValue.toFixed(2)
+                                ? Number(contest?.netValue).toFixed(2)
                                 : "---"}
                             </td>
                           ) : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.totalAfterDiscount >= 0
                                 ? contest.totalAfterDiscount.toFixed(2)
-                                : contest?.netValue.toFixed(2)
-                                  ? contest?.netValue.toFixed(2)
+                                : Number(contest?.netValue).toFixed(2)
+                                  ? Number(contest?.netValue).toFixed(2)
                                   : "---"}
                             </td>
                           )}
