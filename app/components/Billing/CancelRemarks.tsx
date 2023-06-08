@@ -48,6 +48,8 @@ const CancelRemarksDialogBox = ({
     setOpenCancelRemarks(false);
   };
 
+  console.log("check data9999", ApiData)
+
 
   useEffect(() => {
     if (getScopes?.length > 0) {
@@ -117,8 +119,7 @@ const CancelRemarksDialogBox = ({
                 {ApiData?.status === MedexOrderStatus.PENDING ||
                         ApiData?.status === MedexOrderStatus?.CLOSED ? (
                           <Message
-                            // apiSchemaData={ApiData}
-                            // setApiSchemaData={setApiSchemaData}
+                            ApiData={ApiData}
                             refundDetailsBank={refundDetailsBank}
                             setRefundDetailsBank={setRefundDetailsBank}
                           />
@@ -126,13 +127,13 @@ const CancelRemarksDialogBox = ({
                   <div className="sm:flex sm:items-start">
                     <Dialog.Title
                       as="h3"
-                      className="w-500 text-md mt-10 leading-6 font-medium text-gray-900"
+                      className="w-500 text-md leading-6 font-medium text-gray-900"
                     >
-                      Reson for Cancellation
+                      Reason for Cancellation
                     </Dialog.Title>
                     <Dialog.Title
                       as="h3"
-                      className="w-500 text-lg mt-10 leading-6 font-medium text-gray-900"
+                      className="w-500 text-lg leading-6 font-medium text-gray-900"
                     >
                       <div>
                         <div className="">

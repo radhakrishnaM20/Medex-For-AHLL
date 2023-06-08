@@ -287,18 +287,11 @@ const CorporateBill = () => {
           medexOrder?.data?.ahllVisit?.employerInfo;
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-2");
         let refundInfoSchema = {
-          refundMode: "",
-          refundAmount: 0,
-          refundedAmount: 0,
-          // bankDetails: {
-          //   accountName: "",
-          //   accountNo: "",
-          //   ifsc: "",
-          //   supportingDocuments: [],
-          // },
-          // upiDetails: {
-          //   upiId: "",
-          // },
+          accountName: "",
+          accountNo: "",
+          ifsc: "",
+          bankName: "",
+          documents: []
         };
         apiSchemaFormat.refundInfo = refundInfoSchema;
         let agreementSchema = {
