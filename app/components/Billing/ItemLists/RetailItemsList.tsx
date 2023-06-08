@@ -1051,7 +1051,7 @@ const RetailItemsList = ({
                           ) : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.totalAfterDiscount >= 0
-                                ? contest.totalAfterDiscount.toFixed(2)
+                                ? Number(contest.totalAfterDiscount).toFixed(2)
                                 : Number(contest?.netValue).toFixed(2)
                                   ? Number(contest?.netValue).toFixed(2)
                                   : "---"}
