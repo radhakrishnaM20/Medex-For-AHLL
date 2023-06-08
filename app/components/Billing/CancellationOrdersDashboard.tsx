@@ -194,9 +194,9 @@ function CancellationOrdersDashboard() {
                         {order?.customerInfo?.phone}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {isFloat(order?.totalAfterDiscount)
-                          ? order?.totalAfterDiscount
-                          : order?.totalAfterDiscount + '.00'}
+                      {isFloat(Number(order?.totalAfterDiscount))
+                          ? Number(order?.totalAfterDiscount).toFixed(2)
+                          : Number(order?.totalAfterDiscount) + '.00'}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {order?.orderType}

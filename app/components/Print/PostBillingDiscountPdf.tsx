@@ -15,6 +15,7 @@ import { Markup } from "interweave";
 import Barcode from "react-barcode";
 import Loader from "../Billing/Loader";
 import moment from "moment";
+import { CreditFor } from "../../models/MedexOrder";
 
 const PostBillingDiscountPdf = ({ orderID }: any) => {
   const [creditNoteData, setCreditNoteData] = useState<any>();
@@ -54,7 +55,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
       .then((response) => {
         console.log(response, "response for credit not id asdf");
         response?.data?.CreditNote?.map((creditNote: any) => {
-          if (creditNote?.lineItems?.length == tempLineItems?.length) {
+          if (creditNote?.creditFor===CreditFor.POSTBILL) {
             setCreditNoteData(creditNote);
           }
         });
@@ -63,6 +64,9 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
       .catch((err) => {
         console.log(err);
       });
+
+
+      console.log()
       
         const getScopesHeader = await iamService.getPreferenceByPreferenceType(
           PREFERENCE_TYPES.PRINT_LOGOS,
@@ -161,8 +165,8 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
       n[5] != 0
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "only "
-        : "only";
+          "Rupees only "
+        : "Rupees only";
     return str;
   }
 
@@ -373,8 +377,8 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
                               {" "}
-                                {creditNoteData?.referralInfo?.referralName 
-                                  ? creditNoteData?.referralInfo?.referralName :
+                                {ordersData?.referralInfo?.referralName 
+                                  ? ordersData?.referralInfo?.referralName :
                                     "--" }
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">

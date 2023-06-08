@@ -39,7 +39,7 @@ RUN echo NEXT_PUBLIC_ORDERS_URI=https://orders.play.medeintegra.dev >> .env.loca
 RUN echo NEXT_PUBLIC_BLOB_URI=https://blob.play.medeintegra.dev >> .env.local
 RUN echo NEXT_PUBLIC_COMMUNICATION_URI=https://communication.play.medeintegra.dev >> .env.local
 RUN echo NEXT_PUBLIC_CHECKOUT_API_URI=https://checkout.play.medeintegra.dev >> .env.local
-RUN echo NEXT_PUBLIC_SCM_API_URI= https://onehub-scm-demo.azurewebsites.net >> .env.local
+RUN echo NEXT_PUBLIC_SCM_API_URI= https://onehub-scm-play.azurewebsites.net >> .env.local
 RUN echo NEXT_PUBLIC_ONE_APOLLO_URI=https://lmsuatapi.oneapollo.com/api >> .env.local
 
 RUN echo NEXT_PUBLIC_MERCHANT_ID=GPuff1BvjdrgN8 >> .env.local

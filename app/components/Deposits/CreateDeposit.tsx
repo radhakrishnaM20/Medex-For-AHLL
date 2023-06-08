@@ -445,6 +445,7 @@ export default function CreateDeposit() {
       orderSchemaFormat.agreementInfo = depositSchemaFormat?.agreementInfo;
       orderSchemaFormat.employerToPay = 0;
       orderSchemaFormat.orderId = null;
+      orderSchemaFormat.payments = [];
       orderSchemaFormat.orderDisplayId = null;
       orderSchemaFormat.openInfo = depositSchemaFormat?.openInfo;
       orderSchemaFormat.sponsorInfo = depositSchemaFormat?.sponsorInfo;
