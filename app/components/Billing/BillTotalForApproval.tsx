@@ -114,9 +114,9 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                 <span className="mr-2 text-sm font-medium text-gray-500">
                                     INR
                                 </span>
-                                {isFloat(apiData?.amountPaid)
-                                    ? apiData?.amountPaid.toFixed(2)
-                                    : apiData?.amountPaid + '.00'
+                                {isFloat(Number(apiData?.amountPaid))
+                                    ? Number(apiData?.amountPaid).toFixed(2)
+                                    : Number(apiData?.amountPaid) + '.00'
                                 }
 
                             </div>
