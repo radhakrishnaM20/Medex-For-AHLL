@@ -317,7 +317,7 @@ const DepositStatementPrint = ({
                                 {depositStatementPrintData?.[0]?.customerInfo
                                   ?.age
                                   ? depositStatementPrintData?.[0]?.customerInfo
-                                      ?.age
+                                      ?.age + "Y"
                                   : "--"}
                                 /
                                 {depositStatementPrintData?.[0]?.customerInfo

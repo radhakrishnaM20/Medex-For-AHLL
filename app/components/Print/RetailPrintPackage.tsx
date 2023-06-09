@@ -132,7 +132,7 @@ const RetailPrintPackage = () => {
     <div className={styles.media}>
       <div id="data">
         <div className="flex flex-col p-4 bg-onPrimary">
-          <div className="print:fixed print:top-4">
+          <div className="print:fixed print:top-2">
             <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
@@ -243,7 +243,7 @@ const RetailPrintPackage = () => {
                                 : "--"}
                             </div>
                           </div>
-                          <div className="print:flex print:-mt-[5rem] print:-mb-[8rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
+                          <div className="print:flex print:-mt-[3.5rem] print:-mb-[8rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                             <Barcode
                               value={ordersData?.customerInfo?.appUserDisplayId}
                             />
@@ -341,7 +341,7 @@ const RetailPrintPackage = () => {
             <tfoot>
               <tr>
                 <td>
-                  <div className="print:h-[80px]">&nbsp;</div>
+                  <div className="print:h-[100px]">&nbsp;</div>
                 </td>
               </tr>
             </tfoot>

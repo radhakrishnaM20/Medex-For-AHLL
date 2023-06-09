@@ -187,8 +187,8 @@ const EstimatePdf = ({
       n[5] != 0
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "only "
-        : "only";
+          "Rupees only"
+        : "Rupees only";
     return str;
   }
   console.log(estimateData, "thisistheestimatedta");
@@ -280,14 +280,14 @@ const EstimatePdf = ({
             <thead className="">
               <tr>
                 <td>
-                  <div className="print:h-[4rem]">&nbsp;</div>
+                  <div className="print:h-[80px]">&nbsp;</div>
                 </td>
               </tr>
             </thead>
             <tbody className="">
               <tr>
                 <td>
-                  <div className="print:-mt-[1rem]">
+                  <div className="print:-mt-[1.5rem]">
                     <div className="flex flex-col">
                       <div className="flex-col ">
                         <div className="print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
@@ -865,7 +865,7 @@ const EstimatePdf = ({
             <tfoot>
               <tr>
                 <td>
-                  <div className="print:h-[5rem]">&nbsp;</div>
+                  <div className="print:h-[100px]">&nbsp;</div>
                 </td>
               </tr>
             </tfoot>
