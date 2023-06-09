@@ -419,7 +419,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             </div>
             <div className="border border-gray-900"></div>
           </div>
-          <table className="w-full">
+          <table className="w-full" id='lineItemTable_1'>
             <thead>
               <tr>
                 <td>
@@ -653,7 +653,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         </div>
                       </div>
                       <div>
-                        <table className="w-full"  id='lineItemTable_1'>
+                        <table className="w-full">
                           <thead className=" border-t-2 border-b-2 border-gray-800">
                             <tr>
                               <th className="font-serif font-semibold lg:text-xs print:text-[.65rem] pt-1 pb-1 lg:text-xs print:text-[.65rem]">
@@ -1537,7 +1537,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             <tfoot>
               <tr>
                 <td>
-                {tableSize() >= 5069 ? <div className="print:h-[100px]">&nbsp;</div> : null}
+                {tableSize() > 13822 ? <div className="print:h-[100px]">&nbsp;</div> : null}
                 </td>
               </tr>
             </tfoot>
