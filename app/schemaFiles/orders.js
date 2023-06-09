@@ -94,23 +94,11 @@ export const ordersSchema = {
     description: "",
   },
   refundInfo: {
-    refundMode: "",
-    refundAmount: 0.00,
-    refundedAmount: 0.00,
-    bankDetails: {
-      accountName: "",
-      accountNo: "",
-      ifsc: "",
-      bankName:"",
-      supportingDocuments: [],
-    },
-    sourceOfAwareness: {
-      awarenessSourceName: "",
-      awarenessSourceId: ""
-    },
-    upiDetails: {
-      upiId: "",
-    },
+    accountName: "",
+    accountNo: "",
+    ifsc: "",
+    bankName: "",
+    documents: []
   },
 
   genericDocumentsUpload: [],

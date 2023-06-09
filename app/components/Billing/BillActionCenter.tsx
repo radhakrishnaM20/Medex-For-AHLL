@@ -535,7 +535,6 @@ const BillActionCenter = ({
       return;
     }
     ApiData.status = MedexOrderStatus?.CANCELLATION_IN_PROGRESS;
-    console.log(ApiData, "asdfgdhjkl");
     ApiData.amountPaid = paidAmount / 100;
     if (
       cancelledItems.filter(
@@ -547,12 +546,6 @@ const BillActionCenter = ({
       setOpen(true);
       return;
     }
-
-    let refundInfoSchema = {
-      refundAmount: 0,
-    };
-
-    ApiData.refundInfo = refundInfoSchema;
 
     ApiData.lineItems.map((items: any) => {
       const objLineItem = cancelledItems.filter(
@@ -631,8 +624,6 @@ const BillActionCenter = ({
     };
 
     ApiData.cancelInfo = cancelInfo;
-
-    console.log("api data status change cancellation", ApiData);
 
     const orderSchema = {
       ApiData,

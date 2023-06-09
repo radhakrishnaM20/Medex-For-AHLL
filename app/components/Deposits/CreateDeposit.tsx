@@ -558,13 +558,13 @@ export default function CreateDeposit() {
 
 
       depositservice.depositToOrder(convertDepositToOrder).then((res) => {
-        let orderId: any = res?.data?.data
-        console.log(res, `ressssssssss`);
+        let orderId: any = res?.data?.data?.orderId;
+        console.log(res,res?.data?.data?.orderId, `ressssssssss`);
         if (res?.data?.data?.status == "Unsuccessfull") {
           setTitleDatavalue(res?.data?.data?.message);
           setOpen(true);
         } else {
-          console.log(res?.data?.depositToOrder, "api data for route")
+          console.log(res?.data?.data, "api data for route")
           router.push({
             pathname: `../billing/retailBill`,
             query: { orderId: orderId },
