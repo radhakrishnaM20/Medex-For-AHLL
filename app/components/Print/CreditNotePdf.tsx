@@ -350,6 +350,13 @@ const CreditNotePdf = ({
 
   window.onbeforeprint = beforePrint;
 
+  const tableSize = () => {
+    const tableElement=document.getElementById('lineItemTable_1')
+    const html:any=tableElement?.innerHTML
+    console.log(html?.length, "length of table")
+    return html?.length;
+}
+
   return (
     <>
       <div id="data" className={styles.media}>
@@ -360,7 +367,7 @@ const CreditNotePdf = ({
             </div>
             <div className="border border-gray-900"></div>
           </div>
-          <table className="w-full">
+          <table className="w-full" id='lineItemTable_1'>
             <thead>
               <tr>
                 <td>
@@ -926,7 +933,7 @@ const CreditNotePdf = ({
             <tfoot>
               <tr>
                 <th>
-                  <div className="print:h-[100px]">&nbsp;</div>
+                {tableSize() >= 11397 ? <div className="print:h-[100px]">&nbsp;</div> : null}
                 </th>
               </tr>
             </tfoot>
