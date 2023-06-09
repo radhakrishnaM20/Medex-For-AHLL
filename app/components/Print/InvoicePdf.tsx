@@ -402,6 +402,13 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
 
   window.onbeforeprint = beforePrint;
 
+  const tableSize = () => {
+    const tableElement=document.getElementById('lineItemTable_1')
+    const html:any=tableElement?.innerHTML
+    console.log(html?.length, "length of table")
+    return html?.length;
+}
+
   return (
     <>
       <div id="data" className={styles.media}>
@@ -646,7 +653,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         </div>
                       </div>
                       <div>
-                        <table className="w-full">
+                        <table className="w-full"  id='lineItemTable_1'>
                           <thead className=" border-t-2 border-b-2 border-gray-800">
                             <tr>
                               <th className="font-serif font-semibold lg:text-xs print:text-[.65rem] pt-1 pb-1 lg:text-xs print:text-[.65rem]">
@@ -1530,7 +1537,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             <tfoot>
               <tr>
                 <td>
-                  <div className="print:h-[100px]">&nbsp;</div>
+                {tableSize() >= 5069 ? <div className="print:h-[100px]">&nbsp;</div> : null}
                 </td>
               </tr>
             </tfoot>
