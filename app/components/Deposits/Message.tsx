@@ -4,18 +4,20 @@ import { useAppSelector } from "../../redux/hooks";
 import {
   MedexOrderStatus,
 } from "../../models/MedexOrder";
+import { nanoid } from "nanoid";
+import blobService from "../../services/blob.service";
 
 const Message = ({
   apiSchemaData,
   setApiSchemaData,
   // creditAt,
   // setCreditAt,
-  reason,
-  setReason,
-  // blobUrl,
-  // setBlobUrl,
-  // refundDetailsBank,
-  // setRefundDetailsBank,
+  // reason,
+  // setReason,
+  blobUrl,
+  setBlobUrl,
+  refundDetailsBank,
+  setRefundDetailsBank,
   // refundDetailsUpi,
   // setRefundDetailsUpi,
   // refundMode,
@@ -43,25 +45,25 @@ const Message = ({
     );
   }
 
-  const handler = (e: any) => {
-    setReason(e.target.value);
-    // setApiSchemaData(apiSchemaData);
-  };
+  // const handler = (e: any) => {
+  //   setReason(e.target.value);
+  //   // setApiSchemaData(apiSchemaData);
+  // };
 
-  if (
-    apiSchemaData?.cancelInfo === undefined ||
-    apiSchemaData?.cancelInfo === null
-  ) {
-  } else {
-    apiSchemaData.cancelInfo.cancelReason = reason;
-  }
+  // if (
+  //   apiSchemaData?.cancelInfo === undefined ||
+  //   apiSchemaData?.cancelInfo === null
+  // ) {
+  // } else {
+  //   apiSchemaData.cancelInfo.cancelReason = reason;
+  // }
 
-  if (
-    apiSchemaData?.status == MedexOrderStatus.PENDING ||
-    apiSchemaData?.status == MedexOrderStatus.CLOSED
-  ) {
-    // apiSchemaData["refundInfo"] = refundInfo;
-  }
+  // if (
+  //   apiSchemaData?.status == MedexOrderStatus.PENDING ||
+  //   apiSchemaData?.status == MedexOrderStatus.CLOSED
+  // ) {
+  //   // apiSchemaData["refundInfo"] = refundInfo;
+  // }
 
   // const handleRefundModeChange = (e: any) => {
   //   e.preventDefault();
@@ -72,13 +74,13 @@ const Message = ({
   //   setRefundTo("");
   // };
 
-  // const getBankDetails = (e: any) => {
-  //   const { name, value } = e.target;
-  //   setRefundDetailsBank({
-  //     ...refundDetailsBank,
-  //     [name]: value,
-  //   });
-  // };
+  const getBankDetails = (e: any) => {
+    const { name, value } = e.target;
+    setRefundDetailsBank({
+      ...refundDetailsBank,
+      [name]: value,
+    });
+  };
 
   // const getUpiDetails = (e: any) => {
   //   const { name, value } = e.target;
@@ -111,37 +113,37 @@ const Message = ({
   //   setBlobUrl(result.data.data.blobUrl);
   // };
 
-  // const fileHandler = async (event: any) => {
-  //   setLoading(true);
-  //   const file = event.target.files;
-  //   let reader = new FileReader();
-  //   reader.readAsDataURL(file[0]);
-  //   reader.onload = (e) => {
-  //     const imageData = { file: e.target?.result };
-  //     setEmployeeDocuments(imageData);
-  //   };
-  //   const formData = new FormData();
-  //   formData.append("file", file[0]);
-  //   const photoid = nanoid();
-  //   const data = {
-  //     photoid: photoid,
-  //     thumbnailWidth: 65,
-  //     thumbnailHeight: 65,
-  //     file: formData,
-  //   };
-  //   const uploadResult = await blobService.uploadBlob(data);
-  //   const result = JSON.parse(JSON.stringify(uploadResult));
-  //   console.log(result.data.data, `blobyrll`);
-  //   // blobUrl.push({
-  //   //   url: result?.data?.data?.blobUrl,
-  //   //   documentName: result?.data?.data?.extraInfo?.fileOriginalName,
-  //   // });
-  //  // setBlobUrl(blobUrl);
-  //   result.data.data.blobUrl = blobUrl;
-  //   setLoading(false);
-  //   console.log(result.data.data.blobUrl, "testetstest");
-  // };
-  // console.log("blobbb", blobUrl);
+  const fileHandler = async (event: any) => {
+    setLoading(true);
+    const file = event.target.files;
+    let reader = new FileReader();
+    reader.readAsDataURL(file[0]);
+    reader.onload = (e) => {
+      const imageData = { file: e.target?.result };
+      setEmployeeDocuments(imageData);
+    };
+    const formData = new FormData();
+    formData.append("file", file[0]);
+    const photoid = nanoid();
+    const data = {
+      photoid: photoid,
+      thumbnailWidth: 65,
+      thumbnailHeight: 65,
+      file: formData,
+    };
+    const uploadResult = await blobService.uploadBlob(data);
+    const result = JSON.parse(JSON.stringify(uploadResult));
+    console.log(result.data.data, `blobyrll`);
+    // blobUrl.push({
+    //   url: result?.data?.data?.blobUrl,
+    //   documentName: result?.data?.data?.extraInfo?.fileOriginalName,
+    // });
+   // setBlobUrl(blobUrl);
+    result.data.data.blobUrl = blobUrl;
+    setLoading(false);
+    console.log(result.data.data.blobUrl, "testetstest");
+  };
+  console.log("blobbb", blobUrl);
 
   // apiSchemaData.refundInfo.refundTo = "";
   // apiSchemaData.refundInfo.refundMode = refundMode === null ? "" : refundMode;
@@ -212,7 +214,7 @@ const Message = ({
         </select> */}
       </div>
 
-      {/* {refundMode === RefundMode?.BANK_TRANSFER ? (
+     
         <div>
           <div className="font-semibold my-5">Add Your Account Details</div>
           <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-7">
@@ -272,7 +274,7 @@ const Message = ({
                   />
                 </label>
               </dd>
-              {apiSchemaData?.refundInfo?.bankDetails?.supportingDocuments ? (
+              {/* {apiSchemaData?.refundInfo?.bankDetails?.supportingDocuments ? (
                 <div className="py-4 col-start-2 col-span-3">
                   <dt className="text-sm font-medium text-gray-500">
                     Selected Documents
@@ -287,32 +289,14 @@ const Message = ({
                 </div>
               ) : (
                 ""
-              )}
+              )} */}
             </div>
           </div>
         </div>
-      ) : null}
-
-      {refundMode === RefundMode?.UPI ? (
-        <div>
-          <div className="font-semibold">Add Your UPI Details</div>
-          <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2">
-            <input
-              type="text"
-              name="upiId"
-              id="upiId"
-              onChange={(e) => getUpiDetails(e)}
-              value={refundDetailsUpi?.upiId}
-              // {creditAt.details.upiId}
-              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-              placeholder="UPI ID"
-            />
-          </div>
-        </div>
-      ) : null} */}
+      
 
       {/* <h5 className="text-base font-semibold">Reason for cancel<sup><b className="text-red-400">*</b></sup></h5> */}
-      <div className="w-full">
+      {/* <div className="w-full">
         <textarea
           cols={50}
           rows={2}
@@ -321,7 +305,7 @@ const Message = ({
           onChange={(e) => handler(e)}
           className="rounded-md w-full"
         />
-      </div>
+      </div> */}
       {/* <div>
       <button
         type="button"
