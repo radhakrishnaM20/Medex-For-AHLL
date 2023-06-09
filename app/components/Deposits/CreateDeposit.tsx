@@ -271,9 +271,9 @@ export default function CreateDeposit() {
           ? (apiSchemaData?.customerInfo?.fullName?.split(" ").length > 3 ? (apiSchemaData?.customerInfo?.fullName?.split(" ")[4]) : (apiSchemaData?.customerInfo?.fullName?.split(" ")[3]))
           : apiSchemaData?.customerInfo?.fullName,
       email: apiSchemaData?.customerInfo?.email,
-      age:apiSchemaData?.customerInfo?.dobInEpoch,
-      gender:apiSchemaData?.customerInfo?.gender,
-      address:apiSchemaData?.customerInfo?.address,
+      age: apiSchemaData?.customerInfo?.dobInEpoch,
+      gender: apiSchemaData?.customerInfo?.gender,
+      address: apiSchemaData?.customerInfo?.address,
       phoneNumber: apiSchemaData?.customerInfo?.phone,
     },
     checkoutAmount: partialAmount
@@ -434,6 +434,8 @@ export default function CreateDeposit() {
       return;
     }
     else {
+      orderSchemaFormat.refundableAmount = 0;
+      orderSchemaFormat.orderBillId=null;
       orderSchemaFormat.clientId = depositSchemaFormat?.clientId;
       orderSchemaFormat.status = MedexOrderStatus?.CLOSED;
       orderSchemaFormat.customerInfo = depositSchemaFormat?.customerInfo;
@@ -443,6 +445,7 @@ export default function CreateDeposit() {
       orderSchemaFormat.agreementInfo = depositSchemaFormat?.agreementInfo;
       orderSchemaFormat.employerToPay = 0;
       orderSchemaFormat.orderId = null;
+      orderSchemaFormat.payments = [];
       orderSchemaFormat.orderDisplayId = null;
       orderSchemaFormat.openInfo = depositSchemaFormat?.openInfo;
       orderSchemaFormat.sponsorInfo = depositSchemaFormat?.sponsorInfo;
@@ -518,7 +521,7 @@ export default function CreateDeposit() {
           }
           convertToOrder.push({ ...ConvertToOrderFormat });
         }
-      
+
         tableItemData?.[0]?.inclusions.splice(0, convertToOrder.length, ...convertToOrder);
         orderSchemaFormat.lineItems = tableItemData;
         convertDepositToOrder = {
@@ -551,17 +554,17 @@ export default function CreateDeposit() {
           createOrder: orderSchemaFormat,
         };
       }
-      console.log(tableItemData, convertToOrder, "orderSchemaFormat123");
+      console.log(tableItemData, convertDepositToOrder, "orderSchemaFormat123");
 
 
       depositservice.depositToOrder(convertDepositToOrder).then((res) => {
-        let orderId: any = res?.data?.data
-        console.log(res, `ressssssssss`);
+        let orderId: any = res?.data?.data?.orderId;
+        console.log(res,res?.data?.data?.orderId, `ressssssssss`);
         if (res?.data?.data?.status == "Unsuccessfull") {
           setTitleDatavalue(res?.data?.data?.message);
           setOpen(true);
         } else {
-          console.log(res?.data?.depositToOrder, "api data for route")
+          console.log(res?.data?.data, "api data for route")
           router.push({
             pathname: `../billing/retailBill`,
             query: { orderId: orderId },

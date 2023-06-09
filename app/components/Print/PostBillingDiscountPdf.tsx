@@ -15,6 +15,7 @@ import { Markup } from "interweave";
 import Barcode from "react-barcode";
 import Loader from "../Billing/Loader";
 import moment from "moment";
+import { CreditFor } from "../../models/MedexOrder";
 
 const PostBillingDiscountPdf = ({ orderID }: any) => {
   const [creditNoteData, setCreditNoteData] = useState<any>();
@@ -54,7 +55,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
       .then((response) => {
         console.log(response, "response for credit not id asdf");
         response?.data?.CreditNote?.map((creditNote: any) => {
-          if (creditNote?.lineItems?.length == tempLineItems?.length) {
+          if (creditNote?.creditFor===CreditFor.POSTBILL) {
             setCreditNoteData(creditNote);
           }
         });
@@ -63,6 +64,9 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
       .catch((err) => {
         console.log(err);
       });
+
+
+      console.log()
       
         const getScopesHeader = await iamService.getPreferenceByPreferenceType(
           PREFERENCE_TYPES.PRINT_LOGOS,
@@ -161,8 +165,8 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
       n[5] != 0
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "only "
-        : "only";
+          "Rupees only "
+        : "Rupees only";
     return str;
   }
 
@@ -231,7 +235,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
     <>
       <div id="data" className={styles.media}>
         <div className="p-4 bg-white">
-        <div className="print:fixed print:top-4">
+        <div className="print:fixed print:top-2">
             <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
@@ -248,10 +252,10 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
             <tbody>
               <tr>
                 <td>
-                  <div className="print:-mt-[2rem]">
+                  <div className="print:-mt-[1rem]">
                     <div className="flex flex-col">
                       <div className="flex-col">
-                        <div className="  print:flex	print:-mt-[3.5rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
+                        <div className="  print:flex	print:-mt-[5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                           <Barcode
                             value={
                               creditNoteData?.customerInfo?.appUserDisplayId
@@ -373,8 +377,8 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
                               {" "}
-                                {creditNoteData?.referralInfo?.referralName 
-                                  ? creditNoteData?.referralInfo?.referralName :
+                                {ordersData?.referralInfo?.referralName 
+                                  ? ordersData?.referralInfo?.referralName :
                                     "--" }
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
@@ -432,7 +436,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                   </td>
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {isFloat(item?.unitPrice)
-                                      ? (item?.unitPrice).toFixed(2)
+                                      ? Number(item?.unitPrice).toFixed(2)
                                       : item?.unitPrice + ".00" || "0.00"}
                                   </td>
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
@@ -440,17 +444,17 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                   </td>
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {isFloat(item?.price)
-                                      ? (item?.price).toFixed(2)
+                                      ? Number(item?.price).toFixed(2)
                                       : item?.price + ".00" || "0.00"}
                                   </td>
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {isFloat(item?.taxAmount)
-                                      ? (item?.taxAmount).toFixed(2)
+                                      ? Number(item?.taxAmount).toFixed(2)
                                       : item?.taxAmount + ".00" || "0.00"}
                                   </td>
                                   <td className="text-right lg:text-xs print:text-[.65rem] text font-serif">
                                     {isFloat(item?.totalAfterDiscount)
-                                      ? (item?.totalAfterDiscount).toFixed(2)
+                                      ? Number(item?.totalAfterDiscount).toFixed(2)
                                       : item?.totalAfterDiscount + ".00" ||
                                         "0.00"}
                                   </td>
@@ -469,9 +473,6 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                             <div className="border-t-2 font-semibold font-serif lg:text-xs print:text-[.65rem] border-b-2 ml-3 pr-20 border-gray-800">
                               Name
                             </div>
-                            {/* <div className="border-t-2 font-semibold font-serif lg:text-xs print:text-[.65rem] border-b-2 ml-3 lg:pr-16 sm:pr-10 border-gray-800">
-                  Refund Mode
-                </div> */}
                             <div className="border-t-2 font-semibold font-serif lg:text-xs print:text-[.65rem] border-b-2 ml-3 pr-6 border-gray-800">
                               Total Amount
                             </div>
@@ -489,7 +490,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                             </div>
                             <div className="pl-9 lg:text-xs print:text-[.65rem] font-serif text-right">
                               {isFloat(creditNoteData?.totalAmount)
-                                ? (creditNoteData?.totalAmount).toFixed(2)
+                                ? Number(creditNoteData?.totalAmount).toFixed(2)
                                 : creditNoteData?.totalAmount + ".00" || "0.00"}
                             </div>
                           </div>
@@ -524,12 +525,12 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                           <div className="ml-2">
                             <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(ordersData?.totalAfterDiscount)
-                                ? (ordersData?.totalAfterDiscount).toFixed(2)
+                                ? Number(ordersData?.totalAfterDiscount).toFixed(2)
                                 : ordersData?.totalAfterDiscount + ".00"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(creditNoteData?.creditAmount)
-                                ? (creditNoteData?.creditAmount).toFixed(2)
+                                ? Number(creditNoteData?.creditAmount).toFixed(2)
                                 : creditNoteData?.creditAmount + ".00"}
                               {/* {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"} */}
                             </div>
@@ -538,7 +539,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                 ordersData?.totalAfterDiscount -
                                   creditNoteData?.creditAmount
                               )
-                                ? (
+                                ? Number(
                                     ordersData?.totalAfterDiscount -
                                     creditNoteData?.creditAmount
                                   ).toFixed(2)
@@ -549,7 +550,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                           </div>
                         </div>
                       </div>
-                      <div className="flex justify-between mt-10">
+                      <div className="flex justify-between mt-10 break-inside-avoid">
                         <div>
                           <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
                             Credited Amount in Rupees:

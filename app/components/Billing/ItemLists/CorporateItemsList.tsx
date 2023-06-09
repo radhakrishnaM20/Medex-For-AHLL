@@ -825,7 +825,7 @@ const CorporateItemsList = ({
 
                           {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.maxCustomPrice?.tofixed(2)}
+                              {Number(contest?.maxCustomPrice)?.toFixed(2)}
                             </td>
                           ) : null}
 
@@ -833,10 +833,10 @@ const CorporateItemsList = ({
                             {
                               contest?.item?.itemPrice ?
                                 isFloat(contest?.item?.itemPrice)
-                                  ? contest?.item?.itemPrice?.tofixed(2)
+                                  ? Number(contest?.item?.itemPrice)?.toFixed(2)
                                   : contest?.item?.itemPrice + '.00' :
                                 isFloat(contest?.unitPrice)
-                                  ? contest?.unitPrice?.tofixed(2)
+                                  ? Number(contest?.unitPrice)?.toFixed(2)
                                   : contest?.unitPrice + '.00'
                             }
                           </td>
@@ -913,7 +913,7 @@ const CorporateItemsList = ({
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {
                               isFloat((contest?.unitPrice) * tableItemData?.[idx]?.quantity)
-                                ? ((contest?.unitPrice) * tableItemData?.[idx]?.quantity)?.toFixed(2)
+                                ? Number((contest?.unitPrice) * tableItemData?.[idx]?.quantity)?.toFixed(2)
                                 : (contest?.unitPrice) * tableItemData?.[idx]?.quantity + '.00'
                             }
                             {/* {Number(contest?.price)} */}
@@ -929,7 +929,7 @@ const CorporateItemsList = ({
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable
                                 ? (contest?.priceAfterDiscount ? isFloat(contest?.priceAfterDiscount)
-                                  ? contest?.priceAfterDiscount?.tofixed(2)
+                                  ? Number(contest?.priceAfterDiscount)?.toFixed(2)
                                   : contest?.priceAfterDiscount + '.00' :
                                   isFloat(contest?.price)
                                     ? contest?.price
@@ -941,11 +941,11 @@ const CorporateItemsList = ({
                           <td className="px-2 py-4 whitespace-nowrap text-sm mt-5 text-gray-500 flex">
                             {contest.taxAfterDiscount
                               ? (isFloat(contest?.taxAfterDiscount)
-                                ? contest?.taxAfterDiscount?.tofixed(2)
+                                ? Number(contest?.taxAfterDiscount)?.toFixed(2)
                                 : contest?.taxAfterDiscount + '.00')
                               : contest.taxAmount
                                 ? isFloat(contest?.taxAmount)
-                                  ? contest?.taxAmount?.tofixed(2)
+                                  ? Number(contest?.taxAmount)?.toFixed(2)
                                   : contest?.taxAmount + '.00'
                                 : "--"}
                             <div
@@ -980,7 +980,7 @@ const CorporateItemsList = ({
                             >
                               {
                                 isFloat(contest?.sponsorshipAmount)
-                                  ? contest?.sponsorshipAmount?.tofixed(2)
+                                  ? Number(contest?.sponsorshipAmount)?.toFixed(2)
                                   : contest?.sponsorshipAmount + '.00'
                               }
                               <span>
@@ -994,7 +994,7 @@ const CorporateItemsList = ({
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.netValue
                                 ? isFloat(contest?.netValue)
-                                  ? contest?.netValue?.tofixed(2)
+                                  ? Number(contest?.netValue)?.toFixed(2)
                                   : contest?.netValue + '.00'
                                 : "---"}
                             </td>
@@ -1002,11 +1002,11 @@ const CorporateItemsList = ({
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.totalAfterDiscount
                                 ? (isFloat(contest?.totalAfterDiscount)
-                                  ? contest?.totalAfterDiscount?.tofixed(2)
+                                  ? Number(contest?.totalAfterDiscount)?.toFixed(2)
                                   : contest?.totalAfterDiscount)
                                 : contest?.netValue
                                   ? (isFloat(contest?.netValue)
-                                    ? contest?.netValue?.tofixed(2)
+                                    ? Number(contest?.netValue)?.toFixed(2)
                                     : contest?.netValue + '.00')
                                   : "---"}
                             </td>
@@ -1027,9 +1027,9 @@ const CorporateItemsList = ({
                                     : 0))
                                   ? ((contest?.netValue
                                     ? contest?.netValue
-                                    : contest.totalAfterDiscount)?.tofixed(2) - (contest?.sponsorshipAmount
+                                    : contest.totalAfterDiscount)?.toFixed(2) - (contest?.sponsorshipAmount
                                       ? contest?.sponsorshipAmount
-                                      : 0)?.tofixed(2))
+                                      : 0)?.toFixed(2))
                                   : ((contest?.netValue
                                     ? contest?.netValue
                                     : contest.totalAfterDiscount) - (contest?.sponsorshipAmount
@@ -1528,7 +1528,7 @@ const CorporateItemsList = ({
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {
                                     isFloat(contest?.maxCustomPrice)
-                                      ? contest?.maxCustomPrice?.tofixed(2)
+                                      ? Number(contest?.maxCustomPrice)?.toFixed(2)
                                       : contest?.maxCustomPrice + '.00'}
                                 </td>
                               ) : null}
@@ -1536,11 +1536,11 @@ const CorporateItemsList = ({
                               <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                 {contest?.item?.itemPrice ? (
                                   isFloat(contest?.item?.itemPrice)
-                                    ? contest?.item?.itemPrice?.tofixed(2)
+                                    ? Number(contest?.item?.itemPrice)?.toFixed(2)
                                     : contest?.item?.itemPrice + '.00'
                                 ) : (
                                   isFloat(contest?.unitPrice)
-                                    ? contest?.unitPrice?.tofixed(2)
+                                    ? Number(contest?.unitPrice)?.toFixed(2)
                                     : contest?.unitPrice + '.00'
                                 )}
                               </td>
@@ -1624,7 +1624,7 @@ const CorporateItemsList = ({
                               <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                 {
                                   isFloat(contest?.unitPrice * tableItemData?.[idx]?.quantity)
-                                    ? (contest?.unitPrice?.tofixed(2) * tableItemData?.[idx]?.quantity)
+                                    ? (contest?.unitPrice?.toFixed(2) * tableItemData?.[idx]?.quantity)
                                     : contest?.unitPrice * tableItemData?.[idx]?.quantity + '.00'
                                 }
                                 {/* {Number(contest?.price)} */}
@@ -1642,12 +1642,12 @@ const CorporateItemsList = ({
                                     ? (
                                       contest?.priceAfterDiscount
                                         ? (isFloat(contest?.priceAfterDiscount)
-                                          ? (contest?.priceAfterDiscount?.tofixed(2))
+                                          ? (Number(contest?.priceAfterDiscount)?.toFixed(2))
                                           : contest?.priceAfterDiscount + '.00')
 
                                         : contest?.price
                                           ? (isFloat(contest?.price)
-                                            ? (contest?.price?.tofixed(2))
+                                            ? (Number(contest?.price)?.toFixed(2))
                                             : contest?.price + '.00')
                                           : 0
                                     )
@@ -1658,11 +1658,11 @@ const CorporateItemsList = ({
                               <td className="px-2 py-4 whitespace-nowrap text-sm mt-5 text-gray-500 flex">
                                 {contest.taxAfterDiscount
                                   ? (isFloat(contest?.taxAfterDiscount)
-                                  ? (contest?.taxAfterDiscount?.tofixed(2))
+                                  ? (Number(contest?.taxAfterDiscount)?.toFixed(2))
                                   : contest?.taxAfterDiscount + '.00')
                                   : contest.taxAmount
                                     ? (isFloat(contest?.taxAmount)
-                                    ? (contest?.taxAmount?.tofixed(2))
+                                    ? (Number(contest?.taxAmount)?.toFixed(2))
                                     : contest?.taxAmount + '.00')
                                     : "--"}
                                 <div
@@ -1708,7 +1708,7 @@ const CorporateItemsList = ({
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {contest?.netValue
                                     ? (isFloat(contest?.netValue)
-                                    ? (contest?.netValue?.tofixed(2))
+                                    ? (Number(contest?.netValue)?.toFixed(2))
                                     : contest?.netValue + '.00')
                                     : "---"}
                                 </td>
@@ -1716,11 +1716,11 @@ const CorporateItemsList = ({
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {contest?.totalAfterDiscount
                                     ? (isFloat(contest?.totalAfterDiscount)
-                                    ? (contest?.totalAfterDiscount?.tofixed(2))
+                                    ? (Number(contest?.totalAfterDiscount)?.toFixed(2))
                                     : contest?.totalAfterDiscount + '.00')
                                     : contest?.netValue
                                       ? (isFloat(contest?.netValue)
-                                      ? (contest?.netValue?.tofixed(2))
+                                      ? (Number(contest?.netValue)?.toFixed(2))
                                       : contest?.netValue + '.00')
                                       : "---"}
                                 </td>

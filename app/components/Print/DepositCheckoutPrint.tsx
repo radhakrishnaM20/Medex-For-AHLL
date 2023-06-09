@@ -126,8 +126,8 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
       n[5] != 0
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "only "
-        : "only";
+          "Rupees only "
+        : "Rupees only";
     return str;
   }
 
@@ -220,7 +220,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                 <div className="print:-mt-[1rem]">
                   <div className="flex flex-col ">
                     <div className="flex-col">
-                      <div className="   print:flex	print:-mt-[4rem] print:-mb-[18rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50">
+                      <div className="   print:flex	print:-mt-[5rem] print:-mb-[18rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                         <Barcode
                           value={depositData?.customerInfo?.appUserDisplayId}
                         />
@@ -228,7 +228,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                     </div>
                     <div className=" text-center ml-6">
                       <div className="font-black lg:text-xl print:text-sm lg:pt-8 print:pt-8 font-serif">
-                        Deposit Receipt
+                        Deposit Payments
                       </div>
                     </div>
                   </div>
@@ -298,7 +298,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                             </div>
                           </div>
                         </div>
-                        <div className=" flex pr-4 lg:gap-4 print:gap-2">
+                        <div className=" flex pr-6 lg:gap-4 print:gap-2">
                           <div>
                             <div className="font-semibold lg:text-xs print:text-[.65rem] font-serif">
                               Deposit Id
@@ -326,8 +326,8 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                           </div>
                           <div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
-                              {depositData?.depositId
-                                ? depositData?.depositId
+                              {depositData?.depositDisplayId
+                                ? depositData?.depositDisplayId
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
@@ -442,12 +442,18 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                           <div className="lg:text-xs print:text-[.65rem] text-left font-serif font-bold  text-gray-800 font-serif">
                             Total Amount Paid
                           </div>
+                          <div className="lg:text-xs print:text-[.65rem] pt-6 text-right font-serif font-bold  text-gray-800 font-serif">
+                            Towards
+                          </div>
                         </div>
                         <div className="ml-2">
                           <div className="lg:text-xs print:text-[.65rem] font-serif font-bold  text-gray-800 font-serif">
                             :
                           </div>
                           <div className="lg:text-xs print:text-[.65rem] font-serif font-bold  text-gray-800 font-serif">
+                            :
+                          </div>
+                          <div className="lg:text-xs print:text-[.65rem] pt-6 font-serif font-bold  text-gray-800 font-serif">
                             :
                           </div>
                         </div>
@@ -463,12 +469,15 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                               ? Math.floor(localTotalPaidAmount)
                               : localTotalPaidAmount + ".00" || "0.00"}
                           </div>
+                          <div className="lg:text-xs print:text-[.65rem] pt-6 font-serif text-gray-600 ml-4">
+                          Deposit
+                        </div>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex justify-end">
-                      <div className="ml-4">
+                    {/* <div className="flex justify-end">
+                      <div className="">
                         <div className="lg:text-xs print:text-[.65rem] text-right font-serif font-bold  text-gray-800 font-serif">
                           Towards
                         </div>
@@ -483,7 +492,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
                           Deposit
                         </div>
                       </div>
-                    </div>
+                    </div> */}
                     <div className="flex justify-between mt-4">
                       <div>
                         <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">

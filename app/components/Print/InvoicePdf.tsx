@@ -261,8 +261,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
       n[5] != 0
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "only "
-        : "only";
+          "Rupees only "
+        : "Rupees only";
     return str;
   }
 
@@ -359,14 +359,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         (item?.price -
           (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)));
 
-    console.log(
-      isFloat(taxValue),
-      "tax value for float",
-      taxValue,
-      taxValue.toFixed(2)
-    );
+    
     if (isFloat(taxValue)) {
-      return taxValue.toFixed(2);
+      return Number(taxValue).toFixed(2);
     } else {
       return taxValue + ".00";
     }
@@ -384,7 +379,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         (item?.price -
           (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)));
     if (isFloat(taxValue)) {
-      return taxValue.toFixed(2);
+      return Number(taxValue).toFixed(2);
     } else {
       return taxValue + ".00";
     }
@@ -411,8 +406,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     <>
       <div id="data" className={styles.media}>
         <div className="p-4 bg-white ">
-          <div className="print:fixed print:top-4">
-            <div className="flex print:max-h-16 print:w-auto">
+          <div className="print:fixed print:top-2">
+            <div className="flex print:max-h-[4rem] print:w-auto">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
@@ -431,7 +426,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                   <div className="print:-mt-[1rem]">
                     <div className="flex flex-col">
                       <div className="flex-col">
-                        <div className=" print:flex	print:-mt-[3.5rem] print:-mb-[16rem] print:-ml-[2.5rem] h-2 w-2 print:w-[15rem] print:h-[15rem] scale-50  ">
+                        <div className=" print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
                           <Barcode
                             value={invoiceData?.customerInfo?.appUserDisplayId}
                           />
@@ -750,7 +745,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                   <td className="pl-1 text-right  lg:text-xs print:text-[.65rem] font-serif">
                                     {" "}
                                     {isFloat(item?.unitPrice)
-                                      ? (item?.unitPrice).toFixed(2)
+                                      ? Number(item?.unitPrice).toFixed(2)
                                       : item?.unitPrice + ".00" || "0.00"}
                                   </td>
                                   {
@@ -762,7 +757,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                               item?.priceAfterDiscount
                                             : item?.price - item?.price)
                                       )
-                                        ? (
+                                        ? Number(
                                             item?.unitPrice * item?.quantity -
                                             (item?.priceAfterDiscount
                                               ? item?.price -
@@ -783,7 +778,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                       {isFloat(
                                         item?.price - item?.priceAfterDiscount
                                       )
-                                        ? (
+                                        ? Number(
                                             item?.price -
                                             item?.priceAfterDiscount
                                           ).toFixed(2)
@@ -800,7 +795,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                   MedexOrderType.CORPORATE_AGREEMENT ? (
                                     <td className="pl-1 text-right lg:text-xs print:text-[.65rem] font-serif">
                                       {isFloat(item?.sponsorshipAmount)
-                                        ? (item?.sponsorshipAmount).toFixed(2)
+                                        ? Number(item?.sponsorshipAmount).toFixed(2)
                                         : item?.sponsorshipAmount > 0
                                         ? item?.sponsorshipAmount + ".00"
                                         : "0.00"}
@@ -815,7 +810,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         ? item?.taxAfterDiscount
                                         : item?.taxAmount
                                     )
-                                      ? (item?.taxAfterDiscount
+                                      ? Number(item?.taxAfterDiscount
                                           ? item?.taxAfterDiscount
                                           : item?.taxAmount
                                         ).toFixed(2)
@@ -936,7 +931,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         ? item?.totalAfterDiscount
                                         : item?.netValue
                                     )
-                                      ? (item?.totalAfterDiscount > 0
+                                      ? Number(item?.totalAfterDiscount > 0
                                           ? item?.totalAfterDiscount
                                           : item?.netValue
                                         ).toFixed(2)
@@ -1060,7 +1055,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         <td className="pl-1 text-right  lg:text-xs print:text-[.65rem] font-serif">
                                           {" "}
                                           {isFloat(item?.unitPrice)
-                                            ? (item?.unitPrice).toFixed(2)
+                                            ? Number(item?.unitPrice).toFixed(2)
                                             : item?.unitPrice + ".00" || "0.00"}
                                         </td>
                                         {
@@ -1072,7 +1067,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                                     item?.priceAfterDiscount
                                                   : item?.price - item?.price)
                                             )
-                                              ? (
+                                              ? Number(
                                                   item?.unitPrice *
                                                     item?.quantity -
                                                   (item?.priceAfterDiscount
@@ -1097,7 +1092,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                               item?.price -
                                                 item?.priceAfterDiscount
                                             )
-                                              ? (
+                                              ? Number(
                                                   item?.price -
                                                   item?.priceAfterDiscount
                                                 ).toFixed(2)
@@ -1114,9 +1109,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         MedexOrderType.CORPORATE_AGREEMENT ? (
                                           <td className="pl-1 text-right lg:text-xs print:text-[.65rem] font-serif">
                                             {isFloat(item?.sponsorshipAmount)
-                                              ? (item?.sponsorshipAmount).toFixed(
-                                                  2
-                                                )
+                                              ? Number(item?.sponsorshipAmount).toFixed(2)
                                               : item?.sponsorshipAmount > 0
                                               ? item?.sponsorshipAmount + ".00"
                                               : "0.00"}
@@ -1136,7 +1129,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                               ? item?.taxAfterDiscount
                                               : item?.taxAmount
                                           )
-                                            ? (item?.taxAfterDiscount
+                                            ? Number(item?.taxAfterDiscount
                                                 ? item?.taxAfterDiscount
                                                 : item?.taxAmount
                                               ).toFixed(2)
@@ -1261,7 +1254,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                               ? item?.totalAfterDiscount
                                               : item?.netValue
                                           )
-                                            ? (item?.totalAfterDiscount > 0
+                                            ? Number(item?.totalAfterDiscount > 0
                                                 ? item?.totalAfterDiscount
                                                 : item?.netValue
                                               ).toFixed(2)
@@ -1288,10 +1281,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 pr-4 border-gray-800">
                                   Payments
                                 </div>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 ml-3 lg:pr-16 print:pr-12 border-gray-800">
+                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 ml-3 lg:pr-16 print:pr-16 border-gray-800">
                                   Receipt No
                                 </div>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 lg:pr-16 print:pr-14 ml-3 border-gray-800">
+                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 lg:pr-16 print:pr-14 ml-4 border-gray-800">
                                   Mode
                                 </div>
                                 <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 ml-2 pr-5 border-gray-800">
@@ -1313,7 +1306,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         ? dateNew(data?.paymentDate)
                                         : "-"}
                                     </div>
-                                    <div className="lg:pl-4 print:pl-6 lg:w-40 print:w-36 lg:text-xs print:text-[.65rem] font-serif text-left">
+                                    <div className="lg:pl-4 print:pl-6 lg:w-40 print:w-40 lg:text-xs print:text-[.65rem] font-serif text-left">
                                       {data?.paymentDisplayId
                                         ? data?.paymentDisplayId
                                         : "--"}
@@ -1325,7 +1318,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                     </div>
                                     <div className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.65rem] font-serif text-right">
                                       {isFloat(data?.paymentAmount / 100)
-                                        ? (data?.paymentAmount / 100).toFixed(2)
+                                        ? Number(data?.paymentAmount / 100).toFixed(2)
                                         : data?.paymentAmount / 100 + ".00" ||
                                           "0.00"}
                                     </div>
@@ -1411,7 +1404,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                               <div>
                                 <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-2">
                                   {isFloat(invoiceData?.totalAmount)
-                                    ? (invoiceData?.totalAmount).toFixed(2)
+                                    ? Number(invoiceData?.totalAmount).toFixed(2)
                                     : invoiceData?.totalAmount + ".00" ||
                                       "0.00"}
                                 </div>
@@ -1426,7 +1419,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                           invoiceData?.totalAmount -
                                             localTotalPaidAmount
                                         )
-                                      ? (
+                                      ? Number(
                                           invoiceData?.totalAmount -
                                           localTotalPaidAmount
                                         ).toFixed(2)
@@ -1442,7 +1435,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                       invoiceData?.totalAmount -
                                         localTotalPaidAmount
                                     )
-                                      ? (
+                                      ? Number(
                                           invoiceData?.totalAmount -
                                           localTotalPaidAmount
                                         ).toFixed(2)
@@ -1454,14 +1447,14 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 {ApiData?.payments || invoiceData?.payments ? (
                                   <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                                     {isFloat(localTotalPaidAmount)
-                                      ? localTotalPaidAmount.toFixed(2)
+                                      ? Number(localTotalPaidAmount).toFixed(2)
                                       : localTotalPaidAmount + ".00 " || "0.00"}
                                   </div>
                                 ) : null}
                                 {ApiData?.payments || invoiceData?.payments ? (
                                   <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                                     {isFloat(localTotalPaidAmount)
-                                      ? localTotalPaidAmount.toFixed(2)
+                                      ? Number(localTotalPaidAmount).toFixed(2)
                                       : localTotalPaidAmount + ".00 " || "0.00"}
                                   </div>
                                 ) : null}
@@ -1472,7 +1465,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                       localTotalPaidAmount -
                                         localTotalPaidAmount
                                     )
-                                      ? (
+                                      ? Number(
                                           localTotalPaidAmount -
                                           localTotalPaidAmount
                                         ).toFixed(2)
@@ -1486,7 +1479,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 !ordersData?.isComingFromValueTransfer ? (
                                   <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                                     {isFloat(totalCreditAmt)
-                                      ? totalCreditAmt.toFixed(2)
+                                      ? Number(totalCreditAmt).toFixed(2)
                                       : totalCreditAmt + ".00 " || "0.00"}
                                   </div>
                                 ) : null}
@@ -1495,7 +1488,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           </div>
                         </div>
                       </div>
-                      <div className="flex justify-between mt-3">
+                      <div className="flex justify-between mt-3 break-inside-avoid">
                         <div className="">
                           <span className="font-semibold lg:text-xs print:text-[.65rem] font-serif text-gray-800 font-serif">
                             Received With Thanks:
@@ -1537,14 +1530,14 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             <tfoot>
               <tr>
                 <td>
-                  <div className="print:h-[80px]">&nbsp;</div>
+                  <div className="print:h-[100px]">&nbsp;</div>
                 </td>
               </tr>
             </tfoot>
           </table>
           <div className="print:fixed print:bottom-4 ">
             <div className="border border-gray-900"></div>
-            <div className="flex print:max-h-16 print:w-auto">
+            <div className="flex print:max-h-[4rem] print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>

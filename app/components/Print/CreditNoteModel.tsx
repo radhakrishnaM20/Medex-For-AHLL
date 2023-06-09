@@ -10,7 +10,6 @@ const CreditNoteModel = ({ show, onClose, children, creditNoteID, open, setOpen 
   const router = useRouter();
 
 
-  // console.log(children,"children for view logs")
 
   const handleCloseClick = (e: any) => {
     e.preventDefault();

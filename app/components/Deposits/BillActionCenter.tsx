@@ -164,18 +164,18 @@ const BillActionCenter = ({
     await iamService
       .getApprovalAuthorityList(
         ApiData?.facilityInfo?.facilityId,
-        ApprovalType.DEPOSIT_APPROVAL
+        ApprovalType?.DEPOSIT_APPROVAL
       )
       .then((res) => {
         console.log(res, "get approver details for order cancellation2");
-        res.data.list.hierarchyList.map((authorityInfo: any) => {
-          authorityInfo.status = ApprovalStatus.PENDING;
+        res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
+          authorityInfo.status = ApprovalStatus?.PENDING;
           if (authorityInfo.level == 1) {
-            approverEmailId = authorityInfo.email;
+            approverEmailId = authorityInfo?.email;
             approvalLogBody = {
-              status: ApprovalStatus.PENDING,
-              approvalType: ApprovalType.DEPOSIT_APPROVAL,
-              sourceId: ApiData.depositId,
+              status: ApprovalStatus?.PENDING,
+              approvalType: ApprovalType?.DEPOSIT_APPROVAL,
+              sourceId: ApiData?.depositId,
               currentApproverInfo: authorityInfo,
               changeLog: res?.data?.list?.hierarchyList,
 
@@ -185,6 +185,11 @@ const BillActionCenter = ({
         });
       });
 
+    if (approvalLogList?.length === 0 || !approvalLogList) {
+      setTitleDatavalue("Please set approval hierarchy before proceeding to cancel");
+      setOpen(true);
+      return;
+    }
     await ordersService.createApprovallog(approvalLogBody).then((res) => {
       console.log(
         res?.data?.approvalHierarchyLog,
@@ -481,7 +486,7 @@ const BillActionCenter = ({
     //   getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APP_SCOPES)?.[0]?.preferenceInfo
     // ) {
     //   console.log(ApiData?.depositId, "deposit to order tttt");
-     
+
 
 
     // } else {
@@ -609,19 +614,19 @@ const BillActionCenter = ({
 
               <div>
                 {console.log(DepositStatus.CONVERTED, "status")}
-                {(ApiData?.depositStatus === DepositStatus.DEPOSITED ||
-                  ApiData?.depositStatus === DepositStatus.CONVERTED) &&
+                {(ApiData?.depositStatus === DepositStatus?.DEPOSITED ||
+                  ApiData?.depositStatus === DepositStatus?.CONVERTED) &&
                   !hidecancel ? (
                   (ApiData?.convertedInfo?.length > 0 && tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE) ? null :
-                  oneHubUserPreferences?.preferenceInfo?.deposits.isDepositsActionsEnable.config.isDepositsCancelEnable ? 
-                  <button
-                      onClick={cancelbillHandler}
-                      type="submit"
-                      className="inline-flex items-center px-2 py-2 my-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    >
-                      Cancel
-                    </button>
-                    :null
+                    oneHubUserPreferences?.preferenceInfo?.deposits?.isDepositsActionsEnable?.config?.isDepositsCancelEnable ?
+                      <button
+                        onClick={cancelbillHandler}
+                        type="submit"
+                        className="inline-flex items-center px-2 py-2 my-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      >
+                        Cancel
+                      </button>
+                      : null
                 ) : null}
 
                 {hidecancel ? (
