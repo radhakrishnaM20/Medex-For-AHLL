@@ -50,15 +50,20 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
     setRefundDetailsBank((refundDetailsBank) => refundDetailsBank);
     setLoading(false);
   };
+  
   const deleteDocs = async (uploadedFile: any) => {
     setLoading(true);
-    let newBlobUrl = refundDetailsBank?.documents?.filter(
-      (value: any) => value?.url !== uploadedFile?.url
+    const filteredDocuments = refundDetailsBank.documents.filter(
+      (value: any) => value.url !== uploadedFile?.url
     );
-    refundDetailsBank.documents = newBlobUrl;
-    setRefundDetailsBank(refundDetailsBank);
+    
+    setRefundDetailsBank({
+      ...refundDetailsBank,
+      documents: filteredDocuments,
+    });
     setLoading(false);
   };
+  
 
   useEffect(() => { 
     setRefundDetailsBank(ApiData?.refundInfo)
