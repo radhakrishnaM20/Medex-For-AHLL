@@ -69,7 +69,7 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
   return (
     <div className="w-full px-5 py-2 space-y-3">
       <div>
-        <div className="font-semibold my-5">Add Your Account Details</div>
+        <div className="font-semibold my-1">Add Your Account Details</div>
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label>Account Name</label>

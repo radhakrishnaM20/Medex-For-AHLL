@@ -13,6 +13,7 @@ import Handlebars from "handlebars";
 import { PREFERENCE_TYPES } from "../../constants";
 import DailogBox from "./DailogBox";
 import creditNoteService from "../../services/creditNote.service";
+import Message from "./Message";
 
 export default function SpecialDiscountModel({ open, setOpen, ApischemaData, setApiSchemaData, updateHandler, tableItemData }: any) {
   const cancelButtonRef = useRef(null);
@@ -26,14 +27,19 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
   const { authToken }: any = useRouter().query;
   const [discountValue, setDiscountValue] = useState(0)
   const [reundedAmount, setRefundedAmount] = useState(0)
-  
-
+  const [refundDetailsBank, setRefundDetailsBank] = useState<any>({
+    accountName: "",
+    accountNo: "",
+    ifsc: "",
+    bankName: "",
+    documents: []
+  })
   useEffect(() => {
     getRefundedAmount()
   }, [])
 
   const getRefundedAmount = async () => {
-    const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(ApischemaData.orderId)
+    const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(ApischemaData?.orderId)
 
     const creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote
     let creditedAmount = creditNoteArray?.reduce((acc: any, item: any) => acc + item?.creditAmount, 0)
@@ -86,7 +92,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
   const applyForClosedBillDiscount = async () => {
 
-    const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(ApischemaData.orderId)
+    const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(ApischemaData?.orderId)
 
     const creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote
 
@@ -110,8 +116,8 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     tempApiSchemaData.status = MedexOrderStatus.DISCOUNT_PENDING
     tempApiSchemaData.postBillDiscount = {
       discountInfo: {
-        discountType: applyingDiscountInfo.discountType,
-        discountValue: applyingDiscountInfo.discountValue
+        discountType: applyingDiscountInfo?.discountType,
+        discountValue: applyingDiscountInfo?.discountValue
       },
       planName: 'Post Bill Discount',
       isApprovalRequired: true,
@@ -126,13 +132,13 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc: any, item: any) => acc + (item?.paymentAmount / 100), 0)
 
       if (refundedAmountFromCancel > 0) {
-        tempPassLocalPaidAmount = tempPassLocalPaidAmount - refundedAmountFromCancel
+        tempPassLocalPaidAmount = Number(tempPassLocalPaidAmount) - Number(refundedAmountFromCancel)
       }
 
 
-      refundableAmount = tempPassLocalPaidAmount - (tempPassLocalPaidAmount - tempPassLocalPaidAmount * tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100)
+      refundableAmount = Number(tempPassLocalPaidAmount) - (Number(tempPassLocalPaidAmount) - Number(tempPassLocalPaidAmount) * Number(tempApiSchemaData?.postBillDiscount?.discountInfo?.discountValue) / 100)
       console.log(refundableAmount, 'refundableAmount on post bill')
-      tempApiSchemaData.postBillDiscount.refundOnPostBill = refundableAmount
+      tempApiSchemaData.postBillDiscount.refundOnPostBill = Number(refundableAmount)
 
     } else if (tempApiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType.RUPEE) {
 
@@ -157,7 +163,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
     console.log(tempApiSchemaData, refundableAmount, 'temp discount info in special')
     updateOpenOrder(tempApiSchemaData)
-    getApprovalAuthorityForDiscount(ApischemaData.orderId, tempApiSchemaData, refundableAmount)
+    getApprovalAuthorityForDiscount(ApischemaData?.orderId, tempApiSchemaData, refundableAmount)
     setApiSchemaData(tempApiSchemaData)
     setOpen(false)
     setTitleDatavalue("Updated Successfully");
@@ -165,8 +171,6 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
    
 
   }
-
-
 
   const updateOpenOrder = (apiData: any) => {
 
@@ -195,8 +199,6 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       });
   };
 
-
-
   const getApprovalAuthorityForDiscount = async (orderId: any, tempApiSchemaData: any, refundableAmount: any) => {
 
     console.log('coming in else of calling approval list')
@@ -204,7 +206,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     await iamService.getApprovalAuthorityList(ApischemaData?.facilityInfo?.facilityId, ApprovalType.POSTBILL_DISCOUNT)
       .then((res) => {
         console.log(res, "get approver details for order cancellation2")
-        res.data.list.hierarchyList.map((authorityInfo: any) => {
+        res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
           authorityInfo.status = ApprovalStatus.PENDING
           if (authorityInfo.level == 1) {
             currentAuthorityApprover = authorityInfo
@@ -212,10 +214,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
         })
         createApprovalLog(orderId, res?.data?.list, currentAuthorityApprover, tempApiSchemaData, refundableAmount)
       })
-
-
   }
-
 
   const createApprovalLog = async (orderId: any, approvalsList: any, currentAuthorityApprover: any, tempApiSchemaData: any, refundableAmount: any) => {
     let approvalLogBody = {
@@ -231,9 +230,8 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       approvalHierarchyId = res?.data?.approvalHierarchyLog
       console.log(res?.data?.approvalHierarchyLog, "approval log creation")
     })
-    sendingOrderIdToTemplateHandler(currentAuthorityApprover.email, approvalsList, approvalHierarchyId, tempApiSchemaData, refundableAmount);
+    sendingOrderIdToTemplateHandler(currentAuthorityApprover?.email, approvalsList, approvalHierarchyId, tempApiSchemaData, refundableAmount);
   }
-
 
   const sendingOrderIdToTemplateHandler = async (currentAuthorityApproverEmail: any, approvalsList: any, approvalHierarchyId: any, tempApiSchemaData: any, refundableAmount: any) => {
 
@@ -438,7 +436,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
         remarks: "",
         emiReqRaisedAt: "",
         amountDue: 0,
-        lineItems: tempApiSchemaData.lineItems,
+        lineItems: tempApiSchemaData?.lineItems,
 
 
         discountPlanCategory: 'Post Bill Discount',
@@ -479,17 +477,29 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       ],
     };
 
-
     console.log(emailBody, 'email body for post bill discount')
     console.log(data, 'data for discount')
 
     await ordersService
-      .approvalEmailTriggering(emailBody.emails)
+      .approvalEmailTriggering(emailBody?.emails)
       .then((res: any) => {
         console.log(finalTemplateData, res, "ResponseMail");
       });
-
   };
+
+  const handleValidation = () => {
+    if(refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
+    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === ""){
+      setAlertMessage("Please enter bank account details accordingly...");
+      setAlertMessageStatus(true)
+      return
+    } 
+     else {
+      ApischemaData.refundInfo = refundDetailsBank
+      setApiSchemaData(() => ApischemaData)
+      applyForClosedBillDiscount()
+    }
+  }
 
   return (
     <div>
@@ -539,7 +549,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
                     </div>
                   </div>
-                  <div className="grid gap-6 mb-6 md:grid-cols-2 m-2 px-6 py-2">
+                  <div className="grid gap-6 md:grid-cols-2 m-2 px-6 py-1">
                     <div>
                       <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white text-start pt-4">
                         Select Discount Type
@@ -570,11 +580,16 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                       />
                     </div>
                   </div>
+                  <Message 
+                    ApiData={ApischemaData}
+                    refundDetailsBank={refundDetailsBank}
+                    setRefundDetailsBank={setRefundDetailsBank}
+                    />
                   <div className="px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                     <button
                       type="button"
                       className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 hover:bg-primary-700  text-base font-medium text-white  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                      onClick={() => applyForClosedBillDiscount()}
+                      onClick={() => handleValidation()}
                     >
                       Go To Approve
                     </button>
