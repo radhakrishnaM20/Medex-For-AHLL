@@ -548,7 +548,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                           </tbody>
                         </table>
                       </div>
-                      <div className="flex justify-end">
+                      <div className="flex justify-end break-inside-avoid">
                         <div className="flex"></div>
                         <div className="flex m-4 print:m-3">
                           <div className=" ml-4">

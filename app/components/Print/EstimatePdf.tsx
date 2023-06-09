@@ -270,6 +270,7 @@ const EstimatePdf = ({
   const tableSize = () => {
       const tableElement=document.getElementById('lineItemTable_1')
       const html:any=tableElement?.innerHTML
+      console.log(html?.length, "length of table")
       return html?.length;
   } 
 
