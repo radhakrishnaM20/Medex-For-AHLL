@@ -63,6 +63,8 @@ const RefundDashboard = ()=> {
         (state: any) => state.loggedInUserInfo
     );
 
+    console.log("loggedInUser",loggedInUser)
+
 
     let filters: any = {};
     const getData = async (fromDateFilter: any, toDateFilter: any) => {
