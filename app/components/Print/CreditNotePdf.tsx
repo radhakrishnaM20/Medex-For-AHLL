@@ -18,7 +18,7 @@ import blobService from "../../services/blob.service";
 import Loader from "../Billing/Loader";
 import moment from "moment";
 import ordersService from "../../services/orders.service";
-import { MedexOrderType } from "../../models/MedexOrder";
+import { CreditFor, MedexOrderType } from "../../models/MedexOrder";
 
 const CreditNotePdf = ({
   downloadCreditNote,
@@ -44,6 +44,9 @@ const CreditNotePdf = ({
   const { creditNoteIdDup } = useRouter().query;
   const CreditNoteID = localStorage.getItem("CreditNoteID");
   const preferencesList = useAppSelector((state: any) => state?.preferences);
+  const [isCreditNoteFromValueTransfer,setIsCreditNoteFromValueTransfer]=useState(false)
+  const [isCreditNoteFromPostBill,setIsCreditNoteFromPostBill]=useState(false)
+
 
   console.log(CreditNoteID, "creditNoteIDcreditNoteIDcreditNoteIDcreditNoteID");
 
@@ -62,6 +65,14 @@ const CreditNotePdf = ({
           );
           setCreditNote(response?.data?.CreditNote);
 
+          if(response?.data?.CreditNote?.creditFor===CreditFor.VALUETRANSFER){
+            setIsCreditNoteFromValueTransfer(true)
+          }
+          if(response?.data?.CreditNote?.creditFor===CreditFor.POSTBILL){
+            setIsCreditNoteFromPostBill(true)
+          }
+
+            console.log(response?.data?.CreditNote,'response?.data?.CreditNote')
           let date = response?.data?.CreditNote?.createdAt;
 
           var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
@@ -93,6 +104,14 @@ const CreditNotePdf = ({
             "response for credit not id asdf"
           );
           setCreditNote(response?.data?.CreditNote);
+
+          if(response?.data?.CreditNote?.creditFor===CreditFor.VALUETRANSFER){
+            setIsCreditNoteFromValueTransfer(true)
+          }
+          if(response?.data?.CreditNote?.creditFor===CreditFor.POSTBILL){
+            setIsCreditNoteFromPostBill(true)
+          }
+          console.log(response?.data?.CreditNote,'response?.data?.CreditNote')
 
           let date = response?.data?.CreditNote?.createdAt;
 
@@ -260,8 +279,8 @@ const CreditNotePdf = ({
       n[5] != 0
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "only "
-        : "only";
+          "Rupees only "
+        : "Rupees only";
     return str;
   }
 
@@ -331,6 +350,13 @@ const CreditNotePdf = ({
 
   window.onbeforeprint = beforePrint;
 
+  const tableSize = () => {
+    const tableElement=document.getElementById('lineItemTable_1')
+    const html:any=tableElement?.innerHTML
+    console.log(html?.length, "length of table")
+    return html?.length;
+}
+
   return (
     <>
       <div id="data" className={styles.media}>
@@ -341,7 +367,7 @@ const CreditNotePdf = ({
             </div>
             <div className="border border-gray-900"></div>
           </div>
-          <table className="w-full">
+          <table className="w-full" id='lineItemTable_1'>
             <thead>
               <tr>
                 <td>
@@ -361,7 +387,7 @@ const CreditNotePdf = ({
                           />
                         </div>
                       </div>
-                      {ordersData?.isComingFromValueTransfer ? (
+                      {isCreditNoteFromValueTransfer ? (
                         ordersData?.orderType ===
                         MedexOrderType.CORPORATE_AGREEMENT ? (
                           <div className="text-center ml-8">
@@ -376,7 +402,13 @@ const CreditNotePdf = ({
                             </div>
                           </div>
                         )
-                      ) : ordersData?.orderType ===
+                      ): isCreditNoteFromPostBill ? 
+                      <div className="text-center ml-8">
+                            <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-6 font-serif">
+                              Refund Note From Post Bill
+                            </div>
+                          </div>
+                      : ordersData?.orderType ===
                         MedexOrderType.CORPORATE_AGREEMENT ? (
                         <div className="text-center ml-8">
                           <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-6 font-serif">
@@ -670,9 +702,9 @@ const CreditNotePdf = ({
                                 #
                               </th>
                               <th className="text-left font-semibold lg:text-xs print:text-[.65rem] font-serif">
-                                {ordersData?.isComingFromValueTransfer
-                                  ? "Value Transferred Items"
-                                  : "Cancelled Item Details"}
+                                {isCreditNoteFromValueTransfer
+                                  ? "Value Transferred Items" : (isCreditNoteFromPostBill ? "PostBill Items" : "Cancelled Item Details")
+                                  }
                               </th>
                               <th className="text-right font-semibold lg:text-xs print:text-[.65rem] font-serif">
                                 Unit Price
@@ -901,7 +933,7 @@ const CreditNotePdf = ({
             <tfoot>
               <tr>
                 <th>
-                  <div className="print:h-[100px]">&nbsp;</div>
+                {tableSize() >= 11397 ? <div className="print:h-[100px]">&nbsp;</div> : null}
                 </th>
               </tr>
             </tfoot>

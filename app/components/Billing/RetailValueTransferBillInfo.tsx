@@ -324,9 +324,9 @@ function RetailValueTransferBillInfo({
         apiData?.discountInfo?.discountInfo?.discountType;
 
       tempTotalAfterDiscount = price - (price * discount) / 100;
-      lineItemsSchema.priceAfterDiscount = tempTotalAfterDiscount.toFixed(2);
+      lineItemsSchema.priceAfterDiscount = Number(tempTotalAfterDiscount).toFixed(2);
       tempPriceAfterDiscount = totalAmount - (totalAmount * discount) / 100;
-      lineItemsSchema.totalAfterDiscount = tempPriceAfterDiscount.toFixed(2);
+      lineItemsSchema.totalAfterDiscount = Number(tempPriceAfterDiscount).toFixed(2);
     }
 
 

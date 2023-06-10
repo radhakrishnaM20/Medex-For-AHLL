@@ -447,8 +447,11 @@ const RetailBill = () => {
 
         apiSchemaFormat.employerInfo = medexOrder?.data?.employerInfo;
         let refundInfoSchema = {
-          refundMode: "",
-          refundAmount: 0,
+          accountName: "",
+          accountNo: "",
+          ifsc: "",
+          bankName: "",
+          documents: []
         };
 
         apiSchemaFormat.discountInfo = {};
@@ -679,8 +682,11 @@ const RetailBill = () => {
         apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
         let refundInfoSchema = {
-          refundMode: "",
-          refundAmount: 0,
+          accountName: "",
+          accountNo: "",
+          ifsc: "",
+          bankName: "",
+          documents: []
         };
         apiSchemaFormat.refundInfo = refundInfoSchema;
 
@@ -812,6 +818,7 @@ const RetailBill = () => {
         setOrderId(res?.data?.orderId);
         let tempApiData = { ...apiSchemaData }
         apiSchemaData.orderId = res?.data?.orderId;
+        apiSchemaData.orderId = res?.data?.orderDisplayId;
         paymentOrderCreate.orderRefId = res?.data?.orderId;
         setEstimateOrderId(res?.data?.orderId);
 
@@ -1198,6 +1205,7 @@ const RetailBill = () => {
     ordersService.createOrdersData(tempApiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
+        apiSchemaData.orderDisplayId = res?.data?.orderDisplayId;
         setApiSchemaData(apiSchemaData);
         if (apiSchemaData?.status == MedexOrderStatus.CLOSED) {
         } else if (apiSchemaData?.status == MedexOrderStatus.CANCELLED) {
@@ -1877,8 +1885,8 @@ const RetailBill = () => {
       tempTableItemData?.map((items: any) => {
         if (items?.discountInfo?.discount) {
           items.discountInfo.discount = 0
-          items.priceAfterDiscount = items?.unitPrice * items?.quantity
-          items.totalAfterDiscount = ((items?.unitPrice * items?.quantity) + items?.taxAmount).toFixed(2);
+          items.priceAfterDiscount = Number(items?.unitPrice) * Number(items?.quantity)
+          items.totalAfterDiscount = Number((items?.unitPrice * items?.quantity) + items?.taxAmount).toFixed(2);
 
         }
       })
@@ -2061,17 +2069,17 @@ const RetailBill = () => {
       })
       if (scm_item_ids?.length > 0) filters["item_variant_id"] = scm_item_ids.toString()
       const getScmData = await scmService.availableQuantity(filters)
-      items?.sku?.consumptionItems?.map((res) => (
-        getScmData?.data?.available?.filter((item) => {
-          if (res?.item_variant_id === item?.item_variant_id)
-            if (res?.quantity > item?.available_quantity) {
-              itemStatus = true;
-              setOpen(true);
-              setTitleDatavalue("Quantity not available");
-              return true
-            }
-        })
-      ))
+      // items?.sku?.consumptionItems?.map((res) => (
+      //   getScmData?.data?.available?.filter((item) => {
+      //     if (res?.item_variant_id === item?.item_variant_id)
+      //       if (res?.quantity > item?.available_quantity) {
+      //         itemStatus = true;
+      //         setOpen(true);
+      //         setTitleDatavalue("Quantity not available");
+      //         return true
+      //       }
+      //   })
+      // ))
     }
 
     let discountApplicableInfo = {

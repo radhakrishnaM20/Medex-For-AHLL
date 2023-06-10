@@ -198,8 +198,8 @@ const RefundReceipt = ({
       n[5] != 0
         ? (str != "" ? "and " : "") +
           (a[Number(n[5])] || b[n[5][0]] + " " + a[n[5][1]]) +
-          "only "
-        : "only";
+          "Rupees only "
+        : "Rupees only";
     return str;
   }
   console.log(invoiceData, "invoiceData");
@@ -521,7 +521,7 @@ const RefundReceipt = ({
                   <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                     Rs.{" "}
                     {isFloat(creditNote?.creditAmount)
-                      ? (creditNote?.creditAmount).toFixed(2)
+                      ? Number(creditNote?.creditAmount).toFixed(2)
                       : creditNote?.creditAmount + ".00" || "0.00"}
                   </div>
                 </div>
@@ -547,7 +547,7 @@ const RefundReceipt = ({
                   </div>
                   <div className="lg:text-xs print:text-[.65rem]  font-bold font-serif text-gray-600 ml-2">
                     {isFloat(cashPdfData?.totalAfterDiscount)
-                      ? "Rs." + (cashPdfData?.totalAfterDiscount).toFixed(2)
+                      ? "Rs." + Number(cashPdfData?.totalAfterDiscount).toFixed(2)
                       : cashPdfData?.totalAfterDiscount + ".00" || "0.00"}
                   </div>
                 </div>

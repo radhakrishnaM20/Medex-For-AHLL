@@ -13,6 +13,7 @@ import {
   DiscountType,
   DiscountApplyingAs,
   ValueTransferItemStatus,
+  CreditFor,
 } from "../../models/MedexOrder";
 import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
@@ -64,11 +65,11 @@ const checkoutOptions = [
   //   description: "Split payment for due amount into multiple transactions.",
   //   current: false,
   // },
-  {
-    title: CheckoutType.EMI_APPROVAL,
-    description: "Payment for due amount through EMI.",
-    current: true,
-  },
+  // {
+  //   title: CheckoutType.EMI_APPROVAL,
+  //   description: "Payment for due amount through EMI.",
+  //   current: true,
+  // },
 ];
 
 function classNames(...classes: any) {
@@ -1957,6 +1958,7 @@ const BillActionCenter = ({
     );
   };
   const valueTransferItem = async () => {
+
     if (!apiSchemaData?.valueTransferInfo?.lineItems?.length) {
       setAlertMessage("Add package for value transfer");
       setAlertMessageStatus(true);
@@ -1964,6 +1966,7 @@ const BillActionCenter = ({
     }
 
     let isApproverAvailable = true
+
     await iamService
       .getApprovalAuthorityList(
         ApiData?.facilityInfo?.facilityId,
@@ -2011,6 +2014,10 @@ const BillActionCenter = ({
     }
     let tempApiData = { ...ApiData };
     console.log(tempApiData, "api data corporate bill");
+
+    const getCreditNotes=await creditNoteService.creditnoteByOrderId(apiSchemaData?.orderId).then((res:any)=>res?.data?.CreditNote)
+
+    //document condition
     if (
       documentsRequired === true &&
       tempApiData?.supportedDocuments?.length > 0
@@ -2022,7 +2029,18 @@ const BillActionCenter = ({
       let customerToPayInNextorder
       let amountDueForNextOrder = 0;
       let refundableAmountForNextOrder = 0
+      let creditNoteFromValueTransfer=0
 
+
+      if(getCreditNotes?.length){
+        const creditedAmountFromValueTransfer=getCreditNotes?.reduce((acc:number,item:any)=>{
+          if(item.creditFor===CreditFor.VALUETRANSFER){
+            acc += item.creditAmount
+          }
+            return acc
+        },0)
+        creditNoteFromValueTransfer=creditedAmountFromValueTransfer
+      }
 
       let tempValueTransferLineItem = tableItemData?.filter((item: any) => item.valueTransfer !== ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED)
       tempValueTransferLineItem = tempValueTransferLineItem.concat(tempApiData?.valueTransferInfo?.lineItems);
@@ -2038,18 +2056,17 @@ const BillActionCenter = ({
 
       }
 
-      if (customerToPayInNextorder > apiSchemaData?.amountPaid) {
-        amountDueForNextOrder = customerToPayInNextorder - apiSchemaData?.amountPaid
-      } else if (customerToPayInNextorder < apiSchemaData?.amountPaid) {
-        refundableAmountForNextOrder = apiSchemaData?.amountPaid - customerToPayInNextorder
+
+      if (customerToPayInNextorder > (apiSchemaData?.amountPaid - creditNoteFromValueTransfer)) {
+        amountDueForNextOrder = customerToPayInNextorder - (apiSchemaData?.amountPaid - creditNoteFromValueTransfer)
+      } else if (customerToPayInNextorder < (apiSchemaData?.amountPaid - creditNoteFromValueTransfer)) {
+        refundableAmountForNextOrder = (apiSchemaData?.amountPaid - creditNoteFromValueTransfer) - customerToPayInNextorder
       }
-      console.log(employerToPay, "employer to pay in value transfer");
+
 
       tempApiData.status = MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING;
       tempApiData.lineItems = tableItemData;
 
-
-      console.log(tempApiData, "passing data in condition 1");
       let approvalHierarchyId: any = "";
       let approvalLogList: any;
       let approvalLogBody = {};
@@ -2447,36 +2464,47 @@ const BillActionCenter = ({
       let customerToPayInNextorder = 0;
       let amountDueForNextOrder = 0;
       let refundableAmountForNextOrder = 0
+      let creditNoteFromValueTransfer=0
+
+      if(getCreditNotes?.length){
+        const creditedAmountFromValueTransfer=getCreditNotes?.reduce((acc:number,item:any)=>{
+          if(item.creditFor===CreditFor.VALUETRANSFER){
+            acc += item.creditAmount
+          }
+            return acc
+        },0)
+        creditNoteFromValueTransfer=creditedAmountFromValueTransfer
+        console.log(creditNote,creditedAmountFromValueTransfer,'credit not for corporate 2')
+      }
 
 
       let tempValueTransferLineItem = tableItemData?.filter((item: any) => item.valueTransfer !== ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED)
-      console.log('tempValueTransferLineItem not matched', tempValueTransferLineItem)
+
       tempValueTransferLineItem = tempValueTransferLineItem.concat(tempApiData?.valueTransferInfo?.lineItems);
-      console.log(tempValueTransferLineItem?.length, 'tempValueTransferLineItem after concat', tempValueTransferLineItem)
+
       for (let i = 0; i < tempValueTransferLineItem?.length; i++) {
-        console.log(
-          tempValueTransferLineItem[i],
-          "tempValueTransferLineItem[i]"
-        );
+       
         employerToPay = employerToPay +
           (tempValueTransferLineItem[i]?.netValue *
             tempValueTransferLineItem[i]?.sponsorshipInfo?.sponsorship) /
           100;
+
         newOrderTotalAmount = newOrderTotalAmount + tempValueTransferLineItem[i]?.netValue;
+       
         customerToPayInNextorder = customerToPayInNextorder + (tempValueTransferLineItem[i]?.netValue - (tempValueTransferLineItem[i]?.netValue *
           tempValueTransferLineItem[i]?.sponsorshipInfo?.sponsorship) /
           100)
 
       }
-      console.log(customerToPayInNextorder, apiSchemaData?.amountPaid, 'customer to pay in next order')
-      if (customerToPayInNextorder > apiSchemaData?.amountPaid) {
-        amountDueForNextOrder = customerToPayInNextorder - apiSchemaData?.amountPaid
-      } else if (customerToPayInNextorder < apiSchemaData?.amountPaid) {
-        refundableAmountForNextOrder = apiSchemaData?.amountPaid - customerToPayInNextorder
+      console.log(creditNoteFromValueTransfer,'creditNoteFromValueTransfer')
+      if (customerToPayInNextorder > (apiSchemaData?.amountPaid - creditNoteFromValueTransfer) ) {
+        amountDueForNextOrder = customerToPayInNextorder - (apiSchemaData?.amountPaid - creditNoteFromValueTransfer)
+      } else if (customerToPayInNextorder < (apiSchemaData?.amountPaid - creditNoteFromValueTransfer)) {
+        refundableAmountForNextOrder = (apiSchemaData?.amountPaid - creditNoteFromValueTransfer) - customerToPayInNextorder
       }
 
-      console.log(amountDueForNextOrder, refundableAmountForNextOrder, 'refundableAmountForNextOrder')
 
+      console.log(refundableAmountForNextOrder,amountDueForNextOrder,creditNoteFromValueTransfer,apiSchemaData?.amountPaid,'value transfer in next order')
 
       let approvalHierarchyId: any = "";
       let approvalLogList: any;
@@ -2800,7 +2828,6 @@ const BillActionCenter = ({
       console.log(tempApiData, "temp api data for value transfer");
 
       if (approvalLogList?.length > 0) {
-        // console.log("logggg1", approvalLogList,ApiData?.lineItems)
         approvalLogList?.map((item: any) => {
           data.approvalLog.push(item);
         });
