@@ -145,76 +145,10 @@ const Message = ({
   };
   console.log("blobbb", blobUrl);
 
-  // apiSchemaData.refundInfo.refundTo = "";
-  // apiSchemaData.refundInfo.refundMode = refundMode === null ? "" : refundMode;
-  // if (refundMode === RefundMode.BANK_TRANSFER) {
-  //   console.log(
-  //     apiSchemaData.refundInfo,
-  //     refundDetailsBank,
-  //     "refundDetailsBank"
-  //   );
-  //    apiSchemaData.refundInfo.bankDetails = refundDetailsBank;
-  //    apiSchemaData.refundInfo.bankDetails.supportingDocuments = blobUrl;
-  //   // console.log(refundDetailsBank, blobUrl )
-  // }
-
-  // if (refundMode === RefundMode.BANK_TRANSFER) {
-  //   apiSchemaData.refundInfo.upiDetails = refundDetailsUpi;
-  // }
-  // console.log(apiSchemaData, "apischemadatadatadata");
-  // console.log(refundMode, "bank details for state");
-  // console.log(apiSchemaData.refundInfo, "refund updated check");
-
   return (
     <div className="w-full  px-5 py-3 space-y-3">
       {/* <form onSubmit={handleSubmit(reasonHandler)}> */}
-      <div className="md:flex md:flex-row w-full flex-col md:space-x-10 md:space-y-0 space-x-0 space-y-2">
-        {/* <select
-          id="clientType"
-          name="clientType"
-          autoComplete="clientType"
-          value={refundTo}
-          onChange={(e) => handleRefundToChange(e)}
-          // disabled={apiData.status == MedexOrderStatus.CLOSED}
-
-          className=" block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm  sm:text-sm border-gray-300 rounded-md"
-        >
-          <option value="" disabled={true}>
-            Select Client Type{" "}
-          </option>
-          {/* {apiSchemaData.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
-            <option value="employer">Employer</option>
-          ) : null} */}
-        {/* <option value="customer">Customer</option>
-        </select> */}
-
-        {/* <select
-          id="refundMode"
-          name="refundMode"
-          autoComplete="refundMode"
-          value={refundMode}
-          onChange={(e) => handleRefundModeChange(e)}
-          // disabled={apiData.status == MedexOrderStatus.CLOSED}
-          className="block focus:ring-indigo-500 focus:border-indigo-500 w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
-        >
-          <option value="" disabled={true}>
-            Select Refund Mode{" "}
-          </option>
-
-          {preference === undefined || preference === null || preference === ""
-            ? null
-            : preference?.preferenceInfo?.refundConfig?.refundModes?.map(
-                (refundType: any) => (
-                  refundType?.isEnabled ?
-                  <option value={refundType?.type}>{refundType?.type}
-                  </option>
-                  : null
-                )
-              )}
-        </select> */}
-      </div>
-
-     
+    
         <div>
           <div className="font-semibold my-5">Add Your Account Details</div>
           <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-7">
@@ -274,46 +208,9 @@ const Message = ({
                   />
                 </label>
               </dd>
-              {/* {apiSchemaData?.refundInfo?.bankDetails?.supportingDocuments ? (
-                <div className="py-4 col-start-2 col-span-3">
-                  <dt className="text-sm font-medium text-gray-500">
-                    Selected Documents
-                  </dt>
-                  <MedexDocuments
-                    array={
-                      apiSchemaData.refundInfo.bankDetails.supportingDocuments
-                    }
-                    nameKey={"documentName"}
-                    urlKey={"url"}
-                  />
-                </div>
-              ) : (
-                ""
-              )} */}
             </div>
           </div>
         </div>
-      
-
-      {/* <h5 className="text-base font-semibold">Reason for cancel<sup><b className="text-red-400">*</b></sup></h5> */}
-      {/* <div className="w-full">
-        <textarea
-          cols={50}
-          rows={2}
-          value={reason}
-          placeholder="Enter reason for cancellation"
-          onChange={(e) => handler(e)}
-          className="rounded-md w-full"
-        />
-      </div> */}
-      {/* <div>
-      <button
-        type="button"
-        className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-      >
-        Add
-      </button>
-      </div> */}
     </div>
   );
 };

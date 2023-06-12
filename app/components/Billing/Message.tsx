@@ -22,7 +22,7 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
     });
   };
 
-  console.log("refundinfo details334", ApiData?.refundInfo);
+  console.log("refundinfo details334", ApiData);
 
   const fileHandler = async (event: any) => {
     setLoading(true);
@@ -46,6 +46,7 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
       url: uploadResult?.data?.data?.blobUrl,
       documentName: uploadResult?.data?.data?.extraInfo?.fileOriginalName,
     };
+    console.log("111111", doc)
     refundDetailsBank?.documents?.push?.(doc);
     setRefundDetailsBank((refundDetailsBank) => refundDetailsBank);
     setLoading(false);
@@ -74,10 +75,10 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
   return (
     <div className="w-full px-5 py-2 space-y-3">
       <div>
-        <div className="font-semibold my-1">Add Your Account Details</div>
+        <div className="font-semibold my-1 text-md text-left">Add Your Account Details</div>
         <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label>Account Name</label>
+          <div className="text-left">
+            <label className="text-sm ml-1">Account Name</label>
             <input
               type="text"
               name="accountName"
@@ -89,8 +90,8 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
               placeholder="Account Name"
             />
           </div>
-          <div>
-          <label>Account Number</label>
+          <div className="text-left">
+          <label className="text-sm ml-1">Account Number</label>
             <input
               type="text"
               name="accountNo"
@@ -102,8 +103,8 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
               placeholder="Account No"
             />
           </div>
-          <div>
-          <label>IFSC</label>
+          <div className="text-left">
+          <label className="text-sm ml-1">IFSC</label>
             <input
               type="text"
               name="ifsc"
@@ -115,8 +116,8 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
               placeholder="IFSC"
             />
           </div>
-          <div>
-          <label ml-2>Bank Name</label>
+          <div className="text-left">
+          <label className="text-sm ml-1">Bank Name</label>
             <input
               type="text"
               name="bankName"
@@ -130,11 +131,11 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
           </div>
 
           <div
-            className="sm:col-span-1 mt-3  w-44"
+            className="sm:col-span-1 mt-3 w-44 text-left"
             onMouseEnter={() => setShowDocuments(true)}
             onMouseLeave={() => setShowDocuments(false)}
           >
-            <p className="text-sm font-medium text-gray-500 -mt-3">
+            <p className="text-sm font-medium text-gray-500 -mt-3 text-sm ml-1">
               Upload Documents.
             </p>
             <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
@@ -167,14 +168,14 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
                     <dt className="text-sm font-medium text-gray-500">
                       Uploaded Documents:
                     </dt>
-                    <div className="py-2">
+                    <div className="py-1">
                       <table className="">
                         <tbody className="divide-y divide-gray-200 bg-white">
                           {refundDetailsBank?.documents?.map(
                             (uploadedFile: any) =>
                               uploadedFile?.documentName ? (
                                 <tr key={uploadedFile?.documentName}>
-                                  <td className="px-3 py-4 text-sm text-gray-500">
+                                  <td className="px-3 py-1 text-sm text-gray-500">
                                     <div className="flex">
                                       <PaperClipIcon
                                         className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"

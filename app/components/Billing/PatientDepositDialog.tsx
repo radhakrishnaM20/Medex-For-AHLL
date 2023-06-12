@@ -1,6 +1,10 @@
 import { Dialog, Transition } from "@headlessui/react";
-import { Fragment, useState } from "react";
+import { Fragment, useState, useEffect } from "react";
 import { useRouter } from "next/router";
+import { useForm, Controller } from "react-hook-form";
+import { useAppSelector } from "../../redux/hooks";
+import { PREFERENCE_TYPES } from "../../constants";
+import Message from "./Message";
 
 const PatientDepositDialog = ({
   openDialogBox,
@@ -11,17 +15,60 @@ const PatientDepositDialog = ({
   setPatientDepositData,
   refundHandler,
   refundAmount,
-  setRefundAmount, 
-  refundAmountHandler
+  setRefundAmount,
+  refundAmountHandler,
 }: any) => {
   const router = useRouter();
+
+  const {
+    handleSubmit,
+    control,
+    getValues,
+    reset,
+    formState: { errors },
+  } = useForm();
+
+  console.log("patientDepositData445566", patientDepositData)
+  const [reasonList, setReasonList] = useState<any>([]);
+  const [alertMessage, setAlertMessage] = useState("");
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [refundDetailsBank, setRefundDetailsBank] = useState<any>({
+    accountName: "",
+    accountNo: "",
+    ifsc: "",
+    bankName: "",
+    documents: [],
+  });
+
+  let getScopes: any = [];
+
+  getScopes = useAppSelector((state: any) => state?.preferences);
+
+  useEffect(() => {
+    if (getScopes?.length > 0) {
+      const scopesFromPreference = getScopes?.filter(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.CANCELLATION_REASONS
+      );
+      setReasonList(
+        scopesFromPreference[0]?.preferenceInfo?.cancellationReasons
+      );
+    }
+  }, [getScopes?.length, reasonList]);
 
   const disableModule = () => {
     setOpenDialogBox(false);
   };
 
   const reasonHandler = (e: any) => {
-    setReason(e.target.value)
+    setReason(e.target.value);
+    // if (
+    //   ApiData?.cancelInfo === undefined ||
+    //   ApiData?.cancelInfo === null
+    // ) {
+    // } else {
+    //   ApiData.cancelInfo.cancelReason = reason;
+    // }
   };
 
   return (
@@ -58,21 +105,30 @@ const PatientDepositDialog = ({
                       className="text-lg leading-6 font-medium text-gray-900"
                     >
                       <div>
-                        <div className="pb-2 mb-1">
-                            <label>Enter Refund Amount</label>
-                            <input
+                        <div className="pb-2 ml-4 text-left">
+                          <label className="text-sm ml-1">Enter Refund Amount</label>
+                          <input
                             type="number"
                             name="amount"
                             value={refundAmount}
                             id="amount"
                             min="1"
-                            max={patientDepositData?.data?.singlePatientDepositData?.totalBalance}
+                            max={
+                              patientDepositData?.data?.singlePatientDepositData
+                                ?.totalBalance
+                            }
                             maxLength={8}
                             onChange={(e) => refundAmountHandler(e)}
                             className="shadow-sm mr-3 focus:ring-indigo-500 focus:border-indigo-500 block w-[14rem] sm:text-sm border-gray-300 rounded-md"
                             placeholder="Refund Amount"
-                          /></div>
-                        <div className="w-full">
+                          />
+                        </div>
+                        <Message
+                            ApiData={patientDepositData?.data?.singlePatientDepositData}
+                            refundDetailsBank={refundDetailsBank}
+                            setRefundDetailsBank={setRefundDetailsBank}
+                          />
+                        {/* <div className="w-full">
                           <textarea
                             maxLength={200}
                             cols={50}
@@ -82,6 +138,45 @@ const PatientDepositDialog = ({
                             onChange={(e: any) => reasonHandler(e)}
                             className="rounded-md w-full"
                           />
+                        </div> */}
+                        <div className="pb-4 pt-2 pl-4 ml-2 text-left">
+                          <Controller
+                            render={({ field }) => (
+                              <select
+                                {...field}
+                                id="reason"
+                                name="reason"
+                                required
+                                value={reason}
+                                // className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                placeholder="Please select reason"
+                                onChange={(e) => reasonHandler(e)}
+                              >
+                                <option hidden>Select</option>
+                                {reasonList?.map((reason: any, idx: any) => (
+                                  <option
+                                    key={idx}
+                                    value={reason}
+                                    style={{ marginLeft: "20px" }}
+                                  >
+                                    {reason}
+                                  </option>
+                                ))}
+                              </select>
+                            )}
+                            name="Please select reason"
+                            control={control}
+                            rules={{ required: true }}
+                          />
+                          {errors.reason &&
+                            errors.reason.type === "required" && (
+                              <p
+                                role="alert"
+                                className="text-red-500 text-xs pt-1"
+                              >
+                                Reason is required
+                              </p>
+                            )}
                         </div>
                       </div>
                     </Dialog.Title>

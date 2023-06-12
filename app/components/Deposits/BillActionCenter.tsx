@@ -4,7 +4,7 @@ import {
   ApprovalType,
   DepositStatus,
   MedexOrderStatus,
-  RefundMode,
+  // RefundMode,
 } from "../../models/MedexOrder";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import router, { useRouter } from "next/router";
@@ -72,17 +72,7 @@ const BillActionCenter = ({
   const [blobUrl, setBlobUrl] = useState([]);
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
-  const [refundDetailsBank, setRefundDetailsBank] = useState({
-    accountName: "",
-    accountNo: "",
-    ifsc: "",
-    supportingDocuments: [],
-  });
-  const [refundDetailsUpi, setRefundDetailsUpi] = useState({
-    upiId: "",
-  });
-
-  const [refundMode, setRefundMode] = useState("");
+  
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
@@ -114,8 +104,6 @@ const BillActionCenter = ({
   }
 
   const ReviewButtonHandler = () => {
-    let validation: any = [];
-
     if ((MedexOrderStatus.HIDDEN = true)) {
       setOpenCancelRemarks(true);
       setPrintInvoice(false);
@@ -137,25 +125,6 @@ const BillActionCenter = ({
   );
 
   const cancelPackage = async (e: any) => {
-    if (refundMode === RefundMode.BANK_TRANSFER) {
-      if (reason === null || reason === "") {
-        setTitleDatavalue("Please Fill All the Details");
-        setOpen(true);
-        return;
-      }
-    }
-    if (refundMode === RefundMode.UPI) {
-      if (
-        reason === null ||
-        refundDetailsUpi.upiId === null ||
-        reason === "" ||
-        refundDetailsUpi.upiId === ""
-      ) {
-        setTitleDatavalue("Please Fill All the Details");
-        setOpen(true);
-        return;
-      }
-    }
     let approverEmailId = "";
     let approvalHierarchyId: any = "";
     let approvalLogBody = {};
@@ -200,13 +169,11 @@ const BillActionCenter = ({
       // ApiData.approvalHierarchyId = res?.data?.approvalHierarchyLog
     });
 
-    let refundInfoSchema = {
-      refundAmount: 0,
-    };
+    // let refundInfoSchema = {
+    //   refundAmount: 0,
+    // };
 
-    ApiData.refundInfo = ApiData?.availableAmount;
-
-
+    ApiData.refundableAmount = ApiData?.availableAmount;
 
     let cancelInfo = {
       cancelledAt: moment(new Date()).unix(),
@@ -426,24 +393,6 @@ const BillActionCenter = ({
 
         var template: any = Handlebars.compile(source);
         let finalTemplateData: any = template(data);
-        console.log("depositsTemplate", finalTemplateData);
-        console.log("deposistsdata", data);
-        // let emailBody = {
-        //   emails: [
-        //     {
-        //       userReferenceId: ApiData?.customerInfo?.medexUID,
-        //       templateId: "ahll_deposit_cancellation_approval",
-        //       email: approverEmailId,
-        //       subject: "Sample Email",
-        //       content: String(finalTemplateData),
-        //     },
-        //   ],
-        // };
-        // console.log("88888", emailBody)
-        // await communicationService.sendEmail(emailBody).then((res: any) => {
-        //   console.log(res,finalTemplateData,data, "remailResponse");
-        // });
-
         let emailBody = {
           emails: [
             {
@@ -661,20 +610,10 @@ const BillActionCenter = ({
             openCancelRemarks={openCancelRemarks}
             setOpenCancelRemarks={setOpenCancelRemarks}
             ApiData={ApiData}
-            // creditAt={creditAt}
-            // setCreditAt={setCreditAt}
             setApiSchemaData={setApiSchemaData}
             cancelPackage={cancelPackage}
             reason={reason}
             setReason={setReason}
-            // blobUrl={blobUrl}
-            // setBlobUrl={setBlobUrl}
-            refundDetailsBank={refundDetailsBank}
-            setRefundDetailsBank={setRefundDetailsBank}
-            refundDetailsUpi={refundDetailsUpi}
-            setRefundDetailsUpi={setRefundDetailsUpi}
-            refundMode={refundMode}
-            setRefundMode={setRefundMode}
           />
         </div>
       </div>

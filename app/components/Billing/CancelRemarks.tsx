@@ -29,7 +29,6 @@ const CancelRemarksDialogBox = ({
   const [reasonList, setReasonList] = useState<any>([])
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
-  const [blobUrl, setBlobUrl] = useState<any>()
   const [refundDetailsBank, setRefundDetailsBank] = useState<any>({
     accountName: "",
     accountNo: "",
@@ -49,8 +48,6 @@ const CancelRemarksDialogBox = ({
   };
 
   console.log("check data9999", ApiData)
-
-
   useEffect(() => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CANCELLATION_REASONS);
@@ -124,20 +121,20 @@ const CancelRemarksDialogBox = ({
                             setRefundDetailsBank={setRefundDetailsBank}
                           />
                         ) : null}
-                  <div className="sm:flex sm:items-start">
+                  <div className="sm:items-start pt-2">
                     <Dialog.Title
                       as="h3"
-                      className="w-500 text-md leading-6 font-medium text-gray-900"
+                      className="w-500 text-sm leading-6 font-medium text-gray-900 ml-5"
                     >
                       Reason for Cancellation
                     </Dialog.Title>
                     <Dialog.Title
                       as="h3"
-                      className="w-500 text-lg leading-6 font-medium text-gray-900"
+                      className="w-500 text-md leading-6 font-medium text-gray-900"
                     >
                       <div>
                         <div className="">
-                          <div className="">
+                          <div className="pl-4 ml-1">
 
                             <Controller
                               render={({ field }) => (
@@ -169,11 +166,7 @@ const CancelRemarksDialogBox = ({
                               </p>
                             )}
                           </div>
-                          <div className="md:flex md:items-center mb-6 mt-5">
-
-                          </div>
                         </div>
-                       
                       </div>
                     </Dialog.Title>
                   </div>
