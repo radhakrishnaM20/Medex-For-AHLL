@@ -1006,6 +1006,12 @@ const Dashboards = (tableId: any) => {
                                 >
                                   Patiemnt to Pay Amount
                                 </th>
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Employer to Pay Amount
+                                </th>
 
                                 <th
                                   scope="col"
@@ -1128,7 +1134,12 @@ const Dashboards = (tableId: any) => {
                                 >
                                   Patient to Pay
                                 </th>
-                               
+                                <th
+                                  scope="col"
+                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                                >
+                                  Employer to Pay Amount
+                                </th>
 
                               </tr> : null
                           }
@@ -1360,7 +1371,7 @@ const Dashboards = (tableId: any) => {
                                   {res?.status ? res?.status : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.payments?.[0]?.paymentAmount ? res?.payments?.[0]?.paymentAmount : 0}
+                                  {res?.payments?.[0]?.paymentAmount ? res?.payments?.[0]?.paymentAmount/100 : 0}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.payments?.[0]?.paymentGateway ? res?.payments?.[0]?.paymentGateway : "Not Available"}
@@ -1386,7 +1397,10 @@ const Dashboards = (tableId: any) => {
                                   {res?.customerInfo?.gender ? res?.customerInfo?.gender : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.customerToPay ? res?.customerToPay : "Not Available"}
+                                  {res?.customerToPay ? res?.customerToPay : 0 }
+                                </td>
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.employerToPay ? res?.employerToPay : 0}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.payments?.[0]?.paymentStatus ? res?.payments?.[0]?.paymentStatus : "Not Available"}
@@ -1451,7 +1465,9 @@ const Dashboards = (tableId: any) => {
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.customerToPay ? res?.customerToPay : 0}
                                 </td>
-                               
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.employerToPay ? res?.employerToPay : 0}
+                                </td>
                               </tr> : null
                           }
 
