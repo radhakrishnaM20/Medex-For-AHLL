@@ -2743,7 +2743,7 @@ const RetailBill = () => {
             saveOrderAsDraft={saveOrderAsDraft}
             itemSelectedForValueTrnasfer={itemSelectedForValueTrnasfer}
             fulfillmentData={fulfillmentData}
-            sendingOrderIdToTemplateHandler={sendingOrderIdToTemplateHandler}
+            
           />
 
           {loading ? <Loader /> : null}
