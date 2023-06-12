@@ -39,7 +39,7 @@ const RefundModel = ({
         orderId,
       );
     setCusomerDetails(getCreditNoteData?.data?.CreditNote?.[0]?.customerInfo)
-    console.log(getCreditNoteData?.data?.CreditNote[0], "getCreditNoteData");
+    console.log(getCreditNoteData?.data?.CreditNote[0]?.customerInfo, "getCreditNoteData");
     setCreditNodeAPIData(getCreditNoteData?.data?.CreditNote?.[0])
 
   }
@@ -128,7 +128,7 @@ const RefundModel = ({
   }
   return (
     <div className="w-full  px-5 py-3 space-y-3">
-      <form>
+     
 
         <div>
           <div className="border-b">
@@ -670,7 +670,6 @@ const RefundModel = ({
             Submit
           </button>
         </div>
-      </form>
       <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
     </div>
   );
