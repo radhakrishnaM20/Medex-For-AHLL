@@ -384,6 +384,11 @@ const RetailItemsList = ({
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
     console.log(contest, `contestcontest123`);
 
+    if(e.target.value>1000000){
+      setAlertMessage("max value exceeded")
+      setAlertMessageStatus(true)
+      return
+    }
     setPriceOfItemForCustom(e.target.value);
     // if(contest?.isIncrementAllowed===true && (contest?.isDecrementAllowed===false||contest?.isDecrementAllowed===undefined))
     // {

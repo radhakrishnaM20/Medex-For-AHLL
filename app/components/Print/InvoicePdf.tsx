@@ -1537,7 +1537,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             <tfoot>
               <tr>
                 <td>
-                {tableSize() > 13822 ? <div className="print:h-[100px]">&nbsp;</div> : null}
+                {tableSize() > 13000 ? <div className="print:h-[100px]">&nbsp;</div> : null}
                 </td>
               </tr>
             </tfoot>
