@@ -276,7 +276,6 @@ const PatientDeposit = ({ medexUser }: any) => {
           paymentReceivedBy: loggedInUser?.sub,
         },
       ];
-
       patientDepositData.data.singlePatientDepositData.transactionAmount =
         Number(refundAmount) * 100;
       patientDepositData.data.singlePatientDepositData.transactionType =
