@@ -19,13 +19,17 @@ import checkoutService from "../../services/checkout.service";
 import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 import { ordersSchema } from "../../schemaFiles/orders";
 import OrderStatus from "../Billing/OrdersStatus";
-import { MedexOrderStatus, MedexOrderType, TransactionSource } from "../../models/MedexOrder";
+import {
+  MedexOrderStatus,
+  MedexOrderType,
+  TransactionSource,
+} from "../../models/MedexOrder";
 import * as moment from "moment";
 import DepositCheckoutPrint from "../Print/DepositCheckoutPrint";
 
 export default function CreateDeposit() {
   const [depositDetails, setDepositDetails] = useState([]);
-  const [apiSchemaData, setApiSchemaData] = useState(() => { });
+  const [apiSchemaData, setApiSchemaData] = useState(() => {});
   const [tableItemData, setTableItemData] = useState(() => []);
   const [hidecancel, setHideCancel] = useState(false);
   const [partialAmount, setpartialAmount] = useState(0);
@@ -50,13 +54,19 @@ export default function CreateDeposit() {
 
   let getScopes: any = [];
 
-  getScopes = useAppSelector(
-    (state: any) => state?.preferences
-  );
+  getScopes = useAppSelector((state: any) => state?.preferences);
 
   const facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
   depositSchemaFormat.clientId = loggedInUser?.appId;
   const getDeposit = async () => {
+    let refundInfoSchema = {
+      accountName: "",
+      accountNo: "",
+      ifsc: "",
+      bankName: "",
+      accountType: "",
+      documents: [],
+    };
     if (visitId) {
       const medexDeposit = await ordersService.getPDetailsByVisit(
         visitId,
@@ -64,7 +74,7 @@ export default function CreateDeposit() {
       );
       console.log(medexDeposit, `medexDepositmedexDeposit`),
         (depositSchemaFormat.depositId = ""),
-        depositSchemaFormat.depositDisplayId = "",
+        (depositSchemaFormat.depositDisplayId = ""),
         (depositSchemaFormat.customerInfo.medexUID =
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.medexUID),
         (depositSchemaFormat.customerInfo.appUserId =
@@ -85,8 +95,8 @@ export default function CreateDeposit() {
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.mobileNo),
         (depositSchemaFormat.customerInfo.address =
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.address),
-        (depositSchemaFormat.customerInfo.appUserInfo = medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo),
-
+        (depositSchemaFormat.customerInfo.appUserInfo =
+          medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo),
         (depositSchemaFormat.referralInfo.referralId = ""),
         (depositSchemaFormat.referralInfo.referralType = ""),
         (depositSchemaFormat.referralInfo.clientId = ""),
@@ -95,15 +105,15 @@ export default function CreateDeposit() {
         (depositSchemaFormat.referralInfo.contactInfo.address = ""),
         (depositSchemaFormat.referralInfo.contactInfo.email = ""),
         (depositSchemaFormat.referralInfo.contactInfo.phoneNumber = ""),
-
-        (depositSchemaFormat.skus = []),
+        (depositSchemaFormat.refundInfo = refundInfoSchema);
+      (depositSchemaFormat.skus = []),
         (depositSchemaFormat.depositStatus = ""),
         // (depositSchemaFormat.serviceAmount = ""),
         // (depositSchemaFormat.payments = []),
         // depositSchemaFormat.amount = 0 ,
         (depositSchemaFormat.totalAmount = 0),
         (depositSchemaFormat.paidAmount = 0),
-        depositSchemaFormat.availableAmount = 0;
+        (depositSchemaFormat.availableAmount = 0);
       (depositSchemaFormat.cancelInfo.cancelledAt = ""),
         (depositSchemaFormat.cancelInfo.cancelledBy = ""),
         (depositSchemaFormat.cancelInfo.description = "");
@@ -119,7 +129,7 @@ export default function CreateDeposit() {
       depositSchemaFormat.employerInfo.employeeId =
         medexDeposit?.data?.ahllVisit?.employerInfo?.employeeId;
 
-      (depositSchemaFormat.convertedInfo = []);
+      depositSchemaFormat.convertedInfo = [];
       depositSchemaFormat.facilityInfo = {
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
@@ -128,8 +138,12 @@ export default function CreateDeposit() {
       console.log(depositSchemaFormat, "depositschema format");
       if (getScopes?.length > 0) {
         setEmailConfiguration(
-          getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES)?.[0]
-        )
+          getScopes?.filter(
+            (AllScopes: any) =>
+              AllScopes?.preferenceType ===
+              PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES
+          )?.[0]
+        );
       }
       setApiSchemaData((apiSchemaData) => depositSchemaFormat);
     }
@@ -143,7 +157,8 @@ export default function CreateDeposit() {
           console.log(res?.data?.depositData, `Deposit data api call`);
 
           (depositSchemaFormat.depositId = depositId),
-            depositSchemaFormat.depositDisplayId = res?.data?.depositData?.depositDisplayId,
+            (depositSchemaFormat.depositDisplayId =
+              res?.data?.depositData?.depositDisplayId),
             (depositSchemaFormat.clientId = ""),
             (depositSchemaFormat.depositStatus =
               res?.data?.depositData?.depositStatus),
@@ -169,7 +184,6 @@ export default function CreateDeposit() {
               res?.data?.depositData?.customerInfo?.address),
             (depositSchemaFormat.customerInfo.appUserInfo =
               res?.data?.depositData?.customerInfo?.appUserInfo),
-
             (depositSchemaFormat.referralInfo.referralId =
               res?.data?.depositData?.referralInfo?.referralId),
             (depositSchemaFormat.referralInfo.referralType =
@@ -186,19 +200,22 @@ export default function CreateDeposit() {
               res?.data?.depositData?.referralInfo?.contactInfo?.email),
             (depositSchemaFormat.referralInfo.contactInfo.phoneNumber =
               res?.data?.depositData?.referralInfo?.contactInfo?.phoneNumber),
-
             (depositSchemaFormat.skus = res?.data?.depositData?.skus),
-
-            (depositSchemaFormat.employerInfo.documents = res?.data?.depositData?.employerInfo?.documents),
-            (depositSchemaFormat.employerInfo.employerId = res?.data?.depositData?.employerInfo?.employerId),
-            (depositSchemaFormat.employerInfo.employeeId = res?.data?.depositData?.employerInfo?.employeeId),
-            (depositSchemaFormat.employerInfo.employerName = res?.data?.depositData?.employerInfo?.employerName),
-            (depositSchemaFormat.employerInfo.employerAddress = res?.data?.depositData?.employerInfo?.employerAddress),
-
+            (depositSchemaFormat.employerInfo.documents =
+              res?.data?.depositData?.employerInfo?.documents),
+            (depositSchemaFormat.employerInfo.employerId =
+              res?.data?.depositData?.employerInfo?.employerId),
+            (depositSchemaFormat.employerInfo.employeeId =
+              res?.data?.depositData?.employerInfo?.employeeId),
+            (depositSchemaFormat.employerInfo.employerName =
+              res?.data?.depositData?.employerInfo?.employerName),
+            (depositSchemaFormat.employerInfo.employerAddress =
+              res?.data?.depositData?.employerInfo?.employerAddress),
             (depositSchemaFormat.totalAmount =
               res?.data?.depositData?.totalAmount),
             (depositSchemaFormat.payments = res?.data?.depositData?.payments),
-            depositSchemaFormat.convertedInfo = res?.data?.depositData?.convertedInfo;
+            (depositSchemaFormat.convertedInfo =
+              res?.data?.depositData?.convertedInfo);
 
           (depositSchemaFormat.cancelInfo.cancelledAt =
             res?.data?.depositData?.cancelInfo?.cancelledAt),
@@ -211,15 +228,23 @@ export default function CreateDeposit() {
               loggedInUser?.decodedTokenInfo?.facility?.facilityName,
           };
           depositSchemaFormat.paidAmount = res?.data?.depositData?.paidAmount;
-          depositSchemaFormat.availableAmount = res?.data?.depositData?.availableAmount;
+          depositSchemaFormat.availableAmount =
+            res?.data?.depositData?.availableAmount;
           depositSchemaFormat.checkoutId = null;
+          depositSchemaFormat.refundInfo = res?.data?.depositData?.refundInfo;
           console.log(res?.data?.depositData, "depositschema format");
           setTableItemData(() => res?.data?.depositData?.skus);
           setApiSchemaData(() => depositSchemaFormat);
         });
       console.log(getScopes, "getScopesgetScopesgetScopes");
       if (getScopes?.length > 0) {
-        setEmailConfiguration(getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES)?.[0]);
+        setEmailConfiguration(
+          getScopes?.filter(
+            (AllScopes: any) =>
+              AllScopes?.preferenceType ===
+              PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES
+          )?.[0]
+        );
       }
     }
   };
@@ -247,7 +272,7 @@ export default function CreateDeposit() {
     });
   };
 
-  console.log(tableItemData, "BeforePayMent")
+  console.log(tableItemData, "BeforePayMent");
   const paymentOrderCreate = {
     clientId: apiSchemaData?.clientId,
     facilityInfo: apiSchemaData?.facilityInfo,
@@ -261,14 +286,19 @@ export default function CreateDeposit() {
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName:
         apiSchemaData?.customerInfo?.fullName?.split(" ").length >= 1
-          ? `${apiSchemaData?.customerInfo?.fullName?.split(" ")[0]}${apiSchemaData?.customerInfo?.fullName?.split(" ")[1]}`
+          ? `${apiSchemaData?.customerInfo?.fullName?.split(" ")[0]}${
+              apiSchemaData?.customerInfo?.fullName?.split(" ")[1]
+            }`
           : apiSchemaData?.customerInfo?.fullName,
-      middleName: apiSchemaData?.customerInfo?.fullName?.split(" ").length > 3
-        ? apiSchemaData?.customerInfo?.fullName?.split(" ")[2]
-        : apiSchemaData?.customerInfo?.fullName,
+      middleName:
+        apiSchemaData?.customerInfo?.fullName?.split(" ").length > 3
+          ? apiSchemaData?.customerInfo?.fullName?.split(" ")[2]
+          : apiSchemaData?.customerInfo?.fullName,
       lastName:
         apiSchemaData?.customerInfo?.fullName?.split(" ").length >= 3
-          ? (apiSchemaData?.customerInfo?.fullName?.split(" ").length > 3 ? (apiSchemaData?.customerInfo?.fullName?.split(" ")[4]) : (apiSchemaData?.customerInfo?.fullName?.split(" ")[3]))
+          ? apiSchemaData?.customerInfo?.fullName?.split(" ").length > 3
+            ? apiSchemaData?.customerInfo?.fullName?.split(" ")[4]
+            : apiSchemaData?.customerInfo?.fullName?.split(" ")[3]
           : apiSchemaData?.customerInfo?.fullName,
       email: apiSchemaData?.customerInfo?.email,
       age: apiSchemaData?.customerInfo?.dobInEpoch,
@@ -289,96 +319,141 @@ export default function CreateDeposit() {
 
   const createPaymentOrder = async () => {
     if (partialAmount > 0) {
-      let totalAmount = apiSchemaData?.totalAmount ? Math.round(apiSchemaData?.totalAmount) : 0;
-      let paidAmount = apiSchemaData?.paidAmount ? Number(apiSchemaData?.paidAmount) : 0;
-      if (partialAmount > 0 && partialAmount <= (Number(totalAmount) - Number(paidAmount))) {
-        console.log(partialAmount, totalAmount, (Number(tableItemData?.[0]?.netValue) * Number(tableItemData?.[0]?.quantity)), "payyyyyyyyyyyy");
-        if ((tableItemData?.[0]?.itemType === "package" &&
-          tableItemData?.[0]?.isFullAmountApplicable === true &&
-          (Math.round(tableItemData?.[0]?.netValue) * Number(tableItemData?.[0]?.quantity)) ===
-          Number(partialAmount)) || tableItemData?.[0]?.itemType === "item" ||
-          tableItemData?.[0]?.itemType === "sku" || tableItemData?.[0]?.itemType === "service" ||
-          tableItemData?.[0]?.itemType === "custom" || tableItemData?.[0]?.itemType === "consultation" ||
-          (tableItemData?.[0]?.itemType === "package" && tableItemData?.[0]?.isFullAmountApplicable !== true)
+      let totalAmount = apiSchemaData?.totalAmount
+        ? Math.round(apiSchemaData?.totalAmount)
+        : 0;
+      let paidAmount = apiSchemaData?.paidAmount
+        ? Number(apiSchemaData?.paidAmount)
+        : 0;
+      if (
+        partialAmount > 0 &&
+        partialAmount <= Number(totalAmount) - Number(paidAmount)
+      ) {
+        console.log(
+          partialAmount,
+          totalAmount,
+          Number(tableItemData?.[0]?.netValue) *
+            Number(tableItemData?.[0]?.quantity),
+          "payyyyyyyyyyyy"
+        );
+        if (
+          (tableItemData?.[0]?.itemType === "package" &&
+            tableItemData?.[0]?.isFullAmountApplicable === true &&
+            Math.round(tableItemData?.[0]?.netValue) *
+              Number(tableItemData?.[0]?.quantity) ===
+              Number(partialAmount)) ||
+          tableItemData?.[0]?.itemType === "item" ||
+          tableItemData?.[0]?.itemType === "sku" ||
+          tableItemData?.[0]?.itemType === "service" ||
+          tableItemData?.[0]?.itemType === "custom" ||
+          tableItemData?.[0]?.itemType === "consultation" ||
+          (tableItemData?.[0]?.itemType === "package" &&
+            tableItemData?.[0]?.isFullAmountApplicable !== true)
         ) {
-          if (tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE && ((Number(tableItemData?.[0]?.netValue)) * Number(tableItemData?.[0]?.quantity)) > Number(partialAmount)) {
-            setAlertMessage(`You cannot deposit less than   ${Number(apiSchemaData?.totalAmount) - Number(paidAmount)}`);
+          if (
+            tableItemData?.[0]?.packageCategory ===
+              Sku_Category?.MULTI_VISIT_PACKAGE &&
+            Number(tableItemData?.[0]?.netValue) *
+              Number(tableItemData?.[0]?.quantity) >
+              Number(partialAmount)
+          ) {
+            setAlertMessage(
+              `You cannot deposit less than   ${
+                Number(apiSchemaData?.totalAmount) - Number(paidAmount)
+              }`
+            );
             setOpen(true);
-          }
-          else {
+          } else {
             if (visitId) {
               console.log(paymentOrderCreate, `apiSchemaData`);
               apiSchemaData.skus = tableItemData;
               depositservice.createDeposit(apiSchemaData).then((res) => {
-
                 // let depositId = res?.data?.depositId;
                 paymentOrderCreate.orderRefId = res?.data?.depositId;
                 //apiSchemaData.depositId = res?.data?.depositId;
-                paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${res?.data?.depositId}`
-                paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${res?.data?.depositId}`
+                paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${res?.data?.depositId}`;
+                paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/Deposits/createDeposit?depositId=${res?.data?.depositId}`;
                 paymentOrderCreate.checkoutAmount = partialAmount
                   ? Math.round(partialAmount * 100)
                   : 0;
 
                 console.log(paymentOrderCreate, "checkoutId 111");
-                checkoutService.paymentCheckoutCreate(paymentOrderCreate).then(
-                  (res) => {
+                checkoutService
+                  .paymentCheckoutCreate(paymentOrderCreate)
+                  .then((res) => {
                     if (res?.data?.status === "Success") {
-                      console.log(res?.data, "paymentcheckout")
+                      console.log(res?.data, "paymentcheckout");
                       apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
                       let razorpayLink = checkoutService.connectRazorpaygateway(
                         res?.data?.checkoutId,
                         apiSchemaData?.customerInfo?.phone,
                         apiSchemaData?.customerInfo?.email,
                         apiSchemaData?.customerInfo?.appUserId,
-                        apiSchemaData?.customerInfo?.appUserId,
+                        apiSchemaData?.customerInfo?.appUserId
                       );
                       router.push(razorpayLink);
                     }
-                  }
-                );
-                return
+                  });
+                return;
               });
-            }
-            else if (depositId) {
-              if (depositId && partialAmount > (apiSchemaData?.totalAmount - apiSchemaData?.paidAmount)) {
-                setAlertMessage(`You cannot deposit less than   ${Number(apiSchemaData?.totalAmount) - Number(apiSchemaData?.paidAmount)}`);
+            } else if (depositId) {
+              if (
+                depositId &&
+                partialAmount >
+                  apiSchemaData?.totalAmount - apiSchemaData?.paidAmount
+              ) {
+                setAlertMessage(
+                  `You cannot deposit less than   ${
+                    Number(apiSchemaData?.totalAmount) -
+                    Number(apiSchemaData?.paidAmount)
+                  }`
+                );
                 setOpen(true);
-                return
-              }
-              else {
+                return;
+              } else {
                 if (!apiSchemaData?.checkoutId) {
-                  checkoutService.paymentCheckoutCreate(paymentOrderCreate).then(
-                    (res) => {
+                  checkoutService
+                    .paymentCheckoutCreate(paymentOrderCreate)
+                    .then((res) => {
                       if (res?.data?.status === "Success") {
                         apiSchemaData.checkoutId = res?.data?.order?.checkoutId;
-                        let razorpayLink = checkoutService.connectRazorpaygateway(
-                          res?.data?.checkoutId,
-                          apiSchemaData?.customerInfo?.phone,
-                          apiSchemaData?.customerInfo?.email,
-                          apiSchemaData?.customerInfo?.appUserId,
-                          apiSchemaData?.customerInfo?.appUserId
-                        );
+                        let razorpayLink =
+                          checkoutService.connectRazorpaygateway(
+                            res?.data?.checkoutId,
+                            apiSchemaData?.customerInfo?.phone,
+                            apiSchemaData?.customerInfo?.email,
+                            apiSchemaData?.customerInfo?.appUserId,
+                            apiSchemaData?.customerInfo?.appUserId
+                          );
                         router.push(razorpayLink);
                       }
-                    })
+                    });
                 }
               }
             }
           }
-        }
-        else {
-          console.log(totalAmount, paidAmount, "totalAmounttotalAmounttotalAmount");
-          setAlertMessage(`You cannot deposit less than  ${Number(totalAmount) - Number(paidAmount)} `);
+        } else {
+          console.log(
+            totalAmount,
+            paidAmount,
+            "totalAmounttotalAmounttotalAmount"
+          );
+          setAlertMessage(
+            `You cannot deposit less than  ${
+              Number(totalAmount) - Number(paidAmount)
+            } `
+          );
           setOpen(true);
         }
-      }
-      else {
-        setAlertMessage(`You cannot deposit more than   ${Number(totalAmount) - Number(paidAmount)}`);
+      } else {
+        setAlertMessage(
+          `You cannot deposit more than   ${
+            Number(totalAmount) - Number(paidAmount)
+          }`
+        );
         setOpen(true);
       }
-    }
-    else {
+    } else {
       setAlertMessage("Please enter Deposit amount");
       setOpen(true);
     }
@@ -411,31 +486,42 @@ export default function CreateDeposit() {
   console.log(depositId, `depositIddepositId`);
 
   useEffect(() => {
-    if (router?.query?.print === 'yes') {
-      window.open(`/print/depositCheckoutPrint?depositId=${depositId}&authToken=${exchangeToken}`)
+    if (router?.query?.print === "yes") {
+      window.open(
+        `/print/depositCheckoutPrint?depositId=${depositId}&authToken=${exchangeToken}`
+      );
       localStorage.setItem("depositId", depositId),
         router.replace({
           query: `depositId=${depositId}`,
         });
     }
-  }, [])
+  }, []);
 
   const updateDepositToOrder = async (idx: any) => {
     let convertDepositToOrder = null;
 
-    if ((convertToOrder?.length === 0 && tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE) || (convertToOrder?.length === 0 && tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE)) {
+    if (
+      (convertToOrder?.length === 0 &&
+        tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE) ||
+      (convertToOrder?.length === 0 &&
+        tableItemData?.[0]?.packageCategory ===
+          Sku_Category?.MULTI_VISIT_PACKAGE)
+    ) {
       setAlertMessage("Please Select Atleast One Item");
       setOpen(true);
       return;
-    }
-    else if (apiSchemaData?.totalAmount !== apiSchemaData?.paidAmount && tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE) {
-      setAlertMessage("Please Pay The Package Amount Before Converting To Order");
+    } else if (
+      apiSchemaData?.totalAmount !== apiSchemaData?.paidAmount &&
+      tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE
+    ) {
+      setAlertMessage(
+        "Please Pay The Package Amount Before Converting To Order"
+      );
       setOpen(true);
       return;
-    }
-    else {
+    } else {
       orderSchemaFormat.refundableAmount = 0;
-      orderSchemaFormat.orderBillId=null;
+      orderSchemaFormat.orderBillId = null;
       orderSchemaFormat.clientId = depositSchemaFormat?.clientId;
       orderSchemaFormat.status = MedexOrderStatus?.CLOSED;
       orderSchemaFormat.customerInfo = depositSchemaFormat?.customerInfo;
@@ -450,8 +536,8 @@ export default function CreateDeposit() {
       orderSchemaFormat.openInfo = depositSchemaFormat?.openInfo;
       orderSchemaFormat.sponsorInfo = depositSchemaFormat?.sponsorInfo;
       orderSchemaFormat.orderType = MedexOrderType?.RETAIL;
-      orderSchemaFormat.supportedDocuments = depositSchemaFormat?.supportedDocuments;
-
+      orderSchemaFormat.supportedDocuments =
+        depositSchemaFormat?.supportedDocuments;
 
       if (tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE) {
         orderSchemaFormat.totalAfterDiscount = convertToOrder?.[0]?.netValue;
@@ -459,7 +545,10 @@ export default function CreateDeposit() {
         orderSchemaFormat.totalAmount = convertToOrder?.[0]?.netValue;
         orderSchemaFormat.customerToPay = convertToOrder?.[0]?.netValue;
         orderSchemaFormat.amountPaid = convertToOrder?.[0]?.netValue;
-        if (Number(apiSchemaData?.availableAmount) < Number(convertToOrder?.[0]?.netValue)) {
+        if (
+          Number(apiSchemaData?.availableAmount) <
+          Number(convertToOrder?.[0]?.netValue)
+        ) {
           setAlertMessage("Available Amount Is Less Then Service Amount");
           setOpen(true);
           return;
@@ -470,12 +559,17 @@ export default function CreateDeposit() {
             convertedAt: moment(new Date()).unix(),
             convertedBy: "",
             convertedOrder:
-              convertToOrder?.length > 0 ? convertToOrder : apiSchemaData?.lineItems,
+              convertToOrder?.length > 0
+                ? convertToOrder
+                : apiSchemaData?.lineItems,
           },
           createOrder: orderSchemaFormat,
         };
-      }
-      else if (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE && tableItemData?.[0]?.packageCategory !== Sku_Category?.MULTI_VISIT_PACKAGE) {
+      } else if (
+        tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE &&
+        tableItemData?.[0]?.packageCategory !==
+          Sku_Category?.MULTI_VISIT_PACKAGE
+      ) {
         orderSchemaFormat.totalAfterDiscount = tableItemData?.[0]?.netValue;
         // orderSchemaFormat.lineItems = tableItemData;
         orderSchemaFormat.totalAmount = tableItemData?.[0]?.netValue;
@@ -497,7 +591,7 @@ export default function CreateDeposit() {
             isConsentRequired: content?.isConsentRequired,
             isCombinedTest: content?.isCombinedTest,
             careProviderInfo: content?.careProviderInfo,
-            status: 'created',
+            status: "created",
             cancelRequestRaised: false,
             parameters: content?.parameters,
             attachments: content?.attachments,
@@ -518,11 +612,15 @@ export default function CreateDeposit() {
             netValue: Math.round(Number(content?.netValue)),
             taxGroup: content?.taxGroup,
             totalAfterDiscount: Math.round(Number(content?.netValue)),
-          }
+          };
           convertToOrder.push({ ...ConvertToOrderFormat });
         }
 
-        tableItemData?.[0]?.inclusions.splice(0, convertToOrder.length, ...convertToOrder);
+        tableItemData?.[0]?.inclusions.splice(
+          0,
+          convertToOrder.length,
+          ...convertToOrder
+        );
         orderSchemaFormat.lineItems = tableItemData;
         convertDepositToOrder = {
           depositId: depositId,
@@ -530,18 +628,22 @@ export default function CreateDeposit() {
             convertedAt: moment(new Date()).unix(),
             convertedBy: "",
             convertedOrder:
-              convertToOrder?.length > 0 ? convertToOrder : apiSchemaData?.lineItems,
+              convertToOrder?.length > 0
+                ? convertToOrder
+                : apiSchemaData?.lineItems,
           },
           createOrder: orderSchemaFormat,
         };
-
-      }
-      else if (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE && tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE) {
-        orderSchemaFormat.totalAfterDiscount = 0;// convertToOrder?.[0]?.netValue ;
+      } else if (
+        tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE &&
+        tableItemData?.[0]?.packageCategory ===
+          Sku_Category?.MULTI_VISIT_PACKAGE
+      ) {
+        orderSchemaFormat.totalAfterDiscount = 0; // convertToOrder?.[0]?.netValue ;
         orderSchemaFormat.lineItems = convertToOrder;
-        orderSchemaFormat.totalAmount = 0;// convertToOrder?.[0]?.netValue ;
-        orderSchemaFormat.customerToPay = 0;// convertToOrder?.[0]?.netValue;
-        orderSchemaFormat.amountPaid = 0;// convertToOrder?.[0]?.netValue;
+        orderSchemaFormat.totalAmount = 0; // convertToOrder?.[0]?.netValue ;
+        orderSchemaFormat.customerToPay = 0; // convertToOrder?.[0]?.netValue;
+        orderSchemaFormat.amountPaid = 0; // convertToOrder?.[0]?.netValue;
 
         convertDepositToOrder = {
           depositId: depositId,
@@ -549,22 +651,23 @@ export default function CreateDeposit() {
             convertedAt: moment(new Date()).unix(),
             convertedBy: "",
             convertedOrder:
-              convertToOrder?.length > 0 ? convertToOrder : apiSchemaData?.lineItems,
+              convertToOrder?.length > 0
+                ? convertToOrder
+                : apiSchemaData?.lineItems,
           },
           createOrder: orderSchemaFormat,
         };
       }
       console.log(tableItemData, convertDepositToOrder, "orderSchemaFormat123");
 
-
       depositservice.depositToOrder(convertDepositToOrder).then((res) => {
         let orderId: any = res?.data?.data?.orderId;
-        console.log(res,res?.data?.data?.orderId, `ressssssssss`);
+        console.log(res, res?.data?.data?.orderId, `ressssssssss`);
         if (res?.data?.data?.status == "Unsuccessfull") {
           setTitleDatavalue(res?.data?.data?.message);
           setOpen(true);
         } else {
-          console.log(res?.data?.data, "api data for route")
+          console.log(res?.data?.data, "api data for route");
           router.push({
             pathname: `../billing/retailBill`,
             query: { orderId: orderId },
@@ -572,8 +675,7 @@ export default function CreateDeposit() {
         }
       });
     }
-
-  }
+  };
 
   return (
     <>
@@ -602,8 +704,8 @@ export default function CreateDeposit() {
           tableItemData={tableItemData}
           setTableItemData={setTableItemData}
         />
-        {
-          apiSchemaData?.customerInfo ? (<>
+        {apiSchemaData?.customerInfo ? (
+          <>
             <ItemsList
               ApiData={apiSchemaData}
               setApiSchemaData={setApiSchemaData}
@@ -626,12 +728,9 @@ export default function CreateDeposit() {
               selectedOrderItems={selectedOrderItems}
               convertToOrder={convertToOrder}
             />
-          </>) : null
-        }
-
+          </>
+        ) : null}
       </div>
-
     </>
-
   );
 }

@@ -32,6 +32,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     accountNo: "",
     ifsc: "",
     bankName: "",
+    accountType: "", 
     documents: []
   })
   useEffect(() => {
@@ -504,12 +505,13 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
   const handleValidation = () => {
     if(refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
-    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === ""){
+    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === ""){
       setAlertMessage("Please enter bank account details accordingly...");
       setAlertMessageStatus(true)
       return
     } 
      else {
+      console.log("details before submitting", refundDetailsBank)
       ApischemaData.refundInfo = refundDetailsBank
       setApiSchemaData(() => ApischemaData)
       applyForClosedBillDiscount()
@@ -564,7 +566,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
                     </div>
                   </div>
-                  <div className="grid gap-6 md:grid-cols-2 m-2 px-6 py-1">
+                  <div className="grid gap-6 md:grid-cols-2 m-2 px-3 py-1">
                     <div>
                       <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white text-start pt-4">
                         Select Discount Type
@@ -573,7 +575,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                         name=""
                         id=""
                         onChange={(e) => getDiscountType(e)}
-                        className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                        className="bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                       >
                         <option hidden>Select</option>
                         <option value={DiscountType.PERCENTAGE}>
@@ -591,7 +593,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                         type="number"
                         value={discountValue}
                         onChange={(e) => getDiscountValue(e)}
-                        className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                        className="bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                       />
                     </div>
                   </div>
@@ -600,7 +602,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                     refundDetailsBank={refundDetailsBank}
                     setRefundDetailsBank={setRefundDetailsBank}
                     />
-                  <div className="px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                  <div className="px-2 justify-center py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                     <button
                       type="button"
                       className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 hover:bg-primary-700  text-base font-medium text-white  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
