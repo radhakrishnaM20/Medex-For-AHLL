@@ -10,7 +10,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import styles from "../../styles/DownloadPopup.module.css";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
-import { MedexOrderType, MedexOrderStatus } from "../../models/MedexOrder";
+import { MedexOrderType, MedexOrderStatus, LineItemStatus } from "../../models/MedexOrder";
 import moment from "moment";
 import creditNoteService from "../../services/creditNote.service";
 
@@ -102,9 +102,18 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
       )
       .then((response: any) => {
         setOrdersData(response?.data?.order);
-        if(response?.data?.order?.lineItems?.status === "cancelled"){
-          setCancelledItemsFromOrders(true);
-          return;
+        console.log(response?.data?.order?.lineItems,'response?.data?.order?.lineItems')
+        if(response?.data?.order?.lineItems){
+
+          const lineItems=response?.data?.order?.lineItems
+
+          lineItems?.map((item:any)=>{
+            if(item.status===LineItemStatus.CANCELLED){
+              setCancelledItemsFromOrders(true)
+              return
+            }
+          })
+
         }
       })
       .catch((err) => {
@@ -960,7 +969,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           </tbody>
                         </table>
                       </div>
-                      {cancelledItemsFromOrders ||
+                      {cancelledItemsFromOrders &&
                       !ordersData?.isComingFromValueTransfer ? (
                         <div>
                           <div className="font-semibold pl-1  pt-4 lg:text-s print:text-xs font-serif">
@@ -1504,8 +1513,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         </div>
                       </div>
                       <div className="flex justify-between mt-3 break-inside-avoid">
-                        <div className="">
-                          <span className="font-semibold lg:text-xs print:text-[.65rem] font-serif text-gray-800 font-serif">
+                        <div className="lg:text-xs print:text-[.65rem] font-serif">
+                          <span className="font-semibold lg:text-xs print:text-[.65rem] text-gray-800 font-serif">
                             Received With Thanks:
                           </span>
                           {invoiceData?.totalAmount ===
