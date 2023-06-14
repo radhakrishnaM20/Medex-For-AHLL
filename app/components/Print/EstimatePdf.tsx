@@ -327,6 +327,18 @@ const EstimatePdf = ({
                             <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                               Address
                             </div>
+                            {estimateData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                              <div className="font-serif break-words font-semibold lg:text-xs print:text-[.65rem]">
+                                Corporate
+                              </div>
+                            ) : null}
+                            {estimateData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                              <div className="font-serif break-words font-semibold lg:text-xs print:text-[.65rem]">
+                                Plan
+                              </div>
+                            ) : null}
                           </div>
                           <div>
                             <div className="font-serif lg:text-xs print:text-[.65rem]">
@@ -341,6 +353,18 @@ const EstimatePdf = ({
                             <div className="font-serif lg:text-xs print:text-[.65rem]">
                               :
                             </div>
+                            {estimateData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                             <div className="font-serif lg:text-xs print:text-[.65rem]">
+                              :
+                            </div>
+                            ) : null}
+                            {estimateData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                              <div className="font-serif lg:text-xs print:text-[.65rem]">
+                              :
+                            </div>
+                            ) : null}
                           </div>
                           <div>
                             <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
@@ -374,6 +398,26 @@ const EstimatePdf = ({
                                 ? estimateData?.customerInfo?.address
                                 : "--"}
                             </div>
+                            {estimateData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                              <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
+                              {" "}
+                              {estimateData?.employerInfo?.employerName
+                                ? estimateData?.employerInfo?.employerName
+                                : "--"}
+                            </div>
+                            ) : null}
+                            {estimateData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                              <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
+                              {" "}
+                              {estimateData?.lineItems?.[0]?.agreementInfo
+                                  ?.aggrementName
+                                ? estimateData?.lineItems?.[0]?.agreementInfo
+                                ?.aggrementName
+                                : "--"}
+                            </div>
+                            ) : null}
                           </div>
                         </div>
                         <div className="lg:mr-8 flex lg:gap-2 print:gap-1">
@@ -876,9 +920,11 @@ const EstimatePdf = ({
             <tfoot>
               <tr>
                 <td>
-
-                  {tableSize() > 13688 ? <div className="print:h-[100px]">&nbsp;</div> : null}
-
+                {estimateData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                              tableSize() > 13272 ? <div className="print:h-[100px]">&nbsp;</div> : null
+                            ) : tableSize() > 13679 ? <div className="print:h-[100px]">&nbsp;</div> : null}
+                  
                 </td>
               </tr>
             </tfoot>
