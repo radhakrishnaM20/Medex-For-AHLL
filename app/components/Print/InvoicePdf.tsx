@@ -32,6 +32,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   const [totalCreditAmt, setTotalCreditAmt] = useState<any>();
   const [creditNote, setCreditNote] = useState<any>();
   const [creditNoteLineItemData, setCreditNoteLineItemData] = useState<any>();
+  const [cancelledItemsFromOrders, setCancelledItemsFromOrders] = useState(false)
 
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
@@ -101,6 +102,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
       )
       .then((response: any) => {
         setOrdersData(response?.data?.order);
+        if(response?.data?.order?.lineItems?.status === "cancelled"){
+          setCancelledItemsFromOrders(true);
+          return;
+        }
       })
       .catch((err) => {
         console.log(err);
@@ -408,6 +413,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     console.log(html?.length, "length of table")
     return html?.length;
 }
+
+{console.log(ordersData, "thiOrdersData")}
+
 
   return (
     <>
@@ -952,7 +960,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           </tbody>
                         </table>
                       </div>
-                      {creditNote?.length &&
+                      {cancelledItemsFromOrders ||
                       !ordersData?.isComingFromValueTransfer ? (
                         <div>
                           <div className="font-semibold pl-1  pt-4 lg:text-s print:text-xs font-serif">
