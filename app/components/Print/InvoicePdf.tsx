@@ -1554,7 +1554,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
               <tr>
                 <td>
                 {ordersData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? tableSize() > 12238 ? <div className="print:h-[100px]">&nbsp;</div> : null : (
+                  MedexOrderType.CORPORATE_AGREEMENT ? tableSize() > 11511 ? <div className="print:h-[100px]">&nbsp;</div> : null : (
                   tableSize() > 13000 ? <div className="print:h-[100px]">&nbsp;</div> : null
                 )}
                 
