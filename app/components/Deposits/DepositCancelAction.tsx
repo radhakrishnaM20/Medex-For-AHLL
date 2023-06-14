@@ -127,12 +127,12 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId }: any) => {
           name: ApiData?.customerInfo?.fullName,
           address: ApiData?.customerInfo?.address,
           clientType: "", // creditAt?.clientType,
-          refundMode: "", // creditAt?.refundMode,
-          bankDetails: {
-            accountName: "", //creditAt?.accountName,
-            accountNo: "", //creditAt?.accountNo,
-            ifsc: "", //creditAt?.ifsc
-          },
+          // refundMode: "", // creditAt?.refundMode,
+          // bankDetails: {
+          //   accountName: "", //creditAt?.accountName,
+          //   accountNo: "", //creditAt?.accountNo,
+          //   ifsc: "", //creditAt?.ifsc
+          // },
         },
         templateInfo: { templateId: "", templateName: "" },
         notes: ApiData?.cancelInfo?.cancelReason,

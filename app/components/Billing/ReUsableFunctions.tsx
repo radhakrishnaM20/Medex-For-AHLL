@@ -104,7 +104,6 @@ export const dateHandlerfunction = async (apiData: any) => {
 
 
 export const dateNew = (handleDate: any)=>{
-  console.log(handleDate ,"handleDate")
   const unixTimestamp = handleDate;
   const date = new Date(unixTimestamp * 1000);
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -116,7 +115,6 @@ export const dateNew = (handleDate: any)=>{
   return check;
 }
 export const dateNewc = (handleDate: any)=>{
-  console.log(handleDate ,"handleDatex")
   const unixTimestamp = handleDate;
   const date = new Date(unixTimestamp * 1000);
   const months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
@@ -145,7 +143,6 @@ export const dateNewr = (handleDate: any)=>{
   return check;
   }
   else{
-  console.log(handleDate ,"handleDatesw")
   const unixTimestamp = handleDate;
   const date = new Date(unixTimestamp * 1000);
   const months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];

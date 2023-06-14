@@ -29,6 +29,14 @@ const PatientDeposit = ({ medexUser }: any) => {
   const [openDialogBox, setOpenDialogBox] = useState(false);
   const [reason, setReason] = useState("");
   const [refundAmount, setRefundAmount] = useState(0);
+  const [refundDetailsBank, setRefundDetailsBank] = useState<any>({
+    accountName: "",
+    accountNo: "",
+    ifsc: "",
+    bankName: "",
+    accountType: "",
+    documents: [],
+  });
 
   const router = useRouter();
 
@@ -88,7 +96,7 @@ const PatientDeposit = ({ medexUser }: any) => {
         if (
           Number(e.target.value) <=
           Number(
-            patientDepositData?.data?.singlePatientDepositData?.totalBalance
+            patientDepositData?.totalBalance
           ) /
           100
         ) {
@@ -106,12 +114,13 @@ const PatientDeposit = ({ medexUser }: any) => {
   };
   const patientDepositHandler = async () => {
     if (medexUser?.appUserId) {
-      const patientDeposit: any =
+      // const patientDeposit: any =
         await patientDepositService.getPatientDepositByAppUserId(
           medexUser?.appUserId
-        );
+        ).then((res: any) => {
+          setPatientDepositData(res?.data?.singlePatientDepositData)
+        });
       setPatientAppUserId(medexUser?.appUserId);
-      setPatientDepositData(patientDeposit);
     }
 
     if (getScopes?.length > 0) {
@@ -126,10 +135,9 @@ const PatientDeposit = ({ medexUser }: any) => {
     const patientDepositFilter: any = await patientDepositService
       .getPatientDepositByAppUserId(medexUser?.appUserId)
       .then((res: any) => { });
-
     if (
-      patientDepositFilter?.data?.singlePatientDepositData === null ||
-      patientDepositFilter?.data?.singlePatientDepositData === undefined
+      patientDepositFilter === null ||
+      patientDepositFilter === undefined
     ) {
       try {
         const patientAddress = {
@@ -153,6 +161,14 @@ const PatientDeposit = ({ medexUser }: any) => {
             prismUHID: medexUser?.prismUHID,
             dobInEpoch: medexUser?.appUserInfo?.dobInEpoch,
           },
+           refundInfo : {
+            accountName: "",
+            accountNo: "",
+            ifsc: "",
+            bankName: "",
+            accountType: "",
+            documents: []
+          },
           transactionType: "credit",
           transactionAmount: 0,
         };
@@ -170,9 +186,9 @@ const PatientDeposit = ({ medexUser }: any) => {
   const PatientDepositDetails = [
     {
       itemId:
-        patientDepositData?.data?.singlePatientDepositData?.patientDepositId,
+        patientDepositData?.patientDepositId,
       itemCode:
-        patientDepositData?.data?.singlePatientDepositData?.patientDepositId,
+        patientDepositData?.patientDepositId,
       mobile: medexUser?.appUserInfo?.mobileNumber,
       email: medexUser?.appUserInfo?.email,
       itemName: "recharge",
@@ -188,7 +204,7 @@ const PatientDeposit = ({ medexUser }: any) => {
     facilityInfo: loggedInUser?.decodedTokenInfo?.facility,
     transactionSource: TransactionSource?.PATIENT_DEPOSIT,
     orderRefId:
-      patientDepositData?.data?.singlePatientDepositData?.patientDepositId,
+      patientDepositData?.patientDepositId,
     lineItems: PatientDepositDetails,
     successCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/customer/${medexUser?.medexUID}`,
     failureCallback: `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/customer/${medexUser?.medexUID}`,
@@ -255,15 +271,18 @@ const PatientDeposit = ({ medexUser }: any) => {
   }, [medexUser, open]);
 
   const refundHandler = async () => {
+   
     if (refundAmount === 0) {
       setShowAlert(true);
       setAlertMessage("Refund Amount should be greater than zero");
+      return;
     } else if (
       reason != "" &&
       Number(refundAmount) * 100 <=
-      Number(patientDepositData?.data?.singlePatientDepositData?.totalBalance) &&
+      Number(patientDepositData?.totalBalance) &&
       Number(refundAmount) > 0
     ) {
+      console.log("patient deposit2222", patientDepositData )
       const Payments: any = [
         {
           gatewayReferenceNo: uuidv4(), //queryParams.checkoutId,
@@ -276,20 +295,30 @@ const PatientDeposit = ({ medexUser }: any) => {
           paymentReceivedBy: loggedInUser?.sub,
         },
       ];
-      patientDepositData.data.singlePatientDepositData.transactionAmount =
+
+      patientDepositData.transactionAmount =
         Number(refundAmount) * 100;
-      patientDepositData.data.singlePatientDepositData.transactionType =
+      patientDepositData.transactionType =
         "debit";
-      patientDepositData.data.singlePatientDepositData.refundReason = reason;
-      patientDepositData.data.singlePatientDepositData.paymentInfo = Payments;
-      patientDepositData.data.singlePatientDepositData.facilityInfo =
+      // patientDepositData.refundInfo = refundDetailsBank
+      patientDepositData.refundReason = reason;
+      patientDepositData.paymentInfo = Payments;
+      patientDepositData.facilityInfo =
         loggedInUser?.facilityInfo;
+        console.log(refundDetailsBank,patientDepositData,"refundDetailsBankrefundDetailsBankrefundDetailsBank");
       setPatientDepositData(() => patientDepositData);
       await patientDepositService?.createPatientDeposit(
-        patientDepositData?.data?.singlePatientDepositData
+        patientDepositData
       );
       setOpenDialogBox(false);
       patientDepositHandler();
+      refundDetailsBank.accountName = "";
+      refundDetailsBank.accountNo = "";
+      refundDetailsBank.ifsc = "";
+      refundDetailsBank.bankName = "";
+      refundDetailsBank.accountType = "";
+      refundDetailsBank.documents = [];
+      setRefundDetailsBank(refundDetailsBank)
       setReason("");
       setRefundAmount(0);
     } else {
@@ -303,7 +332,7 @@ const PatientDeposit = ({ medexUser }: any) => {
       <div>
         {medexUser?.deactivatedInfo ? null : (
           <div className=" flex">
-            {patientDepositData?.data?.singlePatientDepositData !== null ? (
+            {patientDepositData !== null ? (
               <div className="flex w-full justify-between">
                 <div className="flex">
                   <section className="bg-white shadow overflow-hidden sm:rounded-lg p-5 mt-3 w-80 mr-3 ml-2">
@@ -312,8 +341,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                         <div className="flex mx-1">
                           <p className="mr-2 self-center">Deposit Balance :</p>
                           <p className="self-center font-bold">
-                            {patientDepositData?.data?.singlePatientDepositData
-                              ?.totalBalance / 100}
+                            {patientDepositData?.totalBalance / 100}
                           </p>
                         </div>
                       </div>
@@ -352,8 +380,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                         </div>
                       </section>
                     ) : null}
-                    {patientDepositData?.data?.singlePatientDepositData
-                      ?.totalBalance > 0 ? (
+                    {patientDepositData?.totalBalance > 0 ? (
                       <div className="pt-2 mt-6">
                         <button
                           type="button"
@@ -471,6 +498,8 @@ const PatientDeposit = ({ medexUser }: any) => {
           setRefundAmount={setRefundAmount}
           refundAmountHandler={refundAmountHandler}
           refundHandler={refundHandler}
+          refundDetailsBank = {refundDetailsBank}
+          setRefundDetailsBank = {setRefundDetailsBank}
         />
       </div>
     </>
