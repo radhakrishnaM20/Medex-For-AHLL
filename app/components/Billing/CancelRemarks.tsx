@@ -34,6 +34,7 @@ const CancelRemarksDialogBox = ({
     accountNo: "",
     ifsc: "",
     bankName: "",
+    accountType: "",
     documents: []
   })
 
@@ -68,17 +69,18 @@ const CancelRemarksDialogBox = ({
 
   const handleValidation = () => {
     if(refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
-    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === ""){
+    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === ""){
       setAlertMessage("Please enter bank account details accordingly...");
       setAlertMessageStatus(true)
       return
     } 
-    else if (reason.length == 0 || reason === undefined || reason === null || reason === "") {
+    else if (reason?.length == 0 || reason === undefined || reason === null || reason === "") {
       setAlertMessage("Please select Reason for Cancellation");
       setAlertMessageStatus(true)
       return
     }
      else {
+      console.log("details before submitting", refundDetailsBank)
       ApiData.refundInfo = refundDetailsBank
       setApiSchemaData(() => ApiData)
       cancelPackage()
@@ -126,7 +128,7 @@ const CancelRemarksDialogBox = ({
                       as="h3"
                       className="w-500 text-sm leading-6 font-medium text-gray-900 ml-5"
                     >
-                      Reason for Cancellation
+                      Reason for Cancellation <span className="text-red-600">*</span>
                     </Dialog.Title>
                     <Dialog.Title
                       as="h3"

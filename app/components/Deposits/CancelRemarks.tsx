@@ -31,6 +31,7 @@ const CancelRemarksDialogBox = ({
     accountNo: "",
     ifsc: "",
     bankName: "",
+    accountType: "",
     documents: []
   })
 
@@ -40,6 +41,7 @@ const CancelRemarksDialogBox = ({
     (state: any) => state?.preferences
   );
   console.log("getScope", getScopes);
+
   const disableModule = () => {
     setOpenCancelRemarks(false);
   };
@@ -69,17 +71,18 @@ const CancelRemarksDialogBox = ({
 
   const handleValidation = () => {
     if(refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
-    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === ""){
+    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === ""){
       setAlertMessage("Please enter bank account details accordingly...");
       setAlertMessageStatus(true)
       return
     } 
-    else if (reason.length == 0 || reason === undefined || reason === null || reason === "") {
+    else if (reason?.length == 0 || reason === undefined || reason === null || reason === "") {
       setAlertMessage("Please select Reason for Cancellation");
       setAlertMessageStatus(true)
       return
     }
      else {
+      console.log("while submiting refund details", refundDetailsBank, ApiData)
       ApiData.refundInfo = refundDetailsBank
       setApiSchemaData(() => ApiData)
       cancelPackage()

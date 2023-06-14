@@ -13,16 +13,13 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
   const loggedInUserPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
-
-  const getBankDetails = (e: any) => {
+    const getBankDetails = (e: any) => {
     const { name, value } = e.target;
     setRefundDetailsBank({
       ...refundDetailsBank,
       [name]: value,
     });
   };
-
-  console.log("refundinfo details334", ApiData);
 
   const fileHandler = async (event: any) => {
     setLoading(true);
@@ -46,39 +43,42 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
       url: uploadResult?.data?.data?.blobUrl,
       documentName: uploadResult?.data?.data?.extraInfo?.fileOriginalName,
     };
-    console.log("111111", doc)
     refundDetailsBank?.documents?.push?.(doc);
+    console.log("dochhhsshshssh", refundDetailsBank)
     setRefundDetailsBank((refundDetailsBank) => refundDetailsBank);
     setLoading(false);
   };
-  
+
   const deleteDocs = async (uploadedFile: any) => {
     setLoading(true);
     const filteredDocuments = refundDetailsBank.documents.filter(
       (value: any) => value.url !== uploadedFile?.url
     );
-    
+
     setRefundDetailsBank({
       ...refundDetailsBank,
       documents: filteredDocuments,
     });
     setLoading(false);
   };
-  
 
-  useEffect(() => { 
-    setRefundDetailsBank(ApiData?.refundInfo)
+  useEffect(() => {
+    if(ApiData?.refundInfo){
+      setRefundDetailsBank(ApiData?.refundInfo);
+      return;
+    }
+    
   }, [ApiData]);
-
-  console.log("refind details bankkk666", refundDetailsBank)
 
   return (
     <div className="w-full px-5 py-2 space-y-3">
       <div>
-        <div className="font-semibold my-1 text-md text-left">Add Your Account Details</div>
+        <div className="font-semibold my-1 text-md text-left">
+          Add Your Account Details
+        </div>
         <div className="grid grid-cols-2 gap-4">
           <div className="text-left">
-            <label className="text-sm ml-1">Account Name</label>
+            <label className="text-sm ml-1">Account Name<span className="text-red-600">*</span></label>
             <input
               type="text"
               name="accountName"
@@ -86,25 +86,25 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
               value={refundDetailsBank?.accountName}
               maxLength={60}
               onChange={(e) => getBankDetails(e)}
-              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 "
               placeholder="Account Name"
             />
           </div>
           <div className="text-left">
-          <label className="text-sm ml-1">Account Number</label>
+            <label className="text-sm ml-1">Account Number<span className="text-red-600">*</span></label>
             <input
               type="text"
               name="accountNo"
-              maxLength={34}
+              maxLength={18}
               onChange={(e) => getBankDetails(e)}
               value={refundDetailsBank?.accountNo}
               id="accountNo"
-              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 "
               placeholder="Account No"
             />
           </div>
           <div className="text-left">
-          <label className="text-sm ml-1">IFSC</label>
+            <label className="text-sm ml-1">IFSC<span className="text-red-600">*</span></label>
             <input
               type="text"
               name="ifsc"
@@ -112,12 +112,12 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
               onChange={(e) => getBankDetails(e)}
               value={refundDetailsBank?.ifsc}
               id="ifsc"
-              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 "
               placeholder="IFSC"
             />
           </div>
           <div className="text-left">
-          <label className="text-sm ml-1">Bank Name</label>
+            <label className="text-sm ml-1">Bank Name<span className="text-red-600">*</span></label>
             <input
               type="text"
               name="bankName"
@@ -125,11 +125,23 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
               onChange={(e) => getBankDetails(e)}
               value={refundDetailsBank?.bankName}
               id="bankName"
-              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 "
               placeholder="Bank Name"
             />
           </div>
-
+          <div className="text-left">
+            <label className="text-sm">Select Account Type<span className="text-red-600">*</span></label>
+            <select
+              id = "accountType"
+              name = "accountType"
+              value={refundDetailsBank?.accountType}
+              onChange={(e) => getBankDetails(e)}
+            >
+              <option value=""> Select Account </option>
+              <option value="savings">Savings Account</option>
+              <option value="current">Current Account</option>
+            </select>
+          </div>
           <div
             className="sm:col-span-1 mt-3 w-44 text-left"
             onMouseEnter={() => setShowDocuments(true)}
@@ -139,7 +151,7 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
               Upload Documents.
             </p>
             <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-              <label className="w-44 flex flex-col items-center  bg-white text-blue rounded-lg shadow-sm tracking-wide uppercase border border-blue cursor-pointer ">
+              <label className="w-44 flex flex-col items-center  bg-white text-blue shadow-sm tracking-wide uppercase border border-blue cursor-pointer ">
                 <svg
                   className="w-6 h-6"
                   fill="currentColor"
@@ -187,7 +199,10 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
                                       >
                                         {uploadedFile?.documentName}
                                       </a>
-                                      <button
+                                     
+                                    </div>
+                                  </td>
+                                  <td className="px-3 py-1 text-sm text-gray-500"> <button
                                         onClick={(e) =>
                                           deleteDocs(uploadedFile)
                                         }
@@ -208,10 +223,8 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
                                             />
                                           </svg>
                                         </a>
-                                      </button>
-                                    </div>
-                                  </td>
-                                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td>
+                                      </button> </td>
+                                  {/* <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td> */}
                                 </tr>
                               ) : null
                           )}

@@ -92,7 +92,6 @@ const BillActionCenter = ({
       setOneHubUserPreferences(preferneces)
     }
   };
-  console.log(oneHubUserPreferences, `onHubusr`)
 
   const cancelbillHandler = () => {
 
@@ -104,6 +103,7 @@ const BillActionCenter = ({
   }
 
   const ReviewButtonHandler = () => {
+    console.log("apiiiii77777", ApiData)
     if ((MedexOrderStatus.HIDDEN = true)) {
       setOpenCancelRemarks(true);
       setPrintInvoice(false);
@@ -118,9 +118,6 @@ const BillActionCenter = ({
     
   };
   
-
-  console.log(tableItemData, "ApidDataBillActionCenter");
-
   let refund: any;
 
   let getScopes: any = [];
@@ -141,7 +138,6 @@ const BillActionCenter = ({
         ApprovalType?.DEPOSIT_APPROVAL
       )
       .then((res) => {
-        console.log(res, "get approver details for order cancellation2");
         res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
           authorityInfo.status = ApprovalStatus?.PENDING;
           if (authorityInfo.level == 1) {
@@ -165,11 +161,6 @@ const BillActionCenter = ({
       return;
     }
     await ordersService.createApprovallog(approvalLogBody).then((res) => {
-      console.log(
-        res?.data?.approvalHierarchyLog,
-        approvalLogBody,
-        "approval log creation"
-      );
       approvalHierarchyId = res?.data?.approvalHierarchyLog;
       // ApiData.approvalHierarchyId = res?.data?.approvalHierarchyLog
     });
@@ -390,7 +381,6 @@ const BillActionCenter = ({
         }
 
         if (approvalLogList.length > 0) {
-          // console.log("logggg1", approvalLogList,ApiData?.lineItems)
           approvalLogList.map((item: any) => {
             data.approvalLog.push(item);
           });
@@ -412,14 +402,11 @@ const BillActionCenter = ({
         await ordersService
           .approvalEmailTriggering(emailBody.emails)
           .then((res: any) => {
-            console.log("depositsMailRes", res, emailBody.emails);
           });
       }
     }
-    console.log(ApiData, "ApiData while cancelled");
 
     depositservice.createDeposit(ApiData).then((res) => {
-      console.log(ApiData, "ApiData while cancelled");
       if (res?.data?.status === "Success") {
         setTitleDatavalue("Updated Successfully");
         setOpen(true);
@@ -428,11 +415,7 @@ const BillActionCenter = ({
         // router.push("./depositDashboard");
       }
     });
-
-
   };
-
-
 
   const callingCheckout = async () => {
     return createPaymentOrder();
@@ -567,7 +550,6 @@ const BillActionCenter = ({
               ) : null}
 
               <div>
-                {console.log(DepositStatus.CONVERTED, "status")}
                 {(ApiData?.depositStatus === DepositStatus?.DEPOSITED ||
                   ApiData?.depositStatus === DepositStatus?.CONVERTED) &&
                   !hidecancel ? (

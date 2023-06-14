@@ -5,6 +5,7 @@ import { useForm, Controller } from "react-hook-form";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 import Message from "./Message";
+import AlertMesseages from "./AlertMesseages";
 
 const PatientDepositDialog = ({
   openDialogBox,
@@ -17,6 +18,8 @@ const PatientDepositDialog = ({
   refundAmount,
   setRefundAmount,
   refundAmountHandler,
+  refundDetailsBank,
+  setRefundDetailsBank
 }: any) => {
   const router = useRouter();
 
@@ -32,13 +35,6 @@ const PatientDepositDialog = ({
   const [reasonList, setReasonList] = useState<any>([]);
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
-  const [refundDetailsBank, setRefundDetailsBank] = useState<any>({
-    accountName: "",
-    accountNo: "",
-    ifsc: "",
-    bankName: "",
-    documents: [],
-  });
 
   let getScopes: any = [];
 
@@ -62,14 +58,27 @@ const PatientDepositDialog = ({
 
   const reasonHandler = (e: any) => {
     setReason(e.target.value);
-    // if (
-    //   ApiData?.cancelInfo === undefined ||
-    //   ApiData?.cancelInfo === null
-    // ) {
-    // } else {
-    //   ApiData.cancelInfo.cancelReason = reason;
-    // }
   };
+
+  const handleValidation = () => {
+    if(refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
+    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === ""){
+      setAlertMessage("Please enter bank account details accordingly...");
+      setAlertMessageStatus(true)
+      return
+    } 
+    else if (reason?.length == 0 || reason === undefined || reason === null || reason === "") {
+      setAlertMessage("Please select Reason for Cancellation");
+      setAlertMessageStatus(true)
+      return
+    }
+     else {
+      console.log("details before submitting", refundDetailsBank)
+      patientDepositData.refundInfo = refundDetailsBank
+      setPatientDepositData(() => patientDepositData)
+      refundHandler()
+    }
+  }
 
   return (
     <Transition.Root show={openDialogBox} as={Fragment}>
@@ -114,8 +123,7 @@ const PatientDepositDialog = ({
                             id="amount"
                             min="1"
                             max={
-                              patientDepositData?.data?.singlePatientDepositData
-                                ?.totalBalance
+                              patientDepositData?.totalBalance
                             }
                             maxLength={8}
                             onChange={(e) => refundAmountHandler(e)}
@@ -124,21 +132,11 @@ const PatientDepositDialog = ({
                           />
                         </div>
                         <Message
-                            ApiData={patientDepositData?.data?.singlePatientDepositData}
+                            ApiData={patientDepositData}
                             refundDetailsBank={refundDetailsBank}
                             setRefundDetailsBank={setRefundDetailsBank}
                           />
-                        {/* <div className="w-full">
-                          <textarea
-                            maxLength={200}
-                            cols={50}
-                            rows={2}
-                            value={reason}
-                            placeholder="Enter reason for refund..."
-                            onChange={(e: any) => reasonHandler(e)}
-                            className="rounded-md w-full"
-                          />
-                        </div> */}
+                       
                         <div className="pb-4 pt-2 pl-4 ml-2 text-left">
                           <Controller
                             render={({ field }) => (
@@ -190,7 +188,7 @@ const PatientDepositDialog = ({
                         ? "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-400"
                         : "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                     }
-                    onClick={() => refundHandler()}
+                    onClick={() => handleValidation()}
                   >
                     Submit
                   </button>
@@ -199,6 +197,11 @@ const PatientDepositDialog = ({
             </Transition.Child>
           </div>
         </div>
+        <AlertMesseages
+          open={alertMessageStatus}
+          setOpen={setAlertMessageStatus}
+          message={alertMessage}
+        />
       </Dialog>
     </Transition.Root>
   );
