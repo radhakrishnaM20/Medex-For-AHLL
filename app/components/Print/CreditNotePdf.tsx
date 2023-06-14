@@ -536,6 +536,9 @@ const CreditNotePdf = ({
                             <div className="font-serif lg:text-xs print:text-[.65rem]">
                               :
                             </div>
+                            <div className="font-serif lg:text-xs print:text-[.65rem]">
+                              :
+                            </div>
                             {ordersData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="font-serif lg:text-xs print:text-[.65rem]">

@@ -289,14 +289,14 @@ const EstimatePdf = ({
             <thead className="">
               <tr>
                 <td>
-                  <div className="print:h-[80px]">&nbsp;</div>
+                  <div className="print:h-[100px]">&nbsp;</div>
                 </td>
               </tr>
             </thead>
             <tbody className="">
               <tr>
                 <td>
-                  <div className="print:-mt-[1.5rem]">
+                  <div className="print:-mt-[2rem]">
                     <div className="flex flex-col">
                       <div className="flex-col ">
                         <div className="print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
@@ -882,7 +882,7 @@ const EstimatePdf = ({
                           <Loader />
                         </div>
                       ) : null}
-                      <div className="flex justify-between mt-3 break-inside-avoid">
+                      <div className="flex justify-between mt-2 break-inside-avoid">
                         <div className="">
                           <span className="font-bold text-gray-800 font-serif lg:text-xs print:text-[.65rem]">
                             Amount in Rupees:
@@ -922,7 +922,7 @@ const EstimatePdf = ({
                 <td>
                 {estimateData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? (
-                              tableSize() > 13272 ? <div className="print:h-[100px]">&nbsp;</div> : null
+                              tableSize() > 12800 ? <div className="print:h-[100px]">&nbsp;</div> : null
                             ) : tableSize() > 13679 ? <div className="print:h-[100px]">&nbsp;</div> : null}
                   
                 </td>
