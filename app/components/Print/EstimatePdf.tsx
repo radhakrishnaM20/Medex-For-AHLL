@@ -289,14 +289,14 @@ const EstimatePdf = ({
             <thead className="">
               <tr>
                 <td>
-                  <div className="print:h-[80px]">&nbsp;</div>
+                  <div className="print:h-[100px]">&nbsp;</div>
                 </td>
               </tr>
             </thead>
             <tbody className="">
               <tr>
                 <td>
-                  <div className="print:-mt-[1.5rem]">
+                  <div className="print:-mt-[2rem]">
                     <div className="flex flex-col">
                       <div className="flex-col ">
                         <div className="print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
@@ -327,6 +327,18 @@ const EstimatePdf = ({
                             <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                               Address
                             </div>
+                            {estimateData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                              <div className="font-serif break-words font-semibold lg:text-xs print:text-[.65rem]">
+                                Corporate
+                              </div>
+                            ) : null}
+                            {estimateData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                              <div className="font-serif break-words font-semibold lg:text-xs print:text-[.65rem]">
+                                Plan
+                              </div>
+                            ) : null}
                           </div>
                           <div>
                             <div className="font-serif lg:text-xs print:text-[.65rem]">
@@ -341,6 +353,18 @@ const EstimatePdf = ({
                             <div className="font-serif lg:text-xs print:text-[.65rem]">
                               :
                             </div>
+                            {estimateData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                             <div className="font-serif lg:text-xs print:text-[.65rem]">
+                              :
+                            </div>
+                            ) : null}
+                            {estimateData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                              <div className="font-serif lg:text-xs print:text-[.65rem]">
+                              :
+                            </div>
+                            ) : null}
                           </div>
                           <div>
                             <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
@@ -374,6 +398,26 @@ const EstimatePdf = ({
                                 ? estimateData?.customerInfo?.address
                                 : "--"}
                             </div>
+                            {estimateData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                              <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
+                              {" "}
+                              {estimateData?.employerInfo?.employerName
+                                ? estimateData?.employerInfo?.employerName
+                                : "--"}
+                            </div>
+                            ) : null}
+                            {estimateData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                              <div className="lg:text-xs print:text-[.65rem] capitalize font-serif">
+                              {" "}
+                              {estimateData?.lineItems?.[0]?.agreementInfo
+                                  ?.aggrementName
+                                ? estimateData?.lineItems?.[0]?.agreementInfo
+                                ?.aggrementName
+                                : "--"}
+                            </div>
+                            ) : null}
                           </div>
                         </div>
                         <div className="lg:mr-8 flex lg:gap-2 print:gap-1">
@@ -838,7 +882,7 @@ const EstimatePdf = ({
                           <Loader />
                         </div>
                       ) : null}
-                      <div className="flex justify-between mt-3 break-inside-avoid">
+                      <div className="flex justify-between mt-2 break-inside-avoid">
                         <div className="">
                           <span className="font-bold text-gray-800 font-serif lg:text-xs print:text-[.65rem]">
                             Amount in Rupees:
@@ -876,9 +920,11 @@ const EstimatePdf = ({
             <tfoot>
               <tr>
                 <td>
-
-                  {tableSize() > 13688 ? <div className="print:h-[100px]">&nbsp;</div> : null}
-
+                {estimateData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                              tableSize() > 12800 ? <div className="print:h-[100px]">&nbsp;</div> : null
+                            ) : tableSize() > 13679 ? <div className="print:h-[100px]">&nbsp;</div> : null}
+                  
                 </td>
               </tr>
             </tfoot>

@@ -10,7 +10,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import styles from "../../styles/DownloadPopup.module.css";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
-import { MedexOrderType, MedexOrderStatus } from "../../models/MedexOrder";
+import { MedexOrderType, MedexOrderStatus, LineItemStatus } from "../../models/MedexOrder";
 import moment from "moment";
 import creditNoteService from "../../services/creditNote.service";
 
@@ -32,6 +32,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   const [totalCreditAmt, setTotalCreditAmt] = useState<any>();
   const [creditNote, setCreditNote] = useState<any>();
   const [creditNoteLineItemData, setCreditNoteLineItemData] = useState<any>();
+  const [cancelledItemsFromOrders, setCancelledItemsFromOrders] = useState(false)
 
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
@@ -101,6 +102,19 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
       )
       .then((response: any) => {
         setOrdersData(response?.data?.order);
+        console.log(response?.data?.order?.lineItems,'response?.data?.order?.lineItems')
+        if(response?.data?.order?.lineItems){
+
+          const lineItems=response?.data?.order?.lineItems
+
+          lineItems?.map((item:any)=>{
+            if(item.status===LineItemStatus.CANCELLED){
+              setCancelledItemsFromOrders(true)
+              return
+            }
+          })
+
+        }
       })
       .catch((err) => {
         console.log(err);
@@ -409,6 +423,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     return html?.length;
 }
 
+{console.log(ordersData, "thiOrdersData")}
+
+
   return (
     <>
       <div id="data" className={styles.media}>
@@ -423,14 +440,14 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             <thead>
               <tr>
                 <td>
-                  <div className="print:h-[80px]">&nbsp;</div>
+                  <div className="print:h-[100px]">&nbsp;</div>
                 </td>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>
-                  <div className="print:-mt-[1rem]">
+                  <div className="print:-mt-[2rem]">
                     <div className="flex flex-col">
                       <div className="flex-col">
                         <div className=" print:flex	print:-mt-[4.5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
@@ -692,7 +709,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                   Sponsored Amt(%)
                                 </th>
                               ) : null}
-                              <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.65rem] font-serif">
+                              <th className=" text-right pl-3 font-semibold lg:text-xs print:text-[.65rem] font-serif">
                                 Tax
                               </th>
                               {/* {invoiceData?.lineItems?.taxGroup?.taxes?.map((taxItem: any, index: number) => (
@@ -952,7 +969,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           </tbody>
                         </table>
                       </div>
-                      {creditNote?.length &&
+                      {cancelledItemsFromOrders &&
                       !ordersData?.isComingFromValueTransfer ? (
                         <div>
                           <div className="font-semibold pl-1  pt-4 lg:text-s print:text-xs font-serif">
@@ -1279,11 +1296,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           </table>
                         </div>
                       ) : null}
-
                       <div className="flex justify-between pt-2 break-inside-avoid mt-2 ">
                         <div>
                           <div className="flex">
-                            {ApiData?.payments || invoiceData?.payments ? (
+                            {invoiceData?.payments?.length ? (
                               <>
                                 <div className="border-t-2 font-semibold lg:text-xs print:text-[.65rem] font-serif border-b-2 pr-4 border-gray-800">
                                   Payments
@@ -1300,7 +1316,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                               </>
                             ) : null}
                           </div>
-                          {ApiData?.payments || invoiceData?.payments ? (
+                          {invoiceData?.payments?.length ? (
                             <>
                               <div className=" lg:text-xs print:text-[.65rem] font-serif font-semibold text-left">
                                 Settlement
@@ -1337,7 +1353,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         </div>
 
                         <div className="">
-                          <div className="flex m-2">
+                          <div className="flex">
                             <div className="flex">
                               <div className="">
                                 <div className="lg:text-xs print:text-[.65rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
@@ -1495,9 +1511,9 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           </div>
                         </div>
                       </div>
-                      <div className="flex justify-between mt-3 break-inside-avoid">
-                        <div className="">
-                          <span className="font-semibold lg:text-xs print:text-[.65rem] font-serif text-gray-800 font-serif">
+                      <div className="flex justify-between mt-2 break-inside-avoid">
+                        <div className="lg:text-xs print:text-[.65rem] font-serif">
+                          <span className="font-semibold lg:text-xs print:text-[.65rem] text-gray-800 font-serif">
                             Received With Thanks:
                           </span>
                           {invoiceData?.totalAmount ===
@@ -1537,7 +1553,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             <tfoot>
               <tr>
                 <td>
-                {tableSize() > 13822 ? <div className="print:h-[100px]">&nbsp;</div> : null}
+                {ordersData?.orderType ===
+                  MedexOrderType.CORPORATE_AGREEMENT ? tableSize() > 11511 ? <div className="print:h-[100px]">&nbsp;</div> : null : (
+                  tableSize() > 13000 ? <div className="print:h-[100px]">&nbsp;</div> : null
+                )}
+                
                 </td>
               </tr>
             </tfoot>

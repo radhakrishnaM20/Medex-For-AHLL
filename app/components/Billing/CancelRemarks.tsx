@@ -29,12 +29,12 @@ const CancelRemarksDialogBox = ({
   const [reasonList, setReasonList] = useState<any>([])
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
-  const [blobUrl, setBlobUrl] = useState<any>()
   const [refundDetailsBank, setRefundDetailsBank] = useState<any>({
     accountName: "",
     accountNo: "",
     ifsc: "",
     bankName: "",
+    accountType: "",
     documents: []
   })
 
@@ -49,8 +49,6 @@ const CancelRemarksDialogBox = ({
   };
 
   console.log("check data9999", ApiData)
-
-
   useEffect(() => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CANCELLATION_REASONS);
@@ -71,17 +69,18 @@ const CancelRemarksDialogBox = ({
 
   const handleValidation = () => {
     if(refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
-    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === ""){
+    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === ""){
       setAlertMessage("Please enter bank account details accordingly...");
       setAlertMessageStatus(true)
       return
     } 
-    else if (reason.length == 0 || reason === undefined || reason === null || reason === "") {
+    else if (reason?.length == 0 || reason === undefined || reason === null || reason === "") {
       setAlertMessage("Please select Reason for Cancellation");
       setAlertMessageStatus(true)
       return
     }
      else {
+      console.log("details before submitting", refundDetailsBank)
       ApiData.refundInfo = refundDetailsBank
       setApiSchemaData(() => ApiData)
       cancelPackage()
@@ -124,20 +123,20 @@ const CancelRemarksDialogBox = ({
                             setRefundDetailsBank={setRefundDetailsBank}
                           />
                         ) : null}
-                  <div className="sm:flex sm:items-start">
+                  <div className="sm:items-start pt-2">
+                    <Dialog.Title
+                      as="h3"
+                      className="w-500 text-sm leading-6 font-medium text-gray-900 ml-5"
+                    >
+                      Reason for Cancellation <span className="text-red-600">*</span>
+                    </Dialog.Title>
                     <Dialog.Title
                       as="h3"
                       className="w-500 text-md leading-6 font-medium text-gray-900"
                     >
-                      Reason for Cancellation
-                    </Dialog.Title>
-                    <Dialog.Title
-                      as="h3"
-                      className="w-500 text-lg leading-6 font-medium text-gray-900"
-                    >
                       <div>
                         <div className="">
-                          <div className="">
+                          <div className="pl-4 ml-1">
 
                             <Controller
                               render={({ field }) => (
@@ -169,11 +168,7 @@ const CancelRemarksDialogBox = ({
                               </p>
                             )}
                           </div>
-                          <div className="md:flex md:items-center mb-6 mt-5">
-
-                          </div>
                         </div>
-                       
                       </div>
                     </Dialog.Title>
                   </div>

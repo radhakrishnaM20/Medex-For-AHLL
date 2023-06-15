@@ -292,6 +292,7 @@ const CorporateBill = () => {
           accountNo: "",
           ifsc: "",
           bankName: "",
+          accountType: "",
           documents: []
         };
         apiSchemaFormat.refundInfo = refundInfoSchema;
