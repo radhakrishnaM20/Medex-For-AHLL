@@ -502,7 +502,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                             </div>
                           </div>
                         </div>
-                        <div className="flex mt-6">
+                        <div className="flex lg:mt-6 print:mt-2">
                           <div className="ml-2">
                             <div className="lg:text-xs print:text-[.65rem] text-left  font-serif font-bold  text-gray-800 font-serif">
                               Total After Amount
@@ -588,7 +588,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
             <tfoot>
               <tr>
                 <td>
-                {tableSize() > 11285 ? <div className="print:h-[100px]">&nbsp;</div> : null}
+                {tableSize() > 10951 ? <div className="print:h-[100px]">&nbsp;</div> : null}
                 </td>
               </tr>
             </tfoot>
