@@ -39,9 +39,9 @@ const RefundModel = ({
   const [remarkForLoyaltyPoint, setRemarkLoyaltyPoint] = useState<any>()
   const [remarkForDeposit, setRemarkDeposit] = useState<any>()
 
-  const [refundDateForCombinePayementMode,setRefundDateForCombinePayementMode] = useState<any>()
-  const [refundDateForLoyaltyPoint,setRefundDateForLoyaltyPoint]= useState<any>()
-  const [refundDateForDeposit,setRefundDateForDeposit]= useState<any>()
+  const [refundDateForCombinePayementMode, setRefundDateForCombinePayementMode] = useState<any>()
+  const [refundDateForLoyaltyPoint, setRefundDateForLoyaltyPoint] = useState<any>()
+  const [refundDateForDeposit, setRefundDateForDeposit] = useState<any>()
 
   const [paymentDetails, setPaymentDetails] = useState<any>()
   const [paymentMethod, setPayementMethod] = useState<any>()
@@ -57,7 +57,7 @@ const RefundModel = ({
 
 
 
-  
+
   const getCreditNodeData = async () => {
 
     const getCreditNoteData =
@@ -171,15 +171,15 @@ const RefundModel = ({
   }
 
 
-  const handleRefundDateForCombinePayementMode = (e:any)=>{
-      setRefundDateForCombinePayementMode(e.target.value)
+  const handleRefundDateForCombinePayementMode = (e: any) => {
+    setRefundDateForCombinePayementMode(e.target.value)
   }
 
-  const handleRefundDateForLoyaltyPoint = (e:any)=>{
+  const handleRefundDateForLoyaltyPoint = (e: any) => {
     setRefundDateForLoyaltyPoint(e.target.value)
   }
 
-  const handleRefundDateForDeposit = (e:any)=>{
+  const handleRefundDateForDeposit = (e: any) => {
     setRefundDateForDeposit(e.target.value)
   }
 
@@ -223,7 +223,8 @@ const RefundModel = ({
   }
 
   const handleRefundAmountForDeposit = (e: any) => {
-      if (e.target.value <= depositPaymentAmount / 100 && getRefundAmountForCombinePaymentMode) {
+
+    if (e.target.value <= depositPaymentAmount / 100 && getRefundAmountForCombinePaymentMode) {
 
       let tempValue = creditNoteAPIData?.creditAmount - e.target.value - loyaltyPPointPaymentAmount / 100;
       setRefundAmountForCombinePaymentMode(tempValue);
@@ -247,11 +248,11 @@ const RefundModel = ({
 
     console.log("TotalRefundAmount", TotalRefundAmount);
     console.log("tempAmount11111113333", TotalRefundAmount, e.target.value, getRefundAmountForDeposit);
-   
+
     if (e.target.value <= creditNoteAPIData?.creditAmount) {
       setRefundAmountForCombinePaymentMode(e.target.value)
     }
-    if (e.target.value <= TotalRefundAmount ) {
+    if (e.target.value <= TotalRefundAmount) {
       let tempValue = TotalRefundAmount - e.target.value;
       setRefundAmountForCombinePaymentMode(e.target.value);
       setRefundAmountForDeposit(tempValue)
@@ -279,29 +280,29 @@ const RefundModel = ({
         "transactionDate": refundDateForCombinePayementMode,
         "refundedremarks": remarkForCombinePaymentMode,
       }
-      tempRefundAmountArray.push({...refundAmontArray})
+      tempRefundAmountArray.push({ ...refundAmontArray })
     }
     if (loyaltyPPointPaymentAmount / 100 > 0) {
-      refundAmontArray = 
-        {
-          "refundedMode": "loyalty Point",
-          "refundedAmount": getRefundAmountForLoyaltyPoint,
-          "transactionReferenceNo": transactionIdForloyaltyPoint,
-           "transactionDate": refundDateForLoyaltyPoint,
-          "refundedremarks": remarkForLoyaltyPoint,
-        },
-      
-      tempRefundAmountArray.push({...refundAmontArray})
+      refundAmontArray =
+      {
+        "refundedMode": "loyalty Point",
+        "refundedAmount": getRefundAmountForLoyaltyPoint,
+        "transactionReferenceNo": transactionIdForloyaltyPoint,
+        "transactionDate": refundDateForLoyaltyPoint,
+        "refundedremarks": remarkForLoyaltyPoint,
+      },
+
+        tempRefundAmountArray.push({ ...refundAmontArray })
     }
     if (depositPaymentAmount / 100 > 0) {
       refundAmontArray = {
         "refundedMode": "Patient Deposit",
         "refundedAmount": getRefundAmountForDeposit,
         "transactionReferenceNo": transactionIdForDeposit,
-         "transactionDate": refundDateForDeposit,
+        "transactionDate": refundDateForDeposit,
         "refundedremarks": remarkForDeposit,
       }
-      tempRefundAmountArray.push({...refundAmontArray})
+      tempRefundAmountArray.push({ ...refundAmontArray })
     }
 
     console.log("tempRefundAmountArray", tempRefundAmountArray)
@@ -316,33 +317,33 @@ const RefundModel = ({
       "createdAt": creditNoteAPIData?.createdAt, // epoch time at which the credit note was created.
       "customerInfo": creditNoteAPIData?.customerInfo,
       "employerInfo": creditNoteAPIData?.employerInfo,
-  
+
       "facilityInfo": creditNoteAPIData?.facilityInfo,
-  
+
       "lineItems": creditNoteAPIData?.lineItems, // items against refund
-  
+
       "rateCardInfo": creditNoteAPIData?.lineItems.rateCardInfo,
-  
+
       "totalAmount": creditNoteAPIData?.totalAmount,
       "creditAmount": creditNoteAPIData?.creditAmount,
       "creditTo": creditNoteAPIData?.creditTo,
       "templateInfo": creditNoteAPIData?.templateInfo,
-  
+
       "notes": creditNoteAPIData?.notes, //short note for the credit note
-  
+
       metaInfo: creditNoteAPIData?.metaInfo,
-      "refundInfo":  {
-        "accountName":  accountDetails?.accountName,
-        "accountNo":  accountDetails?.accountNo,
+      "refundInfo": {
+        "accountName": accountDetails?.accountName,
+        "accountNo": accountDetails?.accountNo,
         "ifsc": accountDetails?.ifsc,
-        "bankName":accountDetails?.bankName ,
+        "bankName": accountDetails?.bankName,
         "documents": accountDetails?.documents
       },
       "refundedInfo": tempRefundAmountArray
     }
     let updateAhllCreditNote = creditNoteService.updateAhllCreditNoteByCreditNoteId(loggedInUser?.facilities?.[0]?.facilityId, CreditNotesData)
     console.log("updateAhllCreditNote", updateAhllCreditNote)
-    console.log("CreditNotesData",CreditNotesData)
+    console.log("CreditNotesData", CreditNotesData)
   }
 
 
@@ -871,7 +872,7 @@ const RefundModel = ({
                         htmlFor="date-of-birth"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
-                       Refund Date
+                        Refund Date
                         <span className="text-red-700">*</span>
                       </label>
 
@@ -886,9 +887,9 @@ const RefundModel = ({
                                 new Date().toISOString().split("T")[0]
                               }
                               value={refundDateForCombinePayementMode}
-                            id="dateEnd"
-                            onChange={(e)=>handleRefundDateForCombinePayementMode(e)}
-                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              id="dateEnd"
+                              onChange={(e) => handleRefundDateForCombinePayementMode(e)}
+                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             />
                           );
                         }}
@@ -903,7 +904,7 @@ const RefundModel = ({
                             role="alert"
                             className="text-red-500 text-xs pt-1"
                           >
-                           Refund Date is required
+                            Refund Date is required
                           </p>
                         )}
                     </div>
@@ -956,51 +957,51 @@ const RefundModel = ({
                       placeholder="Refund Amount"
                     />
                     <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                  <div className="flex justify-between w-full">
-                    <div className="flex-col">
-                      <label
-                        htmlFor="date-of-birth"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                       Refund Date
-                        <span className="text-red-700">*</span>
-                      </label>
-
-                      <Controller
-                        render={({ field }) => {
-                          return (
-                            <input
-                              {...field}
-                              type="date"
-                              name="refundDate"
-                              max={
-                                new Date().toISOString().split("T")[0]
-                              }
-                              onChange={(e:any)=>handleRefundDateForLoyaltyPoint(e)}
-                              value={refundDateForLoyaltyPoint}
-                              id="dateEnd"
-                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                            />
-                          );
-                        }}
-                        name="refundDate"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-
-                      {errors.refundDate &&
-                        errors.refundDate.type === "required" && (
-                          <p
-                            role="alert"
-                            className="text-red-500 text-xs pt-1"
+                      <div className="flex justify-between w-full">
+                        <div className="flex-col">
+                          <label
+                            htmlFor="date-of-birth"
+                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                           >
-                           Refund Date is required
-                          </p>
-                        )}
-                    </div>
+                            Refund Date
+                            <span className="text-red-700">*</span>
+                          </label>
 
-                  </div>
-                </div>
+                          <Controller
+                            render={({ field }) => {
+                              return (
+                                <input
+                                  {...field}
+                                  type="date"
+                                  name="refundDate"
+                                  max={
+                                    new Date().toISOString().split("T")[0]
+                                  }
+                                  onChange={(e: any) => handleRefundDateForLoyaltyPoint(e)}
+                                  value={refundDateForLoyaltyPoint}
+                                  id="dateEnd"
+                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                />
+                              );
+                            }}
+                            name="refundDate"
+                            control={control}
+                            rules={{ required: false }}
+                          />
+
+                          {errors.refundDate &&
+                            errors.refundDate.type === "required" && (
+                              <p
+                                role="alert"
+                                className="text-red-500 text-xs pt-1"
+                              >
+                                Refund Date is required
+                              </p>
+                            )}
+                        </div>
+
+                      </div>
+                    </div>
                     <input
                       type="text"
                       onChange={(e) => handleTransactionIdForLoyaltyPoint(e)}
@@ -1041,49 +1042,51 @@ const RefundModel = ({
                       placeholder="Refund Amount"
                     />
                     <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                  <div className="flex justify-between w-full">
-                    <div className="flex-col">
-                      <label
-                        htmlFor="date-of-birth"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                       Refund Date
-                        <span className="text-red-700">*</span>
-                      </label>
-
-                      <Controller
-                        render={({ field }) => {
-                          return (
-                            <input
-                              {...field}
-                              type="date"
-                              name="refundDate"
-                              max={
-                                new Date().toISOString().split("T")[0]
-                              }
-                              id="dateEnd"
-                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                            />
-                          );
-                        }}
-                        name="refundDate"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-
-                      {errors.refundDate &&
-                        errors.refundDate.type === "required" && (
-                          <p
-                            role="alert"
-                            className="text-red-500 text-xs pt-1"
+                      <div className="flex justify-between w-full">
+                        <div className="flex-col">
+                          <label
+                            htmlFor="date-of-birth"
+                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                           >
-                           Refund Date is required
-                          </p>
-                        )}
-                    </div>
+                            Refund Date
+                            <span className="text-red-700">*</span>
+                          </label>
 
-                  </div>
-                </div>
+                          <Controller
+                            render={({ field }) => {
+                              return (
+                                <input
+                                  {...field}
+                                  type="date"
+                                  name="refundDate"
+                                  max={
+                                    new Date().toISOString().split("T")[0]
+                                  }
+                                  id="dateEnd"
+                                  onChange={(e:any)=>handleRefundDateForDeposit(e)}
+                                  value={refundDateForDeposit}
+                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                />
+                              );
+                            }}
+                            name="refundDate"
+                            control={control}
+                            rules={{ required: false }}
+                          />
+
+                          {errors.refundDate &&
+                            errors.refundDate.type === "required" && (
+                              <p
+                                role="alert"
+                                className="text-red-500 text-xs pt-1"
+                              >
+                                Refund Date is required
+                              </p>
+                            )}
+                        </div>
+
+                      </div>
+                    </div>
                     <input
                       type="text"
                       onChange={(e) => handleTransactionIdForDeposit(e)}
