@@ -299,18 +299,19 @@ const RefundDashboard = ()=> {
     };
     const routeHandler = (contest: any) => {
         console.log("1111112323232323232332",contest)
-        if (contest?.employerInfo?.employeeId) {
+        if (contest?.creditNoteId) {
             router.push({
                 pathname: "../financeModule/refundModel",
-                query: { orderId: contest?.orderId },
+                query: { creditNoteId: contest?.creditNoteId },
             });
         }
-        else {
-            router.push({
-                pathname: "../financeModule/refundModel",
-                query: { orderId: contest?.orderId },
-            });
-        }
+       
+        // else {
+        //     router.push({
+        //         pathname: "../financeModule/refundModel",
+        //         query: { creditNoteId: contest?.creditNoteId },
+        //     });
+        // }
         // if (MedexOrderType.CUSTOM === contest?.orderInfo?.orderType) {
         //     router.push({
         //         pathname: "../billing/viewCustomPage",
@@ -654,7 +655,7 @@ const RefundDashboard = ()=> {
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                            <div
+                                                            {/* <div
                                                                 className="space-x-3 space-y-3"
                                                             >
                                                                 <div
@@ -674,7 +675,7 @@ const RefundDashboard = ()=> {
                                                                         </svg>
                                                                 
                                                                 </div>
-                                                            </div>
+                                                            </div> */}
                                                         </div>
 
                                                     </td>
