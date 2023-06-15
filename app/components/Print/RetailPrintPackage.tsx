@@ -191,9 +191,9 @@ const RetailPrintPackage = () => {
                                     : "--"}
                                 </div>
                                
-                                <div className="lg:text-xs print:text-[.7rem] capitalize font-serif pl-2">
-                                  {ordersData?.lineItems?.[0]?.itemName
-                                    ? ordersData?.lineItems?.[0]?.itemName
+                                <div className="lg:text-xs print:text-[.7rem] print:w-52 capitalize font-serif pl-2">
+                                  {router?.query?.itemName
+                                    ? router?.query?.itemName
                                     : "--"}
                                 </div>
                               </div>
