@@ -881,7 +881,7 @@ const RefundModel = ({
                           return (
                             <input
                               {...field}
-                              type="date"
+                              type="datetime-local"
                               name="refundDate"
                               max={
                                 new Date().toISOString().split("T")[0]
@@ -972,7 +972,7 @@ const RefundModel = ({
                               return (
                                 <input
                                   {...field}
-                                  type="date"
+                                  type="datetime-local"
                                   name="refundDate"
                                   max={
                                     new Date().toISOString().split("T")[0]
@@ -1057,7 +1057,7 @@ const RefundModel = ({
                               return (
                                 <input
                                   {...field}
-                                  type="date"
+                                  type="datetime-local"
                                   name="refundDate"
                                   max={
                                     new Date().toISOString().split("T")[0]
