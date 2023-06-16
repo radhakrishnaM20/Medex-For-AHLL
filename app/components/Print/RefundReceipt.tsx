@@ -557,7 +557,7 @@ const RefundReceipt = ({
             <div className="flex justify-between">
               <div className="">
                 <span className=" text-gray-black font-serif lg:text-xs print:text-[.65rem]">
-                  Received with thanks:
+                Credited Amount in Rupees:
                 </span>
                 <span className="pl-3 lg:text-xs print:text-[.65rem] font-serif">
                   {inWords(Math.round(creditNote?.creditAmount))}

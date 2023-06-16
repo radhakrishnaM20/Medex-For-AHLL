@@ -1,24 +1,19 @@
 //@ts-nocheck
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
 import { PaperClipIcon } from "@heroicons/react/outline";
+import Loader from "./Loader";
 
-const Message = ({
-  // apiSchemaData,
-  // setApiSchemaData,
-  refundDetailsBank,
-  setRefundDetailsBank,
-}: any) => {
+const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
   const [showDocuments, setShowDocuments] = useState(false);
   const [loading, setLoading] = useState(false);
   const loggedInUserPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
-
-  const getBankDetails = (e: any) => {
+    const getBankDetails = (e: any) => {
     const { name, value } = e.target;
     setRefundDetailsBank({
       ...refundDetailsBank,
@@ -30,7 +25,7 @@ const Message = ({
     setLoading(true);
     const file = event.target.files;
     let reader = new FileReader();
-    reader.readAsDataURL(file[0]);
+    reader?.readAsDataURL(file[0]);
     reader.onload = (e) => {
       const imageData = { file: e.target?.result };
     };
@@ -47,27 +42,43 @@ const Message = ({
     let doc = {
       url: uploadResult?.data?.data?.blobUrl,
       documentName: uploadResult?.data?.data?.extraInfo?.fileOriginalName,
-    }
-    refundDetailsBank?.documents?.push?.(doc)
-    setRefundDetailsBank((refundDetailsBank) => refundDetailsBank)
-    setLoading(false);
-  }; 
-  const deleteDocs = async (uploadedFile: any) => {
-    setLoading(true);
-    let newBlobUrl = refundDetailsBank?.documents?.filter(
-      (value: any) => value?.url !== uploadedFile?.url
-    );
-    refundDetailsBank.documents = newBlobUrl
-    setRefundDetailsBank(refundDetailsBank)
+    };
+    refundDetailsBank?.documents?.push?.(doc);
+    console.log("dochhhsshshssh", refundDetailsBank)
+    setRefundDetailsBank((refundDetailsBank) => refundDetailsBank);
     setLoading(false);
   };
 
+  const deleteDocs = async (uploadedFile: any) => {
+    setLoading(true);
+    const filteredDocuments = refundDetailsBank.documents.filter(
+      (value: any) => value.url !== uploadedFile?.url
+    );
+
+    setRefundDetailsBank({
+      ...refundDetailsBank,
+      documents: filteredDocuments,
+    });
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    if(ApiData?.refundInfo){
+      setRefundDetailsBank(ApiData?.refundInfo);
+      return;
+    }
+    
+  }, [ApiData]);
+
   return (
     <div className="w-full px-5 py-2 space-y-3">
-        <div>
-          <div className="font-semibold my-5">Add Your Account Details</div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
+      <div>
+        <div className="font-semibold my-1 text-md text-left">
+          Add Your Account Details
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="text-left">
+            <label className="text-sm ml-1">Account Name<span className="text-red-600">*</span></label>
             <input
               type="text"
               name="accountName"
@@ -75,23 +86,25 @@ const Message = ({
               value={refundDetailsBank?.accountName}
               maxLength={60}
               onChange={(e) => getBankDetails(e)}
-              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 "
               placeholder="Account Name"
             />
-            </div>
-            <div>
+          </div>
+          <div className="text-left">
+            <label className="text-sm ml-1">Account Number<span className="text-red-600">*</span></label>
             <input
               type="text"
               name="accountNo"
-              maxLength={34}
+              maxLength={18}
               onChange={(e) => getBankDetails(e)}
               value={refundDetailsBank?.accountNo}
               id="accountNo"
-              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 "
               placeholder="Account No"
             />
-            </div>
-            <div>
+          </div>
+          <div className="text-left">
+            <label className="text-sm ml-1">IFSC<span className="text-red-600">*</span></label>
             <input
               type="text"
               name="ifsc"
@@ -99,11 +112,12 @@ const Message = ({
               onChange={(e) => getBankDetails(e)}
               value={refundDetailsBank?.ifsc}
               id="ifsc"
-              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 "
               placeholder="IFSC"
             />
-            </div>
-            <div>
+          </div>
+          <div className="text-left">
+            <label className="text-sm ml-1">Bank Name<span className="text-red-600">*</span></label>
             <input
               type="text"
               name="bankName"
@@ -111,98 +125,119 @@ const Message = ({
               onChange={(e) => getBankDetails(e)}
               value={refundDetailsBank?.bankName}
               id="bankName"
-              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 "
               placeholder="Bank Name"
             />
-            </div>
-            
-            <div
-              className="sm:col-span-1 mt-3  w-44"
-              onMouseEnter={() => setShowDocuments(true)}
-              onMouseLeave={() => setShowDocuments(false)}
-            >
-              <p className="text-sm font-medium text-gray-500 -mt-3">
-                Upload Documents.
-              </p>
-              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-                <label className="w-44 flex flex-col items-center  bg-white text-blue rounded-lg shadow-sm tracking-wide uppercase border border-blue cursor-pointer ">
-                  <svg
-                    className="w-6 h-6"
-                    fill="currentColor"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
-                  >
-                    <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                  </svg>
-                  <span className="mt-2 text-sm">Select a file</span>
-                  <input
-                    type="file"
-                    className="hidden"
-                    onChange={(e) => fileHandler(e)}
-                  />
-                </label>
-              </dd>
-            </div>
-
-            {refundDetailsBank?.documents?.length > 0 ? (
-            <div className="sm:col-span-1 -ml-9 w-full pl-9 pt-2">
-              <div className="sm:col-span-3">
-                <dt className="text-sm font-medium text-gray-500">
-                  Uploaded Documents:
-                </dt>
-                <div className="py-2">
-                  <table className="">
-                    <tbody className="divide-y divide-gray-200 bg-white">
-                      {refundDetailsBank?.documents?.map((uploadedFile: any) => (
-                        uploadedFile?.documentName ? (<tr key={uploadedFile?.documentName}>
-                          {/* <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                          {uploadedFile?.documentFor}
-                        </td> */}
-                          <td className="px-3 py-4 text-sm text-gray-500">
-                            <div className="flex">
-                              <PaperClipIcon
-                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                                aria-hidden="true"
-                              />
-                              <a href={uploadedFile?.url} target="_blank">
-                                {uploadedFile?.documentName}
-                              </a>
-                              <button
-                                onClick={(e) => deleteDocs(uploadedFile)}
-                                style={{
-                                  pointerEvents: "initial",
-                                }}
-                              >
-                                <a href="#">
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-6 w-6 fill-error"
-                                    viewBox="0 0 20 20"
-                                  >
-                                    <path
-                                      fillRule="evenodd"
-                                      d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                      clipRule="evenodd"
-                                    />
-                                  </svg>
-                                </a>
-                              </button>
-                            </div>
-                          </td>
-                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td>
-                        </tr>) : null
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          ) : null}            
-
           </div>
-          
+          <div className="text-left">
+            <label className="text-sm">Select Account Type<span className="text-red-600">*</span></label>
+            <select
+              id = "accountType"
+              name = "accountType"
+              value={refundDetailsBank?.accountType}
+              onChange={(e) => getBankDetails(e)}
+            >
+              <option value=""> Select Account </option>
+              <option value="savings">Savings Account</option>
+              <option value="current">Current Account</option>
+            </select>
+          </div>
+          <div
+            className="sm:col-span-1 mt-3 w-44 text-left"
+            onMouseEnter={() => setShowDocuments(true)}
+            onMouseLeave={() => setShowDocuments(false)}
+          >
+            <p className="text-sm font-medium text-gray-500 -mt-3 text-sm ml-1">
+              Upload Documents.
+            </p>
+            <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
+              <label className="w-44 flex flex-col items-center  bg-white text-blue shadow-sm tracking-wide uppercase border border-blue cursor-pointer ">
+                <svg
+                  className="w-6 h-6"
+                  fill="currentColor"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                >
+                  <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                </svg>
+                <span className="mt-2 text-sm">Select a file</span>
+                <input
+                  type="file"
+                  className="hidden"
+                  onChange={(e) => fileHandler(e)}
+                />
+              </label>
+            </dd>
+          </div>
+
+          {loading ? (
+            <Loader loading={loading} />
+          ) : (
+            <div>
+              {refundDetailsBank?.documents?.length > 0 ? (
+                <div className="sm:col-span-1 -ml-9 w-full pl-9 pt-2">
+                  <div className="sm:col-span-3">
+                    <dt className="text-sm font-medium text-gray-500">
+                      Uploaded Documents:
+                    </dt>
+                    <div className="py-1">
+                      <table className="">
+                        <tbody className="divide-y divide-gray-200 bg-white">
+                          {refundDetailsBank?.documents?.map(
+                            (uploadedFile: any) =>
+                              uploadedFile?.documentName ? (
+                                <tr key={uploadedFile?.documentName}>
+                                  <td className="px-3 py-1 text-sm text-gray-500">
+                                    <div className="flex">
+                                      <PaperClipIcon
+                                        className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                        aria-hidden="true"
+                                      />
+                                      <a
+                                        href={uploadedFile?.url}
+                                        target="_blank"
+                                      >
+                                        {uploadedFile?.documentName}
+                                      </a>
+                                     
+                                    </div>
+                                  </td>
+                                  <td className="px-3 py-1 text-sm text-gray-500"> <button
+                                        onClick={(e) =>
+                                          deleteDocs(uploadedFile)
+                                        }
+                                        style={{
+                                          pointerEvents: "initial",
+                                        }}
+                                      >
+                                        <a href="#">
+                                          <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            className="h-6 w-6 fill-error"
+                                            viewBox="0 0 20 20"
+                                          >
+                                            <path
+                                              fillRule="evenodd"
+                                              d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                              clipRule="evenodd"
+                                            />
+                                          </svg>
+                                        </a>
+                                      </button> </td>
+                                  {/* <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500"></td> */}
+                                </tr>
+                              ) : null
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          )}
         </div>
-      
+      </div>
     </div>
   );
 };

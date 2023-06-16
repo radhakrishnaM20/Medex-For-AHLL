@@ -177,6 +177,7 @@ const CorporateBill = () => {
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
         apiSchemaFormat.customerToPay = medexOrder?.customerToPay;
         apiSchemaFormat.amountPaid = amountPaid;
+        apiSchemaData.dueAmount=medexOrder?.dueAmount
 
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
@@ -287,18 +288,12 @@ const CorporateBill = () => {
           medexOrder?.data?.ahllVisit?.employerInfo;
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-2");
         let refundInfoSchema = {
-          refundMode: "",
-          refundAmount: 0,
-          refundedAmount: 0,
-          // bankDetails: {
-          //   accountName: "",
-          //   accountNo: "",
-          //   ifsc: "",
-          //   supportingDocuments: [],
-          // },
-          // upiDetails: {
-          //   upiId: "",
-          // },
+          accountName: "",
+          accountNo: "",
+          ifsc: "",
+          bankName: "",
+          accountType: "",
+          documents: []
         };
         apiSchemaFormat.refundInfo = refundInfoSchema;
         let agreementSchema = {

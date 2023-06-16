@@ -35,8 +35,6 @@ function DepositsServicePanel({ medexUser }: any) {
       "getting deposit data by phone number"
     );
   };
-  console.log(depositPanel, `depositPanel`);
-
   const router = useRouter();
 
   useEffect(() => {

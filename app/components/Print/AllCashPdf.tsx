@@ -239,6 +239,13 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
     return Number(n) === n && n % 1 !== 0;
   }
 
+  const tableSize = () => {
+    const tableElement=document.getElementById('lineItemTable_1')
+    const html:any=tableElement?.innerHTML
+    console.log(html?.length, "length of table")
+    return html?.length;
+}
+
   return (
     <>
       <div id="data" className={styles.media}>
@@ -249,7 +256,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
             </div>
             <div className="border border-gray-900"></div>
           </div>
-          <table className="w-full">
+          <table className="w-full"  id='lineItemTable_1'>
             <thead>
               <tr>
                 <td>
@@ -275,7 +282,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                         </div>
                       </div>
                     </div>
-                    <div className="lg:mt-6 print:pt-2">
+                    <div className="lg:mt-6 print:mt-4">
                       <div className="flex justify-between">
                         <>
                           <div className="flex gap-2">
@@ -332,7 +339,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                               </div>
                               {cashPdfData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
-                                <div>:</div>
+                                <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
                               ) : null}
                             </div>
                             <div>
@@ -436,7 +443,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                               </div>
                               {cashPdfData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
-                                <div>:</div>
+                                <div className="font-serif lg:text-xs print:text-[.65rem]">:</div>
                               ) : null}
                             </div>
                             <div>
@@ -541,9 +548,9 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
                           </tbody>
                         </table>
                       </div>
-                      <div className="flex justify-end">
+                      <div className="flex justify-end break-inside-avoid">
                         <div className="flex"></div>
-                        <div className="flex m-4 print:m-3">
+                        <div className="flex lg:m-4 print:m-2">
                           <div className=" ml-4">
                             <div className="lg:text-xs print:text-[.65rem] text-left font-serif font-bold  text-gray-800 font-serif">
                               Total Amount
@@ -656,7 +663,11 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
             <tfoot>
               <tr>
                 <td>
-                  <div className="print:h-[100px]">&nbsp;</div>
+                {cashPdfData?.orderType ===
+                              MedexOrderType.CORPORATE_AGREEMENT ? (
+                                tableSize() > 11235 ? <div className="print:h-[100px]">&nbsp;</div> : null
+                              ) : tableSize() > 11174 ? <div className="print:h-[100px]">&nbsp;</div> : null}
+                
                 </td>
               </tr>
             </tfoot>

@@ -13,11 +13,6 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
   const customerId = appUserId;
   const router = useRouter();
 
-  console.log(router?.query?.appUserId, "hfdghj");
-  // const patientDepsoitHistoryId = localStorage.getItem(
-  //   "patientDepsoitHistoryId"
-  // );
-
   const getHistory = async () => {
     const patientDepositHistoryData =
       await patientDepositService.getPatientDepositHistoryByAppUserId(
@@ -26,11 +21,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
     setPatientDepositHistory(patientDepositHistoryData?.data?.getHistory);
     setTransationTypeFilter(patientDepositHistoryData?.data?.getHistory);
     setFilterData(patientDepositHistoryData?.data?.getHistory);
-    console.log("patientDepositHistoryData", patientDepositHistoryData?.data?.getHistory);
   };
-
-  console.log(patientDepositHistory, "patientDepositHistory")
-
   const transationCheckHandler = (e: any) => {
     setPatientDepositHistory([]);
     const dataByStatus = transationTypeFilter?.filter(
@@ -57,9 +48,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
       `/print/depositStatementPrint?appUserId=${customerId}`
     );
   };
-
-  console.log(patientDepositHistory, "patientDepositHistory")
-
+  
   return (
     <>
       <div className="px-4 sm:px-6 lg:px-8">

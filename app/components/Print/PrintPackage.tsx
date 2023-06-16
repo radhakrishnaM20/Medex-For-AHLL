@@ -166,10 +166,9 @@ const PrintPackage = () => {
                                 <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                                   Plan
                                 </div>
-                                <div className="font-serif font-semibold pt-4 lg:text-xs print:text-[.65rem]">
-                                  Package
-                                </div>
+                                
                               </div>
+                              
                               <div className="flex-col space-y-3">
                                 <div className="font-serif lg:text-xs print:text-[.65rem] pl-2">
                                   :
@@ -180,9 +179,7 @@ const PrintPackage = () => {
                                 <div className="font-serif lg:text-xs print:text-[.65rem] pl-2">
                                   :
                                 </div>
-                                <div className="font-serif lg:text-xs print:text-[.65rem] pt-4 pl-2">
-                                  :
-                                </div>
+                                
                               </div>
                               <div className="flex-col space-y-3">
                                 <div className="lg:text-xs print:text-[.65rem] capitalize font-serif pl-2">
@@ -195,17 +192,26 @@ const PrintPackage = () => {
                                     ? ordersData?.customerInfo?.address
                                     : "--"}
                                 </div>
-                                <div className="lg:text-xs print:text-[.65rem] lg:w-64 print:w-40  font-serif pl-2">
+                                <div className="lg:text-xs print:text-[.65rem] lg:w-64 print:w-56  font-serif pl-2">
                                   {ordersData?.agreementInfo?.agreementName
                                     ? ordersData?.agreementInfo?.agreementName
                                     : "--"}
                                 </div>
-                                <div className="lg:text-xs print:text-[.65rem] lg:w-64 print:w-40  font-serif pl-2">
-                                  {ordersData?.lineItems?.[0]?.itemName
-                                    ? ordersData?.lineItems?.[0]?.itemName
+                                <div className="flex -ml-[3rem]">
+                                <div className="font-serif font-semibold  lg:text-xs print:text-[.65rem]">
+                                  Package
+                                </div>
+                                <div className="font-serif lg:text-xs  print:text-[.65rem] pl-2">
+                                  :
+                                </div>
+                                <div className="lg:text-xs print:text-[.65rem] lg:w-64 print:w-56  font-serif pl-2">
+                                  {router.query.itemName
+                                    ? router.query.itemName
                                     : "--"}
                                 </div>
                               </div>
+                              </div>
+                              
                             </div>
                             <div>
                               <div className="flex-col lg:mr-6 space-y-3">

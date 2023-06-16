@@ -55,7 +55,7 @@ function RetailPackageSlider({
   };
 
   const RetailpackagePrintFun = () => {
-    window.open(`/print/retailPrintPackage?orderId=${orderId}`),
+    window.open(`/print/retailPrintPackage?orderId=${orderId}&itemName=${inclusions?.itemName}`),
       router.replace({
         query: `orderId=${orderId}`,
       });

@@ -231,6 +231,13 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
 
   window.onbeforeprint = beforePrint;
 
+  const tableSize = () => {
+    const tableElement=document.getElementById('lineItemTable_1')
+    const html:any=tableElement?.innerHTML
+    console.log(html?.length, "length of table")
+    return html?.length;
+}
+
   return (
     <>
       <div id="data" className={styles.media}>
@@ -241,7 +248,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
             </div>
             <div className="border border-gray-900"></div>
           </div>
-          <table className="w-full">
+          <table className="w-full" id='lineItemTable_1'>
             <thead>
               <tr>
                 <td>
@@ -464,7 +471,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                           </tbody>
                         </table>
                       </div>
-                      <div className="flex justify-between mt-6">
+                      <div className="flex justify-between mt-6 break-inside-avoid">
                         <div>
                           <div className="flex">
                             <div className="border-t-2 font-semibold font-serif lg:text-xs print:text-[.65rem] border-b-2 ml-3 pr-2 border-gray-800">
@@ -495,7 +502,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                             </div>
                           </div>
                         </div>
-                        <div className="flex mt-6">
+                        <div className="flex lg:mt-6 print:mt-2">
                           <div className="ml-2">
                             <div className="lg:text-xs print:text-[.65rem] text-left  font-serif font-bold  text-gray-800 font-serif">
                               Total After Amount
@@ -518,10 +525,6 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                               :
                             </div>
                           </div>
-                          {/* {creditNoteData?.lineItems?.map((item: any, index: number) => (
-                  item?.itemId === (selectedCreditNoteItemId ?  selectedCreditNoteItemId :localStorage?.creditNoteItemId)
-
-                  ? */}
                           <div className="ml-2">
                             <div className="lg:text-xs print:text-[.65rem] text-right font-serif text-gray-600 ml-4">
                               {isFloat(ordersData?.totalAfterDiscount)
@@ -550,7 +553,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                           </div>
                         </div>
                       </div>
-                      <div className="flex justify-between mt-10 break-inside-avoid">
+                      <div className="flex justify-between lg:mt-10 print:mt-6 break-inside-avoid">
                         <div>
                           <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.65rem]">
                             Credited Amount in Rupees:
@@ -585,7 +588,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
             <tfoot>
               <tr>
                 <td>
-                  <div className="print:h-[100px]">&nbsp;</div>
+                {tableSize() > 10951 ? <div className="print:h-[100px]">&nbsp;</div> : null}
                 </td>
               </tr>
             </tfoot>

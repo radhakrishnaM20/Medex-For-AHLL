@@ -4,7 +4,7 @@ import {
   ApprovalType,
   DepositStatus,
   MedexOrderStatus,
-  RefundMode,
+  // RefundMode,
 } from "../../models/MedexOrder";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import router, { useRouter } from "next/router";
@@ -72,17 +72,7 @@ const BillActionCenter = ({
   const [blobUrl, setBlobUrl] = useState([]);
   const [alertMessage, setAlertMessage] = useState("");
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
-  const [refundDetailsBank, setRefundDetailsBank] = useState({
-    accountName: "",
-    accountNo: "",
-    ifsc: "",
-    supportingDocuments: [],
-  });
-  const [refundDetailsUpi, setRefundDetailsUpi] = useState({
-    upiId: "",
-  });
-
-  const [refundMode, setRefundMode] = useState("");
+  
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
@@ -102,7 +92,6 @@ const BillActionCenter = ({
       setOneHubUserPreferences(preferneces)
     }
   };
-  console.log(oneHubUserPreferences, `onHubusr`)
 
   const cancelbillHandler = () => {
 
@@ -114,8 +103,7 @@ const BillActionCenter = ({
   }
 
   const ReviewButtonHandler = () => {
-    let validation: any = [];
-
+    console.log("apiiiii77777", ApiData)
     if ((MedexOrderStatus.HIDDEN = true)) {
       setOpenCancelRemarks(true);
       setPrintInvoice(false);
@@ -125,9 +113,11 @@ const BillActionCenter = ({
       return;
     }
   };
-
-  console.log(tableItemData, "ApidDataBillActionCenter");
-
+  const openCreditNoteHandler = () => {
+    let validation: any = [];
+    
+  };
+  
   let refund: any;
 
   let getScopes: any = [];
@@ -137,25 +127,6 @@ const BillActionCenter = ({
   );
 
   const cancelPackage = async (e: any) => {
-    if (refundMode === RefundMode.BANK_TRANSFER) {
-      if (reason === null || reason === "") {
-        setTitleDatavalue("Please Fill All the Details");
-        setOpen(true);
-        return;
-      }
-    }
-    if (refundMode === RefundMode.UPI) {
-      if (
-        reason === null ||
-        refundDetailsUpi.upiId === null ||
-        reason === "" ||
-        refundDetailsUpi.upiId === ""
-      ) {
-        setTitleDatavalue("Please Fill All the Details");
-        setOpen(true);
-        return;
-      }
-    }
     let approverEmailId = "";
     let approvalHierarchyId: any = "";
     let approvalLogBody = {};
@@ -167,7 +138,6 @@ const BillActionCenter = ({
         ApprovalType?.DEPOSIT_APPROVAL
       )
       .then((res) => {
-        console.log(res, "get approver details for order cancellation2");
         res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
           authorityInfo.status = ApprovalStatus?.PENDING;
           if (authorityInfo.level == 1) {
@@ -191,22 +161,15 @@ const BillActionCenter = ({
       return;
     }
     await ordersService.createApprovallog(approvalLogBody).then((res) => {
-      console.log(
-        res?.data?.approvalHierarchyLog,
-        approvalLogBody,
-        "approval log creation"
-      );
       approvalHierarchyId = res?.data?.approvalHierarchyLog;
       // ApiData.approvalHierarchyId = res?.data?.approvalHierarchyLog
     });
 
-    let refundInfoSchema = {
-      refundAmount: 0,
-    };
+    // let refundInfoSchema = {
+    //   refundAmount: 0,
+    // };
 
-    ApiData.refundInfo = ApiData?.availableAmount;
-
-
+    ApiData.refundableAmount = ApiData?.availableAmount;
 
     let cancelInfo = {
       cancelledAt: moment(new Date()).unix(),
@@ -418,7 +381,6 @@ const BillActionCenter = ({
         }
 
         if (approvalLogList.length > 0) {
-          // console.log("logggg1", approvalLogList,ApiData?.lineItems)
           approvalLogList.map((item: any) => {
             data.approvalLog.push(item);
           });
@@ -426,24 +388,6 @@ const BillActionCenter = ({
 
         var template: any = Handlebars.compile(source);
         let finalTemplateData: any = template(data);
-        console.log("depositsTemplate", finalTemplateData);
-        console.log("deposistsdata", data);
-        // let emailBody = {
-        //   emails: [
-        //     {
-        //       userReferenceId: ApiData?.customerInfo?.medexUID,
-        //       templateId: "ahll_deposit_cancellation_approval",
-        //       email: approverEmailId,
-        //       subject: "Sample Email",
-        //       content: String(finalTemplateData),
-        //     },
-        //   ],
-        // };
-        // console.log("88888", emailBody)
-        // await communicationService.sendEmail(emailBody).then((res: any) => {
-        //   console.log(res,finalTemplateData,data, "remailResponse");
-        // });
-
         let emailBody = {
           emails: [
             {
@@ -458,14 +402,11 @@ const BillActionCenter = ({
         await ordersService
           .approvalEmailTriggering(emailBody.emails)
           .then((res: any) => {
-            console.log("depositsMailRes", res, emailBody.emails);
           });
       }
     }
-    console.log(ApiData, "ApiData while cancelled");
 
     depositservice.createDeposit(ApiData).then((res) => {
-      console.log(ApiData, "ApiData while cancelled");
       if (res?.data?.status === "Success") {
         setTitleDatavalue("Updated Successfully");
         setOpen(true);
@@ -474,11 +415,7 @@ const BillActionCenter = ({
         // router.push("./depositDashboard");
       }
     });
-
-
   };
-
-
 
   const callingCheckout = async () => {
     return createPaymentOrder();
@@ -613,7 +550,6 @@ const BillActionCenter = ({
               ) : null}
 
               <div>
-                {console.log(DepositStatus.CONVERTED, "status")}
                 {(ApiData?.depositStatus === DepositStatus?.DEPOSITED ||
                   ApiData?.depositStatus === DepositStatus?.CONVERTED) &&
                   !hidecancel ? (
@@ -652,6 +588,15 @@ const BillActionCenter = ({
                     Review
                   </button>
                 )}
+                 {ApiData?.depositStatus === DepositStatus?.CANCELLED ? (
+                  <button
+                    className="underline cursor-pointer text-xs text-gray-800"
+                    type="submit"
+                    onClick={(e) => openCreditNoteHandler()}
+                  >
+                    Refund Receipt
+                  </button>
+                ) : null}
               </div>
             </div>
           </div>
@@ -661,20 +606,10 @@ const BillActionCenter = ({
             openCancelRemarks={openCancelRemarks}
             setOpenCancelRemarks={setOpenCancelRemarks}
             ApiData={ApiData}
-            // creditAt={creditAt}
-            // setCreditAt={setCreditAt}
             setApiSchemaData={setApiSchemaData}
             cancelPackage={cancelPackage}
             reason={reason}
             setReason={setReason}
-            // blobUrl={blobUrl}
-            // setBlobUrl={setBlobUrl}
-            refundDetailsBank={refundDetailsBank}
-            setRefundDetailsBank={setRefundDetailsBank}
-            refundDetailsUpi={refundDetailsUpi}
-            setRefundDetailsUpi={setRefundDetailsUpi}
-            refundMode={refundMode}
-            setRefundMode={setRefundMode}
           />
         </div>
       </div>

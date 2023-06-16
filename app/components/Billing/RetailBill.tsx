@@ -447,8 +447,11 @@ const RetailBill = () => {
 
         apiSchemaFormat.employerInfo = medexOrder?.data?.employerInfo;
         let refundInfoSchema = {
-          refundMode: "",
-          refundAmount: 0,
+          accountName: "",
+          accountNo: "",
+          ifsc: "",
+          bankName: "",
+          documents: []
         };
 
         apiSchemaFormat.discountInfo = {};
@@ -679,8 +682,12 @@ const RetailBill = () => {
         apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
         let refundInfoSchema = {
-          refundMode: "",
-          refundAmount: 0,
+          accountName: "",
+          accountNo: "",
+          ifsc: "",
+          bankName: "",
+          accountType: "",
+          documents: []
         };
         apiSchemaFormat.refundInfo = refundInfoSchema;
 
@@ -2737,7 +2744,7 @@ const RetailBill = () => {
             saveOrderAsDraft={saveOrderAsDraft}
             itemSelectedForValueTrnasfer={itemSelectedForValueTrnasfer}
             fulfillmentData={fulfillmentData}
-            sendingOrderIdToTemplateHandler={sendingOrderIdToTemplateHandler}
+            
           />
 
           {loading ? <Loader /> : null}
