@@ -29,6 +29,26 @@ export const ExportRateCardTemplateFields = [
   "isDeleted"
 ]
 
+export const ExportModifiedRateCardTemplateFields = [
+  "skuId",
+  "skuName",
+  "skuCode",
+  "skuType",
+  "skuGroupName",
+  "skuSubGroupName",
+  // "skuQuantity",
+  "skuEffectiveFrom",
+  "previous_skuEffectiveFrom",
+  "skuEffectiveTo",
+  "previous_skuEffectiveTo",
+  "skuPrice",
+  "previous_skuPrice",
+  "discountPercent",
+  "previous_discountPercent",
+  "isDeleted",
+  "previous_isActive",
+]
+
 export const ExportBillChargeTemplateFields = [
   "appId",
   "appUserDisplayId",
