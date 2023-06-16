@@ -416,31 +416,31 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
 
   window.onbeforeprint = beforePrint;
 
-  const tableSize = () => {
-    const tableElement=document.getElementById('lineItemTable_1')
-    const html:any=tableElement?.innerHTML
-    console.log(html?.length, "length of table")
-    return html?.length;
-}
-
 {console.log(ordersData, "thiOrdersData")}
 
 
   return (
     <>
-      <div id="data" className={styles.media}>
-        <div className="p-4 bg-white ">
-          <div className="print:fixed print:top-2">
+    <style jsx>
+        {`@media print{
+    @page{ 
+        margin: 0;
+        size: A5 landscape
+    }`}
+      </style>
+      <div id="data">
+        <div className="pr-4 pl-4 bg-white">
+          <div className="header1">
             <div className="flex print:max-h-[4rem] print:w-auto">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
           </div>
-          <table className="w-full" id='lineItemTable_1'>
+          <table className="w-full">
             <thead>
               <tr>
                 <td>
-                  <div className="print:h-[100px]">&nbsp;</div>
+                  <div className="empty-header">&nbsp;</div>
                 </td>
               </tr>
             </thead>
@@ -1553,22 +1553,19 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             <tfoot>
               <tr>
                 <td>
-                {ordersData?.orderType ===
-                  MedexOrderType.CORPORATE_AGREEMENT ? tableSize() > 11511 ? <div className="print:h-[100px]">&nbsp;</div> : null : (
-                  tableSize() > 13000 ? <div className="print:h-[100px]">&nbsp;</div> : null
-                )}
+                <div className="empty-footer">&nbsp;</div>
                 
                 </td>
               </tr>
             </tfoot>
           </table>
-          <div className="print:fixed print:bottom-4 ">
+          <div className="footer1">
             <div className="border border-gray-900"></div>
             <div className="flex print:max-h-[4rem] print:w-auto">
               <img src={footerContentPref} />
             </div>
           </div>
-        </div>
+          </div>
       </div>
     </>
   );
