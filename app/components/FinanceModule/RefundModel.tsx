@@ -9,6 +9,8 @@ import AlertMesseages from "../Billing/AlertMesseages";
 import { MedexOrderStatus } from "../../models/MedexOrder";
 import { useForm, Controller } from "react-hook-form";
 import depositservice from "../../services/deposit.service";
+import DailogBox from "../Billing/DailogBox";
+
 
 
 const RefundModel = ({
@@ -29,6 +31,9 @@ const RefundModel = ({
   } = useForm();
   const [customerDetails, setCusomerDetails] = useState<any>()
   const [creditNoteAPIData, setCreditNodeAPIData] = useState<any>()
+  const [titleDataValue, setTitleDatavalue] = useState("");
+  const [route, setRoute] = useState("");
+    const exchangeToken = localStorage.getItem("exchangeToken");
 
   const [getRefundAmountForCombinePaymentMode, setRefundAmountForCombinePaymentMode] = useState<any>(0)
   const [getRefundAmountForLoyaltyPoint, setRefundAmountForLoyaltyPoint] = useState<any>(0)
@@ -52,6 +57,9 @@ const RefundModel = ({
   const [refundMode, setRefundMode] = useState<any>()
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
+  const [showModel, setShowModel] = useState(false);
+
+  const [openDialog, setOpenDialog] = useState(false);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -72,12 +80,13 @@ const RefundModel = ({
         setCusomerDetails(() => res?.data?.CreditNote?.customerInfo)
         setAccountDetails(() => res?.data?.CreditNote?.refundInfo)
         console.log(res?.data?.CreditNote, "getCreditNoteData12122121---------------");
+
+        console.log(res?.data?.CreditNote?.orderId, "getCreditNoteData12122121---------------");
         console.log(res?.data?.CreditNote?.refundInfo, "getCreditNoteData12122121");
       });
   }
 
-  console.log("creditNoteAPIDatacreditNoteAPIData", creditNoteAPIData)
-
+  // console.log(creditNoteAPIData,"creditNoteAPIData")
 
   const getDataForOrderIdORDepositId = async (creditNoteAPIData: any) => {
     let medexOrder: any
@@ -119,16 +128,18 @@ const RefundModel = ({
   }
 
 
-
+  function isFloat(num: number) {
+    return typeof num === "number" && !Number.isInteger(num)
+  }
 
   useEffect(() => {
     getCreditNodeData();
-   
+
   }, []);
 
-  useEffect(()=>{
+  useEffect(() => {
     getDataForOrderIdORDepositId(creditNoteAPIData)
-  },[creditNoteAPIData])
+  }, [creditNoteAPIData])
 
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
@@ -296,16 +307,19 @@ const RefundModel = ({
 
 
   const updateRefundInfo = () => {
+
+    setAlertMessage("Updated Successfully");
+    setOpen(true);
     
-      setAlertMessage("Updated Successfully");
-      setOpen(true);
-      router.push(`/financeModule/refundDashboard`);
-  
+     window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?orderId=${creditNoteAPIData?.orderId}&creditNoteId=${creditNoteAPIData?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
+     router.push(`/financeModule/refundDashboard`);  
+  };
+
+  const openModel = () => {
+    setShowModel(true);
   };
 
   const handleSubmitToAPI = async () => {
-
-
     let tempRefundAmountArray: any = [];
     let refundAmontArray: any = [];
     if (combinedPaymentAmount / 100 > 0) {
@@ -378,11 +392,17 @@ const RefundModel = ({
       "refundedInfo": tempRefundAmountArray
     }
     let updateAhllCreditNote = await creditNoteService.updateAhllCreditNoteByCreditNoteId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, CreditNotesData)
-    console.log("updateAhllCreditNote", updateAhllCreditNote)
+    console.log("updateAhllCreditNote", updateAhllCreditNote?.data?.creditNoteId)
+  
+     
+    
     updateRefundInfo();
+    console.log("order id on submit",creditNoteAPIData?.orderId)
+
   }
 
 
+  console.log("order id in refund dashboar", creditNoteAPIData?.orderId)
 
 
   return (
@@ -1162,6 +1182,12 @@ const RefundModel = ({
         </button>
       </div>
       <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
+      <DailogBox
+        open={openDialog}
+        setOpen={setOpenDialog}
+        titleDataValue={titleDataValue}
+        router={route}
+      />
     </div>
   );
 };
