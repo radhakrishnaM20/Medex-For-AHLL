@@ -157,9 +157,22 @@
     }
 }
 
-/* @media print{
-    @page{
-        margin: 0;
-        size: A5 landscape
-    }
-} */
+@media print{
+    .empty-header, .empty-footer {
+        height:100px
+        }
+        .header1, .footer1 {
+        position: fixed;
+        height:100px;
+        
+        }
+        .header1{
+            top: 0;
+        }
+        .footer1 {
+        bottom:0
+        }
+        html,body{
+            height: 100%;
+        }
+}
