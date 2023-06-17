@@ -29,6 +29,15 @@ class CreditNoteService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.creditNote.getCreditNoteByCrditNoteId}/${facilityId}?creditNoteId=${creditNoteId}`,
     });
   }
+
+
+  updateAhllCreditNoteByCreditNoteId(facilityId:any,data: any){
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.creditNote.updateAhllCreditNoteByCreditNoteId}/${facilityId}`, 
+      data,
+    })
+  }
   
   getCreditNoteByCreditNoteId(creditNoteId: any, authToken: any = null) {
     const axiosOptions: any = {
