@@ -295,28 +295,17 @@ const RefundDashboard = ()=> {
         );
     };
     const CreditNotePrintFun = (orderid: any, creditNoteId: any) => {
-        window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/creditNotePdf?orderId=${orderid}&creditNoteId=${creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
+        window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?orderId=${orderid}&creditNoteId=${creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
     };
     const routeHandler = (contest: any) => {
         console.log("1111112323232323232332",contest)
-        if (contest?.employerInfo?.employeeId) {
+        if (contest?.creditNoteId) {
             router.push({
                 pathname: "../financeModule/refundModel",
-                query: { orderId: contest?.orderId },
+                query: { creditNoteId: contest?.creditNoteId },
             });
         }
-        else {
-            router.push({
-                pathname: "../financeModule/refundModel",
-                query: { orderId: contest?.orderId },
-            });
-        }
-        // if (MedexOrderType.CUSTOM === contest?.orderInfo?.orderType) {
-        //     router.push({
-        //         pathname: "../billing/viewCustomPage",
-        //         query: { orderId: contest?.orderInfo?.orderId },
-        //     });
-        // }
+    
     };
     return (
         <>
@@ -561,7 +550,7 @@ const RefundDashboard = ()=> {
                                                             <div className="space-x-3 space-y-3">
                                                                 <div
                                                                     className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                                                    data-tip="Credit Note"
+                                                                    data-tip="Print Receipt"
                                                                 >
                                                                     <Printer type="submit"
                                                                         onClick={() =>
@@ -644,7 +633,7 @@ const RefundDashboard = ()=> {
                                                                 <div className="space-x-3 space-y-3">
                                                                     <div
                                                                         className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                                                        data-tip="Credit Note"
+                                                                        data-tip="Print Receipt"
                                                                     >
                                                                         <Printer type="submit"
                                                                             onClick={() =>
@@ -654,7 +643,7 @@ const RefundDashboard = ()=> {
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                            <div
+                                                            {/* <div
                                                                 className="space-x-3 space-y-3"
                                                             >
                                                                 <div
@@ -674,7 +663,7 @@ const RefundDashboard = ()=> {
                                                                         </svg>
                                                                 
                                                                 </div>
-                                                            </div>
+                                                            </div> */}
                                                         </div>
 
                                                     </td>

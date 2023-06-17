@@ -13,6 +13,7 @@ import { toast } from "react-toastify";
 import {
   ApprovalStatus,
   ApprovalType,
+  ExportModifiedRateCardTemplateFields,
   MedexOrderStatus,
 } from "../../models/MedexOrder";
 import Loader from "../Billing/Loader";
@@ -31,7 +32,8 @@ const moment = require("moment");
 let totalOrderscount = 0;
 
 export const exportRenameColumnsMap = {
-  "isDeleted": "active"
+  "isDeleted": "active",
+  "previous_isActive": "previous_active"
 }
 
 
@@ -351,6 +353,8 @@ function RateCardApprovalDashboard() {
       'skuName',
       'skuCode',
       'skuType',
+      "skuGroupName",
+      "skuSubGroupName",
       // 'skuQuantity',
       'skuEffectiveFrom',
       'skuEffectiveTo',
@@ -360,13 +364,21 @@ function RateCardApprovalDashboard() {
       'isDeleted'
     ]
 
-    const skuObj: any = {};
-    for (let key of skuKeys) {
-      if (key in sku) skuObj[key] = sku[key];
-      else if (key in sku2) skuObj[key] = sku2[key];
-      else skuObj[key] = null;
+
+    return {
+      skuId: sku?.skuId ?? sku2?.skuId,
+      skuName: sku?.skuName ?? sku2?.skuName,
+      skuCode: sku?.skuCode ?? sku2?.skuCode,
+      skuType: sku?.skuType ?? sku2?.skuType,
+      skuGroupName: sku?.skuGroup?.skuGroupName ?? sku2?.skuGroup?.skuGroupName,
+      skuSubGroupName: sku?.skuSubGroup?.skuSubGroupName ?? sku2?.skuSubGroup?.skuSubGroupName,
+      skuEffectiveFrom: sku?.skuEffectiveFrom,
+      skuEffectiveTo: sku?.skuEffectiveTo,
+      skuPrice: sku?.skuPrice,
+      discountPercent: sku?.discountPercent,
+      isDiscountApplicable: sku?.isDiscountApplicable ?? sku2?.isDiscountApplicable,
+      isDeleted: sku?.isDeleted
     }
-    return skuObj;
   }
 
   const exportCSVFileNew = (csvList: any, fileTitle = null) => {
@@ -408,11 +420,17 @@ function RateCardApprovalDashboard() {
 
   const mapModifiedRatecardSku = (modifiedRatecardSku: any) => {
     return {
-      rateCardId: modifiedRatecardSku?.rateCardId,
-      rateCardName: modifiedRatecardSku?.modifiedRateCard?.rateCardName,
-      effectiveFrom: moment(modifiedRatecardSku?.modifiedRateCard?.effectiveFrom * 1000).format("MM/DD/YYYY"),
-      effectiveTo: moment(modifiedRatecardSku?.modifiedRateCard?.effectiveTo * 1000).format("MM/DD/YYYY"),
-      ...mapSku(modifiedRatecardSku?.modifiedRateCard?.sku, modifiedRatecardSku?.sku)
+      // rateCardId: modifiedRatecardSku?.rateCardId,
+      // rateCardName: modifiedRatecardSku?.modifiedRateCard?.rateCardName,
+      // effectiveFrom: moment(modifiedRatecardSku?.modifiedRateCard?.effectiveFrom * 1000).format("MM/DD/YYYY"),
+      // effectiveTo: moment(modifiedRatecardSku?.modifiedRateCard?.effectiveTo * 1000).format("MM/DD/YYYY"),
+      ...mapSku(modifiedRatecardSku?.modifiedRateCard?.sku, modifiedRatecardSku?.sku),
+      previous_skuEffectiveFrom: modifiedRatecardSku?.sku?.skuEffectiveFrom,
+      previous_skuEffectiveTo: modifiedRatecardSku?.sku?.skuEffectiveTo,
+      previous_skuPrice: modifiedRatecardSku?.sku?.skuPrice,
+      previous_discountPercent: modifiedRatecardSku?.sku?.discountPercent,
+      previous_isDiscountApplicable: modifiedRatecardSku?.sku?.isDiscountApplicable ?? null,
+      previous_isActive: modifiedRatecardSku?.isActive
     }
   }
   const getRenamedColumnsList = (list: string[], mappingObj: any = {}) => {
@@ -426,6 +444,17 @@ function RateCardApprovalDashboard() {
     }
     return list;
   }
+
+  const getDisplayDate = (epoch: number)  => {
+    epoch = epoch * 1000;
+    if(moment(epoch).utcOffset() !== 330){
+        const date = moment(epoch).utcOffset(330);
+        return moment(date).format("MM/DD/YYYY");
+    }else {
+        return moment(epoch).format("MM/DD/YYYY");
+    }
+  }
+
   const exportModifiedRatecardSkus = async (approvalLog: any, idx: any) => {
     setSelectedIdx(idx)
     try {
@@ -433,7 +462,7 @@ function RateCardApprovalDashboard() {
 
       const res = await rateCardApprovalService?.getModifiedSkusRateCard(approvalLog?.sourceId);
       const modifiedRateCardSkus = res?.data?.modifiedRateCardSkus || [];
-      let csvHeaderFields = [...ExportRateCardTemplateFields]
+      let csvHeaderFields = [...ExportModifiedRateCardTemplateFields]
 
       // ExportRateCardTemplateFields.concat(ExportSkuTemplateFields);
       const mappedSkus: any = [];
@@ -442,8 +471,10 @@ function RateCardApprovalDashboard() {
       // });
       modifiedRateCardSkus?.forEach((element: any) => {
         const mappedSkuObj: any = mapModifiedRatecardSku(element);
-        if (mappedSkuObj['skuEffectiveFrom']) mappedSkuObj['skuEffectiveFrom'] = moment(mappedSkuObj['skuEffectiveFrom'] * 1000).format("MM/DD/YYYY")
-        if (mappedSkuObj['skuEffectiveTo']) mappedSkuObj['skuEffectiveTo'] = moment(mappedSkuObj['skuEffectiveTo'] * 1000).format("MM/DD/YYYY")
+        if(mappedSkuObj['skuEffectiveFrom']) mappedSkuObj['skuEffectiveFrom'] =  getDisplayDate(mappedSkuObj['skuEffectiveFrom'])
+        if(mappedSkuObj['skuEffectiveTo']) mappedSkuObj['skuEffectiveTo'] = getDisplayDate(mappedSkuObj['skuEffectiveTo'])
+        if(mappedSkuObj['previous_skuEffectiveFrom']) mappedSkuObj['previous_skuEffectiveFrom'] = getDisplayDate(mappedSkuObj['previous_skuEffectiveFrom'])
+        if(mappedSkuObj['previous_skuEffectiveTo']) mappedSkuObj['previous_skuEffectiveTo'] = getDisplayDate(mappedSkuObj['previous_skuEffectiveTo'])
         mappedSkus.push(mappedSkuObj);
       });
 
@@ -451,12 +482,15 @@ function RateCardApprovalDashboard() {
       let csv = mappedSkus?.map((row: any) => csvHeaderFields.map(fieldName => {
         switch (fieldName) {
           case 'isDeleted': return !row['isDeleted'] ? true : false;
-          case 'discountPercent': return (row['isDiscountApplicable'] ? JSON.stringify(row[fieldName], replacer) : 'NOT_APPLICABLE')
+          case 'previous_isActive': return row['previous_isActive'] ? true : false;
+          case 'discountPercent': return (row['isDiscountApplicable'] ? JSON.stringify(row[fieldName], replacer) : 'NOT_APPLICABLE');
+          case 'previous_discountPercent': 
+            return (row['previous_isDiscountApplicable'] === null ? null : (row['previous_isDiscountApplicable'] ? JSON.stringify(row[fieldName], replacer) : 'NOT_APPLICABLE'))
           default: return JSON.stringify(row[fieldName], replacer)
         }
       }).join(','));
       // rename column
-      csvHeaderFields = getRenamedColumnsList(ExportRateCardTemplateFields, exportRenameColumnsMap);
+      csvHeaderFields = getRenamedColumnsList(ExportModifiedRateCardTemplateFields, exportRenameColumnsMap);
       csv.unshift(csvHeaderFields.join(','));
       let csvArray = csv.join('\r\n');
       exportCSVFileNew(csvArray);
