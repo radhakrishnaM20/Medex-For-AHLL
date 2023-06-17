@@ -213,7 +213,8 @@ const CorporateBill = () => {
           apiSchemaData.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
         }
         apiSchemaData.visitDisplayId = medexOrder?.visitDisplayId;
-        apiSchemaData.orderBillId = "";
+        apiSchemaData.orderBillId = medexOrder?.orderBillId;
+        ;
         setSelectedAgreement(selectedAgreement => medexOrder?.agreementInfo)
         setBillInstructions(billInstructions => medexOrder?.supportedDocuments)
         console.log(medexOrder, 'order from order')
