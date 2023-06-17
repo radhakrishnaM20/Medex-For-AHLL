@@ -670,7 +670,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                         </div>
                       </div>
                       <div>
-                        <table className="w-full">
+                        <table className="w-full ">
                           <thead className=" border-t-2 border-b-2 border-gray-800">
                             <tr>
                               <th className="font-serif font-semibold lg:text-xs print:text-[.65rem] pt-1 pb-1 lg:text-xs print:text-[.65rem]">
@@ -751,7 +751,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                           ?.departmentName ||
                                         "--"}
                                   </td>
-                                  <td className="pl-1 pt-2 lg:text-xs print:text-[.65rem] break-words  text-center font-serif">
+                                  <td className="pl-1 lg:text-xs print:text-[.65rem] break-words  text-center font-serif">
                                     {/* {item?.itemName ? (item?.itemName): "--"} */}
                                     {item?.itemName
                                       ? underscoreWordBreak(item?.itemName)
@@ -1296,7 +1296,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                           </table>
                         </div>
                       ) : null}
-                      <div className="flex justify-between pt-2 break-inside-avoid mt-2 ">
+                      <div className="flex justify-between pt-4 break-inside-avoid mt-2 ">
                         <div>
                           <div className="flex">
                             {invoiceData?.payments?.length ? (
