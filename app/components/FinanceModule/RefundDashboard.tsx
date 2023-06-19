@@ -295,7 +295,7 @@ const RefundDashboard = ()=> {
         );
     };
     const CreditNotePrintFun = (orderid: any, creditNoteId: any) => {
-        window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?orderId=${orderid}&creditNoteId=${creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
+        window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?creditNoteId=${creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
     };
     const routeHandler = (contest: any) => {
         console.log("1111112323232323232332",contest)

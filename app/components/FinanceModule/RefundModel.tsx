@@ -10,6 +10,7 @@ import { MedexOrderStatus } from "../../models/MedexOrder";
 import { useForm, Controller } from "react-hook-form";
 import depositservice from "../../services/deposit.service";
 import DailogBox from "../Billing/DailogBox";
+import patientDepositService from "../../services/patientDeposit.service";
 
 
 
@@ -33,7 +34,7 @@ const RefundModel = ({
   const [creditNoteAPIData, setCreditNodeAPIData] = useState<any>()
   const [titleDataValue, setTitleDatavalue] = useState("");
   const [route, setRoute] = useState("");
-    const exchangeToken = localStorage.getItem("exchangeToken");
+  const exchangeToken = localStorage.getItem("exchangeToken");
 
   const [getRefundAmountForCombinePaymentMode, setRefundAmountForCombinePaymentMode] = useState<any>(0)
   const [getRefundAmountForLoyaltyPoint, setRefundAmountForLoyaltyPoint] = useState<any>(0)
@@ -58,7 +59,8 @@ const RefundModel = ({
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
   const [showModel, setShowModel] = useState(false);
-
+  const [patientAppUserId, setPatientAppUserId] = useState<any>()
+  const [patientDepositData, setPatientDepositData] = useState<any>([])
   const [openDialog, setOpenDialog] = useState(false);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -81,7 +83,6 @@ const RefundModel = ({
         setAccountDetails(() => res?.data?.CreditNote?.refundInfo)
         console.log(res?.data?.CreditNote, "getCreditNoteData12122121---------------");
 
-        console.log(res?.data?.CreditNote?.orderId, "getCreditNoteData12122121---------------");
         console.log(res?.data?.CreditNote?.refundInfo, "getCreditNoteData12122121");
       });
   }
@@ -90,41 +91,100 @@ const RefundModel = ({
 
   const getDataForOrderIdORDepositId = async (creditNoteAPIData: any) => {
     let medexOrder: any
-    if (creditNoteAPIData?.orderId != null) {
-      medexOrder = await ordersService.getOrderByOrderId(
-        creditNoteAPIData?.orderId,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId
-      )
-      console.log("order details from api", medexOrder?.data?.order)
-      setPaymentDetails(medexOrder?.data?.order?.payments)
-      const paymentDoneWithoutLoyaltyAndDeposit = medexOrder?.data?.order?.payments?.filter((item: any) => {
-        if (item.paymentMethod !== "medex_patientDeposit" && item.paymentMethod !== "apollo_loyalty_points") {
-          return item
-        }
-      })
-      console.log(paymentDoneWithoutLoyaltyAndDeposit, 'paymentDoneWithoutLoyaltyAndDeposit')
-      if (paymentDoneWithoutLoyaltyAndDeposit?.length) {
-        setIsCombinedPaymentDone(true)
-      }
+    // if (creditNoteAPIData?.orderId != null) {
+    //   medexOrder = await ordersService.getOrderByOrderId(
+    //     creditNoteAPIData?.orderId,
+    //     loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    //   )
+    //   console.log("order details from api", medexOrder?.data?.order)
+    //   setPaymentDetails(medexOrder?.data?.order?.payments)
+    //   const paymentDoneWithoutLoyaltyAndDeposit = medexOrder?.data?.order?.payments?.filter((item: any) => {
+    //     if (item.paymentMethod !== "medex_patientDeposit" && item.paymentMethod !== "apollo_loyalty_points") {
+    //       return item
+    //     }
+    //   })
+    //   console.log(paymentDoneWithoutLoyaltyAndDeposit, 'paymentDoneWithoutLoyaltyAndDeposit')
+    //   if (paymentDoneWithoutLoyaltyAndDeposit?.length) {
+    //     setIsCombinedPaymentDone(true)
+    //   }
 
-    }
-    else {
-      medexOrder = await depositservice
-        .depositHistoryByDepositId(
-          creditNoteAPIData?.depositId
-        )
-        .then((res) => res.data?.depositData);
-      setPaymentDetails(medexOrder[0]?.payments)
-      const paymentDoneWithoutLoyaltyAndDeposit = medexOrder[0]?.payments?.filter((item: any) => {
-        if (item.paymentMethod !== "medex_patientDeposit" && item.paymentMethod !== "apollo_loyalty_points") {
-          return item
-        }
-      })
-      console.log(paymentDoneWithoutLoyaltyAndDeposit, 'paymentDoneWithoutLoyaltyAndDeposit')
-      if (paymentDoneWithoutLoyaltyAndDeposit?.length) {
-        setIsCombinedPaymentDone(true)
+    // }
+    // else 
+    // if (creditNoteAPIData?.customerDetails?.appUserId != null) {
+      const patientDeposit: any = await patientDepositService.getPatientDepositByAppUserId(
+        customerDetails?.appUserId
+      )
+      console.log("patientDeposit", patientDeposit?.data?.singlePatientDepositData)
+      setPatientDepositData(patientDeposit?.data?.singlePatientDepositData)
+
+      const createPatientDepositObj = {
+        clientId: loggedInUser?.clientId,
+        customerInfo: customerDetails,
+         refundInfo : {
+          accountName: "",
+          accountNo: "",
+          ifsc: "",
+          bankName: "",
+          accountType: "",
+          documents: []
+        },
+        transactionType: "credit",
+        transactionAmount: 0,
+      };
+
+      await patientDepositService.createPatientDeposit(
+        createPatientDepositObj
+      );
+
+      let patientDepositUpdatedSchema = {
+        "totalBalance": creditNoteAPIData?.totalAmount,
+        "transactionAmount": creditNoteAPIData?.creditAmount,
+        "transactionType": "debit",
       }
-    }
+      console.log("patientDepositUpdatedSchema", patientDepositUpdatedSchema)
+      // const paymentDoneWithoutLoyaltyAndDeposit = medexOrder[0]?.payments?.filter((item: any) => {
+      //   if (item.paymentMethod !== "medex_patientDeposit" && item.paymentMethod !== "apollo_loyalty_points") {
+      //     return item
+      //   }
+      // })
+      // console.log(paymentDoneWithoutLoyaltyAndDeposit, 'paymentDoneWithoutLoyaltyAndDeposit')
+      // if (paymentDoneWithoutLoyaltyAndDeposit?.length) {
+      //   setIsCombinedPaymentDone(true)
+      // }
+
+    // }
+    // else {
+    //   medexOrder = await depositservice
+    //     .depositHistoryByDepositId(
+    //       creditNoteAPIData?.depositId
+    //     )
+    //     .then((res) => res.data?.depositData);
+    //   setPaymentDetails(medexOrder[0]?.payments)
+    //   const paymentDoneWithoutLoyaltyAndDeposit = medexOrder[0]?.payments?.filter((item: any) => {
+    //     if (item.paymentMethod !== "medex_patientDeposit" && item.paymentMethod !== "apollo_loyalty_points") {
+    //       return item
+    //     }
+    //   })
+    //   console.log(paymentDoneWithoutLoyaltyAndDeposit, 'paymentDoneWithoutLoyaltyAndDeposit')
+    //   if (paymentDoneWithoutLoyaltyAndDeposit?.length) {
+    //     setIsCombinedPaymentDone(true)
+    //   }
+    // }
+  }
+
+  const UpdatedPatientDepositData = () => {
+    patientDepositData?.map((ele: any) => {
+      let patientDepositUpdatedSchema = {
+        "patientDepositId": ele?.patientDepositId,
+        "customerInfo": creditNoteAPIData?.customerInfo,
+        "metaInfo": creditNoteAPIData?.metaInfo,
+        "totalBalance": creditNoteAPIData?.totalAmount,
+        "transactionAmount": creditNoteAPIData?.creditAmount,
+        "transactionType": "DEBIT",
+      }
+      console.log("patientDepositUpdatedSchema", patientDepositUpdatedSchema)
+    })
+
   }
 
 
@@ -310,9 +370,9 @@ const RefundModel = ({
 
     setAlertMessage("Updated Successfully");
     setOpen(true);
-    
-     window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?orderId=${creditNoteAPIData?.orderId}&creditNoteId=${creditNoteAPIData?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
-     router.push(`/financeModule/refundDashboard`);  
+
+    window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?creditNoteId=${creditNoteAPIData?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
+    router.push(`/financeModule/refundDashboard`);
   };
 
   const openModel = () => {
@@ -393,11 +453,11 @@ const RefundModel = ({
     }
     let updateAhllCreditNote = await creditNoteService.updateAhllCreditNoteByCreditNoteId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, CreditNotesData)
     console.log("updateAhllCreditNote", updateAhllCreditNote?.data?.creditNoteId)
-  
-     
-    
+
+
+
     updateRefundInfo();
-    console.log("order id on submit",creditNoteAPIData?.orderId)
+    console.log("order id on submit", creditNoteAPIData?.orderId)
 
   }
 
