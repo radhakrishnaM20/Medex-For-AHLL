@@ -2642,10 +2642,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       includeMatches: true,
       shouldSort: true,
       includeScore: true,
-      threshold: 0.2,
+      threshold: 0.6,
+      location:0,
       distance: 100,
-      maxPatternLength: 32,
-      minMatchCharLength: 1,
+      //  maxPatternLength: 32,
+      minMatchCharLength: 4,
     });
     let result: any = usingFuse
       .search(`^${e.target.value}`)

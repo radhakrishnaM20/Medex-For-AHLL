@@ -86,14 +86,14 @@ const BillAddItem = ({
 
   const onSearchItemKeyDownFunction = (event: any) => {
     const listItems = listRef?.current?.querySelectorAll(`tr`);
-    const list= [...listItems || []];
-    const currentItem = list?.find((row:any) => {
+    const list = [...listItems || []];
+    const currentItem = list?.find((row: any) => {
       return row.id == cursor
     });
-    const previousItem = list?.find((row:any) => {
+    const previousItem = list?.find((row: any) => {
       return row.id == cursor - 1;
     });
-    if(!currentItem || !divRef.current) {
+    if (!currentItem || !divRef.current) {
       return;
     }
     if (event.keyCode === 38 && cursor > 0) {
@@ -104,7 +104,7 @@ const BillAddItem = ({
       setCursor(cursor + 1)
     }
 
-    if(event.keyCode === 13){
+    if (event.keyCode === 13) {
       addItemToItemList(subFilterData[cursor])
     }
   }
@@ -475,8 +475,14 @@ const BillAddItem = ({
         // console.log(newSkuSchema, 'schema after group and subgroup')
         const usingFuse = new Fuse(newSkuSchema, {
           keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
+          includeMatches: true,
+          shouldSort: true,
           includeScore: true,
-          useExtendedSearch: true,
+          threshold: 0.6,
+          location: 0,
+          distance: 100,
+          //  maxPatternLength: 32,
+          minMatchCharLength: 4,
         });
 
         const result: any = usingFuse.search(`'${e}`).map((search) => search.item);
@@ -490,13 +496,13 @@ const BillAddItem = ({
       const usingFuse = new Fuse(itemsFromRateCard, {
         keys: ["sku.skuCode", "sku.skuName"],
         includeMatches: true,
-        useExtendedSearch: true,
         shouldSort: true,
         includeScore: true,
-        threshold: 0.2,
+        threshold: 0.6,
+        location: 0,
         distance: 100,
-        minMatchCharLength: 1,
-        // maxPatternLength: 32,
+        //  maxPatternLength: 32,
+        minMatchCharLength: 4,
 
       });
       const result: any = await usingFuse
@@ -505,7 +511,7 @@ const BillAddItem = ({
 
       setFilterData(result);
       setSubFilterData(result?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
-      
+
       // console.log(divRef?.current?.value, "divRefdivRef")
       /*
       window.addEventListener('keydown', (event) => {
@@ -738,7 +744,7 @@ const BillAddItem = ({
                 type="text" placeholder="Search by items..."
                 className="border pl-4 w-80 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                 onChange={(e: any) => saerchingSkuFromSearchBar(e)}
-                onKeyDown={(e:any)=> onSearchItemKeyDownFunction(e)}
+                onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
                 value={searchKey}
                 autoComplete="off"
                 id="searchBox"
@@ -771,7 +777,7 @@ const BillAddItem = ({
                     <tbody ref={listRef} className="border-gray-300 bg-slate-50 rounded-md shadow-2xl">
                       {subFilterData?.map((user: any, index: any) => (
                         <tr id={index} key={index} onClick={() => addItemToItemList(user)}
-                          className={cursor == index ? "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500  active bg-indigo-500 border-indigo-50 text-white": "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500 "}
+                          className={cursor == index ? "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500  active bg-indigo-500 border-indigo-50 text-white" : "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500 "}
                         >
                           <td className="pb-2 ml-4 pl-4 " >
                             <div >

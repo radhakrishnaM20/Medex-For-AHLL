@@ -451,6 +451,8 @@ const RetailBill = () => {
           accountNo: "",
           ifsc: "",
           bankName: "",
+          refundRemarks: "",
+          accountType: "", 
           documents: []
         };
 

@@ -239,35 +239,35 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
     return Number(n) === n && n % 1 !== 0;
   }
 
-  const tableSize = () => {
-    const tableElement=document.getElementById('lineItemTable_1')
-    const html:any=tableElement?.innerHTML
-    console.log(html?.length, "length of table")
-    return html?.length;
-}
-
   return (
     <>
-      <div id="data" className={styles.media}>
-        <div className="p-4 bg-white">
-        <div className="print:fixed print:top-2">
+    <style jsx>
+        {`@media print{
+    @page{ 
+        margin: 0;
+        size: A5 landscape
+    }`}
+      </style>
+      <div id="data">
+        <div className="pr-4 pl-4 bg-white">
+        <div className="header1">
             <div className="flex print:max-h-[4rem] print:w-auto">
               <img src={headerPref} />
             </div>
             <div className="border border-gray-900"></div>
           </div>
-          <table className="w-full"  id='lineItemTable_1'>
+          <table className="w-full">
             <thead>
               <tr>
                 <td>
-                  <div className="print:h-[80px]">&nbsp;</div>
+                  <div  className="empty-header">&nbsp;</div>
                 </td>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>
-                  <div className="print:-mt-[1rem]">
+                  <div className="print:-mt-[2rem]">
                     <div className="flex flex-col ">
                       <div className="flex-col ">
                         <div className=" print:flex	print:-mt-[4.5rem] print:-mb-[19rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
@@ -663,16 +663,12 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
             <tfoot>
               <tr>
                 <td>
-                {cashPdfData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT ? (
-                                tableSize() > 11235 ? <div className="print:h-[100px]">&nbsp;</div> : null
-                              ) : tableSize() > 11174 ? <div className="print:h-[100px]">&nbsp;</div> : null}
-                
+                <div className="empty-footer">&nbsp;</div>
                 </td>
               </tr>
             </tfoot>
           </table>
-          <div className="print:fixed print:bottom-4 ">
+          <div className="footer1">
             <div className="border border-gray-900"></div>
             <div className="flex print:max-h-[4rem] print:w-auto">
               <img src={footerContentPref} />
