@@ -19,6 +19,8 @@ import DailogBox from "../Billing/DailogBox";
 import radiologyService from "../../services/radiology.service";
 import { toast } from "react-toastify";
 import { PREFERENCE_TYPES } from "../../constants";
+import RemarksModel from "./RemarksModel";
+import Notes from "./Notes";
 
 // import AddDocumentModal from "./addDocumentModal";
 
@@ -65,9 +67,13 @@ function TestInfo({
   const [quantityButtonHide, setQuantityButtonHide] = useState(false);
   const [availableQuantity, setAvailableQuantity] = useState(0);
 
+  const [openCommentBox, setOpenCommentBox] = useState(false);
+  // const [open, setOpen] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
+
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -78,15 +84,16 @@ function TestInfo({
     }
   }, [userPreferences]);
   const getAhllAppScopes = async () => {
-
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
+      let preferneces = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      setOneHubUserPreferences(preferneces);
     }
-
   };
-  console.log(oneHubUserPreferences, `oneHubUserPreferences111111`)
-
+  console.log(oneHubUserPreferences, `oneHubUserPreferences111111`);
+  console.log(radiologyData, "radiologyy dataaaaaa");
   console.log(
     "showDocumentDivshowDocument",
     showDocumentDiv || apiBody?.reportDocuments?.length > 0
@@ -119,6 +126,7 @@ function TestInfo({
     scm_item_ids.push(e.target.value);
     if (scm_item_ids.length > 0)
       filters["item_variant_id"] = scm_item_ids.toString();
+    filters["department_id"] = radiologyData?.departmentInfo?.departmentId;
     const getScmData = await scmService.availableQuantity(filters);
 
     getScmData?.data?.available?.map((quantity: any) => {
@@ -226,7 +234,7 @@ function TestInfo({
     if (
       file[0]?.type === "application/pdf" ||
       file[0]?.type ===
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     ) {
       const formData = new FormData();
       formData.append("file", file[0]);
@@ -291,6 +299,12 @@ function TestInfo({
 
   const docNames = (e: any) => {
     setDocName(e.target.value);
+  };
+
+  const notes = (e: any) => {
+    apiBody.notes = rejectReason;
+    console.log("notess", rejectReason);
+    setOpenCommentBox(false);
   };
 
   const filmsUsed = (e: any) => {
@@ -405,6 +419,12 @@ function TestInfo({
                     >
                       Conduction Status
                     </th>
+                    <th
+                      scope="col"
+                      className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                    >
+                      Notes
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="bg-onPrimary divide-y divide-gray-200">
@@ -416,33 +436,39 @@ function TestInfo({
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {radiologyData?.testName}
                       <div className="mt-1">
-                        {oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologyAddDocumentEnable || oneHubUserPreferences?.preferenceInfo.cardiologyActions.config.isCardiologyAddDocumentEnable ?
+                        {oneHubUserPreferences?.preferenceInfo.radiologyActions
+                          .config.isRadiologyAddDocumentEnable ||
+                        oneHubUserPreferences?.preferenceInfo.cardiologyActions
+                          .config.isCardiologyAddDocumentEnable ? (
                           <a
                             className="text-blue-500 underline cursor-pointer"
                             onClick={() => showDocHandler()}
                           >
                             Add Document
                           </a>
-
-                          : null}
-                        {" "}
+                        ) : null}{" "}
                         |{" "}
-                        {oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologyAddImageEnable || oneHubUserPreferences?.preferenceInfo.cardiologyActions.config.isCardiologyAddImageEnable? 
-                        <a
-                          className="text-blue-500 underline cursor-pointer"
-                          onClick={() => setShowImageUpload(true)}
-                        >
-                          Add Image
-                        </a>
-
-                        :null}
+                        {oneHubUserPreferences?.preferenceInfo.radiologyActions
+                          .config.isRadiologyAddImageEnable ||
+                        oneHubUserPreferences?.preferenceInfo.cardiologyActions
+                          .config.isCardiologyAddImageEnable ? (
+                          <a
+                            className="text-blue-500 underline cursor-pointer"
+                            onClick={() => setShowImageUpload(true)}
+                          >
+                            Add Image
+                          </a>
+                        ) : null}
                       </div>
                     </td>
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       <select
                         name=""
                         id=""
-                        disabled={radiologyData?.status === "Completed" || radiologyData?.status === "cancelled"}
+                        disabled={
+                          radiologyData?.status === "Completed" ||
+                          radiologyData?.status === "cancelled"
+                        }
                         className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
                         defaultValue={apiBody?.status}
                         value={apiBody?.status}
@@ -460,6 +486,54 @@ function TestInfo({
                         ))}
                       </select>
                     </td>
+
+                    {!radiologyData?.notes ? (
+                      <td className="text-left py-4 whitespace-nowrap text-sm text-gray-500">
+                        <button
+                          // disabled={
+                          //   radiologyData?.status === "cancelled"
+                          // }
+                          type="button"
+                          onClick={() => setOpenCommentBox(true)}
+                          className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        >
+                          Add Notes
+                        </button>
+                      </td>
+                    ) : (
+                      <td className="break-all w-52 text-left px-6 py-4 text-sm text-gray-500">
+                        <div className="flex justify-between">
+                        <div >
+                        <p className="">{rejectReason? rejectReason : radiologyData?.notes}</p>
+                        </div>
+                    
+
+                        <div>
+                          <button
+                          className="px-2 bg-red"
+                            onClick={() => setOpenCommentBox(true)}
+                          >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="w-6 h-6"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
+                            />
+                          </svg>
+                          </button>
+                      
+                        </div>
+                        </div>
+                     
+                      </td>
+                    )}
                   </tr>
                 </tbody>
               </table>
@@ -467,9 +541,9 @@ function TestInfo({
 
             {/* <div className="relative p-4 right-0 border-b border-gray-200"> */}
             <div className="flex justify-between p-4 border-b border-gray-200">
-
               {console.log(radiologyData, "radddddd")}
-              {radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION" ? null :
+              {radiologyData?.serviceType ==
+              "AHLL_CARDIOLOGY_CONSULTATION" ? null : (
                 <div className="bg-white m-2">
                   <div className="flex justify-between mx-auto items-center gap-x-8 gap-y-10 sm:max-w-xl sm:grid-cols-6 sm:gap-x-10 lg:mx-0 lg:max-w-none lg:grid-cols-5">
                     <div className="relative">
@@ -481,54 +555,58 @@ function TestInfo({
                       </h5>
                     </div>
                     <div className="flex relative pr-4">
-                      {oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologySelectTemplatesEnable ?
-                      <select
-                        disabled={radiologyData?.status === "cancelled"}
-                        name=""
-                        id=""
-                        className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
-                        onChange={(e) => selectingFilmType(e)}
-                      >
-                        {radiologyData?.consumableFilms ? (
-                          <option
-                            disabled={
-                              radiologyData?.consumableFilms?.filmsType?.item_Name
-                            }
-                            hidden
-                          >
-                            {radiologyData?.consumableFilms?.filmsType?.item_Name}
-                          </option>
-                        ) : (
-                          <option value="Select Template" hidden>
-                            Select Film Type
-                          </option>
-                        )}
+                      {oneHubUserPreferences?.preferenceInfo.radiologyActions
+                        .config.isRadiologySelectTemplatesEnable ? (
+                        <select
+                          disabled={radiologyData?.status === "cancelled"}
+                          name=""
+                          id=""
+                          className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
+                          onChange={(e) => selectingFilmType(e)}
+                        >
+                          {radiologyData?.consumableFilms ? (
+                            <option
+                              disabled={
+                                radiologyData?.consumableFilms?.filmsType
+                                  ?.item_Name
+                              }
+                              hidden
+                            >
+                              {
+                                radiologyData?.consumableFilms?.filmsType
+                                  ?.item_Name
+                              }
+                            </option>
+                          ) : (
+                            <option value="Select Template" hidden>
+                              Select Film Type
+                            </option>
+                          )}
 
-                        {/* <option>Select Template </option> */}
+                          {/* <option>Select Template </option> */}
 
-                        {radiologyData?.suggestedScmItems?.map((list: any) => (
-                          <option
-                            disabled={
-                              radiologyData?.status === "cancelled" ||
-                              radiologyData?.consumableFilms
-                            }
-                            value={list?.id}
-                          >
-                            {list?.item_name}
-                          </option>
-                        ))}
-                      </select>
-
-                      :null}
+                          {radiologyData?.suggestedScmItems?.map(
+                            (list: any) => (
+                              <option
+                                disabled={
+                                  radiologyData?.status === "cancelled" ||
+                                  radiologyData?.consumableFilms
+                                }
+                                value={list?.id}
+                              >
+                                {list?.item_name}
+                              </option>
+                            )
+                          )}
+                        </select>
+                      ) : null}
                     </div>
                     {availableQuantity || radiologyData?.consumableFilms ? (
                       <div className="relative">
                         <label
                           htmlFor="filmsUsed"
                           className="absolute -top-2 left-2 inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                        >
-                            
-                        </label>
+                        ></label>
                         {radiologyData?.consumableFilms ? (
                           <input
                             disabled={
@@ -542,7 +620,7 @@ function TestInfo({
                             placeholder={
                               radiologyData?.consumableFilms?.noOfFilmsUsed
                             }
-                          // onChange={(e) => filmsUsed(e)}
+                            // onChange={(e) => filmsUsed(e)}
                           />
                         ) : (
                           <input
@@ -559,26 +637,26 @@ function TestInfo({
                     ) : null}
 
                     {buttonHide && quantityButtonHide ? (
-                      oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologySaveFilmsDataEnable ?
-                      <div className="relative">
-                        <button
-                          disabled={
-                            radiologyData?.status === "cancelled" ||
-                            radiologyData?.consumableFilms
-                          }
-                          type="button"
-                          onClick={updateFilmsUsed}
-                          className="float inline-flex m-4  p-4 items-center  py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                        >
-                          Save Data
-                        </button>
-                      </div>
-                      :null
+                      oneHubUserPreferences?.preferenceInfo.radiologyActions
+                        .config.isRadiologySaveFilmsDataEnable ? (
+                        <div className="relative">
+                          <button
+                            disabled={
+                              radiologyData?.status === "cancelled" ||
+                              radiologyData?.consumableFilms
+                            }
+                            type="button"
+                            onClick={updateFilmsUsed}
+                            className="float inline-flex m-4  p-4 items-center  py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          >
+                            Save Data
+                          </button>
+                        </div>
+                      ) : null
                     ) : null}
                   </div>
                 </div>
-              }
-
+              )}
 
               <div className="flex justify-end  ">
                 {console.log(
@@ -601,26 +679,29 @@ function TestInfo({
               </div>
 
               <div>
-                {oneHubUserPreferences?.preferenceInfo.radiologyActions.config.isRadiologySelectTemplatesEnable|| oneHubUserPreferences?.preferenceInfo.cardiologyActions.config.isCardiologySelectTemplatesEnable ?
-                <select
-                  disabled={radiologyData?.status === "cancelled"}
-                  name=""
-                  id=""
-                  className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-48 dark:bg-gray-700"
-                  onChange={(e) => selectingTemplate(e)}
-                >
-                  <option value="Select Template" hidden>
-                    Select Template
-                  </option>
-                  {/* <option>Select Template </option> */}
-
-                  {templatesList?.templateInfo?.map((list: any) => (
-                    <option value={list?.templateId}>
-                      {list?.templateName}
+                {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
+                  .isRadiologySelectTemplatesEnable ||
+                oneHubUserPreferences?.preferenceInfo.cardiologyActions.config
+                  .isCardiologySelectTemplatesEnable ? (
+                  <select
+                    disabled={radiologyData?.status === "cancelled"}
+                    name=""
+                    id=""
+                    className=" cursor-pointer bg-white divide-y divide-gray-100 rounded-lg shadow w-48 dark:bg-gray-700"
+                    onChange={(e) => selectingTemplate(e)}
+                  >
+                    <option value="Select Template" hidden>
+                      Select Template
                     </option>
-                  ))}
-                </select>
-                :null}
+                    {/* <option>Select Template </option> */}
+
+                    {templatesList?.templateInfo?.map((list: any) => (
+                      <option value={list?.templateId}>
+                        {list?.templateName}
+                      </option>
+                    ))}
+                  </select>
+                ) : null}
               </div>
             </div>
           </div>
@@ -660,47 +741,47 @@ function TestInfo({
 
                 <div className="sm:col-span-2 py-4">
                   {uploadedDocuments?.length > 0 ||
-                    apiBody?.reportDocuments?.length > 0
+                  apiBody?.reportDocuments?.length > 0
                     ? uploadedDocuments?.map((docs: any) => (
-                      <div>
-                        <div className="flex">
-                          <div className="flex py-2">
-                            <PaperClipIcon
-                              className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                              aria-hidden="true"
-                            />
-                            <a
-                              href={docs?.urselectl}
-                              className="underline text-blue-800"
-                              target="_blank"
-                            >
-                              {docs?.documentName}
-                            </a>
-                          </div>
-                          <button
-                            disabled={radiologyData?.status === "cancelled"}
-                            onClick={(e) => deleteDocs(docs)}
-                            style={{
-                              pointerEvents: "initial",
-                            }}
-                          >
-                            <a href="#">
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-6 w-6 fill-error"
-                                viewBox="0 0 20 20"
+                        <div>
+                          <div className="flex">
+                            <div className="flex py-2">
+                              <PaperClipIcon
+                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                aria-hidden="true"
+                              />
+                              <a
+                                href={docs?.urselectl}
+                                className="underline text-blue-800"
+                                target="_blank"
                               >
-                                <path
-                                  fillRule="evenodd"
-                                  d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                  clipRule="evenodd"
-                                />
-                              </svg>
-                            </a>
-                          </button>
+                                {docs?.documentName}
+                              </a>
+                            </div>
+                            <button
+                              disabled={radiologyData?.status === "cancelled"}
+                              onClick={(e) => deleteDocs(docs)}
+                              style={{
+                                pointerEvents: "initial",
+                              }}
+                            >
+                              <a href="#">
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-6 w-6 fill-error"
+                                  viewBox="0 0 20 20"
+                                >
+                                  <path
+                                    fillRule="evenodd"
+                                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                    clipRule="evenodd"
+                                  />
+                                </svg>
+                              </a>
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    ))
+                      ))
                     : null}
                 </div>
               </div>
@@ -765,42 +846,42 @@ function TestInfo({
 
                 <div className="sm:col-span-2 py-4">
                   {uploadedImage?.length > 0 ||
-                    apiBody?.reportImages?.length > 0
+                  apiBody?.reportImages?.length > 0
                     ? uploadedImage?.map((docs: any) => (
-                      <div className="flex py-2">
-                        <PaperClipIcon
-                          className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
-                          aria-hidden="true"
-                        />
-                        <a
-                          href={docs?.url}
-                          className="underline text-blue-800"
-                          target="_blank"
-                        >
-                          {docs?.documentName}
-                        </a>
-                        <button
-                          onClick={(e) => deleteImgs(docs)}
-                          style={{
-                            pointerEvents: "initial",
-                          }}
-                        >
-                          <a href="#">
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-6 w-6 fill-error"
-                              viewBox="0 0 20 20"
-                            >
-                              <path
-                                fillRule="evenodd"
-                                d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                clipRule="evenodd"
-                              />
-                            </svg>
+                        <div className="flex py-2">
+                          <PaperClipIcon
+                            className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                            aria-hidden="true"
+                          />
+                          <a
+                            href={docs?.url}
+                            className="underline text-blue-800"
+                            target="_blank"
+                          >
+                            {docs?.documentName}
                           </a>
-                        </button>
-                      </div>
-                    ))
+                          <button
+                            onClick={(e) => deleteImgs(docs)}
+                            style={{
+                              pointerEvents: "initial",
+                            }}
+                          >
+                            <a href="#">
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-6 w-6 fill-error"
+                                viewBox="0 0 20 20"
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                  clipRule="evenodd"
+                                />
+                              </svg>
+                            </a>
+                          </button>
+                        </div>
+                      ))
                     : null}
                 </div>
               </div>
@@ -841,6 +922,14 @@ function TestInfo({
           setApiBody={setApiBody}
           loading={loading}
         ></TemplatesModal>
+
+        <Notes
+          open={openCommentBox}
+          setOpen={setOpenCommentBox}
+          setRejectReason={setRejectReason}
+          notes={notes}
+          // rejectDiscount={rejectDiscount}
+        />
       </div>
     </>
   );
