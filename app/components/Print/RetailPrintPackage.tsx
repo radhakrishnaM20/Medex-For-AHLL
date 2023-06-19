@@ -157,7 +157,7 @@ const RetailPrintPackage = () => {
             <tbody>
               <tr>
                 <td>
-                  <div className="lg:p-6 print:p-3 -mt-[1rem]">
+                  <div className="lg:p-6 print:p-3">
                     <div className="p-2 border-2 border-secondary-700">
                       <div className="grid grid-cols-3 divide-x divide-gray-900">
                         <div className="col-span-2">

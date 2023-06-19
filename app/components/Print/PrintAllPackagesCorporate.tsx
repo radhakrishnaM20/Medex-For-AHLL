@@ -153,7 +153,7 @@ const PrintAllPackageCorporate = () => {
             <tbody>
               <tr>
                 <td>
-                  <div className="lg:p-6 print:p-3 -mt-[1rem]">
+                  <div className="lg:p-6 print:p-3">
                     <div className="p-2 border-2 border-secondary-700">
                       <div className="grid grid-cols-3 divide-x divide-gray-900">
                         <div className="col-span-2">
@@ -228,6 +228,29 @@ const PrintAllPackageCorporate = () => {
                                 </div>
                               </div>
                             </div>
+                            
+                          </div>
+                          <div className="flex justify-between mt-5">
+                            <div>
+                              {ordersData?.lineItems?.map(
+                                (item: any, index: number) => (
+                                  <>
+                                    {item?.inclusions?.length ? (
+                                      <div className="flex">
+                                        <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
+                                          Package:
+                                        </div>
+                                        <div className="lg:text-xs print:text-[.7rem] font-serif">
+                                          {item?.itemName ? item?.itemName : ""}
+                                        </div>
+                                      </div>
+                                    ) : (
+                                      ""
+                                    )}
+                                  </>
+                                )
+                              )}
+                            </div>
                           </div>
                         </div>
                         <div>
@@ -284,16 +307,16 @@ const PrintAllPackageCorporate = () => {
                       {ordersData?.lineItems?.map(
                         (item: any, index: number) => (
                           <div key={index}>
-                            <div className="flex pt-2 mb-4">
+                            {/* <div className="flex pt-2 mb-4">
                               <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
                                 Package :{" "}
                               </div>
                               <div className="lg:text-xs print:text-[.65rem] font-serif">
                                 {item?.itemName ? item?.itemName : "--"}
                               </div>
-                            </div>
+                            </div> */}
                             <table className="w-full border-collapse  ">
-                              <thead className="p-4 border-t-2 border-b-2 border-gray-800">
+                              <thead className="border-t-2 border-b-2 border-gray-800">
                                 <tr>
                                   <th className="font-semibold  font-serif lg:text-xs print:text-[.65rem]">
                                     Sno.
@@ -306,7 +329,7 @@ const PrintAllPackageCorporate = () => {
                                   </th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y  divide-onSecondary bg-white">
+                              <tbody className="divide-y divide-onSecondary bg-white">
                                 {item?.inclusions?.map(
                                   (context: any, idx: any) => (
                                     <tr key={idx}>
