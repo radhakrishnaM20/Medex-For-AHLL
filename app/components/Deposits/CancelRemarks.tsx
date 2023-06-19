@@ -31,6 +31,7 @@ const CancelRemarksDialogBox = ({
     accountNo: "",
     ifsc: "",
     bankName: "",
+    refundRemarks: "",
     accountType: "",
     documents: []
   })
@@ -125,9 +126,9 @@ const CancelRemarksDialogBox = ({
                 <div className="sm:flex sm:items-start">
                   <Dialog.Title
                     as="h3"
-                    className="w-500 text-md mt-10 leading-6 font-medium text-gray-900"
+                    className="w-500 text-md mt-10 leading-6 font-medium text-gray-900 ml-5"
                   >
-                    Reson for Cancellation
+                    Reason for Cancellation <span className="text-red-600">*</span>
                   </Dialog.Title>
                   <Dialog.Title
                     as="h3"
@@ -135,7 +136,7 @@ const CancelRemarksDialogBox = ({
                   >
                     <div>
                       <div className="">
-                        <div className="">
+                        <div className="mr-4">
 
                           <Controller
                             render={({ field }) => (

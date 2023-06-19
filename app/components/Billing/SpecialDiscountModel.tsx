@@ -32,6 +32,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     accountNo: "",
     ifsc: "",
     bankName: "",
+    refundRemarks: "",
     accountType: "", 
     documents: []
   })
