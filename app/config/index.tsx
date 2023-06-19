@@ -312,6 +312,7 @@ class CONFIG {
           getPatientDepositByOrderId: "patientDeposit",
           getPatientDepositByPatientDepositId: "patientDeposit",
           updatePatientDepositByOrderId: "patientDeposit",
+          updateHoldFunds: "patientDeposit/updateHoldFunds",
 
           createPatientDepositHistory: "patientDeposit-history",
           getAllPatientDepositHistory: "patientDeposit-history/history",

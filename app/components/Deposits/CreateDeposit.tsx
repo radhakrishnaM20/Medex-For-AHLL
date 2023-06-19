@@ -64,6 +64,7 @@ export default function CreateDeposit() {
       accountNo: "",
       ifsc: "",
       bankName: "",
+      refundRemarks: "",
       accountType: "",
       documents: [],
     };

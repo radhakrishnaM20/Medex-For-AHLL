@@ -34,6 +34,7 @@ const CancelRemarksDialogBox = ({
     accountNo: "",
     ifsc: "",
     bankName: "",
+    refundRemarks: "",
     accountType: "",
     documents: []
   })
