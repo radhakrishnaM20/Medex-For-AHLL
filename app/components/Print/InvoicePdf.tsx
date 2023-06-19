@@ -972,7 +972,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                       {cancelledItemsFromOrders &&
                       !ordersData?.isComingFromValueTransfer ? (
                         <div>
-                          <div className="font-semibold pl-1  pt-4 lg:text-s print:text-xs font-serif">
+                          <div className="font-semibold pl-1 lg:text-s print:text-xs font-serif">
                             Cancelled Items
                           </div>
                           <table className="w-full">

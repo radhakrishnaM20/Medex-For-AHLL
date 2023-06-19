@@ -130,10 +130,18 @@ const PrintPackage = () => {
   window.onbeforeprint = beforePrint;
 
   return (
-    <div className={styles.media}>
+    <>
+     <style jsx>
+        {`@media print{
+    @page{ 
+        margin: 0;
+        size: A4 portrait
+    }`}
+      </style>
+    <div>
       <div id="data">
-        <div className="flex flex-col p-4 bg-onPrimary">
-          <div className="print:fixed print:top-2">
+        <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
+          <div className="header1">
             <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
@@ -143,7 +151,7 @@ const PrintPackage = () => {
             <thead>
               <tr>
                 <td>
-                  <div className="print:h-[80px]">&nbsp;</div>
+                  <div className="empty-header">&nbsp;</div>
                 </td>
               </tr>
             </thead>
@@ -351,12 +359,12 @@ const PrintPackage = () => {
             <tfoot>
               <tr>
                 <td>
-                  <div className="print:h-[100px]">&nbsp;</div>
+                  <div className="empty-footer">&nbsp;</div>
                 </td>
               </tr>
             </tfoot>
           </table>
-          <div className="print:fixed print:bottom-4 ">
+          <div className="footer1">
             <div className="border border-gray-900"></div>
             <div className="flex print:max-h-16 print:w-auto">
               <img src={footerContentPref} />
@@ -365,6 +373,7 @@ const PrintPackage = () => {
         </div>
       </div>
     </div>
+    </>
   );
 };
 
