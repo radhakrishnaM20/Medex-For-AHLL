@@ -272,7 +272,9 @@ class CONFIG {
           getCreditNoteByCrditNoteId: "credit-notes/creditnote",
           getCreditNoteByCreditNoteId: "credit-notes",
           getCreditNoteByPatientId: "credit-notes/creditnoteBypatientId",
-          creditnoteByOrderId: "credit-notes/creditnoteByOrderId"
+          creditnoteByOrderId: "credit-notes/creditnoteByOrderId",
+          updateAhllCreditNoteByCreditNoteId : "credit-notes/update"
+
         },
         deposits: {
           createDeposit: "deposits/createDeposit",
