@@ -1446,6 +1446,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       sponsors?.data?.employers.push(...noneSchema);
       setSponsorsList(sponsors?.data?.employers);
 
+      
+
       console.log(sponsorsList, "qwertyuio");
 
       // const salutaions = await iamService.getSalutations();
@@ -1565,7 +1567,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const getDetailsByUhid = async (uhid: any) => {
     const patient = await usersService.getUserByUHID(uhid);
-    console.log(patient?.appUserInfo?.title, "data by uhid");
+    console.log(patient, "data by uhid");
     setPrismUHID(uhid);
     setSchemaData(patient);
     if (patient?.appUserInfo?.title == "Baby") {
@@ -1868,6 +1870,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       employerNameId.id = schemaData?.employerInfo?.employerId;
       generalDetails.dobInEpoch = tempSchemaData?.appUserInfo?.dobInEpoch;
 
+      const tempInsuranceInfo=schemaData?.employerInfo?.insurance_companies
+      console.log(schemaData?.employerInfo,'schemaData?.employerInfo while setting')
+      setInsuranceData(tempInsuranceInfo)
       setInputValueForEmpId(schemaData?.employerInfo?.employeeId);
       setInputValueForInsurance(schemaData?.employerInfo?.insurance);
       
@@ -8667,6 +8672,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         Employee Sponsor/TPA
                       </label>
 
+                      {console.log(sponsorsList,'sponsorsList in edit')}
+
                       <Combobox
                         value={selectedSponsor}
                         onChange={(item: any) => {
@@ -8733,6 +8740,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         htmlFor="insurance"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
+                        {console.log(schemaData,'api data above insurance')}
                         Insurance
                       </label>
                       {console.log(inputValueForInsurance,'inputValueForInsurance above contrller')}
@@ -8751,13 +8759,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             }
                             className="block w-full h-6 -mt-1 border-0 p-0 text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
-                            <option hidden>{"Select"}</option>
-                            {insuranceData.map((insuranceData) => (
+                            {inputValueForInsurance?.length ? 
+                              <option>
+                                {inputValueForInsurance}
+                              </option>:<option hidden>{"Select"}</option>
+                            }
+                            {insuranceData?.map((insuranceData) => (
                               <option
                                 key={insuranceData?.insuranceCompanyId}
                                 value={insuranceData?.insuranceCompanyName}
                               >
-                                {insuranceData.insuranceCompanyName}
+                                {insuranceData?.insuranceCompanyName}
                               </option>
                             ))}
                           </select>
