@@ -22,9 +22,9 @@ class TabNames {
 const phleboDashboard = () => {
   const [tabs, setTabs] = useState<any>([
     { name: TabNames.PENDING, href: "#", current: true },
-    { name: TabNames.COLLECTED, href: "#", current: false },
-    { name: TabNames.TRANSFERRED, href: "#", current: false },
-    { name: TabNames.CANCELLED, href: "#", current: false }
+    { name: TabNames.COLLECTED, href: "#", current: true },
+    { name: TabNames.TRANSFERRED, href: "#", current: true },
+    { name: TabNames.CANCELLED, href: "#", current: true }
   ]);
 
   function onTabSelected(tab: any) {
@@ -39,8 +39,8 @@ const phleboDashboard = () => {
     return classes.filter(Boolean).join(" ");
   }
   const renderSelectedTab = () => {
-    const selectedTab = tabs.find((t: any) => t.current);
-    switch (selectedTab.name) {
+    const selectedTab = tabs?.find((t: any) => t?.current);
+    switch (selectedTab?.name) {
       case TabNames.PENDING:
         return <LabSamplesDashboard />;
       case TabNames.COLLECTED:
@@ -64,10 +64,10 @@ const phleboDashboard = () => {
                 id="tabs"
                 name="tabs"
                 className="block w-full rounded-md border-gray-300 focus:border-primary-500 focus:ring-primary-500"
-                defaultValue={tabs.find((tab: any) => tab.current).name}
+                defaultValue={tabs?.find((tab: any) => tab?.current)?.name}
               >
                 {tabs.map((tab: any) => (
-                  <option key={tab.name}>{tab.name}</option>
+                  <option key={tab?.name}>{tab?.name}</option>
                 ))}
               </select>
             </div>
@@ -78,17 +78,17 @@ const phleboDashboard = () => {
               >
                 {tabs.map((tab: any, tabIdx: any) => (
                   <a
-                    key={tab.name}
+                    key={tab?.name}
                     onClick={() => onTabSelected(tab)}
                     className={classNames(
-                      tab.current
+                      tab?.current
                         ? "text-gray-900"
                         : "text-gray-500 hover:text-gray-700",
                       "group relative min-w-0 flex-1 overflow-hidden bg-white py-4 px-4 text-sm font-medium text-center hover:bg-gray-50 focus:z-10"
                     )}
-                    aria-current={tab.current ? "page" : undefined}
+                    aria-current={tab?.current ? "page" : undefined}
                   >
-                    <span>{tab.name}</span>
+                    <span>{tab?.name}</span>
                     <span
                       aria-hidden="true"
                       className={classNames(
