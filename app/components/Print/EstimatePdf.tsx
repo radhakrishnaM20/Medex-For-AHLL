@@ -558,7 +558,7 @@ const EstimatePdf = ({
                                     item?.careProviderInfo?.specialityInfo
                                       ?.specialityName ||
                                     item?.inclusions?.[0]?.departmentInfo
-                                      ?.departmentName ||
+                                      ?.departmentName || item?.itemDescription ||
                                     "--"}
                                 </td>
                                 <td className="break-words pl-2 lg:text-xs print:text-[.65rem] text-center font-serif">
