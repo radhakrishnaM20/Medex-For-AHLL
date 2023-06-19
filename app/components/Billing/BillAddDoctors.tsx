@@ -126,12 +126,26 @@ const BillAddDoctors = ({
     setSelectedDoctor(e.target.value);
     let tempDoctorList = activeDoctorTariffPlan;
 
-    const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
+    const doctorFromIam:any = await ratecardService.getDoctorsFromRatecardByText(
       rateCardIdsForDoctors,
       e.target.value
     );
 
-    setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
+    const usingFuse = new Fuse(doctorFromIam, {
+      keys: ["doctorTariffs.doctorName", "doctorTariffs.specialityInfo.specialityName"],
+      includeMatches: true,
+      shouldSort: true,
+      includeScore: true,
+      threshold: 0.6,
+      location: 0,
+      distance: 100,
+      //  maxPatternLength: 32,
+      minMatchCharLength: 4,
+    });
+
+    const result: any = usingFuse.search(`'${e}`).map((search) => search.item);
+
+    setGetDocsFromSearch(result?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
     // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
   };
   console.log(getDocsFromSearch, "doctorFromIam");

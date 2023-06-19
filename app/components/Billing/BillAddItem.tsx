@@ -474,7 +474,7 @@ const BillAddItem = ({
 
         // console.log(newSkuSchema, 'schema after group and subgroup')
         const usingFuse = new Fuse(newSkuSchema, {
-          keys: ["sku.skuCode", "sku.skuId", "sku.skuName"],
+          keys: ["sku.skuName","sku.skuCode" ], //, "sku.skuId",
           includeMatches: true,
           shouldSort: true,
           includeScore: true,
