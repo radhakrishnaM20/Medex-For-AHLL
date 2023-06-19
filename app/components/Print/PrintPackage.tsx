@@ -290,7 +290,7 @@ const PrintPackage = () => {
                           </div>
                           <div className="flex pl-4">
                             <div className="font-serif font-semibold lg:text-xs print:text-[.65rem]">
-                              Date
+                              Date :
                             </div>
                             <div className="lg:text-xs print:text-[.65rem] font-serif">
                               {ordersData?.openInfo?.openedAt
