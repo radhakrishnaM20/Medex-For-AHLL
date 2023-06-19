@@ -138,6 +138,7 @@ const PatientDepositDialog = ({
                           />
                        
                         <div className="pb-4 pt-2 pl-4 ml-2 text-left">
+                          <label className = "text-sm pr-2">Please Select Reason <span className="text-red-600">*</span></label>
                           <Controller
                             render={({ field }) => (
                               <select

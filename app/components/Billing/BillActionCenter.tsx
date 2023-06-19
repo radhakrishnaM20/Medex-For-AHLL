@@ -3573,11 +3573,12 @@ const BillActionCenter = ({
               {showPrintInvoice ? (
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500">
-                    {" "}
+                   
                     Bill No.
                   </dt>
                   <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
                     <a>
+                      {console.log("hfdjgjsjhf", ApiData)}
                       {ApiData?.orderBillId
                         ? ApiData?.orderBillId
                         : "--"}
