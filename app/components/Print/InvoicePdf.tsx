@@ -748,7 +748,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         item?.careProviderInfo?.specialityInfo
                                           ?.specialityName ||
                                         item?.inclusions?.[0]?.departmentInfo
-                                          ?.departmentName ||
+                                          ?.departmentName || item?.itemDescription ||
                                         "--"}
                                   </td>
                                   <td className="pl-1 lg:text-xs print:text-[.65rem] break-words  text-center font-serif">
@@ -1046,7 +1046,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         <td className="pl-1  lg:text-xs print:text-[.65rem] break-words text-center font-serif">
                                           {item?.itemDescription ===
                                           "Registration"
-                                            ? "Registration"
+                                            ? "Registration" || item?.itemDescription
                                             : item?.departmentInfo
                                                 ?.departmentName ||
                                               item?.careProviderInfo
@@ -1055,6 +1055,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                               item?.inclusions?.[0]
                                                 ?.departmentInfo
                                                 ?.departmentName ||
+                                                 item?.itemDescription ||
                                               "--"}
                                         </td>
                                         <td className="pl-1 pt-2 lg:text-xs print:text-[.65rem] break-words  text-center font-serif">
