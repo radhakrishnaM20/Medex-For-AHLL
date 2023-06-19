@@ -283,9 +283,16 @@ const DepositServicePrint = ({
   }
   return (
     <>
-      <div id="data" className={styles.media}>
-        <div className="p-4 bg-white ">
-          <div className="print:fixed print:top-4">
+     <style jsx>
+        {`@media print{
+    @page{ 
+        margin: 0;
+        size: A5 landscape
+    }`}
+      </style>
+      <div id="data">
+        <div className="pr-4 pl-4 bg-white ">
+          <div className="header1">
             <div className="flex print:max-h-16 print:w-auto">
               <img src={headerPref} />
             </div>
@@ -295,7 +302,7 @@ const DepositServicePrint = ({
             <thead>
               <tr>
                 <td>
-                  <div className="print:h-[80px]">&nbsp;</div>
+                  <div className="empty-header">&nbsp;</div>
                 </td>
               </tr>
             </thead>
@@ -872,12 +879,12 @@ const DepositServicePrint = ({
             <tfoot>
               <tr>
                 <td>
-                  <div className="print:h-[80px]">&nbsp;</div>
+                  <div className="empty-footer">&nbsp;</div>
                 </td>
               </tr>
             </tfoot>
           </table>
-          <div className="print:fixed print:bottom-4 ">
+          <div className="footer1">
             <div className="border border-gray-900"></div>
             <div className="flex print:max-h-16 print:w-auto">
               <img src={footerContentPref} />
