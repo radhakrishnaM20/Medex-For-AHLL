@@ -360,7 +360,8 @@ class CONFIG {
           getTemplateByDept: 'radiology/templatesListByDept',
           assignTemplatesToTest: 'radiology/TemplateAssignToTest',
           getTemplateAssignedToTest: 'radiology/templateListByTest',
-          getTemplateByTemplateId: 'radiology/getTemplateByTemplateId'
+          getTemplateByTemplateId: 'radiology/getTemplateByTemplateId',
+          getAllTestsTemplates: 'radiology/testTemplateList'
         },
         radiology: {
           createRadiologyOrder: 'Radiology/create',

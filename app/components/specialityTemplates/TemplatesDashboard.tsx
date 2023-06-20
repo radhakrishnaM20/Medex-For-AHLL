@@ -312,6 +312,13 @@ console.log(oneHubUserPreferences, `oneHub111212`)
                   Add Template
                 </a>
                 :null }
+                 <a
+                  className="mx-1 bg-primary-500 text-primary-700 font-semibold text-white 
+              hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7"
+              href="/specialityTemplates/viewMappedTemplates"
+                >
+                  View Mapped Templates
+                </a>
               </div>
             </div>
           </div>
