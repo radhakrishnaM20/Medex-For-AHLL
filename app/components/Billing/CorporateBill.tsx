@@ -214,7 +214,6 @@ const CorporateBill = () => {
         }
         apiSchemaData.visitDisplayId = medexOrder?.visitDisplayId;
         apiSchemaData.orderBillId = medexOrder?.orderBillId;
-        ;
         setSelectedAgreement(selectedAgreement => medexOrder?.agreementInfo)
         setBillInstructions(billInstructions => medexOrder?.supportedDocuments)
         console.log(medexOrder, 'order from order')
@@ -293,6 +292,7 @@ const CorporateBill = () => {
           accountNo: "",
           ifsc: "",
           bankName: "",
+          refundRemarks: "",
           accountType: "",
           documents: []
         };
