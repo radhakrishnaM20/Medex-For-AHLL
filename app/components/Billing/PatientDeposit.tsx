@@ -144,8 +144,6 @@ const PatientDeposit = ({ medexUser }: any) => {
       try {
         const patientAddress = medexUser?.appUserInfo?.address ? medexUser?.appUserInfo?.address
             : medexUser?.appUserInfo?.temporaryAddress?.address
-       
-
         const createPatientDepositObj = {
           clientId: loggedInUser?.clientId,
           customerInfo: {
