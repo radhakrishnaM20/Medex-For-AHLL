@@ -941,7 +941,7 @@ const RetailBill = () => {
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInRupees}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{priceAfterDiscount}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                 </tr>
@@ -2244,7 +2244,7 @@ const RetailBill = () => {
             : items?.sku?.skuPrice
               ? items?.sku?.skuPrice *
               (items?.sku?.quantity ? items?.sku?.quantity : 1)
-              : items?.visitCharge * 1,
+              : items?.visitCharge * 1 ? items?.visitCharge * 1 :items?.skuPrice,
         group: group,
         subGroup: subGroup,
         taxGroupInfo: {
