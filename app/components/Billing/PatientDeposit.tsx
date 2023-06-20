@@ -142,12 +142,8 @@ const PatientDeposit = ({ medexUser }: any) => {
       .then((res: any) => {console.log(res, "medexuser details")});
     if (patientDepositFilter === null || patientDepositFilter === undefined) {
       try {
-        const patientAddress = {
-          address: medexUser?.appUserInfo?.address
-            ? medexUser?.appUserInfo?.address
-            : medexUser?.appUserInfo?.temporaryAddress?.address,
-        };
-
+        const patientAddress = medexUser?.appUserInfo?.address ? medexUser?.appUserInfo?.address
+            : medexUser?.appUserInfo?.temporaryAddress?.address
         const createPatientDepositObj = {
           clientId: loggedInUser?.clientId,
           customerInfo: {
