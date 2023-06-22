@@ -35,10 +35,12 @@ function ActionCentre({
 }: any) {
   console.log(radiologyData, "datin test info");
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
+  const [headersLogo,setHeadersLogo] = useState("");
+  const [footersLogo,setFootersLogo] = useState("");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-
+console.log(loggedInUser,"userrr")
   let getScopes: any = [];
 
   getScopes = useAppSelector(
@@ -55,15 +57,23 @@ function ActionCentre({
     }
   }, [userPreferences]);
   const getAhllAppScopes = async () => {
-
+console.log(userPreferences,"userPreferences in card")
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
       setOneHubUserPreferences(preferneces)
     }
+    if(userPreferences?.length>0){
+      let headerLogo = userPreferences?.find((AllScopes:any)=> AllScopes?.preferenceType === PREFERENCE_TYPES?.HEADER_LOGO)
+      setHeadersLogo(headerLogo);
+    }
+    if(userPreferences?.length>0){
+      let footerLogo = userPreferences?.find((AllScopes:any)=> AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS)
+      setFootersLogo(footerLogo);
+    }
 
   };
 
-
+console.log(headersLogo?.preferenceInfo?.leftHeaderLogo,"logos in action center cardio")
 
   const getConsultationRateCards = async (searchText: any) => {
     console.log("searchTextsearchText", searchText);
@@ -107,10 +117,18 @@ function ActionCentre({
   };
 
   const postDiagnosisData = async () => {
+
+  let changeLogSchema = {
+    updatedBy:loggedInUser?.decodedTokenInfo?.email,
+    updatedAt: moment().unix(),
+    status: radiologyData?.status
+  }
+    
     apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     apiBody.reportDocuments = uploadedDocuments;
     apiBody.reportImages = uploadedImage;
-    apiBody.revertLog = radiologyData?.revertLog
+    apiBody.revertLog = radiologyData?.revertLog;
+    apiBody.changeLog = changeLogSchema;
 
     console.log(apiBody, `apiBodypost11`);
 
@@ -157,12 +175,30 @@ function ActionCentre({
     }
     .center {
       text-align: center;
-    }
+    }   
+    .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .left-logo {
+            width: 170px; 
+            height:100px;
+            padding-bottom:5px;
+        }
+        .right-logo {
+             width: 170px; 
+            height:100px;
+             padding-bottom:5px;
+        } 
     </style>
     </head>
     <body>
- 
-    
+     
+    <div class="header">
+    <img class="left-logo" src="{{leftHeaderLogo}}" alt="Left Logo" />
+    <img class="right-logo" src="{{rightHeaderLogo}}" alt="Right Logo" />
+    </div>
     <div class="grid-container ; p1">
       <div class="grid-item">Patient Name</div>
       <div class="grid-item">:{{patientName}}</div>
@@ -194,8 +230,7 @@ function ActionCentre({
     
     
     </body>
-    </html>
-    `
+    </html>`
 
     let footer = `<!DOCTYPE html>
     <html>
@@ -295,7 +330,13 @@ function ActionCentre({
       consultDoctor: radiologyData?.conductedInfo?.conductedByName ? radiologyData?.conductedInfo?.conductedByName : "--",
       refDoctor: "",
       testName: radiologyData?.testName,
+      leftHeaderLogo: headersLogo?.preferenceInfo?.leftHeaderLogo,
+      rightHeaderLogo: headersLogo?.preferenceInfo?.rightHeaderLogo,
     }
+
+    console.log("leftHeaderLogo:", data.leftHeaderLogo);
+console.log("rightHeaderLogo:", data.rightHeaderLogo);
+
     radiologyData?.changelog?.filter((res) => {
       data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(new Date(res?.updatedAt * 1000)).utc(true).format("hh:mm:ss A")} `
     })
@@ -311,7 +352,7 @@ function ActionCentre({
 
     let finalTemplate = finalHeader + body + finalFooter
 
-    console.log(finalTemplate, finalFooter, "report template11111")
+    console.log(data?.leftHeader, "report template11111")
 
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
@@ -321,7 +362,7 @@ function ActionCentre({
 
     document.body.innerHTML = finalTemplate;
     window.print();
-    location.reload()
+    // location.reload()
   };
 
   const saveAndPrintHandler = () => {

@@ -24,41 +24,37 @@ function ReportsInfo({
   const [templateInfo, setTemplateInfo] = useState("");
   const [blobUrl, setBlobUrl] = useState({});
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
+  const [sentTosignOffDetails, setSentTosignOffDetails] = useState({});
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
   let getScopes: any = [];
 
-  getScopes = useAppSelector(
-    (state: any) => state?.preferences
-  );
+  getScopes = useAppSelector((state: any) => state?.preferences);
 
-  const printAll = async() => {
+  const printAll = async () => {
+    if (radiologyData?.status == "Completed") {
+      let body: any = {};
 
-  if(radiologyData?.status == "Completed"){
-    let body: any = {};
+      body = {
+        diagnosisId: radiologyData?.diagnosisId,
+        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        status: "Completed",
+        conductedInfo: radiologyData?.conductedInfo,
+        verifiedInfo: {
+          verifiedBy: loggedInUser?.email,
+          verifiedId: loggedInUser?.resourceId,
+          verifiedAt: moment().unix(),
+        },
+        templateInfo: radiologyData?.templateInfo,
+        revertLog: radiologyData?.revertLog,
+        handedOver: true,
+      };
 
-    body = {
-      diagnosisId: radiologyData?.diagnosisId,
-      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      status: "Completed",
-      conductedInfo: radiologyData?.conductedInfo,
-      verifiedInfo: {
-        verifiedBy: loggedInUser?.email,
-        verifiedId: loggedInUser?.resourceId,
-        verifiedAt: moment().unix()
-      },
-      templateInfo: radiologyData?.templateInfo,
-      revertLog: radiologyData?.revertLog,
-      handedOver:true
-
-    };
-
-    console.log(body, "bodyyy");
-    const updateStatus = await radiologyService.updateDiagnosisItems(body);
-    console.log(updateStatus, `postDatapostData`);
-
-  }
+      console.log(body, "bodyyy");
+      const updateStatus = await radiologyService.updateDiagnosisItems(body);
+      console.log(updateStatus, `postDatapostData`);
+    }
     // printArray();
     let header = `<!DOCTYPE html>
     <html>
@@ -108,10 +104,18 @@ function ReportsInfo({
     
     <div class="center ; p1">
   
-  ${radiologyData?.status !== "Completed" ? `<h2>Provisional Report</h2>` : `<h2>Report</h2>`}
+  ${
+    radiologyData?.status !== "Completed"
+      ? `<h2>Provisional Report</h2>`
+      : `<h2>Report</h2>`
+  }
 
     <hr>
-    ${radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION" ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>` : `<h3>DEPARTMENT OF RADIOLOGY</h3>`}
+    ${
+      radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
+        ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
+        : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
+    }
    
     <hr>
     <h4>{{testName}}</h4>
@@ -156,7 +160,11 @@ function ReportsInfo({
     </style>
     <body> 
     <div id="background">
-    ${radiologyData?.status !== "Completed" ? `<p id="bg-text">Provisional Report</p>` : ""}
+    ${
+      radiologyData?.status !== "Completed"
+        ? `<p id="bg-text">Provisional Report</p>`
+        : ""
+    }
    
   <br>
  
@@ -247,49 +255,49 @@ function ReportsInfo({
 
     console.log(finalTemplate, finalFooter, "report template11111");
 
+    //saving the template details in blob
+    if (radiologyData?.status == "Completed") {
+      const uploadReport = await blobService.uploadDocStringToBlob(
+        finalTemplate
+      );
 
-  //saving the template details in blob
-  if(radiologyData?.status == "Completed"){
-    const uploadReport = await blobService.uploadDocStringToBlob(finalTemplate);
+      console.log(finalTemplate, "finalTemplateREPORTS");
+      console.log("uploadReport", uploadReport);
+      const result = JSON.parse(JSON.stringify(uploadReport));
+      setBlobUrl(result.data.data.blobUrl);
+      console.log(result.data.data.blobUrl, "result.data.data.blobUrl");
+      setConsentFormBloburl(result.data.data.blobUrl);
 
-    console.log(finalTemplate,"finalTemplateREPORTS")
-    console.log('uploadReport', uploadReport)
-    const result = JSON.parse(JSON.stringify(uploadReport));
-    setBlobUrl(result.data.data.blobUrl);
-    console.log(result.data.data.blobUrl, "result.data.data.blobUrl")
-    setConsentFormBloburl(result.data.data.blobUrl);
+      const createReportObj = {
+        medexUid: radiologyData?.customerInfo?.medexUID,
+        prismUHID: radiologyData?.customerInfo?.medexUIDappUserDisplayId,
+        reportDescription: "",
+        reportType:
+          radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
+            ? "CARDIOLOGY_REPORT"
+            : "RADIOLOGY_REPORT",
+        additionalParams: {
+          visitDisplayId: "",
+        },
+        customerInfo: {
+          fullName: radiologyData?.customerInfo?.fullName,
+          mobileNumber: radiologyData?.customerInfo?.phone,
+        },
+        providerInfo: {
+          doctorName: radiologyData?.conductedInfo?.conductedByName,
+        },
+        reportUrl: result.data.data.blobUrl,
+        reportData: {
+          test: radiologyData?.testName,
+        },
+        sourceInfo: {
+          sourceName: "",
+        },
+      };
+      await ahllCustomerReports.createReports(createReportObj);
 
-
-  const createReportObj = {
-    "medexUid": radiologyData?.customerInfo?.medexUID,
-    "prismUHID": radiologyData?.customerInfo?.medexUIDappUserDisplayId,
-    "reportDescription": "",
-    "reportType":radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION" ? "CARDIOLOGY_REPORT" : "RADIOLOGY_REPORT",
-    "additionalParams":{
-        "visitDisplayId": ""
-    },
-    "customerInfo": {
-        "fullName": radiologyData?.customerInfo?.fullName,
-        "mobileNumber": radiologyData?.customerInfo?.phone,
-    },
-    "providerInfo": {
-        "doctorName": radiologyData?.conductedInfo?.conductedByName
-    },
-    "reportUrl": result.data.data.blobUrl,
-    "reportData": {
-        "test": radiologyData?.testName
-    },
-    "sourceInfo": {
-        "sourceName": "",
+      console.log(createReportObj, "createReportObj");
     }
-}
-  await ahllCustomerReports.createReports(createReportObj);
-
-  console.log(createReportObj,"createReportObj")
-  
-  }
- 
-
 
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
@@ -298,17 +306,6 @@ function ReportsInfo({
     // document.body.innerHTML = originalContents;
 
     document.body.innerHTML = finalTemplate;
-
-
-
-
-
-
-
-
-
-
-
 
     window.print();
     location.reload();
@@ -322,10 +319,36 @@ function ReportsInfo({
     setLoading(false);
   };
 
+  const signoffSentByDetails = () => {
+    if (radiologyData?.changeLog?.length > 0) {
+      let sentDetails = radiologyData?.changeLog?.filter(
+        (details: any) => details?.status === "Complete"
+      );
+      console.log(sentDetails?.[sentDetails?.length - 1], "sentDetails");
+      setSentTosignOffDetails(sentDetails?.[sentDetails?.length - 1]);
+      // setFootersLogo(footerLogo);
+    }
+  };
+
+  useEffect(() => {
+    signoffSentByDetails();
+  }, [radiologyData]);
+
   console.log(radiologyData, "radiology data");
   return (
     <div>
-      <div></div>
+      <div className="pt-4">
+        <h1 className="font-bold px-4 py-3 text-left text-xs text-red-900  tracking-wider">
+          ! Sent to sign off by{" "}
+          <span className="font-bold text-black underline ">
+            {sentTosignOffDetails?.emailId}
+          </span>{" "}
+          at{" "}
+          {moment
+            .unix(sentTosignOffDetails?.updatedAt)
+            .format(" MMM Do, YYYY, h:mm A")}
+        </h1>
+      </div>
       <div className="pt-4">
         <h1 className="font-bold px-6 py-3 text-left text-xs text-black uppercase tracking-wider">
           Reports Info:
@@ -355,32 +378,32 @@ function ReportsInfo({
                     >
                       Status
                     </th>
-                    {radiologyData?.status == "Completed" && radiologyData?.handedOver ? 
-                       <th
-                       scope="col"
-                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                     >
-                       Report Status
-                     </th> : null }
+                    {radiologyData?.status == "Completed" &&
+                    radiologyData?.handedOver ? (
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Report Status
+                      </th>
+                    ) : null}
 
-                 
-                    {radiologyData?.status == "Completed" ? 
-                    
-                    <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    View
-                  </th> :
-                     <th
-                     scope="col"
-                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                   >
-                     Test Result
-                   </th>
-                  }
+                    {radiologyData?.status == "Completed" ? (
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        View
+                      </th>
+                    ) : (
+                      <th
+                        scope="col"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                      >
+                        Test Result
+                      </th>
+                    )}
 
-                 
                     <th
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
@@ -401,52 +424,37 @@ function ReportsInfo({
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {radiologyData?.status}
                     </td>
-                    {radiologyData?.handedOver?
-                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                       <h2
-                        className="text-green-700 font-semibold"
-                  
-                       >
-                       Handed Over
-                       </h2>
-                        
-                      
-                       </td> :
-                       null
-                      }
-
-                  
-
-                    {(radiologyData?.templateInfo?.templateName) ? (
-
-
-
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
-{radiologyData?.status == "Completed" ?
-<button
-                          onClick={editPreview}
-                          disabled={radiologyData?.status === "cancelled"}
-                        >
-                          View
-                        </button>
-                        :
-                        <button
-                          onClick={editPreview}
-                          disabled={radiologyData?.status === "cancelled"}
-                        >
-                          Edit
-                        </button>
-}
-                        
-
+                    {radiologyData?.handedOver ? (
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <h2 className="text-green-700 font-semibold">
+                          Handed Over
+                        </h2>
                       </td>
-                      
+                    ) : null}
+
+                    {radiologyData?.templateInfo?.templateName ? (
+                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
+                        {radiologyData?.status == "Completed" ? (
+                          <button
+                            onClick={editPreview}
+                            disabled={radiologyData?.status === "cancelled"}
+                          >
+                            View
+                          </button>
+                        ) : (
+                          <button
+                            onClick={editPreview}
+                            disabled={radiologyData?.status === "cancelled"}
+                          >
+                            Edit
+                          </button>
+                        )}
+                      </td>
                     ) : (
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         Template not selected
                       </td>
                     )}
-                   
 
                     {radiologyData?.templateInfo?.templateName ? (
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-blue-500">
@@ -472,7 +480,7 @@ function ReportsInfo({
       </div>
 
       <TemplatesModal
-      radiologyData={radiologyData}
+        radiologyData={radiologyData}
         open={templateModal}
         setOpen={setTemplateModal}
         templateInfo={templateInfo}
