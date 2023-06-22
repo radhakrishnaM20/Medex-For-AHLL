@@ -313,11 +313,11 @@ class OrdersService {
       params:data
     })
   }
-  getAllTestsTemplates(startEpoch:any,endEpoch:any){
+  getAllTestsTemplates(data:any){
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getAllTestsTemplates}?startEpoch=${startEpoch}&endEpoch=${endEpoch}`,
-      
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getAllTestsTemplates}`,
+      params:data
     })
   }
 
