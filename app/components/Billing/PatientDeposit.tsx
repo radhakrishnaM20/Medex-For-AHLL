@@ -266,6 +266,20 @@ const PatientDeposit = ({ medexUser }: any) => {
     patientDepositHandler();
   }, [medexUser, open]);
 
+  const resetFields = () => {
+    refundDetailsBank.accountName = "";
+      refundDetailsBank.accountNo = "";
+      refundDetailsBank.ifsc = "";
+      refundDetailsBank.bankName = "";
+      refundDetailsBank.accountType = "";
+      refundDetailsBank.refundRemarks = "";
+      refundDetailsBank.documents = [];
+      setRefundDetailsBank(refundDetailsBank);
+      setReason("");
+      setRefundAmount(0);
+
+  }
+
   const refundHandler = async () => {
     if (refundAmount === 0) {
       setShowAlert(true);
@@ -337,17 +351,7 @@ const PatientDeposit = ({ medexUser }: any) => {
 
       setOpenDialogBox(false);
       patientDepositHandler();
-      refundDetailsBank.accountName = "";
-      refundDetailsBank.accountNo = "";
-      refundDetailsBank.ifsc = "";
-      refundDetailsBank.bankName = "";
-      refundDetailsBank.accountType = "";
-      refundDetailsBank.refundRemarks = "";
-      refundDetailsBank.documents = [];
-      setRefundDetailsBank(refundDetailsBank);
-      setReason("");
-      setRefundAmount(0);
-
+      resetFields()
       setShowAlert(true);
       setAlertMessage("Refund initialted successfully!");
     } else {
@@ -355,6 +359,8 @@ const PatientDeposit = ({ medexUser }: any) => {
       setAlertMessage("Please enter all details accordingly");
     }
   };
+
+ 
 
   return (
     <>
