@@ -89,6 +89,7 @@ const CorporateBill = () => {
   const [amountPaidForEmail, setAmountPaidForEmail] = useState(0)
   const [totalAmountForEmail, setTotalAmountForEmail] = useState(0)
   const [refundAfterValueTransfer, setRefundAfterValueTransfer] = useState(0)
+  const [oneHubUserPreferences,setOneHubUserPreferences] = useState()
 
 
   let estimateRoutingStatus = false;
@@ -346,6 +347,8 @@ const CorporateBill = () => {
           "apiSchemaFormat-apiSchemaData"
         );
       }
+      let preferneces = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      setOneHubUserPreferences(preferneces)
       if (getScopes?.length > 0) {
         const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES);
         console.log(scopesFromPreference, "app scopes from preference");
@@ -1139,7 +1142,8 @@ const CorporateBill = () => {
                   fulfillmentData={fulfillmentData}
                   orderData={orderData}
                   orderId={router?.query?.orderId}
-                  showUpdate={true}
+                  showUpdate={oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentPage.config.isUpdateFulfillmentEnable}
+
                 />
               )}
             </div>

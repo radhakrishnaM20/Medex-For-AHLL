@@ -130,7 +130,7 @@ const RetailBill = () => {
   const [isDiscountCleared, setIsDiscountCleared] = useState(false)
   const [itemSelectedForValueTrnasfer, setItemSelectedForValueTransfer] = useState(false)
   const [refundAfterValueTransfer, setRefundAfterValueTransfer] = useState(0)
-
+const [oneHubUserPreferences,setOneHubUserPreferences] = useState()
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus; 
@@ -301,6 +301,8 @@ const RetailBill = () => {
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(() => apiSchemaFormat);
 
+        let preferneces = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+        setOneHubUserPreferences(preferneces)
 
         setGetDiscountStatus(
           (
@@ -2918,7 +2920,7 @@ const RetailBill = () => {
               fulfillmentData={fulfillmentData}
               orderData={orderData}
               orderId={objOrderId}
-              showUpdate={true}
+              showUpdate={oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentPage.config.isUpdateFulfillmentEnable}
             />
           )}
         </div>
