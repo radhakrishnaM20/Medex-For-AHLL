@@ -16,7 +16,6 @@ import { dobInEpochToAge } from "../../utilities/commons";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import * as Handlebars from "handlebars";
 
-
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
@@ -35,18 +34,16 @@ function ActionCentre({
 }: any) {
   console.log(radiologyData, "datin test info");
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
-  const [headersLogo,setHeadersLogo] = useState("");
-  const [footersLogo,setFootersLogo] = useState("");
+  const [headersLogo, setHeadersLogo] = useState("");
+  const [logo, setLogo] = useState("");
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-console.log(loggedInUser,"userrr")
+  console.log(loggedInUser, "userrr");
   let getScopes: any = [];
 
-  getScopes = useAppSelector(
-    (state: any) => state?.preferences
-  );
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  getScopes = useAppSelector((state: any) => state?.preferences);
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -57,30 +54,40 @@ console.log(loggedInUser,"userrr")
     }
   }, [userPreferences]);
   const getAhllAppScopes = async () => {
-console.log(userPreferences,"userPreferences in card")
+    console.log(userPreferences, "userPreferences in card");
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
+      let preferneces = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      setOneHubUserPreferences(preferneces);
     }
-    if(userPreferences?.length>0){
-      let headerLogo = userPreferences?.find((AllScopes:any)=> AllScopes?.preferenceType === PREFERENCE_TYPES?.HEADER_LOGO)
-      setHeadersLogo(headerLogo);
+   
+    if (userPreferences?.length > 0) {
+      let Logo = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS
+      );
+      setLogo(Logo);
     }
-    if(userPreferences?.length>0){
-      let footerLogo = userPreferences?.find((AllScopes:any)=> AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS)
-      setFootersLogo(footerLogo);
-    }
-
+    
   };
 
-console.log(headersLogo?.preferenceInfo?.leftHeaderLogo,"logos in action center cardio")
+  console.log(
+    logo,
+    "logos in action center cardio"
+  );
 
   const getConsultationRateCards = async (searchText: any) => {
     console.log("searchTextsearchText", searchText);
     let passingRateCards: any;
 
     if (getScopes?.length > 0) {
-      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
+      const scopesFromPreference = getScopes?.filter(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType ===
+          PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS
+      );
       console.log(scopesFromPreference, "app scopes from preference");
 
       scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((id: any) => {
@@ -89,8 +96,8 @@ console.log(headersLogo?.preferenceInfo?.leftHeaderLogo,"logos in action center 
             ? passingRateCards + "," + id?.doctorRateCardId
             : id?.doctorRateCardId
           : passingRateCards?.length
-            ? passingRateCards + "," + id?.rateCardId
-            : id?.rateCardId;
+          ? passingRateCards + "," + id?.rateCardId
+          : id?.rateCardId;
       });
     }
 
@@ -117,13 +124,12 @@ console.log(headersLogo?.preferenceInfo?.leftHeaderLogo,"logos in action center 
   };
 
   const postDiagnosisData = async () => {
+    let changeLogSchema = {
+      updatedBy: loggedInUser?.decodedTokenInfo?.email,
+      updatedAt: moment().unix(),
+      status: radiologyData?.status,
+    };
 
-  let changeLogSchema = {
-    updatedBy:loggedInUser?.decodedTokenInfo?.email,
-    updatedAt: moment().unix(),
-    status: radiologyData?.status
-  }
-    
     apiBody.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     apiBody.reportDocuments = uploadedDocuments;
     apiBody.reportImages = uploadedImage;
@@ -152,7 +158,9 @@ console.log(headersLogo?.preferenceInfo?.leftHeaderLogo,"logos in action center 
   const printAll = () => {
     // printArray();
 
-    let header = `<!DOCTYPE html>
+    let header = `
+    
+    <!DOCTYPE html>
     <html>
     <head>
     <style>
@@ -176,29 +184,16 @@ console.log(headersLogo?.preferenceInfo?.leftHeaderLogo,"logos in action center 
     .center {
       text-align: center;
     }   
-    .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .left-logo {
-            width: 170px; 
-            height:100px;
-            padding-bottom:5px;
-        }
-        .right-logo {
-             width: 170px; 
-            height:100px;
-             padding-bottom:5px;
-        } 
+ 
+    
     </style>
     </head>
     <body>
      
-    <div class="header">
-    <img class="left-logo" src="{{leftHeaderLogo}}" alt="Left Logo" />
-    <img class="right-logo" src="{{rightHeaderLogo}}" alt="Right Logo" />
-    </div>
+ 
+    <img  src="{{headerLogo}}" alt="Left Logo" width=100%/>
+   
+
     <div class="grid-container ; p1">
       <div class="grid-item">Patient Name</div>
       <div class="grid-item">:{{patientName}}</div>
@@ -219,18 +214,26 @@ console.log(headersLogo?.preferenceInfo?.leftHeaderLogo,"logos in action center 
     </div>
     
     <div class="center ; p1">
-  ${radiologyData?.status !== "Completed" ? `<h2>Provisional Report</h2>` : "Report"}
+  ${
+    radiologyData?.status !== "Completed"
+      ? `<h2>Provisional Report</h2>`
+      : "Report"
+  }
    
 
     <hr>
-    ${radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION" ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>` : `<h3>DEPARTMENT OF RADIOLOGY</h3>`}
+    ${
+      radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
+        ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
+        : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
+    }
     <hr>
     <h4>{{testName}}</h4>
     </div>
     
     
     </body>
-    </html>`
+    </html>`;
 
     let footer = `<!DOCTYPE html>
     <html>
@@ -269,10 +272,14 @@ console.log(headersLogo?.preferenceInfo?.leftHeaderLogo,"logos in action center 
     <p class="center"> ---End Of The Report--- </p>
     </div>
     <div class="p1">  <p class="right"> {{consultDoctor}} </p></div>
+  
     </footer>
+    <div>
+    <img  src="{{footerLogo}}" alt="Left Logo" width=100%/>
+    </div>
     </body>
     </html>
-    `
+    `;
     let body = `
     <html>
     <style>
@@ -307,7 +314,11 @@ console.log(headersLogo?.preferenceInfo?.leftHeaderLogo,"logos in action center 
     </style>
     <body> 
     <div id="background">
-    ${radiologyData?.status !== "Completed" ? `<p id="bg-text">Provisional Report</p>` : ""}
+    ${
+      radiologyData?.status !== "Completed"
+        ? `<p id="bg-text">Provisional Report</p>`
+        : ""
+    }
    
   <br>
  
@@ -317,9 +328,9 @@ console.log(headersLogo?.preferenceInfo?.leftHeaderLogo,"logos in action center 
     </div>
     </body>
     </html>
-    `
+    `;
 
-    console.log("apireportsdata", apiBody, radiologyData)
+    console.log("apireportsdata", apiBody, radiologyData);
     let data: any = {
       patientName: radiologyData?.customerInfo?.fullName,
       age: dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch)),
@@ -327,32 +338,44 @@ console.log(headersLogo?.preferenceInfo?.leftHeaderLogo,"logos in action center 
       visitId: radiologyData?.orderInfo?.orderDisplayId,
       reportedOn: "",
       printedOn: moment(new Date()).unix(),
-      consultDoctor: radiologyData?.conductedInfo?.conductedByName ? radiologyData?.conductedInfo?.conductedByName : "--",
+      consultDoctor: radiologyData?.conductedInfo?.conductedByName
+        ? radiologyData?.conductedInfo?.conductedByName
+        : "--",
       refDoctor: "",
       testName: radiologyData?.testName,
-      leftHeaderLogo: headersLogo?.preferenceInfo?.leftHeaderLogo,
-      rightHeaderLogo: headersLogo?.preferenceInfo?.rightHeaderLogo,
-    }
+      // leftHeaderLogo: headersLogo?.preferenceInfo?.leftHeaderLogo,
+      // rightHeaderLogo: headersLogo?.preferenceInfo?.rightHeaderLogo,
+      headerLogo: logo?.preferenceInfo?.headerLogo,
+      footerLogo:logo?.preferenceInfo?.footerLogo
+      // leftFooterLogo:footersLogo?.preferenceInfo?.
+    };
 
-    console.log("leftHeaderLogo:", data.leftHeaderLogo);
-console.log("rightHeaderLogo:", data.rightHeaderLogo);
+
 
     radiologyData?.changelog?.filter((res) => {
-      data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(new Date(res?.updatedAt * 1000)).utc(true).format("hh:mm:ss A")} `
-    })
-    data.printedOn = `${dateNew(data?.printedOn)} ${moment(new Date(data?.printedOn * 1000)).utc(true).format("hh:mm:ss A")}`
+      data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
+        new Date(res?.updatedAt * 1000)
+      )
+        .utc(true)
+        .format("hh:mm:ss A")} `;
+    });
+    data.printedOn = `${dateNew(data?.printedOn)} ${moment(
+      new Date(data?.printedOn * 1000)
+    )
+      .utc(true)
+      .format("hh:mm:ss A")}`;
 
-    console.log(data, "fefeeeeee")
+    console.log(data, "fefeeeeee");
 
-    var reportHeader = Handlebars.compile(header)
-    var reportFooter = Handlebars.compile(footer)
+    var reportHeader = Handlebars.compile(header);
+    var reportFooter = Handlebars.compile(footer);
 
-    var finalHeader = reportHeader(data)
-    var finalFooter = reportFooter(data)
+    var finalHeader = reportHeader(data);
+    var finalFooter = reportFooter(data);
 
-    let finalTemplate = finalHeader + body + finalFooter
+    let finalTemplate = finalHeader + body + finalFooter;
 
-    console.log(data?.leftHeader, "report template11111")
+    console.log(data?.headerLogo, "report template11111");
 
     // const printContents = document.getElementById("report").innerHTML;
     // alert(JSON.stringify(printContents));
@@ -361,16 +384,42 @@ console.log("rightHeaderLogo:", data.rightHeaderLogo);
     // document.body.innerHTML = originalContents;
 
     document.body.innerHTML = finalTemplate;
-    window.print();
+
+    const iframe = document.createElement("iframe");
+    iframe.style.display = "none";
+    document.body.appendChild(iframe);
+    
+ 
+    const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
+    iframeDocument.open();
+    iframeDocument.write(finalTemplate);
+    iframeDocument.close();
+    
+    // Wait for the iframe's content to load
+    iframe.addEventListener("load", () => {
+   
+      iframe.contentWindow.print();
+    
+      // Remove the iframe after a delay of 1 second (adjust as needed)
+      setTimeout(() => {
+        document.body.removeChild(iframe);
+      }, 3000);
+    });
+    
+    // Handle error if the iframe fails to load
+    iframe.addEventListener("error", () => {
+      document.body.removeChild(iframe);
+      console.error("Failed to load the print template.");
+      console.log("Failed to load the print template. Please try again.");
+    });
+        // window.print();
     // location.reload()
   };
 
   const saveAndPrintHandler = () => {
-    postDiagnosisData()
-    printAll()
-  }
-
-
+    postDiagnosisData();
+    printAll();
+  };
 
   const routeToReports = (diagnosisId: any) => {
     router.query.diagnosisId = diagnosisId;
@@ -382,28 +431,30 @@ console.log("rightHeaderLogo:", data.rightHeaderLogo);
   };
 
   const reportStatusHandler = (event) => {
-    if (event.target.value === MedexDiagnosisStatus.COMPLETE && event.target.checked === true) {
+    if (
+      event.target.value === MedexDiagnosisStatus.COMPLETE &&
+      event.target.checked === true
+    ) {
       setIsComplete(!isComplete);
       setIsValidated(!isValidated);
       changeStatus(MedexDiagnosisStatus.COMPLETE);
       // apiBody.status = "Completed"
       // setApiBody(apiBody)}
+    } else if (
+      event.target.value === MedexDiagnosisStatus.COMPLETE &&
+      apiBody?.status === MedexDiagnosisStatus.COMPLETE &&
+      event.target.checked === false
+    ) {
+      changeStatus(MedexDiagnosisStatus.VALIDATED);
+
+      // apiBody.status = "Completed"
+      // setApiBody(apiBody)
+    } else if (event.target.value === MedexDiagnosisStatus.VALIDATED) {
+      changeStatus(MedexDiagnosisStatus.VALIDATED);
+      setIsValidated(!isValidated);
+      // apiBody.status = "Validated"
+      // setApiBody(apiBody)
     }
-    else
-      if (event.target.value === MedexDiagnosisStatus.COMPLETE && apiBody?.status === MedexDiagnosisStatus.COMPLETE && event.target.checked === false) {
-        changeStatus(MedexDiagnosisStatus.VALIDATED);
-
-        // apiBody.status = "Completed"
-        // setApiBody(apiBody)
-      }
-
-
-      else if (event.target.value === MedexDiagnosisStatus.VALIDATED) {
-        changeStatus(MedexDiagnosisStatus.VALIDATED);
-        setIsValidated(!isValidated);
-        // apiBody.status = "Validated"
-        // setApiBody(apiBody)
-      }
 
     // showStatus()
   };
@@ -411,7 +462,6 @@ console.log("rightHeaderLogo:", data.rightHeaderLogo);
   return (
     <div>
       <div>
-
         <div className="flex px-4 mb-4">
           <p className="mt-2 ">Set Conducting Doctor As </p>
           <div>
@@ -419,13 +469,15 @@ console.log("rightHeaderLogo:", data.rightHeaderLogo);
               {console.log("Apidddd", apiBody)}
 
               <Combobox
-                disabled={radiologyData?.status === "cancelled" || radiologyData?.status === "Completed"}
+                disabled={
+                  radiologyData?.status === "cancelled" ||
+                  radiologyData?.status === "Completed"
+                }
                 className=" w-80 "
                 as="div"
                 defaultValue={apiBody?.conductedInfo?.conductedByName}
                 value={apiBody?.conductedInfo?.conductedByName}
                 onChange={(item) => doctorHandler(item)}
-
               >
                 <div className="w-100 relative sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
                   <Combobox.Input
@@ -440,64 +492,64 @@ console.log("rightHeaderLogo:", data.rightHeaderLogo);
                   <ul>
                     {getDocsFromSearch?.length > 0
                       ? getDocsFromSearch && (
-                        <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                          {getDocsFromSearch?.map((items: any, idx) =>
-                            items?.doctorTariffs?.map((item: any) => (
-                              <Combobox.Option
-                                key={idx}
-                                value={item}
-                                className={({ active }) =>
-                                  classNames(
-                                    "relative  cursor-default select-none py-2 pl-3 pr-9",
-                                    active
-                                      ? "bg-indigo-600 text-white"
-                                      : "text-gray-900"
-                                  )
-                                }
-                              >
-                                {({ active, selected }) => (
-                                  <>
-                                    <li>
-                                      <div className="flex  overflow-y-auto ">
+                          <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                            {getDocsFromSearch?.map((items: any, idx) =>
+                              items?.doctorTariffs?.map((item: any) => (
+                                <Combobox.Option
+                                  key={idx}
+                                  value={item}
+                                  className={({ active }) =>
+                                    classNames(
+                                      "relative  cursor-default select-none py-2 pl-3 pr-9",
+                                      active
+                                        ? "bg-indigo-600 text-white"
+                                        : "text-gray-900"
+                                    )
+                                  }
+                                >
+                                  {({ active, selected }) => (
+                                    <>
+                                      <li>
+                                        <div className="flex  overflow-y-auto ">
+                                          <span
+                                            className={classNames(
+                                              "truncate",
+                                              selected && "font-semibold"
+                                            )}
+                                          >
+                                            <div className="text-sm">
+                                              {item?.doctorName} -{" "}
+                                              {item?.speciality
+                                                ? item?.speciality
+                                                : item?.specialityInfo
+                                                    ?.specialityName}
+                                            </div>
+                                          </span>
+                                        </div>
+                                      </li>
+                                      {selected && (
                                         <span
                                           className={classNames(
-                                            "truncate",
-                                            selected && "font-semibold"
+                                            "absolute inset-y-0 right-0 flex items-center pr-4",
+                                            active
+                                              ? "text-white"
+                                              : "text-indigo-600"
                                           )}
                                         >
-                                          <div className="text-sm">
-                                            {item?.doctorName} -{" "}
-                                            {item?.speciality
-                                              ? item?.speciality
-                                              : item?.specialityInfo
-                                                ?.specialityName}
-                                          </div>
+                                          <CheckIcon
+                                            className="h-5 w-5"
+                                            aria-hidden="true"
+                                          />
+                                          {item?.doctorName}
                                         </span>
-                                      </div>
-                                    </li>
-                                    {selected && (
-                                      <span
-                                        className={classNames(
-                                          "absolute inset-y-0 right-0 flex items-center pr-4",
-                                          active
-                                            ? "text-white"
-                                            : "text-indigo-600"
-                                        )}
-                                      >
-                                        <CheckIcon
-                                          className="h-5 w-5"
-                                          aria-hidden="true"
-                                        />
-                                        {item?.doctorName}
-                                      </span>
-                                    )}
-                                  </>
-                                )}
-                              </Combobox.Option>
-                            ))
-                          )}
-                        </Combobox.Options>
-                      )
+                                      )}
+                                    </>
+                                  )}
+                                </Combobox.Option>
+                              ))
+                            )}
+                          </Combobox.Options>
+                        )
                       : null}
                   </ul>
                 </div>
@@ -506,36 +558,34 @@ console.log("rightHeaderLogo:", data.rightHeaderLogo);
           </div>
         </div>
 
-
-
         <div className="flex justify-between mt-2">
-
           <div className="flex mb-4 ">
             {/* {radiologyData?.status == "Completed" ? null : */}
 
             <div className="px-4">
-              {oneHubUserPreferences?.preferenceInfo.cardiologyActions.config.isCardiologySaveEnable ?
-              <button
-                onClick={postDiagnosisData}
-                disabled={radiologyData?.status === "cancelled"}
-                className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
-              >
-                Save
-              </button>
-              : null }
-              {radiologyData?.templateInfo?.templateId ?
-                oneHubUserPreferences?.preferenceInfo.cardiologyActions.config.isCardiologySaveAndPrintEnable ?
-                  <button className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold 
+              {oneHubUserPreferences?.preferenceInfo.cardiologyActions.config
+                .isCardiologySaveEnable ? (
+                <button
+                  onClick={postDiagnosisData}
+                  disabled={radiologyData?.status === "cancelled"}
+                  className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
+                >
+                  Save
+                </button>
+              ) : null}
+              {radiologyData?.templateInfo?.templateId ? (
+                oneHubUserPreferences?.preferenceInfo.cardiologyActions.config
+                  .isCardiologySaveAndPrintEnable ? (
+                  <button
+                    className="bg-transparent ml-4 hover:bg-blue-500 text-blue-700 font-semibold 
 hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
                     onClick={saveAndPrintHandler}
                     disabled={radiologyData?.status === "cancelled"}
                   >
                     Save & Print
                   </button>
-                  : null
-                : null
-              }
-
+                ) : null
+              ) : null}
             </div>
             {/* } */}
 
@@ -545,7 +595,9 @@ hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent round
               className="mt-2 flex ml-2"
               onClick={() => routeToReports(radiologyData?.diagnosisId)}
             >
-              <a className="text-blue-500 cursor-pointer ">Manage Cardiology Reports</a>
+              <a className="text-blue-500 cursor-pointer ">
+                Manage Cardiology Reports
+              </a>
             </div>
 
             <p className=" mt-2 px-3">|</p>
@@ -554,12 +606,10 @@ hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent round
               className="mt-2 flex "
               onClick={() => routeToTests(radiologyData?.diagnosisId)}
             >
-              <a className="text-blue-500 cursor-pointer ">
-                Report Details
-              </a>
+              <a className="text-blue-500 cursor-pointer ">Report Details</a>
             </div>
           </div>
-          {radiologyData?.status == "Completed" ? null :
+          {radiologyData?.status == "Completed" ? null : (
             <div>
               <div>
                 <input
@@ -587,7 +637,7 @@ hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent round
                 <label> Validate</label>
               </div>
             </div>
-          }
+          )}
 
           <div className="mr-6 mb-4">
             {/* <select
@@ -603,9 +653,7 @@ hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent round
               <option value="">3</option>
             </select> */}
           </div>
-
         </div>
-
       </div>
     </div>
   );
