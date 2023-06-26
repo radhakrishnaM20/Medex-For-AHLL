@@ -282,7 +282,7 @@ const RetailBill = () => {
         apiSchemaFormat.orderType = medexOrder?.orderType;
         apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
         apiSchemaData.isComingFromValueTransfer = medexOrder?.isComingFromValueTransfer ? medexOrder?.isComingFromValueTransfer : false
-
+        apiSchemaFormat.valueTransferredOrderId = medexOrder?.valueTransferredOrderId;
         if (medexOrder?.valueTransferInfo) {
           apiSchemaData.valueTransferInfo = medexOrder?.valueTransferInfo
         }
@@ -2746,10 +2746,11 @@ const RetailBill = () => {
             saveOrderAsDraft={saveOrderAsDraft}
             itemSelectedForValueTrnasfer={itemSelectedForValueTrnasfer}
             fulfillmentData={fulfillmentData}
-            
+            loading = {loading}
+            setLoading = {setLoading}
           />
 
-          {loading ? <Loader /> : null}
+          {loading ? <Loader loading= {loading} /> : null}
         </div>
         <div className="border-b">
           <BillCustomerInfo customerDetails={apiSchemaData} />

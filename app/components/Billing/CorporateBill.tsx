@@ -38,7 +38,7 @@ const CorporateBill = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
   let vistId: any;
-  let objOrderId: any = router.query.orderId;
+  let objOrderId: any = router?.query?.orderId;
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -106,7 +106,7 @@ const CorporateBill = () => {
   const getData = async () => {
     let amountPaid = 0;
     try {
-      if (router.query.orderId) {
+      if (router?.query?.orderId) {
         const medexOrder = await ordersService
           .getOrderByOrderId(
             objOrderId,
@@ -208,10 +208,11 @@ const CorporateBill = () => {
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
+        apiSchemaFormat.valueTransferredOrderId = medexOrder?.valueTransferredOrderId;
         if (medexOrder?.valueTransferOrderId) {
           apiSchemaData.valueTransferOrderId = medexOrder?.valueTransferOrderId
           apiSchemaData.previousOrderPaidAmount = medexOrder?.previousOrderPaidAmount
-        }
+        }      
         apiSchemaData.visitDisplayId = medexOrder?.visitDisplayId;
         apiSchemaData.orderBillId = medexOrder?.orderBillId;
         setSelectedAgreement(selectedAgreement => medexOrder?.agreementInfo)
@@ -224,7 +225,7 @@ const CorporateBill = () => {
           apiSchemaData.status !== MedexOrderStatus.OPEN ||
           apiSchemaData?.status !== MedexOrderStatus.PENDING) {
           const timer = setTimeout(() => {
-            orderData(router.query.orderId);
+            orderData(router?.query?.orderId);
           }, 1000);
         }
 
@@ -1035,9 +1036,11 @@ const CorporateBill = () => {
             billInstructionsForValidation={billInstructions}
             setApiData={setApiSchemaData}
             fulfillmentData={fulfillmentData}
+            loading = {loading}
+            setLoading = {setLoading}
 
           />
-          {loading ? <Loader /> : null}
+          {loading ? <Loader loading = {loading} /> : null}
         </div>
         <BillCustomerInfo customerDetails={apiSchemaData} />
 
