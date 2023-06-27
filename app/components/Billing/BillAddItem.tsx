@@ -428,8 +428,14 @@ const BillAddItem = ({
         if (serviceGroup == "Select All") {
           const usingFuse = new Fuse(itemsFromRateCard, {
             keys: ["sku.skuCode", "sku.skuName"], //"sku.skuId",
+            includeMatches: true,
+            shouldSort: true,
             includeScore: true,
-            useExtendedSearch: true,
+            threshold: 0.3,
+            location: 0,
+            distance: 100,
+            //  maxPatternLength: 32,
+            minMatchCharLength: 4,
           });
           const result: any = usingFuse.search(`^${e}`).map((search) => search.item);
 
@@ -478,7 +484,7 @@ const BillAddItem = ({
           includeMatches: true,
           shouldSort: true,
           includeScore: true,
-          threshold: 0.2,
+          threshold: 0.3,
           location: 0,
           distance: 100,
           //  maxPatternLength: 32,
@@ -498,7 +504,7 @@ const BillAddItem = ({
         includeMatches: true,
         shouldSort: true,
         includeScore: true,
-        threshold: 0.2,
+        threshold: 0.3,
         location: 0,
         distance: 100,
         //  maxPatternLength: 32,
