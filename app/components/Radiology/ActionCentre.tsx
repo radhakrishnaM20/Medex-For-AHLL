@@ -35,6 +35,7 @@ function ActionCentre({
   console.log(radiologyData, "datin test info");
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const [logo, setLogo] = useState("");
+  const [lastObjAddendum, setLastObjAddendum] = useState({});
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -48,6 +49,11 @@ function ActionCentre({
       getAhllAppScopes();
     }
   }, [userPreferences]);
+
+  useEffect(() => {
+    checkLastObj();
+  }, [radiologyData]);
+
   const getAhllAppScopes = async () => {
 
     if (userPreferences?.length > 0) {
@@ -295,9 +301,27 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences111111`)
   <br>
  
 	</div>
+  <hr>
+  ${
+    lastObjAddendum?.revertType
+      ? `${lastObjAddendum?.templateInfo?.templateContent}`
+      : ``
+  }
+  <hr>
+  ${
+    lastObjAddendum?.revertType
+      ? `<h3>Addendum Done By: {{revertedBy}}</h3>
+         <h3>Addendum Done At: {{revertedAt}}</h3>`
+      : ``
+  }
+<hr>
+<br>
     <div class="p1">
+<h3>NEW REPORT:</h3>
+    <br>
     ${apiBody?.templateInfo?.templateContent}
     </div>
+<hr>
     </body>
     </html>
     `;
@@ -317,6 +341,12 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences111111`)
       testName: radiologyData?.testName,
       headerLogo: logo?.preferenceInfo?.headerLogo,
       footerLogo: logo?.preferenceInfo?.footerLogo,
+      revertedBy: lastObjAddendum?.revertedBy
+      ? lastObjAddendum?.revertedBy
+      : "",
+    revertedAt: lastObjAddendum?.revertedAt,
+    revertRemarks: lastObjAddendum?.revertRemarks,
+    templateContent: lastObjAddendum?.templateInfo?.templateContent,
     };
     radiologyData?.changelog?.filter((res) => {
       data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
@@ -335,11 +365,11 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences111111`)
 
     var reportHeader = Handlebars.compile(header);
     var reportFooter = Handlebars.compile(footer);
-
+    var reportBody = Handlebars.compile(body);
     var finalHeader = reportHeader(data);
     var finalFooter = reportFooter(data);
-
-    let finalTemplate = finalHeader + body + finalFooter;
+    var finalBody = reportBody(data);
+    let finalTemplate = finalHeader + finalBody + finalFooter;
 
     console.log(finalTemplate, finalFooter, "report template11111");
 
@@ -421,6 +451,19 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences111111`)
     }
 
     // showStatus()
+  };
+  const checkLastObj = () => {
+    const lastObject =
+      radiologyData?.revertLog?.[radiologyData?.revertLog?.length - 1];
+    console.log(lastObject, "lastObject");
+    // Check if the revertType field has the desired values
+    if (lastObject && lastObject.revertType === "Addendum") {
+      console.log("The last object's revertType has addendum");
+      setLastObjAddendum(lastObject);
+    } else {
+      console.log("The last object's revertType does not have addendum");
+      setLastObjAddendum({});
+    }
   };
 
   return (

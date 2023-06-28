@@ -27,6 +27,7 @@ function ReportsInfo({
   const [blobUrl, setBlobUrl] = useState({});
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
   const [logo, setLogo] = useState("");
+  const [lastObjAddendum, setLastObjAddendum] = useState({});
   const [sentTosignOffDetails, setSentTosignOffDetails] = useState({});
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -44,6 +45,10 @@ function ReportsInfo({
       getAhllAppScopes();
     }
   }, [userPreferences]);
+
+  useEffect(() => {
+    checkLastObj();
+  }, [radiologyData]);
 
 
   const getAhllAppScopes = async () => {
@@ -195,9 +200,27 @@ function ReportsInfo({
   <br>
  
 	</div>
-    <div class="p1"  id="content">
+  <hr>
+  ${
+    lastObjAddendum?.revertType
+      ? `${lastObjAddendum?.templateInfo?.templateContent}`
+      : ``
+  }
+  <hr>
+  ${
+    lastObjAddendum?.revertType
+      ? `<h3>Addendum Done By: {{revertedBy}}</h3>
+         <h3>Addendum Done At: {{revertedAt}}</h3>`
+      : ``
+  }
+<hr>
+<br>
+    <div class="p1">
+<h3>NEW REPORT:</h3>
+    <br>
     ${apiBody?.templateInfo?.templateContent}
     </div>
+<hr>
     </body>
     </html>
     `;
@@ -260,6 +283,12 @@ function ReportsInfo({
       testName: radiologyData?.testName,
       headerLogo: logo?.preferenceInfo?.headerLogo,
       footerLogo: logo?.preferenceInfo?.footerLogo,
+      revertedBy: lastObjAddendum?.revertedBy
+      ? lastObjAddendum?.revertedBy
+      : "",
+    revertedAt: lastObjAddendum?.revertedAt,
+    revertRemarks: lastObjAddendum?.revertRemarks,
+    templateContent: lastObjAddendum?.templateInfo?.templateContent,
     };
     radiologyData?.changelog?.filter((res) => {
       data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
@@ -278,11 +307,11 @@ function ReportsInfo({
 
     var reportHeader = Handlebars.compile(header);
     var reportFooter = Handlebars.compile(footer);
-
+    var reportBody = Handlebars.compile(body);
     var finalHeader = reportHeader(data);
     var finalFooter = reportFooter(data);
-
-    let finalTemplate = finalHeader + body + finalFooter;
+    var finalBody = reportBody(data);
+    let finalTemplate = finalHeader + finalBody + finalFooter;
 
     console.log(finalTemplate, finalFooter, "report template11111");
 
@@ -392,6 +421,20 @@ function ReportsInfo({
   }, [radiologyData]);
 
   console.log(radiologyData, "radiology data");
+
+  const checkLastObj = () => {
+    const lastObject =
+      radiologyData?.revertLog?.[radiologyData?.revertLog?.length - 1];
+    console.log(lastObject, "lastObject");
+    // Check if the revertType field has the desired values
+    if (lastObject && lastObject.revertType === "Addendum") {
+      console.log("The last object's revertType has addendum");
+      setLastObjAddendum(lastObject);
+    } else {
+      console.log("The last object's revertType does not have addendum");
+      setLastObjAddendum({});
+    }
+  };
   return (
     <div>
       <div className="pt-4">

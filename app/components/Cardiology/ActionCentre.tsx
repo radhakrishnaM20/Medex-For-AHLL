@@ -328,26 +328,30 @@ function ActionCentre({
  
 	</div>
 
+ 
+  <hr>
+  ${
+    lastObjAddendum?.revertType
+      ? `${lastObjAddendum?.templateInfo?.templateContent}`
+      : ``
+  }
+  <hr>
   ${
     lastObjAddendum?.revertType
       ? `<h3>Addendum Done By: {{revertedBy}}</h3>
          <h3>Addendum Done At: {{revertedAt}}</h3>`
       : ``
   }
-  <hr>
-
+<hr>
+<br>
     <div class="p1">
-
+<h3>NEW REPORT:</h3>
     <br>
     ${apiBody?.templateInfo?.templateContent}
     </div>
 <hr>
 
-    ${
-      lastObjAddendum?.revertType
-        ? `<h3>PREVIOUS REPORT: <br> </h3> ${lastObjAddendum?.templateInfo?.templateContent}`
-        : ``
-    }
+ 
     </body>
     </html>
     `;
@@ -371,7 +375,7 @@ function ActionCentre({
       footerLogo: logo?.preferenceInfo?.footerLogo,
       revertedBy: lastObjAddendum?.revertedBy
         ? lastObjAddendum?.revertedBy
-        : "bye",
+        : "",
       revertedAt: lastObjAddendum?.revertedAt,
       revertRemarks: lastObjAddendum?.revertRemarks,
       templateContent: lastObjAddendum?.templateInfo?.templateContent,

@@ -50,6 +50,7 @@ function DoctorActionCenter({
   const [openCommentBox, setOpenCommentBox] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
   const [logo, setLogo] = useState("");
+  const [lastObjAddendum, setLastObjAddendum] = useState({});
   const [open, setOpen] = useState(false);
   const [blobUrl, setBlobUrl] = useState({});
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
@@ -69,6 +70,12 @@ const [reportTemplate,setReportTemplate] = useState("")
       getAhllAppScopes();
     }
   }, [userPreferences]);
+
+  useEffect(() => {
+    checkLastObj();
+  }, [radiologyData]);
+
+
   const getAhllAppScopes = async () => {
 
     if (userPreferences?.length > 0) {
@@ -320,9 +327,27 @@ const [reportTemplate,setReportTemplate] = useState("")
   <br>
  
 	</div>
+  <hr>
+  ${
+    lastObjAddendum?.revertType
+      ? `${lastObjAddendum?.templateInfo?.templateContent}`
+      : ``
+  }
+  <hr>
+  ${
+    lastObjAddendum?.revertType
+      ? `<h3>Addendum Done By: {{revertedBy}}</h3>
+         <h3>Addendum Done At: {{revertedAt}}</h3>`
+      : ``
+  }
+<hr>
+<br>
     <div class="p1">
+<h3>NEW REPORT:</h3>
+    <br>
     ${apiBody?.templateInfo?.templateContent}
     </div>
+<hr>
     </body>
     </html>
     `;
@@ -344,6 +369,12 @@ const [reportTemplate,setReportTemplate] = useState("")
 
       headerLogo: logo?.preferenceInfo?.headerLogo,
       footerLogo: logo?.preferenceInfo?.footerLogo,
+      revertedBy: lastObjAddendum?.revertedBy
+      ? lastObjAddendum?.revertedBy
+      : "",
+    revertedAt: lastObjAddendum?.revertedAt,
+    revertRemarks: lastObjAddendum?.revertRemarks,
+    templateContent: lastObjAddendum?.templateInfo?.templateContent,
     };
     radiologyData?.changelog?.filter((res) => {
       data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
@@ -362,11 +393,11 @@ const [reportTemplate,setReportTemplate] = useState("")
 
     var reportHeader = Handlebars.compile(header);
     var reportFooter = Handlebars.compile(footer);
-
+    var reportBody = Handlebars.compile(body);
     var finalHeader = reportHeader(data);
     var finalFooter = reportFooter(data);
-
-     let finalTemplate = finalHeader + body + finalFooter;
+    var finalBody = reportBody(data);
+    let finalTemplate = finalHeader + finalBody + finalFooter;
     // setReportTemplate(()=>finalTemplate);
 
     console.log(finalTemplate,"report template22222")
@@ -560,9 +591,27 @@ const [reportTemplate,setReportTemplate] = useState("")
     </style>
     <body> 
     
-    <div class="p1">
-    ${apiBody?.templateInfo?.templateContent}
-    </div>
+    <hr>
+    ${
+      lastObjAddendum?.revertType
+        ? `${lastObjAddendum?.templateInfo?.templateContent}`
+        : ``
+    }
+    <hr>
+    ${
+      lastObjAddendum?.revertType
+        ? `<h3>Addendum Done By: {{revertedBy}}</h3>
+           <h3>Addendum Done At: {{revertedAt}}</h3>`
+        : ``
+    }
+  <hr>
+  <br>
+      <div class="p1">
+  <h3>NEW REPORT:</h3>
+      <br>
+      ${apiBody?.templateInfo?.templateContent}
+      </div>
+  <hr>
     </body>
     </html>
     `;
@@ -582,6 +631,12 @@ const [reportTemplate,setReportTemplate] = useState("")
       testName: radiologyData?.testName,
       headerLogo: logo?.preferenceInfo?.headerLogo,
       footerLogo: logo?.preferenceInfo?.footerLogo,
+      revertedBy: lastObjAddendum?.revertedBy
+      ? lastObjAddendum?.revertedBy
+      : "",
+    revertedAt: lastObjAddendum?.revertedAt,
+    revertRemarks: lastObjAddendum?.revertRemarks,
+    templateContent: lastObjAddendum?.templateInfo?.templateContent,
     };
     radiologyData?.changelog?.filter((res) => {
       data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
@@ -600,11 +655,11 @@ const [reportTemplate,setReportTemplate] = useState("")
 
     var reportHeader = Handlebars.compile(header);
     var reportFooter = Handlebars.compile(footer);
-
+    var reportBody = Handlebars.compile(body);
     var finalHeader = reportHeader(data);
     var finalFooter = reportFooter(data);
-
-    let finalTemplate = finalHeader + body + finalFooter;
+    var finalBody = reportBody(data);
+    let finalTemplate = finalHeader + finalBody + finalFooter;
 
     //saving the template details in blob
     const uploadReport = await blobService.uploadDocStringToBlob(finalTemplate);
@@ -870,7 +925,19 @@ console.log(consentFormBloburl,"consentFormBloburlshreya")
 
     // showStatus()
   };
-
+  const checkLastObj = () => {
+    const lastObject =
+      radiologyData?.revertLog?.[radiologyData?.revertLog?.length - 1];
+    console.log(lastObject, "lastObject");
+    // Check if the revertType field has the desired values
+    if (lastObject && lastObject.revertType === "Addendum") {
+      console.log("The last object's revertType has addendum");
+      setLastObjAddendum(lastObject);
+    } else {
+      console.log("The last object's revertType does not have addendum");
+      setLastObjAddendum({});
+    }
+  };
 
 
   return (

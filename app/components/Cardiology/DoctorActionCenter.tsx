@@ -45,6 +45,7 @@ function DoctorActionCenter({
   const [rejectReason, setRejectReason] = useState("");
   const [open, setOpen] = useState(false);
   const [logo, setLogo] = useState("");
+  const [lastObjAddendum, setLastObjAddendum] = useState({});
   const [blobUrl, setBlobUrl] = useState({});
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
   const loggedInUser: any = useAppSelector(
@@ -66,6 +67,10 @@ function DoctorActionCenter({
       getAhllAppScopes();
     }
   }, [userPreferences]);
+
+  useEffect(() => {
+    checkLastObj();
+  }, [radiologyData]);
   const getAhllAppScopes = async () => {
 
     if (userPreferences?.length > 0) {
@@ -329,9 +334,27 @@ function DoctorActionCenter({
  
 	</div>
 
+  <hr>
+  ${
+    lastObjAddendum?.revertType
+      ? `${lastObjAddendum?.templateInfo?.templateContent}`
+      : ``
+  }
+  <hr>
+  ${
+    lastObjAddendum?.revertType
+      ? `<h3>Addendum Done By: {{revertedBy}}</h3>
+         <h3>Addendum Done At: {{revertedAt}}</h3>`
+      : ``
+  }
+<hr>
+<br>
     <div class="p1">
+<h3>NEW REPORT:</h3>
+    <br>
     ${apiBody?.templateInfo?.templateContent}
     </div>
+<hr>
     </body>
     </html>
     `;
@@ -351,6 +374,12 @@ function DoctorActionCenter({
       testName: radiologyData?.testName,
       headerLogo: logo?.preferenceInfo?.headerLogo,
       footerLogo: logo?.preferenceInfo?.footerLogo,
+      revertedBy: lastObjAddendum?.revertedBy
+      ? lastObjAddendum?.revertedBy
+      : "",
+    revertedAt: lastObjAddendum?.revertedAt,
+    revertRemarks: lastObjAddendum?.revertRemarks,
+    templateContent: lastObjAddendum?.templateInfo?.templateContent,
     };
     radiologyData?.changelog?.filter((res) => {
       data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
@@ -369,11 +398,11 @@ function DoctorActionCenter({
 
     var reportHeader = Handlebars.compile(header);
     var reportFooter = Handlebars.compile(footer);
-
+    var reportBody = Handlebars.compile(body);
     var finalHeader = reportHeader(data);
     var finalFooter = reportFooter(data);
-
-    let finalTemplate = finalHeader + body + finalFooter;
+    var finalBody = reportBody(data);
+    let finalTemplate = finalHeader + finalBody + finalFooter;
 
     console.log(finalTemplate, finalFooter, "report template11111");
 
@@ -538,10 +567,27 @@ function DoctorActionCenter({
     </style>
     <body> 
    
-
-    <div class="p1">
-    ${apiBody?.templateInfo?.templateContent}
-    </div>
+    <hr>
+    ${
+      lastObjAddendum?.revertType
+        ? `${lastObjAddendum?.templateInfo?.templateContent}`
+        : ``
+    }
+    <hr>
+    ${
+      lastObjAddendum?.revertType
+        ? `<h3>Addendum Done By: {{revertedBy}}</h3>
+           <h3>Addendum Done At: {{revertedAt}}</h3>`
+        : ``
+    }
+  <hr>
+  <br>
+      <div class="p1">
+  <h3>NEW REPORT:</h3>
+      <br>
+      ${apiBody?.templateInfo?.templateContent}
+      </div>
+  <hr>
     </body>
     </html>
     `;
@@ -561,6 +607,12 @@ function DoctorActionCenter({
       testName: radiologyData?.testName,
       headerLogo: logo?.preferenceInfo?.headerLogo,
       footerLogo: logo?.preferenceInfo?.footerLogo,
+      revertedBy: lastObjAddendum?.revertedBy
+      ? lastObjAddendum?.revertedBy
+      : "",
+    revertedAt: lastObjAddendum?.revertedAt,
+    revertRemarks: lastObjAddendum?.revertRemarks,
+    templateContent: lastObjAddendum?.templateInfo?.templateContent,
     };
     radiologyData?.changelog?.filter((res) => {
       data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
@@ -576,15 +628,13 @@ function DoctorActionCenter({
       .format("hh:mm:ss A")}`;
 
     console.log(data, "fefeeeeee");
-
     var reportHeader = Handlebars.compile(header);
     var reportFooter = Handlebars.compile(footer);
-
+    var reportBody = Handlebars.compile(body);
     var finalHeader = reportHeader(data);
     var finalFooter = reportFooter(data);
-
-    let finalTemplate = finalHeader + body + finalFooter;
-
+    var finalBody = reportBody(data);
+    let finalTemplate = finalHeader + finalBody + finalFooter;
     console.log(finalTemplate, finalFooter, "report template11111");
 
     //saving the template details in blob
@@ -845,7 +895,19 @@ function DoctorActionCenter({
 
     // showStatus()
   };
-
+  const checkLastObj = () => {
+    const lastObject =
+      radiologyData?.revertLog?.[radiologyData?.revertLog?.length - 1];
+    console.log(lastObject, "lastObject");
+    // Check if the revertType field has the desired values
+    if (lastObject && lastObject.revertType === "Addendum") {
+      console.log("The last object's revertType has addendum");
+      setLastObjAddendum(lastObject);
+    } else {
+      console.log("The last object's revertType does not have addendum");
+      setLastObjAddendum({});
+    }
+  };
   return (
     <>
     <div>
