@@ -36,6 +36,7 @@ function ActionCentre({
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const [headersLogo, setHeadersLogo] = useState("");
   const [logo, setLogo] = useState("");
+  const [lastObjAddendum, setLastObjAddendum] = useState({});
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -53,6 +54,11 @@ function ActionCentre({
       getAhllAppScopes();
     }
   }, [userPreferences]);
+
+  useEffect(() => {
+    checkLastObj();
+  }, [radiologyData]);
+
   const getAhllAppScopes = async () => {
     console.log(userPreferences, "userPreferences in card");
     if (userPreferences?.length > 0) {
@@ -62,7 +68,7 @@ function ActionCentre({
       );
       setOneHubUserPreferences(preferneces);
     }
-   
+
     if (userPreferences?.length > 0) {
       let Logo = userPreferences?.find(
         (AllScopes: any) =>
@@ -70,13 +76,9 @@ function ActionCentre({
       );
       setLogo(Logo);
     }
-    
   };
 
-  console.log(
-    logo,
-    "logos in action center cardio"
-  );
+  console.log(logo, "logos in action center cardio");
 
   const getConsultationRateCards = async (searchText: any) => {
     console.log("searchTextsearchText", searchText);
@@ -123,7 +125,7 @@ function ActionCentre({
     console.log("item9865787568", apiBody);
   };
 
-  const postDiagnosisData = async () => {
+  const postDiagnosisData = async (args: { isReloadRequired: boolean }) => {
     let changeLogSchema = {
       updatedBy: loggedInUser?.decodedTokenInfo?.email,
       updatedAt: moment().unix(),
@@ -143,7 +145,7 @@ function ActionCentre({
       .then((response: any) => {
         console.log("next response", response);
         toast.success(response?.data?.message);
-        location.reload();
+        if (args.isReloadRequired) location.reload();
       })
       .catch((err) => {
         const message = `Error Updating`;
@@ -229,6 +231,7 @@ function ActionCentre({
     }
     <hr>
     <h4>{{testName}}</h4>
+    
     </div>
     
     
@@ -314,6 +317,7 @@ function ActionCentre({
     </style>
     <body> 
     <div id="background">
+
     ${
       radiologyData?.status !== "Completed"
         ? `<p id="bg-text">Provisional Report</p>`
@@ -323,9 +327,27 @@ function ActionCentre({
   <br>
  
 	</div>
+
+  ${
+    lastObjAddendum?.revertType
+      ? `<h3>Addendum Done By: {{revertedBy}}</h3>
+         <h3>Addendum Done At: {{revertedAt}}</h3>`
+      : ``
+  }
+  <hr>
+
     <div class="p1">
+
+    <br>
     ${apiBody?.templateInfo?.templateContent}
     </div>
+<hr>
+
+    ${
+      lastObjAddendum?.revertType
+        ? `<h3>PREVIOUS REPORT: <br> </h3> ${lastObjAddendum?.templateInfo?.templateContent}`
+        : ``
+    }
     </body>
     </html>
     `;
@@ -346,11 +368,15 @@ function ActionCentre({
       // leftHeaderLogo: headersLogo?.preferenceInfo?.leftHeaderLogo,
       // rightHeaderLogo: headersLogo?.preferenceInfo?.rightHeaderLogo,
       headerLogo: logo?.preferenceInfo?.headerLogo,
-      footerLogo:logo?.preferenceInfo?.footerLogo
+      footerLogo: logo?.preferenceInfo?.footerLogo,
+      revertedBy: lastObjAddendum?.revertedBy
+        ? lastObjAddendum?.revertedBy
+        : "bye",
+      revertedAt: lastObjAddendum?.revertedAt,
+      revertRemarks: lastObjAddendum?.revertRemarks,
+      templateContent: lastObjAddendum?.templateInfo?.templateContent,
       // leftFooterLogo:footersLogo?.preferenceInfo?.
     };
-
-
 
     radiologyData?.changelog?.filter((res) => {
       data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
@@ -369,11 +395,11 @@ function ActionCentre({
 
     var reportHeader = Handlebars.compile(header);
     var reportFooter = Handlebars.compile(footer);
-
+    var reportBody = Handlebars.compile(body);
     var finalHeader = reportHeader(data);
     var finalFooter = reportFooter(data);
-
-    let finalTemplate = finalHeader + body + finalFooter;
+    var finalBody = reportBody(data);
+    let finalTemplate = finalHeader + finalBody + finalFooter;
 
     console.log(data?.headerLogo, "report template11111");
 
@@ -387,37 +413,45 @@ function ActionCentre({
 
     const iframe = document.createElement("iframe");
     iframe.style.display = "none";
+
     document.body.appendChild(iframe);
-    
- 
-    const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
+
+    const iframeDocument =
+      iframe.contentDocument || iframe.contentWindow.document;
     iframeDocument.open();
     iframeDocument.write(finalTemplate);
     iframeDocument.close();
-    
+
     // Wait for the iframe's content to load
     iframe.addEventListener("load", () => {
-   
+      iframe.contentWindow.addEventListener("afterprint", () => {
+        console.log("reloading....");
+        location.reload();
+      });
+      console.log("opening print");
       iframe.contentWindow.print();
-    
+      // location.reload();
       // Remove the iframe after a delay of 1 second (adjust as needed)
-      setTimeout(() => {
-        document.body.removeChild(iframe);
-      }, 3000);
+      // setTimeout(() => {
+      //   document.body.removeChild(iframe);
+      // }, 3000);
+      // alert("10");
     });
-    
+    // alert("11");
     // Handle error if the iframe fails to load
     iframe.addEventListener("error", () => {
       document.body.removeChild(iframe);
       console.error("Failed to load the print template.");
       console.log("Failed to load the print template. Please try again.");
     });
-        // window.print();
+    // alert("12");
+    // iframe.contentWindow.print();
+    // window.print();
     // location.reload()
   };
 
-  const saveAndPrintHandler = () => {
-    postDiagnosisData();
+  const saveAndPrintHandler = async () => {
+    await postDiagnosisData();
     printAll();
   };
 
@@ -459,6 +493,22 @@ function ActionCentre({
     // showStatus()
   };
 
+  // Get the last object in the array
+  const checkLastObj = () => {
+    const lastObject =
+      radiologyData?.revertLog?.[radiologyData?.revertLog?.length - 1];
+    console.log(lastObject, "lastObject");
+    // Check if the revertType field has the desired values
+    if (lastObject && lastObject.revertType === "Addendum") {
+      console.log("The last object's revertType has addendum");
+      setLastObjAddendum(lastObject);
+    } else {
+      console.log("The last object's revertType does not have addendum");
+      setLastObjAddendum({});
+    }
+  };
+
+  console.log(lastObjAddendum, "lastobj");
   return (
     <div>
       <div>
@@ -566,7 +616,9 @@ function ActionCentre({
               {oneHubUserPreferences?.preferenceInfo.cardiologyActions.config
                 .isCardiologySaveEnable ? (
                 <button
-                  onClick={postDiagnosisData}
+                  onClick={() => {
+                    postDiagnosisData({ isReloadRequired: true });
+                  }}
                   disabled={radiologyData?.status === "cancelled"}
                   className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-1 px-4 border border-blue-500 hover:border-transparent rounded"
                 >

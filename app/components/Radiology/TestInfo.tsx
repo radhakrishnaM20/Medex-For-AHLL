@@ -470,7 +470,7 @@ function TestInfo({
                           radiologyData?.status === "cancelled"
                         }
                         className="z-10 cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
-                        defaultValue={apiBody?.status}
+                        // defaultValue={apiBody?.status}
                         value={apiBody?.status}
                         onChange={(e) => changeStatus(e.target.value)}
                       >
@@ -517,12 +517,12 @@ function TestInfo({
                             xmlns="http://www.w3.org/2000/svg"
                             fill="none"
                             viewBox="0 0 24 24"
-                            stroke-width="1.5"
+                            strokeWidth="1.5"
                             stroke="currentColor"
                             class="w-6 h-6"
                           >
                             <path
-                              stroke-linecap="round"
+                              strokeLinecap="round"
                               stroke-linejoin="round"
                               d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
                             />
@@ -802,9 +802,9 @@ function TestInfo({
                     aria-hidden="true"
                   >
                     <path
-                      stroke-linecap="round"
+                      strokeLinecap="round"
                       strokeLinejoin="round"
-                      stroke-width="2"
+                      strokeWidth="2"
                       d="M6 18L18 6M6 6l12 12"
                     />
                   </svg>
@@ -847,8 +847,8 @@ function TestInfo({
                 <div className="sm:col-span-2 py-4">
                   {uploadedImage?.length > 0 ||
                   apiBody?.reportImages?.length > 0
-                    ? uploadedImage?.map((docs: any) => (
-                        <div className="flex py-2">
+                    ? uploadedImage?.map((docs: any, index: number) => (
+                        <div key={index} className="flex py-2">
                           <PaperClipIcon
                             className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
                             aria-hidden="true"
@@ -902,9 +902,9 @@ function TestInfo({
                     aria-hidden="true"
                   >
                     <path
-                      stroke-linecap="round"
+                      strokeLinecap="round"
                       strokeLinejoin="round"
-                      stroke-width="2"
+                      strokeWidth="2"
                       d="M6 18L18 6M6 6l12 12"
                     />
                   </svg>
