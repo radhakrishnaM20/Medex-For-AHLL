@@ -2,6 +2,7 @@
 
 import { stringify } from "querystring";
 import React from "react";
+import { PREFERENCE_TYPES } from "../../constants";
 import { Fragment, useEffect, useState } from "react";
 import TemplatesModal from "./TemplatesModal";
 import * as Handlebars from "handlebars";
@@ -9,11 +10,36 @@ import { dobInEpochToAge } from "../../utilities/commons";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import moment from "moment";
 import RevertTemplatesModal from "./RevertTemplatesModal";
+import { useAppSelector } from "../../redux/hooks";
 
 function RevertLog({ radiologyData, templatesList, apiBody, setApiBody }: any) {
   const [loading, setLoading] = useState(false);
   const [templateModal, setTemplateModal] = useState(false);
+  const [logo, setLogo] = useState("");
   const [templateInfo, setTemplateInfo] = useState("");
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+
+
+  const getAhllAppScopes = async () => {
+    console.log(userPreferences, "userPreferences in card");
+
+    if (userPreferences?.length > 0) {
+      let Logo = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS
+      );
+      setLogo(Logo);
+    }
+  };
+
   const printAll = (item: any) => {
     // printArray();
 
@@ -43,7 +69,7 @@ function RevertLog({ radiologyData, templatesList, apiBody, setApiBody }: any) {
     </style>
     </head>
     <body>
-    
+       <img  src="{{headerLogo}}" alt="Left Logo" width=100%/>
     <div class="grid-container ; p1">
       <div class="grid-item">Patient Name</div>
       <div class="grid-item">:{{patientName}}</div>
@@ -175,6 +201,9 @@ function RevertLog({ radiologyData, templatesList, apiBody, setApiBody }: any) {
     </div>
     <div class="p1">  <p class="right">{{consultDoctor}}</p></div>
     </footer>
+    <div>
+    <img  src="{{footerLogo}}" alt="Left Logo" width=100%/>
+    </div>
     </body>
     </html>
     `;
@@ -190,6 +219,8 @@ function RevertLog({ radiologyData, templatesList, apiBody, setApiBody }: any) {
       consultDoctor: radiologyData?.conductedInfo?.conductedByName,
       refDoctor: "",
       testName: radiologyData?.testName,
+      headerLogo: logo?.preferenceInfo?.headerLogo,
+      footerLogo: logo?.preferenceInfo?.footerLogo,
     };
     radiologyData?.changelog?.filter((res) => {
       data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
@@ -223,8 +254,34 @@ function RevertLog({ radiologyData, templatesList, apiBody, setApiBody }: any) {
     // document.body.innerHTML = originalContents;
 
     document.body.innerHTML = finalTemplate;
-    window.print();
-    location.reload();
+
+    const iframe = document.createElement("iframe");
+    iframe.style.display = "none";
+
+    document.body.appendChild(iframe);
+
+    const iframeDocument =
+      iframe.contentDocument || iframe.contentWindow.document;
+    iframeDocument.open();
+    iframeDocument.write(finalTemplate);
+    iframeDocument.close();
+
+    // Wait for the iframe's content to load
+    iframe.addEventListener("load", () => {
+      iframe.contentWindow.addEventListener("afterprint", () => {
+        console.log("reloading....");
+        location.reload();
+      });
+      console.log("opening print");
+      iframe.contentWindow.print();
+
+    });
+
+    iframe.addEventListener("error", () => {
+      document.body.removeChild(iframe);
+      console.error("Failed to load the print template.");
+      console.log("Failed to load the print template. Please try again.");
+    });
   };
 
   const editPreview = (item: any) => {

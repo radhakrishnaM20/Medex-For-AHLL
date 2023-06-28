@@ -8,10 +8,12 @@ import * as Handlebars from "handlebars";
 import { dobInEpochToAge } from "../../utilities/commons";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import moment from "moment";
-import { useAppSelector } from "../../redux/hooks";
+
 import radiologyService from "../../services/radiology.service";
 import blobService from "../../services/blob.service";
 import ahllCustomerReports from "../../services/reports.service";
+import { PREFERENCE_TYPES } from "../../constants";
+import { useAppSelector } from "../../redux/hooks";
 
 function ReportsInfo({
   radiologyData,
@@ -24,13 +26,37 @@ function ReportsInfo({
   const [templateInfo, setTemplateInfo] = useState("");
   const [blobUrl, setBlobUrl] = useState({});
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
+  const [logo, setLogo] = useState("");
   const [sentTosignOffDetails, setSentTosignOffDetails] = useState({});
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const userPreferences: any = useAppSelector(
+    (state: any) => state.preferences
+  );
   let getScopes: any = [];
 
   getScopes = useAppSelector((state: any) => state?.preferences);
+
+
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+
+
+  const getAhllAppScopes = async () => {
+    console.log(userPreferences, "userPreferences in card");
+
+    if (userPreferences?.length > 0) {
+      let Logo = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS
+      );
+      setLogo(Logo);
+    }
+  };
 
   const printAll = async () => {
     if (radiologyData?.status == "Completed") {
@@ -82,7 +108,7 @@ function ReportsInfo({
     </style>
     </head>
     <body>
-    
+    <img  src="{{headerLogo}}" alt="Left Logo" width=100%/>
     <div class="grid-container ; p1">
       <div class="grid-item">Patient Name</div>
       <div class="grid-item">:{{patientName}}</div>
@@ -214,6 +240,9 @@ function ReportsInfo({
     </div>
     <div class="p1">  <p class="right">{{consultDoctor}}</p></div>
     </footer>
+    <div>
+    <img  src="{{footerLogo}}" alt="Left Logo" width=100%/>
+    </div>
     </body>
     </html>
     `;
@@ -229,6 +258,8 @@ function ReportsInfo({
       consultDoctor: radiologyData?.conductedInfo?.conductedByName,
       refDoctor: "",
       testName: radiologyData?.testName,
+      headerLogo: logo?.preferenceInfo?.headerLogo,
+      footerLogo: logo?.preferenceInfo?.footerLogo,
     };
     radiologyData?.changelog?.filter((res) => {
       data.reportedOn = `${dateNew(res?.updatedAt)} ${moment(
@@ -307,8 +338,34 @@ function ReportsInfo({
 
     document.body.innerHTML = finalTemplate;
 
-    window.print();
-    location.reload();
+ 
+    const iframe = document.createElement("iframe");
+    iframe.style.display = "none";
+
+    document.body.appendChild(iframe);
+
+    const iframeDocument =
+      iframe.contentDocument || iframe.contentWindow.document;
+    iframeDocument.open();
+    iframeDocument.write(finalTemplate);
+    iframeDocument.close();
+
+    // Wait for the iframe's content to load
+    iframe.addEventListener("load", () => {
+      iframe.contentWindow.addEventListener("afterprint", () => {
+        console.log("reloading....");
+        location.reload();
+      });
+      console.log("opening print");
+      iframe.contentWindow.print();
+
+    });
+
+    iframe.addEventListener("error", () => {
+      document.body.removeChild(iframe);
+      console.error("Failed to load the print template.");
+      console.log("Failed to load the print template. Please try again.");
+    });
   };
 
   const editPreview = () => {

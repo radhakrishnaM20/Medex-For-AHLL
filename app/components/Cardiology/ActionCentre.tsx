@@ -55,9 +55,7 @@ function ActionCentre({
     }
   }, [userPreferences]);
 
-  useEffect(() => {
-    checkLastObj();
-  }, [radiologyData]);
+
 
   const getAhllAppScopes = async () => {
     console.log(userPreferences, "userPreferences in card");
@@ -77,7 +75,9 @@ function ActionCentre({
       setLogo(Logo);
     }
   };
-
+  useEffect(() => {
+    checkLastObj();
+  }, [radiologyData]);
   console.log(logo, "logos in action center cardio");
 
   const getConsultationRateCards = async (searchText: any) => {
