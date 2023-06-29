@@ -302,6 +302,8 @@ const ReportDashboards = (tableId: any) => {
     };
   };
 
+
+
   const generatePDFForDayBook = () => {
     const table: any = document.getElementById(tableId);
     const tableClone: any = table.cloneNode(true);
@@ -312,66 +314,42 @@ const ReportDashboards = (tableId: any) => {
       const paymentMethod = payment.paymentMethod;
       const key = `${resourceName}-${paymentMethod}`;
   
-      if (!resourceGroups.hasOwnProperty(resourceName)) {
-        resourceGroups[resourceName] = {
+      if (!resourceGroups.hasOwnProperty(paymentMethod)) {
+        resourceGroups[paymentMethod] = {
           grandTotal: 0,
-          paymentMethods: {},
+          resourceNames: {},
         };
       }
   
-      if (!resourceGroups[resourceName].paymentMethods.hasOwnProperty(paymentMethod)) {
-        resourceGroups[resourceName].paymentMethods[paymentMethod] = 0;
+      if (!resourceGroups[paymentMethod].resourceNames.hasOwnProperty(resourceName)) {
+        resourceGroups[paymentMethod].resourceNames[resourceName] = 0;
       }
   
-      resourceGroups[resourceName].paymentMethods[paymentMethod] += payment.receiptAmount / 100;
-      resourceGroups[resourceName].grandTotal += payment.receiptAmount / 100;
+      resourceGroups[paymentMethod].resourceNames[resourceName] += payment.receiptAmount / 100;
+      resourceGroups[paymentMethod].grandTotal += payment.receiptAmount / 100;
     });
   
     const dateFrom = dateNew(dateFilters?.from);
     const dateTo = dateNew(dateFilters?.to);
-       const getCaption = (resourceName: any) => `<caption class="heading-row"><b>${resourceName}</b></caption>`;
-       
-       type PaymentTuple = [unknown, number]; // Define the type of each tuple in paymentMethodsArray
-
-
-       const getPaymentRows = (paymentMethods:any) => {
-        const paymentMethodsArray:PaymentTuple[] = Object.entries(paymentMethods);
-        const paymentMethodRow = paymentMethodsArray.map(([paymentMethod]) => `<td>${paymentMethod}</td>`).join('');
-        const amountRow = paymentMethodsArray.map(([, amount]) => `<td>${amount}</td>`).join('');
-        const subTotal:any = paymentMethodsArray.reduce((total, [, amount]) => total + amount, 0);
-      
-        const grandTotal = Object.values(paymentMethods).reduce((total:any, amount) => total + amount, 0);
-      
-        const rows = `
-          <tr>
-            <td colspan="2"><b>Payment Method</b></td>${paymentMethodRow}<td><b>Grand total</b></td>
-          </tr>
-          <tr>
-            <td colspan="2"><b>Receipt Amount</b></td>${amountRow}<td><b>${grandTotal}</b></td>
-          </tr>
-        `;
-      
-        return { rows, subTotal };
-      };
   
     let html = `
       <html>
         <head>
           <title>DayBookReport</title>
           <style>
-           
             .p1 {
               text-align: right;
             }
-           
+  
             .header {
               border-bottom: 1px solid black;
               padding-bottom: 10px;
             }
             .header h3 {
               margin: 0;
+              text-transform: uppercase;
             }
-           
+  
             .footer {
               font-weight: bold;
               border: 1px solid black;
@@ -400,48 +378,120 @@ const ReportDashboards = (tableId: any) => {
               border: 1px solid black;
               padding: 5px;
             }
+          
+  
+           
+            @media print {
+              @page {
+                margin: 20mm 15mm;
+              }
+  
+              table {
+                table-layout: auto;
+                width: 100%;
+              }
+  
+              td {
+                word-wrap: break-word;
+              }
+  
+              .grand-total-row td {
+                padding-top: 20px;
+              }
+            }
           </style>
         </head>
-        <body style="margin-top: 25px;">
+        <body>
           <div class="header">
             <h2>
-              <center>Collection Report From ${dateTo} to ${dateFrom} for all Counters</center>
+              <center>Collection Report From <b>${dateTo}</b> to <b>${dateFrom}</b> for all Counters</center>
             </h2>
           </div>
           <div>
-            <h3><u>User Collection Summary</u></h3>
+            <h3><u>USER COLLECTION SUMMARY</u></h3>
+            <table>
+              <thead>
+                <tr>
+                  <th></th>
     `;
   
-    for (const resourceName in resourceGroups) {
-      if (resourceGroups.hasOwnProperty(resourceName)) {
-        const resourceGroup = resourceGroups[resourceName];
-        const paymentMethods = resourceGroup.paymentMethods;
-        const grandTotal = resourceGroup.grandTotal;
+    const resourceNamesArray: string[] = [];
   
-        const { rows, subTotal } = getPaymentRows(paymentMethods);
-        html += `
-          <table>
-            <thead>
-              <tr><td colspan="4">${getCaption(resourceName)}</td></tr>
-              ${rows}
-            </thead>
-          </table>
-        `;
+    for (const paymentMethod in resourceGroups) {
+      if (resourceGroups.hasOwnProperty(paymentMethod)) {
+        resourceNamesArray.push(paymentMethod);
       }
     }
   
+    for (const resourceName of resourceNamesArray) {
+      const formattedResourceName = resourceName.replace(/_/g, '<br/>');
+      html += `
+        <th class="combined-heading">${formattedResourceName}</th>
+      `;
+    }
+  
     html += `
-      <br/>
-      <h3 style="margin-top:20px"><u>User Collection Details</u></h3>
-      <div style="margin-top:25px">
-        ${tableClone.outerHTML}
-      </div>
-    </div>
-    </body>
-    </html>
+                  <th class="combined-heading">Grand Total</th>
+                </tr>
+              </thead>
+              <tbody>
     `;
   
-    const win: any = window.open("", "_blank");
+    const paymentMethodsArray: string[] = [];
+  
+    for (const paymentMethod in resourceGroups) {
+      if (resourceGroups.hasOwnProperty(paymentMethod)) {
+        const paymentGroup = resourceGroups[paymentMethod];
+        const resourceNames = paymentGroup.resourceNames;
+  
+        for (const resourceName in resourceNames) {
+          if (resourceNames.hasOwnProperty(resourceName) && !paymentMethodsArray.includes(resourceName)) {
+            paymentMethodsArray.push(resourceName);
+          }
+        }
+      }
+    }
+  
+    for (const paymentMethod of paymentMethodsArray) {
+      html += `
+        <tr>
+          <td class="payment-method"><b>${paymentMethod}</b></td>
+      `;
+  
+      let totalRowSum = 0;
+  
+      for (const resourceName of resourceNamesArray) {
+        const amount = resourceGroups[resourceName].resourceNames[paymentMethod] || '-';
+        html += `
+          <td>${amount}</td>
+        `;
+  
+        if (amount !== '-') {
+          totalRowSum += parseFloat(amount);
+        }
+      }
+  
+      html += `
+          <td><b>${totalRowSum || '-'}</b></td>
+        </tr>
+      `;
+    }
+  
+    html += `
+              </tbody>
+            </table>
+            <div>
+              <br/>
+              <h3 style="margin-top: 20px;"><u>USER COLLECTION DETAILS</u></h3>
+              <br/>
+              ${tableClone.outerHTML}
+            </div>
+          </div>
+        </body>
+      </html>
+    `;
+  
+    const win: any = window.open('', '_blank');
     win.document.open();
     win.document.write(html);
     win.document.close();
@@ -453,6 +503,8 @@ const ReportDashboards = (tableId: any) => {
       };
     };
   };
+  
+  
   
   const handleSelectReport = async (e: any) => {
     setUserListForResourceName([])
@@ -733,58 +785,7 @@ const ReportDashboards = (tableId: any) => {
         setData(transformedData)
         setLoading(false);
       }
-      // if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.DAY_BOOK) {
-
-      //   reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK;
-      //   reportBody = {
-      //     data: [
-      //       {
-      //         facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-      //         //  resourceIds: [loggedInUser?.resourceId],
-      //         fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
-      //         from: dateFilters?.from,
-      //         to: dateFilters?.to
-      //       }
-      //     ]
-
-      //   };
-      //   console.log("reqbody1111111", reportBody)
-      //   // console.log("reqbody1111111", reportTypeeeeee)
-      //   let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-      //   console.log("3242424424242442", selectedReportColumns?.data?.data)
-      //   console.log("userlist222", selectedReportColumns?.data?.data?.users?.metaInfo?.user_metadata?.fullName)
-      //   let list: any = []
-      //   selectedReportColumns?.data?.data?.filter((ele: any) => {
-      //     console.log("userlist333", ele)
-      //     list.push(ele?.metaInfo?.user_metadata?.fullName)
-      //   })
-
-      //   const uniqueItems = Array.from(new Set(list));
-
-      //   setResourceList(uniqueItems)
-      //   console.log("userlist434432", list)
-      //   const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.lineItems.map((lineItem: any) => ({
-      //     status: item?.status,
-      //     itemName: lineItem?.itemName,
-      //     itemType: lineItem?.itemType,
-      //     serviceType: lineItem?.serviceType,
-      //     unitPrice: lineItem?.unitPrice,
-      //     discountInfo: lineItem?.discountInfo,
-      //     resourceName: item?.metaInfo?.user_metadata?.fullName,
-      //     sponsorshipAmount: lineItem?.sponsorshipAmount,
-      //     closedInfo: {
-      //       closedAt: item?.closedInfo?.closedAt
-      //     },
-      //     orderType: item?.orderType,
-      //     orderBillId: item?.orderBillId
-      //   })));
-
-      //   console.log(transformedData, "transformedData");
-      //   setTableDataForMapping([transformedData])
-      //   setBeforeTableData(transformedData)
-      //   setLoading(false);
-
-      // }
+     
     } else {
 
       if (selectedReport?.data?.reportTemplate?.reportTemplateType == PREFERENCE_TYPES?.PATIENT_DETAILS) {
@@ -972,46 +973,7 @@ const ReportDashboards = (tableId: any) => {
         setBeforeTableData(transformedData)
         setLoading(false);
       }
-      // if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.DAY_BOOK) {
-
-      //   reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK;
-      //   reportBody = {
-      //     data: [
-      //       {
-      //         facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-      //         resourceIds: [loggedInUser?.resourceId],
-      //         fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
-      //         from: dateFilters?.from,
-      //         to: dateFilters?.to
-      //       }
-      //     ]
-
-      //   };
-      //   console.log("reqbody1111111", reportBody)
-      //   // console.log("reqbody1111111", reportTypeeeeee)
-      //   let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-      //   console.log("3242424424242442", selectedReportColumns?.data?.data)
-      //   const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.lineItems.map((lineItem: any) => ({
-      //     status: item?.status,
-      //     itemName: lineItem?.itemName,
-      //     itemType: lineItem?.itemType,
-      //     serviceType: lineItem?.serviceType,
-      //     unitPrice: lineItem?.unitPrice,
-      //     discountInfo: lineItem?.discountInfo,
-      //     sponsorshipAmount: lineItem?.sponsorshipAmount,
-      //     closedInfo: {
-      //       closedAt: item?.closedInfo?.closedAt
-      //     },
-      //     orderType: item?.orderType,
-      //     orderBillId: item?.orderBillId
-      //   })));
-
-      //   console.log(transformedData, "transformedData");
-      //   setTableDataForMapping([transformedData])
-      //   setBeforeTableData(transformedData)
-      //   setLoading(false);
-
-      // }
+     
     }
 
   }
@@ -1809,7 +1771,7 @@ const ReportDashboards = (tableId: any) => {
                                   scope="col"
                                   className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                 >
-                                  Payment Date
+                                  Payment Date and Time
                                 </th>
                                 <th
                                   scope="col"
@@ -2092,7 +2054,7 @@ const ReportDashboards = (tableId: any) => {
                                   {(currentPage - 1) * postPerPage + (index + 1)}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.paymentDate ? dateNew(res?.paymentDate) : "Not Available"}
+                                  {res?.paymentDate ? new Date(res?.paymentDate * 1000).toLocaleString() : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.receiptNumber ? res?.receiptNumber : "Not Available"}
