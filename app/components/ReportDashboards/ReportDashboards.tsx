@@ -330,11 +330,15 @@ const ReportDashboards = (tableId: any) => {
     const dateFrom = dateNew(dateFilters?.from);
     const dateTo = dateNew(dateFilters?.to);
        const getCaption = (resourceName: any) => `<caption class="heading-row"><b>${resourceName}</b></caption>`;
+       
+       type PaymentTuple = [unknown, number]; // Define the type of each tuple in paymentMethodsArray
+
+
        const getPaymentRows = (paymentMethods:any) => {
-        const paymentMethodsArray = Object.entries(paymentMethods);
+        const paymentMethodsArray:PaymentTuple[] = Object.entries(paymentMethods);
         const paymentMethodRow = paymentMethodsArray.map(([paymentMethod]) => `<td>${paymentMethod}</td>`).join('');
         const amountRow = paymentMethodsArray.map(([, amount]) => `<td>${amount}</td>`).join('');
-        const subTotal = paymentMethodsArray.reduce((total, [, amount]) => total + amount, 0);
+        const subTotal:any = paymentMethodsArray.reduce((total, [, amount]) => total + amount, 0);
       
         const grandTotal = Object.values(paymentMethods).reduce((total:any, amount) => total + amount, 0);
       
