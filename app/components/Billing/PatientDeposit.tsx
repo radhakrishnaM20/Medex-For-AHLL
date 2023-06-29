@@ -37,6 +37,7 @@ const PatientDeposit = ({ medexUser }: any) => {
     ifsc: "",
     bankName: "",
     accountType: "",
+    refundMode: "",
     refundRemarks: "",
     documents: [],
   });
@@ -166,6 +167,7 @@ const PatientDeposit = ({ medexUser }: any) => {
             bankName: "",
             refundRemarks: "",
             accountType: "",
+            refundMode: "",
             documents: [],
           },
           transactionType: "credit",
@@ -272,6 +274,7 @@ const PatientDeposit = ({ medexUser }: any) => {
       refundDetailsBank.ifsc = "";
       refundDetailsBank.bankName = "";
       refundDetailsBank.accountType = "";
+      refundDetailsBank.refundMode = "";
       refundDetailsBank.refundRemarks = "";
       refundDetailsBank.documents = [];
       setRefundDetailsBank(refundDetailsBank);

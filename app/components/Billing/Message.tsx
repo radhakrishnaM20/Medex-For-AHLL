@@ -143,6 +143,19 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
             </select>
           </div>
           <div className="text-left">
+            <label className="text-sm">Refund Mode<span className="text-red-600 pr-2">*</span></label>
+            <select
+              id = "refundMode"
+              name = "refundMode"
+              value={refundDetailsBank?.refundMode}
+              onChange={(e) => getBankDetails(e)}
+            >
+              <option value=""> Select </option>
+              <option value="withRefund">With Refund</option>
+              <option value="withoutRefund">Without Refund</option>
+            </select>
+          </div>
+          <div className="text-left">
             <label className="text-sm ml-1">Refund Remarks</label>
             <input
               type="text"
