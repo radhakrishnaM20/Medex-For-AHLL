@@ -404,7 +404,7 @@ const ReportDashboards = (tableId: any) => {
         <body>
           <div class="header">
             <h2>
-              <center>Collection Report From <b>${dateTo}</b> to <b>${dateFrom}</b> for all Counters</center>
+              <center>Collection Report From <b>${dateFrom}</b> to <b>${dateTo}</b> for all Counters</center>
             </h2>
           </div>
           <div>
