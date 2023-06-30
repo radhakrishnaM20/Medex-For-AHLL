@@ -223,7 +223,7 @@ const navigation = [
   },
   {
     name: "Reports Dashboard" ,
-    href: "/dashboard/dashboard",
+    href: "/reportDashboard/reportDashboard",
     icon: ReceiptRefundIcon,
     current: false,
     value: "registeredUsers",

@@ -21,7 +21,7 @@ import { MedexOrdertransactionType } from "../../models/MedexOrder";
 import { dateNew } from "../Billing/ReUsableFunctions";
 const { RangePicker } = DatePicker;
 
-const Dashboards = (tableId: any) => {
+const ReportDashboards = (tableId: any) => {
   const {
     handleSubmit,
     control,
@@ -33,16 +33,18 @@ const Dashboards = (tableId: any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log("loffedInUser", loggedInUser)
+  console.log("loggedInUser", loggedInUser)
   const selectInputRef: any = useRef();
 
   const [reportTypes, setReportType] = useState<any>([]);
   const [selectedReportType, setSelectedReportType] = useState<any>()
   const [allListOfReportCategory, setAllListOfReportCategory] = useState<any>([])
+  const [resourceNameList, setResourceList] = useState<any>([]);
   const [tempCat, setTempCat] = useState<any>()
   const [selectedReportTypeForTabledata, setSelectedReportCategoryForTableData] = useState<any>()
   const [reportTemplateColumns, setReportTemplateColumns] = useState<any>([]);
   const [modeOfPayment, setModeOfPayment] = useState<any>("")
+  const [userListForResourceName, setUserListForResourceName] = useState<any>()
   const [tempFilterDataByPaymentMode, setTempFilterDataByPaymentMode] = useState<any>()
   const [tableDataForMapping, setTableDataForMapping] = useState<any>()
   const [beforeTableData, setBeforeTableData] = useState([])
@@ -222,7 +224,24 @@ const Dashboards = (tableId: any) => {
     setSelectedReportType(report);
   }
 
+  const filterDataByResourceName = (e: any) => {
+    setUserListForResourceName(e.target.value)
+    console.log("e.target.value",e.target.value)
+    if (Array.isArray(tableDataForMapping?.[0])) {
+      const filteredItems: any = tableDataForMapping?.[0].filter(item => item.resourceName === e?.target?.value);
+      console.log(filteredItems, "filteredItems");
+      setBeforeTableData(filteredItems)
+    }else
+     {
+      const filteredItems: any = tableDataForMapping?.filter((item:any) => item?.metaInfo?.user_metadata?.fullName === e?.target?.value);
+      console.log(filteredItems, "filteredItems");
+      setBeforeTableData(filteredItems)
+    }
+
+  }
+
   const handleSelectReport = async (e: any) => {
+    setUserListForResourceName([])
     setReportTypeSelectedValue(e)
     setLoading(true)
     console.log(e, "value target 1111")
@@ -234,182 +253,419 @@ const Dashboards = (tableId: any) => {
     console.log("1131312331313", selectedReport)
     setSelectedReportCategoryForTableData(selectedReport?.data?.reportTemplate?.reportTemplateType)
 
-    if (selectedReport?.data?.reportTemplate?.reportTemplateType == PREFERENCE_TYPES?.PATIENT_DETAILS) {
+    if (loggedInUser.roles[0] === "facility_manager" || loggedInUser.roles[0] === "fm") {
 
-      reportTypeeeeee = PREFERENCE_TYPES?.PATIENT_DETAILS;
-      console.log("PATIENT_DETAILS", reportTypeeeeee)
-      reportBody = {
-        data: [
-          {
-            facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-            resourceIds: [loggedInUser?.resourceId],
-            fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
-            from: dateFilters?.from,
-            to: dateFilters?.to
-          }
-        ]
-      };
-      console.log("reportBody", reportBody)
-      let selectedReportColumns: any = await iamService.getUsersForReport(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-      setTableDataForMapping(selectedReportColumns?.data?.users)
-      setBeforeTableData(selectedReportColumns?.data?.users)
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType == PREFERENCE_TYPES?.PATIENT_DETAILS) {
 
-      console.log("userlist", selectedReportColumns?.data?.users)
-      setLoading(false);
-    }
-
-    if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.PAYMENT_DETAILS) {
-
-      reportTypeeeeee = PREFERENCE_TYPES?.PAYMENT_DETAILS;
-      reportBody = {
-        data: [
-          {
-            facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-            resourceIds: [loggedInUser?.resourceId],
-            fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
-            from: dateFilters?.from,
-            to: dateFilters?.to
-          }
-        ]
+        reportTypeeeeee = PREFERENCE_TYPES?.PATIENT_DETAILS;
+        console.log("PATIENT_DETAILS", reportTypeeeeee)
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              //  resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+        };
+        console.log("reportBody", reportBody)
+        let selectedReportColumns: any = await iamService.getUsersForReport(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        setTableDataForMapping(selectedReportColumns?.data?.users)
+        setBeforeTableData(selectedReportColumns?.data?.users)
+        console.log("userlist11", selectedReportColumns?.data?.users)
+        console.log("userlist222", selectedReportColumns?.data?.users?.metaInfo?.user_metadata?.fullName)
+        setLoading(false);
       }
-      console.log(reportBody, "askdhaldsjlaksdjklas")
 
-      let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-      console.log("selectedReportColumns", selectedReportColumns)
-      setTableDataForMapping(selectedReportColumns?.data?.data)
-      setBeforeTableData(selectedReportColumns?.data?.data)
-      setLoading(false);
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.PAYMENT_DETAILS) {
 
+        reportTypeeeeee = PREFERENCE_TYPES?.PAYMENT_DETAILS;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              // resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+        }
+        console.log(reportBody, "askdhaldsjlaksdjklas")
+
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        console.log("selectedReportColumns", selectedReportColumns)
+
+        selectedReportColumns.data.data.resourceName = selectedReportColumns?.data?.data?.metaInfo?.user_metadata?.fullName ;
+
+        let list: any = []
+        selectedReportColumns?.data?.data?.filter((ele: any) => {
+          console.log("userlist333", ele)
+          list.push(ele?.metaInfo?.user_metadata?.fullName)
+        })
+
+        const uniqueItems = Array.from(new Set(list));
+        console.log("uniqueValue", uniqueItems)
+        setResourceList(uniqueItems)
+
+        setBeforeTableData(selectedReportColumns?.data?.data)
+        setTableDataForMapping(selectedReportColumns?.data?.data)
+        setLoading(false);
+      }
+
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.BILL_REPORT) {
+
+        reportTypeeeeee = PREFERENCE_TYPES?.BILL_REPORT;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              // resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+
+        };
+        console.log("reqbody1111111", reportBody)
+        console.log("reqbody1111111", reportTypeeeeee)
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);   
+        selectedReportColumns.data.data.resourceName = selectedReportColumns?.data?.data?.metaInfo?.user_metadata?.fullName ;
+        let list: any = []
+        selectedReportColumns?.data?.data?.filter((ele: any) => {
+          console.log("userlist333", ele)
+          list.push(ele?.metaInfo?.user_metadata?.fullName)
+        })
+
+        const uniqueItems = Array.from(new Set(list));
+        console.log("uniqueValue", uniqueItems)
+        setResourceList(uniqueItems)
+        console.log("userlist", selectedReportColumns)
+        setTableDataForMapping(selectedReportColumns?.data?.data)
+        setBeforeTableData(selectedReportColumns?.data?.data)
+        setLoading(false);
+
+      }
+
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.TAX_REPORT) {
+
+        reportTypeeeeee = PREFERENCE_TYPES?.TAX_REPORT;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              // resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+
+        };
+        console.log("reqbody1111111", reportBody)
+        console.log("reqbody1111111", reportTypeeeeee)
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        selectedReportColumns.data.data.resourceName = selectedReportColumns?.data?.data?.metaInfo?.user_metadata?.fullName ;
+        let list: any = []
+        selectedReportColumns?.data?.data?.filter((ele: any) => {
+          console.log("userlist333", ele)
+          list.push(ele?.metaInfo?.user_metadata?.fullName)
+        })
+
+        const uniqueItems = Array.from(new Set(list));
+        console.log("uniqueValue", uniqueItems)
+        setResourceList(uniqueItems)
+        console.log("userlist", selectedReportColumns)
+
+        setTableDataForMapping(selectedReportColumns?.data?.data)
+        setBeforeTableData(selectedReportColumns?.data?.data)
+        setLoading(false);
+
+      }
+
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.BILL_CHARGE_REPORT) {
+
+        reportTypeeeeee = PREFERENCE_TYPES?.BILL_CHARGE_REPORT;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              // resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+
+        };
+        console.log("reqbody1111111", reportBody)
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+
+        console.log("userlist22323323", selectedReportColumns?.data?.data)
+        let list: any = []
+        selectedReportColumns?.data?.data?.filter((ele: any) => {
+          console.log("userlist333", ele)
+          list.push(ele?.metaInfo?.user_metadata?.fullName)
+        })
+
+        const uniqueItems = Array.from(new Set(list));
+        console.log("uniqueValue", uniqueItems)
+        setResourceList(uniqueItems)
+        const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.lineItems.map((lineItem: any) => ({
+          itemName: lineItem?.itemName,
+          itemType: lineItem?.itemType,
+          serviceType: lineItem?.serviceType,
+          netValue: lineItem?.netValue,
+          unitPrice: lineItem?.unitPrice,
+          resourceName: item?.metaInfo?.user_metadata?.fullName,
+          postedDate: {
+            createdAt: item?.metaInfo?.createdAt
+          },
+          invoiceDisplayId: item?.invoiceInfo?.invoiceDisplayId
+        })));
+
+        console.log(transformedData, "transformedData");
+        setTableDataForMapping([transformedData])
+        setBeforeTableData(transformedData)
+        setLoading(false);
+
+      }
+
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.DAY_BOOK) {
+
+        reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              //  resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+
+        };
+        console.log("reqbody1111111", reportBody)
+        // console.log("reqbody1111111", reportTypeeeeee)
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        console.log("userlist111", selectedReportColumns?.data?.data)
+        console.log("userlist222", selectedReportColumns?.data?.data?.users?.metaInfo?.user_metadata?.fullName)
+        let list: any = []
+        selectedReportColumns?.data?.data?.filter((ele: any) => {
+          console.log("userlist333", ele)
+          list.push(ele?.metaInfo?.user_metadata?.fullName)
+        })
+
+        const uniqueItems = Array.from(new Set(list));
+
+        setResourceList(uniqueItems)
+        console.log("userlist434432", list)
+        const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.lineItems.map((lineItem: any) => ({
+          status: item?.status,
+          itemName: lineItem?.itemName,
+          itemType: lineItem?.itemType,
+          serviceType: lineItem?.serviceType,
+          unitPrice: lineItem?.unitPrice,
+          discountInfo: lineItem?.discountInfo,
+          resourceName: item?.metaInfo?.user_metadata?.fullName,
+          sponsorshipAmount: lineItem?.sponsorshipAmount,
+          closedInfo: {
+            closedAt: item?.closedInfo?.closedAt
+          },
+          orderType: item?.orderType,
+          orderBillId: item?.orderBillId
+        })));
+
+        console.log(transformedData, "transformedData");
+        setTableDataForMapping([transformedData])
+        setBeforeTableData(transformedData)
+        setLoading(false);
+
+      }
+    } else {
+
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType == PREFERENCE_TYPES?.PATIENT_DETAILS) {
+
+        reportTypeeeeee = PREFERENCE_TYPES?.PATIENT_DETAILS;
+        console.log("PATIENT_DETAILS", reportTypeeeeee)
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+        };
+        console.log("reportBody", reportBody)
+        let selectedReportColumns: any = await iamService.getUsersForReport(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        setTableDataForMapping(selectedReportColumns?.data?.users)
+        setBeforeTableData(selectedReportColumns?.data?.users)
+
+        console.log("userlist", selectedReportColumns?.data?.users)
+        setLoading(false);
+      }
+
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.PAYMENT_DETAILS) {
+
+        reportTypeeeeee = PREFERENCE_TYPES?.PAYMENT_DETAILS;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+        }
+        console.log(reportBody, "askdhaldsjlaksdjklas")
+
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        console.log("selectedReportColumns", selectedReportColumns)
+        setTableDataForMapping(selectedReportColumns?.data?.data)
+        setBeforeTableData(selectedReportColumns?.data?.data)
+        setLoading(false);
+
+      }
+
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.BILL_REPORT) {
+
+        reportTypeeeeee = PREFERENCE_TYPES?.BILL_REPORT;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+
+        };
+        console.log("reqbody1111111", reportBody)
+        console.log("reqbody1111111", reportTypeeeeee)
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        setTableDataForMapping(selectedReportColumns?.data?.data)
+        setBeforeTableData(selectedReportColumns?.data?.data)
+        console.log("userlist", selectedReportColumns)
+        setLoading(false);
+
+      }
+
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.TAX_REPORT) {
+
+        reportTypeeeeee = PREFERENCE_TYPES?.TAX_REPORT;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+
+        };
+        console.log("reqbody1111111", reportBody)
+        console.log("reqbody1111111", reportTypeeeeee)
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        setTableDataForMapping(selectedReportColumns?.data?.data)
+        setBeforeTableData(selectedReportColumns?.data?.data)
+        console.log("userlist", selectedReportColumns)
+        setLoading(false);
+
+      }
+
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.BILL_CHARGE_REPORT) {
+
+        reportTypeeeeee = PREFERENCE_TYPES?.BILL_CHARGE_REPORT;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+
+        };
+        console.log("reqbody1111111", reportBody)
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+
+        console.log("userlist22323323", selectedReportColumns?.data?.data)
+        const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.lineItems.map((lineItem: any) => ({
+          itemName: lineItem?.itemName,
+          itemType: lineItem?.itemType,
+          serviceType: lineItem?.serviceType,
+          netValue: lineItem?.netValue,
+          unitPrice: lineItem?.unitPrice,
+          postedDate: {
+            createdAt: item?.metaInfo?.createdAt
+          },
+          invoiceDisplayId: item?.invoiceInfo?.invoiceDisplayId
+        })));
+
+        console.log(transformedData, "transformedData");
+        setTableDataForMapping([transformedData])
+        setBeforeTableData(transformedData)
+        setLoading(false);
+
+      }
+
+      if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.DAY_BOOK) {
+
+        reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK;
+        reportBody = {
+          data: [
+            {
+              facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
+              resourceIds: [loggedInUser?.resourceId],
+              fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
+              from: dateFilters?.from,
+              to: dateFilters?.to
+            }
+          ]
+
+        };
+        console.log("reqbody1111111", reportBody)
+        // console.log("reqbody1111111", reportTypeeeeee)
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        console.log("userlist111", selectedReportColumns?.data?.data)
+        const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.lineItems.map((lineItem: any) => ({
+          status: item?.status,
+          itemName: lineItem?.itemName,
+          itemType: lineItem?.itemType,
+          serviceType: lineItem?.serviceType,
+          unitPrice: lineItem?.unitPrice,
+          discountInfo: lineItem?.discountInfo,
+          sponsorshipAmount: lineItem?.sponsorshipAmount,
+          closedInfo: {
+            closedAt: item?.closedInfo?.closedAt
+          },
+          orderType: item?.orderType,
+          orderBillId: item?.orderBillId
+        })));
+
+        console.log(transformedData, "transformedData");
+        setTableDataForMapping([transformedData])
+        setBeforeTableData(transformedData)
+        setLoading(false);
+
+      }
     }
 
-    if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.BILL_REPORT) {
-
-      reportTypeeeeee = PREFERENCE_TYPES?.BILL_REPORT;
-      reportBody = {
-        data: [
-          {
-            facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-            resourceIds: [loggedInUser?.resourceId],
-            fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
-            from: dateFilters?.from,
-            to: dateFilters?.to
-          }
-        ]
-
-      };
-      console.log("reqbody1111111", reportBody)
-      console.log("reqbody1111111", reportTypeeeeee)
-      let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-      setTableDataForMapping(selectedReportColumns?.data?.data)
-      setBeforeTableData(selectedReportColumns?.data?.data)
-      console.log("userlist", selectedReportColumns)
-      setLoading(false);
-
-    }
-
-    if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.TAX_REPORT) {
-
-      reportTypeeeeee = PREFERENCE_TYPES?.TAX_REPORT;
-      reportBody = {
-        data: [
-          {
-            facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-            resourceIds: [loggedInUser?.resourceId],
-            fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
-            from: dateFilters?.from,
-            to: dateFilters?.to
-          }
-        ]
-
-      };
-      console.log("reqbody1111111", reportBody)
-      console.log("reqbody1111111", reportTypeeeeee)
-      let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-      setTableDataForMapping(selectedReportColumns?.data?.data)
-      setBeforeTableData(selectedReportColumns?.data?.data)
-      console.log("userlist", selectedReportColumns)
-      setLoading(false);
-
-    }
-
-    if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.BILL_CHARGE_REPORT) {
-
-      reportTypeeeeee = PREFERENCE_TYPES?.BILL_CHARGE_REPORT;
-      reportBody = {
-        data: [
-          {
-            facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-            resourceIds: [loggedInUser?.resourceId],
-            fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
-            from: dateFilters?.from,
-            to: dateFilters?.to
-          }
-        ]
-
-      };
-      console.log("reqbody1111111", reportBody)
-      let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-
-      console.log("userlist22323323", selectedReportColumns?.data?.data)
-      const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.lineItems.map((lineItem: any) => ({
-        itemName: lineItem?.itemName,
-        itemType: lineItem?.itemType,
-        serviceType: lineItem?.serviceType,
-        netValue: lineItem?.netValue,
-        unitPrice: lineItem?.unitPrice,
-        postedDate: {
-          createdAt: item?.metaInfo?.createdAt
-        },
-        invoiceDisplayId: item?.invoiceInfo?.invoiceDisplayId
-      })));
-
-      console.log(transformedData, "transformedData");
-      setTableDataForMapping([transformedData])
-      setBeforeTableData(transformedData)
-      setLoading(false);
-
-    }
-
-    if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.DAY_BOOK) {
-
-      reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK;
-      reportBody = {
-        data: [
-          {
-            facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-            // resourceIds: [loggedInUser?.resourceId],
-            fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
-            from: dateFilters?.from,
-            to: dateFilters?.to
-          }
-        ]
-
-      };
-      console.log("reqbody1111111", reportBody)
-      // console.log("reqbody1111111", reportTypeeeeee)
-      let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-      console.log("userlist111", selectedReportColumns?.data?.data)
-      const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.lineItems.map((lineItem: any) => ({
-        status: item?.status,
-        itemName: lineItem?.itemName,
-        itemType: lineItem?.itemType,
-        serviceType: lineItem?.serviceType,
-        unitPrice: lineItem?.unitPrice,
-        discountInfo: lineItem?.discountInfo,
-        sponsorshipAmount: lineItem?.sponsorshipAmount,
-        closedInfo: {
-          closedAt: item?.closedInfo?.closedAt
-        },
-        orderType: item?.orderType,
-        orderBillId: item?.orderBillId
-      })));
-
-      console.log(transformedData, "transformedData");
-      setTableDataForMapping([transformedData])
-      setBeforeTableData(transformedData)
-      setLoading(false);
-
-    }
   }
 
 
@@ -549,8 +805,7 @@ const Dashboards = (tableId: any) => {
     }
   };
 
-  console.log(tableId, 'table id in data')
-
+ 
   return (
     <div className="-mt-6 h-screen">
       <div className="col-span-8 sm:col-span-8 lg:col-span-8">
@@ -632,13 +887,30 @@ const Dashboards = (tableId: any) => {
                     </select>
                   </div> : null
               }
-
+              {(loggedInUser.roles[0] === "facility_manager" || loggedInUser.roles[0] === "fm") && currentPostInPage?.length ?
+                <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+                  <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+                    <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                      Filter By User
+                    </label>
+                    <select
+                      onChange={(e) => filterDataByResourceName(e)}
+                      value={userListForResourceName}
+                      className="max-w-md h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                    >
+                      <option value="none">Select</option>
+                      {resourceNameList.map((option: any, index: number) => (
+                        <option key={index} value={option}>{`${option}`}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div> : null}
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
                 <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                  Filter By Patient
+                  Filter By
                 </label>
                 <input
-                  placeholder="UHID/Patient Name/RECEIPT NO."
+                  placeholder="UHID/Patient Name"
                   value={patientName}
                   className="max-w-sm w-60 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   onChange={(e) => filterOrderByName(e)}
@@ -675,7 +947,7 @@ const Dashboards = (tableId: any) => {
           <div className="grid grid-cols-3">
             <div className="md:flex md:items-center">
               <div className="display: inline-block">
-                <label className="block text-gray-500 font-bold md:text-right pr-4 ml-2 ">
+                <label className="block text-gray-500 font-bold md:text-right pr-2  ">
                   Report Category
                 </label>
               </div>
@@ -1371,7 +1643,7 @@ const Dashboards = (tableId: any) => {
                                   {res?.status ? res?.status : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.payments?.[0]?.paymentAmount ? res?.payments?.[0]?.paymentAmount/100 : 0}
+                                  {res?.payments?.[0]?.paymentAmount ? res?.payments?.[0]?.paymentAmount / 100 : 0}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.payments?.[0]?.paymentGateway ? res?.payments?.[0]?.paymentGateway : "Not Available"}
@@ -1397,7 +1669,7 @@ const Dashboards = (tableId: any) => {
                                   {res?.customerInfo?.gender ? res?.customerInfo?.gender : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.customerToPay ? res?.customerToPay : 0 }
+                                  {res?.customerToPay ? res?.customerToPay : 0}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.employerToPay ? res?.employerToPay : 0}
@@ -1560,5 +1832,5 @@ const Dashboards = (tableId: any) => {
   );
 };
 
-export default Dashboards;
+export default ReportDashboards;
 

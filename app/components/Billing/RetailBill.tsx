@@ -130,7 +130,7 @@ const RetailBill = () => {
   const [isDiscountCleared, setIsDiscountCleared] = useState(false)
   const [itemSelectedForValueTrnasfer, setItemSelectedForValueTransfer] = useState(false)
   const [refundAfterValueTransfer, setRefundAfterValueTransfer] = useState(0)
-
+const [oneHubUserPreferences,setOneHubUserPreferences] = useState()
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus; 
@@ -282,7 +282,7 @@ const RetailBill = () => {
         apiSchemaFormat.orderType = medexOrder?.orderType;
         apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
         apiSchemaData.isComingFromValueTransfer = medexOrder?.isComingFromValueTransfer ? medexOrder?.isComingFromValueTransfer : false
-
+        apiSchemaFormat.valueTransferredOrderId = medexOrder?.valueTransferredOrderId;
         if (medexOrder?.valueTransferInfo) {
           apiSchemaData.valueTransferInfo = medexOrder?.valueTransferInfo
         }
@@ -301,6 +301,8 @@ const RetailBill = () => {
         //apiSchemaData.push(apiSchemaFormat)
         setApiSchemaData(() => apiSchemaFormat);
 
+        let preferneces = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+        setOneHubUserPreferences(preferneces)
 
         setGetDiscountStatus(
           (
@@ -941,7 +943,7 @@ const RetailBill = () => {
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{status}} </td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{unitPrice}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{quantity}}</td>
-                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{discountInRupees}}</td>
+                    <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{priceAfterDiscount}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{taxAfterDiscount}}</td>
                     <td style="border: 1px solid #dddddd;text-align: left;padding: 8px;">{{totalAfterDiscount}}</td>
                 </tr>
@@ -2244,7 +2246,7 @@ const RetailBill = () => {
             : items?.sku?.skuPrice
               ? items?.sku?.skuPrice *
               (items?.sku?.quantity ? items?.sku?.quantity : 1)
-              : items?.visitCharge * 1,
+              : items?.visitCharge * 1 ? items?.visitCharge * 1 :items?.skuPrice,
         group: group,
         subGroup: subGroup,
         taxGroupInfo: {
@@ -2746,10 +2748,11 @@ const RetailBill = () => {
             saveOrderAsDraft={saveOrderAsDraft}
             itemSelectedForValueTrnasfer={itemSelectedForValueTrnasfer}
             fulfillmentData={fulfillmentData}
-            
+            loading = {loading}
+            setLoading = {setLoading}
           />
 
-          {loading ? <Loader /> : null}
+          {loading ? <Loader loading= {loading} /> : null}
         </div>
         <div className="border-b">
           <BillCustomerInfo customerDetails={apiSchemaData} />
@@ -2917,7 +2920,7 @@ const RetailBill = () => {
               fulfillmentData={fulfillmentData}
               orderData={orderData}
               orderId={objOrderId}
-              showUpdate={true}
+              showUpdate={oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentPage.config.isUpdateFulfillmentEnable}
             />
           )}
         </div>
