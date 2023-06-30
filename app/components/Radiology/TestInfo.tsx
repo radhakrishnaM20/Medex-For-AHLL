@@ -699,6 +699,7 @@ function TestInfo({
                       <option value={list?.templateId}>
                         {list?.templateName}
                       </option>
+                      
                     ))}
                   </select>
                 ) : null}

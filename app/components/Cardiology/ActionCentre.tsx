@@ -329,20 +329,21 @@ function ActionCentre({
 	</div>
 
  
-  <hr>
+
   ${
     lastObjAddendum?.revertType
-      ? `${lastObjAddendum?.templateInfo?.templateContent}`
+      ? `   <hr> ${lastObjAddendum?.templateInfo?.templateContent}   <hr>`
       : ``
   }
-  <hr>
+
   ${
     lastObjAddendum?.revertType
       ? `<h3>Addendum Done By: {{revertedBy}}</h3>
-         <h3>Addendum Done At: {{revertedAt}}</h3>`
+         <h3>Addendum Done At: {{revertedAt}}</h3> 
+         <hr>`
       : ``
   }
-<hr>
+
 <br>
     <div class="p1">
 <h3>NEW REPORT:</h3>
