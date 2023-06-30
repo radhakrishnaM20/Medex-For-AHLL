@@ -464,7 +464,7 @@ const ReportDashboards = (tableId: any) => {
 
         setResourceList(uniqueItems)
         console.log("userlist434432", list)
-        const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.lineItems.map((lineItem: any) => ({
+        const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item?.lineItems?.map((lineItem: any) => ({
           status: item?.status,
           itemName: lineItem?.itemName,
           itemType: lineItem?.itemType,
