@@ -41,15 +41,18 @@ const ReportDashboards = (tableId: any) => {
   const [allListOfReportCategory, setAllListOfReportCategory] = useState<any>([])
   const [resourceNameList, setResourceList] = useState<any>([]);
   const [tempCat, setTempCat] = useState<any>()
+  const [totalPaymentAmount, setTotalPaymentAmount] = useState<any>()
   const [selectedReportTypeForTabledata, setSelectedReportCategoryForTableData] = useState<any>()
   const [reportTemplateColumns, setReportTemplateColumns] = useState<any>([]);
   const [modeOfPayment, setModeOfPayment] = useState<any>("")
+  let [totalAmountTotal, setTotalAmountTotal] = useState<any>()
   const [userListForResourceName, setUserListForResourceName] = useState<any>()
   const [tempFilterDataByPaymentMode, setTempFilterDataByPaymentMode] = useState<any>()
-  const [tableDataForMapping, setTableDataForMapping] = useState<any>()
+  const [tableDataForMapping, setTableDataForMapping] = useState<any>([])
   const [beforeTableData, setBeforeTableData] = useState([])
   const [loading, setLoading] = useState<any>(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [data, setData] = useState<any>([])
   const [tableDataHidden, setTableDataHidden] = useState<any>(false)
   const [postPerPage, setPostPerPage] = useState(8);
   // const [tableId, setTableId] = useState('billChargeId');
@@ -226,20 +229,283 @@ const ReportDashboards = (tableId: any) => {
 
   const filterDataByResourceName = (e: any) => {
     setUserListForResourceName(e.target.value)
-    console.log("e.target.value",e.target.value)
+    console.log("e.target.value", e.target.value)
+    console.log("tableDataForMapping", tableDataForMapping)
+
     if (Array.isArray(tableDataForMapping?.[0])) {
       const filteredItems: any = tableDataForMapping?.[0].filter(item => item.resourceName === e?.target?.value);
       console.log(filteredItems, "filteredItems");
       setBeforeTableData(filteredItems)
-    }else
-     {
-      const filteredItems: any = tableDataForMapping?.filter((item:any) => item?.metaInfo?.user_metadata?.fullName === e?.target?.value);
+    } else if (Array.isArray(tableDataForMapping)) {
+      const filteredItems: any = tableDataForMapping?.filter(item => item.resourceName === e?.target?.value);
+      console.log(filteredItems, "filteredItems");
+      setBeforeTableData(filteredItems)
+    }
+    else {
+      alert("hhhhh")
+      const filteredItems: any = tableDataForMapping?.filter((item: any) => item?.metaInfo?.user_metadata?.fullName === e?.target?.value);
       console.log(filteredItems, "filteredItems");
       setBeforeTableData(filteredItems)
     }
 
   }
 
+
+   const generatePDF = () => {
+    const table: any = document.getElementById(tableId);
+
+    const tableClone = table.cloneNode(true);
+
+   
+    const tableHeader = tableClone.querySelector('thead');
+    const tableHeaderClone = tableHeader.cloneNode(true);
+
+   
+    const tableBody = tableClone.querySelector('tbody');
+    const tableBodyClone = tableBody.cloneNode(true);
+
+   
+    const tableFooter = tableClone.querySelector('tfoot');
+    const tableFooterClone = tableFooter ? tableFooter.cloneNode(true) : null;
+
+    const win: any = window.open('', '_blank');
+    const htmlContent = `
+      <html>
+        <head>
+          <title>DayBookReport</title>
+          <style>
+          </style>
+        </head>
+        <body>
+          <table>
+            <thead>
+              ${tableHeaderClone.outerHTML}
+            </thead>
+            <tbody>
+              ${tableBodyClone.outerHTML}
+            </tbody>
+            ${tableFooterClone ? `<tfoot>${tableFooterClone.outerHTML}</tfoot>` : ''}
+          </table>
+        </body>
+      </html>
+    `;
+
+    win.document.open();
+    win.document.write(htmlContent);
+    win.document.close();
+
+    win.onload = () => {
+      win.print();
+      win.onafterprint = () => {
+        win.close();
+      };
+    };
+  };
+
+
+
+  const generatePDFForDayBook = () => {
+    const table: any = document.getElementById(tableId);
+    const tableClone: any = table.cloneNode(true);
+    const resourceGroups: any = {};
+  
+    data.forEach((payment: any) => {
+      const resourceName = payment.resourceName;
+      const paymentMethod = payment.paymentMethod;
+      const key = `${resourceName}-${paymentMethod}`;
+  
+      if (!resourceGroups.hasOwnProperty(paymentMethod)) {
+        resourceGroups[paymentMethod] = {
+          grandTotal: 0,
+          resourceNames: {},
+        };
+      }
+  
+      if (!resourceGroups[paymentMethod].resourceNames.hasOwnProperty(resourceName)) {
+        resourceGroups[paymentMethod].resourceNames[resourceName] = 0;
+      }
+  
+      resourceGroups[paymentMethod].resourceNames[resourceName] += payment.receiptAmount / 100;
+      resourceGroups[paymentMethod].grandTotal += payment.receiptAmount / 100;
+    });
+  
+    const dateFrom = dateNew(dateFilters?.from);
+    const dateTo = dateNew(dateFilters?.to);
+  
+    let html = `
+      <html>
+        <head>
+          <title>DayBookReport</title>
+          <style>
+            .p1 {
+              text-align: right;
+            }
+  
+            .header {
+              border-bottom: 1px solid black;
+              padding-bottom: 10px;
+            }
+            .header h3 {
+              margin: 0;
+              text-transform: uppercase;
+            }
+  
+            .footer {
+              font-weight: bold;
+              border: 1px solid black;
+            }
+            table {
+              border-collapse: collapse;
+              width: 100%;
+            }
+            th, td {
+              text-align: left;
+              padding: 8px;
+            }
+            th {
+              background-color: #f2f2f2;
+            }
+            tr:nth-child(even) {
+              background-color: #f2f2f2;
+            }
+            .grand-total-row {
+              font-weight: bold;
+              border: 1px solid black;
+            }
+            .heading-row {
+              background-color: #f1f1f1;
+              font-weight: bold;
+              border: 1px solid black;
+              padding: 5px;
+            }
+          
+  
+           
+            @media print {
+              @page {
+                margin: 20mm 15mm;
+              }
+  
+              table {
+                table-layout: auto;
+                width: 100%;
+              }
+  
+              td {
+                word-wrap: break-word;
+              }
+  
+              .grand-total-row td {
+                padding-top: 20px;
+              }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h2>
+              <center>Collection Report From <b>${dateFrom}</b> to <b>${dateTo}</b> for all Counters</center>
+            </h2>
+          </div>
+          <div>
+            <h3><u>USER COLLECTION SUMMARY</u></h3>
+            <table>
+              <thead>
+                <tr>
+                  <th></th>
+    `;
+  
+    const resourceNamesArray: string[] = [];
+  
+    for (const paymentMethod in resourceGroups) {
+      if (resourceGroups.hasOwnProperty(paymentMethod)) {
+        resourceNamesArray.push(paymentMethod);
+      }
+    }
+  
+    for (const resourceName of resourceNamesArray) {
+      const formattedResourceName = resourceName.replace(/_/g, '<br/>');
+      html += `
+        <th class="combined-heading">${formattedResourceName}</th>
+      `;
+    }
+  
+    html += `
+                  <th class="combined-heading">Grand Total</th>
+                </tr>
+              </thead>
+              <tbody>
+    `;
+  
+    const paymentMethodsArray: string[] = [];
+  
+    for (const paymentMethod in resourceGroups) {
+      if (resourceGroups.hasOwnProperty(paymentMethod)) {
+        const paymentGroup = resourceGroups[paymentMethod];
+        const resourceNames = paymentGroup.resourceNames;
+  
+        for (const resourceName in resourceNames) {
+          if (resourceNames.hasOwnProperty(resourceName) && !paymentMethodsArray.includes(resourceName)) {
+            paymentMethodsArray.push(resourceName);
+          }
+        }
+      }
+    }
+  
+    for (const paymentMethod of paymentMethodsArray) {
+      html += `
+        <tr>
+          <td class="payment-method"><b>${paymentMethod}</b></td>
+      `;
+  
+      let totalRowSum = 0;
+  
+      for (const resourceName of resourceNamesArray) {
+        const amount = resourceGroups[resourceName].resourceNames[paymentMethod] || '-';
+        html += `
+          <td>${amount}</td>
+        `;
+  
+        if (amount !== '-') {
+          totalRowSum += parseFloat(amount);
+        }
+      }
+  
+      html += `
+          <td><b>${totalRowSum || '-'}</b></td>
+        </tr>
+      `;
+    }
+  
+    html += `
+              </tbody>
+            </table>
+            <div>
+              <br/>
+              <h3 style="margin-top: 20px;"><u>USER COLLECTION DETAILS</u></h3>
+              <br/>
+              ${tableClone.outerHTML}
+            </div>
+          </div>
+        </body>
+      </html>
+    `;
+  
+    const win: any = window.open('', '_blank');
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+  
+    win.onload = () => {
+      win.print();
+      win.onafterprint = () => {
+        win.close();
+      };
+    };
+  };
+  
+  
+  
   const handleSelectReport = async (e: any) => {
     setUserListForResourceName([])
     setReportTypeSelectedValue(e)
@@ -296,10 +562,6 @@ const ReportDashboards = (tableId: any) => {
         console.log(reportBody, "askdhaldsjlaksdjklas")
 
         let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-        console.log("selectedReportColumns", selectedReportColumns)
-
-        selectedReportColumns.data.data.resourceName = selectedReportColumns?.data?.data?.metaInfo?.user_metadata?.fullName ;
-
         let list: any = []
         selectedReportColumns?.data?.data?.filter((ele: any) => {
           console.log("userlist333", ele)
@@ -310,9 +572,48 @@ const ReportDashboards = (tableId: any) => {
         console.log("uniqueValue", uniqueItems)
         setResourceList(uniqueItems)
 
-        setBeforeTableData(selectedReportColumns?.data?.data)
-        setTableDataForMapping(selectedReportColumns?.data?.data)
+        const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
+          status: item.status,
+          patientName: item.customerInfo?.fullName,
+          patientUHID: item.customerInfo?.appUserDisplayId,
+          paymentsAmount: ele?.paymentAmount,
+          paymentDate: ele?.paymentDate,
+          paymentGateway: ele?.paymentGateway,
+          invoiceInfo: item.invoiceInfo?.invoiceDisplayId,
+          resourceName: item?.metaInfo?.user_metadata?.fullName,
+        })));
+
+        const totalAmount = transformedData.reduce((sum: any, entry: any) => sum + entry.paymentsAmount, 0);
+
+        const pageSize = 8; // Set your pagination page size here
+        const currentPage = 1; // Set the current page number here
+        const startIndex = (currentPage - 1) * pageSize;
+        const endIndex = startIndex + pageSize;
+        const paginatedData = transformedData.slice(startIndex, endIndex);
+
+        const paginatedTotalAmount = paginatedData.reduce((sum: any, entry: any) => sum + entry.paymentsAmount, 0);
+
+        console.log("totalAmount", totalAmount / 100);
+        console.log("paginatedTotalAmount", paginatedTotalAmount);
+
+        setTotalAmountTotal(paginatedTotalAmount);
+        setTableDataForMapping(transformedData)
+        setBeforeTableData(transformedData)
         setLoading(false);
+
+        // let list: any = []
+        // selectedReportColumns?.data?.data?.filter((ele: any) => {
+        //   console.log("userlist333", ele)
+        //   list.push(ele?.metaInfo?.user_metadata?.fullName)
+        // })
+
+        // const uniqueItems = Array.from(new Set(list));
+        // console.log("uniqueValue", uniqueItems)
+        // setResourceList(uniqueItems)
+
+        // setBeforeTableData(selectedReportColumns?.data?.data)
+        // setTableDataForMapping(selectedReportColumns?.data?.data)
+        // setLoading(false);
       }
 
       if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.BILL_REPORT) {
@@ -332,8 +633,8 @@ const ReportDashboards = (tableId: any) => {
         };
         console.log("reqbody1111111", reportBody)
         console.log("reqbody1111111", reportTypeeeeee)
-        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);   
-        selectedReportColumns.data.data.resourceName = selectedReportColumns?.data?.data?.metaInfo?.user_metadata?.fullName ;
+        let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
+        selectedReportColumns.data.data.resourceName = selectedReportColumns?.data?.data?.metaInfo?.user_metadata?.fullName;
         let list: any = []
         selectedReportColumns?.data?.data?.filter((ele: any) => {
           console.log("userlist333", ele)
@@ -368,7 +669,7 @@ const ReportDashboards = (tableId: any) => {
         console.log("reqbody1111111", reportBody)
         console.log("reqbody1111111", reportTypeeeeee)
         let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-        selectedReportColumns.data.data.resourceName = selectedReportColumns?.data?.data?.metaInfo?.user_metadata?.fullName ;
+        selectedReportColumns.data.data.resourceName = selectedReportColumns?.data?.data?.metaInfo?.user_metadata?.fullName;
         let list: any = []
         selectedReportColumns?.data?.data?.filter((ele: any) => {
           console.log("userlist333", ele)
@@ -433,7 +734,6 @@ const ReportDashboards = (tableId: any) => {
         setLoading(false);
 
       }
-
       if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.DAY_BOOK) {
 
         reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK;
@@ -441,7 +741,7 @@ const ReportDashboards = (tableId: any) => {
           data: [
             {
               facilityIds: [loggedInUser?.decodedTokenInfo?.facility?.facilityId],
-              //  resourceIds: [loggedInUser?.resourceId],
+              // resourceIds: [loggedInUser?.resourceId],
               fields: selectedReport?.data?.reportTemplate?.reportTemplateColumns,
               from: dateFilters?.from,
               to: dateFilters?.to
@@ -452,8 +752,7 @@ const ReportDashboards = (tableId: any) => {
         console.log("reqbody1111111", reportBody)
         // console.log("reqbody1111111", reportTypeeeeee)
         let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-        console.log("userlist111", selectedReportColumns?.data?.data)
-        console.log("userlist222", selectedReportColumns?.data?.data?.users?.metaInfo?.user_metadata?.fullName)
+        console.log("3242424424242442", selectedReportColumns?.data?.data)
         let list: any = []
         selectedReportColumns?.data?.data?.filter((ele: any) => {
           console.log("userlist333", ele)
@@ -461,31 +760,32 @@ const ReportDashboards = (tableId: any) => {
         })
 
         const uniqueItems = Array.from(new Set(list));
-
+        console.log("uniqueValue", uniqueItems)
         setResourceList(uniqueItems)
-        console.log("userlist434432", list)
-        const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.lineItems.map((lineItem: any) => ({
-          status: item?.status,
-          itemName: lineItem?.itemName,
-          itemType: lineItem?.itemType,
-          serviceType: lineItem?.serviceType,
-          unitPrice: lineItem?.unitPrice,
-          discountInfo: lineItem?.discountInfo,
+        const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
+          paymentDate: ele?.paymentDate,
+          receiptNumber: item.invoiceInfo?.invoiceDisplayId,
+          type: item.orderType,
+          uhid: item.customerInfo?.appUserDisplayId,
+          patientName: item.customerInfo?.fullName,
+          receiptAmount: ele?.paymentAmount,
+          billNumber: item?.orderBillId,
           resourceName: item?.metaInfo?.user_metadata?.fullName,
-          sponsorshipAmount: lineItem?.sponsorshipAmount,
-          closedInfo: {
-            closedAt: item?.closedInfo?.closedAt
-          },
-          orderType: item?.orderType,
-          orderBillId: item?.orderBillId
+          paymentMethod: ele?.paymentMethod
         })));
 
-        console.log(transformedData, "transformedData");
-        setTableDataForMapping([transformedData])
+        const totalReceiptAmount = currentPostInPage
+          .slice(indexOfFirstPost, indexOfLastPost)
+          .reduce((sum: any, item: any) => sum + (item.receiptAmount || 0), 0);
+        console.log("Total Receipt Amount:", totalReceiptAmount);
+        console.log("transformedData", transformedData)
+        setTotalAmountTotal(totalReceiptAmount / 100)
+        setTableDataForMapping(transformedData)
         setBeforeTableData(transformedData)
+        setData(transformedData)
         setLoading(false);
-
       }
+     
     } else {
 
       if (selectedReport?.data?.reportTemplate?.reportTemplateType == PREFERENCE_TYPES?.PATIENT_DETAILS) {
@@ -530,8 +830,21 @@ const ReportDashboards = (tableId: any) => {
 
         let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
         console.log("selectedReportColumns", selectedReportColumns)
-        setTableDataForMapping(selectedReportColumns?.data?.data)
-        setBeforeTableData(selectedReportColumns?.data?.data)
+        const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
+          status: item.status,
+          patientName: item.customerInfo?.fullName,
+          patientUHID: item.customerInfo?.appUserDisplayId,
+          paymentsAmount: ele?.paymentAmount,
+          paymentDate: ele?.paymentDate,
+          paymentGateway: ele?.paymentGateway,
+          invoiceInfo: item.invoiceInfo?.invoiceDisplayId
+        })));
+        const totalAmount = transformedData.reduce((sum: any, entry: any) => sum + entry.paymentsAmount / 100, 0);
+        console.log("totalAmount", totalAmount / 100)
+        console.log("transformedData", transformedData)
+        setTotalAmountTotal(totalAmount)
+        setTableDataForMapping(transformedData)
+        setBeforeTableData(transformedData)
         setLoading(false);
 
       }
@@ -623,7 +936,6 @@ const ReportDashboards = (tableId: any) => {
         setLoading(false);
 
       }
-
       if (selectedReport?.data?.reportTemplate?.reportTemplateType === PREFERENCE_TYPES?.DAY_BOOK) {
 
         reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK;
@@ -642,28 +954,26 @@ const ReportDashboards = (tableId: any) => {
         console.log("reqbody1111111", reportBody)
         // console.log("reqbody1111111", reportTypeeeeee)
         let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-        console.log("userlist111", selectedReportColumns?.data?.data)
-        const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.lineItems.map((lineItem: any) => ({
-          status: item?.status,
-          itemName: lineItem?.itemName,
-          itemType: lineItem?.itemType,
-          serviceType: lineItem?.serviceType,
-          unitPrice: lineItem?.unitPrice,
-          discountInfo: lineItem?.discountInfo,
-          sponsorshipAmount: lineItem?.sponsorshipAmount,
-          closedInfo: {
-            closedAt: item?.closedInfo?.closedAt
-          },
-          orderType: item?.orderType,
-          orderBillId: item?.orderBillId
-        })));
+        console.log("3242424424242442", selectedReportColumns?.data?.data)
 
-        console.log(transformedData, "transformedData");
-        setTableDataForMapping([transformedData])
+        const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
+          paymentDate: ele?.paymentDate,
+          receiptNumber: item.invoiceInfo?.invoiceDisplayId,
+          type: item.status,
+          uhid: item.customerInfo?.appUserDisplayId,
+          patientName: item.customerInfo?.fullName,
+          receiptAmount: ele?.paymentAmount,
+          billNumber: item?.orderDisplayId
+        })));
+        const totalAmount = transformedData.reduce((sum: any, entry: any) => sum + entry.receiptAmount / 100, 0);
+        console.log("totalAmount", totalAmount / 100)
+        console.log("transformedData", transformedData)
+        setTotalAmountTotal(totalAmount)
+        setTableDataForMapping(transformedData)
         setBeforeTableData(transformedData)
         setLoading(false);
-
       }
+     
     }
 
   }
@@ -698,67 +1008,39 @@ const ReportDashboards = (tableId: any) => {
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
     const currentDate = new Date();
-    const dateString = currentDate.toISOString().slice(0, 10); // Format the date as "YYYY-MM-DD"
+    const dateString = currentDate.toISOString().slice(0, 10);
 
-    // Save the Blob as a file using FileSaver.js
     saveAs(blob, `report_${dateString}.csv`);
 
   }
-  const generatePDF = () => {
-    // Get the table element
-    const table: any = document.getElementById(tableId);
 
-    const tableClone = table.cloneNode(true);
 
-    const win: any = window.open('', '_blank');
-    const htmlContent = `
-      <html>
-        <head>
-          <title>Table to PDF</title>
-          <style>
-            /* Add any custom styling for the print preview here */
-          </style>
-        </head>
-        <body>
-          ${tableClone.outerHTML}
-        </body>
-      </html>
-    `;
 
-    win.document.open();
-    win.document.write(htmlContent);
-    win.document.close();
-
-    win.onload = () => {
-      win.print();
-      win.onafterprint = () => {
-        win.close();
-      };
-    };
-  };
 
   const updateDataFromStatus = (e: any) => {
+    console.log("eeeee3323232332e", e?.target?.value)
     setModeOfPayment(e.target.value)
-    if (e.target.value === 'none') {
+    let tempOrdersArray: any
+    if (e.target.value === "none") {
       setBeforeTableData(tableDataForMapping)
     }
-    let tempOrdersArray: any
-    if (e.target.value.length || patientName.length) {
+    else if (e.target.value.length || patientName.length) {
       if (patientName.length) {
         tempOrdersArray = tableDataForMapping
+        setBeforeTableData(tempOrdersArray)
       }
     }
+    console.log("tableDataForMappingtableDataForMapping", tableDataForMapping)
 
-
-    let tempData = tableDataForMapping?.filter((mode: any) => mode.payments?.[0]?.paymentGateway === e.target.value)
+    let tempData = tableDataForMapping?.filter((mode: any) => mode.paymentMethod === e.target.value)
     console.log("tempdata", tempData)
     setBeforeTableData(tempData)
     setTempFilterDataByPaymentMode(tempData)
     // setTableDataForMapping(tempData)
     if (patientName && e.target.value) {
       let tempData = tableDataForMapping?.filter(
-        (order: any) => ((order?.customerInfo?.fullName === patientName ||
-          order?.customerInfo?.appUserDisplayId === patientName) && order?.payments?.[0]?.paymentGateway === e.target.value)
+        (order: any) => ((order?.patientName === patientName ||
+          order?.uhid === patientName) && order?.paymentMethod === e.target.value)
       )
       setBeforeTableData(tempData);
     }
@@ -805,7 +1087,8 @@ const ReportDashboards = (tableId: any) => {
     }
   };
 
- 
+
+
   return (
     <div className="-mt-6 h-screen">
       <div className="col-span-8 sm:col-span-8 lg:col-span-8">
@@ -864,7 +1147,7 @@ const ReportDashboards = (tableId: any) => {
                 />
               </div>
               {
-                selectedReportTypeForTabledata === PREFERENCE_TYPES?.PAYMENT_DETAILS ?
+                selectedReportTypeForTabledata === PREFERENCE_TYPES?.PAYMENT_DETAILS || selectedReportTypeForTabledata === PREFERENCE_TYPES?.DAY_BOOK ?
                   <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                     <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                       Filter By Status
@@ -905,26 +1188,35 @@ const ReportDashboards = (tableId: any) => {
                     </select>
                   </div>
                 </div> : null}
-              <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
-                <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                  Filter By
-                </label>
-                <input
-                  placeholder="UHID/Patient Name"
-                  value={patientName}
-                  className="max-w-sm w-60 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  onChange={(e) => filterOrderByName(e)}
-                  type="text"
-                />
-              </div>
+              {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+                  <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                    Filter By
+                  </label>
+                  <input
+                    placeholder="UHID/Patient Name"
+                    value={patientName}
+                    className="max-w-sm w-60 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                    onChange={(e) => filterOrderByName(e)}
+                    type="text"
+                  />
+                </div> */}
 
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
+              {
+                            selectedReportTypeForTabledata === PREFERENCE_TYPES?.DAY_BOOK ?
                 <button
-                  onClick={generatePDF}
+                  onClick={generatePDFForDayBook }
                   className="bg-transparent hover:bg-primary-500 mr-5 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
                 >
                   Export PDF
-                </button>
+                </button> : 
+                <button
+                onClick={generatePDF }
+                className="bg-transparent hover:bg-primary-500 mr-5 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+              >
+                Export PDF
+              </button>
+              }
                 <button
                   onClick={generateExcelReport}
                   className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
@@ -1479,62 +1771,45 @@ const ReportDashboards = (tableId: any) => {
                                   scope="col"
                                   className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                 >
-                                  Order No
+                                  Payment Date and Time
                                 </th>
                                 <th
                                   scope="col"
                                   className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
                                 >
-                                  Final Bill Date
+                                  Receipt No
                                 </th>
                                 <th
                                   scope="col"
                                   className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
                                 >
-                                  Status
+                                  Type
                                 </th>
                                 <th
                                   scope="col"
                                   className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                 >
-                                  Line Item Name
+                                  Patient UHID
                                 </th>
                                 <th
                                   scope="col"
                                   className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                 >
-                                  Line Item Type
+                                  Bill No
                                 </th>
-                                <th
-                                  scope="col"
-                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Order Type
-                                </th>
+
 
                                 <th
                                   scope="col"
                                   className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                 >
-                                  Item Amount
+                                  Patient Name
                                 </th>
-                                {/* <th
-                                  scope="col"
-                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Item Discount
-                                </th> */}
-                                {/* <th
-                                  scope="col"
-                                  className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Sponsor Amount
-                                </th> */}
                                 <th
                                   scope="col"
                                   className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                                 >
-                                  Service type
+                                  Receipt Amount
                                 </th>
 
                               </tr> : null
@@ -1627,26 +1902,26 @@ const ReportDashboards = (tableId: any) => {
                                   {(currentPage - 1) * postPerPage + (index + 1)}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.invoiceInfo?.invoiceDisplayId ? res?.invoiceInfo?.invoiceDisplayId : "Not Available"}
+                                  {res?.invoiceInfo ? res?.invoiceInfo : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.customerInfo?.fullName}
+                                  {res?.patientName ? res?.patientName : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.customerInfo?.appUserDisplayId ? res?.customerInfo?.appUserDisplayId : "Not Available"}
+                                  {res?.patientUHID ? res?.patientUHID : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.payments?.[0]?.paymentDate ? dateNew(res?.payments?.[0]?.paymentDate) : "Not Available"}
+                                  {res?.paymentDate ? dateNew(res?.paymentDate) : "Not Available"}
 
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.status ? res?.status : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.payments?.[0]?.paymentAmount ? res?.payments?.[0]?.paymentAmount / 100 : 0}
+                                  {res?.paymentsAmount ? res?.paymentsAmount / 100 : 0}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.payments?.[0]?.paymentGateway ? res?.payments?.[0]?.paymentGateway : "Not Available"}
+                                  {res?.paymentGateway ? res?.paymentGateway : "Not Available"}
                                 </td>
                               </tr> : null
                           }
@@ -1732,7 +2007,7 @@ const ReportDashboards = (tableId: any) => {
 
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.closedInfo?.closedAt ? res?.closedInfo?.closedAt : "Not Available"}
+                                  {res?.closedInfo?.closedAt ? dateNew(res?.closedInfo?.closedAt) : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {res?.customerToPay ? res?.customerToPay : 0}
@@ -1775,40 +2050,30 @@ const ReportDashboards = (tableId: any) => {
                           {
                             selectedReportTypeForTabledata === PREFERENCE_TYPES?.DAY_BOOK ?
                               <tr key={index}>
-
                                 <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {(currentPage - 1) * postPerPage + (index + 1)}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.orderBillId ? res?.orderBillId : "Not Available"}
+                                  {res?.paymentDate ? new Date(res?.paymentDate * 1000).toLocaleString() : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.closedInfo?.closedAt ? dateNew(res?.closedInfo?.closedAt) : "not Available"}
+                                  {res?.receiptNumber ? res?.receiptNumber : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.status ? res?.status : "Not Available"}
+                                  {res?.type ? res?.type : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.itemName ? res?.itemName : "Not Available"}
+                                  {res?.uhid ? res?.uhid : "Not Available"}
+                                </td>
 
+                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {res?.billNumber ? res?.billNumber : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res.itemType ? res.itemType : "Not Available"}
+                                  {res?.patientName ? res?.patientName : "Not Available"}
                                 </td>
                                 <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.orderType ? res?.orderType : "Not Available"}
-                                </td>
-                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.unitPrice ? res?.unitPrice : 0}
-                                </td>
-                                {/* <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {res?.discountInfo?.discount ? res?.discountInfo?.discount : 0}
-                                  </td> */}
-                                {/* <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {res?.discountInfo?.discount ? res?.discountInfo?.discount : 0}
-                                  </td> */}
-                                <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {res?.serviceType ? res?.serviceType : "Not Available"}
+                                  {res?.receiptAmount ? Number(res?.receiptAmount / 100) : 0}
                                 </td>
                               </tr> : null
                           }
@@ -1819,7 +2084,9 @@ const ReportDashboards = (tableId: any) => {
 
                     }
                   </tbody>
+                  <tfoot>
 
+                  </tfoot>
                 </table>
 
               </div>
