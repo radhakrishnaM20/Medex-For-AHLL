@@ -87,7 +87,7 @@ const CancelRemarksDialogBox = ({
       console.log("details before submitting", refundDetailsBank)
       ApiData.refundInfo = refundDetailsBank
       setApiSchemaData(() => ApiData)
-      cancelPackage()
+      cancelPackage() 
     }
   }
 
