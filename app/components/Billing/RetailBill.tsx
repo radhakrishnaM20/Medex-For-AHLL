@@ -1726,8 +1726,6 @@ const [oneHubUserPreferences,setOneHubUserPreferences] = useState()
     setCreditNoteModelPopup(true);
   };
 
-
-
   useEffect(() => {
     getData();
     // if (router?.query?.leadId) {
@@ -2904,7 +2902,7 @@ const [oneHubUserPreferences,setOneHubUserPreferences] = useState()
             discountInfo={discountInfo}
             setHideCancel={setHideCancel}
             setRefundAfterValueTransfer={setRefundAfterValueTransfer}
-
+            creditNoteId={creditNoteId}
           />
 
 

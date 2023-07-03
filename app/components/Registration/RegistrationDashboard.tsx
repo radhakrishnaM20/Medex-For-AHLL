@@ -71,7 +71,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [editStatus] = useState(router.query?.editStatus);
   const [sponsorsDetails, setSponsorsDetails] = useState();
   const [paymentPreference, setPayamentPreference] = useState<any>(null);
-  const [prismPreference, setPrsimPreference] = useState<any>(null);
   const [schemaData, setSchemaData] = useState<any>({});
   const [aadharProofValidation, setAadharProofValidation] = useState("0");
   const [drivingLicense, setDrivingLicense] = useState("0");
@@ -601,10 +600,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
       setRoute(`/customer/${medexUID}`);
+      setLoading(false)
     } else {
       setTitleDatavalue("Created Successfully");
       setOpen(true);
       setRoute(`/customer/${medexUID}`);
+      setLoading(false)
+
     }
   };
 
@@ -1008,18 +1010,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     if (router?.query?.userPhoneNumber) {
       if (getScopes?.length > 0) {
-      const scopesFromPreference = getScopes?.filter(
+        const scopesFromPreference = getScopes?.filter(
           (AllScopes: any) =>
             AllScopes?.preferenceType ===
             PREFERENCE_TYPES?.PREFIXES
         );
-        const objUHIDPrefix = scopesFromPreference?.[0]?.preferenceInfo?.uhidConfig?.sequenceType==="UHID"
+        const objUHIDPrefix = scopesFromPreference?.[0]?.preferenceInfo?.uhidConfig?.sequenceType === "UHID"
         console.log(
-         scopesFromPreference, objUHIDPrefix,
+          scopesFromPreference, objUHIDPrefix,
           "USER_PRISM_INTEGRATION"
         );
         // setPrsimPreference(objUHIDPrefix);
-        if (objUHIDPrefix===false) {
+        if (objUHIDPrefix === false) {
           setAlertMessageStatus(true);
           setAlertMessage(
             "Please Configure Prism Prefix AT Facility Creation "
@@ -1111,12 +1113,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log(schemaPassing, "data passing");
     // if(schemaData)
     //post api call
+    setLoading(true)
     postApiCallForRegistration(schemaPassing);
   }
-  console.log(
-    docsUrlForInternationalCustomerType,
-    "docsUrlForInternationalCustomerType"
-  );
+
   function addressHide(e: any) {
     if (e.target.checked) {
       setAddressChecked(true);
@@ -1446,7 +1446,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       sponsors?.data?.employers.push(...noneSchema);
       setSponsorsList(sponsors?.data?.employers);
 
-      
+
 
       console.log(sponsorsList, "qwertyuio");
 
@@ -1459,13 +1459,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             AllScopes?.preferenceType ===
             PREFERENCE_TYPES?.PREFIXES
         );
-        const objUHIDPrefix = scopesFromPreference?.[0]?.preferenceInfo?.uhidConfig?.sequenceType==="UHID"
+        const objUHIDPrefix = scopesFromPreference?.[0]?.preferenceInfo?.uhidConfig?.sequenceType === "UHID"
         console.log(
-         scopesFromPreference, objUHIDPrefix,
+          scopesFromPreference, objUHIDPrefix,
           "USER_PRISM_INTEGRATION"
         );
         // setPrsimPreference(objUHIDPrefix);
-        if (objUHIDPrefix===false) {
+        if (objUHIDPrefix === false) {
           setAlertMessageStatus(true);
           setAlertMessage(
             "Please Configure Prism Prefix AT Facility Creation "
@@ -1517,7 +1517,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   console.log(salutionsTitles, "salutaionssalutaions");
 
   const employerIdInfo = (e: any) => {
-    if(e?.employerType === "insurance_company"){
+    if (e?.employerType === "insurance_company") {
       setInsuranceData(e?.insurance_companies)
     }
     setDeleteSponsor(false);
@@ -1870,12 +1870,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       employerNameId.id = schemaData?.employerInfo?.employerId;
       generalDetails.dobInEpoch = tempSchemaData?.appUserInfo?.dobInEpoch;
 
-      const tempInsuranceInfo=schemaData?.employerInfo?.insurance_companies
-      console.log(schemaData?.employerInfo,'schemaData?.employerInfo while setting')
+      const tempInsuranceInfo = schemaData?.employerInfo?.insurance_companies
+      console.log(schemaData?.employerInfo, 'schemaData?.employerInfo while setting')
       setInsuranceData(tempInsuranceInfo)
       setInputValueForEmpId(schemaData?.employerInfo?.employeeId);
       setInputValueForInsurance(schemaData?.employerInfo?.insurance);
-      
+
       reset({
         title: editStatus === "true" ? schemaData?.appUserInfo?.title : null,
         babyOf: editStatus === "true" ? schemaData?.appUserInfo?.babyOf : null,
@@ -8672,7 +8672,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         Employee Sponsor/TPA
                       </label>
 
-                      {console.log(sponsorsList,'sponsorsList in edit')}
+                      {console.log(sponsorsList, 'sponsorsList in edit')}
 
                       <Combobox
                         value={selectedSponsor}
@@ -8740,11 +8740,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         htmlFor="insurance"
                         className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                       >
-                        {console.log(schemaData,'api data above insurance')}
+                        {console.log(schemaData, 'api data above insurance')}
                         Insurance
                       </label>
-                      {console.log(inputValueForInsurance,'inputValueForInsurance above contrller')}
-                      {console.log(!employeeNumberRequired,'!employeeNumberRequired')}
+                      {console.log(inputValueForInsurance, 'inputValueForInsurance above contrller')}
+                      {console.log(!employeeNumberRequired, '!employeeNumberRequired')}
                       <Controller
                         render={({ field }) => (
                           <select
@@ -8759,10 +8759,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             }
                             className="block w-full h-6 -mt-1 border-0 p-0 text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
                           >
-                            {inputValueForInsurance?.length ? 
+                            {inputValueForInsurance?.length ?
                               <option>
                                 {inputValueForInsurance}
-                              </option>:<option hidden>{"Select"}</option>
+                              </option> : <option hidden>{"Select"}</option>
                             }
                             {insuranceData?.map((insuranceData) => (
                               <option
@@ -9175,6 +9175,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               Submit
             </button>
           </div>
+          {loading ? (
+            <div className="">
+              <Loader />
+            </div>
+          ) : null}
         </form>
       </div>
       <AlertMesseages
