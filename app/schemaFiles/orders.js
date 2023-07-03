@@ -6,7 +6,7 @@ const PrescribedInfo = {
 }
 export const ordersSchema = {
   orderDisplayId: "",
-  orderBillId:"",
+  orderBillId:null,
   clientId: "",
   status: "",
   customerInfo: {
@@ -140,10 +140,11 @@ export const ordersSchema = {
       description: "",
     },
   },
-  visitDisplayId: "",
+  visitDisplayId: null,
   invoiceInfo: {
     invoiceDisplayId: "",
     invoiceId: ''
   },
-  totalAfterDiscount:0.00
+  totalAfterDiscount:0.00,
+  
 };

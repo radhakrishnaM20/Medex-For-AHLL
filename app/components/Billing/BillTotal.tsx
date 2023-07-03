@@ -57,7 +57,8 @@ const BillTotal = ({
   getApprovalAuthorityForDiscount,
   discountInfo,
   setHideCancel,
-  setRefundAfterValueTransfer
+  setRefundAfterValueTransfer,
+  creditNoteId
 }: any) => {
   const [showModel, setShowModel] = useState(false);
   const [totalBillAmount, setTotalBillAmount] = useState(0);
@@ -1610,7 +1611,9 @@ const BillTotal = ({
         onClose={() => setShowModel(false)}
         show={showModel}
       >
-        <TransactionHistory apiSchemaData={apiSchemaData} />
+        <TransactionHistory apiSchemaData={apiSchemaData}
+        creditNoteId={creditNoteId}
+        />
       </Modal>
 
       <PostBillingDiscountPopup
