@@ -1722,8 +1722,6 @@ const RetailBill = () => {
     setCreditNoteModelPopup(true);
   };
 
-
-
   useEffect(() => {
     getData();
     // if (router?.query?.leadId) {
@@ -2899,7 +2897,7 @@ const RetailBill = () => {
             discountInfo={discountInfo}
             setHideCancel={setHideCancel}
             setRefundAfterValueTransfer={setRefundAfterValueTransfer}
-
+            creditNoteId={creditNoteId}
           />
 
 

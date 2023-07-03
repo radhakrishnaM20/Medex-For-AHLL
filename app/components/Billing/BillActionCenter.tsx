@@ -3978,7 +3978,7 @@ const BillActionCenter = ({
 
                 }
 
-                {creditNote?.length && ApiData?.status !== MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ? (
+                {/* {creditNote?.length && ApiData?.status !== MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ? (
                   <button
                     className="underline cursor-pointer text-xs text-gray-800"
                     type="submit"
@@ -3986,7 +3986,7 @@ const BillActionCenter = ({
                   >
                     Refund Receipt
                   </button>
-                ) : null}
+                ) : null} */}
               </div>
             ) : null
           ) : null}
