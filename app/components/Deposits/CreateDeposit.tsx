@@ -66,6 +66,7 @@ export default function CreateDeposit() {
       bankName: "",
       refundRemarks: "",
       accountType: "",
+      refundMode: "",
       documents: [],
     };
     if (visitId) {
