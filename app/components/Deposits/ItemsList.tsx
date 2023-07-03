@@ -207,11 +207,12 @@ const ItemsList = ({
           data.taxAmount = totalPackageTaxAmount;
           // data.netValue = totalPackageNetAmount;
         } else {
+          console.log(data, taxGroups, "tax group calculations");
           const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
           data.taxAmount = taxAmount;
           data.netValue = data.price + taxAmount;
           data.taxGroup = taxGroup;
-          console.log(taxAmount, "tax amount calculatin");
+          console.log(taxAmount, data.price, "tax amount calculatin");
         }
       });
       setSelectedOrderItems(() => selectedOrderItems);
@@ -315,8 +316,8 @@ const ItemsList = ({
               Number(tableItemData?.[j]?.quantity)
             )),
             (lineItemSchemaFormat.taxAfterDiscount = Math.round(
-              Number(tableItemData?.[j]?.taxAmount) /
-              Number(tableItemData?.[j]?.quantity)
+              tableItemData?.[j]?.taxAmount ? Number(tableItemData?.[j]?.taxAmount) /
+                Number(tableItemData?.[j]?.quantity) : 0
             )),
             (lineItemSchemaFormat.netValue = Math.round(
               Number(tableItemData?.[j]?.netValue) /
@@ -405,14 +406,17 @@ const ItemsList = ({
             schemaObject.price = Math.round(Number(obj?.skuPrice));
             schemaObject.group = obj?.skuGroup;
             schemaObject.subGroup = obj?.skuSubGroup;
-            schemaObject.taxGroupInfo = obj?.taxGroupInfo;
+            schemaObject.taxGroupInfo = {
+              taxGroupId: obj?.taxGroup?.taxGroupId,
+              taxGroupName: obj?.taxGroup?.taxGroupName
+            };
             schemaObject.priceAfterDiscount = obj?.skuPrice;
             schemaObject.discountInfo = obj?.discountInfo;
             schemaObject.targetFacilityInfo = obj?.targetFacilityInfo;
             schemaObject.remarks = obj?.remarks;
             schemaObject.sponsorshipAmount = obj?.sponsorshipAmount;
             schemaObject.taxAmount = Math.round(Number(obj?.taxAmount));
-            schemaObject.taxAfterDiscount = Math.round(Number(obj?.taxAmount));
+            schemaObject.taxAfterDiscount = obj?.taxAmount ? Math.round(Number(obj?.taxAmount)) : 0;
             schemaObject.netValue = Math.round(Number(obj?.netValue));
             schemaObject.taxGroup = obj?.taxGroup;
             schemaObject.totalAfterDiscount = Math.round(Number(obj?.skuPrice));
@@ -519,54 +523,55 @@ const ItemsList = ({
         parameters: content?.parameters,
         attachments: content?.attachments,
         inclusions: content?.inclusions,
-        unitPrice:
-          tableItemData?.[0]?.packageCategory ===
-            Sku_Category?.MULTI_VISIT_PACKAGE
-            ? 0
-            : content?.unitPrice,
+        unitPrice: content?.unitPrice,
+
+        // tableItemData?.[0]?.packageCategory ===
+        //   Sku_Category?.MULTI_VISIT_PACKAGE
+        //   ? 0
+        //   : content?.unitPrice,
         quantity: 1,
-        price:
-          tableItemData?.[0]?.packageCategory ===
-            Sku_Category?.MULTI_VISIT_PACKAGE
-            ? 0
-            : Math.round(Number(content?.price)),
+        price: Math.round(Number(content?.price)),
+        // tableItemData?.[0]?.packageCategory ===
+        //   Sku_Category?.MULTI_VISIT_PACKAGE
+        //   ? 0
+        //   : Math.round(Number(content?.price)),
         group: content?.group,
         subGroup: content?.subGroup,
         taxGroupInfo: content?.taxGroupInfo,
-        priceAfterDiscount:
-          tableItemData?.[0]?.packageCategory ===
-            Sku_Category?.MULTI_VISIT_PACKAGE
-            ? 0
-            : content?.priceAfterDiscount,
+        priceAfterDiscount: content?.priceAfterDiscount,
+        // tableItemData?.[0]?.packageCategory ===
+        //   Sku_Category?.MULTI_VISIT_PACKAGE
+        //   ? 0
+        //   : content?.priceAfterDiscount,
         discountInfo: content?.discountInfo,
         targetFacilityInfo: content?.targetFacilityInfo,
         remarks: content?.remarks,
-        sponsorshipAmount:
-          tableItemData?.[0]?.packageCategory ===
-            Sku_Category?.MULTI_VISIT_PACKAGE
-            ? 0
-            : content?.sponsorshipAmount,
-        taxAmount:
-          tableItemData?.[0]?.packageCategory ===
-            Sku_Category?.MULTI_VISIT_PACKAGE
-            ? 0
-            : Math.round(Number(content?.taxAmount)),
-        taxAfterDiscount:
-          tableItemData?.[0]?.packageCategory ===
-            Sku_Category?.MULTI_VISIT_PACKAGE
-            ? 0
-            : Math.round(Number(content?.taxAmount)),
-        netValue:
-          tableItemData?.[0]?.packageCategory ===
-            Sku_Category?.MULTI_VISIT_PACKAGE
-            ? 0
-            : Math.round(Number(content?.netValue)),
+        sponsorshipAmount: content?.sponsorshipAmount,
+        // tableItemData?.[0]?.packageCategory ===
+        //   Sku_Category?.MULTI_VISIT_PACKAGE
+        //   ? 0
+        //   : content?.sponsorshipAmount,
+        taxAmount: content?.taxAmount ? Math.round(Number(content?.taxAmount)) : 0,
+        // tableItemData?.[0]?.packageCategory ===
+        //   Sku_Category?.MULTI_VISIT_PACKAGE
+        //   ? 0
+        //   : Math.round(Number(content?.taxAmount)),
+        taxAfterDiscount: content?.taxAmount ? Math.round(Number(content?.taxAmount)) : 0,
+        // tableItemData?.[0]?.packageCategory ===
+        //   Sku_Category?.MULTI_VISIT_PACKAGE
+        //   ? 0
+        //   : Math.round(Number(content?.taxAmount)),
+        netValue: Math.round(Number(content?.netValue)),
+        // tableItemData?.[0]?.packageCategory ===
+        //   Sku_Category?.MULTI_VISIT_PACKAGE
+        //   ? 0
+        //   : Math.round(Number(content?.netValue)),
         taxGroup: content?.taxGroup,
-        totalAfterDiscount:
-          tableItemData?.[0]?.packageCategory ===
-            Sku_Category?.MULTI_VISIT_PACKAGE
-            ? 0
-            : Math.round(Number(content?.netValue)),
+        totalAfterDiscount: Math.round(Number(content?.netValue)),
+        // tableItemData?.[0]?.packageCategory ===
+        //   Sku_Category?.MULTI_VISIT_PACKAGE
+        //   ? 0
+        //   : Math.round(Number(content?.netValue)),
       };
       convertToOrder.push(ConvertToOrderFormat);
     } else {
