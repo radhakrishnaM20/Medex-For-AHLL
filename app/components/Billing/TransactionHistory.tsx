@@ -150,7 +150,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
           ) : (
             <p className="text-left font-bold py-2">No Transaction History</p>
           )}
-           {creditNote ? (
+           {creditNote?.length ? (
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-100">
                 <tr>
