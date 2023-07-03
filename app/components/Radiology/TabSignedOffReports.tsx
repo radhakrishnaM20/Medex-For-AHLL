@@ -330,7 +330,7 @@ function TabSignedOffReports() {
     }
 
     <hr>
-    <h4>{{testName}}</h4>
+    <h4>${item?.testName}</h4>
     </div>
     
     
@@ -426,6 +426,202 @@ function TabSignedOffReports() {
     </html>
     `;
 
+    let html = `<!DOCTYPE html>
+    <html>
+       <head>
+          <title>Your Page Title</title>
+          <style>
+             body {
+             margin: 0;
+             }
+             .page-header,
+             .page-header-space {
+             height: 200px;
+             }
+             .page-footer,
+             .page-footer-space {
+             height: 100px;
+             }
+             .page-footer {
+             position: fixed;
+             bottom: 0;
+             width: 100%;
+             border-top: 1px solid black;
+             }
+             .page-header {
+             position: fixed;
+             top: 0mm;
+             width: 100%;
+             border-bottom: 1px solid black;
+             }
+
+             .page {
+             page-break-after: always;
+             }
+            
+             .center {
+              text-align: center;
+            }
+
+             @media print {
+             thead {
+             display: table-header-group;
+             }
+             tfoot {
+             display: table-footer-group;
+             }
+             button {
+             display: none;
+             }
+             body {
+             margin: 0;
+             }
+             }
+             .footer, .footer-space {
+             height: 200px;
+             }
+             .header, .header-space{
+             height: 50px;
+             }
+             .header {
+             position: fixed;
+             top: 0;
+             }
+             .footer {
+             position: fixed;
+             bottom: 0;
+             }
+             .grid-container {
+             display: grid;
+             row-gap: 5px;
+             grid-template-columns: auto auto auto auto;
+             padding: 2px;
+             }
+             .p1 {
+             font-family: "Times New Roman", Times, serif;
+             }
+             .grid-item {
+             padding: 5px;
+             text-align: left;
+             }
+             .center {
+             text-align: center;
+             }
+             .left{
+             text-align: left
+             }
+             .right{
+             text-align: right;
+             font-weight: 900;
+             }
+             #background{
+           
+             position:fixed;
+             z-index:0;
+             color: #0d745e;
+             font-size: 100px;
+             font-weight: 400px;
+             display: grid;
+             justify-content: center;
+             align-content: center;
+             opacity: 0.2;
+             }
+             #bg-text
+             {
+             color:lightgrey;
+             font-size:100px;
+             transform:rotate(300deg);
+             -webkit-transform:rotate(300deg);
+             }
+          </style>
+       </head>
+       <body>
+          <table>
+             <thead>
+                <tr>
+                   <td>
+                      <div class="header-space">&nbsp;</div>
+                   </td>
+                </tr>
+             </thead>
+             <tbody>
+                <tr>
+                   <td>
+                      <div class="content">
+                         <div>
+                            <div class="grid-container ; p1">
+                               <div class="grid-item">Patient Name</div>
+                               <div class="grid-item">:${radiologyData?.customerInfo?.fullName}</div>
+                               <div class="grid-item">Age</div>
+                               <div class="grid-item">:${dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch))}</div>
+                               <div class="grid-item">UHID</div>
+                               <div class="grid-item">:${radiologyData?.customerInfo?.appUserDisplayId}</div>
+                               <div class="grid-item">OP Visit No.</div>
+                               <div class="grid-item">: ${radiologyData?.orderInfo?.orderDisplayId}</div>
+                               <div class="grid-item">Reported On</div>
+                               <div class="grid-item">:${"-"}</div>
+                               <div class="grid-item">Printed On</div>
+                               <div class="grid-item">: ${moment(data?.printedOn).toLocaleString().replace(" GMT+0530", "")}</div>
+                               <div class="grid-item">Adm/Consult Doctor</div>
+                               <div class="grid-item">:${radiologyData?.conductedInfo?.conductedByName}</div>
+                               <div class="grid-item">Ref Doctor</div>
+                               <div class="grid-item">:${"-"}</div>
+                            </div>
+                           
+                            <div>
+                               <div>
+                                  
+                                
+                               <div class="center">
+                               <h2>Report</h2> 
+                                   <hr>
+                                   ${
+                                     radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
+                                       ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
+                                       : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
+                                   }
+                               
+                                   <hr>
+                                   <h4>${item?.testName}</h4>
+                                   </div>
+                                  <div class="p1">
+                                    
+                                     <br>
+                                     ${apiBody?.templateInfo?.templateContent}
+                                  </div>
+                                 
+                                  <div class="grid-container ; p1"> 
+                                  <p class="left">Printed On: ${moment(data?.printedOn).toLocaleString().replace(" GMT+0530", "")} </p>
+                                  <p class="center"> ---End Of The Report--- </p>
+                                  </div>
+                                  <div class="p1">  <p class="right">${item?.conductedInfo?.conductedByName} </p></div>
+                                  </div>
+                              
+                            </div>
+                         </div>
+                      </div>
+                   </td>
+                </tr>
+             </tbody>
+             <tfoot>
+                <tr>
+                   <td>
+                      <div class="footer-space">&nbsp;</div>
+                   </td>
+                </tr>
+             </tfoot>
+          </table>
+          <div class="header">
+             <img class="" src="${logo?.preferenceInfo?.headerLogo}" alt="Header Logo" width="100%"/>
+          </div>
+          <div class="footer">
+          
+             <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo}" alt="Footer Logo" width="100%"/>
+          </div>
+          </div>
+       </body>
+    </html>`;
+
     console.log("apireportsdata",  item);
     let data: any = {
       patientName: item?.customerInfo?.fullName,
@@ -457,13 +653,13 @@ function TabSignedOffReports() {
 
     console.log(data, "fefeeeeee");
 
-    var reportHeader = Handlebars.compile(header);
-    var reportFooter = Handlebars.compile(footer);
+    // var reportHeader = Handlebars.compile(header);
+    // var reportFooter = Handlebars.compile(footer);
 
-    var finalHeader = reportHeader(data);
-    var finalFooter = reportFooter(data);
+    // var finalHeader = reportHeader(data);
+    // var finalFooter = reportFooter(data);
 
-    let finalTemplate = finalHeader + body + finalFooter;
+    let finalTemplate = html;
 
     //saving the template details in blob
     // const uploadReport = await blobService.uploadDocStringToBlob(finalTemplate);

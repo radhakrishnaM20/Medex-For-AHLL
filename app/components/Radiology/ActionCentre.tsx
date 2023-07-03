@@ -327,6 +327,231 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences111111`)
     </html>
     `;
 
+    let html = `<!DOCTYPE html>
+  <html>
+     <head>
+        <title>Your Page Title</title>
+        <style>
+           body {
+           margin: 0;
+           }
+           .page-header,
+           .page-header-space {
+           height: 200px;
+           }
+           .page-footer,
+           .page-footer-space {
+           height: 100px;
+           }
+           .page-footer {
+           position: fixed;
+           bottom: 0;
+           width: 100%;
+           border-top: 1px solid black;
+           }
+           .page-header {
+           position: fixed;
+           top: 0mm;
+           width: 100%;
+           border-bottom: 1px solid black;
+           }
+           
+           .center {
+            text-align: center;
+          }  
+
+           .page {
+           page-break-after: always;
+           }
+           @media print {
+           thead {
+           display: table-header-group;
+           }
+           tfoot {
+           display: table-footer-group;
+           }
+           button {
+           display: none;
+           }
+           body {
+           margin: 0;
+           }
+           }
+           .footer, .footer-space {
+           height: 200px;
+           }
+           .header, .header-space{
+           height: 50px;
+           }
+           .header {
+           position: fixed;
+           top: 0;
+           }
+           .footer {
+           position: fixed;
+           bottom: 0;
+           }
+           .grid-container {
+           display: grid;
+           row-gap: 5px;
+           grid-template-columns: auto auto auto auto;
+           padding: 2px;
+           }
+           .p1 {
+           font-family: "Times New Roman", Times, serif;
+           }
+           .grid-item {
+           padding: 2px;
+           text-align: left;
+           }
+           .center {
+           text-align: center;
+           }
+           .left{
+           text-align: left
+           }
+           .right{
+           text-align: right;
+           font-weight: 900;
+           }
+           #background{
+         
+           position:fixed;
+           z-index:0;
+           color: #0d745e;
+           font-size: 100px;
+           font-weight: 400px;
+           display: grid;
+           justify-content: center;
+           align-content: center;
+           opacity: 0.2;
+           }
+           #bg-text
+           {
+           color:lightgrey;
+           font-size:100px;
+           transform:rotate(300deg);
+           -webkit-transform:rotate(300deg);
+           }
+        </style>
+     </head>
+     <body>
+        <table>
+           <thead>
+              <tr>
+                 <td>
+                    <div class="header-space">&nbsp;</div>
+                 </td>
+              </tr>
+           </thead>
+           <tbody>
+              <tr>
+                 <td>
+                    <div class="content">
+                       <div>
+                          <div class="grid-container ; p1">
+                             <div class="grid-item">Patient Name</div>
+                             <div class="grid-item">:${radiologyData?.customerInfo?.fullName}</div>
+                             <div class="grid-item">Age</div>
+                             <div class="grid-item">:${dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch))}</div>
+                             <div class="grid-item">UHID</div>
+                             <div class="grid-item">:${radiologyData?.customerInfo?.appUserDisplayId}</div>
+                             <div class="grid-item">OP Visit No.</div>
+                             <div class="grid-item">: ${radiologyData?.orderInfo?.orderDisplayId}</div>
+                             <div class="grid-item">Reported On</div>
+                             <div class="grid-item">:${"-"}</div>
+                             <div class="grid-item">Printed On</div>
+                             <div class="grid-item">: ${moment(data?.printedOn).toLocaleString().replace(" GMT+0530", "")}</div>
+                             <div class="grid-item">Adm/Consult Doctor</div>
+                             <div class="grid-item">:${radiologyData?.conductedInfo?.conductedByName}</div>
+                             <div class="grid-item">Ref Doctor</div>
+                             <div class="grid-item">:${"-"}</div>
+                          </div>
+
+                          <div class="center ; p1">
+                          ${
+                            radiologyData?.status !== "Completed"
+                              ? `<h2>Provisional Report</h2>`
+                              : "Report"
+                          }
+                           
+                        
+                            <hr>
+                            ${
+                              radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
+                                ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
+                                : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
+                            }
+                            <hr>
+                            <h4>${radiologyData?.testName}</h4>
+                            
+                            </div>
+
+                          <div>
+                             <div>
+                                <div id="background">
+                                   ${
+                                   radiologyData?.status !== "Completed"
+                                   ? `
+                                   <p id="bg-text">Provisional Report</p>
+                                   `
+                                   : ""
+                                   }
+                                   <br>
+                                </div>
+                                ${
+                                lastObjAddendum?.revertType
+                                ? `   
+                                <hr>
+                                ${lastObjAddendum?.templateInfo?.templateContent}   
+                                <hr>
+                                `
+                                : ``
+                                }
+                                ${
+                                lastObjAddendum?.revertType
+                                ? `
+                                <h3>Addendum Done By: {{revertedBy}}</h3>
+                                <h3>Addendum Done At: {{revertedAt}}</h3>
+                                <hr>
+                                `
+                                : ``
+                                }
+                                <br>
+                                <div class="p1">
+                                   <h3>NEW REPORT:</h3>
+                                   <br>
+                                   ${apiBody?.templateInfo?.templateContent}
+                                </div>
+                                <div class="grid-container ; p1"> 
+                                <p class="left">Printed On: ${moment(data?.printedOn).toLocaleString().replace(" GMT+0530", "")} </p>
+                                <p class="center"> ---End Of The Report--- </p>
+                                </div>
+                                <div class="p1">  <p class="right"> ${radiologyData?.conductedInfo?.conductedByName} </p></div>
+                             </div>
+                          </div>
+                       </div>
+                    </div>
+                 </td>
+              </tr>
+           </tbody>
+           <tfoot>
+              <tr>
+                 <td>
+                    <div class="footer-space">&nbsp;</div>
+                 </td>
+              </tr>
+           </tfoot>
+        </table>
+        <div class="header">
+           <img class="" src="${logo?.preferenceInfo?.headerLogo}" alt="Header Logo" width="100%"/>
+        </div>
+        <div class="footer">
+           <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo}" alt="Footer Logo" width="100%"/>
+        </div>
+        </div>
+     </body>
+  </html>`;
     console.log("apireportsdata", apiBody, radiologyData);
     let data: any = {
       patientName: radiologyData?.customerInfo?.fullName,
