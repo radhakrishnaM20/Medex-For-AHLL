@@ -151,8 +151,8 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank }: any) => {
               onChange={(e) => getBankDetails(e)}
             >
               <option value=""> Select </option>
-              <option value="withRefund">With Refund</option>
-              <option value="withoutRefund">Without Refund</option>
+              <option value="refundable">Refundable</option>
+              <option value="nonRefundable">Non-Refundable</option>
             </select>
           </div>
           <div className="text-left">
