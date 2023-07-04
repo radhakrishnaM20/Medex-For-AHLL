@@ -563,61 +563,27 @@ const [logo, setLogo] = useState("");
                                <div class="grid-item">Ref Doctor</div>
                                <div class="grid-item">:${"-"}</div>
                             </div>
-                            <div class="p1,center">
-                ${radiologyData?.status !== "Completed" ? `
-                <h2>Report</h2>
-                ` : ""}
-                <hr />
-                ${radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION" ? `
-                <h3>DEPARTMENT OF CARDIOLOGY</h3>
-                ` : `
-                <h3>DEPARTMENT OF RADIOLOGY</h3>
-                `}
-                <hr />
-                <h4>${radiologyData?.testName}</h4>
-            </div>
+                           
+                            <div class="center">
+                              <h2>Report</h2>
+                                <hr>
+                                ${
+                                  radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
+                                    ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
+                                    : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
+                                }
 
-                            <div>
-                               <div>
-                                  <div id="background">
-                                     ${
-                                     radiologyData?.status !== "Completed"
-                                     ? `
-                                     <p id="bg-text">Provisional Report</p>
-                                     `
-                                     : ""
-                                     }
-                                     <br>
-                                  </div>
-                                  ${
-                                  lastObjAddendum?.revertType
-                                  ? `   
-                                  <hr>
-                                  ${lastObjAddendum?.templateInfo?.templateContent}   
-                                  <hr>
-                                  `
-                                  : ``
-                                  }
-                                  ${
-                                  lastObjAddendum?.revertType
-                                  ? `
-                                  <h3>Addendum Done By: {{revertedBy}}</h3>
-                                  <h3>Addendum Done At: {{revertedAt}}</h3>
-                                  <hr>
-                                  `
-                                  : ``
-                                  }
-                                  <br>
-                                  <div class="p1">
-                                     <h3>NEW REPORT:</h3>
-                                     <br>
-                                     ${apiBody?.templateInfo?.templateContent}
+                                <hr>
+                                <h4>${item?.testName}</h4>
+                                </div>
+                            <div class="p1">
+                                     ${item?.templateInfo?.templateContent}
                                   </div>
                                   <div class="grid-container ; p1"> 
-    <p class="left">Printed On: ${moment(data?.printedOn).toLocaleString().replace(" GMT+0530", "")} </p>
-    <p class="center"> ---End Of The Report--- </p>
-    </div>
-    <div class="p1">  <p class="right"> ${radiologyData?.conductedInfo?.conductedByName}</p></div>
+                                    <p class="left">Printed On: ${moment(data?.printedOn).toLocaleString().replace(" GMT+0530", "")} </p>
+                                    <p class="center"> ---End Of The Report--- </p>
+                                    </div>
+                                    <div class="p1">  <p class="right"> ${item?.conductedInfo?.conductedByName}</p></div>
                                </div>
                             </div>
                          </div>

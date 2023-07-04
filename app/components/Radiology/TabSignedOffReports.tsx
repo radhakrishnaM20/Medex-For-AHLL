@@ -473,8 +473,8 @@ function TabSignedOffReports() {
              button {
              display: none;
              }
-             body {
-             margin: 0;
+             body{
+              margin:0;
              }
              }
              .footer, .footer-space {
@@ -492,18 +492,18 @@ function TabSignedOffReports() {
              bottom: 0;
              }
              .grid-container {
-             display: grid;
-             row-gap: 5px;
-             grid-template-columns: auto auto auto auto;
-             padding: 2px;
+              display: grid;
+              row-gap: 5px;
+              grid-template-columns: auto auto auto auto;
+              padding: 2px;
              }
              .p1 {
              font-family: "Times New Roman", Times, serif;
              }
              .grid-item {
-             padding: 5px;
-             text-align: left;
-             }
+              padding: 5px;
+              text-align: left;
+            }
              .center {
              text-align: center;
              }
@@ -514,24 +514,12 @@ function TabSignedOffReports() {
              text-align: right;
              font-weight: 900;
              }
-             #background{
-           
-             position:fixed;
-             z-index:0;
-             color: #0d745e;
-             font-size: 100px;
-             font-weight: 400px;
-             display: grid;
-             justify-content: center;
-             align-content: center;
-             opacity: 0.2;
-             }
              #bg-text
              {
-             color:lightgrey;
-             font-size:100px;
-             transform:rotate(300deg);
-             -webkit-transform:rotate(300deg);
+              color:lightgrey;
+              font-size:100px;
+              transform:rotate(300deg);
+              -webkit-transform:rotate(300deg);
              }
           </style>
        </head>
@@ -551,32 +539,31 @@ function TabSignedOffReports() {
                          <div>
                             <div class="grid-container ; p1">
                                <div class="grid-item">Patient Name</div>
-                               <div class="grid-item">:${radiologyData?.customerInfo?.fullName}</div>
+                               <div class="grid-item">:${item?.customerInfo?.fullName}</div>
                                <div class="grid-item">Age</div>
-                               <div class="grid-item">:${dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch))}</div>
+                               <div class="grid-item">:${dobInEpochToAge(dateNew(item?.customerInfo?.dobInEpoch))}</div>
                                <div class="grid-item">UHID</div>
-                               <div class="grid-item">:${radiologyData?.customerInfo?.appUserDisplayId}</div>
+                               <div class="grid-item">:${item?.customerInfo?.appUserDisplayId}</div>
                                <div class="grid-item">OP Visit No.</div>
-                               <div class="grid-item">: ${radiologyData?.orderInfo?.orderDisplayId}</div>
+                               <div class="grid-item">: ${item?.orderInfo?.orderDisplayId}</div>
                                <div class="grid-item">Reported On</div>
                                <div class="grid-item">:${"-"}</div>
                                <div class="grid-item">Printed On</div>
                                <div class="grid-item">: ${moment(data?.printedOn).toLocaleString().replace(" GMT+0530", "")}</div>
                                <div class="grid-item">Adm/Consult Doctor</div>
-                               <div class="grid-item">:${radiologyData?.conductedInfo?.conductedByName}</div>
+                               <div class="grid-item">:${item?.conductedInfo?.conductedByName}</div>
                                <div class="grid-item">Ref Doctor</div>
                                <div class="grid-item">:${"-"}</div>
                             </div>
                            
                             <div>
                                <div>
-                                  
-                                
                                <div class="center">
+                               <hr>
                                <h2>Report</h2> 
                                    <hr>
                                    ${
-                                     radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
+                                     item?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
                                        ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
                                        : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
                                    }
@@ -585,9 +572,7 @@ function TabSignedOffReports() {
                                    <h4>${item?.testName}</h4>
                                    </div>
                                   <div class="p1">
-                                    
-                                     <br>
-                                     ${apiBody?.templateInfo?.templateContent}
+                                     ${item?.templateInfo?.templateContent}
                                   </div>
                                  
                                   <div class="grid-container ; p1"> 
