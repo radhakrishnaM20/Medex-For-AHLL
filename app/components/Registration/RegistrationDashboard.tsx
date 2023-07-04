@@ -2523,7 +2523,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   function ValidatePAN(e: any) {
     var txtPANCard = e.target.value;
     // var lblPANCard = document.getElementById("lblPANCard")
-    var regex = /([A-Z]){5}([0-9]){4}([A-Z]){1}$/;
+    var regex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
     if (regex.test(txtPANCard.toUpperCase())) {
       setValidateIdentificationNumber(true);
       setPanCardValidationMessage("Valid Pan Card Formate");
@@ -4873,7 +4873,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     Date of Birth is required
                                   </div>
                                 ) : (
-                                  ""
+                                  null
                                 )}
                                 {errors.dobInEpoch &&
                                   errors.dobInEpoch.type === "required" && (
@@ -4974,7 +4974,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     Date of Birth is required
                                   </div>
                                 ) : (
-                                  ""
+                                  null
                                 )}
                                 {errors.dobInEpoch &&
                                   errors.dobInEpoch.type === "required" && (
@@ -5064,7 +5064,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               </div>
                             ) : (
                               <div className="">
-                                ''
+                                {null}
                               </div>
                             )}
                             {/* {errors.dobInEpoch &&
@@ -5141,7 +5141,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 Date of Birth is required
                               </div>
                             ) : (
-                              ""
+                              null
                             )}
                             {errors.dobInEpoch &&
                               errors.dobInEpoch.type === "required" && (
