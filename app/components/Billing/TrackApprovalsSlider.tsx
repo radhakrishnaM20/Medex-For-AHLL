@@ -45,7 +45,7 @@ export default function TrackApprovalsSlider({
                 leaveFrom="translate-x-0"
                 leaveTo="translate-x-full"
               >
-                <Dialog.Panel className="pointer-events-auto w-screen max-w-2xl -mt-4">
+                <Dialog.Panel className="pointer-events-auto w-screen max-w-4xl -mt-4">
                   <div className="flex h-full flex-col w-full overflow-y-scroll bg-white py-4  shadow-xl">
                     <div className="bg-surface py-3 px-4 sm:px-6">
                       <div className="flex items-center justify-between">
@@ -85,37 +85,37 @@ export default function TrackApprovalsSlider({
                           <tr>
                             <th
                               scope="col"
-                              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
                               Level
                             </th>
                             <th
                               scope="col"
-                              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
                               Approver Name
                             </th>
                             <th
                               scope="col"
-                              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
                               Role
                             </th>
                             <th
                               scope="col"
-                              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
                               Status
                             </th>
                             <th
                               scope="col"
-                              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
                               Requested On
                             </th>
                             <th
                               scope="col"
-                              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                              className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
                               Acted On
                             </th>
@@ -130,17 +130,17 @@ export default function TrackApprovalsSlider({
                                   <tr
                                   key={idx}
                                   >
-                                    <td className="px-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                    <td className="pl-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                       {/* {console.log("approval log list in cancellation", approvalListOrders)} */}
                                       {log.level}
                                     </td>
-                                    <td className="px-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                    <td className="px-2 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                       {log.name}
                                     </td>
-                                    <td className="px-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                    <td className="px-2 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                       {log.role}
                                     </td>
-                                    <td className="text-left px-4 py-4 whitespace-nowrap text-start text-sm text-gray-500 capitalize">
+                                    <td className="text-left px-2 py-4 whitespace-nowrap text-start text-sm text-gray-500 capitalize">
                                       <span
                                         className="bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                                         //{
@@ -162,11 +162,11 @@ export default function TrackApprovalsSlider({
                                         {log.status}
                                       </span>
                                     </td>
-                                    <td className="px-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                                      {log.updatedAt ? (
+                                    <td className="px-2 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                      {log.requestedAt ? (
                                         <div>
                                           {" "}
-                                          {dateNew(log.updatedAt)}
+                                          {dateNew(log.requestedAt)}
                                           <span className="pl-2">
                                             {moment(
                                               new Date(log.requestedAt * 1000)
@@ -179,7 +179,7 @@ export default function TrackApprovalsSlider({
                                         "--"
                                       )}
                                     </td>
-                                    <td className="px-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                    <td className="px-2 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                       {log.updatedAt ? (
                                         <div>
                                           {" "}
