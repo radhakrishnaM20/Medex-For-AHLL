@@ -965,7 +965,76 @@ const RefundModel = ({
 
           </div>
         </div>
+        <div className="p-4 bg-surface font-semibold my-5 text-center">Refunded Details</div>
+        {
+          creditNoteAPIData?.refundedInfo ?
+          <div className="border-b border-gray-200 px-4 py-6">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
 
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+              Refunded Mode
+              </dt>
+              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
+                <a>
+                  {creditNoteAPIData?.refundedInfo?.[0]?.refundedMode
+                    ? creditNoteAPIData?.refundedInfo?.[0]?.refundedMode
+                    : "--"}
+                </a>
+              </dd>
+            </div>
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+              Refunded Amount
+              </dt>
+              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
+                <a>
+                  {creditNoteAPIData?.refundedInfo?.[0]?.refundedAmount
+                    ? creditNoteAPIData?.refundedInfo?.[0]?.refundedAmount
+                    : "--"}
+                </a>
+              </dd>
+            </div>
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+              Transaction Date
+              </dt>
+              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
+                <a>
+                  {creditNoteAPIData?.refundedInfo?.[0]?.transactionDate
+                    ? creditNoteAPIData?.refundedInfo?.[0]?.transactionDate
+                    : "--"}
+                </a>
+              </dd>
+            </div>
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+              Transaction Reference No
+              </dt>
+              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
+                <a>
+                  {creditNoteAPIData?.refundedInfo?.[0]?.transactionReferenceNo
+                    ? creditNoteAPIData?.refundedInfo?.[0]?.transactionReferenceNo
+                    : "--"}
+                </a>
+              </dd>
+            </div>
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+             Remark
+              </dt>
+              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
+                <a>
+                  {creditNoteAPIData?.refundedInfo?.[0]?.refundedremarks
+                    ? creditNoteAPIData?.refundedInfo?.[0]?.refundedremarks
+                    : "--"}
+                </a>
+              </dd>
+            </div>
+          </div>
+        </div>: <p>No Data Found</p>
+        }
+       
       </div>
       <div>
         <div className="p-4 bg-surface  font-semibold my-5 text-center">Enter Refund Details</div>

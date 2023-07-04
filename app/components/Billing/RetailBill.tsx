@@ -457,6 +457,7 @@ const [oneHubUserPreferences,setOneHubUserPreferences] = useState()
           bankName: "",
           refundRemarks: "",
           accountType: "", 
+          refundMode: "",
           documents: []
         };
 
@@ -693,6 +694,7 @@ const [oneHubUserPreferences,setOneHubUserPreferences] = useState()
           ifsc: "",
           bankName: "",
           accountType: "",
+          refundMode: "",
           documents: []
         };
         apiSchemaFormat.refundInfo = refundInfoSchema;
