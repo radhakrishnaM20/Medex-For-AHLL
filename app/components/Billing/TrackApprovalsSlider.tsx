@@ -111,6 +111,12 @@ export default function TrackApprovalsSlider({
                               scope="col"
                               className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
+                              Requested On
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
                               Acted On
                             </th>
                           </tr>
@@ -155,6 +161,23 @@ export default function TrackApprovalsSlider({
                                       >
                                         {log.status}
                                       </span>
+                                    </td>
+                                    <td className="px-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                      {log.updatedAt ? (
+                                        <div>
+                                          {" "}
+                                          {dateNew(log.updatedAt)}
+                                          <span className="pl-2">
+                                            {moment(
+                                              new Date(log.requestedAt * 1000)
+                                            )
+                                              .utc(true)
+                                              .format("hh:mm:ss A")}
+                                          </span>
+                                        </div>
+                                      ) : (
+                                        "--"
+                                      )}
                                     </td>
                                     <td className="px-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                       {log.updatedAt ? (
