@@ -34,6 +34,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     bankName: "",
     refundRemarks: "",
     accountType: "", 
+    refundMode: "",
     documents: []
   })
   useEffect(() => {
@@ -506,8 +507,9 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
   const handleValidation = () => {
     if(refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" 
-    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === ""){
-      setAlertMessage("Please enter bank account details accordingly...");
+    || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === "" 
+    || refundDetailsBank?.refundMode === ""){
+      setAlertMessage("Please enter all details accordingly...");
       setAlertMessageStatus(true)
       return
     } 

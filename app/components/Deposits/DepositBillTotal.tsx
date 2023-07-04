@@ -71,7 +71,7 @@ export default function BillTotal({
             </dd>
           </div>
 
-          {convertToOrder?.length && (tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE) ?
+          {convertToOrder?.length && (tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE || tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE) ?
             <div className="px-4 py-5 sm:p-6">
               <dt className="text-base font-normal text-gray-900">
                 Service Amount
@@ -91,7 +91,7 @@ export default function BillTotal({
             </div>
             : null}
 
-          {convertToOrder?.length && tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE ?
+          {convertToOrder?.length && (tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE || tableItemData?.[0]?.packageCategory === Sku_Category?.MULTI_VISIT_PACKAGE )?
             <div className="px-4 py-5 sm:p-6">
               <dt className="text-base font-normal text-gray-900">
                 ServiceWise Due Amount
