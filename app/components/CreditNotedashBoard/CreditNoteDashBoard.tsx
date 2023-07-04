@@ -19,8 +19,8 @@ import { MedexOrderType, OrderType } from "../../models/MedexOrder";
 const { RangePicker } = DatePicker;
 const moment = require("moment");
 
-const CreditNoteDashBoard = ()=> {
-    
+const CreditNoteDashBoard = () => {
+
     const exchangeToken = localStorage.getItem("exchangeToken");
     const router = useRouter();
     // Default date range - Last week
@@ -85,7 +85,7 @@ const CreditNoteDashBoard = ()=> {
         filters['facilityId'] = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
         filters['from'] = dateFilters?.from;
         filters['to'] = dateFilters?.to;
-        console.log(filters,"filtersfiltersfiltersfilters");
+        console.log(filters, "filtersfiltersfiltersfilters");
         const orderStatus = await creditNoteService.creditNoteList(filters);
         // console.log(orderStatus, `orderStatusorderStatus`);
         setOrderDataByFilter(() => orderStatus?.data?.CreditNote);
@@ -278,7 +278,7 @@ const CreditNoteDashBoard = ()=> {
             shouldSort: true,
             includeScore: true,
             threshold: 0.6,
-            location:0,
+            location: 0,
             distance: 100,
             //  maxPatternLength: 32,
             minMatchCharLength: 4,
@@ -291,28 +291,47 @@ const CreditNoteDashBoard = ()=> {
             result.length ? result : storeAllData.length ? storeAllData : null
         );
     };
-    const CreditNotePrintFun = (orderid: any, creditNoteId: any) => {
-        window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/creditNotePdf?orderId=${orderid}&creditNoteId=${creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
+    const CreditNotePrintFun = (contest: any) => {
+
+        if (contest?.orderId) {
+            window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/creditNotePdf?orderId=${contest?.orderid}&creditNoteId=${contest?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
+        }
+        if (contest?.depositId) {
+            window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/creditNotePdf?depositId=${contest?.depositId}&creditNoteId=${contest?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
+        }
+        if (contest?.patientDepositId) {
+            window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/creditNotePdf?patientDepositId=${contest?.patientDepositId}&creditNoteId=${contest?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
+        }
+
     };
     const routeHandler = (contest: any) => {
-        if (contest?.employerInfo?.employeeId) {
+        console.log(contest, "contestcontestcontestcontest-contest");
+        if (contest?.orderId) {
+            if (contest?.employerInfo?.employeeId) {
+                router.push({
+                    pathname: "../billing/corporatebill",
+                    query: { orderId: contest?.orderId },
+                });
+            }
+            else {
+                router.push({
+                    pathname: "../billing/retailBill",
+                    query: { orderId: contest?.orderId },
+                });
+            }
+            if (MedexOrderType.CUSTOM === contest?.orderInfo?.orderType) {
+                router.push({
+                    pathname: "../billing/viewCustomPage",
+                    query: { orderId: contest?.orderInfo?.orderId },
+                });
+            }
+        }
+        if (contest?.depositId) {
             router.push({
-                pathname: "../billing/corporatebill",
-                query: { orderId: contest?.orderId },
+                pathname: "../Deposits/createDeposit",
+                query: { depositId: contest?.depositId },
             });
         }
-        else {
-            router.push({
-                pathname: "../billing/retailBill",
-                query: { orderId: contest?.orderId },
-            });
-        }
-        // if (MedexOrderType.CUSTOM === contest?.orderInfo?.orderType) {
-        //     router.push({
-        //         pathname: "../billing/viewCustomPage",
-        //         query: { orderId: contest?.orderInfo?.orderId },
-        //     });
-        // }
     };
     return (
         <>
@@ -512,12 +531,12 @@ const CreditNoteDashBoard = ()=> {
                                                     {contest?.customerInfo?.phone}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                                                {isFloat(contest?.creditAmount)
-                                                            ? contest?.creditAmount
-                                                            : contest?.creditAmount + '.00'}
+                                                    {isFloat(contest?.creditAmount)
+                                                        ? contest?.creditAmount
+                                                        : contest?.creditAmount + '.00'}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-                                                    {contest?.employerInfo?.employeeId ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL}
+                                                    {contest?.orderId? contest?.employerInfo?.employeeId ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL:contest?.depositId?'Deposit Service':contest?.patientDepositId?'UHID Deposit':null}
                                                 </td>
                                                 <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
                                                     {contest?.status}
@@ -534,23 +553,28 @@ const CreditNoteDashBoard = ()=> {
                                                         >
                                                             <div
                                                                 className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                                                data-tip="Bill Details"
+                                                                data-tip={contest?.orderId ? "Bill Details" : contest?.depositId ? "Deposit Service Details" : null}
                                                             >
-                                                                <a
-                                                                    href="#"
-                                                                    className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                                                                    title="Bill Details"
-                                                                >
-                                                                    <svg
-                                                                        xmlns="http://www.w3.org/2000/svg"
-                                                                        className="h-6 w-6 hover:fill-slate-300 "
-                                                                        fill="none"
-                                                                        viewBox="0 0 24 24"
-                                                                        stroke="currentColor"
-                                                                    >
-                                                                        <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                                    </svg>
-                                                                </a>
+                                                                {
+                                                                    contest?.orderId || contest?.depositId ? (
+                                                                        <a
+                                                                            href="#"
+                                                                            className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
+                                                                            title={contest?.orderId ? "Bill Details" : contest?.depositId ? "Deposit Service Details" : ''}
+                                                                        >
+                                                                            <svg
+                                                                                xmlns="http://www.w3.org/2000/svg"
+                                                                                className="h-6 w-6 hover:fill-slate-300 "
+                                                                                fill="none"
+                                                                                viewBox="0 0 24 24"
+                                                                                stroke="currentColor"
+                                                                            >
+                                                                                <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                                            </svg>
+                                                                        </a>
+                                                                    ) : null
+                                                                }
+
                                                             </div>
                                                         </div>
                                                         <div>
@@ -561,7 +585,7 @@ const CreditNoteDashBoard = ()=> {
                                                                 >
                                                                     <Printer type="submit"
                                                                         onClick={() =>
-                                                                            CreditNotePrintFun(contest?.orderId, contest?.creditNoteId)
+                                                                            CreditNotePrintFun(contest)
                                                                         }
                                                                     ></Printer>
                                                                 </div>
@@ -644,7 +668,7 @@ const CreditNoteDashBoard = ()=> {
                                                                     >
                                                                         <Printer type="submit"
                                                                             onClick={() =>
-                                                                                CreditNotePrintFun(contest?.orderId, contest?.creditNoteId)
+                                                                                CreditNotePrintFun(contest)
                                                                             }
                                                                         ></Printer>
                                                                     </div>
