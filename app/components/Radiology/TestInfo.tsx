@@ -34,6 +34,8 @@ function TestInfo({
   setUploadedDocuments,
   setUploadedImage,
   uploadedImage,
+  lastObjAddendum,
+  setLastObjAddendum
 }: any) {
   const conductionStatus = [
     "Patient Arrived",
@@ -77,6 +79,8 @@ function TestInfo({
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
+
+  console.log(lastObjAddendum,"lastObjAddendum in test info")
 
   useEffect(() => {
     if (userPreferences) {
@@ -677,6 +681,26 @@ function TestInfo({
                   </div>
                 ) : null}
               </div>
+
+              {/* <div className="flex justify-end  ">
+                {console.log(
+                  apiBody?.templateInfo?.templateContent,
+                  `apiBody?.templateInfo?.templateContent`
+                )}
+                {lastObjAddendum?.templateInfo?.templateContent ? (
+                  <div className="px-16 mt-2 ">
+                    <button
+                      onClick={editPreview}
+                      disabled={radiologyData?.status === "cancelled"}
+                    >
+                     Previous Template -
+                      <a className="text-blue-500 underline cursor-pointer">
+                        {lastObjAddendum?.templateInfo?.templateName}
+                      </a>
+                    </button>
+                  </div>
+                ) : null}
+              </div> */}
 
               <div>
                 {oneHubUserPreferences?.preferenceInfo.radiologyActions.config

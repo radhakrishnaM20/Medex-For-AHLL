@@ -31,11 +31,13 @@ function ActionCentre({
   setIsValidated,
   uploadedDocuments,
   uploadedImage,
+  lastObjAddendum,
+  setLastObjAddendum
 }: any) {
   console.log(radiologyData, "datin test info");
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const [logo, setLogo] = useState("");
-  const [lastObjAddendum, setLastObjAddendum] = useState({});
+  // const [lastObjAddendum, setLastObjAddendum] = useState({});
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -43,7 +45,7 @@ function ActionCentre({
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
-
+console.log(lastObjAddendum,"lastObjAddendum")
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
@@ -180,6 +182,7 @@ console.log(oneHubUserPreferences,`oneHubUserPreferences111111`)
     .center {
       text-align: center;
     }
+    
     </style>
     </head>
     <body>

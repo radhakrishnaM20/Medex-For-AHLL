@@ -438,7 +438,8 @@ function ReportsInfo({
   };
   return (
     <div>
-      <div className="pt-4">
+      {radiologyData?.status == "Completed" && radiologyData?.status == "Complete" ? 
+        <div className="pt-4">
         <h1 className="font-bold px-4 py-3 text-left text-xs text-red-900  tracking-wider">
           ! Sent to sign off by{" "}
           <span className="font-bold text-black underline ">
@@ -450,6 +451,14 @@ function ReportsInfo({
             .format(" MMM Do, YYYY, h:mm A")}
         </h1>
       </div>
+    
+    
+    : null}
+    
+
+
+
+
       <div className="pt-4">
         <h1 className="font-bold px-6 py-3 text-left text-xs text-black uppercase tracking-wider">
           Reports Info:

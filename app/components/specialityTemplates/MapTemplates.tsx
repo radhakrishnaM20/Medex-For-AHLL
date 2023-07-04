@@ -465,6 +465,10 @@ export const MapTemplates = () => {
                     </td>
                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
                       {items?.templateInfo?.map((temps: any, idx1) => (
+
+
+
+
                         <div className="flex">
                           {/* {console.log(items, "binding mapped Data")} */}
 
